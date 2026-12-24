@@ -822,51 +822,42 @@ func executeChildFrameParserScripts(
 	session *parserScriptExecutionSession,
 	resources []*ResourceResponse,
 ) ([]*ResourceResponse, error) {
-	// Reuse the parser-session limits shared with top-level navigation.
-	// Keep these limits independent of pagePipeline so child and main-frame
-	// parser-blocking scripts enforce the same bounded-source policy.
-	perScriptLimit := maxScriptBytes
-	totalScriptLimit := maxTotalScriptBytes
+	if page == nil || frame == nil || doc == nil || finalURL == nil || session == nil {
+		return resources, errors.New("goheadless: child frame script scheduler is not initialized")
+	}
 	candidate := &navigationCandidate{sequence: sequence, budget: budget, observerFrame: frame, observerSequence: sequence}
-	for order, element := range doc.GetElementsByTagName("script") {
+	discovered := doc.DiscoverResourcesForViewport(finalURL, page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight)
+	for _, record := range discovered.Scripts {
 		if err := ctx.Err(); err != nil {
 			return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 		}
-		node := element.node
+		// Match the document pipeline's script classification: only classic,
+		// parser-blocking scripts execute in this scheduler. Module, unsupported,
+		// async, and defer scripts must not be mistaken for classic inline code.
+		if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingParserBlocking {
+			continue
+		}
+		node := record.node
 		if node == nil || !isExecutableHTMLScriptNode(node) {
 			continue
 		}
-		if hasAttribute(node, "async") || hasAttribute(node, "defer") {
-			// Async/defer scheduling is deferred until a child event-loop task scheduler exists.
-			continue
-		}
-		src := attribute(node, "src")
-		source, inlineSource := "", ""
-		recordURL := cloneURL(finalURL)
-		if src == "" {
-			remaining := totalScriptLimit - session.totalBytes
-			if remaining < 0 {
-				remaining = 0
-			}
-			var sourceErr error
-			source, _, sourceErr = boundedScriptTextContent(node, perScriptLimit, remaining)
-			if sourceErr != nil {
-				return resources, sourceErr
-			}
-			inlineSource = source
-		} else {
-			reference, parseErr := url.Parse(src)
-			if parseErr != nil {
+		source := record.InlineSource
+		if record.External {
+			if record.SourceURL == nil {
+				parseErr := fmt.Errorf("goheadless: invalid external child-frame script URL")
 				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, parseErr); reportErr != nil {
 					return resources, reportErr
 				}
 				continue
 			}
-			scriptURL := finalURL.ResolveReference(reference)
+			remaining := int64(maxTotalScriptBytes - session.totalBytes)
+			if remaining <= 0 {
+				return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
+			}
 			fetched, fetchErr := fetchScriptResourceWithRequest(ctx, page.pipeline.fetcher, page.pipeline.maxResourceBytes, ResourceRequest{
-				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
-				Order: order, Method: http.MethodGet, Header: make(http.Header), node: node,
-			}, budget, int64(perScriptLimit))
+				URL: cloneURL(record.SourceURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
+				Order: record.Order, Method: http.MethodGet, Header: make(http.Header), node: node,
+			}, budget, remaining)
 			if fetchErr != nil {
 				if ctx.Err() != nil {
 					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
@@ -897,17 +888,24 @@ func executeChildFrameParserScripts(
 				continue
 			}
 			if sourceURL != "" {
-				if parsedSourceURL, parseErr := url.Parse(sourceURL); parseErr == nil {
-					recordURL = parsedSourceURL
+				if parsedURL, parseErr := url.Parse(sourceURL); parseErr == nil {
+					record.SourceURL = parsedURL
 				}
 			}
-		}
-		record := ScriptRecord{
-			SourceURL: recordURL, InlineSource: inlineSource, Kind: ScriptKindClassic,
-			Scheduling: ScriptSchedulingParserBlocking, Order: order, External: src != "", node: node,
+		} else {
+			remaining := maxTotalScriptBytes - session.totalBytes
+			if remaining < 0 {
+				remaining = 0
+			}
+			var sourceErr error
+			source, _, sourceErr = boundedScriptTextContent(node, maxScriptBytes, remaining)
+			if sourceErr != nil {
+				return resources, sourceErr
+			}
+			record.InlineSource = source
 		}
 		if err := session.Execute(ctx, candidate, record, source); err != nil {
-			return resources, fmt.Errorf("goheadless: execute child frame parser-blocking script %d: %w", order, err)
+			return resources, fmt.Errorf("goheadless: execute child frame parser-blocking script %d: %w", record.Order, err)
 		}
 	}
 	return resources, nil
