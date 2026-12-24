@@ -6313,6 +6313,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 ## Stage 2885 — :has() nested functional-selector and :not() validity boundaries (2026-12-24)
+- [x] Locate `TestCSSHasMixedSiblingListUsesForgivingIsAlternatives` in the existing `css_test.go`; confirm it covers adjacent and general-sibling relative branches, invalid nested `:is()` alternatives (`>` and bare `#`), negative matching, maximum surviving-branch specificity, cascade precedence, serialization/reparse, and rejection of an invalid top-level `:has()` branch.
+- [x] Trace both nested `:is()` arguments through `normalizeCSSCompound` → `parseSelectorList`; verify `parseSelectorList` retains valid branches and drops malformed alternatives, then `serializeCSSSelectorList` writes only survivors.
+- [x] Trace `:has()` argument parsing through `parseCSSRelativeSelectorList`; confirm top-level relative branches remain unforgiving while nested `:is()` lists are forgiving, and `maxCSSSelectorListSpecificityFromRelative` excludes the synthetic anchor compound while using surviving argument specificity.
+- [ ] Synchronize the external runner to current `main`; the supplied failure is the same pre-test `javascript.go` compile error, not an assertion from this CSS test.
+- [ ] Run `TestCSSHasMixedSiblingListUsesForgivingIsAlternatives` and adjacent forgiving `:where()` / unforgiving `:not()` regressions locally.
 
 - [x] Locate `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` in the existing `css_test.go`.
 - [x] Trace `parseCSSRelativeSelectorList` through `tokenizeCSSSelector` and `normalizeCSSCompound`; confirm nested function commas are kept inside the functional argument and do not split the outer relative-selector list.
@@ -6323,7 +6328,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Execute the focused test locally and confirm the nested functional-selector assertions.
 - [ ] Execute the full local Go test suite after focused tests pass. Ignore all CI results.
 
-**Progress:** 70%. Static tracing shows the parser deliberately separates forgiving `:is()` / `:where()` lists from unforgiving `:not()` lists, and the supplied regression exercises those boundaries. The reported command fails during package compilation, before this test runs; no production change is justified without an executed failing assertion.
+**Progress:** 70%. Static tracing shows the parser deliberately separates forgiving `:is()` / `:where()` lists from unforgiving `:not()` lists, and the supplied regression exercises those boundaries. The reported command fails during package compilation, before this test runs; no production change is justified without an executed failing assertion. The newly reported `:is()` regression is already colocated in `css_test.go`; source tracing confirms the nested alternatives are filtered by `parseSelectorList`, whereas the outer `:has()` relative list rejects invalid top-level branches. Its matching, cascade, specificity, and round-trip assertions remain unexecuted.
 
 
 ## Stage 2886 — :has() mixed-region selector-list order and namespaces (2026-12-24)
@@ -6355,4 +6360,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 70%. Static inspection confirms the mixed sibling chains are evaluated by reverse combinator backtracking and nested functional compounds use the namespace-aware compound matcher. The supplied command fails during package compilation, before the test body runs; no production change is justified without runtime evidence.
 
-**Runner synchronization note (2026-12-25):** The current remote `main` HEAD is `42e0755305eb3c08a21f48808e84ce0f753b9845`, and the fetched source at the reported compiler locations is internally scoped correctly. The user-supplied Windows build diagnostics therefore do not establish a defect in this remote snapshot; they indicate that the test runner is compiling a different/stale checkout or file revision. Before changing production code, synchronize the runner to this exact SHA and verify `git rev-parse HEAD` plus the contents of `javascript.go` around lines 450–505. Do not mark runtime validation complete until the focused test actually starts and finishes.
+**Runner synchronization note (2026-12-25):** The current remote `main` HEAD is `fddeec23aaa2e81e720af1be2feeb66b47e3cb94`, and the fetched source at the reported compiler locations is internally scoped correctly. The user-supplied Windows build diagnostics therefore do not establish a defect in this remote snapshot; they indicate that the test runner is compiling a different/stale checkout or file revision. Before changing production code, synchronize the runner to this exact SHA and verify `git rev-parse HEAD` plus the contents of `javascript.go` around lines 450–505. Do not mark runtime validation complete until the focused test actually starts and finishes.
