@@ -5665,16 +5665,21 @@ func cssEscapeEndsNumericDimension(source string, tokenStart, slash, escapeEnd i
 	}
 	i := tokenStart
 	if source[i] == '+' || source[i] == '-' { i++ }
-	digits := i
+	integerStart := i
 	for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+	integerDigits := i - integerStart
+	fractionDigits := 0
 	if i < slash && source[i] == '.' {
 		i++
+		fractionStart := i
 		for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+		fractionDigits = i - fractionStart
 	}
-	if i == digits || i >= slash { return false }
+	// A decimal point alone is not a CSS number.
+	if integerDigits == 0 && fractionDigits == 0 { return false }
 	// Exponents are part of the numeric representation, not the unit.
 	if i < slash && (source[i] == 'e' || source[i] == 'E') {
-		j := i+1
+		j := i + 1
 		if j < slash && (source[j] == '+' || source[j] == '-') { j++ }
 		start := j
 		for j < slash && source[j] >= '0' && source[j] <= '9' { j++ }
@@ -5682,7 +5687,6 @@ func cssEscapeEndsNumericDimension(source string, tokenStart, slash, escapeEnd i
 	}
 	return i < slash
 }
-
 func splitCSSWhitespace(source string) []string {
 	var parts []string
 	start := -1
