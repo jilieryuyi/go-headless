@@ -1,3 +1,14 @@
+## Stage 2637 — Confirm origin-isolation test output is from a stale executable (2026-12-24)
+
+- [x] Compare the supplied failure with the current `page_test.go`. The current `TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation` already treats a missing `localStorage.getItem('origin')` result as Go `nil`, matching the established `Page.Eval("null")` contract.
+- [x] Confirm the reported executable was started at 14:40:30, while the current test-source correction is present in the latest `main` commit. Its literal expected value `"null"` and reported failure therefore come from a pre-correction test binary; this output does not demonstrate a current origin-isolation implementation defect.
+- [ ] Rebuild from latest `main` and rerun `TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation`. Verify origin A's localStorage remains isolated from origin B, while the Page's sessionStorage survives same-Page navigation according to the existing test contract.
+- [ ] After the fresh-build test passes, run the focused named/indexed-property and cross-Page storage-isolation tests. Investigate any failures only from fresh test output. Ignore CI results.
+
+**Implementation progress:** no production changes required for this report; the current test already contains the correct nil assertion. Triage 100%, fresh-build verification pending (0%).
+
+---
+
 ## Stage 2636 — Reconcile Storage named/indexed-property regression expectations (2026-12-24)
 
 - [x] Triage `TestPageJavaScriptWebStorageNamedAndIndexedProperties`. The supplied executable was built at 14:40:30, before the later Stage 2635 Proxy `Get` trap update on `main`; its named-property read failures therefore do not verify the current source. Re-run against a fresh checkout/build before attributing those reads to the current implementation.
