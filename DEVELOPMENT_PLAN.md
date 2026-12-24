@@ -5351,3 +5351,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the adjacent forgiving-selector specificity/recovery tests in `css_test.go`, then the full local `go test ./... -json -timeout=300s`; ignore all CI results.
 
 **Progress:** 65%. Current `main` already contains the parser constructor compile fix, and source inspection confirms the targeted CSS test and implementation paths cover the required specificity rule. No speculative CSS code change was made because the available evidence shows the reported test process stopped at compilation before exercising CSS behavior. Local synchronization and Go test execution remain pending.
+
+## Stage 2819 — Verify aggregate form validity with a checked radio-group member (2026-12-24)
+
+- [x] Confirm current `main` is `05264b88c74101056f0d44441434a5a475f50884`; `javascript.go` lines 460 and 499 use the scoped `ownerErr` binding, so the reported undefined-`err` diagnostics do not describe this revision.
+- [x] Locate the exact regression test in the existing `css_validity_container_test.go` file (not `css_test.go`); keep related aggregate-validity tests together without adding a file.
+- [x] Trace form aggregate validity through `isCSSAggregateValidityContainerInvalid`, `cssRadioFormOwner`, `isCSSRadioGroupMissingValue`, and `isCSSStaticallyValidControl`: an enabled required radio member is satisfied when any same-name radio with the same form owner is checked.
+- [x] Confirm the test fixture includes required, checked, and peer radios in one form and asserts the form and all group members are valid.
+- [ ] Sync local checkout to the current `main` head and rerun `go test -count=1 -run='^TestCSSFormAggregateValidityAcceptsCheckedRadioGroupMember$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent aggregate-validity and radio-group tests, then the full local Go suite. Ignore CI results.
+
+**Progress:** 65%. The reported failure is still a compile-stage result from a checkout that does not include the already-committed `ownerErr` correction; the target test and the checked-radio aggregate logic are present on current `main`. No speculative implementation change was made. Local Go execution remains pending.
