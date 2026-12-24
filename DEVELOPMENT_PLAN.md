@@ -1,3 +1,14 @@
+## Stage 2594 — Enforce Web Storage length accessor receiver checks (2026-12-24)
+
+- [x] Apply the Storage receiver brand check to the `length` getter, matching the five Storage methods.
+- [x] Cover extracted getter invocation with incompatible object and null receivers for both LocalStorage and SessionStorage.
+- [x] Verify normal `length` reads continue to reflect the underlying Storage area.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% accessor receiver validation and focused regression-test authoring. A shared Storage constructor/prototype chain is deferred to a separate stage pending confirmation of the embedded JavaScript runtime's prototype APIs.
+
 ## Stage 2593 — Enforce Web Storage method receiver brand checks (2026-12-24)
 
 - [x] Reject calls to `getItem`, `setItem`, `removeItem`, `clear`, and `key` when `this` is not the Storage object that owns the method.

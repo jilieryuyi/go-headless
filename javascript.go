@@ -2030,7 +2030,10 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(key)
 	}); err != nil { return nil, err }
-	lengthGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(storage.Length()) })
+	lengthGetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "length")
+		return rt.ToValue(storage.Length())
+	})
 	if err := object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE); err != nil {
 		return nil, err
 	}

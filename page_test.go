@@ -14345,6 +14345,33 @@ func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
 	}
 }
 
+func TestPageJavaScriptWebStorageLengthGetterReceiverCheck(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	for _, source := range []string{
+		`Object.getOwnPropertyDescriptor(localStorage, 'length').get.call({})`,
+		`Object.getOwnPropertyDescriptor(sessionStorage, 'length').get.call(null)`,
+	} {
+		if _, evalErr := page.Eval(context.Background(), source); evalErr == nil {
+			t.Errorf("Eval(%q) succeeded; want incompatible Storage receiver error", source)
+		}
+	}
+	if value, evalErr := page.Eval(context.Background(), `localStorage.setItem('x', 'y'); localStorage.length`); evalErr != nil {
+		t.Fatalf("valid Storage length getter: %v", evalErr)
+	} else if got := fmt.Sprint(value); got != "1" {
+		t.Fatalf("Storage length getter = %q, want 1", got)
+	}
+}
+
 func TestPageJavaScriptWebStorageMethodReceiverChecks(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
