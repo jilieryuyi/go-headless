@@ -5655,6 +5655,34 @@ func hasCSSNumberPrefix(source string) bool {
 	return true
 }
 
+// cssEscapeEndsNumericDimension reports whether a hexadecimal escape's
+// optional whitespace terminator ends a numeric dimension token. In an
+// ordinary identifier the same whitespace is consumed as part of the escape,
+// allowing the identifier to continue (for example, "t\\68 in").
+func cssEscapeEndsNumericDimension(source string, tokenStart, slash, escapeEnd int) bool {
+	if tokenStart < 0 || tokenStart >= slash || escapeEnd <= slash+1 || escapeEnd > len(source) {
+		return false
+	}
+	i := tokenStart
+	if source[i] == '+' || source[i] == '-' { i++ }
+	digits := i
+	for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+	if i < slash && source[i] == '.' {
+		i++
+		for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+	}
+	if i == digits || i >= slash { return false }
+	// Exponents are part of the numeric representation, not the unit.
+	if i < slash && (source[i] == 'e' || source[i] == 'E') {
+		j := i+1
+		if j < slash && (source[j] == '+' || source[j] == '-') { j++ }
+		start := j
+		for j < slash && source[j] >= '0' && source[j] <= '9' { j++ }
+		if j > start { i = j }
+	}
+	return i < slash
+}
+
 func splitCSSWhitespace(source string) []string {
 	var parts []string
 	start := -1
@@ -5683,6 +5711,19 @@ func splitCSSWhitespace(source string) []string {
 			next := consumeCSSEscape(source, i)
 			if start < 0 {
 				start = i
+			}
+			// The optional whitespace after a hexadecimal escape normally
+			// remains inside an identifier. For a numeric dimension, however,
+			// it terminates the unit token and must also separate the next
+			// component (while being excluded from the returned token text).
+			if next > i && next <= len(source) && isCSSWhitespace(source[next-1]) &&
+				cssEscapeEndsNumericDimension(source, start, i, next) {
+				end := next - 1
+				if source[next-1] == '\n' && end > i && source[end-1] == '\r' { end-- }
+				if end > start { parts = append(parts, source[start:end]) }
+				start = -1
+				i = next - 1
+				continue
 			}
 			i = next - 1
 			continue
