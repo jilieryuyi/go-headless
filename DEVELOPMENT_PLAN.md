@@ -1,3 +1,14 @@
+## Stage 2735 follow-up — Leave synthetic Frame URL unset at construction (2026-12-24)
+
+- [x] Correct the synthetic `newChildFrame` constructor: it now leaves URL empty instead of initializing it to `about:blank`.
+- [x] Preserve `about:blank` for iframe-backed child Frames created from actual DOM elements.
+- [x] Keep `Frame.URL()` returning empty when no owner iframe element exists.
+- [ ] Re-run `TestPageFrameTreeOwnershipAndSnapshots` and the full `go test ./... -json -timeout=300s`; awaiting user execution. CI results remain ignored.
+
+**Progress:** constructor-level fix committed; runtime verification pending.
+
+---
+
 ## Stage 2735 follow-up — Correct synthetic Frame URL and detached owner access (2026-12-24)
 
 - [x] Make `Frame.URL()` return an empty string for synthetic child Frames without an owning iframe element; real iframe-backed Frames retain the `about:blank` initial URL.
