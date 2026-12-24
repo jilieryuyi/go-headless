@@ -4850,7 +4850,8 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 			"/three.js": []byte("three"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1017, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -4974,7 +4975,8 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			"/cancelled-sibling-2.js": []byte("sibling2"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1008, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -5081,7 +5083,8 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 
 func TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{fetchRelease: make(chan struct{})}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1009, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -5154,7 +5157,8 @@ func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *tes
 		"/slow.js": 180 * time.Millisecond,
 		"/fast.js": 15 * time.Millisecond,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 77, nil)
 	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
 	defer owner.close()
@@ -5189,7 +5193,8 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 		"/fast.js": 50 * time.Millisecond,
 		"/middle.js": 250 * time.Millisecond,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 31)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -5298,15 +5303,16 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
 		pipeline: pagePipeline{
-		fetcher: &recordingScriptFetcher{},
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if strings.Contains(execution.Source, "laterScriptRan") {
-				laterScriptExecutions++
-			}
-			if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
-		}),
-	}}
+			fetcher: &recordingScriptFetcher{},
+			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+				if strings.Contains(execution.Source, "laterScriptRan") {
+					laterScriptExecutions++
+				}
+				if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}),
+		},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -5429,7 +5435,8 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
+	}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 36)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
@@ -5479,7 +5486,8 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
+	}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 37)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
@@ -6114,7 +6122,8 @@ func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
 		"/three.js": []byte("three"),
 		"/four.js": []byte("four"),
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	scripts := []pageScript{
 		{src: "/one.js"}, {src: "/two.js"}, {src: "/three.js"}, {src: "/four.js"},
@@ -6129,7 +6138,8 @@ func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
 }
 
 func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
+	}
 	baseURL, _ := url.Parse("https://example.test/")
 	_, err := page.fetchAsyncScriptResources(context.Background(), []pageScript{{src: "/async.js"}}, baseURL, NewResourceBudget(1024), 1024)
 	if err == nil || !strings.Contains(err.Error(), "does not opt in") {
@@ -6139,7 +6149,8 @@ func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	var observed int
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
 		observed++
@@ -10236,7 +10247,8 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 }
 func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast-a.js": 10 * time.Millisecond, "/fast-b.js": 15 * time.Millisecond, "/fast-c.js": 20 * time.Millisecond}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1011, nil)
 	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
 	baseURL, _ := url.Parse("https://example.test/index.html")
@@ -10317,7 +10329,8 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 
 func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 78, nil)
 	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
 	baseURL, _ := url.Parse("https://example.test/index.html")
@@ -10350,7 +10363,8 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10395,7 +10409,8 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher}}
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1011)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10486,7 +10501,8 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher}}
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1012)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10636,7 +10652,8 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 			"/race.js": time.Millisecond,
 		}}
-		page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+		page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 		owner, err := newPageRuntimeOwnerForGeneration(context.Background(), uint64(1100+iteration), nil)
 		if err != nil {
 			t.Fatalf("iteration %d: create Runtime owner: %v", iteration, err)
@@ -11182,7 +11199,8 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 		fetchStarted: make(chan struct{}),
 		bodies: map[string][]byte{"/queue-full.js": []byte("globalThis.shouldNotRun = true")},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1018, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -11287,7 +11305,8 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 		fetchStarted: make(chan struct{}),
 		bodies: map[string][]byte{"/queue-full-navigation.js": []byte("globalThis.mustNotExecute = true")},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1022)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -11529,7 +11548,8 @@ func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T
 		fetchStarted: make(chan struct{}),
 		fetchRelease: make(chan struct{}),
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1025, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -11586,7 +11606,8 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 			"/accepted-f.js": time.Millisecond,
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1026, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -11882,7 +11903,8 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			"/rejected-after-full.js":  rejectedRelease,
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1120, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
