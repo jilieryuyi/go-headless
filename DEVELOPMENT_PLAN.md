@@ -4533,3 +4533,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused handoff and async panic tests, then `go test ./... -json -timeout=300s` locally. This environment cannot execute Go tests; do not infer test success from commits or CI.
 
 **Progress:** Implementation and regression authoring complete; local Go test verification pending.
+
+## Repeated Runtime owner replacement handoff
+
+- [x] Extend the notification waiter to re-check the Page's current Runtime owner whenever the observed owner becomes idle, so a second navigation replacement is followed instead of prematurely draining the queue.
+- [x] Add `TestPageMutationDrainerFollowsRepeatedReplacementOwners` beside the existing mutation-drainer tests in `page_test.go`.
+- [ ] Run both owner-handoff regression tests and the async panic regression locally, then run the full Go test command. Local execution is not available in this environment.
+
+**Progress:** Repeated-owner handoff implementation and regression test are committed; runtime verification remains pending.
