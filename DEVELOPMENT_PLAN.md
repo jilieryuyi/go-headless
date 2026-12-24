@@ -2002,3 +2002,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] CSS `:dir(auto)` input 类型状态矩阵用例 `TestCSSDirAutoInputTypeStateMatrix`：用户报告的隔离命令仍在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认用例存在于现有 `css_test.go`（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`），覆盖从 value 派生方向的 input 类型（hidden/text/search/tel/url/email/password/submit/reset/button）、固定 LTR 的控件类型（checkbox/radio/file/image/number/range/color/date 等），以及大小写不敏感、非法/缺省 type 回退、纯中性值和空值情形。远程 `main/page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）对应区域仍为 JS Runtime 执行与解锁逻辑，无所报未使用变量。归入既有本地工作区源码漂移共同编译阻塞批次；不修改 CSS 方向算法、不新增测试文件。待本地安全同步后，与 `:dir(auto)` 的 DOM 遍历、bidi 控制字符及 input 状态矩阵用例集中验证。测试状态待执行；忽略 CI 结果。
+
+
+## 2026-12-24 — CSS focused-test reports consolidated; Stage 2633 remains active
+
+- [x] Consolidate the latest supplied isolated-test reports into one local-checkout diagnostic batch: `TestCSSCustomPropertyCycleDetectionIncludesNestedFallbackReferences`, `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges`, `TestCSSCustomPropertyCyclesInvalidateInternalFallbacks`, `TestCSSCustomPropertyInvalidLocalValueFallsBackToInheritedValue`, `TestCSSDatalistConstraintValidationBarringRequiresHTMLNamespace`, `TestCSSDefaultAndCheckedApplicabilityMatrix`, `TestCSSDefaultSubmitterExplicitFormOwnerStopsAtEarlierNonFormIDMatch`, and `TestCSSDirAutoInputTypeStateMatrix`.
+- [x] Each supplied command stops during package compilation at the same local diagnostic, `page.go:1280:2: declared and not used: doc`; none of the named test bodies ran. These reports do not establish CSS behavior regressions and must not trigger speculative CSS changes or one-plan-item-per-test duplication.
+- [x] Re-fetch current remote `main/page.go`: blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`; the reported line is in the `Page.Eval` execution path and has no unused `doc` local. The diagnostic therefore refers to a different/stale local source snapshot.
+- [ ] Before interpreting further isolated test reports, synchronize the user's local checkout to the latest `origin/main` while preserving local changes; inspect `git status --short`, `git rev-parse HEAD`, and `git diff -- page.go` first. Do not overwrite unrelated work.
+- [ ] After the checkout is aligned, run the supplied focused tests in their existing module test files; only change production behavior when an executed assertion demonstrates a defect. Do not run or use CI results.
+
+**Stage 2633 progress:** Document resource-map locking, accessors, defensive snapshots, and shared-file regression tests are implemented on `main`; local ordinary/race validation remains pending. DOM node-graph synchronization and the JS bridge lock-order audit remain open. Keep related tests grouped in existing files; do not add per-test files.
