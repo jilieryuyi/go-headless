@@ -6995,3 +6995,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend the isolated lock-independence regression to start a real blocked child-frame HTTP navigation, detach the iframe under `jsMu`, and assert the fetch returns a cancellation error before the timeout.
 - [ ] Execute the regression locally; source-level review is not a substitute for the Go race/deadlock checks.
+
+
+## Stage 2925 — Unify child navigation lock ordering (2026-12-25)
+
+- [x] Trace all child Frame navigation lock acquisitions from request start, commit, detach cancellation, resource observation, and Page.Close.
+- [x] Identify an actual lock-order inversion: navigation start acquired `page.navigation.mu -> frame.navigation.mu`, while candidate commit acquired `frame.navigation.mu -> page.navigation.mu`.
+- [x] Change navigation start to use the same `frame.navigation.mu -> page.navigation.mu` order as commit; preserve the attachment check under `frameMu` and release locks in reverse order.
+- [x] Add `TestChildFrameConcurrentNavigationsDoNotDeadlock`, which concurrently starts 12 navigations against one Frame and requires all attempts to finish within a bounded timeout, with a committed final document.
+- [ ] Run the concurrent navigation stress test repeatedly and run the existing supersession, detach, and CSS-import cancellation regressions.
+- [ ] Run `go test -race` for child-frame navigation and iframe mutation tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 75%. The source review found a concrete inversion between the child navigation start and commit paths. Both now acquire the per-Frame navigation mutex before the Page navigation mutex. A concurrent-start stress regression has been added, but its effectiveness and the fix itself still require runtime validation.
+
+**Validation status:** Lock-order fix, stress test, and plan update committed to main. Go tests have not been executed in this environment; no pass is claimed.
