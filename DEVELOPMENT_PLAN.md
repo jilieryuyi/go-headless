@@ -7161,3 +7161,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The Page.Close in-flight child-navigation regression now covers cancellation of the candidate request and synchronous retirement of the child's previously committed Runtime owner in one scenario, while asserting snapshot preservation. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2936 — Make queued async completion delivery deterministic across Runtime owner shutdown (2026-12-25)
+
+- [x] Replace short per-URL fetch delays in `TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue` with explicit per-URL release channels.
+- [x] Wait until all three async fetch workers have started before releasing their responses, then verify all completion handoffs are queued before signaling owner shutdown.
+- [x] Preserve assertions that each accepted completion is delivered exactly once as an owner-closed terminal result and all fetch workers/coordinator are joined.
+- [x] Keep the change in the existing async pipeline test file; no new test file or production behavior change.
+- [ ] Run the focused owner-close handoff, owner-apply/shutdown race, queued-result cancellation, and completion-queue saturation tests locally.
+- [ ] Run the focused async completion/microtask parser-blocking and async-before-window-load regressions.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 70%. The owner-shutdown handoff regression now uses explicit fetch barriers rather than millisecond delays, ensuring all completions are accepted before shutdown begins and reducing scheduler-dependent test ordering. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
