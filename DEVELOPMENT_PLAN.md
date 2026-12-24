@@ -1914,3 +1914,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] 追加核对 `TestCSSCustomPropertyNamesRemainCaseSensitive`：该用例已存在于远程 `css_test.go`（当前约第 5252 行）；本次报告的 `TestCSSCustomPropertyNamesAreCaseSensitive` 也存在（当前约第 12642 行）。两者都因 `page.go:1280` 的包级编译错误而未进入测试函数，不能据此判断大小写语义实现失败。
 - [ ] 等待本地 `page.go` 与远程 `main` 对齐或提供该文件第 1260–1290 行及 `git diff -- page.go`，再定位真实未使用变量；在此之前不对远程 `page.go` 做猜测性修改。
+
+
+- [x] 追加关联失败记录：`TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText` 同样在 Go package build 阶段被 `page.go:1280:2: declared and not used: doc` 拦截，未进入 scanner 断言。远程 `main` 的 `css.go` scanner 实现及对应测试均已复核；当前没有可依据此输出判定的 scanner 逻辑缺陷。
+- [ ] 本地编译错误解除后，集中运行 `go test -count=1 -run '^(TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText|TestCSSCustomPropertyNamesAreCaseSensitive|TestCSSCustomPropertyNamesRemainCaseSensitive|TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels)$' -parallel=1 -timeout=1m github.com/jilieryuyi/go-headless`，再按真实断言失败继续修复。
