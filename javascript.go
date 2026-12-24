@@ -3186,7 +3186,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	if strings.EqualFold(element.node.Data, "iframe") {
 		if err := object.DefineAccessorProperty("contentWindow", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
-			child := b.frame.page.frameForOwnerElement(element)
+			child := b.frame.page.frameForOwnerElement(element, b.frame)
 			if child == nil { return headlessjs.Null() }
 			windowProxy := child.WindowProxy()
 			if windowProxy == nil { return headlessjs.Null() }
