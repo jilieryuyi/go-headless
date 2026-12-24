@@ -592,14 +592,11 @@ func executeChildFrameParserScripts(
 	session *parserScriptExecutionSession,
 	resources []*ResourceResponse,
 ) ([]*ResourceResponse, error) {
-	maxScriptBytes := page.pipeline.maxScriptBytes
-	if maxScriptBytes <= 0 {
-		maxScriptBytes = defaultMaxScriptBytes
-	}
-	maxTotalScriptBytes := page.pipeline.maxTotalScriptBytes
-	if maxTotalScriptBytes <= 0 {
-		maxTotalScriptBytes = defaultMaxTotalScriptBytes
-	}
+	// Reuse the parser-session limits shared with top-level navigation.
+	// Keep these limits independent of pagePipeline so child and main-frame
+	// parser-blocking scripts enforce the same bounded-source policy.
+	perScriptLimit := maxScriptBytes
+	totalScriptLimit := maxTotalScriptBytes
 	candidate := &navigationCandidate{sequence: sequence, budget: budget, observerFrame: frame, observerSequence: sequence}
 	for order, element := range doc.GetElementsByTagName("script") {
 		if err := ctx.Err(); err != nil {
@@ -617,12 +614,12 @@ func executeChildFrameParserScripts(
 		source, inlineSource := "", ""
 		recordURL := cloneURL(finalURL)
 		if src == "" {
-			remaining := maxTotalScriptBytes - session.totalBytes
+			remaining := totalScriptLimit - session.totalBytes
 			if remaining < 0 {
 				remaining = 0
 			}
 			var sourceErr error
-			source, _, sourceErr = boundedScriptTextContent(node, maxScriptBytes, remaining)
+			source, _, sourceErr = boundedScriptTextContent(node, perScriptLimit, remaining)
 			if sourceErr != nil {
 				return resources, sourceErr
 			}
@@ -641,7 +638,7 @@ func executeChildFrameParserScripts(
 			loaded, fetchErr := page.pipeline.fetcher.Fetch(ctx, ResourceRequest{
 				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
 				Order: order, Method: http.MethodGet, Header: headers, node: node,
-			}, maxScriptBytes, budget)
+			}, perScriptLimit, budget)
 			if fetchErr != nil {
 				if ctx.Err() != nil {
 					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
