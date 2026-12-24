@@ -6808,7 +6808,7 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="anchor"><span class="child" data-value=":scope"></span></section>
-		<section id="other"><span class="child"></span></section>
+		<section id="other"><span class="child" data-value=":scope"></span></section>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
 
