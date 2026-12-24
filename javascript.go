@@ -36,6 +36,40 @@ const (
 // It deliberately has no internal goroutines or locks: JavaScript Runtime access
 // remains serialized by the caller. Resource workers must enqueue completion
 // work and let the navigation goroutine drain it.
+// runtimeJobNotifier serializes in-flight asynchronous wake callbacks with
+// Runtime-owner cleanup. Clearing the Runtime's notifier alone is insufficient:
+// enqueueAsyncJob may already have copied the old callback before detachment.
+type runtimeJobNotifier struct {
+	mu     sync.Mutex
+	active bool
+	notify func()
+}
+
+func newRuntimeJobNotifier(notify func()) *runtimeJobNotifier {
+	return &runtimeJobNotifier{active: true, notify: notify}
+}
+
+func (n *runtimeJobNotifier) signal() {
+	if n == nil {
+		return
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.active && n.notify != nil {
+		n.notify()
+	}
+}
+
+func (n *runtimeJobNotifier) close() {
+	if n == nil {
+		return
+	}
+	n.mu.Lock()
+	n.active = false
+	n.notify = nil
+	n.mu.Unlock()
+}
+
 type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	microtasks []func(context.Context) error
@@ -417,7 +451,12 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		}
 	}
 	var bridge *jsDOMBridge
-	owner, err := newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
+	var owner *pageRuntimeOwner
+	runtimeNotifier := newRuntimeJobNotifier(func() {
+		session.eventLoop.notifyRuntimeJobs()
+		owner.notify()
+	})
+	owner, err = newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		localStorage, storageErr := host.localStorage(baseURL)
 		if storageErr != nil { return fmt.Errorf("goheadless: initialize parser localStorage: %w", storageErr) }
@@ -447,9 +486,10 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		// owner.close from ever completing (for example, a queued infinite
 		// microtask). Pending jobs and Promise-rejection notifications are
 		// discarded by close below.
-		// Detach asynchronous notifications before retiring the bridge. Delayed
-		// host completions may still settle after this Runtime is gone; they must
-		// not wake the retired owner or retain the parser session through callbacks.
+		// Detach and quiesce callbacks that may already have been copied by an
+		// asynchronous enqueue before unregistering the Runtime notifier. This
+		// prevents a stale callback from waking the retired owner after cleanup.
+		runtimeNotifier.close()
 		runtime.SetJobQueueNotifier(nil)
 		runtime.SetPromiseRejectionTracker(nil)
 		if bridge != nil { bridge.Close() }
@@ -458,7 +498,7 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 	if err != nil { return nil, err }
 	session.owner = owner
 	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
-		runtime.SetJobQueueNotifier(func() { session.eventLoop.notifyRuntimeJobs(); owner.notify() })
+		runtime.SetJobQueueNotifier(runtimeNotifier.signal)
 		return nil, nil
 	}); err != nil {
 		owner.close()
