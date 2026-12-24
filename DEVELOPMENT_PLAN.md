@@ -1927,3 +1927,5 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] 关联核查 `TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants`：测试在中间节点构造 `--tone/--accent` 与 `--spacing/--gap` 两组互相依赖的循环，验证循环属性回退到祖先计算值并继续传给后代，同时允许后代重新声明其中部分属性。远程 `computeNodeStyleCached` 会在解析本地候选前保存继承自定义属性快照；检测到 SCC 循环后删除循环成员并恢复该快照，之后后代从父级计算样式继承恢复值。该实现路径与测试预期一致，但测试本次未进入断言，不能记为通过。
 - [ ] CSS 自定义属性回归组的共同执行前置条件仍未满足：用户环境报告 `page.go:1280:2: declared and not used: doc`，而远程 `main` 同一行是注释、远程 `page.go` blob 为 `34768bf2967f7a61d399dafb928d4e91fbcba1ca`。这表明报错所对应的本地源码与当前远程文件不一致；在取得本地源码片段/HEAD/diff 前暂停重复追加相同阻塞条目和 CSS 实现改动。
+
+- [x] 关联核查 `TestCSSDatalistBarredSelectAndTextareaDoNotInvalidateAggregates`（位于 `css_validity_container_test.go`）：测试覆盖 datalist 内 required select/textarea 不匹配 `:valid` 或 `:invalid`，且不污染所属 form/fieldset 的聚合有效性；对照控件仍应正常参与验证。远程 `css.go` 的 `isCSSConstraintValidationCandidate` 会排除 datalist 后代，`:valid`/`:invalid` 先检查候选资格，聚合计算则经 `isCSSControlStaticallyInvalid` 使用同一资格判断，静态路径符合测试意图。本次仍未执行到断言（被本地 page.go 编译错误拦截）。
