@@ -11123,7 +11123,11 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	defer cancel()
 	var session *parserScriptExecutionSession
 	var asyncExecuted atomic.Bool
-	page := &Page{navigation: navigationController{sequence: 1017}, pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		navigation: navigationController{sequence: 1017},
+		pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
