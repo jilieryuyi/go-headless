@@ -451,18 +451,13 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		}
 	}
 	var bridge *jsDOMBridge
-	// Declare err before the callbacks below: their function literals are
-	// evaluated as part of the owner-constructor call and must not refer to
-	// the short-declared err whose scope begins only after that call.
-	var err error
-	var owner *pageRuntimeOwner
 	runtimeNotifier := newRuntimeJobNotifier(func() {
 		// The notifier only wakes the navigation/event-loop coordinator.
 		// Runtime jobs are drained at explicit owner-thread checkpoints; waking
 		// the owner loop here would run microtasks outside those checkpoints.
 		session.eventLoop.notifyRuntimeJobs()
 	})
-	owner, err = newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
+	owner, ownerErr := newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		localStorage, storageErr := host.localStorage(baseURL)
 		if storageErr != nil { return fmt.Errorf("goheadless: initialize parser localStorage: %w", storageErr) }
@@ -501,7 +496,7 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		if bridge != nil { bridge.Close() }
 		session.eventLoop.close()
 	})
-	if err != nil { return nil, err }
+	if ownerErr != nil { return nil, ownerErr }
 	session.owner = owner
 	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		runtime.SetJobQueueNotifier(runtimeNotifier.signal)
