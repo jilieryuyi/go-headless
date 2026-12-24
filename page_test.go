@@ -17758,3 +17758,57 @@ func TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting(t *testing.T) {
 		t.Fatal("Runtime owner remained marked executing after shutdown")
 	}
 }
+
+
+// TestPageMutationObserverRegistrationAppliesToNextDispatch verifies that an
+// observer registered from inside another observer does not join the callback
+// snapshot already being dispatched, but is visible to the next notification.
+func TestPageMutationObserverRegistrationAppliesToNextDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	document := page.Document()
+	var firstCallbacks atomic.Int32
+	var lateCallbacks atomic.Int32
+	var registerOnce sync.Once
+	page.OnChange(func(*Document) {
+		firstCallbacks.Add(1)
+		registerOnce.Do(func() {
+			page.OnChange(func(*Document) {
+				lateCallbacks.Add(1)
+			})
+		})
+	})
+
+	page.notifyChange(document)
+	if got := firstCallbacks.Load(); got != 1 {
+		t.Fatalf("original observer callbacks after first dispatch = %d, want 1", got)
+	}
+	if got := lateCallbacks.Load(); got != 0 {
+		t.Fatalf("observer registered during dispatch ran in the same batch: %d, want 0", got)
+	}
+
+	page.notifyChange(document)
+	if got := firstCallbacks.Load(); got != 2 {
+		t.Fatalf("original observer callbacks after second dispatch = %d, want 2", got)
+	}
+	if got := lateCallbacks.Load(); got != 1 {
+		t.Fatalf("late observer callbacks after second dispatch = %d, want 1", got)
+	}
+}
