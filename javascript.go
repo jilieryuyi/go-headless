@@ -2140,16 +2140,29 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// target. Materialize them there and retain the completed data
 			// descriptor so getOwnPropertyDescriptor reports the same shape.
 			value := descriptor.Value
-			if value == nil { value = headlessjs.Undefined() }
-			writable := descriptor.Writable == headlessjs.FLAG_TRUE
-			enumerable := descriptor.Enumerable == headlessjs.FLAG_TRUE
-			configurable := descriptor.Configurable == headlessjs.FLAG_TRUE
-			if err := target.DefineDataProperty(property, value, writable, enumerable, configurable); err != nil {
+			writable := descriptor.Writable
+			enumerable := descriptor.Enumerable
+			if existing, exists := storage.GetItem(property); exists {
+				// A Storage-backed named property starts as a writable,
+				// enumerable, configurable data property. Preserve omitted
+				// descriptor fields when converting it to a target-owned property.
+				if value == nil { value = b.runtime.ToValue(existing) }
+				if writable == headlessjs.FLAG_NOT_SET { writable = headlessjs.FLAG_TRUE }
+				if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_TRUE }
+			} else if value == nil {
+				value = headlessjs.Undefined()
+			}
+			if writable == headlessjs.FLAG_NOT_SET { writable = headlessjs.FLAG_FALSE }
+			if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_FALSE }
+			writableValue := writable == headlessjs.FLAG_TRUE
+			enumerableValue := enumerable == headlessjs.FLAG_TRUE
+			if err := target.DefineDataProperty(property, value, writableValue, enumerableValue, false); err != nil {
 				return false
 			}
+			storage.RemoveItem(property)
 			materializedDescriptors[property] = headlessjs.PropertyDescriptor{
-				Value: value, Writable: flagForStorageDescriptor(writable),
-				Enumerable: flagForStorageDescriptor(enumerable), Configurable: flagForStorageDescriptor(configurable),
+				Value: value, Writable: writable,
+				Enumerable: enumerable, Configurable: headlessjs.FLAG_FALSE,
 			}
 			return true
 		},
