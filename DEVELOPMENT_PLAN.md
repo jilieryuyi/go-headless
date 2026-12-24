@@ -5490,3 +5490,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run neighboring form/fieldset aggregate-validity and control-candidate tests from `css_validity_container_test.go`, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
 
 **Progress:** 70%. The current `main` source and colocated regression fixture have been inspected; the report remains a stale-checkout compile diagnostic and no CSS test body ran. No implementation change is warranted until the local checkout is synchronized and an actual test assertion failure is observed. Local Go test execution remains pending.
+
+
+
+## Stage 2830 — Reconcile form ownership/default submitter foreign-namespace failure report (2026-12-24)
+
+- [x] Verify current `main:javascript.go` around the reported lines; the parser Runtime constructor uses `owner, ownerErr := ...` and checks `ownerErr`. The supplied `undefined: err` diagnostics do not match current `main` and occur before any CSS test body executes.
+- [x] Locate `TestCSSFormOwnershipAndDefaultSubmittersIgnoreForeignNamespaceElements` in the existing `css_default_state_test.go`; keep the regression alongside related default-state CSS tests.
+- [x] Audit the fixture: an SVG-namespace button must not become an HTML form's default submitter; an HTML button in an SVG `foreignObject` remains an HTML submitter; HTML controls nested under an SVG form do not acquire that foreign form as owner; and a `form` attribute resolving only to an SVG form must not establish an HTML form owner.
+- [x] Trace `isCSSSubmitButton`: it rejects non-HTML namespace elements; trace `isCSSDefaultSubmitButton`: it selects the first submit button with the same resolved form owner; trace `cssRadioFormOwner`: it rejects foreign-namespace controls and ancestor forms, and accepts an explicit owner only when the referenced element is an HTML form.
+- [ ] Synchronize local checkout to latest `origin/main` and confirm the local `javascript.go` contains the `ownerErr` declaration before running tests.
+- [ ] Run `go test -count=1 -run='^TestCSSFormOwnershipAndDefaultSubmittersIgnoreForeignNamespaceElements$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run neighboring default-submitter, form-owner, and foreign-namespace CSS tests in their existing test files, then run the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Progress:** 70%. The test is already grouped in `css_default_state_test.go`; static source tracing supports the fixture's namespace and owner expectations. The supplied report is a compile-time stale-checkout diagnostic, not a CSS assertion failure. No implementation change is justified until local synchronization and test execution produce an actionable result.
