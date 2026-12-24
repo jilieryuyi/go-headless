@@ -1,3 +1,15 @@
+## Stage 2744 — Normalize effective ports in tuple-origin comparison (2026-12-24)
+
+- [x] Normalize explicit ports numerically before comparing tuple origins, so zero-padded ports compare by their effective numeric value (for example, `:00443` and the HTTPS default port).
+- [x] Preserve scheme-specific default ports and reject explicit port values outside the valid 0–65535 range rather than treating two malformed origins as same-origin.
+- [x] Add focused cases to the existing `page_test.go` origin table for explicit HTTP default port, zero-padded HTTPS default port, IPv6 host/default port, and out-of-range ports. Keep related tests together; do not create a new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for these new port-normalization cases. The pass reported before this commit does not verify these additions. Ignore all CI results.
+- [ ] Next, model effective Frame origins (including inherited initial `about:blank` and origin replacement only after successful navigation commit); then design constrained WindowProxy access. Do not expose direct child Runtime objects across owner goroutines.
+
+**Progress:** effective-port normalization 100% implemented; new regression cases 100% authored / pending local verification; Frame origin inheritance and WindowProxy enforcement 0%.
+
+---
+
 ## Stage 2740 — Repair child parser-script limit integration (2026-12-24)
 ## Stage 2741 — Unify bounded external classic-script fetch/commit for child Frames (2026-12-24)
 
@@ -36,12 +48,12 @@
 
 - [x] Add a URL tuple-origin comparator for HTTP(S) documents. It compares normalized scheme/host and effective port (including default 80/443), and rejects opaque/non-network URLs rather than accidentally treating identical opaque URL strings as same-origin.
 - [x] Add focused table-driven coverage in the existing `page_test.go` for same-origin paths, host casing, default and non-default ports, scheme/host mismatches, and opaque `about:blank` / `data:` URLs.
-- [ ] Await user local `go test ./... -json -timeout=300s` verification for the new origin comparator tests. Ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed; this verifies the tuple-origin comparator and its original regression cases. Ignore CI results.
 - [ ] Model each Frame's effective origin, including initial `about:blank` inheritance from its parent and origin replacement on successful navigation commit.
 - [ ] Add same-origin `contentWindow` / `contentDocument` exposure through a constrained WindowProxy; deny cross-origin DOM/runtime access and do not pass direct child Runtime objects across owner goroutines.
 - [ ] Cover nested frames, redirects, default ports, detached frames, and parent-origin changes in existing Page/Frame tests.
 
-**Progress:** tuple-origin comparison helper 100% implemented; comparator regression coverage 100% authored / pending local verification; Frame origin inheritance and WindowProxy enforcement 0%.
+**Progress:** tuple-origin comparison helper and original regression coverage 100% implemented and user-verified; Frame origin inheritance and WindowProxy enforcement 0%.
 
 ---
 
