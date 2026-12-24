@@ -236,6 +236,44 @@ func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	}
 }
 
+func TestPageFrameTreeOwnershipAndSnapshots(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	main := page.MainFrame()
+	if main == nil || !main.IsMainFrame() { t.Fatal("Page.MainFrame did not return a main frame") }
+	if main.Parent() != nil { t.Fatal("main frame unexpectedly has a parent") }
+
+	child, err := page.newChildFrame(main)
+	if err != nil { t.Fatalf("create child frame: %v", err) }
+	grandchild, err := page.newChildFrame(child)
+	if err != nil { t.Fatalf("create grandchild frame: %v", err) }
+	if child.Page() != page || grandchild.Page() != page { t.Fatal("descendant frame has incorrect Page owner") }
+	if child.IsMainFrame() || grandchild.IsMainFrame() { t.Fatal("descendant frame reported itself as the main frame") }
+	if child.Parent() != main || grandchild.Parent() != child { t.Fatal("frame parent relationship is incorrect") }
+	if got := main.Children(); len(got) != 1 || got[0] != child { t.Fatalf("main frame children = %#v, want the child frame", got) }
+	if got := child.Children(); len(got) != 1 || got[0] != grandchild { t.Fatalf("child frame children = %#v, want the grandchild frame", got) }
+
+	// Children returns a defensive snapshot; callers cannot mutate the tree.
+	snapshot := main.Children()
+	snapshot[0] = nil
+	if got := main.Children(); len(got) != 1 || got[0] != child { t.Fatal("mutating Children snapshot changed the frame tree") }
+	if got := child.URL(); got != "" { t.Fatalf("un-navigated child frame URL = %q, want empty", got) }
+	if err := child.Navigate(context.Background(), "http://example.test/"); err == nil {
+		t.Fatal("child frame navigation unexpectedly succeeded before independent frame documents are supported")
+	}
+	if _, err := page.newChildFrame(&Frame{}); err == nil {
+		t.Fatal("accepted a parent frame that is not attached to this Page")
+	}
+	if err := page.Close(); err != nil { t.Fatal(err) }
+	if _, err := page.newChildFrame(main); err == nil {
+		t.Fatal("created a child frame after the owning Page was closed")
+	}
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
