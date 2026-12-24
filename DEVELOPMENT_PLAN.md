@@ -2153,3 +2153,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the isolated test passes, run adjacent parser-script microtask/runtime-owner tests. Ignore all CI results.
 
 **本次状态：** 已完成远程源码核对；当前测试夹具已包含所需存储上下文，本次不重复修改测试或生产代码。测试行为验证待本地同步并重建后执行。
+
+
+## 2026-12-24 — Fetch-cancellation test reports missing BrowserContext
+
+- [x] Inspect `TestExecuteDocumentScriptsPreservesFetchCancellation` in current remote `main`.
+- [x] Confirm the test's Page fixture explicitly initializes `BrowserContext` (including its localStorage map) and page `sessionStorage` before creating the navigation candidate and calling `executeDocumentScripts`.
+- [x] Confirm the test still injects `context.Canceled` from the fetcher and asserts that cancellation is preserved and no resource/script state is committed.
+- [x] Compare the reported error with the current fixture: the reported localStorage initialization failure is inconsistent with the checked-in Page setup. No redundant fixture or production-code change is justified; classify this report as a stale/different local source or test-binary snapshot pending synchronized reproduction.
+- [ ] Synchronize local checkout to latest `origin/main`, first inspect and preserve local modifications; rebuild the focused test from the exact checked-out source.
+- [ ] Re-run `TestExecuteDocumentScriptsPreservesFetchCancellation`. If it still fails, inspect the compiled source and exact fixture before changing code; then verify cancellation propagation and no-commit behavior.
+- [ ] Run adjacent fetch-cancellation and parser-session tests after the isolated test. Ignore all CI results.
+
+**本次状态：** 已确认远程 `main` 的目标夹具已包含完整存储上下文；本次只补充开发计划，不重复修改测试或生产代码。行为验证待本地同步重建后执行。
