@@ -6348,9 +6348,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the general-sibling/adjacent chain `~ :not(.excluded, .gap) + :is(svg|rect)` and nested `:not(:is(...))`; verify predecessor search evaluates functional compounds on each candidate and follows each combinator in reverse.
 - [x] Verify namespace bindings from `@namespace svg` propagate through nested functional selector parsing and reject the HTML-namespace `rect` negative fixture.
 - [x] Verify the mixed selector-list rule retains both branches and matching is independent of branch order; the four groups cover positive, excluded, ordinary-positive, and wrong-namespace cases.
-- [x] Recheck the reported compiler locations in current `main/javascript.go`; current source declares `ownerErr` and `runtimeNotifierErr`, while the report references undefined `err` at those lines.
+- [x] Recheck the reported compiler locations directly in current `main/javascript.go` (lines 430–515): the panic recovery declares `rejectionHandlerErr`, owner construction declares `ownerErr`, and notifier setup declares `runtimeNotifierErr`; neither reported `undefined: err` reference exists in this `main` snapshot.
 - [ ] Synchronize the external runner checkout with the exact current `main` commit.
 - [ ] Run the focused functional-pseudo sibling-chain test and adjacent :has() sibling regressions locally.
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static inspection confirms the mixed sibling chains are evaluated by reverse combinator backtracking and nested functional compounds use the namespace-aware compound matcher. The supplied command fails during package compilation, before the test body runs; no production change is justified without runtime evidence.
+
+**Runner synchronization note (2026-12-25):** The current remote `main` HEAD is `42e0755305eb3c08a21f48808e84ce0f753b9845`, and the fetched source at the reported compiler locations is internally scoped correctly. The user-supplied Windows build diagnostics therefore do not establish a defect in this remote snapshot; they indicate that the test runner is compiling a different/stale checkout or file revision. Before changing production code, synchronize the runner to this exact SHA and verify `git rev-parse HEAD` plus the contents of `javascript.go` around lines 450–505. Do not mark runtime validation complete until the focused test actually starts and finishes.
