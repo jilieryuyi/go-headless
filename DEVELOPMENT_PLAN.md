@@ -7066,11 +7066,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace child-frame commit reconciliation: `syncChildFramesLocked` marks descendants detached while holding `frameMu`; `cancelDetachedFrameNavigations` then acquires `frame.navigation.mu` followed by `frameMu`, rechecks actual tree membership, invalidates the sequence only for still-detached Frames, and performs cancellation/Runtime retirement outside those locks.
 - [x] Trace Page shutdown: `Close` publishes `closed` and cancels main navigation before acquiring `jsMu`; it detaches child Frames under `frameMu`, then cancels their navigations and retires their Runtime owners outside `frameMu`.
 - [x] Identify `syncFrameChildren` as a legacy, currently unreferenced alternate reconciliation implementation. Unlike the active `cancelDetachedFrameNavigations` helper, its inline cleanup checks only `frame.detached` before taking `frame.navigation.mu`, so it does not provide the same atomic tree-membership recheck. Confirmed it has no call sites in the current `page.go` source.
-- [ ] Decide whether to remove the dead `syncFrameChildren` implementation or consolidate it onto the active retirement helper; first inspect all package references and historical callers so no test-only or indirect use is missed.
-- [ ] Review all `syncFrameTreeLocked` call sites and ensure every returned retired Frame list is passed to `cancelDetachedFrameNavigations` after `frameMu` is released.
+- [x] Remove the unreferenced legacy `syncFrameChildren` implementation (72 lines). Repository code search returned no references, and the current `page.go` production call sites use `syncFrameTreeLocked` plus `cancelDetachedFrameNavigations`.
+- [x] Review both production `syncFrameTreeLocked` call sites: navigation commit and DOM-mutation reconciliation each pass the returned retired list to `cancelDetachedFrameNavigations` after releasing `jsMu`/`frameMu`. The test-only direct call checks origin preservation and does not exercise retirement.
 - [ ] Add/extend regression coverage in `page_test.go` for retained child Frame identity across parent DOM reconciliation, and for detached child Runtime retirement; run focused tests locally.
 - [ ] Keep the lock order `frame.navigation.mu -> page.frameMu` consistent. Never call cancellation hooks or close a Runtime owner while holding `frameMu`.
 
-**Progress:** 35%. The active child-commit and Page-close paths converge on post-lock retirement, and the retirement helper performs the stronger attachment recheck under the Frame navigation mutex. A legacy `syncFrameChildren` function remains unreferenced and contains a weaker duplicate cleanup sequence; this is a cleanup/convergence candidate, not yet established as the cause of the reported Runtime failures. No production changes or test claims were made in this pass.
+**Progress:** 60%. The active child-commit and Page-close paths converge on post-lock retirement, and the retirement helper performs the stronger attachment recheck under the Frame navigation mutex. Both production main-frame reconciliation call sites use the same retirement helper. The unreferenced legacy `syncFrameChildren` duplicate implementation has been removed to prevent future divergence. This cleanup is not established as the cause of the reported Runtime failures.
 
 **Validation status:** Static GitHub source audit only; Go tests were not executed. Runtime verification remains pending, and CI results are intentionally ignored.
+
+## Stage 2930 — Add deterministic Frame-retirement regression coverage (2026-12-25)
+
+- [ ] Extend the existing `page_test.go` Frame lifecycle tests to retain an iframe node/Frame handle through a parent-document reconciliation and assert identity is preserved when the node remains connected.
+- [ ] Add a deterministic in-flight child-navigation retirement case: hold the child response, detach/replace the owning iframe, verify the navigation is canceled and its candidate Runtime owner is closed, then release the handler and assert no stale commit occurs.
+- [ ] Add a nested-frame variant only if the current direct-child regression exposes a distinct untested path; keep all assertions in `page_test.go`.
+- [ ] Inspect the resulting test for deadlock-safe barriers and bounded timeouts; avoid sleeps as the synchronization mechanism.
+- [ ] Run the focused Frame lifecycle tests and the complete Go suite locally. Do not use CI results as validation.
+
+**Progress:** 10%. The source paths are now consolidated; deterministic runtime coverage is the next required step. No Go tests have been run in this environment.
+
+**Validation status:** Static source changes only. The `page.go` cleanup commit removes the unused helper; compile/test validation is pending.
