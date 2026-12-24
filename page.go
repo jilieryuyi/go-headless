@@ -150,26 +150,25 @@ func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
 }
 
 
-func (p *Page) frameForOwnerElement(element *Element) *Frame {
-	if p == nil || element == nil { return nil }
+func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
+	if p == nil || element == nil || element.node == nil || parent == nil || parent.page != p { return nil }
 	p.frameMu.Lock()
 	defer p.frameMu.Unlock()
-	var find func(*Frame) *Frame
-	find = func(parent *Frame) *Frame {
-		if parent == nil { return nil }
-		for _, child := range parent.children {
-			// Element wrappers are not identity-stable across the parser and
-			// JavaScript DOM bridge. Match the underlying DOM node instead.
-			if child.ownerElement != nil && child.ownerElement.node != nil &&
-				element.node != nil && child.ownerElement.node == element.node &&
-				!child.detached {
-				return child
-			}
-			if found := find(child); found != nil { return found }
+	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) { return nil }
+	for _, child := range parent.children {
+		if child.ownerElement != nil && child.ownerElement.node == element.node && !child.detached {
+			return child
 		}
-		return nil
 	}
-	return find(p.mainFrame)
+	// Frame-tree reconciliation normally creates this child at document commit.
+	// Materialize it on first contentWindow access as a safe fallback for DOM
+	// wrappers whose iframe node became visible before reconciliation completed.
+	child := &Frame{
+		page: p, parent: parent, ownerElement: element,
+		document: newDocument(), url: "about:blank", origin: cloneURL(parent.origin),
+	}
+	parent.children = append(parent.children, child)
+	return child
 }
 
 // sameOriginURL compares the tuple origins used by HTTP(S) documents.
