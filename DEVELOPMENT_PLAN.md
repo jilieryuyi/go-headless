@@ -5984,3 +5984,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Static inspection confirms the matcher has an explicit anchor boundary and the fixture exercises the intended escape-prevention case. The supplied report is still a pre-test compile failure, so it does not demonstrate a regression. Local checkout reconciliation and executable focused/full-suite validation remain pending.
+
+
+## Stage 2864 — :has() detection ignores attribute strings and escaped identifiers (2026-12-24)
+
+- [x] Locate `TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers` in the existing `css_test.go` near related nested-:has() detection regressions; no new test file is needed.
+- [x] Verify the quoted-attribute case contains literal `:has(.x)` text inside an attribute value, which must not be treated as a nested pseudo-class.
+- [x] Verify the escaped-identifier case uses escaped punctuation (`\\:`, `\\(`, `\\)`) in a class identifier; escaped colon/parentheses must not become pseudo-class or function delimiters.
+- [x] Trace `containsCSSHasPseudo`: it consumes complete CSS escapes before interpreting punctuation, enters quoted-string mode while inside an attribute block, and ignores pseudo-like text there.
+- [x] Trace the `:has()` normalization call site: `normalizeCSSCompound` invokes nested detection on the function argument before parsing the relative selector list; both supplied forms should pass the detector and continue through normal selector parsing.
+- [x] Confirm the regression report is a package compile failure at `javascript.go:459:9` and `:498:5`; the test body did not run, so no assertion failure is established.
+- [x] Recheck remote `main` `javascript.go`: `ownerErr` is used for owner creation and the later `err` is scoped to an `if` initializer. The local diagnostics still do not match the fetched remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test with the existing nested-:has() detection, escaped identifier, attribute-string, and malformed-selector regressions.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Static inspection supports both intended false-positive exclusions and the downstream relative-selector parsing path. The supplied test run stops at package compilation, so runtime behavior remains unverified; local checkout reconciliation and executable focused/full-suite validation are pending.
