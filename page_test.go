@@ -14662,6 +14662,24 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
 	}
 
+	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete].join(':')`)
+	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
+	if got, want := fmt.Sprint(value), "updated-directly-on-page-a1:undefined:undefined"; got != want {
+		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
+	}
+
+	if _, err := pageA1.Eval(context.Background(), `localStorage.sealSnapshot = 'before-seal'; Object.seal(localStorage)`); err != nil {
+		t.Fatalf("seal first page Storage: %v", err)
+	}
+	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('sealSnapshot', 'updated-after-seal')`); err != nil {
+		t.Fatalf("update sealed Storage entry through second page: %v", err)
+	}
+	value, err = pageA1.Eval(context.Background(), `[Object.isSealed(localStorage), localStorage.sealSnapshot, localStorage.getItem('sealSnapshot')].join(':')`)
+	if err != nil { t.Fatalf("inspect sealed Storage property: %v", err) }
+	if got, want := fmt.Sprint(value), "true:updated-after-seal:updated-after-seal"; got != want {
+		t.Fatalf("sealed Storage shared value = %q, want %q", got, want)
+	}
+
 	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('freezeSnapshot', 'before-freeze'); Object.freeze(localStorage)`); err != nil {
 		t.Fatalf("freeze second page Storage: %v", err)
 	}
