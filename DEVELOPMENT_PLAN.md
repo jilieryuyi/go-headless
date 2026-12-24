@@ -5046,3 +5046,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally after the new regression. Ignore all CI results.
 
 **Progress:** 80%. The missing in-flight descendant cancellation assertion is now committed to main. Local focused and full-suite verification remain pending; no CI result is used.
+
+
+## Stage 2794 — Assert recursive detach retires descendant Parser Runtimes (2026-12-24)
+
+- [x] Extend the existing TestChildFrameNavigationDetachesNestedDescendantFrames in page_test.go instead of creating another test file.
+- [x] Navigate the grandchild Frame to commit a real Parser Runtime before replacing its ancestor Document.
+- [x] Assert recursive detach clears the grandchild parserSession and runtimeCancel fields and closes the former Runtime owner's done channel.
+- [x] Keep nested Frame lifecycle and Runtime retirement assertions together in page_test.go.
+- [ ] Run focused Stage 2792–2794 nested Frame tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and update all dependent stage statuses from the actual result. Ignore all CI results.
+
+**Progress:** 80%. The recursive Runtime retirement assertion is committed to main; local execution and verification remain pending.
