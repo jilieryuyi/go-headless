@@ -4365,9 +4365,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `WindowProxy.DocumentFor(caller)` as a host-side same-origin access gate. It rejects nil/unrelated Page proxies, detached Frames, cross-origin tuples, and missing target Documents; initial inherited about:blank origins allow access, and successful cross-origin navigation revokes it.
 - [x] Extend the existing `TestFrameInitialAboutBlankInheritsCreatorOrigin` coverage for bidirectional same-origin Document access, cross-origin denial, unrelated Page denial, and detached-target denial. Keep tests in `page_test.go`.
 - [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main`; host-side `DocumentFor` gate is user-verified. Ignore CI results.
-- [ ] Do not expose `DocumentFor` as a JavaScript object yet: a child Document bridge must respect Runtime-owner serialization and must never pass child Runtime values into the parent Runtime.
+- [x] Preserve the no-cross-Runtime-value boundary while adding the JavaScript `iframe.contentDocument` facade: metadata and DOM query methods dispatch to the child Runtime owner and return Go-owned snapshots only; never expose the raw `Document`, child Runtime, or child DOM wrappers in the parent Runtime. Implemented in `page.go` and `javascript.go`, with regression coverage in the existing `page_test.go`. Local full-suite verification is still pending after the reported package timeout.
 
-**Progress:** child parser-script classification parity 100% user-verified. Host-side origin-checked Document access 100% implemented and user-verified. JavaScript cross-frame DOM bridge and WindowProxy property enforcement remain pending.
+**Progress:** child parser-script classification parity 100% user-verified. Host-side origin-checked Document access implemented and previously user-verified. The safe JavaScript `contentDocument` snapshot facade and `contentWindow` proxy are now implemented; latest full-suite verification is blocked by the package-level timeout tracked in Stage 2755.
 
 
 ## 2026-12-24 — Verify guarded Document access and origin continuity
@@ -4386,7 +4386,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Apply the same target/caller correction to the same-origin child-navigation replacement assertion. No production behavior was changed; the failure was in test expectation wiring.
 - [ ] User verification: run `go test ./... -json -timeout=300s` on the updated `main`. Ignore CI results.
 
-**Progress:** Host-side same-origin gate remains implemented; regression expectation correction awaits user verification. JavaScript cross-frame Document bridge remains pending.
+**Progress:** Host-side same-origin gate and target/caller regression correction are implemented. The JavaScript cross-frame Document bridge has since been implemented as a Runtime-safe snapshot facade; full-suite verification on the latest `main` remains pending due to the Stage 2755 timeout.
 
 ## Stage 2755 — Diagnose package-level Go test timeout (2026-12-24)
 
