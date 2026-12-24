@@ -5647,3 +5647,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test -count=1 -run=^TestCSSFunctionalCommentSelectorsReachStylesheetCascade$ -v -parallel=1 -timeout=1m0s .` against the synchronized checkout; if it passes compilation, run the adjacent functional-comment selector tests together and then the full local Go suite. Ignore all CI results.
 
 **Progress:** 70%. The reported build defect is already fixed in current `main`; the failing run is from a checkout that does not contain that fix (or otherwise differs from the current branch snapshot). No CSS implementation change is justified by a test that never compiled. Local focused/full-suite verification remains outstanding.
+
+
+## Stage 2840 — Reconcile escaped-identifier replacement round-trip test with package compile blocker (2026-12-24)
+
+- [x] Inspect `TestCSSFunctionalEscapedIdentifierReplacementRoundTrip` in the existing CSS test file; keep it alongside the related functional-selector and escaped-identifier tests rather than creating a new test file.
+- [x] Confirm the fixture exercises hexadecimal CSS escapes for NULL (`\\0 `) and an out-of-range code point (`\\110000`) inside nested `:has()` / `:is()` selectors, expecting CSS escape decoding to U+FFFD, selector matching, serialization/reparse stability, specificity preservation, and stylesheet cascade application.
+- [x] Inspect `serializeCSSSelectorList` and `serializeCSSSelectorPart`: functional selector branches are serialized recursively through the selector-list path, and internal punctuation markers are restored to escaped punctuation. A literal U+FFFD is valid UTF-8 identifier content and need not be escaped solely because it is the replacement character.
+- [x] Classify the supplied failure accurately: the Go compiler reports the same unrelated `javascript.go:459` / `javascript.go:498` undefined-`err` diagnostics, so the named test never starts and provides no evidence of an escaped-identifier regression.
+- [x] Cross-check current `main` source: the parser Runtime owner constructor already uses `ownerErr` at both locations; the reported diagnostics therefore indicate a stale or different test-runner checkout, not current remote source.
+- [ ] Synchronize the local test runner to current `origin/main` while preserving uncommitted work; verify HEAD, branch, worktree status, and local `javascript.go` around the constructor.
+- [ ] Run this named test and the neighboring functional escaped-identifier / selector serialization tests together after compilation succeeds; then run the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. Test intent and the relevant serializer path are reviewed. Execution remains blocked by a compiler failure in the supplied checkout; no CSS production change or new test file is warranted until the checkout is reconciled and the test actually runs.
