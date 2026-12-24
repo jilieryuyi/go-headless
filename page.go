@@ -79,6 +79,7 @@ type Frame struct {
 	ownerElement *Element
 	document     *Document
 	url          string
+	origin       *url.URL
 	detached     bool
 	resources    []*ResourceResponse
 	resourceErrors []error
@@ -120,6 +121,23 @@ func sameOriginURL(left, right *url.URL) bool {
 	leftPort, leftOK := port(left)
 	rightPort, rightOK := port(right)
 	return leftOK && rightOK && leftPort == rightPort
+}
+
+
+// sameOriginFrame reports whether two attached Frames have the same effective
+// tuple origin. Initial about:blank Frames inherit their creator's origin;
+// a successful child navigation replaces that inherited origin at commit.
+func sameOriginFrame(left, right *Frame) bool {
+	if left == nil || right == nil || left.page == nil || left.page != right.page {
+		return false
+	}
+	page := left.page
+	page.frameMu.Lock()
+	defer page.frameMu.Unlock()
+	if left.detached || right.detached || !page.containsFrameLocked(page.mainFrame, left) || !page.containsFrameLocked(page.mainFrame, right) {
+		return false
+	}
+	return sameOriginURL(left.origin, right.origin)
 }
 
 // Page returns the Page that owns this frame.
@@ -591,6 +609,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		f.runtimeCancel = runtimeCancel
 		f.document = doc
 		f.url = finalURL.String()
+		f.origin = cloneURL(finalURL)
 		f.resources = append([]*ResourceResponse(nil), childResources...)
 		f.resourceErrors = append([]error(nil), childResourceErrors...)
 		retiredFrames = page.syncChildFramesLocked(f, doc)
@@ -805,6 +824,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		}
 		child.page = p
 		child.parent = parent
+		child.origin = cloneURL(parent.origin)
 		child.ownerElement = element
 		child.children = nil
 		child.detached = false
@@ -847,7 +867,7 @@ func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
 		}
 		child := &Frame{
 			page: p, parent: frameParent, ownerElement: element,
-			document: newDocument(), url: "about:blank",
+			document: newDocument(), url: "about:blank", origin: cloneURL(frameParent.origin),
 		}
 		frameParent.children = append(frameParent.children, child)
 		created[element.node] = child
@@ -917,7 +937,7 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	if !p.containsFrameLocked(p.mainFrame, parent) {
 		return nil, errors.New("goheadless: parent frame is not attached to this page")
 	}
-	child := &Frame{page: p, parent: parent, document: newDocument()}
+	child := &Frame{page: p, parent: parent, document: newDocument(), url: "about:blank", origin: cloneURL(parent.origin)}
 	parent.children = append(parent.children, child)
 	return child, nil
 }
@@ -1405,6 +1425,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
 	p.current = finalURL
+	if p.mainFrame != nil {
+		p.mainFrame.origin = cloneURL(finalURL)
+	}
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
