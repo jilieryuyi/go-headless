@@ -1,3 +1,12 @@
+## Build-failure correction — raster shared-edge test identifiers (2026-12-24)
+
+- [x] Corrected stage-specific test identifiers for Stages 2575–2579 to match their fixtures: 158/3 through 162/3.
+- [x] Confirmed all exact-subnormal shared-edge regression test declarations in the fetched `raster_test.go` are unique.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`.
+- Note: the reported build failure is not a passing test result; Stage 2579 remains unverified until the corrected suite passes.
+
+---
+
 ## Stage 2579 — Add positive 162/3 exact-subnormal shared-edge coverage (2026-12-24)
 
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=162x/3.
