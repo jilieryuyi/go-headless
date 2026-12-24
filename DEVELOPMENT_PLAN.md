@@ -1,3 +1,17 @@
+## Stage 2604 — Verify Symbol-keyed Storage Proxy invariants (2026-12-24)
+
+- [x] Confirm the runtime exposes dedicated Symbol traps for get/set/has/define/delete and own-property descriptors.
+- [x] Confirm Storage Proxy leaves Symbol operations on the ordinary target rather than coercing Symbols into Storage string keys.
+- [x] Preserve target Symbol keys in `ownKeys` alongside virtual Storage string keys.
+- [x] Add regression coverage for non-configurable Symbol descriptors, `Reflect.ownKeys`, `Object.getOwnPropertySymbols`, assignment rejection, and deletion rejection in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Next: audit numeric-index traps and Proxy invariant behavior for canonical integer-like Storage keys.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% audit and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2603 — Enforce Storage Proxy extensibility invariants (2026-12-24)
 
 - [x] Expose `Object.IsExtensible()` and `Object.PreventExtensions()` through the Go runtime wrapper.
