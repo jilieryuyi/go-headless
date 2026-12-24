@@ -1993,3 +1993,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] CSS `:dir(auto)` 双向文本控制字符用例 `TestCSSDirAutoBidiMarksAndIsolateControls`：用户报告的隔离命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认测试已存在于现有 `css_test.go`（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`），覆盖 LRM/RLM 强方向字符、isolate initiators 与 PDI 不作为强方向字符、首个强字符决定 `dir=auto`，并通过 `:dir()` 与 `:is()`、`:not()`、`:has()` 组合匹配验证方向传播。远程 `main/page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）报错对应区域为 JS Runtime 执行与解锁逻辑，不存在所报未使用变量。归类为本地工作区源码漂移造成的共同编译阻塞；不修改 bidi/dir 实现、不新增测试文件。待本地保护未提交修改并安全同步 `origin/main` 后，集中验证 `:dir(auto)` 与 Unicode bidi 控制字符用例。测试状态待执行；忽略 CI 结果。
+
+
+- [x] CSS `:dir(auto)` 深层 DOM 首强字符遍历用例 `TestCSSDirAutoFirstStrongTraversalDeepDOM`：用户报告的隔离命令仍在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认用例已在现有 `css_test.go`（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`）：构造 12,000 层嵌套 DOM，验证先遇到的深层 RTL 强字符优先于后续 LTR；同时覆盖后代 `bdi` 排除、根节点自身为 `bdi` 时不排除，以及后代 `dir` 边界。远程 `main/page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）对应行仍为 JS Runtime 执行与解锁逻辑，无所报未使用变量。归入既有本地工作区源码漂移共同编译阻塞批次；不修改 CSS bidi 实现、不新增测试文件。待本地安全同步后，与 `:dir(auto)` 控制字符、深层/宽 DOM 遍历用例集中验证。测试状态待执行；忽略 CI 结果。
