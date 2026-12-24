@@ -7132,3 +7132,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. The in-flight removal test now exercises both sides of the detach boundary: cancellation of the candidate navigation and synchronous retirement of the previously committed Runtime owner, while preserving the last committed Document/URL snapshot. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2934 — Verify nested Runtime retirement during ancestor replacement (2026-12-25)
+
+- [x] Extend the existing `TestChildFrameReplacementCancelsNestedDescendantNavigation` in `page_test.go` to commit a stable grandchild Document and Runtime before starting a second, blocked navigation.
+- [x] Replace the ancestor child Document while the grandchild request is in flight and verify the candidate navigation and HTTP request are canceled.
+- [x] Assert the previously committed grandchild Runtime owner exits, Runtime fields are cleared, and its last committed Document/URL snapshot remains intact after recursive detach.
+- [x] Keep the regression in the existing nested Frame lifecycle test; no new test file or production API.
+- [ ] Run focused nested Frame detach/replacement and Page.Close lifecycle tests locally.
+- [ ] Run focused async script/microtask and async-before-window-load regressions in `page_pipeline_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 70%. The nested ancestor-replacement test now verifies cancellation of a grandchild's in-flight candidate and retirement of its previously committed Runtime owner, while preserving the detached Frame's last committed snapshot. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
