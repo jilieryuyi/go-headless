@@ -15,7 +15,7 @@
 - [x] Add a separate `Document` mutation observer protected by `observerMu`; install it only when a candidate becomes the active committed Document, snapshot it under a read lock, and invoke it after releasing the observer lock. Detached-node mutations remain filtered by `Element.notifyChange`. Page dispatch is deferred while the Runtime owner is executing.
 - [x] Begin the implementation incrementally despite the still-open Stage 2632 test diagnosis; keep all test and race-validation acceptance items open, and do not represent the changes as verified.
 
-**Implementation progress:** persistent observer, active-document reconciliation, stable handles for continuously connected iframe nodes, Frame accessor locking, and Close detachment implemented; focused regression partially added. Package tests, race validation, same-element reinsert, nested iframe, and reparenting coverage remain open. Stage 2632 remains unverified.
+**Implementation progress:** persistent observer, active-document reconciliation, stable handles for continuously connected iframe nodes, Frame accessor locking, Close detachment, and focused insert/remove/reinsert/nested/reparenting regressions are committed. All verification remains pending: no package tests or race tests have been executed in this remote editing session. Stage 2632 remains unverified, and DOM graph synchronization under simultaneous JS/Go writes remains a known hardening item.
 
 ---
 
