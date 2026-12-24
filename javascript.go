@@ -1140,6 +1140,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			} else if !ran {
 				return nil, fmt.Errorf("%w: script task %d was not scheduled", errScriptExecutionInfrastructure, index+1)
 			}
+			// The Runtime task may finish concurrently with navigation/observer
+			// cancellation. Recheck on the owner thread before publishing this
+			// execution in candidate diagnostics; the outer check after doForGeneration
+			// is too late because the record would already have been appended.
+			if err := scriptCtx.Err(); err != nil {
+				return nil, fmt.Errorf("goheadless: script execution canceled before recording: %w", err)
+			}
 			// Only successfully completed classic scripts are published as
 			// executed candidate scripts. A thrown exception must not make a
 			// failed script look like a successful execution in diagnostics.
