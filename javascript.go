@@ -343,6 +343,7 @@ type parserScriptExecutionSession struct {
 // parser session. Keeping these dependencies explicit lets child Frames own
 // isolated Runtime realms without borrowing the Page's active JavaScript owner.
 type parserScriptExecutionHost struct {
+	frame *Frame
 	ownerContext context.Context
 	localStorage func(*url.URL) (*Storage, error)
 	sessionStorage func() *Storage
@@ -356,6 +357,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
 	}
 	host := parserScriptExecutionHost{
+		frame: p.mainFrame,
 		ownerContext: context.Background(),
 		localStorage: func(originURL *url.URL) (*Storage, error) {
 			if originURL == nil { return NewStorage(), nil }
@@ -410,7 +412,7 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		if storageErr != nil { return fmt.Errorf("goheadless: initialize parser localStorage: %w", storageErr) }
 		sessionStorage := host.sessionStorage()
 		if sessionStorage == nil { return fmt.Errorf("goheadless: initialize parser sessionStorage: host is closed") }
-		bridge = newJSDOMBridge(runtime, doc, localStorage, sessionStorage)
+		bridge = newJSDOMBridge(runtime, doc, localStorage, sessionStorage, host.frame)
 		session.bridge = bridge
 		bridge.eventLoop = session.eventLoop
 		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
@@ -1946,6 +1948,8 @@ type browserAbortSignalState struct {
 }
 
 type jsDOMBridge struct {
+	frame                   *Frame
+	windowProxies           map[*xhtml.Node]*headlessjs.Object
 	runtime                 *headlessjs.Runtime
 	localStorage            *Storage
 	sessionStorage          *Storage
@@ -1968,8 +1972,8 @@ type jsDOMBridge struct {
 	closed                  bool
 }
 
-func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorage, sessionStorage *Storage) *jsDOMBridge {
-	return &jsDOMBridge{
+func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorage, sessionStorage *Storage, frames ...*Frame) *jsDOMBridge {
+	bridge := &jsDOMBridge{
 		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
 		localStorage: localStorage, sessionStorage: sessionStorage,
 		elements: make(map[*xhtml.Node]*headlessjs.Object),
@@ -1979,6 +1983,8 @@ func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorag
 		abortSignalStates: make(map[*headlessjs.Object]*browserAbortSignalState),
 		abortControllerSignals: make(map[*headlessjs.Object]*headlessjs.Object),
 	}
+	if len(frames) > 0 { bridge.frame = frames[0] }
+	return bridge
 }
 
 func (b *jsDOMBridge) install() error {
@@ -3173,6 +3179,28 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		if err := element.Remove(); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
+
+	if strings.EqualFold(element.TagName(), "iframe") {
+		if err := object.DefineAccessorProperty("contentWindow", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
+			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
+			child := b.frame.page.frameForOwnerElement(element)
+			if child == nil { return headlessjs.Null() }
+			if existing := b.windowProxies[element.node]; existing != nil { return existing }
+			proxy := rt.NewObject()
+			windowProxy := child.WindowProxy()
+			if windowProxy == nil { return headlessjs.Null() }
+			if err := proxy.DefineAccessorProperty("closed", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.Closed()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+			if err := proxy.DefineAccessorProperty("url", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.URL()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+			if err := proxy.Set("navigate", func(call headlessjs.FunctionCall) headlessjs.Value {
+				if len(call.Arguments) < 1 { panic(rt.NewTypeError("WindowProxy.navigate requires a URL")) }
+				if err := windowProxy.Navigate(context.Background(), call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+				return headlessjs.Undefined()
+			}); err != nil { panic(err) }
+			if err := proxy.Set("sameOrigin", func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.SameOrigin(child.WindowProxy())) }); err != nil { panic(err) }
+			b.windowProxies[element.node] = proxy
+			return proxy
+		}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+	}
 
 	if err := object.Set("getAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getAttribute")
