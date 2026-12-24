@@ -210,6 +210,10 @@ const (
 	ResourceKindMedia
 )
 
+// ResourceKindScript is retained as a compatibility alias for callers using
+// the earlier generic name for classic script resources.
+const ResourceKindScript ResourceKind = ResourceKindClassicScript
+
 func (k ResourceKind) String() string {
 	switch k {
 	case ResourceKindDocument: return "document"
