@@ -2204,3 +2204,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the isolated test reaches its intended assertions, run adjacent parser-blocking async error, microtask, and lifecycle tests. Ignore all CI results.
 
 **本次状态：** 当前远程测试夹具已经包含完整 BrowserContext/localStorage/sessionStorage；失败日志与已检查源码不一致。本轮仅记录复现与构建产物核验待办，不修改测试或生产代码。
+
+
+## 2026-12-24 — Async HTTP failure during deferred fetch reports missing context at parser-session creation
+
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` in current remote `main`.
+- [x] Confirm the target test's `Page` fixture already contains a non-nil `BrowserContext`, non-nil `Browser`, localStorage map, and page `sessionStorage` before `newParserScriptExecutionSession`.
+- [x] Trace the reported error path: `newParserScriptExecutionSession` calls `p.browserContext.LocalStorage(...)`; `BrowserContext.LocalStorage` emits the exact reported "browser context is not initialized" error only when its receiver or browser pointer is nil. Neither is nil in the checked-in target fixture.
+- [x] Compare with the previous parser-session initialization report: this is another failure from the same prebuilt test executable path/build batch, while current `main` already has the required fixture setup. Do not add redundant setup or modify runtime initialization without a fresh-source reproduction.
+- [ ] Synchronize local checkout to latest `origin/main` (inspect and preserve local changes), rebuild the test binary from that exact checkout, and verify its source/build provenance.
+- [ ] Re-run `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` and the async-execution-failure/microtask parser-session test. If a freshly built binary still fails, capture the exact Page pointer/context/browser state immediately before session creation and investigate any mutation/race.
+- [ ] Run deferred-fetch HTTP-failure and async/defer lifecycle regressions. Ignore all CI results.
+
+**本次状态：** 已核对测试夹具及 LocalStorage 错误条件；当前远程源码中的上下文非空，失败更符合旧测试二进制/源码快照不一致。本轮只更新计划，不改测试或生产代码；本地重建复测待执行。
