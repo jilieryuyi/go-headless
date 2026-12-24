@@ -3272,6 +3272,13 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 				if err := node.Set("textContent", snapshot.TextContent); err != nil { panic(err) }
 				return node
 			}
+			if err := facade.Set("getElementById", func(call headlessjs.FunctionCall) headlessjs.Value {
+				requireArguments(call, 1, "Document.getElementById")
+				snapshot, found, err := target.GetElementByIDSnapshot(context.Background(), caller, generation, call.Argument(0).String())
+				if err != nil { panic(rt.NewGoError(err)) }
+				if !found { return headlessjs.Null() }
+				return elementValue(snapshot)
+			}); err != nil { panic(err) }
 			if err := facade.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.querySelectorAll")
 				snapshots := querySnapshots(call.Argument(0).String())
