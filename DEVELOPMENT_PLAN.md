@@ -1934,3 +1934,5 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] Triage `TestCSSDatalistDescendantsAreBarredFromConstraintValidation`：用户提供的隔离测试命令在包编译阶段失败，诊断为本地 `page.go:1280:2: declared and not used: doc`，因此该测试函数尚未执行。已核对当前远程 `main`：`page.go` blob 为 `34768bf2967f7a61d399dafb928d4e91fbcba1ca`，对应 `Page.Eval` 代码使用 `owner, generation := p.jsOwner, p.jsGeneration`，不存在未使用的 `doc`；对应测试已存在于 `css_validity_container_test.go`，覆盖 datalist 后代控件不参与 `:valid`/`:invalid` 及所属 form 的约束验证。该报告与此前重复的本地旧工作区编译诊断一致，不构成 CSS 语义失败；不改动 CSS 或重复修复已在远程 main 修正的 Page.Eval。下一步应将本地工作区同步到当前 `origin/main`，检查 `git status --short` 与 `git diff -- page.go`，再运行该隔离测试。测试状态保持“待执行”，CI 结果忽略。
+
+- [x] 合并记录 `TestCSSDatalistDescendantsDoNotInvalidateFieldset` 的重复编译阻塞：用户提供的隔离命令仍在包编译阶段报本地 `page.go:1280:2: declared and not used: doc`，测试函数未执行。已确认该测试已在 `css_validity_container_test.go` 中，与 datalist 后代不参与约束验证、fieldset 聚合有效性的相关用例集中维护；当前远程 `main` 的 `page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）对应位置不存在 `doc` 未使用声明。将本条归入既有“本地工作区未同步”阻塞批次，不新增测试文件、不改 CSS/fieldset 逻辑，也不重复修复远程已修正的 Page.Eval。验证状态仍为待执行；待本地同步到最新 `origin/main` 并检查工作区差异后，再运行该测试及同组 datalist/fieldset 测试。CI 结果忽略。
