@@ -1,3 +1,16 @@
+## Stage 2703 — Nested :not() selector support and specificity consistency (2026-12-24)
+
+- [x] Trace functional-pseudo normalization and identify an explicit nested-`:not()` rejection that contradicted Selectors Level 4 behavior, even though the recursive selector-list parser and specificity calculator already support nested functional arguments.
+- [x] Remove the blanket nested-`:not(` substring rejection; preserve the unforgiving selector-list validation for each `:not()` argument.
+- [x] Add regression coverage in the existing `css_test.go` for nested negation matching, non-matching cases, and cascade precedence driven by the nested argument's ID specificity.
+- [x] Keep tests grouped in the existing CSS selector test file.
+- [ ] Run focused nested-`:not()` tests and the complete CSS test group locally. No local checkout is available in this editing session; CI results remain intentionally ignored.
+- [ ] Continue auditing nested functional-pseudo parsing and invalid-branch behavior after executable tests become available.
+
+**Implementation progress:** defect isolation 100%; production fix 100%; regression test authoring 100%; executable verification 0%. Stage remains in progress pending local Go tests.
+
+---
+
 ## Stage 2702 — CSS relative :scope rewrite compile and token-boundary hardening (2026-12-24)
 
 - [x] Re-review Stage 2701 production source and catch an incorrectly escaped Go rune literal in the generated backslash checks; correct both occurrences to the valid single-backslash rune literal.
