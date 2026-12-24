@@ -55,24 +55,18 @@
 
 ## Stage 2756 — Diagnose repeated package-level Go test timeout (2026-12-24)
 
-- [x] Record the latest local report: `go test ./... -json -timeout=300s` exceeded the runner's 5m15s wall-clock limit and exited 1; no named failing test or goroutine dump was supplied.
-- [x] Verify the current `main` head before attributing the timeout: regression tests from Stage 2755 are present in commit `78e0b9a3932c932f8db55c9ee9d5aa3d89ac068a`; plan update is `8005b5c04e734dbee93fbfcfb9dc9f6933cc421d`.
-- [x] Reconcile existing timeout investigation: a child-Runtime mutation notification vs Page `jsMu` lock-order cycle was previously identified and mitigated with asynchronous notification plus `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock`; it remains unverified as the cause of this timeout.
-- [x] Confirm that the new Stage 2755 assertions are part of the existing `TestIframeContentDocumentExposesRuntimeSafeFacade` in `page_test.go`; no extra test file was added.
-- [ ] Do not make speculative synchronization or timeout changes without a reproducing test name or stack trace. A package-level wall-clock timeout with zero named failures does not identify the blocked goroutine.
-- [ ] On the exact current `main` checkout, first run `go test -v -timeout=30s -run '^TestIframeContentDocumentExposesRuntimeSafeFacade$' .` and `go test -v -timeout=30s -run '^TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock$' .` separately; retain all output.
-- [ ] If both focused tests pass, run `go test -v -timeout=30s .` and capture the last `=== RUN` / `--- PASS` line or the complete `panic: test timed out` goroutine dump. If it only stalls during teardown, preserve the complete dump including all goroutines.
-- [ ] Re-run `go test ./... -json -timeout=300s` only after the stalled test or lock cycle is isolated and fixed; then mark Stage 2755 and this stage verified.
-- [ ] Ignore all CI statuses and results; only local Go test output from the exact checked-out commit counts.
-
-**Progress:** 35% diagnostic reconciliation. The latest timeout is recorded and prior lock-order mitigation reviewed; root cause remains unproven because no final verbose event or goroutine dump is available. No production code changed in this stage.
-
-- [x] Record the repeated user report for this continuation: the same full-suite command again exceeded the 5m15s wall-clock limit; it still contains no named test, final verbose event, or goroutine dump.
-- [x] Trace the main parser Runtime notification path: committed Document mutations call the host notifier, which enters the Page pending queue; wake checkpoints execute on the owner goroutine, but notification draining is deferred to a host goroutine when the owner is executing.
+- [x] Record the repeated local reports: `go test ./... -json -timeout=300s` exceeded the runner's 5m15s wall-clock limit and exited 1; neither report includes a named failing test, final verbose event, compiler diagnostic, or goroutine dump.
+- [x] Verify the current `main` head before attributing the timeout: the iframe facade regressions and `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock` are present in the existing `page_test.go`; no extra test file was added for this work.
+- [x] Trace the main parser Runtime notification path: committed Document mutations call the host notifier, which enters the Page pending queue; wake checkpoints execute on the owner goroutine, while notification draining is deferred to a host goroutine when the owner is executing.
 - [x] Trace asynchronous host-completion delivery: completion callbacks publish into a result channel sized to the number of jobs and acknowledge through a similarly bounded channel; the callback itself does not synchronously acquire Page `jsMu`.
 - [x] Recheck child-frame lock ordering: asynchronous child notifications leave the child owner without waiting for Page `jsMu`; frame reconciliation releases `frameMu` before retiring sessions and waiting for their owners. No concrete Page-lock/owner-close cycle was established by this audit.
-- [ ] Preserve the exact checked-out commit and collect the first stalled test / full timeout goroutine dump using the focused-first commands above. Do not make speculative production changes based only on the wall-clock timeout.
+- [ ] Do not make speculative synchronization or timeout changes without a reproducing test name or stack trace. A package-level wall-clock timeout with zero named failures does not identify the blocked goroutine.
+- [ ] On the exact current `main` checkout, first run `go test -v -timeout=30s -run '^TestIframeContentDocumentExposesRuntimeSafeFacade$' .` and `go test -v -timeout=30s -run '^TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock$' .` separately; retain all output.
+- [ ] If both focused tests pass, run `go test -v -timeout=30s .` and capture the last `=== RUN` / `--- PASS` event or the complete `panic: test timed out` goroutine dump. If it stalls during teardown, preserve the complete dump including all goroutines.
+- [ ] Re-run `go test ./... -json -timeout=300s` only after the stalled test or lock cycle is isolated and fixed; then mark the affected stages verified.
+- [ ] Ignore all CI statuses and results; only local Go test output from the exact checked-out commit counts.
 
+**Progress:** 45% diagnostic reconciliation. The owner notification, wake, completion, child-frame lock, and retirement paths were inspected without finding a confirmed deadlock. Root cause remains unresolved because the repeated timeout reports contain no stalled test or goroutine stack. No production code changed in this stage.
 ---
 
 ## Stage 2755 — Verify iframe Document facade invalidation across navigation and detach (2026-12-24)
@@ -4556,4 +4550,4 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reconfirm the existing `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock` regression remains in `page_test.go`; no new test file is needed. No additional owner-start overlap was confirmed by this audit.
 - [ ] Run focused tests and the full Go test suite locally when a Go execution environment is available.
 
-**Progress:** The broad race hypothesis is narrowed: Eval is already serialized by `jsMu`; async wake/completion callback startup remains the unresolved boundary. No production change is justified until those callback paths and their lock ordering are traced.
+**Progress:** Eval and asynchronous wake/completion callback paths have been traced; none of the inspected callbacks synchronously wait for Page `jsMu`. The specific package timeout remains unexplained without a stalled test or goroutine dump. No production change was justified by this audit.
