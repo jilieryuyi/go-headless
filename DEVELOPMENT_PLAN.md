@@ -1,3 +1,16 @@
+## Stage 2755 — Verify iframe Document facade invalidation across navigation and detach (2026-12-24)
+
+- [x] Extend the existing `TestIframeContentDocumentExposesRuntimeSafeFacade` in `page_test.go`; do not create a new test file.
+- [x] After child navigation, independently exercise stale facade metadata getters (`title`, `URL`, `readyState`), root/body getters, `getElementById`, `querySelector`, and `querySelectorAll`; each operation must fail rather than expose the replacement Document.
+- [x] After iframe detach, independently exercise the same stale facade operations; each operation must fail rather than access a detached browsing context.
+- [ ] Run the complete local Go test suite against the commit containing these regressions and fix any failures before marking this stage verified.
+- [ ] If the runner reports an old line number or stale compile error, confirm its checked-out commit before changing source.
+- [ ] Keep the facade read-only and preserve the existing single-file iframe integration test organization.
+
+**Progress:** 75% test authoring complete; regression cases are committed in `page_test.go`. Runtime verification remains pending. CI results are intentionally ignored.
+
+---
+
 ## Stage 2754 — Expand the read-only iframe Document facade (2026-12-24)
 
 - [x] Fix the reported compile error in the iframe detach regression: `Page.Eval` returns `(Value, error)`, so discard the value explicitly when checking only the error.
