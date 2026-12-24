@@ -2547,6 +2547,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			}
 			return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr)
 		}
+		if err := ctx.Err(); err != nil {
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
+		}
 		if model == nil {
 			return "", fmt.Errorf("goheadless: parse CSS import %s: processor returned an empty model", finalURL.Redacted())
 		}
