@@ -1185,17 +1185,18 @@ func (d *Document) notifyChange() {
 	if d == nil {
 		return
 	}
-	// onChange remains a document-local hook for parser/runtime internals.
-	// Page observers have independent synchronization and are never invoked
-	// while observerMu is held.
-	if d.onChange != nil {
-		d.onChange()
-	}
+	// Reconcile structural observers before dispatching the document-local
+	// Runtime/Page notification. The latter may be queued while a Runtime owner
+	// is executing or may invoke arbitrary user callbacks; neither should delay
+	// invalidating detached frame navigations and parser Runtime owners.
 	d.observerMu.RLock()
 	observer := d.mutationObserver
 	d.observerMu.RUnlock()
 	if observer != nil {
 		observer()
+	}
+	if d.onChange != nil {
+		d.onChange()
 	}
 }
 
