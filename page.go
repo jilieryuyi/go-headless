@@ -2876,7 +2876,7 @@ func (p *Page) notifyChange(document *Document) {
 		// An active Eval owns the queue and will drain it after releasing jsMu.
 		// Starting the async-owner drainer here would let it race the Eval caller,
 		// including callbacks that synchronously re-enter Eval or Navigate.
-		scheduleDispatch := !p.evalActive && owner != nil && owner.executing.Load() && !p.pendingChangeDispatch
+		scheduleDispatch := !p.evalActive && !p.changeDispatchRunning && owner != nil && owner.executing.Load() && !p.pendingChangeDispatch
 		if scheduleDispatch {
 			p.pendingChangeDispatch = true
 		}
