@@ -1,3 +1,15 @@
+
+## Stage 2650 — Confirm the exact main head and isolate remaining verification blockers (2026-12-24)
+
+- [x] Re-query recent repository commits and confirm `main` currently points to `9545c90f46998dd5a8b7fd6427ca8225d217009d`, the Stage 2649 plan-only commit.
+- [x] Confirm the immediately preceding source head is `aae61dfca7a506223de2d1861e648a40d178ed8c`; no newer production-source commit has appeared since the stale-runner triage.
+- [x] Re-open the current plan and verify Stage 2649 remains the active top item and its pending runtime tasks have not been accidentally marked complete.
+- [ ] Run `git fetch origin main`, reset/synchronize the local worktree to the exact branch head, and rebuild with the project's Go toolchain.
+- [ ] Run the focused parser-session and Page Eval tests locally; capture actual test output and update Stage 2648/2649 only from that run.
+
+**Implementation progress:** remote branch-head verification 100%; local worktree synchronization 0%; focused runtime verification 0%. No production changes were made because no current-source failing assertion has been reproduced. CI remains excluded from the decision process.
+
+---
 ## Stage 2649 — Reconcile the 14:40 test-runner failure batch with current main (2026-12-24)
 
 - [x] Group the newly reported parser-session failures (including `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic` and `TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts`) with the Page Eval failures (`TestPageEvalRuntimeRecoversAfterContextCancellation` and `TestPageEvalElementChildMethodsValidateArguments`) by their shared runner build context.
@@ -7,7 +19,7 @@
 - [ ] Synchronize the local runner to the exact latest `main` commit and rebuild before interpreting or acting on this failure batch.
 - [ ] Re-run the focused parser-session and Page Eval groups from that fresh build; update each underlying stage only from reproducible current-source results. Ignore CI results.
 
-**Implementation progress:** stale-runner triage 100%; source/test re-verification 0%. No source changes are justified by this batch alone. Stage 2648's local verification remains pending; no CI status is used.
+**Implementation progress:** stale-runner triage 100%; current-main source/test-definition re-verification 100% (the reported test definitions and their existing module placement were inspected); fresh local build and runtime re-verification 0%. The GitHub repository connection can read and commit repository files but does not provide a local Go execution environment, so the two runtime checkboxes remain open. No source changes are justified by this batch alone. Stage 2648's local verification remains pending; no CI status is used.
 
 ---
 
