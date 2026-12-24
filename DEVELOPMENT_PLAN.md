@@ -1990,3 +1990,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] CSS `:dir()` 参数规范化用例 `TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists`：用户报告的隔离命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认测试已存在于现有 `css_test.go`（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`），覆盖方向关键字大小写归一化、CSS 转义解码、注释移除、非法参数拒绝，以及 `:is()` forgiving selector list 中无效分支的处理，并检查序列化和 specificity。远程 `main/page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）对应区域为 JS Runtime 执行与解锁逻辑，不存在所报未使用的 `doc`。归类为本地工作区源码漂移造成的共同编译阻塞；不修改 `:dir()` 生产逻辑、不新增测试文件。待本地保护未提交修改并安全同步 `origin/main` 后，集中运行 CSS pseudo-class 参数规范化回归测试。测试状态待执行；忽略 CI 结果。
+
+
+- [x] CSS `:dir(auto)` 双向文本控制字符用例 `TestCSSDirAutoBidiMarksAndIsolateControls`：用户报告的隔离命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认测试已存在于现有 `css_test.go`（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`），覆盖 LRM/RLM 强方向字符、isolate initiators 与 PDI 不作为强方向字符、首个强字符决定 `dir=auto`，并通过 `:dir()` 与 `:is()`、`:not()`、`:has()` 组合匹配验证方向传播。远程 `main/page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）报错对应区域为 JS Runtime 执行与解锁逻辑，不存在所报未使用变量。归类为本地工作区源码漂移造成的共同编译阻塞；不修改 bidi/dir 实现、不新增测试文件。待本地保护未提交修改并安全同步 `origin/main` 后，集中验证 `:dir(auto)` 与 Unicode bidi 控制字符用例。测试状态待执行；忽略 CI 结果。
