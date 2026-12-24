@@ -3,6 +3,7 @@
 - [x] Review `cssEscapeEndsNumericDimension` and identify that a decimal point alone could satisfy its previous positional check despite there being no mantissa digits.
 - [x] Require at least one integer or fractional digit before classifying an escaped suffix as a numeric dimension; retain optional sign and exponent handling.
 - [x] Add regression cases to the existing `TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions` table for `.p\\78` and `-.p\\78`, keeping related tests together in `css_test.go`.
+- [x] Verify the new raw-string fixtures contain a single CSS escape introducer (not a doubled backslash).
 - [ ] Run focused CSS tokenizer/shorthand tests and `go test ./...` against `main`; ignore CI results.
 - [ ] Review the original `escaped_dimension_terminator` failure diagnostics when available; these additional malformed-number cases address a concrete predicate defect but do not by themselves prove they were the reported failing input.
 
