@@ -7090,3 +7090,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. Added a focused regression assertion for the reconciliation false-positive boundary. Existing deterministic tests cover request cancellation on detach and stale-commit rejection after parent replacement. Audited the candidate-session cleanup: failed/uncommitted candidates synchronously cancel their Runtime context and call `owner.close()`, which waits for the owner goroutine's `done` signal. The existing `ScriptExecution` seam deliberately exposes only an opaque Runtime, not its owner; no public test-only lifecycle field was added because that would weaken the owner boundary. Remaining work is validation and deciding whether a package-private observer is justified.
 
 **Validation status:** Static source edits only. The regression assertion is committed but not run; compile/test validation is pending.
+
+## Stage 2931 — Prevent child-frame candidate commit after Page.Close (2026-12-25)
+
+- [x] Trace the child navigation candidate Runtime lifetime from newParserScriptExecutionSessionWithHost through parser-script execution, the sessionCommitted guard, and post-commit retirement.
+- [x] Confirm the close/commit serialization boundary: Page.Close publishes page.closed under page.navigation.mu; child commit acquires frame.navigation.mu -> page.navigation.mu and checks !page.closed again while holding frameMu.
+- [x] Add TestChildFrameNavigationDoesNotCommitAfterPageClose beside the existing child-frame lifecycle tests in page_test.go. The test blocks candidate script execution, waits for the closed state to be published, then releases the candidate and asserts that it cannot replace the child Frame's active Document/URL or retain a parser Runtime.
+- [x] Keep the regression in the existing page_test.go; no new test file and no production API/test hook added.
+- [ ] Run the focused Page.Close/child navigation lifecycle tests, including TestChildFrameNavigationOwnsAndRetiresParserRuntime, TestChildFrameRemovalCancelsInFlightNavigation, and TestChildFrameNavigationDoesNotCommitAfterPageClose.
+- [ ] Run the async script/microtask and async-before-window-load regressions in page_pipeline_test.go.
+- [ ] Run go test ./... -json -timeout=300s locally. Record local results only; ignore CI.
+
+**Progress:** 70%. Static control-flow review confirms the Page-close publication and child commit use a shared navigation mutex boundary, and the new regression holds an uncommitted candidate Runtime across that boundary to verify that close wins without publishing candidate state. The regression is committed but not yet executed. Runtime validation is outstanding; no test pass is claimed.
+
+**Validation status:** GitHub source inspection only. A local clone/test attempt could not reach github.com because the execution environment has no DNS/network access. CI results are intentionally ignored.
