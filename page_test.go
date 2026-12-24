@@ -158,6 +158,11 @@ func TestBrowserContextLocalStorageIsOriginScopedAndContextIsolated(t *testing.T
 	b, err := first.LocalStorage("https://example.com/another")
 	if err != nil { t.Fatal(err) }
 	if a != b { t.Fatal("equivalent origins did not share LocalStorage") }
+	httpDefault, err := first.LocalStorage("HTTP://EXAMPLE.COM:080/any")
+	if err != nil { t.Fatal(err) }
+	httpCanonical, err := first.LocalStorage("http://example.com")
+	if err != nil { t.Fatal(err) }
+	if httpDefault != httpCanonical { t.Fatal("default HTTP port was not canonicalized") }
 	a.SetItem("token", "first-context")
 	if got, ok := b.GetItem("token"); !ok || got != "first-context" { t.Fatalf("same-origin value = %q, %v", got, ok) }
 	otherOrigin, err := first.LocalStorage("https://sub.example.com")
