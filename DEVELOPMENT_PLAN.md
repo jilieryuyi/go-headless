@@ -1,3 +1,18 @@
+## Stage 2692 — Storage named/indexed-property regression assertion audit (2026-12-24)
+
+- [x] Re-read the complete `TestPageJavaScriptWebStorageNamedAndIndexedProperties` body on current `main` (98 lines); confirm coverage is colocated in the existing `page_test.go` module test file.
+- [x] Verify numeric-key coverage distinguishes canonical array-index-like keys (`"0"`, `"2"`) from noncanonical numeric strings (`"01"`, `"-0"`, `"4294967295"`), and checks both Proxy property access and backing Storage API access.
+- [x] Verify `Reflect.defineProperty` and deletion assertions cover indexed-key creation/removal, while descriptor checks cover value, writable, enumerable, configurable, and own-key visibility.
+- [x] Verify `Object.preventExtensions` assertions distinguish the non-extensible Proxy target from the still-mutable Storage backing area: existing virtual keys remain readable, later backing keys remain retrievable but are not exposed as own properties, and removal/clear update backing state.
+- [x] Verify the test cross-checks JavaScript Storage behavior against Go `BrowserContext.LocalStorage`, then checks named-key deletion updates Storage length and deleting an own method shadow reveals the inherited prototype method.
+- [x] No contradiction or independently reproducible defect was established by reading the current assertions; no speculative production edit or duplicate test was added.
+- [ ] Run `go test . -run '^TestPageJavaScriptWebStorageNamedAndIndexedProperties$' -count=1 -v` against a fresh checkout of the exact current `main` SHA, then run the grouped Stage 2691 Storage/Proxy regression selection. Record exact local output; ignore CI.
+- [ ] Resume the remaining Stage 2691 grouped Runtime-owner and navigation-pipeline test runs after the checkout/network blocker is removed.
+
+**Implementation progress:** Storage named/indexed-property assertion audit 100%; test-file consolidation review 100%; fresh executable verification 0% (blocked by the unresolved checkout/network issue documented in Stage 2683). No test pass is claimed.
+
+---
+
 ## Stage 2691 — Consolidated local verification backlog and execution gate (2026-12-24)
 
 - [x] Reconcile the latest main history: Stages 2683–2690 are present; the newest completed work is a static Runtime-owner/Promise-job generation-boundary audit, not a fresh Go test run.
