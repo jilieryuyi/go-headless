@@ -1,3 +1,19 @@
+## Stage 2611 — Cross-page synchronization for non-extensible Storage proxies (2026-12-24)
+
+- [x] Identify a real coherence gap: after one page calls `Object.preventExtensions(localStorage)`, its Storage keys are materialized on that page's Proxy target and removed from the shared backing area.
+- [x] Confirm mutations issued through another page's Storage API previously synchronized only the calling page's Proxy, leaving the first page's materialized values stale.
+- [x] Change Storage API synchronization to visit every registered Proxy backed by the same `*Storage` area; update writable materialized values and delete configurable materialized keys on remove/clear.
+- [x] Keep non-configurable properties intact when target deletion is rejected; do not weaken ordinary JavaScript property invariants.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` to cover cross-page `setItem`, `removeItem`, and `clear` after one page prevents extensions.
+- [x] Preserve the existing one-file-per-module test organization.
+- [ ] Await focused test execution and full package verification; GitHub file editing does not execute Go tests.
+- [ ] Continue diagnosing the externally imposed approximately 150-second full-suite cutoff independently of this Storage fix.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: production fix and regression-test authoring complete (100%); runtime verification pending.
+
+---
+
 ## Stage 2610 — Verify same-context cross-page Storage property coherence (2026-12-24)
 
 - [x] Audit the Storage Proxy read/has/descriptor/ownKeys paths: unmaterialized named properties read from the shared Storage backing area on each operation.
