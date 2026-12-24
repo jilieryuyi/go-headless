@@ -1964,3 +1964,5 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] 直接维护 `main`；不新增测试文件；忽略所有 CI 结果。
 
 **状态：** 根因定位为本地构建源码与当前远程 `main` 不一致，远程源码静态核查完成；本地同步及测试验证待完成。该用例未执行，不能标记为通过或 CSS 功能失败。
+
+- [x] 同一本地编译阻塞批次追加 `TestCSSDefaultCheckedAndSelectedContentAttributes`：用户报告的隔离测试在 package build 阶段仍因本地 `page.go:1280:2: declared and not used: doc` 失败，测试函数未执行。再次核对远程 `main` 的 `page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），该位置仍处于 `Page.Eval` 且没有未使用的 `doc` 声明；本次不对 CSS default/checked/selected 内容属性语义作失败判断，也不修改 CSS 实现。该测试加入既有 default/checked/selected 状态回归批次，待本地工作区同步并解除编译阻塞后统一运行；不新增测试文件。CI 结果忽略。
