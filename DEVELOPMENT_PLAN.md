@@ -7043,3 +7043,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. The source-level trace establishes that fetch workers never execute JavaScript and that event-loop closure is coupled to parser Runtime-owner cleanup. Async completion processing remains on the navigation goroutine and re-enters the owner through the generation-checked request channel. This rules out a direct worker-versus-event-loop data race, but it does not establish why the failing navigation observes a retired owner. The decisive missing evidence is the exact local wrapped error and owner/session identity at the first failed completion. No speculative production change or test pass is claimed.
 
 **Validation status:** Static source audit only. Go tests were not executable through the GitHub repository interface in this session. CI results are intentionally ignored.
+
+## Stage 2928 — Verify async fetch handoff and script-error microtask checkpoints (2026-12-25)
+
+- [x] Trace `startAsyncScriptResourceFetches`: workers fetch only; successful results and non-recoverable handoff failures enter the Runtime-owner completion queue; recoverable network/HTTP failures can publish directly to the buffered result stream.
+- [x] Verify accepted owner completions publish exactly one terminal result through either `apply` or `discard`, and acknowledge handoff delivery separately from network-worker completion.
+- [x] Verify the navigation goroutine is the only consumer that commits async resources, invokes `execute`, and dispatches script-element error events.
+- [x] Verify `dispatchScriptError` dispatches the non-bubbling/non-cancelable error event and immediately calls `performMicrotaskCheckpoint` before parser scheduling advances. This is the required ordering for the async error-listener microtask regression.
+- [x] Verify the async load regression explicitly holds a successful async fetch, checks navigation has not returned before release, and asserts async execution, DOMContentLoaded observation, and load observation.
+- [ ] Obtain a fresh local run of the focused tests with the watchdog diagnostic output if a test exceeds its timeout; record `phase`, owner `done/executing`, completion queue depth, and goroutine stack at the first hang.
+- [ ] If the focused tests still fail, classify the first failure as (a) worker fetch not finishing, (b) accepted completion not being applied/discarded, (c) result not being consumed by navigation, (d) owner request rejected, or (e) error-event/microtask ordering; add assertions only at the demonstrated boundary.
+- [ ] Keep any new assertions in `page_pipeline_test.go`; retain Frame Runtime retirement tests in `page_test.go`. Do not create additional test files.
+- [ ] Make a production fix only for a reproduced broken handoff/order. Run focused tests and the full Go suite locally; ignore CI.
+
+**Progress:** 60%. The source trace now covers the entire async-fetch-to-navigation path, including owner-queue acknowledgement and the exact error-event microtask checkpoint. The implementation contains explicit terminal publication for both accepted and rejected owner handoffs, and the existing async regression already asserts the critical event/microtask ordering. No missing checkpoint or worker-side JavaScript execution was found in this pass. The remaining unknown is the concrete local failure boundary, which cannot be inferred from the test name or static source alone.
+
+**Validation status:** Static source audit only; no Go tests executed. Stages 2925–2928 remain runtime-unverified. CI results are intentionally ignored.
