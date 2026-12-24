@@ -2240,7 +2240,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			keys := make([]string, 0, storage.Length())
 			for index := 0; index < storage.Length(); index++ {
 				key, ok := storage.Key(index)
-				if ok { keys = append(keys, key) }
+				if ok && !hasPrototypeString(key) { keys = append(keys, key) }
 			}
 			for _, key := range keys {
 				if hasOwnString(key) || hasPrototypeString(key) { continue }
