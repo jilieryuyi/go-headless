@@ -1,3 +1,32 @@
+## Stage 2612 — Runtime-safe reads for materialized Storage properties (2026-12-24)
+
+- [x] Reject bridge-local cross-Page synchronization: each Page owns a distinct JavaScript Runtime, so another Page's JS target must never be mutated from this bridge.
+- [x] Make reads of configurable Storage properties materialized by `Object.preventExtensions` consult the shared `*Storage` backing area on every access.
+- [x] Make own-property descriptors report the current backing value (or `undefined` after removal/clear) while retaining the target's required own-key/descriptor shape for Proxy invariants.
+- [x] Keep non-configurable materialized properties on the ordinary target-value path; do not return a value that would violate a non-configurable, non-writable property invariant.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` for cross-Page `setItem`, `removeItem`, and `clear` after one Page prevents extensions.
+- [ ] Await focused Storage test and package-level verification; no Go test was run through the GitHub editing interface.
+- [ ] Continue the full-suite timeout isolation described below; do not claim that a code change fixes an external runner cutoff.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** production path and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Full-suite timeout isolation — 2026-12-24
+
+- [x] Preserve the exact reported command: `go test ./... -count=1 -v -timeout 300s`; reported process cutoff remains approximately 150 seconds, earlier than Go's configured timeout.
+- [x] Confirm the repository contains 83 Go test files across multiple packages; large root-package test sources include `css_test.go` (~1.15 MB), `raster_test.go` (~893 KB), `layout_test.go` (~867 KB), `page_pipeline_test.go` (~616 KB), and `page_test.go` (~554 KB). These are workload indicators, not proof of a specific slow test.
+- [x] Confirm the pinned Test262 fixture test executes a small, fixed set of 9 fixtures; the separate legacy `TestTC39` suite skips unless `js/testdata/test262` exists locally. The repository tree does not track that external checkout.
+- [ ] Do not infer a deadlock or blame a package without the final test name/package or a Go timeout stack.
+- [ ] Isolate with separate invocations, each below the runner cap: `go test . -count=1 -v -timeout 120s`; `go test ./js -count=1 -v -timeout 120s`; then the remaining leaf packages individually (for example `./internal/html5`, `./internal/html5/atom`, `./js/ast`, `./js/file`, `./js/ftoa`, `./js/ftoa/internal/fast`, `./js/parser`, `./js/test262`, `./js/token`, `./js/unistring`), skipping any path not returned by `go list ./...`.
+- [ ] For any single package that still stalls, rerun only that package with `-timeout 90s` and capture the emitted last test plus Go goroutine dump. If each package passes separately but `./...` exceeds 150 seconds, this is aggregate suite duration versus runner cap, not a single stuck test.
+- [x] Ignore all CI status/results as requested.
+
+**Diagnosis status:** unresolved. The repository structure supports package-by-package isolation; no execution trace currently identifies the package or test responsible.
+
+---
+
 ## Stage 2611 — Cross-page frozen Storage consistency investigation (2026-12-24)
 
 - [x] Inspect the Storage Proxy materialization and synchronization paths.
