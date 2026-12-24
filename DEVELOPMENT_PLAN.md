@@ -5104,3 +5104,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally; update dependent stage statuses only from actual test output. Ignore all CI results.
 
 **Progress:** 80%. The post-close descendant navigation regression is committed to main; local test execution and validation remain pending.
+
+
+## Stage 2799 — Cancel in-flight child Frame navigation during Page shutdown (2026-12-24)
+
+- [x] Add a regression that pauses a child Frame's candidate HTTP response after its last successful navigation.
+- [x] Verify Page.Close cancels the active child-frame request and the navigation returns an error instead of committing.
+- [x] Verify the child's last committed Document and URL snapshots remain unchanged and its Frame is detached.
+- [x] Keep the test beside the existing Page.Close and child Frame lifecycle coverage in page_test.go; no new test file.
+- [ ] Run the focused Stage 2799 test locally and confirm request cancellation, navigation completion, and snapshot preservation.
+- [ ] Run go test ./... -json -timeout=300s locally; update validation statuses only from actual local results. Ignore all CI results.
+
+**Progress:** 80%. The regression and plan entry are committed to main; local execution and validation remain pending.

@@ -18743,3 +18743,98 @@ func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 		t.Fatal("detached grandchild retained a parent Frame")
 	}
 }
+
+
+// Stage 2799: Page.Close cancels an active child-frame fetch without replacing
+// the last committed child Document or URL snapshot.
+func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *testing.T) {
+	candidateStarted := make(chan struct{})
+	candidateCanceled := make(chan struct{})
+	var canceledOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child-stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable child</title></head><body>stable</body></html>")
+		case "/child-candidate":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><body>candidate")
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(candidateStarted)
+			<-r.Context().Done()
+			canceledOnce.Do(func() { close(candidateCanceled) })
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent has %d child Frames, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child-stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+	if stableDocument == nil || stableURL != server.URL+"/child-stable" {
+		t.Fatalf("stable child snapshot = (%p, %q), want a committed document and stable URL", stableDocument, stableURL)
+	}
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/child-candidate")
+	}()
+	select {
+	case <-candidateStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate child navigation did not reach the server")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish after canceling child navigation")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("in-flight child navigation did not return after Page.Close")
+	}
+	select {
+	case <-candidateCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the child-frame HTTP request")
+	}
+
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("Page.Close or canceled child navigation replaced the last committed child snapshot")
+	}
+	if !child.IsDetached() || child.Parent() != nil || len(child.Children()) != 0 {
+		t.Fatal("Page.Close did not leave the child Frame recursively detached")
+	}
+}
