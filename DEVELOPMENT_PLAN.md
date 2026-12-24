@@ -1,3 +1,13 @@
+## Stage 2642 — Initialize the Promise-handler panic isolation test with a real BrowserContext (2026-12-24)
+
+- [x] Diagnose `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic`: the test used the same incomplete hand-built `BrowserContext{browser: &Browser{}}` fixture identified in Stages 2640–2641. Session creation fails during LocalStorage initialization, before the rejection handler panic-isolation behavior is exercised.
+- [x] Replace the partial Page fixture with `newInitializedPipelineTestPage`; restore the test-specific recording fetcher and panicking `unhandledPromiseRejectionHandler` after initialization. Preserve the single rejected Promise, Runtime-owner containment assertion, unhandled-rejection count, isolated diagnostic count, and panic message assertion.
+- [ ] Rebuild latest `main` and run `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic`; verify the rejected Promise remains recorded and the host callback panic is captured as one diagnostic without escaping the Runtime owner request.
+- [ ] Run this test with `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics` and nearby Promise rejection lifecycle tests. Continue correcting only confirmed incomplete fixtures with the existing shared helper; do not add test files. Ignore CI results.
+
+**Implementation progress:** test fixture corrected and committed; fresh-build verification pending. Three consecutive parser-session failures now trace to the same invalid manually assembled BrowserContext pattern.
+
+---
 ## Stage 2641 — Initialize the unhandled-Promise diagnostic bounds test with a real BrowserContext (2026-12-24)
 
 - [x] Diagnose `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics`: the test constructed a `Page` with a placeholder `BrowserContext{browser: &Browser{}}`, reproducing the same incomplete-browser fixture defect as Stage 2640. Parser-session construction fails during origin-scoped LocalStorage initialization, before Promise callback panic handling or diagnostic-cap assertions run.
