@@ -432,12 +432,12 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		}
 		return nil
 	}, func(runtime *headlessjs.Runtime) {
-		if err := session.eventLoop.performMicrotaskCheckpoint(context.Background()); err != nil {
-			if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
-				session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, fmt.Errorf("asynchronous Runtime checkpoint: %w", err))
-			} else { session.eventLoop.droppedReportedErrors++ }
-		}
-	}, func(runtime *headlessjs.Runtime) {
+		// Runtime shutdown is a cancellation boundary, not an event-loop
+		// checkpoint. Running queued JavaScript here can execute arbitrary
+		// user callbacks after the realm has been retired and can prevent
+		// owner.close from ever completing (for example, a queued infinite
+		// microtask). Pending jobs and Promise-rejection notifications are
+		// discarded by close below.
 		if bridge != nil { bridge.Close() }
 		session.eventLoop.close()
 	})
