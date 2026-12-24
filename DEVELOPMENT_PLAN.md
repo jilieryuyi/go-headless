@@ -48,14 +48,25 @@
 - [x] Trace notification scheduling, deferred dispatch, owner replacement, and owner shutdown paths.
 - [x] Verify existing replacement-owner tests cover a single replacement and repeated replacements while the waiter is polling; shutdown and panic paths also have dedicated coverage.
 - [x] Trace lock order: navigation commit takes `navigation.mu` then `jsMu`, and briefly publishes `jsOwner` under `ownerMu`; the deferred drainer takes `ownerMu` then `changeMu`; Eval takes `jsMu` then `changeMu`. No inverse nested acquisition was found in the inspected paths.
-- [x] Confirm the idle observation is not a reservation: `pageRuntimeOwner.run` changes `executing` through atomic stores without coordinating with Page `ownerMu`. Async completion and wake callbacks execute on the owner goroutine without acquiring Page `jsMu`, so `jsMu` alone cannot close the check-to-dispatch window.
-- [x] Record the user-reported passing `go test ./... -json -timeout=300s` result. No production or test code changed in this audit pass; the result is a baseline, not validation of a new regression.
-- [ ] Add a deterministic regression that holds the drainer at the handoff boundary, starts a new owner callback after the idle observation, and proves whether observer delivery overlaps active owner work. Keep the test in `page_test.go`.
-- [ ] Based on the regression, implement the smallest execution/dispatch handoff protocol that preserves observer reentrancy; avoid holding Page locks across user callbacks.
-- [ ] Run focused mutation-drainer tests and `go test ./... -json -timeout=300s` locally after code/test changes. Ignore CI results.
+- [x] Confirm the waiter checks the currently published owner and clears `pendingChangeDispatch` under `changeMu` before releasing `ownerMu`; replacement publication cannot pass that critical section.
+- [x] Classify the independent `executing` transition correctly: a Runtime callback can start after the idle observation because owner execution does not acquire Page `ownerMu`. This does not establish a lost notification or stale-owner dispatch: the drainer handoff is already committed at the idle observation, and observer callbacks are deliberately allowed to re-enter `Page.Eval`. Requiring the owner to remain idle throughout arbitrary observer callbacks would conflict with that reentrancy contract.
+- [x] Review existing tests for replacement while waiting, repeated replacement, owner shutdown, panic recovery, Page close, and stale Document suppression; no additional production change is justified by the audited contract.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed. No code changed in this audit pass; this is a repository baseline, not validation of new code.
 
-**Progress:** 70%. Static inspection establishes a genuine uncoordinated state-transition window: the waiter can observe `executing == false`, while the owner goroutine may independently begin a queued request, wake callback, or completion callback before observer delivery starts. Existing tests cover owner replacement while polling, repeated replacement, shutdown, and panic recovery, but not this check-to-dispatch overlap. A deterministic regression is required before selecting a synchronization fix.
+**Progress:** 100%. The handoff's linearization point is the idle-owner observation followed by clearing the pending-dispatch marker while holding `ownerMu`. Owner execution may begin after that point, just as it may begin during a reentrant observer callback; that is compatible with the current API contract. No concrete lost wakeup, stale-owner delivery, or lock-order defect was found, so no synchronization change or timing-sensitive test seam was added.
 
+---
+
+## Stage 2773 — Audit Page mutation observer lifecycle against navigation and close (2026-12-24)
+
+- [ ] Trace the complete observer dispatch path from queue pop through Document validation, frame-tree synchronization, and each user callback.
+- [ ] Verify the behavior when navigation commits between callback snapshot and callback invocation, including a callback that starts a newer navigation.
+- [ ] Verify Page.Close racing with dispatch, including the interval between the closed-state check and user callback invocation.
+- [ ] Inspect reentrant observer behavior when callbacks navigate, close the Page, or enqueue additional mutations; confirm remaining queued notifications are either safely drained or intentionally discarded.
+- [ ] Extend existing tests in `page_test.go` only for a concrete uncovered interleaving.
+- [ ] Run focused mutation-observer tests and `go test ./... -json -timeout=300s` locally after code/test changes. Ignore CI results.
+
+**Progress:** 0%. Initial inspection shows `notifyChangeSync` snapshots callbacks while holding `jsMu`, releases it before invoking user code, and revalidates the active Document and closed state before each callback. Audit the check-to-callback window and navigation/close linearization before changing behavior.
 ---
 
 ## Stage 2773 — Make Page mutation-drainer handoff deterministic and race-safe (2026-12-24)
