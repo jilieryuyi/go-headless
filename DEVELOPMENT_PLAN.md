@@ -18,7 +18,7 @@
 - [x] Keep `Frame.URL()` returning empty when no owner iframe element exists.
 - [x] User-reported full `go test ./... -json -timeout=300s` passed after this fix. CI results remain ignored.
 
-**Progress:** constructor-level fix committed; runtime verification pending.
+**Progress:** constructor-level fix committed and user-verified by full-suite pass.
 
 ---
 
@@ -29,7 +29,7 @@
 - [x] Extend `TestPageFrameTreeOwnershipAndSnapshots` to cover the synthetic-frame URL/owner contract.
 - [x] User-reported full `go test ./... -json -timeout=300s` passed after the synthetic URL and detached-owner fixes. CI results remain ignored.
 
-**Progress:** implementation and regression assertions committed; test execution pending.
+**Progress:** implementation and regression assertions committed and user-verified by full-suite pass.
 
 ---
 
@@ -39,7 +39,7 @@
 - [x] Extend TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle to assert that a detached Frame still exposes its owner element before reinsertion.
 - [x] User-reported full `go test ./... -json -timeout=300s` passed after the detached-owner reinsertion fix. CI results remain ignored.
 
-**Progress:** fix and regression assertion committed; runtime verification pending.
+**Progress:** fix and regression assertion committed and user-verified by full-suite pass.
 
 ---
 
@@ -51,9 +51,9 @@
 - [x] Supersede prior navigation attempts within the same child Frame and cancel in-flight navigation when its iframe is detached or its Page closes. Preserve navigation for connected iframe reparenting.
 - [x] Add regression coverage in page_test.go for successful isolated child navigation, canceled/detached rejection, removal during an in-flight request, and same-frame navigation supersession.
 - [x] User-reported `go test ./... -json -timeout=300s` passed after Stage 2735 and its synthetic-frame URL follow-up. CI results remain ignored.
-- [ ] Next increment: load child-frame stylesheets/images/scripts through the bounded pipeline, then introduce a separate child JavaScript realm and frame-aware event lifecycle. Child-frame redirects are accepted by the fetcher but need dedicated redirect/commit tests.
+- [x] Next-increment scope transferred to Stage 2736: child stylesheet/image loading, independent JavaScript realm, frame lifecycle, and dedicated redirect/commit coverage.
 
-**Progress:** frame-owned navigation/cancellation state 100%; child document fetch/parse/commit 100%; detached/superseded commit guards 100%; removal/Page-close cancellation 100%; regression tests authored and user-verified 100%; child subresources/scripts 0%; independent JS realm 0%.
+**Progress:** frame-owned navigation/cancellation state 100%; child document fetch/parse/commit 100%; detached/superseded commit guards 100%; removal/Page-close cancellation 100%; regression tests authored and user-verified 100%; child subresources/scripts and independent JS realm transferred to Stage 2736.
 
 ---
 
