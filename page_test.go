@@ -44,10 +44,12 @@ func (c *observedErrContext) Err() error {
 
 
 func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *testing.T) {
+	var seenCookies []string
+	var seenCookiesMu sync.Mutex
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got := r.Header.Get("Cookie"); got != "session=first" && got != "" {
-			t.Errorf("unexpected Cookie header %q", got)
-		}
+		seenCookiesMu.Lock()
+		seenCookies = append(seenCookies, r.Header.Get("Cookie"))
+		seenCookiesMu.Unlock()
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write([]byte("<!doctype html><html><body>ok</body></html>"))
 	}))
@@ -79,6 +81,12 @@ func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *tes
 	}
 	if err := firstPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	if err := secondPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	seenCookiesMu.Lock()
+	gotRequests := append([]string(nil), seenCookies...)
+	seenCookiesMu.Unlock()
+	if len(gotRequests) != 2 || gotRequests[0] != "session=first" || gotRequests[1] != "" {
+		t.Fatalf("navigation Cookie headers = %#v, want [session=first, empty]", gotRequests)
+	}
 	if got := firstPage.client.Jar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "first" {
 		t.Fatalf("first page client cookie jar = %#v, want session=first", got)
 	}
