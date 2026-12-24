@@ -1984,3 +1984,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] 同一 CSS `:default` / form-owner 编译阻塞批次追加 `TestCSSDefaultSubmitterUsesFirstDuplicateFormIDAndEmptyExplicitOwner`：用户报告的隔离命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认用例已存在于 `css_default_state_test.go`，覆盖重复 form ID 时按文档顺序选择首个匹配 owner，以及空 `form=""` 不建立显式 owner、回退到祖先 form 的行为。远程 `main/page.go` 对应区域仍为 JS Runtime 执行与解锁代码（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），不含所报未使用变量。归类为本地工作区源码漂移的重复编译阻塞；不修改 CSS 实现、不新增测试文件。待检查并保护本地未提交改动、安全同步 `origin/main` 后，与同组 default/form-owner 用例集中验证。测试状态待执行；忽略 CI 结果。
+
+
+- [x] CSS selector descendant combinator 回溯用例 `TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates`：用户报告的隔离命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已在远程 `main/css_test.go` 确认该测试已存在（blob `b2bcbfca520c9d3b627fc1966d1aa6c3bf0ad6bd`）：构造嵌套的多个 `.candidate` 祖先，要求选择器 `div#required-parent > .candidate span#target` 在最近候选不满足前置关系时回溯到外层候选。远程 `main/page.go` 对应报错区域仍为 JS Runtime 执行与解锁代码（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），不存在所报未使用变量。归类为同一批本地工作区源码漂移编译阻塞；不修改选择器实现、不新增测试文件。待本地检查并保护未提交改动、安全同步 `origin/main` 后，集中运行 CSS selector combinator 回归用例。测试状态待执行；忽略 CI 结果。
