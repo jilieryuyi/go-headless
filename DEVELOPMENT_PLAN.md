@@ -81,7 +81,7 @@
 **Progress:** 100%. The drainer pops one notification at a time and serializes observer delivery. Each dispatch validates the active Document, synchronizes the frame tree under `jsMu`, then revalidates the Document and Page closed state before each callback. These checks provide the dispatch linearization points: a navigation/close that wins before the corresponding check suppresses the callback; one that occurs after the check races with a callback already admitted for dispatch. Observer callbacks run without Page locks, preserving reentrant `Eval`, navigation, and `Close`. Existing tests cover stale-Document suppression, callback-triggered close (including suppression of later callbacks), queue draining, panic recovery, and serialized parser-commit delivery. No concrete lost notification or invalid post-transition dispatch was demonstrated, so no timing-sensitive test seam or speculative lock was added. The user reports the complete local suite passed; CI status is ignored.
 ---
 
-## Stage 2773 — Make Page mutation-drainer handoff deterministic and race-safe (2026-12-24)
+## Stage 2775 — Make Page mutation-drainer handoff deterministic and race-safe (2026-12-24)
 
 - [ ] Introduce a deterministic test seam or synchronization arrangement in existing `page_test.go` to pause the drainer after its idle-owner observation and before observer dispatch.
 - [ ] Exercise a new Runtime-owner request or asynchronous owner callback entering execution in that interval; assert observer callbacks never run concurrently with active owner work.
