@@ -1,3 +1,17 @@
+## Stage 2664 — Eval child-method argument validation notification report (2026-12-24)
+
+- [x] Inspect the existing `TestPageEvalElementChildMethodsValidateArguments` in `page_test.go`: invalid append/remove arguments must emit zero notifications; one valid append and one valid remove must emit exactly two.
+- [x] Confirm the reported `4, want 2` failure is from the same `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` binary and timestamp cluster (16:01:14) as the preceding notification regressions.
+- [x] Audit current `page.go`: the only remaining `setMutationObserver` calls clear observers on retired/closed documents; there is no active-document duplicate installation.
+- [x] Audit current `javascript.go`: exactly one parser-document `doc.onChange =` hook forwards committed mutations to `p.notifyChange(doc)`; commit `1dccc3f` remains in the current source history.
+- [ ] Rebuild from latest `main` and rerun `TestPageEvalElementChildMethodsValidateArguments` with a fresh test binary.
+- [ ] In that same fresh build, rerun the notification regressions tracked in Stages 2659–2663, including valid/invalid child operations, retained-node moves, and Eval reentrancy.
+- [ ] Record exact local test output; ignore CI results.
+
+**Implementation progress:** test contract inspection 100%; repeated old-binary correlation 100%; active-document observer audit 100%; parser hook count audit 100%; fresh-build runtime verification 0%. No production change is indicated by this pre-fix binary. Regression coverage remains consolidated in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2663 — Retained-node remove/reinsert notification report (2026-12-24)
 
 - [x] Inspect the existing `TestPageEvalDOMRemoveAndReinsertRetainedNode` in `page_test.go`: it performs three connected-DOM mutations (remove, append/reinsert, and text update) and expects exactly three notifications.
