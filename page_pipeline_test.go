@@ -10557,7 +10557,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
 	var badErrorEvents int
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -10862,7 +10864,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
 	var badErrorEvents int
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -10952,7 +10956,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	var executionOrder []string
 	var diagnosticPhase atomic.Value
 	diagnosticPhase.Store("test setup")
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -11309,7 +11315,9 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 		fetchStarted: make(chan struct{}),
 		bodies: map[string][]byte{"/queue-full-navigation.js": []byte("globalThis.mustNotExecute = true")},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{fetcher: fetcher},
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 1022)
 	if err != nil {
@@ -12409,7 +12417,9 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	var session *parserScriptExecutionSession
 	var observerCalls atomic.Int32
 	var asyncExecuted atomic.Bool
-	page := &Page{navigation: navigationController{sequence: 1}, pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),navigation: navigationController{sequence: 1}, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
