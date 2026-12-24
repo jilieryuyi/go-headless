@@ -5504,3 +5504,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run neighboring default-submitter, form-owner, and foreign-namespace CSS tests in their existing test files, then run the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
 
 **Progress:** 70%. The test is already grouped in `css_default_state_test.go`; static source tracing supports the fixture's namespace and owner expectations. The supplied report is a compile-time stale-checkout diagnostic, not a CSS assertion failure. No implementation change is justified until local synchronization and test execution produce an actionable result.
+
+
+
+## Stage 2831 — Reconcile cross-family form-state pseudo-class matrix failure report (2026-12-24)
+
+- [x] Recheck current `main:javascript.go` at the reported compiler region; it declares `owner, ownerErr := ...` and later checks `ownerErr`. The supplied `undefined: err` diagnostics still do not match the remote main source and prevent the CSS test from running.
+- [x] Locate `TestCSSFormStateCrossFamilyPseudoClassMatrix` in the existing `css_validity_container_test.go`; keep the matrix with the related form/fieldset validity tests.
+- [x] Audit the fixture's cross-family cases: required invalid text, required checked checkbox, out-of-range number, disabled out-of-range number, readonly required text, optional valid text, and aggregate form/fieldset validity; verify the positive and negative selector expectations are paired.
+- [x] Trace aggregate validity implementation: form aggregation uses resolved form ownership; fieldset aggregation uses descendant containment; both delegate candidate invalidity to the shared constraint-validation helpers.
+- [x] Trace candidate exclusions relevant to the matrix: disabled controls and controls disabled by fieldsets are excluded; datalist descendants are barred; hidden/button/submit/reset/image inputs are excluded; readonly suppresses validation only for controls supporting readonly.
+- [ ] Synchronize local checkout to latest `origin/main` and verify local `javascript.go` contains the `ownerErr` declaration.
+- [ ] Run `go test -count=1 -run='^TestCSSFormStateCrossFamilyPseudoClassMatrix$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent form/fieldset validity and constraint-validation pseudo-class tests from the existing CSS test files, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Progress:** 70%. The existing regression matrix and the shared aggregate/candidate-validity paths have been inspected. The reported process exits during package compilation, so no selector assertion has run and no implementation change is justified from this log alone. Local Go test execution remains pending.
