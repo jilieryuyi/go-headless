@@ -382,6 +382,24 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	}
 	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
 
+	initialChildDocument := child.Document()
+	if err := child.Navigate(context.Background(), server.URL+"/same-origin-child"); err != nil {
+		t.Fatalf("navigate child to same origin: %v", err)
+	}
+	if !mainProxy.SameOrigin(childProxy) {
+		t.Fatal("same-origin child navigation unexpectedly changed WindowProxy origin")
+	}
+	committedSameOriginDocument, accessErr := mainProxy.DocumentFor(childProxy)
+	if accessErr != nil || committedSameOriginDocument != child.Document() {
+		t.Fatalf("same-origin navigation Document access = %p, %v; want current child Document %p", committedSameOriginDocument, accessErr, child.Document())
+	}
+	if committedSameOriginDocument == initialChildDocument {
+		t.Fatal("same-origin navigation retained the previous child Document")
+	}
+	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr != nil {
+		t.Fatalf("same-origin child navigation lost parent Document access: %v", accessErr)
+	}
+
 	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="nested"></iframe></body></html>`))
 	}))
