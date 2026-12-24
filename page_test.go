@@ -16689,6 +16689,49 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 	}
 }
 
+// TestChildFrameConcurrentNavigationsDoNotDeadlock stresses the lock handoff
+// between a candidate commit and replacement navigation starts on one Frame.
+func TestChildFrameConcurrentNavigationsDoNotDeadlock(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+			return
+		}
+		_, _ = w.Write([]byte("<html><body><p>"+r.URL.Path+"</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+
+	const attempts = 12
+	start := make(chan struct{})
+	results := make(chan error, attempts)
+	for i := 0; i < attempts; i++ {
+		go func(index int) {
+			<-start
+			results <- child.Navigate(context.Background(), fmt.Sprintf("%s/nav/%d", server.URL, index))
+		}(i)
+	}
+	close(start)
+	deadline := time.NewTimer(8 * time.Second)
+	defer deadline.Stop()
+	for i := 0; i < attempts; i++ {
+		select {
+		case <-results:
+		case <-deadline.C:
+			t.Fatalf("concurrent child navigations did not finish; completed %d of %d", i, attempts)
+		}
+	}
+	if got := child.URL(); got == "" || got == "about:blank" {
+		t.Fatalf("concurrent child navigations did not commit a document: URL = %q", got)
+	}
+}
+
 func TestChildFrameNavigateCommitsRedirectFinalURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/redirect" {
