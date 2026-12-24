@@ -30,6 +30,20 @@ import (
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
+type cancelOnSecondStylesheetParse struct {
+	calls int
+	onSecondParse func()
+}
+
+func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, source string, _ *url.URL) (*StylesheetModel, error) {
+	p.calls++
+	if p.calls == 2 {
+		p.onSecondParse()
+		return nil, ctx.Err()
+	}
+	return &StylesheetModel{Source: source}, nil
+}
+
 // observedErrContext exposes the first Navigate context preflight so a test
 // can cancel while the caller is blocked on Page.navigation.mu.
 type observedErrContext struct {
@@ -16888,6 +16902,52 @@ func TestChildFrameDetachFromOnRequestStopsDispatch(t *testing.T) {
 }
 
 // Stage 2780: a child navigation started reentrantly by an observer supersedes the old dispatch.
+// TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing verifies
+// cancellation inside a stylesheet parser is reported as navigation supersession.
+func TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body>old</body></html>"))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("@import url(\"/nested.css\"); p { color: red; }"))
+		case "/nested.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("p { color: blue; }"))
+		case "/replacement":
+			_, _ = w.Write([]byte("<html><body><p>replacement</p></body></html>"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	var replacementErr error
+	page.pipeline.stylesheetProcessor = &cancelOnSecondStylesheetParse{
+		onSecondParse: func() { replacementErr = child.Navigate(context.Background(), server.URL+"/replacement") },
+	}
+
+	oldErr := child.Navigate(context.Background(), server.URL+"/child")
+	if replacementErr != nil { t.Fatalf("replacement child navigation: %v", replacementErr) }
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
+		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
 func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
