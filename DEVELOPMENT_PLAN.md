@@ -1,3 +1,17 @@
+## Stage 2585 — Establish complete browser architecture roadmap (2026-12-24)
+
+- [x] Audit current repository modules, public APIs, and documented implementation boundaries.
+- [x] Define the complete browser target architecture and subsystem ownership boundaries.
+- [x] Inventory implemented foundations and major gaps without overstating standards compatibility.
+- [x] Define product milestones P0–P10 with acceptance gates and delivery order.
+- [x] Record framework-first priorities and test-file consolidation rules.
+- [x] Add the roadmap under docs and keep the chronological stage ledger synchronized.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% roadmap and repository inventory. Product implementation progress is intentionally not represented by a misleading aggregate percentage; each subsystem has an explicit qualitative status. No production code changed in this planning stage.
+
+---
+
 ## Stage 2584 — Add positive 167/3 exact-subnormal shared-edge coverage (2026-12-24)
 
 - [x] Add focused regression samples on the exact shared edge y=167x/3.
