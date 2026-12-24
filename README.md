@@ -41,7 +41,7 @@ Browser (shared HTTP client + defaults)
 
 The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer uses a shared bounded resource loader for navigation, external stylesheets/imports, classic scripts, and supported HTML image resources. CSS parsing/cascade and layout remain bounded subsets. Display-list generation, pixel rasterization, PNG/JPEG encoding, and screenshot APIs are implemented for the supported paint model; full browser automation and broad browser compatibility remain future work.
 
-Lifecycle hooks observe implemented boundaries: `OnLoad` means HTML parsing and supported classic script execution have completed and the resulting Document has been committed. The runtime is deliberately incomplete: it does not model parser-time script execution, modules, or async/defer scheduling.
+Lifecycle hooks observe implemented boundaries: `OnLoad` fires after HTML parsing, supported classic-script scheduling (parser-blocking, deferred, and asynchronous external scripts), and the resulting Document commit have completed. Parser-blocking scripts execute at their parser boundary; deferred scripts retain document order; asynchronous external scripts may execute as their fetches complete. The runtime remains deliberately incomplete: module scripts and the full browser event-loop API are not implemented.
 
 
 ## Design goals
@@ -85,7 +85,7 @@ page.OnRequest(func(req *http.Request, resp *http.Response) {
 })
 ```
 
-The initial JavaScript runtime is implemented in the repository's own pure-Go `js` package. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
+The initial JavaScript runtime is implemented in the repository's own pure-Go `js` package. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Supported classic scripts follow their scheduling class: parser-blocking scripts execute during parsing, deferred scripts execute in document order after parsing, and asynchronous external scripts execute as fetches complete. Navigation waits for the supported script lifecycle before firing the corresponding document/load events. This is still a limited model: module scripts and the general browser event-loop API are unsupported. A fatal parser-blocking script error returns a navigation error and leaves the previously committed page document intact; asynchronous script errors are reported through the supported script error path.
 
 ## Evaluating JavaScript on a page
 
@@ -118,7 +118,7 @@ A successful subsequent navigation installs a fresh JavaScript realm for the new
 - Render measured text through the optional shaping-backed layout/display-list APIs and `Page.ScreenshotWithText(shaper, rasterizer)`; callers provide matching font shaping and glyph rasterization backends.
 - Decode and paint bounded PNG/JPEG/GIF image resources for supported block and atomic inline image boxes.
 
-The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only a bounded block-flow and optional shaping-backed inline subset; raster output and screenshot APIs exist for supported paint commands, but full CSS layout/painting and automation are not implemented.
+The JavaScript environment is an initial subset: supported classic scripts include parser-blocking, deferred, and asynchronous external scheduling; deferred scripts retain document order, while asynchronous external scripts are scheduled as their fetches complete. Module scripts, general browser event-loop APIs, timers, workers, fetch/XHR and full browser APIs are not implemented. Script source and execution time are bounded; fatal navigation-script errors do not replace the previously committed document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only a bounded block-flow and optional shaping-backed inline subset; raster output and screenshot APIs exist for supported paint commands, but full CSS layout/painting and automation are not implemented.
 
 ## Quick start
 
