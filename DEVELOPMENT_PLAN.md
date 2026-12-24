@@ -5884,3 +5884,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Restore compilation first, then run the focused test and adjacent parser tests; run `go test ./... -json -timeout=300s` after focused validation. Ignore CI results.
 
 **Progress:** 25%. The reported test cannot yet be traced to remote `main`; neither a parser defect nor a test failure is established because the package does not compile in the reported checkout.
+
+## Stage 2857 — Long valid :has() relative-selector chain acceptance audit (2026-12-24)
+
+- [x] Locate `TestCSSHasAcceptsLongValidRelativeSelectorChains` in the existing root `css_test.go`; it constructs 1,024 `.node` compounds separated by descendant whitespace and checks successful parse plus exactly one selector.
+- [x] Confirm this is parser-acceptance coverage, not a matcher/deep-DOM traversal test; it corresponds to the earlier long-valid-chain work recorded in `docs/development/136-stage-2-css-has-valid-long-selector-boundaries.md`.
+- [x] Trace `parseCSSRelativeSelectorList`: it splits the branch, tokenizes it, normalizes each compound, and appends descendant combinators without an explicit compound-count ceiling.
+- [x] Trace `tokenizeCSSSelector`: it scans iteratively and uses a dynamically growing delimiter stack; no fixed 1,024-token limit is present in the inspected path.
+- [x] Confirm the supplied invocation stops during package compilation at local `javascript.go:459:9` and `:498:5` (`undefined: err`); the CSS test body is not reached.
+- [ ] Reconcile the local checkout with remote `main` while preserving local edits; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Once compilation is restored, run this focused parser test together with the paired malformed long-chain test and the nested-functional long-chain test.
+- [ ] Run the complete `go test ./... -json -timeout=300s` suite after focused validation. Ignore CI results.
+
+**Progress:** 75%. Static inspection found no fixed chain-length cap or clear parser defect in the path exercised by this 1,024-compound acceptance test. Runtime verification remains blocked by the local compile failure; no speculative production change was made.
