@@ -6841,7 +6841,7 @@ func TestCSSRelativeScopeRewritePreservesIdentifierBoundaries(t *testing.T) {
 		want string
 	}{
 		{selector: `:scope > .child`, want: `* > .child`},
-		{selector: `.escaped\\:scope`, want: `.escaped\\:scope`},
+		{selector: `.escaped\:scope`, want: `.escaped\:scope`},
 		{selector: `:scope-extra`, want: `:scope-extra`},
 		{selector: `:scopeé`, want: `:scopeé`},
 		{selector: `[data-value=":scope"]`, want: `[data-value=":scope"]`},
