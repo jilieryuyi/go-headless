@@ -1,3 +1,13 @@
+## Stage 2640 — Initialize the parser-session Runtime reuse test with a real BrowserContext (2026-12-24)
+
+- [x] Diagnose `TestParserScriptExecutionSessionReusesRuntimeAndDocument`: the test manually assembled a partial `BrowserContext` around an empty `Browser`, bypassing `New()` and leaving the browser's HTTP client/context lifecycle uninitialized. The failure occurred during origin-scoped LocalStorage setup, before either script execution or the Runtime/Document reuse assertions.
+- [x] Replace the hand-built `Page`/`BrowserContext` fixture with the existing `newInitializedPipelineTestPage` helper and inject only `page.pipeline.scriptExecutor`. Keep the absolute base URL, two parser-blocking script executions, same non-nil Runtime identity, same Document identity, source order, candidate script records, and event-loop checkpoint assertions unchanged.
+- [ ] Rebuild from the updated `main` and run `TestParserScriptExecutionSessionReusesRuntimeAndDocument`; confirm initialization succeeds and both executions receive the same Runtime and Document.
+- [ ] Run the adjacent parser-session tests together: `TestParserScriptExecutionSessionDoesNotRecordFailedScript`, `TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts`, plus nearby parser-session scheduling/checkpoint coverage. Investigate only failures reproduced by a fresh build. Ignore CI results.
+
+**Implementation progress:** corrected the existing fixture in `page_pipeline_test.go`; reused the existing shared helper and created no new files. Fixture correction 100%, fresh-build test verification pending (0%).
+
+---
 ## Stage 2639 — Handle parser sessions without a document URL (2026-12-24)
 
 - [x] Diagnose `TestParserScriptExecutionSessionDoesNotRecordFailedScript`: its valid standalone parser-session fixture passes a nil base URL, but Runtime initialization unconditionally called `baseURL.String()`, panicking before the script-execution assertion.
