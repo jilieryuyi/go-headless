@@ -1878,3 +1878,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation and validation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
+
+
+## Stage 2634 — Harden Document resource snapshot isolation (2026-12-24)
+
+**目标：** 在进入 DOM 节点图并发锁改造前，确保 Document 资源访问器返回的快照不会把内部 map/slice 暴露给调用方。
+
+- [x] 复核当前 main：Document.resourceMu 已保护五类资源 map 的读写；stylesheet、image 与 background-image 均通过快照访问。
+- [x] 在既有 document_test.go 中追加 TestDocumentResourceSnapshotsAreDefensiveCopies，覆盖 stylesheet source map、parsed rule slice、image map、background-image slice 的快照隔离；未新增测试文件。
+- [ ] 在本地同步当前 main 后运行 go test . -run '^TestDocument(ResourceMapsConcurrentAccess|ResourceSnapshotsAreDefensiveCopies)$' -count=1；随后执行 go test -race . -run '^TestDocument(ResourceMapsConcurrentAccess|ResourceSnapshotsAreDefensiveCopies)$' -count=1。当前远程编辑会话不能执行 Go 命令，不能将验证标为通过。
+- [ ] 回到 Stage 2633：完成 DOM 节点图读写调用点清单与锁顺序审查，再分批引入非重入的内部 locked helper；observer/Page/JS 回调必须在释放树锁后执行。
+
+**本阶段进度：** 实现与测试代码已提交（100%）；本地普通测试及 race 验证待执行。Stage 2633 的 DOM tree concurrency gate 仍未完成。CI 结果一律忽略。
