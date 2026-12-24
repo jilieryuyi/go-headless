@@ -1,3 +1,16 @@
+## Stage 2705 — Unforgiving top-level selector-list validation (2026-12-24)
+
+- [x] Audit the CSS Selectors Level 4 distinction: ordinary stylesheet/query selector lists are unforgiving; only functional :is() and :where() arguments use forgiving branch recovery.
+- [x] Identify and fix two call sites that incorrectly reused the forgiving parser: stylesheet rule headers in `parseCSS` and selector lookup in `findCSSMatch` now require `parseCSSUnforgivingSelectorList`.
+- [x] Add regression coverage to the existing `css_test.go` for invalid top-level branches (unknown pseudo-class, pseudo-element, malformed nested :not()), while preserving valid branches inside :is()/:where(), comment-delimited function names, and escaped function identifiers.
+- [x] Keep related selector-list tests in the existing CSS test file; no new test file.
+- [ ] Run the focused selector-list tests and full CSS test group locally. The current editing session has no local checkout; CI results are ignored and are not used as evidence.
+- [ ] Continue reviewing forgiving-list handling for invalid contextual selectors and serialization round trips.
+
+**Implementation progress:** spec distinction/source audit 100%; production fix 100%; regression test authoring 100%; executable verification 0%. Stage remains in progress pending local Go tests.
+
+---
+
 ## Stage 2704 — Forgiving selector-list branch isolation and specificity audit (2026-12-24)
 
 - [x] Re-audit `:is()` and `:where()` normalization: invalid branches are discarded independently through the recursive selector-list parser; an all-invalid list remains invalid.
