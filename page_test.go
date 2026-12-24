@@ -16599,7 +16599,13 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 // TestChildFrameRemovalCancelsInFlightNavigation; this isolates the structural
 // observer from the separate Page.OnChange notification queue.
 func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	started := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			close(started)
+			<-r.Context().Done()
+			return
+		}
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 	}))
 	defer server.Close()
@@ -16608,19 +16614,34 @@ func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
 	child := page.MainFrame().Children()[0]
 	doc := page.Document()
 	body := doc.QuerySelector("body")
 	if body == nil { t.Fatal("parent body not found") }
 
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/slow") }()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("child navigation did not start")
+	}
+
+	// Bypass the public notification queue to isolate the structural observer:
+	// the reconciliation and navigation cancellation must not need jsMu.
 	page.jsMu.Lock()
 	body.node.RemoveChild(child.Element().node)
 	page.reconcileFrameTreeAfterDOMMutation(doc)
 	page.jsMu.Unlock()
 
 	if !child.IsDetached() { t.Fatal("frame reconciliation did not detach child while jsMu was held") }
-	if got := page.MainFrame().Children(); len(got) != 0 { t.Fatalf("remaining child frames = %d, want 0", len(got)) }
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("child navigation succeeded after structural detach") }
+	case <-time.After(2 * time.Second):
+		t.Fatal("structural detach did not cancel child navigation while jsMu was held")
+	}
 }
 
 func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
