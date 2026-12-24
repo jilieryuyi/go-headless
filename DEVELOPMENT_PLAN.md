@@ -2058,3 +2058,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Continue ignoring CI results. No code change was needed for this repeated report; validation remains pending.
 
 **本次状态：** 已确认远程 `main` 的目标测试夹具包含完整存储上下文；判定当前失败日志对应的本地源码/测试二进制与远程提交不一致。本次仅更新排查记录。
+
+
+## 2026-12-24 — Parser-script session storage fixture audit (async fetch error tests)
+
+- [x] Fix `TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure`: its manually constructed Page lacked `browserContext` and `sessionStorage`, causing parser-session creation to fail before the HTTP-status/async-sibling behavior ran.
+- [x] Audit and repair the same missing storage fixture in five neighboring tests in `page_pipeline_test.go`: `TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted`, `TestParserScriptExecutionSessionDispatchesNonBubblingScriptError`, `TestParserScriptErrorListenerExceptionDoesNotAbortDispatch`, `TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL`, and `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling`.
+- [x] Keep all changes in the existing `page_pipeline_test.go`; no new test files and no production-code changes.
+- [ ] Run the six affected tests and the package test suite from the synchronized local checkout. Runtime validation remains pending because this remote repository edit workflow cannot execute Go tests.
+- [ ] Continue auditing manually constructed Page fixtures that create parser sessions; distinguish tests that intentionally exercise initialization failures from tests that need a valid BrowserContext.
+
+**本次状态：** 六个测试夹具已补齐 BrowserContext/localStorage 与 sessionStorage，并已提交；脚本错误事件、HTTP 状态失败后的 async sibling 继续执行等行为断言尚待本地运行验证。
