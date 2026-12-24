@@ -15119,7 +15119,11 @@ func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testi
 
 func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><body><p>"+r.URL.Path+"</p></body></html>"))
+		body := "<html><body><p>" + r.URL.Path + "</p>"
+		if r.URL.Path == "/parent" {
+			body += "<iframe></iframe>"
+		}
+		_, _ = w.Write([]byte(body + "</body></html>"))
 	}))
 	defer server.Close()
 	browser, err := New()
