@@ -4630,7 +4630,7 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 			i = next
 			continue
 		}
-		if selector[i] == '\\\\' {
+		if selector[i] == '\\' {
 			next := consumeCSSEscape(selector, i)
 			if next <= i { next = i + 1 }
 			out.WriteString(selector[i:next])
@@ -4642,7 +4642,7 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 			start := i
 			i++
 			for i < len(selector) {
-				if selector[i] == '\\\\' {
+				if selector[i] == '\\' {
 					next := consumeCSSEscape(selector, i)
 					if next <= i { next = i + 1 }
 					i = next
