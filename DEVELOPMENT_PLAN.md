@@ -5282,3 +5282,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally; if it still times out, retain package/test-level output to isolate the remaining blocker. Ignore CI results.
 
 **Progress:** 85%. Added explicit closed-state guards to task execution, microtask checkpoints, and Runtime-job waits, with a focused regression proving shutdown discards pending work and cannot leave a background-context waiter blocked. Runtime behavior and the full-suite timeout remain unverified without local Go test execution.
+
+
+## Stage 2813 — Detach asynchronous callbacks when retiring parser Runtime (2026-12-24)
+
+- [x] Reassess the reported full-suite timeout after Stage 2812; the latest local report still exceeds 5m15s, so the previous shutdown fixes are not considered verified.
+- [x] Audit parser Runtime cleanup for references that can outlive the owning Runtime.
+- [x] Unregister the Runtime job-queue notifier and Promise rejection tracker on the owner goroutine before closing the DOM bridge and event loop.
+- [x] Add `TestRuntimeJobQueueNotifierCanBeDetached` to the existing `js/runtime_ownership_test.go` module test group.
+- [ ] Add or identify an integration regression proving delayed async completions after child Runtime retirement cannot wake or mutate the retired Page realm.
+- [ ] Run focused Runtime ownership, child-frame replacement, and Page.Close tests locally.
+- [ ] Rerun `go test ./... -json -timeout=300s`; if it still times out, capture package/test-level output and isolate the remaining blocking test. Ignore CI results.
+
+**Progress:** 55%. Cleanup now detaches asynchronous host notifications and Promise rejection tracking before retiring the DOM bridge. The notifier-detachment unit regression is added, but the reported timeout and integration behavior remain unverified until local tests run.
