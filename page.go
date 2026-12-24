@@ -188,10 +188,6 @@ func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
 // owner nodes. Retired runtimes and navigations are stopped after frameMu unlock.
 func (p *Page) syncFrameChildren(parent *Frame, doc *Document) {
 	if p == nil || parent == nil || doc == nil || parent.page != p { return }
-	if parent == p.MainFrame() {
-		p.syncFrameTreeLocked(doc)
-		return
-	}
 	var retired []*Frame
 	p.frameMu.Lock()
 	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) {
@@ -411,6 +407,20 @@ func (f *Frame) IsDetached() bool {
 	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
+	if f.detached || !f.page.containsFrameLocked(f.page.mainFrame, f) {
+		return true
+	}
+	if owner := f.ownerElement; owner != nil && owner.node != nil {
+		if owner.document == nil || owner.document.root == nil {
+			return true
+		}
+		for node := owner.node; node != nil; node = node.Parent {
+			if node == owner.document.root {
+				return false
+			}
+		}
+		return true
+	}
 	return f.detached
 }
 
