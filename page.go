@@ -712,7 +712,15 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	previousOwner := p.jsOwner
 	p.jsOwner = owner
 	p.ownerMu.Unlock()
+	previousDocument := p.document
 	p.document = doc
+	if previousDocument != nil && previousDocument != doc {
+		previousDocument.setMutationObserver(nil)
+	}
+	// Keep one Page-owned observer on the active Document. DOM mutations
+	// notify Page.OnChange through notifyChange, which queues Runtime-time
+	// changes for deterministic dispatch after Eval releases jsMu.
+	doc.setMutationObserver(func() { p.notifyChange(doc) })
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
 	p.current = finalURL
