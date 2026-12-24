@@ -2047,3 +2047,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Continue the audit only across the adjacent script-fetch test group; leave production source-budget and fetch logic unchanged unless these tests pass initialization and expose a genuine assertion failure. Remote GitHub editing cannot execute Go tests; validation remains pending. Ignore CI.
 
 **本次状态：** 五个相关测试夹具已补齐并提交到 `main`；生产代码未修改；无新增测试文件。
+
+
+## 2026-12-24 — Repeated async-fetch failure is from a stale local test snapshot
+
+- [x] Re-check the reported `TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure` against current `main`. The fixture at `page_pipeline_test.go:5344-5348` already initializes `browserContext` (including localStorage) and `sessionStorage` before calling `newParserScriptExecutionSession`.
+- [x] Compare the reported failure (`initialize page localStorage: browser context is not initialized`) with the current source: that failure is not reproducible from the committed fixture as currently stored, because the required BrowserContext is present. The test executable/source snapshot is therefore stale or otherwise differs from current `main`; do not make a redundant source edit or alter production code.
+- [ ] Synchronize the local checkout to the current `main` commit before rebuilding/rerunning this test. Preserve and review local modifications before any reset/rebase; do not overwrite user work.
+- [ ] Re-run `TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure` from the synchronized source. If it still fails, capture the exact current source around the Page fixture and the full failure output, then investigate the new failure.
+- [ ] Continue ignoring CI results. No code change was needed for this repeated report; validation remains pending.
+
+**本次状态：** 已确认远程 `main` 的目标测试夹具包含完整存储上下文；判定当前失败日志对应的本地源码/测试二进制与远程提交不一致。本次仅更新排查记录。
