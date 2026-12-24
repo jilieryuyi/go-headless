@@ -7429,3 +7429,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The assertion now measures the behavior named by the test rather than rejecting the intentionally executed inline coordination script. The change is committed to `main`; runtime verification is pending because this GitHub editing session does not provide a local Go test runner.
 
 **Test commit:** `9c8efbfd54f59b0abeda9acb4d335720933bc5d7`.
+
+
+## Stage 2952 — Make executed-script publication cancellation-aware (2026-12-25)
+
+- [x] Revisit the repeated failure against the actual current `main` source: the assertion now filters to `ScriptRecord.External`, yet the failing run still reports one entry. This disproves the prior Stage 2951 assumption that the recorded entry was necessarily the inline coordinator script.
+- [x] Trace the publication point in `executeDocumentScripts`: `candidate.scripts` was appended inside the Runtime-owner callback immediately after `runNextTask`, while the cancellation check occurred only after `doForGeneration` returned. Cancellation during task completion could therefore leave a canceled execution published.
+- [x] Add an owner-thread `scriptCtx.Err()` check after the task completes and immediately before appending the execution record. A canceled task now returns its cancellation error without being published in `candidate.scripts`.
+- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 75%. The production publication boundary is hardened; runtime validation is pending. Stage 2951's test-only change remains in place, but its earlier explanation of the recorded entry was incomplete and is superseded by this stage's cancellation-race analysis.
+
+**Fix commit:** `4e78f22fae455596916253ae227b319ef2834f3d`.
