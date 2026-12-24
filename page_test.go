@@ -15041,3 +15041,77 @@ func TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation(t *testin
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "a:kept" { t.Fatalf("return navigation storage = %q, want a:kept", got) }
 }
+
+
+func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("navigate: %v", err)
+	}
+
+	main := page.MainFrame()
+	children := main.Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	childDocument := child.Document()
+	if childDocument == nil {
+		t.Fatal("child frame has no initial Document")
+	}
+	if got := child.URL(); got != "about:blank" {
+		t.Fatalf("initial child URL = %q, want about:blank", got)
+	}
+	if child.IsDetached() {
+		t.Fatal("newly attached child frame is detached")
+	}
+	if childDocument == page.Document() {
+		t.Fatal("child frame shares the main document")
+	}
+
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("remove iframe: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("removed child frame is not marked detached")
+	}
+	if child.Document() != childDocument {
+		t.Fatal("detaching a frame unexpectedly replaced its last Document")
+	}
+
+	body := page.Document().QuerySelector("body")
+	if err := body.AppendChild(child.Element()); err != nil {
+		t.Fatalf("reinsert iframe: %v", err)
+	}
+	children = main.Children()
+	if len(children) != 1 || children[0] == child {
+		t.Fatal("reinsertion did not create a fresh child frame")
+	}
+	reinserted := children[0]
+	if reinserted.IsDetached() || reinserted.Document() == nil {
+		t.Fatal("reinserted frame has invalid lifecycle or no initial Document")
+	}
+	if reinserted.Document() == childDocument {
+		t.Fatal("reinserted frame reused the detached frame's Document")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("close page: %v", err)
+	}
+	if !reinserted.IsDetached() {
+		t.Fatal("Page.Close did not detach the child frame")
+	}
+}
