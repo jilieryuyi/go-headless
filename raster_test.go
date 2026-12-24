@@ -21958,10 +21958,10 @@ func TestRasterTopLeftPositiveOneHundredNineThirdsDiagonalSharedEdgeOwnsExactSub
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
 	}
 	first := [3]PaintPoint{
-		{X: -3, Y: -108}, {X: 3, Y: 108}, {X: 3, Y: -108},
+		{X: -3, Y: -109}, {X: 3, Y: 109}, {X: 3, Y: -109},
 	}
 	second := [3]PaintPoint{
-		{X: 3, Y: 108}, {X: -3, Y: -108}, {X: -3, Y: 108},
+		{X: 3, Y: 109}, {X: -3, Y: -109}, {X: -3, Y: 109},
 	}
 	tiny := math.SmallestNonzeroFloat64
 	samples := make([]PaintPoint, 0, 10)
