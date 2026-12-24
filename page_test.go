@@ -298,6 +298,12 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	}
 
 	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil { t.Fatal(err) }
+	if got := child.URL(); got != crossOriginServer.URL {
+		t.Fatalf("cross-origin child URL = %q, want %q", got, crossOriginServer.URL)
+	}
+	if child.WindowProxy().SameOrigin(page.MainFrame().WindowProxy()) {
+		t.Fatal("cross-origin child WindowProxy still reports same-origin after navigation")
+	}
 	value, err = page.Eval(context.Background(), `document.getElementById("child").contentDocument === null`)
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "true" { t.Fatalf("cross-origin contentDocument = %s, want true for null", got) }
