@@ -1,4 +1,17 @@
 
+## Stage 2657 — Correct external stylesheet budget failure document assertion (2026-12-24)
+
+- [x] Trace the failure to the test's invalid expectation: `newInitializedPipelineTestPage` starts with an active empty document, so `Page.Document()` is non-nil before navigation.
+- [x] Confirm the aggregate HTML-plus-external-stylesheet budget failure occurs before candidate commit and must preserve the existing active document.
+- [x] Capture the pre-navigation document and assert pointer identity remains unchanged after the expected navigation error.
+- [x] Preserve the test's aggregate byte-budget setup and failure condition; no production code changed.
+- [ ] Run `go test -count=1 -run '^TestNavigateExternalStylesheetConsumesSharedNavigationBudget$' -parallel=1 -timeout=1m .` locally.
+- [ ] Run adjacent external stylesheet and CSS import budget tests; record exact local output and ignore CI.
+
+**Implementation progress:** failure triage 100%; Page lifecycle and transaction verification 100%; regression assertion correction 100%; local compile/runtime verification 0%. This is a test expectation correction only. No CI result was used.
+
+---
+
 ## Stage 2656 — Correct CSS navigation-budget failure document assertion (2026-12-24)
 
 - [x] Trace the failure to the same Page lifecycle contract: `newInitializedPipelineTestPage` creates a Page with an initial active empty document before navigation.
