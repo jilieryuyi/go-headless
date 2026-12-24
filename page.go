@@ -65,8 +65,9 @@ type navigationController struct {
 }
 
 // Frame represents a browsing frame owned by a Page.
-// The current engine exposes only the main frame; nested frame creation and
-// iframe browsing contexts are not implemented yet.
+// The current frame tree models the main frame and parsed iframe elements;
+// child-frame documents, resource loading, script realms, and navigation are
+// not implemented yet.
 type Frame struct {
 	page     *Page
 	parent   *Frame
