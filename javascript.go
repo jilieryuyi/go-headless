@@ -1970,8 +1970,12 @@ func (b *jsDOMBridge) install() error {
 	if err := window.Set("self", window); err != nil { return err }
 	if err := document.Set("defaultView", window); err != nil { return err }
 	if b.localStorage == nil || b.sessionStorage == nil { return fmt.Errorf("goheadless: page storage is not initialized") }
-	if err := window.Set("localStorage", b.storageObject(b.localStorage)); err != nil { return err }
-	if err := window.Set("sessionStorage", b.storageObject(b.sessionStorage)); err != nil { return err }
+	localStorageObject, err := b.storageObject(b.localStorage)
+	if err != nil { return fmt.Errorf("goheadless: install localStorage object: %w", err) }
+	if err := window.Set("localStorage", localStorageObject); err != nil { return err }
+	sessionStorageObject, err := b.storageObject(b.sessionStorage)
+	if err != nil { return fmt.Errorf("goheadless: install sessionStorage object: %w", err) }
+	if err := window.Set("sessionStorage", sessionStorageObject); err != nil { return err }
 
 	console := rt.NewObject()
 	noop := func(headlessjs.FunctionCall) headlessjs.Value { return headlessjs.Undefined() }
@@ -1984,35 +1988,37 @@ func (b *jsDOMBridge) install() error {
 
 
 // storageObject exposes one Go-owned Storage area to the page JavaScript realm.
-func (b *jsDOMBridge) storageObject(storage *Storage) *headlessjs.Object {
+func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
 	rt := b.runtime
 	object := rt.NewObject()
-	_ = object.Set("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	if err := object.Set("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.getItem requires an argument")) }
 		value, ok := storage.GetItem(call.Argument(0).String())
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
-	})
-	_ = object.Set("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	}); err != nil { return nil, err }
+	if err := object.Set("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
 		storage.SetItem(call.Argument(0).String(), call.Argument(1).String())
 		return headlessjs.Undefined()
-	})
-	_ = object.Set("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	}); err != nil { return nil, err }
+	if err := object.Set("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
 		storage.RemoveItem(call.Argument(0).String())
 		return headlessjs.Undefined()
-	})
-	_ = object.Set("clear", func(headlessjs.FunctionCall) headlessjs.Value { storage.Clear(); return headlessjs.Undefined() })
-	_ = object.Set("key", func(call headlessjs.FunctionCall) headlessjs.Value {
+	}); err != nil { return nil, err }
+	if err := object.Set("clear", func(headlessjs.FunctionCall) headlessjs.Value { storage.Clear(); return headlessjs.Undefined() }); err != nil { return nil, err }
+	if err := object.Set("key", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.key requires an argument")) }
 		key, ok := storage.Key(int(call.Argument(0).ToInteger()))
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(key)
-	})
+	}); err != nil { return nil, err }
 	lengthGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(storage.Length()) })
-	_ = object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE)
-	return object
+	if err := object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil {
+		return nil, err
+	}
+	return object, nil
 }
 // installEventConstructor installs a small Event implementation with readonly
 // observable state. Dispatch mutates the private state record, never JS properties.
