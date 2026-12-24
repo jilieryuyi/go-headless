@@ -7295,7 +7295,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2945 — Execute requested full Go test suite on the current main revision (2026-12-25)
 
-- [x] Confirm the source/test base `e8b5917756d15eb0d04a0155f990324197507b37`; plan-only commits `756ee21c3976c7436bc4f5fbd75634f9dad6980c` and `c14285e982cdac54bc0b65aeaf431def64578e7b` are now on top, with `c14285e982cdac54bc0b65aeaf431def64578e7b` verified as the current remote `main` head.
+- [x] Confirm the source/test base `e8b5917756d15eb0d04a0155f990324197507b37` and the subsequent plan-only commits `756ee21c3976c7436bc4f5fbd75634f9dad6980c`, `c14285e982cdac54bc0b65aeaf431def64578e7b`, and `d909151077ec5836ad440858aa0ba1dc802081d1`; re-verify that `d909151077ec5836ad440858aa0ba1dc802081d1` is the current remote `main` head.
 - [x] Retry repository access in this session with `git ls-remote https://github.com/jilieryuyi/go-headless.git refs/heads/main`; DNS resolution still fails with `Could not resolve host: github.com`.
 - [x] Confirm the execution container starts at `/`, has no checked-out repository or `go.mod`; the requested Go command cannot run without the source tree.
 - [ ] Obtain a local checkout of the exact current `main` head and run `go test ./... -json -timeout=300s`.
