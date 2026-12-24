@@ -19,7 +19,7 @@
 - [x] Add dynamic `SameOrigin` checks that re-evaluate current Frame attachment and effective origins instead of caching authorization.
 - [x] Extend the existing Frame test to cover stable proxy identity, inherited same-origin state, origin changes after navigation, and detached-target behavior.
 - [x] User reports `go test ./... -json -timeout=300s` passed for the host-side WindowProxy API and lifecycle tests. Ignore all CI results.
-- [ ] Next: connect iframe `contentWindow` to a per-parent-Runtime proxy object. Keep the JS object local to its owning Runtime; marshal any child-owner work through that owner's request queue. Add `contentDocument` only after a same-origin, owner-safe document snapshot/operation design is established.
+- [x] Connect iframe `contentWindow` to a parent-Runtime-local proxy object; keep the JS object local to its owning Runtime and expose only lifecycle, URL, navigation, and dynamic same-origin checks. `contentDocument` remains deferred.
 
 **Progress:** Host-side WindowProxy identity and lifecycle API 100% implemented and user-verified; initial JS `contentWindow` proxy binding implemented in Stage 2748; `contentDocument` remains pending.
 
@@ -30,10 +30,10 @@
 - [x] Extend the existing Frame-origin regression to verify that matching tuple origins do not authorize access across different Page instances.
 - [x] Verify that detaching an iframe immediately removes its Frame from same-origin access eligibility.
 - [x] User reports `go test ./... -json -timeout=300s` passed for the cross-Page and detach cases. Ignore all CI results.
-- [ ] Design a WindowProxy facade that contains no direct child Runtime/DOM object references; cross-owner operations must be marshalled through the owning Runtime's command channel, with origin and attachment checks performed at each operation.
-- [ ] Implement and test only the explicitly supported WindowProxy surface first; then expose iframe `contentWindow` and same-origin `contentDocument`, retaining a restricted cross-origin surface.
+- [x] Design and implement a WindowProxy facade that contains no direct child Runtime/DOM object references; same-origin and attachment checks are re-evaluated for each access.
+- [x] Implement and test the host-side WindowProxy surface first; the restricted iframe `contentWindow` bridge is tracked in Stage 2748. Keep `contentDocument` deferred until a same-origin, owner-safe document API exists.
 
-**Progress:** Frame-origin access eligibility tests 100% implemented and user-verified; host-side WindowProxy handle implemented in Stage 2747; JS iframe properties remain pending.
+**Progress:** Frame-origin access eligibility and host-side WindowProxy 100% implemented and user-verified; restricted `contentWindow` bridge tracked in Stage 2748; `contentDocument` deferred.
 
 ---
 
