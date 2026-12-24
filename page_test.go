@@ -17382,3 +17382,70 @@ func TestPageMutationDrainerFollowsRepeatedReplacementOwners(t *testing.T) {
 		t.Fatal("notification drainer did not finish after repeated owner handoffs")
 	}
 }
+// TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose verifies that
+// queued notifications are drained without invoking observers once Page.Close
+// has linearized shutdown.
+func TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	document := page.Document()
+	var callbacks atomic.Int32
+	page.OnChange(func(*Document) { callbacks.Add(1) })
+	page.changeMu.Lock()
+	page.pendingChanges = append(page.pendingChanges, document)
+	page.pendingChangeDispatch = true
+	page.changeMu.Unlock()
+	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	page.flushPendingChanges()
+	if got := callbacks.Load(); got != 0 {
+		t.Fatalf("observer callbacks after Page.Close = %d, want 0", got)
+	}
+	page.changeMu.Lock()
+	running := page.changeDispatchRunning
+	scheduled := page.pendingChangeDispatch
+	pending := len(page.pendingChanges)
+	page.changeMu.Unlock()
+	if running || scheduled || pending != 0 {
+		t.Fatalf("queue after close drain: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
+	}
+}
+
+// TestPageMutationDrainerDiscardsReplacedDocument verifies that a queued
+// notification for a retired Document cannot reach Page observers.
+func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil { t.Fatal(err) }
+	oldDocument := page.Document()
+	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil { t.Fatal(err) }
+	if page.Document() == oldDocument { t.Fatal("navigation retained the previous Document") }
+	var callbacks atomic.Int32
+	page.OnChange(func(*Document) { callbacks.Add(1) })
+	page.notifyChange(oldDocument)
+	if got := callbacks.Load(); got != 0 {
+		t.Fatalf("observer callbacks for replaced Document = %d, want 0", got)
+	}
+	page.changeMu.Lock()
+	running := page.changeDispatchRunning
+	pending := len(page.pendingChanges)
+	page.changeMu.Unlock()
+	if running || pending != 0 {
+		t.Fatalf("queue after stale notification: running=%v pending=%d; want idle and empty", running, pending)
+	}
+}
