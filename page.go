@@ -68,7 +68,9 @@ type navigationController struct {
 // The current engine exposes only the main frame; nested frame creation and
 // iframe browsing contexts are not implemented yet.
 type Frame struct {
-	page *Page
+	page     *Page
+	parent   *Frame
+	children []*Frame
 }
 
 // Page returns the Page that owns this frame.
@@ -77,28 +79,48 @@ func (f *Frame) Page() *Page {
 	return f.page
 }
 
-// IsMainFrame reports whether this is the Page's top-level frame.
-func (f *Frame) IsMainFrame() bool {
-	return f != nil && f.page != nil
+// Parent returns this frame's parent, or nil for the main frame.
+func (f *Frame) Parent() *Frame {
+	if f == nil { return nil }
+	return f.parent
 }
 
-// URL returns the frame's committed URL, or an empty string before navigation.
+// Children returns a snapshot of this frame's direct child frames.
+func (f *Frame) Children() []*Frame {
+	if f == nil || f.page == nil { return nil }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return append([]*Frame(nil), f.children...)
+}
+
+// IsMainFrame reports whether this is the Page's stable top-level frame.
+func (f *Frame) IsMainFrame() bool {
+	if f == nil || f.page == nil { return false }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return f.page.mainFrame == f && f.parent == nil
+}
+
+// URL returns this frame's committed URL. Child-frame navigation is not
+// implemented yet, so only the main frame currently has a committed URL.
 func (f *Frame) URL() string {
-	if f == nil || f.page == nil { return "" }
+	if f == nil || f.page == nil || !f.IsMainFrame() { return "" }
 	return f.page.URL()
 }
 
-// Navigate performs navigation in this frame. For the currently supported
-// main frame this delegates to the owning Page's navigation transaction.
+// Navigate delegates main-frame navigation to the owning Page. Child-frame
+// navigation remains unsupported until independent frame documents exist.
 func (f *Frame) Navigate(ctx context.Context, rawURL string) error {
 	if f == nil || f.page == nil {
 		return errors.New("goheadless: frame is not initialized")
+	}
+	if !f.IsMainFrame() {
+		return errors.New("goheadless: child frame navigation is not supported")
 	}
 	return f.page.Navigate(ctx, rawURL)
 }
 
 // MainFrame returns the stable top-level Frame handle for this Page.
-// Nested frames are not supported yet.
 func (p *Page) MainFrame() *Frame {
 	if p == nil { return nil }
 	p.frameMu.Lock()
@@ -107,6 +129,42 @@ func (p *Page) MainFrame() *Frame {
 		p.mainFrame = &Frame{page: p}
 	}
 	return p.mainFrame
+}
+
+// newChildFrame attaches a frame node to an existing frame in this Page's
+// frame tree. It is intentionally internal until iframe document/navigation
+// lifecycle support is implemented.
+func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
+	if p == nil || parent == nil || parent.page != p {
+		return nil, errors.New("goheadless: parent frame does not belong to this page")
+	}
+	p.navigation.mu.Lock()
+	defer p.navigation.mu.Unlock()
+	if p.closed {
+		return nil, errors.New("goheadless: page is closed")
+	}
+	p.frameMu.Lock()
+	defer p.frameMu.Unlock()
+	if p.mainFrame == nil {
+		p.mainFrame = &Frame{page: p}
+	}
+	if !p.containsFrameLocked(p.mainFrame, parent) {
+		return nil, errors.New("goheadless: parent frame is not attached to this page")
+	}
+	child := &Frame{page: p, parent: parent}
+	parent.children = append(parent.children, child)
+	return child, nil
+}
+
+// containsFrameLocked reports whether target is in root's subtree.
+// The caller must hold p.frameMu.
+func (p *Page) containsFrameLocked(root, target *Frame) bool {
+	if root == nil || target == nil { return false }
+	if root == target { return true }
+	for _, child := range root.children {
+		if p.containsFrameLocked(child, target) { return true }
+	}
+	return false
 }
 
 // RenderConfig returns this page's rendering configuration by value.
