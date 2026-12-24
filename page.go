@@ -86,6 +86,34 @@ type Frame struct {
 	navigation   navigationController
 }
 
+// sameOriginURL compares the tuple origins used by HTTP(S) documents.
+// Opaque and non-network origins are deliberately not treated as same-origin;
+// initial about:blank inheritance is handled by the owning Frame, not by URL
+// comparison.
+func sameOriginURL(left, right *url.URL) bool {
+	if left == nil || right == nil {
+		return false
+	}
+	scheme := strings.ToLower(left.Scheme)
+	if scheme != strings.ToLower(right.Scheme) || (scheme != "http" && scheme != "https") {
+		return false
+	}
+	leftHost, rightHost := left.Hostname(), right.Hostname()
+	if leftHost == "" || rightHost == "" || !strings.EqualFold(leftHost, rightHost) {
+		return false
+	}
+	port := func(u *url.URL) string {
+		if explicit := u.Port(); explicit != "" {
+			return explicit
+		}
+		if scheme == "https" {
+			return "443"
+		}
+		return "80"
+	}
+	return port(left) == port(right)
+}
+
 // Page returns the Page that owns this frame.
 func (f *Frame) Page() *Page {
 	if f == nil { return nil }
