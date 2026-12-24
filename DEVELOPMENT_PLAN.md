@@ -1,4 +1,16 @@
 
+## Stage 2760 — Preserve Runtime execution ownership through completion checkpoints (2026-12-24)
+
+- [x] Audit `pageRuntimeOwner.run` completion handling and identify that `executing` was cleared after `completion.apply` but before `wakeHandler` / `runtime.RunJobs`.
+- [x] Keep `executing` true through the completion-triggered JavaScript job checkpoint, so DOM mutations from jobs remain deferred until the owner finishes the entire Runtime callback.
+- [x] Add `TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake` in the existing `page_test.go` to assert the owner remains busy inside the wake handler.
+- [ ] Run the focused Runtime-owner and mutation-notification tests, then the full local suite. No local Go execution is available in this session; do not infer success from source changes or CI.
+- [ ] If the full suite still exceeds 5m15s, capture the Go timeout goroutine dump and identify the blocked test before further synchronization changes.
+
+**Progress:** 60% implementation and regression authoring. The completion checkpoint state boundary is corrected and covered by a focused regression; runtime test execution and confirmation against the reported suite timeout remain pending.
+
+---
+
 ## Stage 2759 — Verify queued mutation notification shutdown semantics (2026-12-24)
 
 - [x] Inspect `Page.Close`, `notifyChange`, `flushPendingChangesAfterOwner`, `flushPendingChanges`, and `notifyChangeSync` on the current `main` checkout.
