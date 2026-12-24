@@ -6514,3 +6514,22 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Existing test intent and expected specificity composition have been inspected. Runtime validation remains blocked by the recurring compiler diagnostics, which do not match the current `javascript.go` source. No production code changed.
 
 **Source snapshot:** `main` HEAD `23e4d362abb155bf084729c365d3965a251cfcd2`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2896 — Triage :has(:not(:where())) specificity report (2026-12-25)
+
+- [x] Locate `TestCSSHasNotWhereSpecificity` in `css_test.go` (around line 25168); keep the module's tests consolidated in the existing file.
+- [x] Inspect the positive descendant match and negative blocked-class / ignored-ID cases.
+- [x] Verify the test expects `{classes: 1, types: 2}`: the outer `div` and inner `span` contribute type specificity, `.item` contributes one class, `:not()` takes its argument specificity, and nested `:where()` contributes zero.
+- [x] Inspect cascade behavior to ensure nested `:where()` does not leak the ignored ID specificity, plus serialization round-trip matching and specificity.
+- [x] Confirm current `main` HEAD is `d66f06a9a4f658458e8d5f07ce9f8f42c6da76f6`.
+- [x] Re-check current `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: reported lines 459 and 498 do not contain the reported undefined-`err` references.
+- [x] Classify supplied output as package build failure; target test and assertions did not execute.
+- [x] Avoid speculative production edits; no new test file created.
+- [ ] Synchronize the external runner to exact `main` commit `d66f06a9a4f658458e8d5f07ce9f8f42c6da76f6`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNotWhereSpecificity$ -v -parallel=1 -timeout=1m0s .` on that checkout.
+- [ ] If the focused test runs, execute the sibling-relation companion and adjacent nested specificity regressions.
+- [ ] Run the full local Go suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 60%. Test intent and expected cascade/specificity behavior are statically verified. Execution remains blocked by repeated compiler diagnostics that contradict the current source snapshot. No production code changed.
+
+**Source snapshot:** `main` HEAD `d66f06a9a4f658458e8d5f07ce9f8f42c6da76f6`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
