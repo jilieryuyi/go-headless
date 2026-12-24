@@ -5756,3 +5756,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run this test plus `TestCSSFunctionalSelectorListCommentBoundaries` and `TestCSSFunctionalSelectorSpecificityWithComments`; then run the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Static inspection found the expected comment-aware function-boundary and argument parsing paths on remote `main`. No CSS code was changed because the supplied test never reached execution.
+
+
+## Stage 2848 — Functional pseudo-class comment/name boundaries (2026-12-24)
+
+- [x] Reproduce the source-level gap from `TestCSSFunctionalPseudoCommentNameBoundaries`: comment skipping in the selector tokenizer was insufficient because `normalizeCSSCompound` subsequently scanned the raw compound and treated a comment boundary as the end of a pseudo-class name.
+- [x] Normalize CSS comments at the start of `normalizeCSSCompound`, before pseudo-class names and functional delimiters are recognized. The shared comment remover preserves quoted strings and escaped content.
+- [x] Cover comment boundaries before pseudo names (`:/**/lang`, `:/**/IS`, `:/**/HAS`), inside pseudo names (`:n/**/th-child`), and between a functional pseudo name and its opening parenthesis (`:nth-child/**/(`). The existing regression test exercises matching and stylesheet cascade.
+- [ ] Run `go test -count=1 -run=^TestCSSFunctionalPseudoCommentNameBoundaries$ -v -parallel=1 -timeout=1m0s .` and the broader CSS comment-boundary tests locally.
+- [ ] Resolve the separate local compiler mismatch reported at `javascript.go:459` and `javascript.go:498`; remote `main` currently declares `ownerErr` and scopes the later `err` correctly.
+
+**Progress:** 75%. A concrete parser gap was identified and fixed in remote `main`; execution remains unverified because the reported local build currently fails before tests run.
