@@ -16908,6 +16908,69 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 	}
 }
 
+// Stage 2781: a child navigation started from OnRequestError supersedes the old error dispatch.
+func TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body>old</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	var events []string
+	var replacementErr error
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL == nil { return }
+		events = append(events, "observer-one:"+request.URL.Path)
+		if request.URL.Path == "/old" { panic("old child response observer panic") }
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil { events = append(events, "observer-two:"+request.URL.Path) }
+	})
+	page.OnRequestError(func(request *http.Request, _ error) {
+		if request.URL == nil { return }
+		events = append(events, "error-one:"+request.URL.Path)
+		if request.URL.Path == "/old" {
+			replacementErr = child.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	page.OnRequestError(func(request *http.Request, _ error) {
+		if request.URL != nil { events = append(events, "error-two:"+request.URL.Path) }
+	})
+	oldErr := child.Navigate(context.Background(), server.URL+"/old")
+	if replacementErr != nil {
+		t.Fatalf("replacement navigation from OnRequestError: %v", replacementErr)
+	}
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "navigation superseded by a newer navigation") {
+		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
+	}
+	want := []string{"observer-one:/old", "error-one:/old", "observer-one:/replacement", "observer-two:/replacement"}
+	if fmt.Sprint(events) != fmt.Sprint(want) {
+		t.Fatalf("observer events = %v, want %v", events, want)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().QuerySelector("body").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
+
 // Stage 2737: superseding a child navigation while a nested import is in
 // flight must suppress stale observer delivery and stop later sibling imports.
 func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T) {
