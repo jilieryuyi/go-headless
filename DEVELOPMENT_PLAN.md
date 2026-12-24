@@ -1,3 +1,12 @@
+## Build-failure correction — BrowserContext LocalStorage fmt import (2026-12-24)
+
+- [x] Confirmed the reported undefined `fmt` reference in `browser.go` was caused by a missing import in the earlier snapshot.
+- [x] Added the `fmt` import to `browser.go`; current `main` contains the import and the `fmt.Errorf` use.
+- [ ] Await user-local rerun of `go test ./... -count=1 -v -timeout 300s`; this correction is not yet reported as validated.
+- [x] No CI result used.
+
+---
+
 ## Stage 2588 — Add origin-scoped LocalStorage and page-scoped SessionStorage foundations (2026-12-24)
 
 - [x] Add a concurrency-safe Storage implementation with ordered keys and Web Storage-style operations.
