@@ -78,6 +78,7 @@ type Frame struct {
 	children     []*Frame
 	ownerElement *Element
 	document     *Document
+	documentGeneration uint64
 	url          string
 	origin       *url.URL
 	windowProxy  *WindowProxy
@@ -146,38 +147,66 @@ func (w *WindowProxy) SameOrigin(other *WindowProxy) bool {
 // caller and target are attached to the same Page and have the same effective
 // origin. It returns no Runtime-owned JavaScript values; callers that bridge
 // this Document into another Runtime must still serialize access appropriately.
+// DocumentFor returns the target Frame's active Document only when the caller
+// and target are attached to the same Page and have the same effective origin.
 func (w *WindowProxy) DocumentFor(caller *WindowProxy) (*Document, error) {
+	doc, _, err := w.DocumentSnapshotFor(caller)
+	return doc, err
+}
+
+// DocumentSnapshotFor atomically authorizes access and returns the active
+// Document together with its generation. Child-frame generations advance on
+// every committed navigation, allowing host-side facades to reject stale
+// wrappers without transferring JavaScript Runtime values between owners.
+func (w *WindowProxy) DocumentSnapshotFor(caller *WindowProxy) (*Document, uint64, error) {
 	if w == nil || caller == nil || w.frame == nil || caller.frame == nil {
-		return nil, errors.New("goheadless: WindowProxy document access requires caller and target")
+		return nil, 0, errors.New("goheadless: WindowProxy document access requires caller and target")
 	}
 	target, source := w.frame, caller.frame
 	page := target.page
 	if page == nil || source.page != page {
-		return nil, errors.New("goheadless: WindowProxy document access denied for unrelated browsing contexts")
+		return nil, 0, errors.New("goheadless: WindowProxy document access denied for unrelated browsing contexts")
 	}
 	page.frameMu.Lock()
 	defer page.frameMu.Unlock()
 	if target.detached || source.detached ||
 		!page.containsFrameLocked(page.mainFrame, target) ||
 		!page.containsFrameLocked(page.mainFrame, source) {
-		return nil, errors.New("goheadless: WindowProxy document access denied for detached frame")
+		return nil, 0, errors.New("goheadless: WindowProxy document access denied for detached frame")
 	}
 	if !sameOriginURL(source.origin, target.origin) {
-		return nil, errors.New("goheadless: cross-origin WindowProxy document access denied")
+		return nil, 0, errors.New("goheadless: cross-origin WindowProxy document access denied")
 	}
-	// The attached root Frame is the Page's browsing context. Use its tree
-	// position rather than pointer equality so a root proxy cannot accidentally
-	// fall through to the child-Frame Document slot.
 	if target.parent == nil && target.ownerElement == nil {
 		if page.document == nil {
-			return nil, errors.New("goheadless: target Frame has no active Document")
+			return nil, 0, errors.New("goheadless: target Frame has no active Document")
 		}
-		return page.document, nil
+		return page.document, 1, nil
 	}
 	if target.document == nil {
-		return nil, errors.New("goheadless: target Frame has no active Document")
+		return nil, 0, errors.New("goheadless: target Frame has no active Document")
 	}
-	return target.document, nil
+	if target.documentGeneration == 0 {
+		target.documentGeneration = 1
+	}
+	return target.document, target.documentGeneration, nil
+}
+
+// DocumentForGeneration returns the active child Document only if its
+// generation still matches a previously captured DocumentSnapshotFor result.
+// A zero generation is invalid and detached or cross-origin access is denied.
+func (w *WindowProxy) DocumentForGeneration(caller *WindowProxy, generation uint64) (*Document, error) {
+	if generation == 0 {
+		return nil, errors.New("goheadless: WindowProxy document generation must be non-zero")
+	}
+	doc, current, err := w.DocumentSnapshotFor(caller)
+	if err != nil {
+		return nil, err
+	}
+	if current != generation {
+		return nil, errors.New("goheadless: WindowProxy document generation is stale")
+	}
+	return doc, nil
 }
 
 func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
