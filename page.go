@@ -384,7 +384,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		importCache := make(map[string]string)
 		importSegments := make(map[string][]cssStylesheetSource)
 		rootKey := stylesheetURLKey(stylesheetURL)
-		importCandidate := &navigationCandidate{budget: budget}
+		importCandidate := &navigationCandidate{budget: budget, observerFrame: f, observerSequence: sequence}
 		expandedSource, importErr := page.expandStylesheetImports(
 			navigationCtx, source, stylesheetURL, pageNavigationSequence, budget, processor,
 			importCandidate,
@@ -1509,7 +1509,7 @@ func cssRulesFromStylesheetSources(sources []cssStylesheetSource) []cssRule {
 
 func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, segmentsCache map[string][]cssStylesheetSource, depth int, count *int) (string, error) {
 	if err := ctx.Err(); err != nil {
-		return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 	}
 	if depth > maxCSSImportDepth {
 		return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth)
@@ -1597,7 +1597,11 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		response := resourceHTTPResponseSnapshot(loaded)
 		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 		response.Request = request
-		p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		if candidate != nil && candidate.observerFrame != nil {
+			p.notifyFrameRequest(request, response, loaded.Body, candidate.observerFrame, candidate.observerSequence)
+		} else {
+			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		}
 		if err := ctx.Err(); err != nil {
 			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
 		}
@@ -1624,7 +1628,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		result := results[plan.requestIndex]
 		if result.err != nil {
 			if ctx.Err() != nil {
-				return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), ctx.Err())
+				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
 			}
 			return "", fmt.Errorf("goheadless: load CSS import %s: %w", plan.resolved.Redacted(), result.err)
 		}
@@ -1689,6 +1693,19 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	expandedSegments = append(expandedSegments, cssStylesheetSource{source: source, url: cloneURL(baseURL)})
 	segmentsCache[stylesheetURLKey(baseURL)] = cloneCSSStylesheetSources(expandedSegments)
 	return expanded.String(), nil
+}
+
+func (p *Page) navigationCandidateCancellationError(candidate *navigationCandidate, sequence uint64, displayURL string, cause error) error {
+	if candidate != nil && candidate.observerFrame != nil {
+		candidate.observerFrame.navigation.mu.Lock()
+		superseded := candidate.observerSequence != candidate.observerFrame.navigation.sequence
+		candidate.observerFrame.navigation.mu.Unlock()
+		if superseded {
+			return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		}
+		return fmt.Errorf("goheadless: frame navigation to %s canceled: %w", displayURL, cause)
+	}
+	return p.navigationCancellationError(sequence, displayURL, cause)
 }
 
 // navigationCancellationError distinguishes caller cancellation from a newer
