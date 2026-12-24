@@ -7304,3 +7304,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 35%. The requested local test command has not been executed: without a checkout, Go has no package tree to test, and the runtime cannot resolve GitHub to obtain one. This is an environment/network blocker, not a test pass or a test failure. No CI results were consulted. Do not mark the suite green until the exact command completes locally with exit code 0.
 
 **Validation status:** Repository head verified remotely; local checkout attempt blocked by DNS. Full Go suite not run. CI results are intentionally ignored.
+
+
+## Stage 2946 — Align JavaScript lifecycle documentation with implemented classic-script scheduling (2026-12-25)
+
+- [x] Inspect the navigation scheduler and parser coordinator in `javascript.go`; confirm parser-blocking, deferred, and asynchronous external classic scripts are classified and scheduled by their supported lifecycle.
+- [x] Inspect existing regression coverage in `page_pipeline_test.go`, including `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` and `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- [x] Update `README.md` to describe parser-blocking execution, document-ordered defer scripts, async external fetch-completion scheduling, and the supported load lifecycle without claiming full browser event-loop API support.
+- [x] Apply the equivalent corrections to `README.zh-CN.md`, including the distinction between internal scheduling and unsupported public browser event-loop APIs.
+- [x] Re-read both README files and verify that the stale statements claiming async/defer scheduling is not modeled are gone and the replacement descriptions are present.
+- [ ] Continue Stage 2945 local runtime validation when a checkout-capable execution environment is available; run the focused script lifecycle regressions and then `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 100% for this documentation-alignment stage. The implementation and existing tests were inspected remotely; both language versions now describe the supported scheduling classes consistently. This stage changes documentation only and does not claim any Go test execution or new runtime validation.
+
+**Validation status:** Remote source/test inspection and post-update README consistency checks completed. No Go tests executed in this stage. CI results are intentionally ignored.
