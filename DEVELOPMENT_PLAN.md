@@ -6,9 +6,9 @@
 - [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main` checkout, including the JavaScript iframe removal/reinsertion regression. Ignore all CI results.
 - [x] Audit existing nested-frame coverage: `TestPageFrameTreeTracksActiveDocumentMutations` already checks nested ownership, connected-subtree reparenting, detachment, and fresh Frame identity on reinsertion; `TestFrameInitialAboutBlankInheritsCreatorOrigin` checks nested initial-origin inheritance. Avoid duplicating those Go-level cases.
 - [x] Extend the JavaScript proxy regression to run three consecutive remove/reinsert cycles, asserting each detached generation closes and each reinserted generation receives a distinct live proxy.
-- [ ] Run `go test ./... -json -timeout=300s` after the repeated-cycle extension; user verification pending. The first run failed because a retained WindowProxy did not become closed immediately after JS removal.
+- [ ] Run `go test ./... -json -timeout=300s` after the repeated-cycle extension; user verification pending. The repeated run still reproduced the immediate-close failure; the earlier main-frame special-case bypassed the new per-parent reconciliation path.
 
-**Progress:** Stage 2749 and the initial Stage 2750 remove/reinsert regression are user-verified. The expanded three-cycle test exposed a real lifecycle gap: mutation observer synchronization can be deferred during an active Runtime, and detached owner nodes could be lazily rematerialized. Added synchronous per-owner Frame reconciliation before `contentWindow` access and blocked lazy Frame creation for disconnected nodes. Updated full-suite verification is pending.
+**Progress:** Stage 2749 and the initial Stage 2750 remove/reinsert regression are user-verified. The expanded three-cycle test exposed a real lifecycle gap: mutation observer synchronization can be deferred during an active Runtime, and detached owner nodes could be lazily rematerialized. Added synchronous per-owner Frame reconciliation before `contentWindow` access and blocked lazy Frame creation for disconnected nodes. Follow-up testing showed the main-frame special case still routed through a different reconciliation implementation; removed that split and made `IsDetached` verify the owner iframe's live document connectivity. Updated full-suite verification is pending.
 
 ---
 
@@ -4263,3 +4263,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Fix reported immediate-close failure by synchronously reconciling the owning Frame's iframe descendants when `contentWindow` is accessed, preserving Frame handles for connected owner nodes.
 - [x] Prevent `frameForOwnerElement` from creating a child Frame for an iframe node that is no longer connected to its owning Document.
 - [x] Synchronize the owning Frame subtree immediately after JavaScript `appendChild`, `removeChild`, `prependChild`, `replaceChild`, and `remove`, so remove-then-reinsert sequences cannot hide a detached generation before the next proxy read.
+
+- [x] Route main-frame and nested-frame JavaScript mutations through the same per-parent subtree reconciliation path rather than a separate full-tree branch.
+- [x] Make `Frame.IsDetached` account for owner iframe connectivity in the owning Document, in addition to explicit retirement and tree membership.
