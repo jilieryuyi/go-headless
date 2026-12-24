@@ -5609,6 +5609,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2838 — Consolidate CSS function-end comment/string regression reports (2026-12-24)
 
+- [x] Inspect `TestCSSFunctionalAttributeSpecificityCascade`: expected cascade outcomes exercise maximum-argument specificity for `:is()` and `:not()`, zero specificity for `:where()`, and relative-selector specificity for `:has()`.
+- [x] Compare the test cases with `cssCompoundSpecificity`: current implementation assigns max argument specificity to `:is()`/`:not()`, zero to `:where()`, and max relative-list specificity to `:has()`; the `:nth-child()` handling separately includes its argument specificity.
+- [x] Record this report as another pre-test compile failure, not a demonstrated cascade regression: the supplied output stops at `javascript.go:459` and `javascript.go:498` before tests execute.
+
 - [x] Inspect `TestCSSFunctionalAttributeSelectorRoundTrip`: it exercises namespaced attributes nested in `:has()`, `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`, then checks matching, serialization round-trip, specificity, and cascade equivalence.
 - [x] Review the current selector-list serializer path; `serializeCSSSelectorList` delegates each compound to `serializeCSSSelectorPart`, which restores escaped selector punctuation markers. No failure in these assertions is evidenced by the supplied output because package compilation stops first at the unrelated `javascript.go` undefined-`err` diagnostics.
 
