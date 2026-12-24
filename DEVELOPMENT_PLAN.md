@@ -1,4 +1,17 @@
 
+## Stage 2653 — Make Page Eval cancellation recovery test deterministic (2026-12-24)
+
+- [x] Inspect `TestPageEvalRuntimeRecoversAfterContextCancellation` and identify its fixed 50 ms sleep as a scheduler-dependent assumption that the DOM mutation has already occurred.
+- [x] Reuse the existing Runtime-owner test seam to install a one-shot Go callback, signal from JavaScript immediately after the target mutation, and cancel only after receiving that signal.
+- [x] Keep the existing cancellation error, pre-interrupt mutation persistence, OnChange count, post-cancellation Runtime reuse, and subsequent mutation assertions.
+- [x] Keep the change in the existing `page_test.go` test and bound both signal wait and cancellation wait with diagnostic goroutine dumps.
+- [ ] Run `go test -count=1 -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' .` locally and confirm the deterministic synchronization compiles and passes.
+- [ ] Run adjacent Page Eval cancellation/recovery tests locally; record exact output and ignore CI results.
+
+**Implementation progress:** source/test inspection 100%; deterministic test synchronization change 100%; local compile/runtime verification 0%. Production code was not changed. The previous fixed-delay race is removed in the test source, but the updated test is not claimed passing until executed locally.
+
+---
+
 ## Stage 2652 — Complete invalid argument matrix for all child mutation methods (2026-12-24)
 
 - [x] Review the existing `TestPageEvalElementPrependAndReplaceChild` and the shared bridge validation used by `prependChild` and `replaceChild`.
