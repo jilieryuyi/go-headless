@@ -7,10 +7,14 @@
 - [x] Load child-owned external stylesheets through the existing fetcher, per-response limit, and child navigation byte budget; parse and attach stylesheet rules to the child Document without mutating parent resources/stylesheets.
 - [x] Expand nested CSS `@import` rules with the existing depth/count limits, URL resolution, redirect handling, and shared child navigation budget.
 - [x] Add regression coverage in the existing `page_test.go` for child stylesheet fetch, imported stylesheet fetch, retained source/rules, and stylesheet base URL.
-- [ ] Run the new focused child stylesheet test and full `go test ./... -json -timeout=300s` on the updated `main` revision.
-- [ ] Follow with child image/background-image loading and per-frame resource/error snapshots; then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
+- [x] User-reported full `go test ./... -json -timeout=300s` passed after child stylesheet and recursive `@import` support.
+- [x] Load child `<img>` and CSS `background-image` resources after the child stylesheet cascade is prepared; decode images into the child Document using the same navigation byte budget and bounded batch fetch.
+- [x] Add per-frame `Resources()` and `ResourceErrors()` snapshots for the latest committed child navigation.
+- [x] Add regression coverage for child inline images, CSS background images, decoded image retention, and per-frame resource snapshots in `page_test.go`.
+- [ ] Run focused child resource tests and full `go test ./... -json -timeout=300s` on the updated `main` revision.
+- [ ] Next: strengthen resource error/observer semantics, then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
 
-**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100%; focused regression authored 100% / executed 0%; child image/background-image loading 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
+**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100% and user-verified; child image/background-image implementation 100%; per-frame resource/error snapshots 100%; image regression authored 100% / executed 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
 
 ---
 
