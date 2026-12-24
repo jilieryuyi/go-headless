@@ -1,4 +1,6 @@
 ## Stage 2740 — Repair child parser-script limit integration (2026-12-24)
+- [x] Recheck the repeated `page.go:641` report against the latest remote `main` (page.go blob `329efac`): the external child-script Fetch call passes `int64(perScriptLimit)`. The reported unconverted `perScriptLimit` argument is therefore still from a different local source snapshot/worktree; no further source edit is justified until the exact checked-out file is identified.
+- [ ] User-side diagnosis if the same diagnostic persists: from the directory where `go test` is run, verify `git rev-parse --show-toplevel`, `git rev-parse HEAD`, `git status --short`, and `git grep -n "int64(perScriptLimit)" HEAD -- page.go`; confirm the grep finds the committed call and that the build is using this repository root. Then run `git fetch origin` and `git switch main` / `git pull --ff-only origin main` before retrying. Ignore CI results.
 - [x] Fix the follow-up compiler error at the external child-script fetch call: `ResourceFetcher.Fetch` accepts an `int64` byte limit, while the package-level script limit is an `int`. Convert explicitly at the API boundary with `int64(perScriptLimit)`; keep the inline bounded-source helper on its existing `int` limit.
 - [ ] Await local full-suite verification for the corrected fetch argument type. Ignore CI results.
 
