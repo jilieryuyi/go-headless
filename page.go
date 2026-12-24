@@ -68,8 +68,9 @@ type navigationController struct {
 	cancel   context.CancelFunc
 }
 
-// Frame represents a browsing frame owned by a Page. Child frames support independent document navigation and external stylesheet loading;
-// per-frame script realms and image/media subresources remain unsupported.
+// Frame represents a browsing frame owned by a Page. Child frames support
+// independent navigation, CSS imports, image loading, and resource snapshots;
+// isolated script realms and media resources remain unsupported.
 type Frame struct {
 	page         *Page
 	parent       *Frame
