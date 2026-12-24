@@ -89,11 +89,11 @@
 ## Stage 2783 — Preserve superseded-navigation semantics during child request observer callbacks (2026-12-24)
 
 - [x] Reproduce the failing `TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch`: reentrant replacement cancels the old navigation context before `navigateChild` reaches its later sequence check, so the old attempt returned generic `context canceled`.
-- [x] Update `Frame.navigateChild` cancellation handling to compare its captured navigation sequence with the current frame sequence before classifying cancellation.
+- [x] Update every cancellation return path in `Frame.navigateChild`—including the post-`notifyLoadedFrameResource` observer boundary, stylesheet/image checkpoints, and import expansion—to compare its captured navigation sequence with the current frame sequence before classifying cancellation.
 - [x] Keep caller-driven cancellation distinct: when the sequence is unchanged, the error continues to wrap the actual context cancellation cause.
 - [ ] Run focused child-frame observer/cancellation tests and `go test ./... -json -timeout=300s` locally after this production fix. Ignore CI results.
 
-**Progress:** 80%. The production fix is committed; verification must confirm both reentrant supersession reports the stable superseded error and ordinary caller cancellation retains its cancellation cause.
+**Progress:** 80%. The first fix covered only fetch-error branches; the failing regression reached the post-observer cancellation checkpoint, which still returned a generic cancellation. All remaining generic cancellation returns in `navigateChild` now use the sequence-aware classifier. Verification of the complete fix is pending.
 
 
 ## Stage 2782 — Audit parser Runtime retirement after child-frame navigation replacement (2026-12-24)
