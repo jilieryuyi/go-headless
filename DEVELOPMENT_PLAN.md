@@ -41,10 +41,11 @@
 - [x] Add a narrow read-only child Document selector snapshot API that dispatches through the child parser session's Runtime owner and returns only Go-owned tag, ID, and text data.
 - [x] Revalidate same-origin authorization, attachment, active Document identity, Frame generation, and parser-session identity on the child owner goroutine under `frameMu` before reading the DOM.
 - [x] Add `page_test.go` coverage for successful same-origin owner-thread selector snapshots and cross-origin rejection.
+- [x] Verify that selector snapshots reject prior Document generations after child navigation and reject detached child Frames.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout; ignore all CI results.
 - [ ] Run focused and full Go tests after child owner-thread snapshot API changes; ignore all CI results.
 
-**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with focused tests 94%; parent-Runtime `contentDocument` wrapper integration, broader stale/detach coverage, and post-change test verification remain pending. No cross-Runtime JS values are exposed.
+**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with navigation, cross-origin, stale-generation, and detach regression coverage 95%; parent-Runtime `contentDocument` wrapper integration, post-change test verification remains pending. No cross-Runtime JS values are exposed.
 
 ---
 
