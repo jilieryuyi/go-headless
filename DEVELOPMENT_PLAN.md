@@ -2362,3 +2362,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent required/async fetch cancellation and Runtime-owner shutdown tests. Ignore CI results.
 
 **本次状态：** 当前源码不是 Storage 夹具问题。目标测试仅给 Runtime 初始化与调度 defer fetch 留了 1 秒，容易在较慢环境误报“未重叠”；已将 fetch 保持时间延长至 30 秒、等待窗口延长至 10 秒。未实际运行 Go 测试，fresh build 验证待完成。
+
+## 2026-12-24 — Completion-queue-full regression reports missing storage in stale test binary
+
+- [x] Inspect `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal` in current remote `main`.
+- [x] Confirm the current fixture initializes `BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)}` and `sessionStorage: NewStorage()` before creating the parser script session.
+- [x] Compare the reported failure location (line 11247) with the current test location (line 11353); the 106-line offset and complete fixture indicate a different/older source snapshot.
+- [x] Avoid redundant fixture changes; preserve the existing completion-queue saturation, navigation-fatal classification, no-resource-commit, and worker-join assertions.
+- [ ] Synchronize to latest `origin/main`, rebuild the test binary, and rerun `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal`.
+- [ ] If a fresh build still fails, capture its exact revision and output and investigate the current Runtime initialization/queue handoff. Ignore CI results.
+
+**本次状态：** 当前 `main` 的目标测试已有完整 Storage 初始化，失败报告行号比当前源码早 106 行，判定为旧/不同源码快照；未改测试或生产代码，等待 fresh checkout/rebuild 验证。
