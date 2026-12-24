@@ -1,3 +1,17 @@
+## Stage 2761 — Stop superseded child-frame CSS imports before sibling dispatch (2026-12-24)
+
+- [x] Reproduce the supplied failure against the committed regression in the existing `page_test.go`: the first child stylesheet import blocks; a replacement navigation supersedes the candidate; the second sibling import must never be requested.
+- [x] Trace the failure to `Page.expandStylesheetImports`: it passed every sibling request to `fetchResourceBatch` before delivering the first response to `OnRequest` observers or checking cancellation. A superseding navigation therefore could not prevent the already-dispatched second request.
+- [x] Change CSS import fetching to issue distinct sibling requests in source order, deliver each successful response to its observer immediately, and re-check the candidate context before issuing the next sibling. Preserve per-level URL de-duplication, request-index mapping, resource accounting, and recursive import expansion.
+- [x] Keep the regression in the existing `page_test.go`; do not add a test file.
+- [ ] Run `TestChildFrameCSSImportObserverSuppressesSupersededNavigation` and the adjacent child-frame CSS import observer tests locally.
+- [ ] Run the relevant Frame/CSS test group, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
+- [ ] If the focused test still fails, capture the complete verbose output and inspect whether the first import response/observer path returns after navigation cancellation before changing further code.
+
+**Progress:** 75% implementation. The premature sibling batch dispatch is removed and the existing regression now has a sequential request/observer/cancellation boundary. The updated production file is committed; focused and full local Go test verification remain pending. No new test file was created.
+
+---
+
 
 ## Stage 2760 — Preserve Runtime execution ownership through completion checkpoints (2026-12-24)
 
