@@ -5475,3 +5475,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local `go test ./... -json -timeout=300s` suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Current `main` source has the constructor scope fix and the requested CSS regression is already colocated with its module tests. The supplied build log is stale relative to the inspected source and never reached the CSS assertions. No speculative CSS change was made. Local checkout synchronization and Go test execution remain pending.
+
+
+
+## Stage 2829 — Reconcile mixed-control form/fieldset validity failure report (2026-12-24)
+
+- [x] Recheck `main:javascript.go` around the reported compiler locations; the parser Runtime constructor is declared with `owner, ownerErr := ...` and its constructor error is checked through `ownerErr`. The supplied `undefined: err` diagnostics do not match current `main`.
+- [x] Locate `TestCSSFormAndFieldsetValidityAggregateMixedControlOwners` in the existing `css_validity_container_test.go`; retain this coverage in the existing CSS validity module test group.
+- [x] Audit the mixed fixture's intended distinctions: a valid form/fieldset combines required checkbox, same-owner required radio group with a checked peer, required select with a non-empty selected option, and required textarea with content; a required checkbox explicitly owned by another form invalidates that owner and its containing fieldset but not the unrelated ancestor form.
+- [x] Confirm the fixture also asserts barred datalist descendants and disabled controls do not participate in constraint validation or make their form/fieldset invalid.
+- [x] Classify the provided process as a package build failure before test execution; it supplies no CSS assertion result and does not justify speculative changes to aggregate-validity logic.
+- [ ] Synchronize the local checkout to latest `origin/main` and verify the checked-out `javascript.go` has the `ownerErr` declaration before running the test.
+- [ ] Run `go test -count=1 -run='^TestCSSFormAndFieldsetValidityAggregateMixedControlOwners$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run neighboring form/fieldset aggregate-validity and control-candidate tests from `css_validity_container_test.go`, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Progress:** 70%. The current `main` source and colocated regression fixture have been inspected; the report remains a stale-checkout compile diagnostic and no CSS test body ran. No implementation change is warranted until the local checkout is synchronized and an actual test assertion failure is observed. Local Go test execution remains pending.
