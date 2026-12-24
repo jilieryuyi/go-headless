@@ -38,6 +38,8 @@ type Page struct {
 	jsOwner      *pageRuntimeOwner
 	jsGeneration uint64
 	jsMu         sync.Mutex
+	changeMu     sync.Mutex
+	pendingChanges []*Document
 	ownerMu      sync.Mutex
 	frameMu      sync.Mutex
 	mainFrame    *Frame
@@ -1280,6 +1282,11 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		return value.Export(), err
 	})
 	p.jsMu.Unlock()
+	// Runtime mutations enqueue one notification apiece while the owner is
+	// executing. Dispatch only after releasing jsMu: observers may re-enter
+	// Eval or synchronously navigate, and their work must finish before this
+	// Eval returns its already-exported result.
+	p.flushPendingChanges()
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
 	}
@@ -1580,10 +1587,33 @@ func (p *Page) notifyChange(document *Document) {
 	owner := p.jsOwner
 	p.ownerMu.Unlock()
 	if owner != nil && owner.executing.Load() {
-		go p.notifyChangeSync(document)
+		p.changeMu.Lock()
+		p.pendingChanges = append(p.pendingChanges, document)
+		p.changeMu.Unlock()
 		return
 	}
 	p.notifyChangeSync(document)
+}
+
+// flushPendingChanges drains the per-mutation queue in order. It deliberately
+// invokes observers without holding changeMu or jsMu so callbacks can re-enter
+// page APIs, including Eval and Navigate.
+func (p *Page) flushPendingChanges() {
+	if p == nil {
+		return
+	}
+	for {
+		p.changeMu.Lock()
+		pending := p.pendingChanges
+		p.pendingChanges = nil
+		p.changeMu.Unlock()
+		if len(pending) == 0 {
+			return
+		}
+		for _, document := range pending {
+			p.notifyChangeSync(document)
+		}
+	}
 }
 
 // notifyChangeSync dispatches callbacks without consulting the Runtime owner.
