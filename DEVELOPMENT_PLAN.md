@@ -1,3 +1,16 @@
+## Stage 2765 — Drain queued Page mutations after the scheduled Runtime owner stops (2026-12-24)
+
+- [x] Inspect `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops`: shutdown closes the owner's `done` channel while a stale `executing=true` observation may remain.
+- [x] Update the current-owner gate to check the published owner's `done` channel non-blockingly; a closed channel means the owner has stopped and must not keep the notification drainer waiting.
+- [x] Continue waiting only when the current owner is marked executing and its shutdown channel is not closed.
+- [x] Preserve the current-owner lock boundary and existing serialized notification queue; reuse the existing test in `page_test.go`.
+- [ ] Run `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops` locally with `-count=1`.
+- [ ] Re-run the single-replacement and repeated-replacement drainer regressions, all `TestPageMutationDrainer` tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [ ] Check shutdown/replacement interleavings for any remaining stale-owner scheduling race.
+
+**Progress:** 67% implementation. The drainer now treats a closed current-owner `done` channel as definitive shutdown even if `executing` remains stale. The change is committed; local verification remains pending.
+
+---
 ## Stage 2764 — Gate Page mutation dispatch on the currently published Runtime owner (2026-12-24)
 
 - [x] Inspect `TestPageMutationDrainerTransfersWaitToReplacementOwner`: the triggering owner is already retired, while the Page has a distinct replacement owner that must gate notification delivery.
