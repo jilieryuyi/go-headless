@@ -2180,7 +2180,20 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			return true
 		},
 		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
-			if descriptor, ok := materializedDescriptors[property]; ok { return descriptor }
+			if descriptor, ok := materializedDescriptors[property]; ok {
+				// Storage API mutations can remove configurable materialized keys
+				// without going through the Proxy delete trap. Do not retain stale
+				// descriptors for target properties that no longer exist.
+				if !hasOwnString(property) {
+					delete(materializedDescriptors, property)
+					return headlessjs.PropertyDescriptor{}
+				}
+				if descriptor.Writable == headlessjs.FLAG_TRUE {
+					descriptor.Value = target.Get(property)
+					materializedDescriptors[property] = descriptor
+				}
+				return descriptor
+			}
 			if hasOwnString(property) { return headlessjs.PropertyDescriptor{} }
 			if hasPrototypeString(property) { return headlessjs.PropertyDescriptor{} }
 			// Once the target is non-extensible, a new backing-area key cannot
