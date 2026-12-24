@@ -1,8 +1,22 @@
 ## Stage 2740 — Repair child parser-script limit integration (2026-12-24)
+## Stage 2741 — Unify bounded external classic-script fetch/commit for child Frames (2026-12-24)
+
+- [x] Extract a request-aware `fetchScriptResourceWithRequest` primitive from the Page-only wrapper. It owns URL validation, per-script/remaining-total/resource byte caps, fetch invocation, redirect final URL handling, and immutable request/response snapshots.
+- [x] Keep `fetchScriptResourceWithHost` as the Page-compatible wrapper with its existing `script` initiator and metadata behavior.
+- [x] Migrate child Frame external classic-script loading to the shared fetch primitive while retaining `child-frame-script` initiator, source node, request order, shared ResourceBudget, and frame-specific observer delivery.
+- [x] Reuse `commitFetchedScriptResourceWithHost` for response notification, cancellation classification, HTTP status validation, and candidate resource accounting. Preserve recoverable child-script HTTP failures and retain fetched responses in the child resource snapshot.
+- [ ] Await user local `go test ./... -json -timeout=300s` verification. Do not infer test success from source inspection; ignore CI results.
+- [ ] Add a focused regression assertion for child external-script request metadata and response observer behavior if existing coverage does not already prove those contracts.
+- [ ] Continue extracting the common parser-blocking scheduler and source preparation path; do not add async/defer until child event-loop scheduling and cancellation semantics are specified.
+
+**Progress:** shared bounded fetch and response snapshot primitive 100%; child external classic-script integration 100% in source; user verification 0% pending; complete Page/Frame parser-blocking scheduler unification remains in progress.
+
+---
+
 - [x] Recheck the repeated `page.go:641` report against the latest remote `main` (page.go blob `329efac`): the external child-script Fetch call passes `int64(perScriptLimit)`. The reported unconverted `perScriptLimit` argument is therefore still from a different local source snapshot/worktree; no further source edit is justified until the exact checked-out file is identified.
 - [ ] User-side diagnosis if the same diagnostic persists: from the directory where `go test` is run, verify `git rev-parse --show-toplevel`, `git rev-parse HEAD`, `git status --short`, and `git grep -n "int64(perScriptLimit)" HEAD -- page.go`; confirm the grep finds the committed call and that the build is using this repository root. Then run `git fetch origin` and `git switch main` / `git pull --ff-only origin main` before retrying. Ignore CI results.
 - [x] Fix the follow-up compiler error at the external child-script fetch call: `ResourceFetcher.Fetch` accepts an `int64` byte limit, while the package-level script limit is an `int`. Convert explicitly at the API boundary with `int64(perScriptLimit)`; keep the inline bounded-source helper on its existing `int` limit.
-- [ ] Await local full-suite verification for the corrected fetch argument type. Ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the `int64(perScriptLimit)` correction. This validates the corrected compiler path; ignore CI results.
 
 - [x] Reconcile the repeated compile report against current remote `main`: the reported four expressions (`page.pipeline.maxScriptBytes`, `defaultMaxScriptBytes`, `page.pipeline.maxTotalScriptBytes`, `defaultMaxTotalScriptBytes`) are absent from `page.go` at blob `c66d278` (commit `3063bd7` is an ancestor of current `main`). Current `page.go` uses the package-level limits at the child script preparation entry point. This repeated report therefore does not describe the currently fetched `main` source; verify the local checkout is updated to the latest `main` before interpreting it as an outstanding defect.
 - [x] Reconfirm the current `page_test.go` also has zero `child.Eval` references; `Frame.Eval` is not part of the current public Frame API, so tests must evaluate child script behavior through navigation/script execution rather than inventing that method.
@@ -14,7 +28,7 @@
 - [ ] Await user-reported local `go test ./... -json -timeout=300s` result after the compile fix. Ignore all CI results.
 - [ ] If compilation succeeds, continue Stage 2739 scheduler extraction and same-origin cross-frame access isolation.
 
-**Progress:** reported page.go compile errors 100% addressed in source; test-file discrepancy audit 100%; local verification 0% pending user run.
+**Progress:** reported page.go compile errors 100% addressed in source; test-file discrepancy audit 100%; user-reported local full-suite verification 100%.
 
 ---
 
@@ -32,7 +46,7 @@
 - [x] Retain `ResourceKindScript` as a compatibility alias to `ResourceKindClassicScript`, so stale or downstream references to the previous identifier cannot fail compilation; verify the current Frame fetch path uses the canonical enum.
 - [x] User reported `go test ./... -json -timeout=300s` passed before the parser-scheduler extraction. A subsequent user run failed to compile because the storage regression called the nonexistent `Frame.Eval`; corrected the test to execute storage operations in a child inline script and inspect its DOM marker. The corrected test and scheduler extraction await the next user test run. Ignore CI status/checks.
 
-**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100% (user reports full-suite pass on the pre-script implementation); child inline/external parser-blocking classic-script execution implementation 100% (new focused tests pending); navigation-neutral scheduler extraction 40% (child-frame scheduler isolated with explicit candidate cleanup; Page/Frame shared host abstraction and Page path migration remain); failure/cancellation cleanup implementation 100%; recoverable HTTP script failure handling 100% (regression authored, execution pending); parent/child isolation regression coverage 65% (lifecycle, inline/external execution, global isolation, HTTP error recovery, storage-origin isolation, and Page.Close retirement assertions are authored; user reports full-suite pass before the latest scheduler refactor); same-origin cross-frame access 0%.
+**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100%; child inline/external parser-blocking classic-script execution implementation 100%; navigation-neutral scheduler extraction 50% (Page and Frame now share bounded external-script fetch/response commit primitives; source collection, inline accounting, ordered execution, and policy orchestration remain separately implemented); failure/cancellation cleanup implementation 100%; recoverable HTTP script failure handling 100% (regression authored, execution pending); parent/child isolation regression coverage 65% (lifecycle, inline/external execution, global isolation, HTTP error recovery, storage-origin isolation, and Page.Close retirement assertions are authored; user reports full-suite pass before the latest scheduler refactor); same-origin cross-frame access 0%.
 
 ---
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
