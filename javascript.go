@@ -1991,31 +1991,37 @@ func (b *jsDOMBridge) install() error {
 func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
 	rt := b.runtime
 	object := rt.NewObject()
-	if err := object.Set("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	defineMethod := func(name string, method func(headlessjs.FunctionCall) headlessjs.Value) error {
+		return object.DefineDataProperty(name, rt.ToValue(method), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE)
+	}
+	if err := defineMethod("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.getItem requires an argument")) }
 		value, ok := storage.GetItem(call.Argument(0).String())
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { return nil, err }
-	if err := object.Set("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	if err := defineMethod("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
 		storage.SetItem(call.Argument(0).String(), call.Argument(1).String())
 		return headlessjs.Undefined()
 	}); err != nil { return nil, err }
-	if err := object.Set("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
 		storage.RemoveItem(call.Argument(0).String())
 		return headlessjs.Undefined()
 	}); err != nil { return nil, err }
-	if err := object.Set("clear", func(headlessjs.FunctionCall) headlessjs.Value { storage.Clear(); return headlessjs.Undefined() }); err != nil { return nil, err }
-	if err := object.Set("key", func(call headlessjs.FunctionCall) headlessjs.Value {
+	if err := defineMethod("clear", func(headlessjs.FunctionCall) headlessjs.Value {
+		storage.Clear()
+		return headlessjs.Undefined()
+	}); err != nil { return nil, err }
+	if err := defineMethod("key", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.key requires an argument")) }
 		key, ok := storage.Key(int(call.Argument(0).ToInteger()))
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(key)
 	}); err != nil { return nil, err }
 	lengthGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(storage.Length()) })
-	if err := object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil {
+	if err := object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE); err != nil {
 		return nil, err
 	}
 	return object, nil
