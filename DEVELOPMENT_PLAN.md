@@ -6477,3 +6477,22 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Static inspection of the existing test and current source is complete. Runtime validation remains blocked by the recurring compiler diagnostics that do not match current `javascript.go`. No production code changed.
 
 **Source snapshot:** `main` HEAD `c076eb8c8181f959f9dda90914d91c926daf717e`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2894 — Triage nested :is()/:where() relative-chain specificity report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain` exists in `css_test.go` (around line 25090); retain the related selector coverage in this existing file.
+- [x] Inspect the relative selector: `div:has(+ span:is(:where(#ignored, .ignored), .fallback) > em.target)`. The test verifies sibling-to-descendant matching through the surviving `.fallback` branch.
+- [x] Verify expected specificity is `{classes: 2, types: 3}`: the nested `:where()` contributes zero, while the surviving `:is()` branch and the rest of the relative chain contribute their expected specificity.
+- [x] Verify negative-chain matching, cascade protection against leaked ID specificity, and serialization/round-trip matching plus specificity.
+- [x] Confirm current `main` HEAD is `023a7725a6003607c44f582425976530912cc70d`.
+- [x] Re-check `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: line 459 is a comment and line 498 is the bridge close guard; neither contains the reported undefined `err`.
+- [x] Classify the supplied output as a package build failure before test execution. No specificity or relative-chain assertion has run according to this log.
+- [x] Make no speculative production changes; no new test file is needed.
+- [ ] Synchronize the external runner to exact current `main` commit `023a7725a6003607c44f582425976530912cc70d`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain$ -v -parallel=1 -timeout=1m0s .` against that checkout.
+- [ ] If the focused test executes, run adjacent nested `:is()`/`:where()` specificity, `:has()` relative-chain, cascade, and serialization regressions.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 60%. Static verification of the test's matching, specificity, cascade, and round-trip expectations is complete. Runtime validation remains blocked by compiler diagnostics inconsistent with current `javascript.go`. No production code changed.
+
+**Source snapshot:** `main` HEAD `023a7725a6003607c44f582425976530912cc70d`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
