@@ -16853,6 +16853,61 @@ func TestChildFrameDetachFromOnRequestStopsDispatch(t *testing.T) {
 	}
 }
 
+// Stage 2780: a child navigation started reentrantly by an observer supersedes the old dispatch.
+func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body>old</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	firstOld, secondOld, replacementSeen := 0, 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL == nil { return }
+		switch request.URL.Path {
+		case "/old":
+			firstOld++
+			if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+				t.Errorf("replacement navigation from OnRequest: %v", err)
+			}
+		case "/replacement":
+			replacementSeen++
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil && request.URL.Path == "/old" { secondOld++ }
+	})
+	oldErr := child.Navigate(context.Background(), server.URL+"/old")
+	if oldErr == nil {
+		t.Fatal("original child navigation succeeded after reentrant replacement")
+	}
+	if firstOld != 1 || secondOld != 0 || replacementSeen != 1 {
+		t.Fatalf("observer counts old-first=%d old-second=%d replacement=%d, want 1, 0, 1", firstOld, secondOld, replacementSeen)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().QuerySelector("body").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
+
 // Stage 2737: superseding a child navigation while a nested import is in
 // flight must suppress stale observer delivery and stop later sibling imports.
 func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T) {
