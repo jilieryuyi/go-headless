@@ -1,3 +1,17 @@
+## Stage 2706 — Selector-list call-site parity and failed-suite triage (2026-12-24)
+
+- [x] Re-audit every production call site of `parseCSSUnforgivingSelectorList`: ordinary stylesheet rule headers, selector-based computed-style lookup, `:not()`, `:nth-child(... of ...)`, and the other filter-selector consumers consistently use unforgiving parsing.
+- [x] Re-audit forgiving entry points: only `:is()`/`:where()` call the branch-recovering `parseSelectorList`; invalid branches are discarded there, while an all-invalid list remains invalid.
+- [x] Re-audit list tokenization boundaries: `splitCSS` skips escaped delimiters, quoted strings, nested simple blocks, and comments before splitting top-level commas.
+- [x] Confirm the supplied test excerpt shows the displayed `CSSIndeterminate` cases passing; it is truncated before the first failing test and therefore does not identify a reproducible failure or a safe production fix.
+- [ ] Obtain the first `--- FAIL:` block (including assertion/panic and final package summary) from the non-CI test run; map it to its owning module before changing production code.
+- [ ] Run focused tests for the failing module, then the full local suite; do not use CI status as evidence.
+- [ ] Keep any new regressions in the existing module test file and update this plan with verified completion status.
+
+**Implementation progress:** selector-list call-site audit 100%; regression/failure localization 0% (the supplied log is truncated before the failure); production changes 0% (no defect attributable to this run is established); executable verification 0%. Stage remains in progress. The current execution environment cannot resolve github.com for a local checkout, so Go tests were not run here. CI results are ignored.
+
+---
+
 ## Stage 2705 — Unforgiving top-level selector-list validation (2026-12-24)
 
 - [x] Audit the CSS Selectors Level 4 distinction: ordinary stylesheet/query selector lists are unforgiving; only functional :is() and :where() arguments use forgiving branch recovery.
