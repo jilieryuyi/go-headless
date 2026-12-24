@@ -440,10 +440,12 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		session.eventLoop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
 			defer func() {
 				if recovered := recover(); recovered != nil {
-					var err error
-					if recoveredErr, ok := recovered.(error); ok { err = recoveredErr } else { err = fmt.Errorf("host rejection handler panicked: %v", recovered) }
+					rejectionHandlerErr, ok := recovered.(error)
+					if !ok {
+						rejectionHandlerErr = fmt.Errorf("host rejection handler panicked: %v", recovered)
+					}
 					if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
-						session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, err)
+						session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, rejectionHandlerErr)
 					} else { session.eventLoop.droppedReportedErrors++ }
 				}
 			}()
@@ -498,12 +500,13 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 	})
 	if ownerErr != nil { return nil, ownerErr }
 	session.owner = owner
-	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
+	_, runtimeNotifierErr := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		runtime.SetJobQueueNotifier(runtimeNotifier.signal)
 		return nil, nil
-	}); err != nil {
+	})
+	if runtimeNotifierErr != nil {
 		owner.close()
-		return nil, err
+		return nil, runtimeNotifierErr
 	}
 	return session, nil
 }
