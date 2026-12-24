@@ -6123,3 +6123,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. The existing backtracking and memoization logic follows the required sibling search for this fixture; no production defect is established by the supplied build failure. No speculative CSS edit was made. The runner synchronization and executable test validation remain outstanding.
+
+## Stage 2873 — :has() general-sibling :not(:where(:is())) specificity (2026-12-24)
+
+- [x] Locate `TestCSSHasGeneralSiblingNotWhereIsSpecificity` in the existing `css_test.go`; retain the test with the current relational specificity regressions.
+- [x] Confirm the reported command fails during compilation at stale `javascript.go:459:9` and `:498:5`; the test body is not executed by this report.
+- [x] Re-fetch current remote `main/javascript.go` and verify the corrected `rejectionHandlerErr` and `runtimeNotifierErr` identifiers remain present.
+- [x] Trace the selector `div:has(~ span:not(:where(:is(.blocked, #blocked))))`: the outer `div` contributes one type; the relative `span` contributes one type; `:not()` takes its argument specificity, but its nested `:where()` contributes zero, including the nested `:is()` alternatives.
+- [x] Verify `cssCompoundSpecificity` handles `:not()` and `:is()` by maximum argument specificity, `:where()` by zero, and `:has()` by maximum relative-selector specificity.
+- [x] Verify `maxCSSSelectorListSpecificityFromRelative` excludes the synthetic anchor and includes the relative `span:not(...)` compound.
+- [x] Verify the test's expected `cssSpecificity{types: 2}` and cascade comparison: `.baseline.active` has two class components and must outrank two type components, so computed color should remain red.
+- [x] Verify the general-sibling candidate region includes the later `span.allowed` and the matcher evaluates the nested `:not(:where(:is(...)))` condition on that candidate.
+- [ ] Synchronize the external test-runner checkout to current remote `main`; confirm the stale JavaScript compiler diagnostics disappear.
+- [ ] Run this focused test plus adjacent :has() general-sibling and nested :not/:where/:is specificity regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Static specificity and candidate-region tracing agree with the assertions in the existing regression. The supplied output still does not execute the test, and no CSS defect is established. No speculative production edit was made; runner synchronization and executable validation remain outstanding.
