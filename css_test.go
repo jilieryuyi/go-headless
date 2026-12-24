@@ -31026,3 +31026,25 @@ func TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches(t *testing
 		})
 	}
 }
+
+
+// TestCSSBorderShorthandRejectsDuplicateComponents verifies that the
+// shorthand is retained intact when its grammar repeats a component.
+func TestCSSBorderShorthandRejectsDuplicateComponents(t *testing.T) {
+	for _, test := range []struct {
+		property string
+		value string
+	}{
+		{property: "border", value: "1px solid dashed"},
+		{property: "border", value: "1px red blue"},
+		{property: "border-top", value: "solid double"},
+		{property: "border-left", value: "red blue"},
+	} {
+		t.Run(test.property+":"+test.value, func(t *testing.T) {
+			got := expandCSSDeclaration(test.property, test.value)
+			if len(got) != 1 || got[test.property] != test.value {
+				t.Errorf("expandCSSDeclaration(%q, %q) = %#v, want unchanged shorthand", test.property, test.value, got)
+			}
+		})
+	}
+}
