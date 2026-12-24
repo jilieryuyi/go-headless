@@ -4,9 +4,11 @@
 - [x] Add a focused regression to the existing `page_test.go` covering a retained `contentWindow` proxy after JavaScript removes its iframe.
 - [x] Cover reinsertion of the same iframe DOM node: the old proxy must remain closed, the reattached iframe must receive a distinct live proxy, and its initial URL must be `about:blank`.
 - [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main` checkout, including the JavaScript iframe removal/reinsertion regression. Ignore all CI results.
-- [ ] If the regression passes, audit repeated remove/insert cycles and nested iframe owner synchronization without adding another test file. If it fails, fix the shared Frame-tree reconciliation or proxy cache lifecycle rather than weakening assertions.
+- [x] Audit existing nested-frame coverage: `TestPageFrameTreeTracksActiveDocumentMutations` already checks nested ownership, connected-subtree reparenting, detachment, and fresh Frame identity on reinsertion; `TestFrameInitialAboutBlankInheritsCreatorOrigin` checks nested initial-origin inheritance. Avoid duplicating those Go-level cases.
+- [x] Extend the JavaScript proxy regression to run three consecutive remove/reinsert cycles, asserting each detached generation closes and each reinserted generation receives a distinct live proxy.
+- [ ] Run `go test ./... -json -timeout=300s` after the repeated-cycle extension; user verification pending.
 
-**Progress:** Stage 2749 and the Stage 2750 remove/reinsert regression are user-verified by a full `go test ./... -json -timeout=300s` pass. Stage 2750 repeated-cycle and nested-owner synchronization audit remains in progress.
+**Progress:** Stage 2749 and the initial Stage 2750 remove/reinsert regression are user-verified. Existing Go tests already cover nested Frame ownership and origin inheritance. Three-cycle JavaScript proxy regression is authored; its updated full-suite verification is pending.
 
 ---
 
