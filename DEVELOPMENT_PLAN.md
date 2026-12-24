@@ -2217,3 +2217,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run deferred-fetch HTTP-failure and async/defer lifecycle regressions. Ignore all CI results.
 
 **本次状态：** 已核对测试夹具及 LocalStorage 错误条件；当前远程源码中的上下文非空，失败更符合旧测试二进制/源码快照不一致。本轮只更新计划，不改测试或生产代码；本地重建复测待执行。
+
+
+## 2026-12-24 — Async HTTP failure during parser-blocking fetch: fixture already initialized in current main
+
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch` in the current remote `page_pipeline_test.go`.
+- [x] Confirm the Page fixture initializes `browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)}` and `sessionStorage: NewStorage()` before calling `newParserScriptExecutionSession`.
+- [x] Verify the exact error's source in `BrowserContext.LocalStorage`: "browser context is not initialized" is returned only if the context receiver or its browser pointer is nil; both are explicitly non-nil in the checked-in test.
+- [x] Preserve the async HTTP 503 error-event assertion, parser-blocking script execution assertion, and DOMContentLoaded lifecycle assertion. No test or production behavior change is warranted from a binary whose failure contradicts the current fixture.
+- [ ] Rebuild the focused test executable from a clean/synchronized checkout of current `origin/main`; confirm the build input includes the current `page_pipeline_test.go` revision, not the reused `testrunner-build-...` artifact.
+- [ ] Re-run this test together with `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` and `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`. If fresh-source failures persist, inspect the runtime Page/context pointers immediately before session creation.
+- [ ] Run the broader async/defer/parser-blocking lifecycle regression set. Ignore all CI results.
+
+**本次状态：** 当前远程源码中目标测试的 Page 上下文完整，日志与已检查源码直接矛盾；本轮仅更新计划，不重复补夹具、不改生产代码。运行验证仍待本地从最新源码重新构建。
