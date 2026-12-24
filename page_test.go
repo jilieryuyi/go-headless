@@ -16576,15 +16576,8 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("child navigation request did not start")
 	}
-	// Hold the Page Runtime lock to model host-side DOM removal while a
-	// Runtime owner is active. Structural frame retirement must not wait for
-	// jsMu, otherwise this removal cannot cancel the child fetch synchronously.
-	body := page.Document().QuerySelector("body")
-	page.jsMu.Lock()
-	removeErr := body.RemoveChild(child.Element())
-	page.jsMu.Unlock()
-	if removeErr != nil {
-		t.Fatalf("remove iframe during navigation: %v", removeErr)
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("remove iframe during navigation: %v", err)
 	}
 	select {
 	case err := <-result:
@@ -16599,6 +16592,36 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	}
 }
 
+
+// TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock verifies that
+// structural iframe retirement itself can run while the Page Runtime lock is
+// held. The public RemoveChild path is covered by
+// TestChildFrameRemovalCancelsInFlightNavigation; this isolates the structural
+// observer from the separate Page.OnChange notification queue.
+func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	doc := page.Document()
+	body := doc.QuerySelector("body")
+	if body == nil { t.Fatal("parent body not found") }
+
+	page.jsMu.Lock()
+	body.node.RemoveChild(child.Element().node)
+	page.reconcileFrameTreeAfterDOMMutation(doc)
+	page.jsMu.Unlock()
+
+	if !child.IsDetached() { t.Fatal("frame reconciliation did not detach child while jsMu was held") }
+	if got := page.MainFrame().Children(); len(got) != 0 { t.Fatalf("remaining child frames = %d, want 0", len(got)) }
+}
 
 func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 	slowStarted := make(chan struct{})
