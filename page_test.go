@@ -370,8 +370,59 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	if len(children) != 1 || children[0] != stable {
 		t.Fatalf("after removal children = %d, stable identity retained = %v", len(children), len(children) == 1 && children[0] == stable)
 	}
-	if changes.Load() < 2 {
-		t.Fatalf("OnChange notifications = %d, want at least 2", changes.Load())
+	outer, err := doc.CreateElement("iframe")
+	if err != nil { t.Fatal(err) }
+	if err := outer.SetAttribute("id", "outer"); err != nil { t.Fatal(err) }
+	inner, err := doc.CreateElement("iframe")
+	if err != nil { t.Fatal(err) }
+	if err := inner.SetAttribute("id", "inner"); err != nil { t.Fatal(err) }
+	if err := outer.AppendChild(inner); err != nil { t.Fatal(err) }
+	if err := body.AppendChild(outer); err != nil { t.Fatal(err) }
+	children = main.Children()
+	var outerFrame *Frame
+	for _, child := range children {
+		if owner := child.Element(); owner != nil {
+			if id, _ := owner.GetAttribute("id"); id == "outer" { outerFrame = child }
+		}
+	}
+	if outerFrame == nil { t.Fatal("outer iframe frame was not created") }
+	nested := outerFrame.Children()
+	if len(nested) != 1 || nested[0].Element() == nil {
+		t.Fatalf("nested frame count = %d, want one owned nested iframe", len(nested))
+	}
+	innerFrame := nested[0]
+
+	wrapper, err := doc.CreateElement("div")
+	if err != nil { t.Fatal(err) }
+	if err := body.AppendChild(wrapper); err != nil { t.Fatal(err) }
+	if err := wrapper.AppendChild(outer); err != nil { t.Fatal(err) }
+	children = main.Children()
+	foundOuter := false
+	for _, child := range children {
+		if child == outerFrame { foundOuter = true }
+	}
+	if !foundOuter || len(outerFrame.Children()) != 1 || outerFrame.Children()[0] != innerFrame {
+		t.Fatal("reparenting a connected iframe subtree did not preserve frame identities")
+	}
+
+	if err := wrapper.RemoveChild(outer); err != nil { t.Fatal(err) }
+	if outerFrame.Parent() != nil || innerFrame.Parent() != nil {
+		t.Fatal("removed iframe subtree retained frame parent links")
+	}
+	if err := wrapper.AppendChild(outer); err != nil { t.Fatal(err) }
+	children = main.Children()
+	reinsertedFrame := (*Frame)(nil)
+	for _, child := range children {
+		if owner := child.Element(); owner != nil {
+			if id, _ := owner.GetAttribute("id"); id == "outer" { reinsertedFrame = child }
+		}
+	}
+	if reinsertedFrame == nil || reinsertedFrame == outerFrame {
+		t.Fatal("detached iframe reinsertion did not create a fresh frame handle")
+	}
+
+	if changes.Load() < 5 {
+		t.Fatalf("OnChange notifications = %d, want at least 5", changes.Load())
 	}
 
 	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
