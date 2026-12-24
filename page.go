@@ -297,13 +297,16 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		page.navigation.mu.Unlock()
 		return errors.New("goheadless: frame navigation superseded by a newer navigation")
 	}
+	var retiredFrames []*Frame
 	page.frameMu.Lock()
 	attached = !page.closed && !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	if attached {
 		f.document = doc
 		f.url = finalURL.String()
+		retiredFrames = page.syncChildFramesLocked(f, doc)
 	}
 	page.frameMu.Unlock()
+	cancelDetachedFrameNavigations(retiredFrames)
 	f.navigation.mu.Unlock()
 	page.navigation.mu.Unlock()
 	if !attached {
@@ -402,6 +405,66 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		child.detached = false
 		parent.children = append(parent.children, child)
 		created[element.node] = child
+	}
+}
+
+// syncChildFramesLocked replaces a child Frame's descendants after its
+// Document commits. The caller must hold p.frameMu. It returns retired frames
+// so their in-flight navigations can be canceled after releasing frameMu.
+func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
+	var retired []*Frame
+	var collect func(*Frame)
+	collect = func(frame *Frame) {
+		if frame == nil {
+			return
+		}
+		for _, child := range frame.children {
+			collect(child)
+			child.parent = nil
+			child.children = nil
+			child.detached = true
+			retired = append(retired, child)
+		}
+		frame.children = nil
+	}
+	collect(parent)
+	created := make(map[*xhtml.Node]*Frame)
+	for _, element := range doc.GetElementsByTagName("iframe") {
+		frameParent := parent
+		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+			if ancestor.node == nil || ancestor.node.Data != "iframe" {
+				continue
+			}
+			if candidate := created[ancestor.node]; candidate != nil {
+				frameParent = candidate
+			}
+			break
+		}
+		child := &Frame{
+			page: p, parent: frameParent, ownerElement: element,
+			document: newDocument(), url: "about:blank",
+		}
+		frameParent.children = append(frameParent.children, child)
+		created[element.node] = child
+	}
+	return retired
+}
+
+func cancelDetachedFrameNavigations(frames []*Frame) {
+	for _, frame := range frames {
+		if frame == nil {
+			continue
+		}
+		frame.navigation.mu.Lock()
+		cancel := frame.navigation.cancel
+		if cancel != nil {
+			frame.navigation.sequence++
+			frame.navigation.cancel = nil
+		}
+		frame.navigation.mu.Unlock()
+		if cancel != nil {
+			cancel()
+		}
 	}
 }
 
