@@ -5,11 +5,11 @@
 - [x] Keep `fetchScriptResourceWithHost` as the Page-compatible wrapper with its existing `script` initiator and metadata behavior.
 - [x] Migrate child Frame external classic-script loading to the shared fetch primitive while retaining `child-frame-script` initiator, source node, request order, shared ResourceBudget, and frame-specific observer delivery.
 - [x] Reuse `commitFetchedScriptResourceWithHost` for response notification, cancellation classification, HTTP status validation, and candidate resource accounting. Preserve recoverable child-script HTTP failures and retain fetched responses in the child resource snapshot.
-- [ ] Await user local `go test ./... -json -timeout=300s` verification. Do not infer test success from source inspection; ignore CI results.
-- [ ] Add a focused regression assertion for child external-script request metadata and response observer behavior if existing coverage does not already prove those contracts.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the shared Fetch/commit integration revision. Ignore CI results.
+- [x] Add a focused `page_test.go` regression for request-aware shared fetch: preserve child-frame initiator, request order, method, kind, custom headers, remaining byte cap, redirect final URL, and response body. The newly added assertion awaits the next local test run.
 - [ ] Continue extracting the common parser-blocking scheduler and source preparation path; do not add async/defer until child event-loop scheduling and cancellation semantics are specified.
 
-**Progress:** shared bounded fetch and response snapshot primitive 100%; child external classic-script integration 100% in source; user verification 0% pending; complete Page/Frame parser-blocking scheduler unification remains in progress.
+**Progress:** shared bounded fetch and response snapshot primitive 100%; child external classic-script integration 100% in source and covered by the user's reported full-suite pass; request-metadata regression 100% authored / pending execution; complete Page/Frame parser-blocking scheduler unification remains in progress.
 
 ---
 
@@ -29,6 +29,18 @@
 - [ ] If compilation succeeds, continue Stage 2739 scheduler extraction and same-origin cross-frame access isolation.
 
 **Progress:** reported page.go compile errors 100% addressed in source; test-file discrepancy audit 100%; user-reported local full-suite verification 100%.
+
+---
+
+## Stage 2742 — Lock down request-aware script fetch contracts (2026-12-24)
+
+- [x] Add focused coverage in the existing `page_test.go` for the shared request-aware fetch primitive rather than creating a new test file.
+- [x] Assert preservation of Frame-specific initiator and request order, classic-script kind, HTTP method, custom headers, tight remaining-source byte limit, redirect final URL, and fetched response body.
+- [ ] Await user local `go test ./... -json -timeout=300s` verification for the newly added regression. Ignore CI results.
+- [ ] After verification, resume navigation-neutral parser-blocking scheduler extraction; keep async/defer out of scope until child event-loop scheduling is defined.
+- [ ] Then design same-origin WindowProxy/contentWindow and contentDocument access with inherited-origin handling for initial about:blank and strict cross-origin denial; do not expose direct Runtime objects across Frame owners.
+
+**Progress:** focused regression authored 100%; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
 
 ---
 
