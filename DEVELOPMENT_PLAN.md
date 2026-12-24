@@ -13,8 +13,6 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 
 ---
 
----
-
 ## Stage 2546 — Verify exact subnormal samples on the positive 129/3 shared edge (2026-12-24)
 
 - [x] Mark Stages 2542 through 2545 verified from the user's full-suite feedback; no test rerun performed.
