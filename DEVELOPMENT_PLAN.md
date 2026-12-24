@@ -4,9 +4,21 @@
 - [x] Verify registrations made from an observer callback affect only later dispatch snapshots, not the current copied callback batch.
 - [x] Check concurrent registration against snapshotting; the shared `jsMu` prevents data races and establishes a deterministic before/after ordering.
 - [x] Add `TestPageMutationObserverRegistrationAppliesToNextDispatch` beside the existing observer tests in `page_test.go`; no new test file.
-- [ ] Run the focused observer registration test and `go test ./... -json -timeout=300s` locally after this test-only change. Ignore CI results.
+- [x] Run the focused observer registration test and `go test ./... -json -timeout=300s` locally after this test-only change; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 80%. The public contract is now covered by a regression test: an observer registered during a callback is excluded from the in-flight snapshot and begins receiving notifications on the next dispatch. The test is committed; local validation is pending. No production code change was needed because the existing `jsMu` snapshot/registration boundary already provides the intended behavior.
+**Progress:** 100%. The public contract is covered by a regression test: an observer registered during a callback is excluded from the in-flight snapshot and begins receiving notifications on the next dispatch. The user confirms the full local suite passed after the test was committed. No production code change was needed because the existing `jsMu` snapshot/registration boundary already provides the intended behavior.
+
+---
+
+## Stage 2776 — Audit Page OnLoad registration and lifecycle callback snapshot semantics (2026-12-24)
+
+- [ ] Trace `OnLoad` registration, snapshot creation, and callback dispatch under navigation replacement and Page.Close.
+- [ ] Verify whether callbacks registered reentrantly during `OnLoad` dispatch join the current batch or only later successful navigations.
+- [ ] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
+- [ ] Add a focused regression beside existing lifecycle tests in `page_test.go`, reusing the existing test file.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after changes. Ignore CI results.
+
+**Progress:** 0%. Inspection shows `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. The registration method uses the same mutex. Next verify the reentrant registration contract with a regression test.
 
 ---
 
