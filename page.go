@@ -849,6 +849,14 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		previousRuntimeCancel = f.runtimeCancel
 		f.parserSession = parserSession
 		f.runtimeCancel = runtimeCancel
+		// The generation belongs to the Frame identity, not the Document
+		// pointer. Advance it at the same commit boundary as the replacement
+		// so previously captured host facades become stale atomically.
+		if f.documentGeneration == 0 {
+			f.documentGeneration = 1
+		} else {
+			f.documentGeneration++
+		}
 		f.document = doc
 		f.url = finalURL.String()
 		f.origin = cloneURL(finalURL)
