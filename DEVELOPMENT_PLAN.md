@@ -7246,11 +7246,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the current detach path invalidates the navigation sequence and clears cancellation registration, as asserted by the passing regression.
 - [x] Add an explicit server-handler cancellation acknowledgment in the existing `page_test.go`; the test now waits for the handler to observe `r.Context().Done()` after iframe detachment.
 - [x] Run adjacent child-frame removal, replacement, CSS import cancellation, parser Runtime retirement, and Page.Close tests as part of the reported full suite.
-- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed all tests on `main` at `6a262bd463539c292e19ae3aab050c2e4c17aecb`, including the new server-handler cancellation acknowledgment; ignore CI results.
 
-**Progress:** 90%. The existing lifecycle test now also waits for the HTTP handler to observe request-context cancellation, in addition to checking navigation return, sequence invalidation, and Runtime retirement. The new assertion still needs execution.
+**Progress:** 100%. The existing lifecycle test now verifies navigation return, sequence invalidation, Runtime retirement, and that the HTTP handler observes request-context cancellation after iframe detachment.
 
-**Validation status:** The user reported the full suite passed on the revision before the latest server-handler assertion. That new assertion remains unexecuted. CI results are intentionally ignored.
+**Validation status:** User-reported full-suite pass on the exact current `main` HEAD `6a262bd463539c292e19ae3aab050c2e4c17aecb`. This session did not independently execute Go tests. CI results are intentionally ignored.
 
 
 ## Stage 2942 — Restore JavaScript bridge calls to the active Frame reconciliation API (2026-12-25)
@@ -7327,8 +7327,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Update Stages 2939–2944 to distinguish validations covered by the reported full-suite pass from any still-missing assertion.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed all tests on the current `main` revision; ignore all CI results.
 - [x] Add an explicit server-handler acknowledgment to `TestChildFrameRemovalCancelsInFlightNavigation` proving that the in-flight HTTP request context is canceled at iframe detachment; keep it in `page_test.go`.
-- [ ] Run the updated focused child-frame cancellation test and `go test ./... -json -timeout=300s` against this commit; the user's full-suite pass predates this additional assertion.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed all tests on the current `main` HEAD `6a262bd463539c292e19ae3aab050c2e4c17aecb`, including the new child-frame request-context cancellation assertion; ignore CI results.
 
-**Progress:** 90%. The user-reported full-suite pass closes the existing child-frame and raster regression validation items. The missing server-handler cancellation acknowledgment has now been added to the existing `page_test.go`; the updated test and full suite still need to be run against this commit. No new test file was added.
+**Progress:** 100%. The child-frame cancellation and raster regression status is reconciled with the latest user-reported full-suite pass. The additional server-handler assertion remains in the existing `page_test.go`; no new test file was added.
 
-**Validation status:** The full suite was reported passed by the user before the latest test-only commit. The newly added assertion has not yet been executed in this session. CI results are intentionally ignored.
+**Validation status:** User-reported: `go test ./... -json -timeout=300s` passed all tests on exact current `main` HEAD `6a262bd463539c292e19ae3aab050c2e4c17aecb`. This session did not independently execute Go tests. CI results are intentionally ignored.
