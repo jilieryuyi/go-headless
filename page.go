@@ -661,6 +661,33 @@ func (f *Frame) IsMainFrame() bool {
 
 // URL returns this frame's committed URL. Child frames initially report
 // about:blank and update independently when Frame.Navigate commits.
+// runtimeURL reads a Frame URL from a JavaScript Runtime callback. Such
+// callbacks execute while Page.Eval holds jsMu, so the main-frame URL must be
+// read directly rather than calling Page.URL (which would recursively lock
+// jsMu). Child-frame URLs remain protected by frameMu.
+func (f *Frame) runtimeURL() string {
+	if f == nil || f.page == nil {
+		return ""
+	}
+	p := f.page
+	p.frameMu.Lock()
+	main := p.mainFrame == f && f.parent == nil
+	if !main {
+		if f.ownerElement == nil {
+			p.frameMu.Unlock()
+			return ""
+		}
+		value := f.url
+		p.frameMu.Unlock()
+		return value
+	}
+	p.frameMu.Unlock()
+	if p.current == nil {
+		return ""
+	}
+	return p.current.String()
+}
+
 func (f *Frame) URL() string {
 	if f == nil || f.page == nil {
 		return ""
