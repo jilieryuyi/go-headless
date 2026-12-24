@@ -493,8 +493,12 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if err := page.Close(); err != nil {
 		t.Fatalf("close parent Page: %v", err)
 	}
-	if _, _, closedErr := mainProxy.DocumentSnapshotFor(mainProxy); closedErr == nil {
+	closedDocument, closedGeneration, closedErr := mainProxy.DocumentSnapshotFor(mainProxy)
+	if closedErr == nil {
 		t.Fatal("closed Page main Frame still exposed its Document")
+	}
+	if closedDocument != nil || closedGeneration != 0 {
+		t.Fatalf("closed Page main Document snapshot = (%p, %d), want nil and zero", closedDocument, closedGeneration)
 	}
 	if err := otherPage.Close(); err != nil { t.Fatal(err) }
 }
