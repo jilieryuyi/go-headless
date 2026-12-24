@@ -223,3 +223,25 @@ func TestRuntimeEnqueueJobSharesPromiseFIFOQueue(t *testing.T) {
 	}
 }
 
+
+
+// TestRuntimeJobQueueNotifierCanBeDetached verifies retired Runtime owners can
+// unregister host wake callbacks while delayed async work is still pending.
+func TestRuntimeJobQueueNotifierCanBeDetached(t *testing.T) {
+	runtime := New()
+	notified := make(chan struct{}, 1)
+	runtime.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+	runtime.SetJobQueueNotifier(nil)
+	runtime.enqueueAsyncJob(func() {})
+
+	select {
+	case <-notified:
+		t.Fatal("detached job queue notifier was invoked")
+	case <-time.After(25 * time.Millisecond):
+	}
+}
