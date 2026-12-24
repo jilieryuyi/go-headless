@@ -6310,3 +6310,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static inspection confirms branch-region classification, explicit `:scope` anchoring, selector serialization round-trip, and fixture coverage. The supplied report never executes the CSS assertions because compilation stops on stale JavaScript diagnostics; runtime verification remains outstanding and no speculative production change was made.
+
+
+## Stage 2885 — :has() nested functional-selector and :not() validity boundaries (2026-12-24)
+
+- [x] Locate `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` in the existing `css_test.go`.
+- [x] Trace `parseCSSRelativeSelectorList` through `tokenizeCSSSelector` and `normalizeCSSCompound`; confirm nested function commas are kept inside the functional argument and do not split the outer relative-selector list.
+- [x] Trace `:is()` / `:where()` handling: their arguments use `parseSelectorList`, retaining valid branches while discarding invalid alternatives (forgiving selector-list behavior).
+- [x] Trace `:not()` handling: its arguments use `parseCSSUnforgivingSelectorList`; empty branches, trailing commas, leading commas, and malformed nested functions invalidate the whole `:not()`.
+- [x] Verify the regression covers mixed nested `:where()` and `:not()`, serialization/reparse, forgiving recovery for `:is()`, preservation of top-level commas, and malformed `:not()` boundaries.
+- [ ] Synchronize the external runner to the exact current `main` commit; the reported `javascript.go` undefined-`err` diagnostics do not match the current file's scoped declarations.
+- [ ] Execute the focused test locally and confirm the nested functional-selector assertions.
+- [ ] Execute the full local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static tracing shows the parser deliberately separates forgiving `:is()` / `:where()` lists from unforgiving `:not()` lists, and the supplied regression exercises those boundaries. The reported command fails during package compilation, before this test runs; no production change is justified without an executed failing assertion.
