@@ -7441,3 +7441,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The production publication boundary is hardened; runtime validation is pending. Stage 2951's test-only change remains in place, but its earlier explanation of the recorded entry was incomplete and is superseded by this stage's cancellation-race analysis.
 
 **Fix commit:** `4e78f22fae455596916253ae227b319ef2834f3d`.
+
+
+## Stage 2953 — Identify the exact async resource published after observer cancellation (2026-12-25)
+
+- [x] Recheck the current async scheduler: `processAsyncCompletion` already checks `execCtx.Err()` before handling a completion; HTTP-status results are routed through `commitFetchedScriptResource`, whose shared commit helper notifies observers and checks cancellation before committing the resource. This narrows the unresolved behavior to identifying which external record is being published, rather than assuming the inline coordinator script is responsible.
+- [x] Verify the worker pool keeps the sibling fetch blocked on its path-specific release channel and returns `context.Canceled` when the observer cancels the parent context.
+- [x] Improve the existing regression failure diagnostic to report the exact `SourceURL` values of external scripts present in `candidate.scripts`. This distinguishes an incorrectly executed `/async.js` from an incorrectly executed `/sibling.js` and avoids another speculative production change.
+- [ ] Run the focused regression against current `main` and use the reported URL to fix the responsible transition. Then run the full local Go suite. Ignore all CI results.
+
+**Progress:** 45%. The failing entry has not yet been attributed to a specific async URL because this environment cannot execute Go tests. The diagnostic change is committed; no further production changes are made without that evidence.
+
+**Diagnostic commit:** `e90dd213a72dbbd16ed20c15568a05115233112f`.
