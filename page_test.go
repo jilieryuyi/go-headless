@@ -19172,3 +19172,86 @@ func TestPageCloseCancelsInFlightChildStylesheetNavigation(t *testing.T) {
 	}
 	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
 }
+
+
+// Stage 2805: Page shutdown must cancel nested CSS @import fetches belonging
+// to an uncommitted child-frame navigation.
+func TestPageCloseCancelsInFlightChildStylesheetImport(t *testing.T) {
+	importStarted := make(chan struct{})
+	importCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/root.css'></head><body>candidate</body></html>")
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "@import url('/blocked-import.css'); body { color: red; }")
+		case "/blocked-import.css":
+			close(importStarted)
+			<-r.Context().Done()
+			close(importCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-importStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("nested child stylesheet import did not start")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child stylesheet import: %v", err)
+	}
+	select {
+	case <-importCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the nested child stylesheet import")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its stylesheet import")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after stylesheet import cancellation")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled stylesheet import navigation replaced the last committed child snapshot")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}

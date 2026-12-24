@@ -5178,3 +5178,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and capture complete output for any package-level failure. Ignore all CI results.
 
 **Progress:** 80%. Child stylesheet cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2805 — Cancel nested child CSS imports during Page shutdown (2026-12-24)
+
+- [x] Add coverage for shutdown while a child candidate's stylesheet expansion is blocked on a nested CSS @import.
+- [x] Verify Page.Close cancels the nested import HTTP request.
+- [x] Verify the candidate navigation returns an error without replacing the committed child Document/URL.
+- [x] Verify the child Frame is detached and keep the regression in page_test.go with the Page.Close tests.
+- [ ] Run the focused Stage 2804/2805 tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
+
+**Progress:** 80%. Nested CSS import cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
