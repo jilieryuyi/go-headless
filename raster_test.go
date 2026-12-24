@@ -6782,10 +6782,12 @@ func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) 
 						}
 					}
 					if !found {
+						wantX, wantY := boundary, wantOther
+						if axis == 1 {
+							wantX, wantY = wantOther, boundary
+						}
 						t.Errorf("axis=%s keepGreater=%v reverse=%v start=%d: exact crossing (%.17g, %.17g) not found: %+v",
-							axisName, keepGreater, reverse, start,
-							func() float64 { if axis == 0 { return boundary }; return wantOther }(),
-							func() float64 { if axis == 0 { return wantOther }; return boundary }(), got)
+							axisName, keepGreater, reverse, start, wantX, wantY, got)
 					}
 				}
 			}
