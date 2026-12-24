@@ -2166,3 +2166,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent fetch-cancellation and parser-session tests after the isolated test. Ignore all CI results.
 
 **本次状态：** 已确认远程 `main` 的目标夹具已包含完整存储上下文；本次只补充开发计划，不重复修改测试或生产代码。行为验证待本地同步重建后执行。
+
+
+## 2026-12-24 — Deferred-fetch async-completion test reports missing BrowserContext
+
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch` in current remote `main` and compare the failing line with its Page fixture.
+- [x] Identify a genuine fixture omission: unlike the adjacent parser-script tests, this test constructed `Page` with only `pipeline`, leaving `browserContext` and `sessionStorage` nil. Runtime-owner initialization therefore failed before the async/deferred scheduling assertions ran.
+- [x] Initialize the fixture's `BrowserContext` (with browser and localStorage map) and page `sessionStorage`, without changing production scheduling logic or weakening the test assertions.
+- [x] Keep the change in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch` from a synchronized local checkout and confirm async completions are pumped while the deferred fetch is blocked.
+- [ ] Run adjacent async/defer ordering, microtask-checkpoint, and fetch-cancellation tests. Ignore all CI results.
+
+**本次状态：** 已修复目标测试确实缺失的 Page 存储上下文，并推送到 `main`；Go 测试尚未在本轮执行，行为验证待本地同步后进行。
