@@ -1,3 +1,14 @@
+## Stage 2735 follow-up — Correct synthetic Frame URL and detached owner access (2026-12-24)
+
+- [x] Make `Frame.URL()` return an empty string for synthetic child Frames without an owning iframe element; real iframe-backed Frames retain the `about:blank` initial URL.
+- [x] Keep `Frame.Element()` as a direct view of the retained owner element, including after detachment, so DOM reinsertion can reuse the original node.
+- [x] Extend `TestPageFrameTreeOwnershipAndSnapshots` to cover the synthetic-frame URL/owner contract.
+- [ ] Re-run the focused frame lifecycle tests and full `go test ./... -json -timeout=300s`; runtime verification is pending. CI results remain ignored.
+
+**Progress:** implementation and regression assertions committed; test execution pending.
+
+---
+
 ## Stage 2735 follow-up — Preserve detached iframe owner element (2026-12-24)
 
 - [x] Fix Frame.Element() so detaching a child Frame does not hide its owning iframe DOM element; the retained node can be reinserted, and frame-tree synchronization creates a fresh Frame identity.
