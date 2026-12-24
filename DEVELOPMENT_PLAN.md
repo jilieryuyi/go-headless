@@ -7463,9 +7463,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go` to navigate the nested iframe and capture its committed parser session and Runtime-owner completion channel.
 - [x] After moving the still-connected outer iframe subtree beneath a wrapper, assert the nested Frame identity remains unchanged and its committed parser session is not replaced.
 - [x] Assert the nested Runtime owner remains live after reparenting; keep the regression beside existing Frame-tree mutation coverage and do not add a test file.
-- [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` regression and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
+- [x] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` regression and `go test ./... -json -timeout=300s` on this change, covered by the user's reported full-suite pass on the tested `main` revision `fb8ca28ad54b1dbf6c9d443944d0a657b13930fc`. Ignore all CI results.
 
-**Progress:** 75%. The nested-frame lifecycle assertion is committed. The user reported a full-suite pass on the preceding `main` revision `e3295110ae16cf43730f571688df0bca348942ad`; that report is recorded as baseline validation only and does not validate this newly added assertion. This session did not independently execute Go tests.
+**Progress:** 100%. The user reported that the complete Go test suite passed on the revision containing the nested Runtime preservation assertions. This session did not independently execute Go tests.
 
 **Test commit:** `68d1cc678f14eec2808cec8eb26d259cc1f431e2`.
+
+
+
+## Stage 2955 — Verify nested Frame Runtime retirement and identity renewal on subtree detach (2026-12-25)
+
+- [x] Extend `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go` to assert that removing a connected iframe subtree detaches both outer and nested Frame handles.
+- [x] Wait with a bounded timeout for the nested Runtime owner's completion signal and assert the detached nested Frame releases its parser session and runtime cancellation handle.
+- [x] Reinsert the iframe subtree and assert its nested iframe receives a fresh Frame handle rather than reusing the detached handle.
+- [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` regression and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
+
+**Progress:** 75%. The nested detach/retirement/reinsertion assertions are committed in the existing Frame-tree test. The user's full-suite pass on `fb8ca28ad54b1dbf6c9d443944d0a657b13930fc` validates Stage 2954 only, not these new assertions. This session did not independently execute Go tests.
+
+**Test commit:** `724a312d48e4d3b29c4f7441187af4a104479f9f`.
 
