@@ -3,11 +3,12 @@
 - [x] Reconcile Stage 2736 against current `main`: nested CSS `@import` notifications are dispatched through `notifyFrameRequest` using the candidate's owning Frame and captured navigation sequence; all four cancellation checkpoints in recursive import expansion use frame-aware cancellation classification.
 - [x] Audit the observer validity predicate: callbacks are suppressed when the child navigation sequence changes, the Page closes, or the Frame is detached/no longer reachable from the current main-frame tree.
 - [x] Confirm callback dispatch rechecks validity before each observer callback, so a callback that synchronously navigates or detaches the Frame prevents subsequent stale callbacks.
-- [ ] Add deterministic tests in the existing `page_test.go` for cancellation during sibling CSS-import fetches, same-Frame navigation supersession before observer delivery, iframe detachment during import loading, and Page.Close during child import loading. Assert that only completed responses from the still-current attached Frame are delivered, with no duplicate callbacks.
+- [x] Add deterministic `page_test.go` coverage for iframe detachment during child CSS-import loading and Page.Close during child import loading; both assert that the canceled nested import is not delivered to `OnRequest` and that navigation unblocks.
+- [ ] Add deterministic coverage for sibling-import cancellation and same-Frame navigation supersession before observer delivery; assert no stale or duplicate callbacks.
 - [ ] Run focused child-frame stylesheet/import observer tests and full `go test ./... -json -timeout=300s` against the exact updated `main` revision. Record local user-reported results only; ignore all CI results.
 - [ ] After observer lifecycle coverage is verified, begin the next vertical slice: frame-scoped classic script fetch, isolated child JavaScript realm ownership, and explicit lifecycle/close behavior. Keep parent/child Window and DOM exposure blocked until same-origin checks are implemented.
 
-**Progress:** Stage 2736 child CSS import observer implementation 100% authored; source audit of frame-aware cancellation and callback suppression 100%; deterministic cancellation/detachment regression tests 0%; focused/full local verification 0%; child-frame script loading and isolated JavaScript realm 0%.
+**Progress:** Stage 2736 child CSS import observer implementation 100% authored; source audit of frame-aware cancellation and callback suppression 100%; cancellation/detachment regression coverage 50% (detach + Page.Close cases added, not yet executed); sibling/supersession cases 0%; focused/full local verification 0%; child-frame script loading and isolated JavaScript realm 0%.
 
 ---
 
