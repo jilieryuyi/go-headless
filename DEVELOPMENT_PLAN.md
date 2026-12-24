@@ -5820,3 +5820,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run the complete `go test ./... -json -timeout=300s` suite. Ignore CI results.
 
 **Progress:** 75%. Static inspection confirms the matcher contains the intended backtracking path; runtime verification remains blocked by the local/remote checkout mismatch. No production code was changed without a runnable regression test.
+
+## Stage 2853 — CSS grammar keyword ASCII case matching (2026-12-24)
+
+- [x] Locate `TestCSSGrammarKeywordsUseASCIICaseInsensitiveMatching` in existing `css_test.go`.
+- [x] Verify CSS-wide keyword recognition and `overflow` grammar keyword normalization use `asciiLower`.
+- [x] Verify pseudo-class and An+B formula normalization use ASCII-only lowercasing.
+- [x] Verify attribute selector flags decode then accept only ASCII `i`/`s`, rejecting the non-ASCII lookalike `İ`.
+- [x] Verify `var()` function recognition uses decoded identifier plus `asciiLower`, rejecting a Cyrillic lookalike.
+- [x] Confirm the supplied test command still fails before test execution because local package compilation reports `undefined: err` at `javascript.go:459` and `:498`; the corresponding remote `main` source declares `ownerErr` and scopes subsequent `err` values locally.
+- [ ] Reconcile local checkout with remote `main` without discarding local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this focused grammar-keyword test and related CSS ASCII-case/Unicode-lookalike tests on the reconciled checkout.
+- [ ] After focused tests pass, run full `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Progress:** 75%. Static review found the intended ASCII-only normalization paths; no speculative production edit was made. Runtime validation is blocked by the local/remote checkout mismatch.
