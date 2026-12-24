@@ -1143,19 +1143,23 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 	}()
 
-	page.navigation.mu.Lock()
+	// Acquire the per-Frame lock before the Page lock. Close marks the Page
+	// closed under page.navigation.mu, then retires child Frames; taking the
+	// Page lock first here would prevent Close from publishing that state while
+	// this navigation waits for a held Frame commit lock.
 	f.navigation.mu.Lock()
+	page.navigation.mu.Lock()
 	// The caller may cancel while this navigation waits for the commit locks.
 	// Recheck under the same locks that protect the commit boundary so a
 	// canceled candidate cannot replace the active Document after lock wait.
 	if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
-		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
+		f.navigation.mu.Unlock()
 		return frameNavigationCancellationError(cancellationErr)
 	}
 	if f.navigation.sequence != sequence {
-		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
+		f.navigation.mu.Unlock()
 		return errors.New("goheadless: frame navigation superseded by a newer navigation")
 	}
 	var retiredFrames []*Frame
@@ -1198,8 +1202,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if attached {
 		sessionCommitted = true
 	}
-	f.navigation.mu.Unlock()
 	page.navigation.mu.Unlock()
+	f.navigation.mu.Unlock()
 	// Runtime shutdown and mutation callbacks may re-enter Page APIs. Perform
 	// both only after releasing the navigation and frame-tree locks.
 	if attached {
