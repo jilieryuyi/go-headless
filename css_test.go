@@ -7247,6 +7247,40 @@ func TestFindCSSMatchRecoversValidTopLevelSelectorBranches(t *testing.T) {
 	}
 }
 
+func TestCSSForgivingListsDiscardInvalidBranchesWithoutLosingSpecificityRules(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.target { color: red; background-color: red; }
+		:is(.target, #missing, ::before) { color: blue; }
+		:is(.target, :not(.valid, :unsupported), ::after) { border-color: blue; }
+		:where(#target, :unsupported, ::before) { background-color: blue; }
+	</style>
+	<div id="target" class="target"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		":is(.target, #missing, ::before)",
+		":is(.target, :not(.valid, :unsupported), ::after)",
+		":where(#target, :unsupported, ::before)",
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" {
+			t.Errorf("forgiving selector %q matched %#v, want #target", selector, got)
+		}
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf(":is() maximum specificity should include valid unmatched #missing branch; color = %q, want blue", got)
+	}
+	if got, _ := style.Get("border-color"); got != "blue" {
+		t.Errorf("valid :is() branch should survive invalid nested branches; border-color = %q, want blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "red" {
+		t.Errorf(":where() must contribute zero specificity; background-color = %q, want red", got)
+	}
+}
+
 func TestCSSIsAndWhereKeepForgivingSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" class="target valid"></p></body></html>`))
 	if err != nil {
