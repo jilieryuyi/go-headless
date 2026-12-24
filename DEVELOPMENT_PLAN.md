@@ -1,3 +1,16 @@
+## Stage 2684 — Storage Proxy invariants after materialization (2026-12-24)
+
+- [x] Re-read the current `storageObject` Proxy implementation in `javascript.go`, including `Get`, `Set`, `Has`, `DeleteProperty`, `GetOwnPropertyDescriptor`, `DefineProperty`, `PreventExtensions`, and `OwnKeys`.
+- [x] Verify the implementation keeps inherited `Storage.prototype` members out of virtual named properties and preserves backing entries that collide with inherited method names when deleting the inherited member.
+- [x] Verify `PreventExtensions` materializes backing keys onto the target before making it non-extensible; `OwnKeys` then returns the target's exact own string and symbol keys, satisfying the non-extensible Proxy invariant.
+- [x] Verify materialized writable/configurable keys continue reflecting shared backing Storage changes, while non-writable/non-configurable descriptors use ordinary target semantics; removal/clear do not silently recreate backing entries during later descriptor updates.
+- [x] Compare these paths with existing regression coverage in `page_test.go` (`TestPageJavaScriptWebStorageNamedAndIndexedProperties` and `TestPageJavaScriptWebStorageContextAndPageIsolation`). Coverage already exercises method-name collisions, descriptors, symbols, preventExtensions, seal/freeze, cross-page updates, and removal; retain it in the existing file.
+- [x] No additional production change is justified by this source audit. Avoid speculative Proxy edits without a fresh local reproduction.
+- [ ] Run the two focused Storage tests and adjacent Storage receiver/binding tests against a freshly built current-main checkout; record exact command/output. Ignore CI results.
+
+**Implementation progress:** Proxy trap audit 100%; target/materialization invariant review 100%; existing regression coverage mapping 100%; additional code changes 0% (none justified); fresh local verification 0% (blocked by unavailable local checkout/outbound DNS, recorded in Stage 2683).
+
+---
 ## Stage 2683 — Storage named-property assertion semantics (2026-12-24)
 
 - [x] Record the supplied failures in `TestPageJavaScriptWebStorageNamedAndIndexedProperties`: explicit-undefined property definition produced string-valued named-property semantics; null Storage API results appeared as empty fields inside joined arrays; the same null-join mismatch occurred for frozen/materialized Storage keys.
