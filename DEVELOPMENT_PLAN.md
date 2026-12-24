@@ -5202,3 +5202,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
 
 **Progress:** 80%. Child image-fetch cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2807 — Cancel child CSS background-image loads during Page shutdown (2026-12-24)
+
+- [x] Add coverage for a child candidate whose CSS background image is discovered after external stylesheet preparation.
+- [x] Verify Page.Close cancels the background-image HTTP request.
+- [x] Verify the uncommitted child navigation returns an error and preserves the committed Document/URL snapshot.
+- [x] Verify the child Frame is detached and keep the regression in page_test.go.
+- [ ] Run the focused Stage 2804–2807 cancellation regressions locally.
+- [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
+
+**Progress:** 80%. CSS background-image cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.

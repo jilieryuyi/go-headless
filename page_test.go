@@ -19335,3 +19335,86 @@ func TestPageCloseCancelsInFlightChildImageNavigation(t *testing.T) {
 		t.Fatal("Page.Close did not detach the child Frame")
 	}
 }
+
+
+// Stage 2807: child CSS background images are discovered after stylesheet
+// preparation and must remain owned by the cancelable navigation transaction.
+func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
+	imageStarted := make(chan struct{})
+	imageCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/candidate.css'></head><body>candidate</body></html>")
+		case "/candidate.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/blocked-background.png'); }")
+		case "/blocked-background.png":
+			close(imageStarted)
+			<-r.Context().Done()
+			close(imageCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("child CSS background image request did not start")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child CSS background image fetch: %v", err)
+	}
+	select {
+	case <-imageCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the child CSS background image request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its CSS background image")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after CSS background image cancellation")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled CSS background image navigation replaced the committed child snapshot")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}
