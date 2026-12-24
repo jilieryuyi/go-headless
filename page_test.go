@@ -15312,3 +15312,58 @@ func TestChildFrameNavigateCommitsRedirectFinalURL(t *testing.T) {
 		t.Fatalf("redirected child document text = %q, want redirected child", got)
 	}
 }
+
+func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
+	var stylesheetRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><p>styled child</p></body></html>"))
+		case "/child.css":
+			stylesheetRequests.Add(1)
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("p { color: rgb(1, 2, 3); }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child: %v", err)
+	}
+	if got := stylesheetRequests.Load(); got != 1 {
+		t.Fatalf("child stylesheet requests = %d, want 1", got)
+	}
+	sources, rules, bases := child.Document().stylesheetResourcesSnapshot()
+	var found bool
+	for node, source := range sources {
+		if strings.Contains(source, "rgb(1, 2, 3)") {
+			found = true
+			if len(rules[node]) == 0 {
+				t.Fatal("child stylesheet was fetched but no CSS rules were retained")
+			}
+			if bases[node] == nil || bases[node].String() != server.URL+"/child.css" {
+				t.Fatalf("child stylesheet base URL = %v, want %s", bases[node], server.URL+"/child.css")
+			}
+		}
+	}
+	if !found {
+		t.Fatal("child Document did not retain its external stylesheet source")
+	}
+}
