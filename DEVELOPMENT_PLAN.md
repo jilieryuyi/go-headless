@@ -1,3 +1,19 @@
+## Stage 2670 — Eval mutation-before-error duplicate notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalMutationBeforeErrorPersistsAndNotifies` in the existing `page_test.go`: a DOM write completed before a thrown JavaScript exception remains committed and must invoke `OnChange` exactly once.
+- [x] Compare this failure with Stage 2669: both report two callbacks instead of one, and both use the identical pre-fix executable `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`.
+- [x] Inspect current `Page.Eval`: the successful mutation is buffered by the document observer while the Runtime owner executes; after the owner request returns (including an exception), Eval clears `evalActive`, releases `jsMu`, and drains the pending notification queue exactly once at the call site.
+- [x] Confirm thrown-script errors are returned only after `flushPendingChanges`, so the error branch itself does not independently dispatch notifications.
+- [x] Keep this regression beside the related cancellation test in the existing `page_test.go`; no new test file.
+- [ ] Rebuild the test binary from current `main` and run `go test -count=1 -run '^TestPageEvalMutationBeforeErrorPersistsAndNotifies$' -parallel=1 -timeout=1m .`.
+- [ ] Run both mutation-before-error and mutation-before-cancellation tests together from the same fresh build, followed by the focused Eval/DOM notification regression group.
+- [ ] If a fresh build still reports duplicate callbacks, trace every `Document.onChange` and `MutationObserver` registration on the active document and fix the shared notification source rather than adding test-specific behavior.
+- [ ] Record exact fresh-build local results; ignore all CI results.
+
+**Implementation progress:** test contract 100%; stale-runner correlation 100%; Eval error-return/queue-drain audit 100%; related-test organization 100%; fresh-build verification 0%. Current source inspection does not justify a test-specific production patch; both failure reports originate from the same old executable. No test files added.
+
+---
+
 ## Stage 2669 — Eval mutation-before-cancellation duplicate notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalMutationBeforeCancellationPersistsAndNotifies` in the existing `page_test.go`: the DOM mutation must persist when Eval is canceled afterwards, and the completed mutation must produce exactly one `OnChange` callback.
