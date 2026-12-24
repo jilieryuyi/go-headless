@@ -2351,3 +2351,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the fresh build still fails, capture its exact source revision and stack/output, then investigate the Runtime owner initialization path. Ignore CI results.
 
 **本次状态：** 当前 `main` 的目标测试已具备完整 BrowserContext 与 Storage 初始化；失败报告行号比当前源码早 77 行，判定为旧/不同源码快照的报告，暂不重复修改代码。需要 fresh checkout/rebuild 后复测。
+
+## 2026-12-24 — Runtime-owner-close overlap regression had an overly short synchronization window
+
+- [x] Inspect `TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses` in current remote `main`; the reported line (5717) is within the same test, now at line 5725.
+- [x] Confirm the Page fixture already initializes BrowserContext and both storage objects; this is not the prior missing-storage failure.
+- [x] Trace the assertion: the test starts asynchronous fetches, then requires the later defer fetch to overlap, but only allows one second for Runtime-owner initialization, inline script execution, lifecycle progression, and defer-fetch startup.
+- [x] Make the regression deterministic under slower Runtime startup: keep both fetches pending for 30 seconds and allow up to 10 seconds for the overlap condition. The test closes the Runtime owner as soon as both fetches are active, so the longer fetch delay is canceled during normal test flow.
+- [ ] Run `TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses` from a fresh checkout/build.
+- [ ] Run adjacent required/async fetch cancellation and Runtime-owner shutdown tests. Ignore CI results.
+
+**本次状态：** 当前源码不是 Storage 夹具问题。目标测试仅给 Runtime 初始化与调度 defer fetch 留了 1 秒，容易在较慢环境误报“未重叠”；已将 fetch 保持时间延长至 30 秒、等待窗口延长至 10 秒。未实际运行 Go 测试，fresh build 验证待完成。
