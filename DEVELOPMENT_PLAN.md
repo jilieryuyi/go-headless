@@ -7179,7 +7179,7 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 2937 — Make queued async cancellation handoff deterministic (2026-12-25)
 
 - [x] Replace short per-URL delays in `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` with explicit release channels for all six scripts.
-- [x] Wait until all six fetch workers have started before releasing them, then wait until all six completion messages are accepted by the Runtime owner.
+- [x] Respect the bounded worker pool: release the first active batch, wait for the remaining workers to start and release them, then wait until all six completion messages are accepted by the Runtime owner.
 - [x] Cancel the parent context only after the accepted-result boundary is established; retain assertions that all six results are delivered exactly once and workers are joined.
 - [x] Reuse the existing async pipeline test; no new test file or production behavior change.
 - [ ] Run focused queued-result cancellation, owner shutdown handoff, owner-apply/shutdown race, and bounded-worker cancellation tests locally.
