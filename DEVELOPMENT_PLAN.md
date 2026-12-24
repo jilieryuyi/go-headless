@@ -1,3 +1,19 @@
+## Stage 2586 — Add BrowserContext lifecycle foundation (2026-12-24)
+
+- [x] Add BrowserContext as the owner of a page group.
+- [x] Add Browser.NewContext and BrowserContext.NewPage.
+- [x] Preserve Browser.NewPage as a compatibility shortcut through the default context.
+- [x] Track context-owned pages and expose PageCount.
+- [x] Close all pages when a context closes; make close idempotent.
+- [x] Ensure Browser.Close closes pages across all contexts and rejects later page creation.
+- [x] Add context isolation/lifecycle regression tests in existing page_test.go; no extra test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% API and lifecycle implementation; verification pending user feedback. This stage establishes ownership boundaries only. Per-context cookie jars, storage, permissions, and network policy are explicitly deferred to later P0/P1 stages; no full security-isolation claim is made.
+
+---
+
 ## Stage 2585 — Establish complete browser architecture roadmap (2026-12-24)
 
 - [x] Audit current repository modules, public APIs, and documented implementation boundaries.
