@@ -6165,7 +6165,11 @@ func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T)
 func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	var executions int
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 3)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6195,7 +6199,11 @@ func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testi
 
 func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 4)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6215,7 +6223,11 @@ func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(
 func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) {
 	fetchedURL, _ := url.Parse("https://cdn.example.test/assets/app.js")
 	fetcher := &recordingScriptFetcher{finalURL: fetchedURL}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 5); if err != nil { t.Fatal(err) }; defer candidate.close()
 	script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "https://origin.example.test/app.js"}}}
 	doc := scriptDocument(script)
@@ -6228,7 +6240,11 @@ func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) 
 
 func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing.T) {
 	fetcher := &recordingScriptFetcher{statusCode: http.StatusNotFound}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 6); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
@@ -6240,7 +6256,11 @@ func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing
 
 func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	fetcher := &recordingScriptFetcher{fetchErr: context.Canceled}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 7); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/cancel.js"}}}), baseURL, 7, candidate)
