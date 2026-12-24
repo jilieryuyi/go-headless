@@ -5263,7 +5263,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestChildFrameNavigationReplacesRuntimeDuringDOMContentLoaded` to the existing `page_test.go` lifecycle regression group.
 - [x] Exercise replacement while the previous Document's DOMContentLoaded handler is executing a non-terminating JavaScript loop.
 - [x] Assert the replacement navigation completes, the previous committed navigation retains its successful commit result, and the new Document/URL remain active.
+- [x] Audit Runtime owner cleanup and remove the shutdown-time microtask checkpoint: pending JavaScript jobs must be discarded, not executed with an uncancelable background context.
+- [x] Extend the replacement regression with a queued non-terminating microtask, which would hang the old cleanup checkpoint.
 - [ ] Run the focused Stage 2804–2811 child-frame cancellation and Runtime replacement regressions locally.
-- [ ] Diagnose the reported `go test ./... -json -timeout=300s` timeout with package/test-level output; rerun locally if an execution environment is available. Ignore CI results.
+- [ ] Rerun `go test ./... -json -timeout=300s` locally and determine whether the reported timeout is resolved; capture package/test-level output if it persists. Ignore CI results.
 
-**Progress:** 70%. Added a regression for retiring an old child Runtime during active post-commit lifecycle execution. The reported full-suite timeout is recorded as unresolved; no local test execution is available in this GitHub-only workflow.
+**Progress:** 90%. Fixed a concrete shutdown hang in the Runtime cleanup path and added regression coverage for a queued infinite microtask. This is a plausible contributor to the reported suite timeout, but the full-suite result remains unverified until locally executed.
