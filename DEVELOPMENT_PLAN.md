@@ -1,3 +1,14 @@
+## Stage 2644 — Replace remaining partial BrowserContext fixtures in parser-session pipeline tests (2026-12-24)
+
+- [x] Audit direct `newParserScriptExecutionSession` call sites in `page_pipeline_test.go` and identify additional tests with non-nil document URLs that manually assembled `BrowserContext{browser: &Browser{}}`.
+- [x] Replace eight additional invalid Page fixtures with `newInitializedPipelineTestPage`: failed parser-blocking script recording, async fetch failure recovery, deferred fetch failure recovery, document lifecycle/readyState ordering, invalid external script URL recovery, invalid async script URL recovery, async HTTP status failure recovery, and completion-queue-full navigation fatality.
+- [x] Restore each test's custom fetcher and/or script executor after helper initialization; preserve existing script scheduling, error-event, navigation-fatality, and successful-resource assertions.
+- [ ] Rebuild latest `main` and run the focused parser-session and script pipeline tests. Verify initialization succeeds and all original behavior assertions remain intact.
+- [ ] Continue auditing other direct session call sites and partial BrowserContext constructions in the same test file; distinguish valid nil-baseURL standalone fixtures from non-nil-origin fixtures. Do not change production code or weaken assertions without a reproduced behavioral failure. Ignore CI results.
+
+**Implementation progress:** eight additional parser pipeline fixtures corrected in the existing test file; no new test file or production change. Fresh-build verification pending.
+
+---
 ## Stage 2643 — Initialize parser script error-event tests with a real BrowserContext (2026-12-24)
 
 - [x] Proactively audit the remaining parser-session tests that use the incomplete `BrowserContext{browser: &Browser{}}` pattern. Two additional tests pass a non-nil document URL and therefore reach the same origin-scoped LocalStorage initialization path: `TestParserScriptExecutionSessionDispatchesNonBubblingScriptError` and `TestParserScriptErrorListenerExceptionDoesNotAbortDispatch`.
