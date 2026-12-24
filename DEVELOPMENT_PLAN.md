@@ -2036,3 +2036,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Continue checking only directly adjacent cancellation/fetch-pump fixtures for the same omitted storage setup; do not change scheduler logic unless a fully initialized fixture reproduces a concurrency defect. Ignore CI results.
 
 **本次状态：** 两个相关测试夹具已补齐并提交到 `main`；生产并发调度逻辑未修改；无新增测试文件。
+
+
+## 2026-12-24 — Script source-budget and external-fetch test fixtures
+
+- [x] Triage `TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget`: the failure occurred while creating the candidate JavaScript Runtime owner because its manually constructed Page had no BrowserContext. The external fetch and remaining-source-budget assertions had not run.
+- [x] Initialize BrowserContext with an origin-scoped localStorage map and page sessionStorage in the reported fixture.
+- [x] Apply the same correction to adjacent tests that call `executeDocumentScripts` with an internally created parser session: aggregate-budget exhaustion, redirected external script URL, HTTP error resource handling, and fetch cancellation. Keep all coverage in the existing `page_pipeline_test.go`.
+- [ ] Re-run the focused source-budget and adjacent external-fetch tests in the synchronized local checkout. Verify the remaining budget passed to Fetch, the exhausted-budget no-fetch behavior, redirect URL recording, HTTP error handling, and cancellation propagation.
+- [ ] Continue the audit only across the adjacent script-fetch test group; leave production source-budget and fetch logic unchanged unless these tests pass initialization and expose a genuine assertion failure. Remote GitHub editing cannot execute Go tests; validation remains pending. Ignore CI.
+
+**本次状态：** 五个相关测试夹具已补齐并提交到 `main`；生产代码未修改；无新增测试文件。
