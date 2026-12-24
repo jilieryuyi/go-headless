@@ -6666,9 +6666,12 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><script>template()</script></template><svg><script>foreign()</script></svg><script>active()</script>`))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
 	var executed []string
-	page := &Page{pipeline: pagePipeline{
-		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
-			executed = append(executed, execution.Source)
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+				executed = append(executed, execution.Source)
 			return nil
 		}),
 	}}
