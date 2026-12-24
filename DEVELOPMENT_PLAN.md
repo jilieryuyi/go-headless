@@ -5910,3 +5910,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. The regression is present in the shared CSS test file and covers both matching and cascade behavior. Remote `main` already contains the JavaScript compile-scope correction; the supplied failure therefore points to a stale or different local checkout and does not establish a CSS regression. No speculative CSS change was made. Local checkout reconciliation and executable focused/full-suite validation remain pending.
+
+
+## Stage 2859 — :has() comment delimiters inside quoted attribute strings (2026-12-24)
+
+- [x] Locate `TestCSSHasCommentDelimitersInsideAttributeStrings` in the existing root `css_test.go`; retain it with the existing CSS selector parser regressions.
+- [x] Inspect the fixture strings: `/*,]*/`, `//,(x)`, and `a/*b*/c` must remain quoted attribute content rather than being treated as comments, branch separators, or block delimiters.
+- [x] Trace `parseCSSRelativeSelectorList` through `splitCSS`, `tokenizeCSSSelector`, and compound normalization; the tokenizer explicitly keeps comment-like bytes opaque while inside a quoted string.
+- [x] Confirm the supplied invocation fails before test execution because the local compiler reports `undefined: err` at `javascript.go:459:9` and `:498:5`.
+- [x] Recheck remote `main` `javascript.go` at the reported region: Runtime-owner construction uses `ownerErr`, and the subsequent `err` is scoped in the `if` initializer; the diagnostics are inconsistent with current remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main` while preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test together with related CSS comment/string delimiter, attribute-selector, and functional selector-list comment-boundary tests.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. The test is already grouped in `css_test.go`, and static tracing confirms the intended quoted-string handling in the tokenizer. The supplied failure is a package compile failure from a checkout that does not match current remote `main`; it does not demonstrate a CSS parser assertion failure. No production code or duplicate test file was added. Local checkout reconciliation and focused/full-suite execution remain pending.
