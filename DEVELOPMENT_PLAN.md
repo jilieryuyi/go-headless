@@ -1890,3 +1890,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] 回到 Stage 2633：完成 DOM 节点图读写调用点清单与锁顺序审查，再分批引入非重入的内部 locked helper；observer/Page/JS 回调必须在释放树锁后执行。
 
 **本阶段进度：** 实现与测试代码已提交（100%）；本地普通测试及 race 验证待执行。Stage 2633 的 DOM tree concurrency gate 仍未完成。CI 结果一律忽略。
+
+
+## Build diagnostic — stale/local page.go unused variable report (2026-12-24)
+
+- [x] Re-read current remote main `page.go` and inspect the reported area around line 1280.
+- [x] Confirm current remote line 1280 is inside `Page.Eval` execution logic, and the current remote file contains no unused local declaration `doc :=` in that function; the only `doc :=` in the later selector-wait path is consumed by `doc.QuerySelector`.
+- [ ] User/local checkout must synchronize with `origin/main` and rerun the reported focused command before applying a source edit. The supplied diagnostic line does not map to the current remote blob, so no speculative deletion was made.
+- [ ] Once the compile gate is cleared, resume `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` and related custom-property inheritance/fallback coverage.
+
+**状态：** 远程 main 静态检查完成；本地版本差异待核对。未声称测试通过；CI 结果忽略。
