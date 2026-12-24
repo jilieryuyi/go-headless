@@ -1,14 +1,16 @@
-## Stage 2590 — Verify cross-page Web Storage scope and isolation (2026-12-24)
+## Stage 2590 — Verify cross-page, cross-context, and navigation Web Storage isolation (2026-12-24)
 
 - [x] Verify pages in one BrowserContext share origin-scoped LocalStorage through their JavaScript realms.
 - [x] Verify SessionStorage remains page-scoped even when pages share a BrowserContext.
 - [x] Verify a separate BrowserContext cannot read another context's LocalStorage or SessionStorage.
 - [x] Verify a JavaScript write in one page is immediately visible to another page in the same context.
+- [x] Verify LocalStorage is origin-scoped when one Page navigates between two origins and returns to the first.
+- [x] Verify SessionStorage survives same-page navigation while remaining isolated from other pages.
 - [x] Add regression coverage to existing `page_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore CI results.
 
-Implementation progress: 100% cross-page scope regression-test authoring. Next work: improve Storage object Web IDL/property semantics, then storage events and persistence.
+Implementation progress: 100% cross-page, cross-context, and navigation scope regression-test authoring. Next work: improve Storage object Web IDL/property semantics, then storage events and persistence.
 
 ---
 
