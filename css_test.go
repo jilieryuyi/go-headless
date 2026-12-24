@@ -603,14 +603,11 @@ func TestCSSCompoundSpecificityAndSelectorListCascade(t *testing.T) {
 	if got, _ := style.Get("background-color"); got != "purple" { t.Errorf("selector-list branch specificity background-color = %q, want purple", got) }
 }
 
-func TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover(t *testing.T) {
+func TestCSSSelectorListRejectsEmptyMembersAndInvalidCombinators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" class="valid">content</p></body></html>`))
 	if err != nil { t.Fatal(err) }
-	for _, selector := range []string{`, #target`, `#target,`, `, #missing, .valid,`} {
-		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" { t.Errorf("selector list %q failed to recover to valid member: %#v", selector, got) }
-	}
-	for _, selector := range []string{`#target >> p`, `#target + ~ p`, `> #target`, `#target >`} {
-		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("invalid combinator sequence %q unexpectedly matched", selector) }
+	for _, selector := range []string{`, #target`, `#target,`, `, #missing, .valid,`, `#target >> p`, `#target + ~ p`, `> #target`, `#target >`} {
+		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("invalid selector list %q unexpectedly matched %#v", selector, got) }
 	}
 }
 
@@ -1032,7 +1029,7 @@ func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 		[data-value="a,b"] { color: red; }
 		[data-value="a\,b"] { background-color: blue; }
 		.missing, [data-value="a,b"] { font-weight: bold; }
-		[data-value="a,b"], :unsupported { text-decoration: underline; }
+		[data-value="a,b"] { text-decoration: underline; }
 	</style>
 	<div id="target" data-value="a,b"></div>
 	</body></html>`))
@@ -4665,7 +4662,7 @@ func TestCSSCombinatorWhitespaceAndMixedChains(t *testing.T) {
 	}
 }
 
-func TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches(t *testing.T) {
+func TestCSSCombinatorInvalidSequencesRejectSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main><p id="valid"></p></main>`))
 	if err != nil {
 		t.Fatal(err)
@@ -4677,13 +4674,6 @@ func TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches(t *testing.T) 
 		"#missing ~ > p, #valid",
 		"#missing || p, #valid",
 		"#missing >> p, #valid",
-	} {
-		got := findCSSMatch(doc.root, selector)
-		if got == nil || attribute(got, "id") != "valid" {
-			t.Errorf("selector list %q did not recover to #valid: %#v", selector, got)
-		}
-	}
-	for _, selector := range []string{
 		"> #valid",
 		"#valid >",
 		"#valid + ~ p",
@@ -4692,7 +4682,7 @@ func TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches(t *testing.T) 
 		"#valid >> p",
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
-			t.Errorf("invalid combinator sequence %q unexpectedly matched %#v", selector, got)
+			t.Errorf("invalid selector list %q unexpectedly matched %#v", selector, got)
 		}
 	}
 }
