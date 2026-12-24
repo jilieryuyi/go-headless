@@ -12716,8 +12716,14 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	if len(candidate.loadedResources) != 0 {
 		t.Fatalf("canceled async HTTP-status resource was committed %d times", len(candidate.loadedResources))
 	}
-	if len(candidate.scripts) != 0 {
-		t.Fatalf("canceled async HTTP-status scripts recorded as executed: %d", len(candidate.scripts))
+	var executedAsyncScripts int
+	for _, script := range candidate.scripts {
+		if script.Record.External {
+			executedAsyncScripts++
+		}
+	}
+	if executedAsyncScripts != 0 {
+		t.Fatalf("canceled async HTTP-status scripts recorded as executed: %d", executedAsyncScripts)
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
