@@ -16576,8 +16576,15 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("child navigation request did not start")
 	}
-	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
-		t.Fatalf("remove iframe during navigation: %v", err)
+	// Hold the Page Runtime lock to model host-side DOM removal while a
+	// Runtime owner is active. Structural frame retirement must not wait for
+	// jsMu, otherwise this removal cannot cancel the child fetch synchronously.
+	body := page.Document().QuerySelector("body")
+	page.jsMu.Lock()
+	removeErr := body.RemoveChild(child.Element())
+	page.jsMu.Unlock()
+	if removeErr != nil {
+		t.Fatalf("remove iframe during navigation: %v", removeErr)
 	}
 	select {
 	case err := <-result:
