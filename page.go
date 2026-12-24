@@ -158,7 +158,13 @@ func (p *Page) frameForOwnerElement(element *Element) *Frame {
 	find = func(parent *Frame) *Frame {
 		if parent == nil { return nil }
 		for _, child := range parent.children {
-			if child.ownerElement == element && !child.detached { return child }
+			// Element wrappers are not identity-stable across the parser and
+			// JavaScript DOM bridge. Match the underlying DOM node instead.
+			if child.ownerElement != nil && child.ownerElement.node != nil &&
+				element.node != nil && child.ownerElement.node == element.node &&
+				!child.detached {
+				return child
+			}
 			if found := find(child); found != nil { return found }
 		}
 		return nil
