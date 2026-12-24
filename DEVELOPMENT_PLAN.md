@@ -1,14 +1,28 @@
+## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
+
+- [ ] Trace the current main-frame parser-script session, runtime owner, navigation candidate commit/retirement, and close lifecycle; identify reusable primitives without sharing the main-frame runtime owner with child frames.
+- [ ] Specify child-frame script ordering and resource policy: parser-blocking classic scripts, inline scripts, external scripts, async/defer behavior, script byte/count limits, cancellation, redirect final URLs, and observer delivery.
+- [ ] Design a per-Frame runtime owner/session with independent globals, document binding, timers/jobs, and deterministic shutdown on navigation replacement, frame detachment, parent document replacement, and Page.Close.
+- [ ] Add tests in existing page_test.go for parent/child global isolation, child inline and external classic scripts, navigation supersession, detach/close cleanup, and no parent DOM/Window leakage.
+- [ ] Implement child script loading and realm ownership only after the lifecycle design and tests establish explicit ownership boundaries.
+- [ ] Keep cross-frame Window/DOM exposure inaccessible until same-origin checks and origin inheritance for initial about:blank are implemented and tested.
+
+**Progress:** architecture/lifecycle trace 0%; script loading policy 0%; child runtime ownership design 0%; regression tests 0%; implementation 0%; same-origin access control 0%.
+
+---
+
 ## Stage 2737 — Make child-frame request observer cancellation and detachment deterministic (2026-12-24)
 
 - [x] Reconcile Stage 2736 against current `main`: nested CSS `@import` notifications are dispatched through `notifyFrameRequest` using the candidate's owning Frame and captured navigation sequence; all four cancellation checkpoints in recursive import expansion use frame-aware cancellation classification.
 - [x] Audit the observer validity predicate: callbacks are suppressed when the child navigation sequence changes, the Page closes, or the Frame is detached/no longer reachable from the current main-frame tree.
 - [x] Confirm callback dispatch rechecks validity before each observer callback, so a callback that synchronously navigates or detaches the Frame prevents subsequent stale callbacks.
 - [x] Add deterministic `page_test.go` coverage for iframe detachment during child CSS-import loading and Page.Close during child import loading; both assert that the canceled nested import is not delivered to `OnRequest` and that navigation unblocks.
-- [ ] Add deterministic coverage for sibling-import cancellation and same-Frame navigation supersession before observer delivery; assert no stale or duplicate callbacks.
-- [ ] Run focused child-frame stylesheet/import observer tests and full `go test ./... -json -timeout=300s` against the exact updated `main` revision. Record local user-reported results only; ignore all CI results.
+- [x] Add deterministic same-Frame navigation supersession coverage in page_test.go: an in-flight first @import is canceled, the second sibling import is never requested, and stale import responses never reach OnRequest (new test is authored but not yet executed).
+- [x] Record user-reported `go test ./... -json -timeout=300s` all-pass result for main at `20fc6e710f8e4092ca7c2809c1a73028a5ee06d9` (before the latest supersession regression test was added). CI results are ignored.
+- [ ] Re-run focused child-frame stylesheet/import observer tests and full `go test ./... -json -timeout=300s` after the new supersession test commit; do not infer its result from the earlier pass.
 - [ ] After observer lifecycle coverage is verified, begin the next vertical slice: frame-scoped classic script fetch, isolated child JavaScript realm ownership, and explicit lifecycle/close behavior. Keep parent/child Window and DOM exposure blocked until same-origin checks are implemented.
 
-**Progress:** Stage 2736 child CSS import observer implementation 100% authored; source audit of frame-aware cancellation and callback suppression 100%; cancellation/detachment regression coverage 50% (detach + Page.Close cases added, not yet executed); sibling/supersession cases 0%; focused/full local verification 0%; child-frame script loading and isolated JavaScript realm 0%.
+**Progress:** Stage 2736 child CSS import observer implementation 100%; frame-aware cancellation and callback suppression audit 100%; detach + Page.Close regression coverage 100% authored; same-Frame supersession + sibling-import short-circuit coverage 100% authored; user-reported full suite pass 100% for pre-supersession-test revision; latest supersession test verification pending; child-frame script loading and isolated JavaScript realm 0%.
 
 ---
 
