@@ -15888,6 +15888,9 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if err := page.Document().QuerySelector("body").RemoveChild(iframe); err != nil {
 		t.Fatalf("remove iframe: %v", err)
 	}
+	if !child.IsDetached() {
+		t.Fatal("removed iframe's child Frame was not marked detached")
+	}
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("detached child frame retained its parser Runtime")
 	}
