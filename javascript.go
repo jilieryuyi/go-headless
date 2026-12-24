@@ -2099,6 +2099,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 				return true
 			}
+			if !target.IsExtensible() { return false }
 			storage.SetItem(property, value.String())
 			return true
 		},
@@ -2147,6 +2148,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				return true
 			}
 			if hasOwnString(property) { return false }
+			if !target.IsExtensible() { return false }
 			if descriptor.Configurable == headlessjs.FLAG_TRUE {
 				if descriptor.Value == nil {
 					_, exists := storage.GetItem(property)
@@ -2183,6 +2185,29 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				Enumerable: enumerable, Configurable: headlessjs.FLAG_FALSE,
 			}
 			return true
+		},
+		IsExtensible: func(_ *headlessjs.Object) bool {
+			return target.IsExtensible()
+		},
+		PreventExtensions: func(_ *headlessjs.Object) bool {
+			// Materialize all virtual Storage keys before making the ordinary
+			// Proxy target non-extensible. Once frozen, ownKeys must report
+			// exactly the target's own keys and new virtual keys must be rejected.
+			keys := make([]string, 0, storage.Length())
+			for index := 0; index < storage.Length(); index++ {
+				key, ok := storage.Key(index)
+				if ok { keys = append(keys, key) }
+			}
+			for _, key := range keys {
+				if hasOwnString(key) { continue }
+				value, ok := storage.GetItem(key)
+				if !ok { continue }
+				if err := target.DefineDataProperty(key, b.runtime.ToValue(value), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil {
+					return false
+				}
+			}
+			for _, key := range keys { storage.RemoveItem(key) }
+			return target.PreventExtensions() == nil
 		},
 		OwnKeys: func(_ *headlessjs.Object) *headlessjs.Object {
 			// Proxy ownKeys must retain every own target key, including symbols,
