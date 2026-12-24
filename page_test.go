@@ -376,6 +376,13 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if accessErr != nil || childDocument != child.Document() {
 		t.Fatalf("same-origin child Document access = %p, %v; want %p", childDocument, accessErr, child.Document())
 	}
+	initialSnapshot, initialGeneration, snapshotErr := childProxy.DocumentSnapshotFor(mainProxy)
+	if snapshotErr != nil || initialSnapshot != childDocument || initialGeneration == 0 {
+		t.Fatalf("initial child Document snapshot = (%p, %d), %v; want active Document and non-zero generation", initialSnapshot, initialGeneration, snapshotErr)
+	}
+	if generationDocument, generationErr := childProxy.DocumentForGeneration(mainProxy, initialGeneration); generationErr != nil || generationDocument != initialSnapshot {
+		t.Fatalf("initial generation-checked Document = (%p, %v), want %p", generationDocument, generationErr, initialSnapshot)
+	}
 	parentDocument, accessErr := mainProxy.DocumentFor(childProxy)
 	if accessErr != nil || parentDocument != page.Document() {
 		t.Fatalf("inherited-origin parent Document access = %p, %v; want %p", parentDocument, accessErr, page.Document())
@@ -395,6 +402,16 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	}
 	if committedSameOriginDocument == initialChildDocument {
 		t.Fatal("same-origin navigation retained the previous child Document")
+	}
+	committedSnapshot, committedGeneration, snapshotErr := childProxy.DocumentSnapshotFor(mainProxy)
+	if snapshotErr != nil || committedSnapshot != committedSameOriginDocument || committedGeneration <= initialGeneration {
+		t.Fatalf("post-navigation child Document snapshot = (%p, %d), %v; want new Document and greater generation", committedSnapshot, committedGeneration, snapshotErr)
+	}
+	if _, staleErr := childProxy.DocumentForGeneration(mainProxy, initialGeneration); staleErr == nil {
+		t.Fatal("previous child Document generation remained valid after navigation")
+	}
+	if currentDocument, currentErr := childProxy.DocumentForGeneration(mainProxy, committedGeneration); currentErr != nil || currentDocument != committedSnapshot {
+		t.Fatalf("current generation-checked Document = (%p, %v), want %p", currentDocument, currentErr, committedSnapshot)
 	}
 	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr != nil {
 		t.Fatalf("same-origin child navigation lost parent Document access: %v", accessErr)
