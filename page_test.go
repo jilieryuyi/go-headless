@@ -231,6 +231,74 @@ func TestSameOriginURL(t *testing.T) {
 }
 
 
+func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
+	parentServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/child-next" {
+			_, _ = w.Write([]byte(`<html><body><p id="next">next document</p></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
+	}))
+	defer parentServer.Close()
+	crossOriginServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><p id="cross">cross origin</p></body></html>`))
+	}))
+	defer crossOriginServer.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	defer page.Close()
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const frame = document.getElementById("child");
+		const first = frame.contentDocument;
+		const matches = first.querySelectorAll("p");
+		const selected = first.querySelector("#child-content");
+		return JSON.stringify([
+			first !== null,
+			first === frame.contentDocument,
+			matches.length,
+			matches[0].tagName,
+			matches[0].id,
+			matches[0].textContent,
+			selected.id
+		]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[true,true,1,"P","child-content","child document","child-content"]` {
+		t.Fatalf("same-origin contentDocument facade = %s", got)
+	}
+
+	if err := child.Navigate(context.Background(), parentServer.URL+"/child-next"); err != nil { t.Fatal(err) }
+	value, err = page.Eval(context.Background(), `(() => {
+		const frame = document.getElementById("child");
+		const next = frame.contentDocument;
+		return JSON.stringify([next !== null, next !== globalThis.savedDocument, next.querySelector("#next").textContent]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[true,true,"next document"]` {
+		t.Fatalf("contentDocument after child navigation = %s", got)
+	}
+
+	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil { t.Fatal(err) }
+	value, err = page.Eval(context.Background(), `document.getElementById("child").contentDocument === null`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "true" { t.Fatalf("cross-origin contentDocument = %s, want true for null", got) }
+
+	if err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil { t.Fatal(err) }
+	value, err = page.Eval(context.Background(), `savedFrame.contentDocument === null`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "true" { t.Fatalf("detached contentDocument = %s, want true for null", got) }
+}
+
 func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
