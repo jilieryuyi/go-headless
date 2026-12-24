@@ -4286,7 +4286,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User reports `go test ./... -json -timeout=300s` passed on `main` after child Frame scheduling switched to shared `Document.DiscoverResourcesForViewport` ScriptRecords. Stage 2739 classification parity regression is user-verified; ignore CI results.
 - [x] Add `WindowProxy.DocumentFor(caller)` as a host-side same-origin access gate. It rejects nil/unrelated Page proxies, detached Frames, cross-origin tuples, and missing target Documents; initial inherited about:blank origins allow access, and successful cross-origin navigation revokes it.
 - [x] Extend the existing `TestFrameInitialAboutBlankInheritsCreatorOrigin` coverage for bidirectional same-origin Document access, cross-origin denial, unrelated Page denial, and detached-target denial. Keep tests in `page_test.go`.
-- [ ] User verification: run `go test ./... -json -timeout=300s` on updated `main`. Ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main`; host-side `DocumentFor` gate is user-verified. Ignore CI results.
 - [ ] Do not expose `DocumentFor` as a JavaScript object yet: a child Document bridge must respect Runtime-owner serialization and must never pass child Runtime values into the parent Runtime.
 
-**Progress:** child parser-script classification parity 100% user-verified. Host-side origin-checked Document access 100% implemented; its new regression awaits user verification. JavaScript cross-frame DOM bridge and WindowProxy property enforcement remain pending.
+**Progress:** child parser-script classification parity 100% user-verified. Host-side origin-checked Document access 100% implemented and user-verified. JavaScript cross-frame DOM bridge and WindowProxy property enforcement remain pending.
+
+
+## 2026-12-24 — Verify guarded Document access and origin continuity
+
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passed after adding `WindowProxy.DocumentFor(caller)`; same-origin allow and cross-origin/unrelated/detached deny regressions are user-verified. Ignore CI results.
+- [x] Extend the existing origin inheritance test to navigate a child Frame to a new URL on the same origin, assert the WindowProxy remains same-origin, verify `DocumentFor` returns the newly committed Document (not the prior Document), and preserve reverse parent access.
+- [ ] User verification: run `go test ./... -json -timeout=300s` after the same-origin navigation continuity regression. Ignore CI results.
+- [ ] Continue the JavaScript bridge design only with explicit Runtime-owner dispatch; do not expose a child Runtime object or child DOM wrapper directly in the parent Runtime.
+
+**Progress:** Host-side same-origin Document access gate and baseline regression 100% user-verified. Same-origin navigation Document replacement regression added; awaits user verification. JavaScript cross-frame Document bridge remains pending.
