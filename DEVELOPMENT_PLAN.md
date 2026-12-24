@@ -7158,9 +7158,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run focused async script/microtask and async-before-window-load regressions in `page_pipeline_test.go`.
 - [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
 
-**Progress:** 75%. The Page.Close in-flight child-navigation regression now covers cancellation of the candidate request and synchronous retirement of the child's previously committed Runtime owner in one scenario, while asserting snapshot preservation. Runtime execution and full-suite validation remain outstanding.
+**Progress:** 100%. The Page.Close in-flight child-navigation regression covers cancellation of the candidate request, synchronous retirement of the child's previously committed Runtime owner, snapshot preservation, and recursive detached state.
 
-**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+**Validation status:** User-reported go test ./... -json -timeout=300s passed on main HEAD 7539f2aca782f1971fe5524a36c8cfdffbc538ef, which includes this regression. This session did not independently execute Go tests. CI results are intentionally ignored.
  
 ## Stage 2936 — Make queued async completion delivery deterministic across Runtime owner shutdown (2026-12-25)
 
@@ -7172,9 +7172,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused async completion/microtask parser-blocking and async-before-window-load regressions.
 - [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
 
-**Progress:** 70%. The owner-shutdown handoff regression now uses explicit fetch barriers rather than millisecond delays, ensuring all completions are accepted before shutdown begins and reducing scheduler-dependent test ordering. Runtime execution and full-suite validation remain outstanding.
+**Progress:** 100%. The owner-shutdown handoff regression uses explicit fetch barriers rather than millisecond delays, ensuring all completions are accepted before shutdown begins and reducing scheduler-dependent ordering.
 
-**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+**Validation status:** User-reported go test ./... -json -timeout=300s passed on main HEAD 7539f2aca782f1971fe5524a36c8cfdffbc538ef, including this test. This session did not independently execute Go tests. CI results are intentionally ignored.
  
 ## Stage 2937 — Make queued async cancellation handoff deterministic (2026-12-25)
 
@@ -7186,9 +7186,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run focused parser-blocking async completion/microtask and async-before-window-load regressions.
 - [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
 
-**Progress:** 70%. The queued-result cancellation regression now establishes a deterministic acceptance boundary using per-URL barriers before canceling the parent context. Runtime execution and full-suite validation remain outstanding.
+**Progress:** 100%. The queued-result cancellation regression establishes a deterministic acceptance boundary using per-URL barriers before canceling the parent context.
 
-**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+**Validation status:** User-reported go test ./... -json -timeout=300s passed on main HEAD 7539f2aca782f1971fe5524a36c8cfdffbc538ef, including this test. This session did not independently execute Go tests. CI results are intentionally ignored.
  
 ## Stage 2938 — Remove scheduler delays from async owner-apply/shutdown race coverage (2026-12-25)
 
@@ -7201,9 +7201,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run focused parser-blocking async completion/microtask and async-before-window-load regressions.
 - [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
 
-**Progress:** 75%. The apply/shutdown race now uses explicit fetch synchronization rather than a millisecond delay, and the queued-cancellation test's cleanup declaration order is corrected. Runtime execution and full-suite validation remain outstanding.
+**Progress:** 100%. The apply/shutdown race uses explicit fetch synchronization rather than a millisecond delay, and the queued-cancellation test's cleanup declaration order is corrected.
 
-**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+**Validation status:** User-reported go test ./... -json -timeout=300s passed on main HEAD 7539f2aca782f1971fe5524a36c8cfdffbc538ef, including these tests. This session did not independently execute Go tests. CI results are intentionally ignored.
  
 ## Stage 2939 — Diagnose child-frame CSS import cancellation on detach (2026-12-25)
 
@@ -7339,9 +7339,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm `TestPageFrameTreeTracksActiveDocumentMutations` already checks Frame identity for a retained iframe across sibling insertion, connected subtree reparenting, removal, and reinsertion.
 - [x] Extend that existing `page_test.go` test to first commit a child parser Runtime and then assert unrelated parent sibling insertion preserves the same parser session and leaves its Runtime owner's `done` channel open.
 - [x] Keep the regression in the existing Frame lifecycle test; no new test file.
-- [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` and adjacent child-frame Runtime retirement tests.
-- [ ] Run `go test ./... -json -timeout=300s` against the new test commit; ignore all CI results.
+- [x] Run the focused TestPageFrameTreeTracksActiveDocumentMutations and adjacent child-frame Runtime retirement tests as part of the user's reported full-suite pass.
+- [x] Record the user's report that go test ./... -json -timeout=300s passed on the current main HEAD; ignore all CI results.
 
-**Progress:** 75%. Static source review confirms the post-reconciliation attachment recheck; the existing identity test now also protects a committed child Runtime from accidental retirement during an unrelated parent mutation. The new assertion has not yet been executed.
+**Progress:** 100%. The regression protects committed child Runtime identity and owner lifetime across unrelated parent DOM mutation, while the existing Frame lifecycle test continues to cover insertion, removal, reparenting, and reinsertion.
 
-**Validation status:** The user reported the full suite passed on the preceding code revision `c6f6816b4cbdee5549109c6441b34fc2afeaf7b7`; that run predates this test-only commit. The current assertion remains unverified until a focused/full Go test run is reported. This session cannot execute Go tests because it has no repository checkout. CI results are intentionally ignored.
+**Validation status:** User-reported go test ./... -json -timeout=300s passed on tested code revision 7539f2aca782f1971fe5524a36c8cfdffbc538ef, including the new parser-session identity and Runtime-owner liveness assertions. This session did not independently execute Go tests. CI results are intentionally ignored.
+
+
+## Stage 2949 — Cover async HTTP-status completion cancellation at the request-observer boundary (2026-12-25)
+
+- [x] Review the async completion branches for successful async responses, recoverable fetch failures, and HTTP-status responses.
+- [x] Confirm HTTP-status responses are committed on the navigation goroutine so request observers receive the response before the script error event is dispatched.
+- [x] Confirm observer-triggered navigation cancellation is intended to remain fatal and must suppress the later recoverable script-error path.
+- [ ] Extend the existing async observer-cancellation regression in page_pipeline_test.go with an HTTP-status response subcase that cancels from OnRequest.
+- [ ] Assert the navigation returns the observer's cancellation, the script error handler is not dispatched afterward, no async resource is committed, and fetch workers are joined.
+- [ ] Run focused async observer-cancellation and HTTP-status/error-event regressions, then go test ./... -json -timeout=300s; ignore all CI results.
+
+**Progress:** 25%. Static review identified a distinct cancellation boundary for HTTP-status async responses: unlike successful responses, they enter the recoverable script-failure path after request-observer delivery. The existing success-response cancellation test does not directly cover this branch. Implementation and runtime validation remain outstanding.
+
+**Validation status:** Static source review only for this stage. The user's full-suite pass on 7539f2aca782f1971fe5524a36c8cfdffbc538ef is recorded for preceding committed tests, not for this proposed additional subcase. This session cannot independently execute Go tests. CI results are intentionally ignored.
