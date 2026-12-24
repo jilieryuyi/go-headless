@@ -4614,12 +4614,65 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 // matchesCSSRelativeCompound binds an explicit :scope compound in a
 // relative selector to the :has() anchor, not to the document element.
 func matchesCSSRelativeCompound(node *xhtml.Node, part string, anchor *xhtml.Node, namespaces map[string]string, defaultNamespace *string) bool {
-	if node == anchor && strings.Contains(part, ":scope") {
-		part = strings.Replace(part, ":scope", "", 1)
-		if part == "" { return true }
-		return matchesCSSCompoundWithNamespaces(node, part, namespaces, defaultNamespace)
-	}
+	// :scope keeps the :has() anchor as its reference even when nested inside
+	// :is(), :where(), or :not(). Rewrite only actual pseudo tokens (not text
+	// inside strings, comments, or attribute selectors) to a selector that has
+	// the same truth value for this candidate and can use the normal matcher.
+	part = rewriteCSSRelativeScope(part, node == anchor)
 	return matchesCSSCompoundWithNamespaces(node, part, namespaces, defaultNamespace)
+}
+
+func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
+	var out strings.Builder
+	for i := 0; i < len(selector); {
+		if next, comment := skipCSSComment(selector, i); comment {
+			out.WriteString(selector[i:next])
+			i = next
+			continue
+		}
+		if selector[i] == '\\\\' {
+			next := consumeCSSEscape(selector, i)
+			if next <= i { next = i + 1 }
+			out.WriteString(selector[i:next])
+			i = next
+			continue
+		}
+		if selector[i] == '"' || selector[i] == 39 {
+			quote := selector[i]
+			start := i
+			i++
+			for i < len(selector) {
+				if selector[i] == '\\\\' {
+					next := consumeCSSEscape(selector, i)
+					if next <= i { next = i + 1 }
+					i = next
+					continue
+				}
+				if selector[i] == quote { i++; break }
+				i++
+			}
+			out.WriteString(selector[start:i])
+			continue
+		}
+		if selector[i] == '[' {
+			end := findCSSAttributeSelectorEnd(selector, i)
+			if end < 0 { out.WriteString(selector[i:]); break }
+			out.WriteString(selector[i:end+1])
+			i = end + 1
+			continue
+		}
+		if selector[i] == ':' && strings.HasPrefix(selector[i+1:], "scope") {
+			end := i + 6
+			if end == len(selector) || !isCSSNameChar(rune(selector[end])) && selector[end] != '-' {
+				if isAnchor { out.WriteByte('*') } else { out.WriteString(":not(*)") }
+				i = end
+				continue
+			}
+		}
+		out.WriteByte(selector[i])
+		i++
+	}
+	return out.String()
 }
 
 func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelector) bool {
