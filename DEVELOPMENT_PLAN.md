@@ -1,3 +1,18 @@
+## Stage 2732 — Reject stale CSS failure report and verify Frame mutation milestone (2026-12-24)
+
+- [x] Compare the supplied `TestCSSSelectorEscapedTagNamesAndSelectorListRecovery` name with current `main`: it is absent from `css_test.go`; current test is `TestCSSSelectorEscapedTagNamesAndInvalidSelectorList`.
+- [x] Verify current CSS test blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3` contains the corrected strict-list assertion; the supplied output is from a pre-`1bd4714` checkout or stale test executable and must not trigger another source edit.
+- [x] Inspect Frame implementation and existing integration coverage. `Page.notifyChangeSync` synchronizes the active document's Frame tree before invoking observers; `syncFrameTreeLocked` reuses connected iframe identities, detaches removed subtrees, and rebuilds parent links.
+- [x] Verify `TestPageFrameTreeTracksActiveDocumentMutations` already covers insertion, sibling identity retention, removal, nested iframes, connected reparenting, detached reinsertion with a fresh handle, OnChange notifications, and Page.Close detachment.
+- [x] Update `docs/browser-architecture-roadmap.md`: dynamic iframe Frame-tree mutation synchronization is implemented, not a remaining gap.
+- [x] Correct Stage 2730's stale status and mark its Frame mutation audit complete.
+- [ ] Next P0 slice: independent child-frame browsing context — child Document, URL/navigation lifecycle, resource pipeline and per-frame JS realm; first define ownership/commit/close invariants and tests before implementation.
+- [ ] Obtain a fresh local test run pinned to current `main`; the available GitHub-only workflow cannot execute `go test`. Request complete failure output if the current revision still fails. Ignore CI results.
+
+**Progress:** stale-report/source reconciliation 100%; Frame mutation source/test audit 100%; roadmap correction 100%; independent child-frame browsing design 0%; local Go verification 0%. No production code change in this stage.
+
+---
+
 ## Stage 2731 — Align escaped-tag selector regression with strict top-level list semantics (2026-12-24)
 
 - [x] Compare the reported failure against current `main`; unlike the prior stale reports, this test is present in the current `css_test.go`.
@@ -15,16 +30,16 @@
 ## Stage 2730 — Refresh architecture documentation from the current framework implementation (2026-12-24)
 
 - [x] Audit the current Browser/BrowserContext implementation: context-owned HTTP client and cookie jar, origin-keyed local storage, per-Page session storage, page ownership and deterministic close are present; permissions and complete context policy are not.
-- [x] Audit Page/Frame implementation: stable main-frame handle, navigation sequencing/cancellation, and iframe-element-backed child Frame tree are present; dynamic iframe mutation synchronization and independent child-frame browsing remain absent.
+- [x] Audit Page/Frame implementation: stable main-frame handle, navigation sequencing/cancellation, and iframe-element-backed child Frame tree are present; dynamic iframe mutation synchronization is implemented; independent child-frame browsing remains absent.
 - [x] Audit the current navigation/resource pipeline: candidate commit, resumable HTML parser, bounded HTTP loader, CSS/import/classic-script/image paths, and byte budgets are present; resource kinds alone do not imply end-to-end font/media/module loading.
 - [x] Audit current rendering and automation surfaces against README and source: display list, pure-Go raster PNG/JPEG, caller-supplied text screenshot path, WaitForSelector/Click/Fill/Eval/layout/screenshot APIs are present as bounded features.
 - [x] Rewrite `docs/architecture.md` to remove contradictory obsolete statements (for example, claiming paint/raster are not implemented) and document actual ownership, pipeline, implemented scope, and limitations.
 - [x] Refresh `docs/browser-architecture-roadmap.md` inventory rows for context state, resources, and automation; retain framework-first P0/P1 delivery order.
 - [x] Keep the chronological stage ledger and product-level architecture roadmap as separate sources of truth; no new test files or production behavior changes.
-- [ ] Resume P0 implementation only after a clean local test run pinned to current `main` establishes the Frame baseline; then implement dynamic iframe DOM mutation synchronization with detach/re-attach and Page-close semantics.
+- [x] Audit and verify the existing dynamic iframe DOM mutation synchronization, including detach/re-attach identity semantics and Page-close detachment; covered by `TestPageFrameTreeTracksActiveDocumentMutations`.
 - [ ] After the P0 Frame contract is verified, proceed to independent child-frame document/navigation/resource/realm lifecycle; do not conflate this with the current parsed-iframe tree.
 
-**Progress:** source-to-architecture audit 100%; architecture document refresh 100%; roadmap inventory refresh 100%; focused Go verification 0%; dynamic Frame mutation slice 0%. No production code changes in this stage.
+**Progress:** source-to-architecture audit 100%; architecture document refresh 100%; roadmap inventory refresh 100%; focused Go verification 0%; dynamic Frame mutation audit 100% (implementation already present). No production code changes in this stage.
 
 ---
 
