@@ -23,7 +23,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+Implementation progress: 100% test implementation and validation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). The user reported the full suite passed; no rerun performed.
 
 ---
 
