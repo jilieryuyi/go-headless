@@ -18603,3 +18603,77 @@ func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 		t.Fatal("child Frame did not expose its replacement Document")
 	}
 }
+
+
+func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
+	requestStarted := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/nested":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		case "/slow":
+			close(requestStarted)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/nested"); err != nil {
+		t.Fatalf("nested child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+
+	descendantResult := make(chan error, 1)
+	go func() {
+		descendantResult <- grandchild.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("grandchild navigation did not reach the server")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child Navigate: %v", err)
+	}
+	select {
+	case err := <-descendantResult:
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after its ancestor Document was replaced")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("grandchild navigation did not stop after recursive detach")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("detaching the grandchild did not cancel its in-flight resource request")
+	}
+	if !grandchild.IsDetached() {
+		t.Fatal("grandchild remained attached after ancestor replacement")
+	}
+	if grandchild.Parent() != nil {
+		t.Fatal("detached grandchild retained a parent Frame")
+	}
+}
