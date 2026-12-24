@@ -1,13 +1,13 @@
 ## Stage 2659 — Diagnose duplicate Page.OnChange dispatch for direct child moves (2026-12-24)
 
-- [x] Reproduce and classify the reported assertion: `TestPageAppendAndPrependMoveChildrenOnce` observes four Page.OnChange callbacks for two direct Go API child moves, while the contract expects one callback per move.
-- [x] Inspect the current `Element.AppendChild` and `Element.PrependChild` implementations in `document.go`: each explicitly calls `e.notifyChange()` once after the insertion; `detachElementNode` itself does not explicitly notify.
-- [x] Inspect `Document.notifyChange` and the active-document Page observer installation in `page.go`; the Page callback path is routed through `Document.mutationObserver`.
-- [ ] Trace all assignments and lifecycle paths for the document-local `onChange` hook and mutation observer to identify whether a document is wired to Page notification twice, or whether the runner was built from an earlier source revision.
-- [ ] Apply the narrowest fix without weakening the once-per-move contract; keep regression coverage in the existing `page_test.go`.
-- [ ] Run the focused move/append/prepend/replace/remove notification tests locally, then the adjacent Page mutation observer tests. Record actual local output; ignore all CI results.
+- [x] Reproduce and classify the reported assertion: `TestPageAppendAndPrependMoveChildrenOnce` observed four Page.OnChange callbacks for two direct Go API child moves, while the contract expects one callback per move.
+- [x] Trace the duplicate path: parser-session setup assigns `Document.onChange` to call `Page.notifyChange`; the navigation commit additionally installed `Document.mutationObserver` with the same callback. `Document.notifyChange` invoked both hooks for every mutation.
+- [x] Remove the redundant active-document `setMutationObserver` installation in `page.go`. Keep the existing `Document.onChange` path, including its parser pre-commit buffering and post-commit delivery behavior.
+- [x] Reuse the existing `TestPageAppendAndPrependMoveChildrenOnce` in `page_test.go`; no new test file or duplicate fixture was created.
+- [ ] Run the focused move test locally and verify two moves produce exactly two callbacks.
+- [ ] Run adjacent append/prepend/replace/remove and Page mutation-observer tests locally. Record actual local output; ignore all CI results.
 
-**Implementation progress:** failure classification 100%; direct mutation and Page observer source review 100%; duplicate-dispatch root cause 0%; code fix 0%; local runtime verification 0%. No production change is claimed until the duplicate notification path is identified. Test remains grouped in `page_test.go`; no new test file is planned.
+**Implementation progress:** failure classification 100%; duplicate-hook root cause 100%; narrow production fix 100%; regression coverage already present 100%; local runtime verification 0%. Fix committed directly to `main` as `1dccc3f`; tests are not claimed passing until locally executed. No CI result was used.
 
 ---
 
