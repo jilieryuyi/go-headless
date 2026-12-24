@@ -5834,3 +5834,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run full `go test ./... -json -timeout=300s`. Ignore CI results.
 
 **Progress:** 75%. Static review found the intended ASCII-only normalization paths; no speculative production edit was made. Runtime validation is blocked by the local/remote checkout mismatch.
+
+## Stage 2854 — HTML and foreign-content attribute case cascade (2026-12-24)
+
+- [x] Locate `TestCSSHTMLAndForeignAttributeCaseCascade` in existing `css_test.go`.
+- [x] Verify HTML unnamespaced attribute-name matching uses ASCII-insensitive comparison.
+- [x] Verify foreign-content attribute-name matching remains exact-case for SVG `viewBox` and MathML `mathvariant`.
+- [x] Verify attribute matching remains scoped to the applicable attribute namespace and does not broaden foreign-content matching.
+- [x] Verify the fixture's cascade expectation: the HTML ID selector outranks the attribute selector.
+- [x] Confirm supplied test invocation fails during package compilation before this test runs (`javascript.go:459` and `:498`, `undefined: err`); remote `main` source has a valid `ownerErr` declaration and locally scoped `err`.
+- [ ] Reconcile local test checkout with remote `main` while preserving uncommitted work; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this focused test together with related HTML/foreign-content attribute case and namespace tests on the reconciled checkout.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Progress:** 75%. Static review confirms the intended HTML-versus-foreign attribute-name comparison boundary. No production edit was made without runtime evidence; test execution remains blocked by the local/remote checkout mismatch.
