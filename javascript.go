@@ -3131,6 +3131,11 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	return !result.ToBoolean()
 }
 
+func (b *jsDOMBridge) syncFrameTreeAfterDOMMutation() {
+	if b == nil || b.frame == nil || b.frame.page == nil || b.document == nil { return }
+	b.frame.page.syncFrameChildren(b.frame, b.document)
+}
+
 func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	if element == nil || element.node == nil { return headlessjs.Null() }
 	if existing := b.elements[element.node]; existing != nil { return existing }
@@ -3157,18 +3162,21 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		requireArguments(call, 1, "Element.appendChild")
 		child := requireElementArgument(call, 0, "Element.appendChild")
 		if err := element.AppendChild(child); err != nil { panic(rt.NewGoError(err)) }
+		b.syncFrameTreeAfterDOMMutation()
 		return call.Argument(0)
 	}); err != nil { panic(err) }
 	if err := object.Set("removeChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.removeChild")
 		child := requireElementArgument(call, 0, "Element.removeChild")
 		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
+		b.syncFrameTreeAfterDOMMutation()
 		return call.Argument(0)
 	}); err != nil { panic(err) }
 	if err := object.Set("prependChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.prependChild")
 		child := requireElementArgument(call, 0, "Element.prependChild")
 		if err := element.PrependChild(child); err != nil { panic(rt.NewGoError(err)) }
+		b.syncFrameTreeAfterDOMMutation()
 		return call.Argument(0)
 	}); err != nil { panic(err) }
 	if err := object.Set("replaceChild", func(call headlessjs.FunctionCall) headlessjs.Value {
@@ -3176,10 +3184,12 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		newChild := requireElementArgument(call, 0, "Element.replaceChild")
 		oldChild := requireElementArgument(call, 1, "Element.replaceChild")
 		if err := element.ReplaceChild(newChild, oldChild); err != nil { panic(rt.NewGoError(err)) }
+		b.syncFrameTreeAfterDOMMutation()
 		return call.Argument(1)
 	}); err != nil { panic(err) }
 	if err := object.Set("remove", func(headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.Remove(); err != nil { panic(rt.NewGoError(err)) }
+		b.syncFrameTreeAfterDOMMutation()
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 
