@@ -3241,28 +3241,30 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			}
 			facade := rt.NewObject()
 			state := &jsFrameDocumentFacade{target: target, generation: generation, object: facade}
-			queryAll := func(selector string) headlessjs.Value {
+			querySnapshots := func(selector string) []FrameElementSnapshot {
 				snapshots, err := target.QuerySelectorAllSnapshot(context.Background(), caller, generation, selector)
 				if err != nil { panic(rt.NewGoError(err)) }
-				values := make([]interface{}, 0, len(snapshots))
-				for _, snapshot := range snapshots {
-					node := rt.NewObject()
-					if err := node.Set("tagName", snapshot.TagName); err != nil { panic(err) }
-					if err := node.Set("id", snapshot.ID); err != nil { panic(err) }
-					if err := node.Set("textContent", snapshot.TextContent); err != nil { panic(err) }
-					values = append(values, node)
-				}
-				return rt.NewArray(values...)
+				return snapshots
+			}
+			elementValue := func(snapshot FrameElementSnapshot) headlessjs.Value {
+				node := rt.NewObject()
+				if err := node.Set("tagName", strings.ToUpper(snapshot.TagName)); err != nil { panic(err) }
+				if err := node.Set("id", snapshot.ID); err != nil { panic(err) }
+				if err := node.Set("textContent", snapshot.TextContent); err != nil { panic(err) }
+				return node
 			}
 			if err := facade.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.querySelectorAll")
-				return queryAll(call.Argument(0).String())
+				snapshots := querySnapshots(call.Argument(0).String())
+				values := make([]interface{}, 0, len(snapshots))
+				for _, snapshot := range snapshots { values = append(values, elementValue(snapshot)) }
+				return rt.NewArray(values...)
 			}); err != nil { panic(err) }
 			if err := facade.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.querySelector")
-				matches := queryAll(call.Argument(0).String()).(*headlessjs.Object)
-				if matches.Get("length").ToInteger() == 0 { return headlessjs.Null() }
-				return matches.Get("0")
+				snapshots := querySnapshots(call.Argument(0).String())
+				if len(snapshots) == 0 { return headlessjs.Null() }
+				return elementValue(snapshots[0])
 			}); err != nil { panic(err) }
 			b.documentFacades[element.node] = state
 			return facade
