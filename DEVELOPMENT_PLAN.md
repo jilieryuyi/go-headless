@@ -12,14 +12,30 @@
 
 ## Stage 2752 — Design owner-safe iframe contentDocument exposure (2026-12-24)
 
-- [ ] Audit the existing DOM bridge and Runtime ownership model for returning a child Frame Document into the parent Runtime; do not pass child-Runtime-owned JS values or wrappers across Runtime goroutines.
-- [ ] Define the observable browser-compatible contract for `iframe.contentDocument`: same-origin returns the active child Document, cross-origin and detached frames return null, and initial `about:blank` uses the inherited creator origin.
-- [ ] Determine whether the existing host-side `WindowProxy.DocumentFor` can serve as the sole authorization boundary while creating a parent-Runtime-local Document wrapper.
-- [ ] Add focused integration coverage to the existing `page_test.go` for same-origin access, cross-origin denial, initial-about:blank inheritance, child navigation replacement, and detach; do not create a separate test file.
-- [ ] Implement only after confirming wrapper creation and DOM operations remain on the owning Runtime's execution path; otherwise document the required Runtime-safe bridge boundary and defer exposure.
-- [ ] Run the focused tests and full `go test ./... -json -timeout=300s`; ignore all CI results.
+- [x] Audit the DOM bridge in `javascript.go`: iframe `contentWindow` is created in the parent bridge Runtime, while `jsDOMBridge.elementValue` and its element/document caches are bound to that bridge's own Document.
+- [x] Confirm that `WindowProxy.DocumentFor` provides a host-side authorization and active-Document lookup boundary, but does not itself create a JavaScript Document wrapper or serialize child Runtime operations.
+- [x] Confirm that directly returning child Runtime-owned JS values or reusing the parent bridge's element cache for a child Document would violate Runtime/Document ownership and risk cross-document wrapper aliasing.
+- [x] Preserve the browser-facing contract: same-origin returns the active child Document; cross-origin and detached targets return null; initial `about:blank` inherits the creator origin; successful navigation switches the active Document.
+- [ ] Design a parent-Runtime-local Document facade whose DOM operations are marshalled to a synchronized Document owner, with explicit lifecycle invalidation on navigation and detach.
+- [ ] Add integration tests to the existing `page_test.go` for identity, live Document replacement, same-origin access, cross-origin null, and detach; do not create a new test file.
+- [ ] Implement the facade only after its synchronization and wrapper-lifetime rules are explicit; do not expose the host `*Document` as a Runtime-owned JS object.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the Stage 2751 correction; use this as the current regression baseline and ignore all CI results.
 
-**Progress:** 0% implementation; scope and safety constraints recorded. No JavaScript `contentDocument` surface exists yet.
+**Progress:** audit and security boundary 100%; JavaScript facade design/implementation pending. No JavaScript `contentDocument` surface exists yet.
+
+---
+
+## Stage 2753 — Specify a Runtime-safe iframe Document facade (2026-12-24)
+
+- [ ] Trace the lifecycle and synchronization guarantees of child Frame parser Runtime owners, including whether child navigation and parent-side DOM access can overlap.
+- [ ] Choose a single owner for each child Document operation; parent Runtime callbacks must marshal requests rather than touch child Runtime values or caches directly.
+- [ ] Define facade identity: repeated same-origin reads in one parent Runtime return a stable wrapper for the current child Document; successful child navigation invalidates the old wrapper and exposes a new one.
+- [ ] Define stale-wrapper behavior after navigation, detach, parent navigation, and Page close; stale wrappers must not regain access if the iframe node is reinserted.
+- [ ] Define which Document/Node/Element methods can be safely proxied initially and which require deferred support; do not claim full browser Document compatibility prematurely.
+- [ ] Add focused tests to `page_test.go` only after the owner-marshalling contract is implemented; cover reentrancy, cancellation, and concurrent navigation as well as origin checks.
+- [ ] Run focused and full Go tests; ignore all CI results.
+
+**Progress:** 0% implementation; introduced as the next design milestone based on the Stage 2752 Runtime-ownership audit.
 
 ---
 
