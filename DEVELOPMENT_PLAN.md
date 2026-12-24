@@ -11,6 +11,8 @@
 
 **Progress:** 80% implementation and regression authoring. The completion checkpoint state boundary is corrected, its production call path is traced, and both an owner-level job-state regression and an end-to-end Page completion-mutation/reentrant-Eval regression are present. Test execution and confirmation against the reported suite timeout remain pending.
 
+**Latest validation feedback (2026-12-24):** The full `go test ./... -json -timeout=300s` run again exceeded the external 5m15s limit and exited 1. The report contains no failing test name, package-level diagnostic, or goroutine dump, so this is recorded as an unresolved suite timeout rather than evidence that Stage 2760 regressions failed. Do not change synchronization based only on this summary. Next diagnostic input needed: raw `go test` JSON/stderr around the final events, or the Go timeout goroutine dump; run the focused Runtime-owner and mutation-notification test group separately if possible.
+
 ---
 
 ## Stage 2759 — Verify queued mutation notification shutdown semantics (2026-12-24)
