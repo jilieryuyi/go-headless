@@ -1,3 +1,18 @@
+## Stage 2757 — Audit pending-mutation dispatch handoff (2026-12-24)
+
+- [x] Inspect `Page.notifyChange`, `flushPendingChangesAfterOwner`, and `flushPendingChanges` on current `main`.
+- [x] Confirm dispatch uses an atomic `owner.executing` observation and a 1 ms polling loop; the owner can begin another request or wake callback after the observation that it became idle.
+- [x] Confirm the Runtime owner sets `executing=true/false` around request, completion, and wake callbacks, but does not expose an explicit idle barrier for host-side Page notification dispatch.
+- [x] Audit existing tests: `TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy` and `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock` cover wake coalescing and the original lock-order regression, but do not deterministically exercise pending Page mutation drain racing with a subsequent owner request.
+- [ ] Add a deterministic regression in existing `page_test.go` for a queued child mutation notification racing with a subsequent Runtime-owner request/wake; assert no lost notifications, no Runtime-owner blocking, and no concurrent Frame reconciliation/retirement against an active owner callback.
+- [ ] Evaluate an explicit owner-idle/barrier protocol only if the regression demonstrates a real race; preserve the rule that callbacks and Runtime-bound values never cross owner boundaries.
+- [ ] Run focused tests and capture full verbose output/timeout stacks on the exact current `main` checkout. Do not claim this candidate caused the package timeout without reproduction.
+- [ ] Re-run the full local Go suite after any demonstrated fix; ignore all CI results.
+
+**Progress:** 40% audit. A concrete handoff window is identified for deterministic testing; no production code changed and no timeout root cause is claimed.
+
+---
+
 ## Stage 2756 — Diagnose repeated package-level Go test timeout (2026-12-24)
 
 - [x] Record the latest local report: `go test ./... -json -timeout=300s` exceeded the runner's 5m15s wall-clock limit and exited 1; no named failing test or goroutine dump was supplied.
