@@ -467,7 +467,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 		}
 	}
-		if err := navigationCtx.Err(); err != nil {
+	if err := navigationCtx.Err(); err != nil {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
 
