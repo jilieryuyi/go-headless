@@ -6704,3 +6704,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 20%. The relevant scheduler and completion paths are traced, but the precise shutdown trigger is not yet proven. No speculative production change has been made. The GitHub connector can inspect and update repository files but cannot execute the Go test suite, so verification remains pending.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch`; reported error: `load deferred script "/slow-defer.js": commit async script "/bad-async.js": page Runtime owner is closed`.
+
+
+## Stage 2907 — Reproduce async HTTP failure while parser-blocking fetch is pending (2026-12-25)
+
+- [x] Add the reported `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch` to the shared failure investigation; keep it in the existing `page_pipeline_test.go`.
+- [x] Trace the failing scheduler branch: non-2xx async responses are classified in the fetch worker, published directly to `asyncResults`, committed on the navigation goroutine, then reported through `parserSession.reportRecoverableScriptFailure` / `dispatchScriptError` on the Runtime owner.
+- [x] Trace required-fetch interleaving: `fetchRequiredAndPump` concurrently fetches parser-blocking/deferred scripts and pumps async results; its cancellation helper cancels the script-execution context only after a fatal async completion.
+- [x] Verify candidate cleanup is deferred by the caller and the standalone regression explicitly defers both candidate and session-owner cleanup; neither should run before `executeDocumentScripts` returns.
+- [x] Verify the main parser-session constructor supplies `context.Background()` as the Runtime owner's parent context; the reported closed-owner error therefore is not explained by the required fetch's local context alone.
+- [ ] Identify the exact Runtime-owner stop/parent-context cancellation path that occurs during this test, including whether a request observer or fetcher callback re-enters Page shutdown; add narrowly scoped diagnostics/regression assertions before modifying lifecycle behavior.
+- [ ] Fix the shared lifecycle cause for both parser-blocking and deferred required-fetch overlap, preserving the async error event + microtask checkpoint before required-script execution.
+- [ ] Run both reported tests repeatedly, plus neighboring async HTTP/transport failure and Runtime-owner shutdown tests; then run the full local Go suite if available. Ignore all CI results.
+
+**Progress:** 45%. Both parser-blocking and deferred overlap cases now share a traced scheduler path, and the ordinary candidate cleanup and owner-parent context have been ruled out for the standalone test setup. The actual owner stop trigger is not yet proven; no speculative production-code change has been made. Go test execution is unavailable through the GitHub repository connector.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`; `load script "/slow-blocking.js": commit async script "/bad-async.js": goheadless: page Runtime owner is closed`.
