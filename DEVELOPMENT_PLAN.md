@@ -1,3 +1,20 @@
+## Stage 2609 — Storage mutations after preventExtensions (2026-12-24)
+
+- [x] Track the ordinary target and Storage-backed keys materialized during `Object.preventExtensions` for each Storage Proxy.
+- [x] Synchronize `Storage.setItem` with writable materialized target properties so property reads and own descriptors do not remain stale.
+- [x] Synchronize `Storage.removeItem` and `Storage.clear` by deleting configurable materialized Storage properties from the non-extensible target; preserve non-configurable ordinary properties when deletion is forbidden.
+- [x] Prevent newly added backing-area keys after target non-extensibility from appearing in `ownKeys` or virtual own-property descriptors, avoiding Proxy invariant violations while keeping Storage API access available.
+- [x] Remove stale cached descriptors when Storage API mutation deletes a configurable target property; read writable cached descriptor values from the target.
+- [x] Add regression coverage to the existing `page_test.go` Storage test group for API updates/removals/clear after `preventExtensions`, including post-freeze backing keys and descriptor/ownKeys consistency.
+- [ ] Await user-local focused Storage and full-suite verification; no tests were executed in this environment.
+- [ ] Continue timeout diagnosis: the reported runner termination at approximately 150 seconds is external to Go's configured 300-second timeout and still lacks a last-running test name or goroutine dump. Do not claim the timeout is fixed or attribute it to this stage.
+- [ ] Next: audit re-entrant Storage mutation, non-configurable materialized descriptors, and cross-context Storage area changes against Proxy invariants.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification and external timeout diagnosis pending.
+
+---
+
 ## Stage 2608 — Storage descriptor edge cases and timeout diagnosis (2026-12-24)
 
 - [x] Verify explicit JavaScript `undefined` is represented by a non-nil runtime Value and is distinct from an omitted descriptor `value` field; preserve the existing distinction in the Storage trap.
