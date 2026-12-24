@@ -172,13 +172,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: navigation URL must include a host")
 	}
 	// A context that is already canceled is not a navigation intent: reject it
-	// before advancing navSeq or canceling the currently active candidate.
+	// before advancing navigation sequence or canceling the currently active candidate.
 	if err := ctx.Err(); err != nil {
 		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
 	}
 
 	// A newer valid navigation intent actively cancels the previous candidate.
-	// Keep navSeq as the final guard because cancellation may race with progress.
+	// Keep navigation sequence as the final guard because cancellation may race with progress.
 	navigationCtx, cancelNavigation := context.WithCancel(ctx)
 	p.navigation.mu.Lock()
 	if p.closed {
@@ -187,7 +187,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: page is closed")
 	}
 	// Recheck at the navigation-intent linearization point. The context may
-	// have been canceled after the preflight check but before acquiring navMu.
+	// have been canceled after the preflight check but before acquiring navigation mutex.
 	if err := ctx.Err(); err != nil {
 		p.navigation.mu.Unlock()
 		cancelNavigation()
@@ -1125,7 +1125,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	if len(source) > maxScriptBytes {
 		return nil, errors.New("goheadless: JavaScript source exceeds the configured size limit")
 	}
-	// Closed is protected by navMu. Do not hold navMu while waiting for jsMu:
+	// Closed is protected by navigation mutex. Do not hold navigation mutex while waiting for jsMu:
 	// navigation commit takes those locks in that order.
 	p.navigation.mu.Lock()
 	closed := p.closed
