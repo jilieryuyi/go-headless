@@ -7234,3 +7234,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 35%. Static inspection shows the retirement helper should clear a committed child Runtime independently of whether an in-flight navigation cancel function is still present. The added assertion will distinguish failure to detach from failure to retire the Runtime. No runtime validation has been performed.
 
 **Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+
+## Stage 2941 — Diagnose in-flight child navigation cancellation on iframe removal (2026-12-25)
+
+- [x] Trace `Frame.Navigate` through `navigateChild`, the per-frame cancellation context, `HTTPResourceLoader.Fetch`, and the DOM mutation observer.
+- [x] Confirm the child document request is created with `http.NewRequestWithContext`, so cancellation should propagate to the active HTTP request.
+- [x] Extend the existing `TestChildFrameRemovalCancelsInFlightNavigation` to verify a cancel function is registered before removal.
+- [x] Assert the child Frame is detached after removal and that its navigation sequence is invalidated and cancel registration cleared.
+- [x] Keep all diagnostics in the existing `page_test.go`; no new test file.
+- [ ] Run the focused test and use the first failing diagnostic to isolate whether frame reconciliation or context cancellation is broken.
+- [ ] Fix the confirmed production lifecycle/cancellation gap.
+- [ ] Verify the server-side request context is canceled and the navigation goroutine exits promptly.
+- [ ] Run adjacent child-frame removal, replacement, CSS import cancellation, parser Runtime retirement, and Page.Close tests.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 45%. Static source tracing confirms the intended cancellation chain is wired from the frame navigation context to the HTTP request. The new assertions distinguish missing cancellation registration, missed frame detachment/invalidation, and a failure after the cancel function has been extracted. No runtime validation has been performed.
+
+**Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
