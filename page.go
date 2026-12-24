@@ -3149,16 +3149,6 @@ func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
 	if p == nil || document == nil {
 		return
 	}
-	reconcile := func() {
-		p.jsMu.Lock()
-		if p.document != document || p.isClosed() {
-			p.jsMu.Unlock()
-			return
-		}
-		retiredFrames := p.syncFrameTreeLocked(document)
-		p.jsMu.Unlock()
-		cancelDetachedFrameNavigations(retiredFrames)
-	}
 	// DOM mutations can originate inside Page.Eval, which holds jsMu for the
 	// duration of the Runtime request. Defer rather than self-deadlock there;
 	// ordinary host-side DOM mutations take the synchronous fast path.
