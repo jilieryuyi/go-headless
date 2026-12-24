@@ -1,3 +1,15 @@
+## Stage 2624 — Isolate same-context Storage read variables (2026-12-24)
+
+- [x] Re-fetch the current `main` source and inspect the exact reported neighborhood; the source already contained an assignment at the previously reported location, indicating the recurring diagnostic may be tied to stale/local line state.
+- [x] Remove any dependency on the function-scoped `value`/`err` pair for the same-context Storage read by introducing dedicated `sharedValue` and `sharedErr` variables.
+- [x] Keep the change local to the existing Storage regression test and preserve its assertion.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await fresh user-local `go test ./... -count=1 -v -timeout 300s` output. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** isolated read-result variables committed (100%); full compile/test verification pending.
+
+---
+
 ## Stage 2623 — Reuse Storage test result variables after declaration (2026-12-24)
 
 - [x] Trace the line 14602 compiler diagnostic: `value` and `err` are already declared in the function scope, so the later `value, err :=` has no new non-blank variable.
