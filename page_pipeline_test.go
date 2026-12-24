@@ -10806,7 +10806,10 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	}}
 	var mu sync.Mutex
 	var executed []string
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
