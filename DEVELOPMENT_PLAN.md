@@ -1,3 +1,17 @@
+## Stage 2601 — Materialize non-configurable Storage Proxy properties (2026-12-24)
+
+- [x] Replace blanket rejection of non-configurable data properties with materialization on the ordinary Proxy target.
+- [x] Preserve completed value/writable/enumerable/configurable attributes for subsequent own-property descriptor queries.
+- [x] Keep materialized properties visible to own-key enumeration and ordinary target-backed get/set/delete behavior.
+- [x] Add regression coverage for descriptor fidelity, own-key visibility, rejected deletion, read-only assignment, and separation from the Storage backing area in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue the extensibility audit: preventExtensions/isExtensible and ownKeys invariants for non-extensible targets; review partial descriptor updates and accessor descriptors.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2600 — Reject invariant-breaking non-configurable Storage Proxy definitions (2026-12-24)
 
 - [x] Identify that the Storage Proxy `defineProperty` trap could report success for a non-configurable virtual key that does not exist on the ordinary target, violating Proxy invariants.
