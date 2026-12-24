@@ -3,10 +3,10 @@
 - [x] Mark Stage 2749 fully verified after the user-reported full-suite pass; ignore all CI results.
 - [x] Add a focused regression to the existing `page_test.go` covering a retained `contentWindow` proxy after JavaScript removes its iframe.
 - [x] Cover reinsertion of the same iframe DOM node: the old proxy must remain closed, the reattached iframe must receive a distinct live proxy, and its initial URL must be `about:blank`.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout; user verification pending.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main` checkout, including the JavaScript iframe removal/reinsertion regression. Ignore all CI results.
 - [ ] If the regression passes, audit repeated remove/insert cycles and nested iframe owner synchronization without adding another test file. If it fails, fix the shared Frame-tree reconciliation or proxy cache lifecycle rather than weakening assertions.
 
-**Progress:** Stage 2749 100% user-verified. Stage 2750 regression authored; runtime verification pending.
+**Progress:** Stage 2749 and the Stage 2750 remove/reinsert regression are user-verified by a full `go test ./... -json -timeout=300s` pass. Stage 2750 repeated-cycle and nested-owner synchronization audit remains in progress.
 
 ---
 
