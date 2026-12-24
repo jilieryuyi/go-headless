@@ -234,7 +234,7 @@ func TestSameOriginURL(t *testing.T) {
 func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	parentServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/child" {
-			_, _ = w.Write([]byte(`<html><body><p id="child-content">child document</p></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>child title</title></head><body><p id="child-content">child document</p></body></html>`))
 			return
 		}
 		if r.URL.Path == "/child-next" {
@@ -292,7 +292,7 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		]);
 	})()`)
 	if err != nil { t.Fatal(err) }
-	want := `[true,true,1,"P","child-content","child document","child-content","P","child document",true,"","`+parentServer.URL+`/child","complete","HTML","child document","BODY","child document"]`
+	want := `[true,true,1,"P","child-content","child document","child-content","P","child document",true,"child title","`+parentServer.URL+`/child","complete","HTML","child titlechild document","BODY","child document"]`
 	if got := fmt.Sprint(value); got != want {
 		t.Fatalf("same-origin contentDocument facade = %s", got)
 	}
@@ -309,6 +309,9 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	}
 	if _, err := page.Eval(context.Background(), `savedDocument.querySelectorAll("p")`); err == nil {
 		t.Fatal("stale contentDocument facade remained usable after child navigation")
+	}
+	if _, err := page.Eval(context.Background(), `savedDocument.URL`); err == nil {
+		t.Fatal("stale contentDocument metadata accessor remained usable after child navigation")
 	}
 
 	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil { t.Fatal(err) }
