@@ -1,3 +1,17 @@
+## Stage 2725 — Align legacy stylesheet selector recovery test with unforgiving CSS rules (2026-12-24)
+
+- [x] Inspect the newly reported `TestParseCSSRecoversValidTopLevelSelectorBranches` failures and confirm the current `parseCSS` intentionally uses `parseCSSUnforgivingSelectorList`.
+- [x] Replace the contradictory recovery test with `TestParseCSSRejectsInvalidTopLevelSelectorBranches`, covering unsupported pseudo-classes, empty trailing/middle branches, and invalid combinator branches.
+- [x] Retain positive coverage for valid single-branch and valid multi-branch stylesheet selectors.
+- [x] Keep all selector tests in the existing `css_test.go`; no additional test file.
+- [ ] Run focused stylesheet/query selector tests and the full Go suite in a clean checkout.
+- [ ] Triage the remaining five failures from the reported total of eight when their names and complete output are available.
+
+**Implementation progress:** test expectation alignment 100%; production parser audit 100%; Go execution verification 0%; remaining failures triage pending.
+
+**Production behavior unchanged:** the report exposed a stale contradictory test expectation, not a defect in the current strict stylesheet parser.
+
+---
 ## Stage 2724 — Reconcile repeated CSS query failure after strict-parser fix (2026-12-24)
 
 - [x] Re-read `main` and verify HEAD is `2c44a9d91ce956bed94c1226829b0951ac1bda4b`.
