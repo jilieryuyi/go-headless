@@ -6053,3 +6053,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Static inspection supports escape-aware delimiter handling, quote scoping, serialization round-trip, and malformed-boundary rejection. The reported run is blocked before test execution by a package compile error; local checkout reconciliation and executable focused/full-suite validation remain pending.
+
+## Stage 2868 — Parser JavaScript error-scope diagnostics and CSS :has() escaped quotes (2026-12-24)
+
+- [x] Confirm the reported target `TestCSSHasEscapedQuotesAndAttributeDelimiterContents` already exists in the existing root `css_test.go`; keep it grouped with the related :has() escaped-quote, attribute delimiter, and quoted-string regressions. Do not create another test file.
+- [x] Inspect the supplied failure: compilation stops at `javascript.go:459:9` and `:498:5`, so the CSS test body is not executed and no CSS assertion failure is established.
+- [x] Fetch the current `main` source and inspect the parser-session rejection-handler recovery and runtime-notifier setup. The code already used scoped declarations, but generic `err` identifiers made the supplied undefined-identifier diagnostics difficult to reconcile against the remote source.
+- [x] Refactor those two sites to use explicit `rejectionHandlerErr` and `runtimeNotifierErr` identifiers, preserving error wrapping, reporting, owner cleanup, and return behavior. No unrelated JavaScript runtime behavior was changed.
+- [x] Keep all CSS coverage in the existing `css_test.go`; no test file was added.
+- [ ] Run `TestCSSHasEscapedQuotesAndAttributeDelimiterContents` together with the adjacent escaped-parenthesis, escaped-quote, quoted attribute delimiter, and malformed-boundary tests in a synchronized local checkout of `main`.
+- [ ] Run the complete local Go test suite after the focused CSS group passes. Ignore all CI results.
+
+**Progress:** 67%. The targeted test is confirmed to be present in the existing CSS test file, and the two reported error-variable sites have been made explicit and committed to `main`. The supplied command only establishes a compile failure in the test runner's checkout; no local execution environment is available through the repository editing connection, so focused and full-suite validation remain pending. Do not treat CI status as validation.
