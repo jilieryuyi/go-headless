@@ -14506,6 +14506,14 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 	if value, err := page.Eval(context.Background(), `localStorage.length`); err != nil {
 		t.Fatal(err)
 	} else if got := fmt.Sprint(value); got != "1" { t.Fatalf("Storage length after delete = %q, want 1", got) }
+
+	// An own property may shadow an inherited Storage method, but deleting
+	// that own property must expose the prototype method again.
+	value, err := page.Eval(context.Background(), `localStorage.setItem = 'shadow'; delete localStorage.setItem; typeof localStorage.setItem`)
+	if err != nil { t.Fatalf("delete shadowed Storage method: %v", err) }
+	if got := fmt.Sprint(value); got != "function" {
+		t.Fatalf("Storage method after deleting shadow = %q, want function", got)
+	}
 }
 
 func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
