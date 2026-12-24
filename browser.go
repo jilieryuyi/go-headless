@@ -370,6 +370,8 @@ func (b *Browser) Close() error {
 		ctx.mu.Lock()
 		ctx.closed = true
 		ctx.pages = nil
+		ctx.client = nil
+		ctx.cookieJar = nil
 		ctx.mu.Unlock()
 	}
 	b.contexts = nil
