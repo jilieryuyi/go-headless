@@ -5241,15 +5241,15 @@ func TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions(t *testing.T
 // Runtime stays marked busy while completion-triggered JavaScript jobs run.
 func TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake(t *testing.T) {
 	const generation = uint64(101)
-	wakeExecuting := make(chan bool, 1)
+	jobExecuting := make(chan bool, 1)
 	var owner *pageRuntimeOwner
 	var err error
 	owner, err = newPageRuntimeOwnerForGeneration(
 		context.Background(),
 		generation,
 		nil,
-		func(*headlessjs.Runtime) {
-			wakeExecuting <- owner.executing.Load()
+		func(runtime *headlessjs.Runtime) {
+			runtime.RunJobs()
 		},
 	)
 	if err != nil {
@@ -5260,17 +5260,21 @@ func TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake(t *testing.T) {
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: generation,
 		kind:       "verify-executing-through-wake",
-		apply:      func(*headlessjs.Runtime, any, error) {},
+		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
+			runtime.EnqueueJob(func() {
+				jobExecuting <- owner.executing.Load()
+			})
+		},
 	}); err != nil {
 		t.Fatalf("enqueue completion: %v", err)
 	}
 	select {
-	case executing := <-wakeExecuting:
+	case executing := <-jobExecuting:
 		if !executing {
-			t.Fatal("Runtime owner reported idle while running completion-triggered jobs")
+			t.Fatal("Runtime owner reported idle while executing a completion-triggered JavaScript job")
 		}
 	case <-time.After(time.Second):
-		t.Fatal("completion wake handler did not run")
+		t.Fatal("completion-triggered JavaScript job did not run")
 	}
 }
 
