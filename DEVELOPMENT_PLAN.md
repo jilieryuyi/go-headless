@@ -5592,3 +5592,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the named test, adjacent `:has()` / `:nth-child(of ...)` selector tests, and full Go suite after the package build issue is resolved. Ignore CI results.
 
 **Progress:** 70%. The relevant parser, matcher, specificity, and stylesheet paths were inspected and appear consistent with the target assertions. The supplied log fails during package compilation before this test can run; no speculative CSS change was made.
+
+
+## Stage 2837 — Reconcile explicit form-owner ID resolution boundaries (2026-12-24)
+
+- [x] Locate `TestCSSFormValidityUsesExplicitOwnerIDResolutionBoundaries` in existing `css_radio_validity_test.go`; keep related radio/form-owner validity tests together.
+- [x] Audit explicit `form` attribute handling: presence of the attribute suppresses ancestor-form fallback, including the explicitly empty value.
+- [x] Audit ID resolution: resolve the first matching ID in tree order, then accept it only when that first match is an HTML-namespace `form`; do not skip a non-form first match in favor of a later duplicate ID.
+- [x] Audit implicit ownership: controls without a `form` attribute resolve to the nearest HTML-namespace ancestor form.
+- [x] Audit aggregate form validity: controls contribute only to the exact resolved owner; the first duplicate-ID form receives the external invalid control, while the later duplicate-ID form does not.
+- [x] Recheck current `main` compiler source: `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` uses `ownerErr` at the reported scope; the supplied `undefined: err` diagnostics do not match this source.
+- [ ] Synchronize local checkout with `origin/main` without discarding local modifications; verify branch and local `javascript.go`.
+- [ ] Run the named test, adjacent form-owner/radio validity tests, and full Go suite after package compilation succeeds. Ignore CI results.
+
+**Progress:** 70%. The owner-resolution and aggregate-validity paths were inspected against all assertions in the target fixture. The supplied failure occurs during package compilation, before the test executes; no speculative CSS change was made.
