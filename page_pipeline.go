@@ -3196,6 +3196,8 @@ func resolveResourceURL(base *url.URL, raw string) *url.URL {
 
 // navigationCandidate owns all state that is not yet visible through Page.
 type navigationCandidate struct {
+	observerFrame *Frame
+	observerSequence uint64
 	sequence uint64
 	ctx context.Context
 	cancel context.CancelFunc
