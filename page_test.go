@@ -263,6 +263,17 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	nested := child.Children()
 	if len(nested) != 1 { t.Fatalf("nested frame count = %d, want 1", len(nested)) }
 	if !sameOriginFrame(child, nested[0]) { t.Fatal("nested initial about:blank did not inherit the committed child origin") }
+
+	otherPage, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := otherPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if sameOriginFrame(page.MainFrame(), otherPage.MainFrame()) { t.Fatal("Frames from different Pages were considered same-origin peers") }
+
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("detach child iframe: %v", err)
+	}
+	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("detached child Frame remained eligible for same-origin access") }
+	if err := otherPage.Close(); err != nil { t.Fatal(err) }
 }
 
 func mustParseURL(t *testing.T, raw string) *url.URL {
