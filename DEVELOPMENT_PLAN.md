@@ -1,3 +1,15 @@
+## Stage 2751 — Correct inherited-origin parent Document resolution (2026-12-24)
+
+- [x] Reproduce and isolate the reported assertion: `TestFrameInitialAboutBlankInheritsCreatorOrigin` fails when a child WindowProxy reads its same-origin parent Document and receives a pointer different from `page.Document()`.
+- [x] Inspect `WindowProxy.DocumentFor`: the parent Document path depended on strict `target == page.mainFrame` identity, while a non-root path returned the Frame-local Document slot.
+- [x] Resolve the attached root browsing context by its root-tree role (`parent == nil` and no owner iframe) after attachment validation, rather than relying only on pointer equality.
+- [ ] User-run focused regression `go test ./... -run '^TestFrameInitialAboutBlankInheritsCreatorOrigin$' -count=1`; then run `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [ ] If the pointer mismatch persists, add a focused diagnostic assertion for `mainProxy` root identity and audit all root Frame construction paths before changing Document ownership semantics.
+
+**Progress:** root-frame resolution correction committed to `main`; source-side diagnosis and patch 100%, runtime verification pending (0%). Preserve the existing same-module tests in `page_test.go`.
+
+---
+
 ## Stage 2750 — Verify JavaScript iframe removal and reinsertion lifecycle (2026-12-24)
 
 - [x] Mark Stage 2749 fully verified after the user-reported full-suite pass; ignore all CI results.
