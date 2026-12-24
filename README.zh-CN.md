@@ -55,7 +55,7 @@ Browser（共享 HTTP 客户端和默认配置）
 
 Page 提供三个导航/文档事件：
 
-- `Page.OnLoad(func(*Page))`：成功导航完成 HTML 解析、按文档顺序执行所有受支持的经典脚本，并安装新 Document 后触发。
+- `Page.OnLoad(func(*Page))`：成功导航完成 HTML 解析、完成受支持的经典脚本生命周期（解析器阻塞、defer 和异步外部脚本），并安装新 Document 后触发。
 - `Page.OnChange(func(*Document))`：公开 DOM 操作改变文档后触发，变更类型包括属性、文本、HTML 片段或元素树操作。
 - `Page.OnRequest(func(*http.Request, *http.Response))`：观察导航请求、经典外部脚本请求及其响应。每个回调都会获得可读取的响应体快照；读取或关闭该快照不会消耗导航解析器或脚本运行时各自独立的缓冲区。发生重定向后，request 参数表示最终返回响应对应的请求；中间重定向请求不会单独报告。
 
@@ -100,7 +100,7 @@ fmt.Println(value) // 42
 
 后续导航成功后，会为新文档安装全新的 JavaScript Realm。在成功导航之前调用 Eval 会返回错误。每次求值都受到脚本源码大小和执行时间限制，并且可以通过 context 中断。每个 Page 内部的运行时调用会串行执行。由 Eval 触发的 DOM 变更会在求值返回后通过 `Page.OnChange` 发送通知。
 
-**安全性与限制：** Eval 会执行调用方提供的可信代码，并允许其访问页面 DOM 桥接；它不是用于运行不可信 JavaScript 的安全沙箱。当前运行时仍只是一个不完整的浏览器子集：尚未提供定时器、事件循环调度、模块、异步任务、fetch/XHR 和完整的浏览器 API。
+**安全性与限制：** Eval 会执行调用方提供的可信代码，并允许其访问页面 DOM 桥接；它不是用于运行不可信 JavaScript 的安全沙箱。当前运行时仍只是一个不完整的浏览器子集：尚未提供公开的浏览器事件循环 API、定时器、模块、Worker、fetch/XHR 和完整的浏览器 API。
 
 ## 当前支持的功能
 
