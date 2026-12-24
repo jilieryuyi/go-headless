@@ -13,11 +13,14 @@
 - [x] Fix the owner-shutdown handoff: when `flushPendingChangesAfterOwner` observes `owner.done`, clear the stale scheduling marker and invoke `flushPendingChanges` so notifications queued for a replacement document are not stranded.
 - [x] Add `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops` to the existing `page_test.go`; it simulates a stale executing observation at owner shutdown and asserts the queued notification is delivered and the queue is left empty.
 - [x] Re-audit the notification handoff after the owner-shutdown fix: `notifyChange` snapshots `jsOwner` under `ownerMu`, enqueues under `changeMu`, and every drain path acquires `changeDispatchRunning`; Eval releases `jsMu` before draining, preserving observer re-entry without holding Runtime ownership.
-- [ ] Add a focused handoff audit for the narrow navigation overlap where the retired Runtime owner's `done` signal wakes an older drainer after `p.jsOwner` has already been replaced. Verify whether the replacement owner can already be executing while replacement-document mutations are queued; if reproducible, hand the pending drain to the replacement owner rather than dispatching concurrently.
+- [x] Audit the replacement-owner shutdown handoff; source inspection did not justify a separate owner-handoff change.
+- [x] Find and close a navigation-commit bypass: parser-time mutations were calling `notifyChangeSync` directly, bypassing `changeDispatchRunning` and allowing observer callbacks to overlap an active drainer.
+- [x] Route parser-commit mutations through `Page.notifyChange` so they join the same queue and single-drainer protocol.
+- [x] Add `TestPageParserCommitMutationNotificationUsesSharedDrainer` to the existing `page_test.go`, holding an earlier callback while a navigation commits a parser-script DOM mutation and asserting the commit callback waits its turn.
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 95% implementation and regression authoring; the reported stale build diagnostic was rechecked against current remote `main` and is no longer reproducible by source inspection. `notifyChange` routes the uncontended synchronous path through the shared single-drainer queue. The test-build failure caused by calling the nonexistent `Document.Body()` API is fixed by using `Document.QuerySelector("body")`; the focused and full local Go test execution remain pending. The reported `Document.Body()` diagnostic is absent from the latest remote `main`; the owner-shutdown notification handoff is now repaired and covered by a regression; a fresh local checkout/build is still required to verify that the test runner is not using stale source.
+**Progress:** 98% implementation and regression authoring; parser-commit mutation notifications now also use the shared drainer, with regression coverage for navigation commit while an earlier callback is blocked. The owner-shutdown handoff remains repaired and covered. A fresh local checkout/build and focused/full Go test execution remain pending.
 
 ---
 
