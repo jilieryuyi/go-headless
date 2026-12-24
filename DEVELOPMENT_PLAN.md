@@ -4,7 +4,7 @@
 - [x] Store an effective tuple-origin snapshot on each Frame. Initial child and nested Frames inherit their creator's committed origin while their URL remains `about:blank`.
 - [x] Replace a child Frame's inherited origin only when its navigation successfully commits; update the main Frame origin at the Page navigation commit boundary.
 - [x] Add an internal same-origin Frame predicate that requires both Frames to belong to the same Page and remain attached to its live Frame tree.
-- [x] Add focused initial-about:blank inheritance coverage to the existing `page_test.go`; keep Frame tests together.
+- [x] Add focused coverage in the existing `page_test.go` for initial-about:blank inheritance, origin replacement after cross-origin child navigation commits, and nested initial-about:blank inheritance; keep Frame tests together.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for the new effective-origin implementation.
 - [ ] Extend tests for cross-origin child navigation, redirects, nested inheritance, and detach; then design WindowProxy's restricted cross-origin surface without sharing Runtime objects across owner goroutines.
 
