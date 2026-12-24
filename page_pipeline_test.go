@@ -11045,7 +11045,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	defer cancel()
 	var session *parserScriptExecutionSession
 	var asyncExecuted atomic.Bool
-	page := &Page{navSeq: 1017, pipeline: pagePipeline{
+	page := &Page{navigation: navigationController{sequence: 1017}, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
@@ -12322,7 +12322,7 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	var session *parserScriptExecutionSession
 	var observerCalls atomic.Int32
 	var asyncExecuted atomic.Bool
-	page := &Page{navSeq: 1, pipeline: pagePipeline{
+	page := &Page{navigation: navigationController{sequence: 1}, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
