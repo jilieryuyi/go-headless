@@ -15424,14 +15424,14 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	}
 	doc := child.Document()
 	img := doc.QuerySelector("img")
-	body := doc.QuerySelector("body")
-	if img == nil || body == nil {
-		t.Fatal("child document is missing image or body element")
+	paragraph := doc.QuerySelector("p")
+	if img == nil || paragraph == nil {
+		t.Fatal("child document is missing image or background-image element")
 	}
 	if decoded := doc.imageResourcesSnapshot()[img.node]; decoded == nil {
 		t.Fatal("child inline image was not decoded and retained")
 	}
-	if decoded := doc.backgroundImageResourcesSnapshot()[body.node]; len(decoded) != 1 {
+	if decoded := doc.backgroundImageResourcesSnapshot()[paragraph.node]; len(decoded) != 1 {
 		t.Fatalf("child background image layers = %d, want 1", len(decoded))
 	}
 	if got := len(child.Resources()); got != 4 {
