@@ -1515,13 +1515,17 @@ func cancelDetachedFrameNavigations(frames []*Frame) {
 		// Only retire frames that are still outside the published tree after
 		// reconciliation; otherwise an ordinary DOM mutation would cancel a
 		// retained iframe's navigation and Runtime.
+		// Match navigateChild's navigation.mu -> frameMu lock order so a
+		// navigation cannot pass its commit check between the attachment test
+		// and sequence invalidation.
+		frame.navigation.mu.Lock()
 		frame.page.frameMu.Lock()
 		detached := frame.detached || !frame.page.containsFrameLocked(frame.page.mainFrame, frame)
 		frame.page.frameMu.Unlock()
 		if !detached {
+			frame.navigation.mu.Unlock()
 			continue
 		}
-		frame.navigation.mu.Lock()
 		cancel := frame.navigation.cancel
 		if cancel != nil {
 			frame.navigation.sequence++
