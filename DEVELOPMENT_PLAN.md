@@ -4,11 +4,24 @@
 - [x] Verify callback-state handling across request, wake, completion apply/discard, cleanup, and shutdown discard paths. Preserve a previously active state for nested discard callbacks and contain callback panics.
 - [x] Review the Page mutation-drainer interaction: pending completions are discarded before `done` closes, and shutdown does not reopen owner work; existing drainer ownership checks remain unchanged.
 - [x] Add `TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting` beside the existing Runtime-owner tests in `page_test.go`; no new test file.
-- [ ] Run focused cleanup/shutdown-discard/drainer tests and `go test ./... -timeout=300s` locally. This editing environment has no local Go test runner; do not use CI results as a substitute.
+- [x] Run focused cleanup/shutdown-discard/drainer coverage as part of the user's reported full-suite run.
+- [x] Run `go test ./... -json -timeout=300s` on the updated `main` checkout; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 80%. Source audit found that shutdown-time completion discard callbacks ran on the owner goroutine after cleanup but without setting `executing`. Added a state-preserving callback wrapper and a deterministic regression that blocks the wake handler, queues a completion, initiates shutdown, then verifies the discard callback observes `executing=true` and the owner resets it before termination. Runtime verification remains pending.
+**Progress:** 100%. The user confirmed that the complete local Go test suite passed after the callback-state fix, shutdown-discard regression, and timeout-cleanup hardening commits. No CI result was used.
 
-**Implementation commits:** `1a48de6` (callback-state fix), `8e5b2d7` (regression test).
+**Implementation commits:** `1a48de6` (callback-state fix), `8e5b2d7` (regression test), `a5ee00f` (test cleanup hardening).
+
+---
+
+## Stage 2770 — Audit Runtime-owner initialization callback lifecycle (2026-12-24)
+
+- [ ] Trace all `newPageRuntimeOwnerForGeneration` call sites and identify which Page/Frame state is visible while the initialization callback executes.
+- [ ] Verify whether initialization can mutate DOM state or enqueue notifications before the owner is published; determine whether `executing` must cover the initialization callback and any initialization-time jobs.
+- [ ] Review cancellation and panic paths: initialization watcher shutdown, `ClearInterrupt`, cleanup ordering, and constructor error publication.
+- [ ] Add a regression only if a reachable observable state transition is uncovered; keep it with existing Runtime-owner tests in `page_test.go`.
+- [ ] Run focused initialization/cancellation/cleanup tests and `go test ./... -json -timeout=300s` locally. Ignore CI results.
+
+**Progress:** 0%. This is a source-audit stage; avoid changing initialization synchronization until call-site ownership and notification behavior are established.
 
 ---
 
