@@ -1,3 +1,14 @@
+## Stage 2718 — Validate the mantissa before treating escaped units as dimensions (2026-12-24)
+
+- [x] Review `cssEscapeEndsNumericDimension` and identify that a decimal point alone could satisfy its previous positional check despite there being no mantissa digits.
+- [x] Require at least one integer or fractional digit before classifying an escaped suffix as a numeric dimension; retain optional sign and exponent handling.
+- [x] Add regression cases to the existing `TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions` table for `.p\\78` and `-.p\\78`, keeping related tests together in `css_test.go`.
+- [ ] Run focused CSS tokenizer/shorthand tests and `go test ./...` against `main`; ignore CI results.
+- [ ] Review the original `escaped_dimension_terminator` failure diagnostics when available; these additional malformed-number cases address a concrete predicate defect but do not by themselves prove they were the reported failing input.
+
+**Implementation progress:** source-level defect identified 100%; production correction 100%; regression coverage added 100%; executable verification 0%. Stage remains in progress pending local test execution.
+
+---
 ## Stage 2717 — Reconcile the escaped-dimension tokenizer failure against current main (2026-12-24)
 
 - [x] Confirm the current `main` implementation contains the Stage 2716 numeric-dimension escape boundary predicate in `css.go`, and that the existing regression remains grouped in `css_test.go`.
