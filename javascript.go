@@ -2136,7 +2136,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				value := current.Value
 				if descriptor.Value != nil { value = descriptor.Value }
 				writable := current.Writable
-			if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
+				if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
 				enumerable := current.Enumerable
 				if descriptor.Enumerable != headlessjs.FLAG_NOT_SET { enumerable = descriptor.Enumerable }
 				configurable := current.Configurable
