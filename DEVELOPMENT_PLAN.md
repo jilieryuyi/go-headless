@@ -5276,7 +5276,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Search all `performMicrotaskCheckpoint` call sites after removing the Runtime cleanup checkpoint.
 - [x] Confirm remaining checkpoints are tied to active event-loop task execution, lifecycle dispatch, script error dispatch, or parser scheduling and receive an operation context.
 - [x] Confirm Runtime cleanup closes the DOM bridge and clears the event loop without invoking JavaScript callbacks.
-- [ ] Run focused child-frame Runtime replacement and Page.Close regressions locally.
+- [x] Reject task execution and microtask checkpoints after the event loop has closed, preventing accidental post-retirement work.
+- [x] Add `TestBrowserEventLoopCloseDiscardsPendingWork` to the existing `javascript_test.go` module test group; assert queued callbacks are discarded and enqueue/checkpoint APIs reject use after close.
+- [ ] Run focused event-loop shutdown, child-frame Runtime replacement, and Page.Close regressions locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally; if it still times out, retain package/test-level output to isolate the remaining blocker. Ignore CI results.
 
-**Progress:** 45%. Static audit found no remaining shutdown-time call to `performMicrotaskCheckpoint(context.Background())`; operational checkpoints remain context-bound. Runtime behavior and the full-suite timeout remain unverified without local Go test execution.
+**Progress:** 75%. Added explicit closed-state guards to both event-loop execution entry points and a focused regression proving shutdown discards pending work. Runtime behavior and the full-suite timeout remain unverified without local Go test execution.
