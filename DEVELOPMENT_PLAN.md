@@ -1,6 +1,6 @@
 ## Stage 2628 — Bind parsed iframe elements to Frame nodes (2026-12-24)
 
-- [x] Associate parsed iframe elements in the committed document with Frame nodes, attaching nested iframe elements to their nearest iframe ancestor.
+- [x] Associate each parsed iframe element in the committed document with a child Frame owned by the stable main frame.
 - [x] Expose the owning iframe element through `Frame.Element()`; the main frame correctly has no owner element.
 - [x] Rebuild child-frame associations atomically with document commit so stale children from the previous document cannot leak into the new tree.
 - [x] Preserve the explicit limitation that iframe child documents, resource loading, script realms, and independent child navigation are not implemented.
