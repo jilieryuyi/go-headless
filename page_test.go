@@ -370,6 +370,10 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	mainProxy := page.MainFrame().WindowProxy()
 	childProxy := child.WindowProxy()
 	if mainProxy == nil || childProxy == nil { t.Fatal("attached Frame did not produce a WindowProxy") }
+	initialMainDocument, initialMainGeneration, mainSnapshotErr := mainProxy.DocumentSnapshotFor(mainProxy)
+	if mainSnapshotErr != nil || initialMainDocument != page.Document() || initialMainGeneration == 0 {
+		t.Fatalf("initial main Document snapshot = (%p, %d), %v; want active Document and non-zero generation", initialMainDocument, initialMainGeneration, mainSnapshotErr)
+	}
 	if child.WindowProxy() != childProxy { t.Fatal("Frame.WindowProxy did not preserve proxy identity") }
 	if !mainProxy.SameOrigin(childProxy) { t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state") }
 	childDocument, accessErr := childProxy.DocumentFor(mainProxy)
@@ -459,6 +463,16 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if childProxy.URL() != "" { t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL()) }
 	if err := childProxy.Navigate(context.Background(), childServer.URL); err == nil {
 		t.Fatal("detached child WindowProxy unexpectedly navigated")
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/main-navigation"); err != nil {
+		t.Fatalf("navigate parent Page: %v", err)
+	}
+	updatedMainDocument, updatedMainGeneration, mainSnapshotErr := mainProxy.DocumentSnapshotFor(mainProxy)
+	if mainSnapshotErr != nil || updatedMainDocument != page.Document() || updatedMainGeneration <= initialMainGeneration {
+		t.Fatalf("post-navigation main Document snapshot = (%p, %d), %v; want new Document and greater generation", updatedMainDocument, updatedMainGeneration, mainSnapshotErr)
+	}
+	if _, staleErr := mainProxy.DocumentForGeneration(mainProxy, initialMainGeneration); staleErr == nil {
+		t.Fatal("previous main Document generation remained valid after Page navigation")
 	}
 	if err := otherPage.Close(); err != nil { t.Fatal(err) }
 }
