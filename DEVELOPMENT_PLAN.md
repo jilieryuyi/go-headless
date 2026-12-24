@@ -1,7 +1,23 @@
+## Stage 2730 — Refresh architecture documentation from the current framework implementation (2026-12-24)
+
+- [x] Audit the current Browser/BrowserContext implementation: context-owned HTTP client and cookie jar, origin-keyed local storage, per-Page session storage, page ownership and deterministic close are present; permissions and complete context policy are not.
+- [x] Audit Page/Frame implementation: stable main-frame handle, navigation sequencing/cancellation, and iframe-element-backed child Frame tree are present; dynamic iframe mutation synchronization and independent child-frame browsing remain absent.
+- [x] Audit the current navigation/resource pipeline: candidate commit, resumable HTML parser, bounded HTTP loader, CSS/import/classic-script/image paths, and byte budgets are present; resource kinds alone do not imply end-to-end font/media/module loading.
+- [x] Audit current rendering and automation surfaces against README and source: display list, pure-Go raster PNG/JPEG, caller-supplied text screenshot path, WaitForSelector/Click/Fill/Eval/layout/screenshot APIs are present as bounded features.
+- [x] Rewrite `docs/architecture.md` to remove contradictory obsolete statements (for example, claiming paint/raster are not implemented) and document actual ownership, pipeline, implemented scope, and limitations.
+- [x] Refresh `docs/browser-architecture-roadmap.md` inventory rows for context state, resources, and automation; retain framework-first P0/P1 delivery order.
+- [x] Keep the chronological stage ledger and product-level architecture roadmap as separate sources of truth; no new test files or production behavior changes.
+- [ ] Resume P0 implementation only after a clean local test run pinned to current `main` establishes the Frame baseline; then implement dynamic iframe DOM mutation synchronization with detach/re-attach and Page-close semantics.
+- [ ] After the P0 Frame contract is verified, proceed to independent child-frame document/navigation/resource/realm lifecycle; do not conflate this with the current parsed-iframe tree.
+
+**Progress:** source-to-architecture audit 100%; architecture document refresh 100%; roadmap inventory refresh 100%; focused Go verification 0%; dynamic Frame mutation slice 0%. No production code changes in this stage.
+
+---
+
 ## Stage 2729 — Reconcile repeated CSS failures against the committed test revision (2026-12-24)
 
 - [x] Read the latest supplied failure report and compare its test names with current `main`.
-- [x] Confirm current `main` HEAD is `95cd1ad04d79a1bccfb47254fb9a1fd6c08a21bd`; the test-fix commit is `3770f293dc14999f4e57812788b8e17d495121c3`.
+- [x] Confirm the CSS test-fix commit is `3770f293dc14999f4e57812788b8e17d495121c3`; the corrected `css_test.go` blob is `592d59c21c14975f764e9e09716f930be4edab51` (the earlier `95cd1ad...` was the plan commit at the time, not the current branch head).
 - [x] Fetch current `css_test.go` (blob `592d59c21c14975f764e9e09716f930be4edab51`): the reported `TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover` and `TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches` no longer exist; their replacements assert whole-list rejection.
 - [x] Inspect current `TestCSSSelectorListQuotedAndEscapedCommas`: the `text-decoration` rule is now a valid single-branch `[data-value="a,b"]` rule; the invalid `:unsupported` sibling from the reported failure has been removed.
 - [x] Establish that the supplied run was built from a pre-`3770f293` checkout or stale test binary; it cannot represent the current committed test source. Do not make further source changes based on this output.
