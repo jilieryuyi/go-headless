@@ -717,10 +717,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if previousDocument != nil && previousDocument != doc {
 		previousDocument.setMutationObserver(nil)
 	}
-	// Keep one Page-owned observer on the active Document. DOM mutations
-	// notify Page.OnChange through notifyChange, which queues Runtime-time
-	// changes for deterministic dispatch after Eval releases jsMu.
-	doc.setMutationObserver(func() { p.notifyChange(doc) })
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
 	p.current = finalURL
@@ -735,7 +731,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	// Publish parser-time DOM mutations only after the candidate becomes active.
+	// Install the Page observer afterwards: OnChange observes mutations made
+	// against the active document, not the initial HTML parser's construction.
 	parserExecution.commitChanges()
+	// Keep one Page-owned observer on the active Document. DOM mutations
+	// notify Page.OnChange through notifyChange, which queues Runtime-time
+	// changes for deterministic dispatch after Eval releases jsMu.
+	doc.setMutationObserver(func() { p.notifyChange(doc) })
 	// OnChange callbacks, Page.Close, or a newer navigation may retire this
 	// committed realm while the previous Runtime owner is shutting down. The
 	// commit remains successful, but retired realms must not receive load work.
