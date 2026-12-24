@@ -1,3 +1,16 @@
+## Stage 2686 — Stylesheet-failure navigation transaction audit (2026-12-24)
+
+- [x] Trace the `Page.Navigate` commit boundary: external stylesheets are fetched, status-checked, parsed, and expanded before `NavigationPhaseReadyToCommit`; the active Document, Runtime owner, URL, status, headers, and resource snapshot are replaced only in the later commit section.
+- [x] Confirm a stylesheet fetch error, empty response, non-2xx status, parse error, or CSS import expansion error returns before the active Page state is replaced. The deferred candidate cleanup remains responsible for closing uncommitted candidate resources/Runtime state.
+- [x] Map existing coverage in `page_pipeline_test.go`: `TestNavigateFailsWhenExternalStylesheetCannotBeLoaded`, `TestNavigateExternalStylesheetConsumesSharedNavigationBudget`, and `TestNavigateKeepsActiveDocumentWhenNextStylesheetFails` cover the failure and committed-Document preservation cases.
+- [x] Map adjacent lifecycle/ownership coverage in `page_test.go`: `TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner`, `TestNavigationCandidateClosePreservesCommittedRuntimeOwner`, and `TestPageFailedScriptNavigationPreservesCommittedLifecycleState` cover candidate-owner cleanup, ownership transfer at commit, and suppression of failed-candidate OnChange/OnLoad callbacks for script failures.
+- [x] Confirm `TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure` preserves deterministic OnRequest observation order when concurrent sibling imports complete and one fails; this is request observation, not candidate Document commit.
+- [ ] Add a focused assertion to the existing stylesheet-failure navigation test in `page_pipeline_test.go` that a failed stylesheet candidate emits neither `OnChange` nor `OnLoad`, while preserving the existing active-Document assertion. Keep the test in the existing module test file.
+- [ ] Run the stylesheet-failure, candidate cleanup, failed-script lifecycle, and sibling-import ordering tests together on a fresh local checkout. Record exact command/output; do not consult CI.
+
+**Implementation progress:** navigation commit-boundary audit 100%; stylesheet failure-path mapping 100%; candidate Runtime ownership coverage mapping 100%; dedicated stylesheet-failure lifecycle assertion 0%; fresh local verification 0% (checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
+
+---
 ## Stage 2685 — Runtime-owner notification handoff audit (2026-12-24)
 
 - [x] Trace `pageRuntimeOwner.run` for all three execution classes that can run JavaScript: explicit requests, host completions, and wake/microtask checkpoints. Each sets `executing` before entering Runtime work and clears it after the callback/checkpoint returns.
