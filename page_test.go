@@ -17630,3 +17630,75 @@ func TestPageRuntimeOwnerMarksCleanupCallbackExecuting(t *testing.T) {
 		t.Fatal("Runtime owner remained marked executing after shutdown")
 	}
 }
+
+
+func TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting(t *testing.T) {
+	wakeEntered := make(chan struct{})
+	releaseWake := make(chan struct{})
+	discardExecuting := make(chan bool, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		1,
+		nil,
+		func(*headlessjs.Runtime) {
+			close(wakeEntered)
+			<-releaseWake
+		},
+		nil,
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-wakeEntered:
+	case <-time.After(2 * time.Second):
+		owner.close()
+		t.Fatal("Runtime owner wake callback did not start")
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 1,
+		id:         1,
+		kind:       "shutdown-discard-test",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			discardExecuting <- owner.executing.Load()
+		},
+	}); err != nil {
+		close(releaseWake)
+		owner.close()
+		t.Fatalf("enqueue completion: %v", err)
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(2 * time.Second):
+		close(releaseWake)
+		<-closed
+		t.Fatal("Runtime owner stop was not published")
+	}
+	close(releaseWake)
+	select {
+	case <-closed:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime owner did not finish shutdown")
+	}
+
+	select {
+	case executing := <-discardExecuting:
+		if !executing {
+			t.Fatal("Runtime owner was not marked executing during shutdown discard callback")
+		}
+	default:
+		t.Fatal("queued completion was not discarded during shutdown")
+	}
+	if owner.executing.Load() {
+		t.Fatal("Runtime owner remained marked executing after shutdown")
+	}
+}
