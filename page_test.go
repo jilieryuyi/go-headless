@@ -372,13 +372,13 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if mainProxy == nil || childProxy == nil { t.Fatal("attached Frame did not produce a WindowProxy") }
 	if child.WindowProxy() != childProxy { t.Fatal("Frame.WindowProxy did not preserve proxy identity") }
 	if !mainProxy.SameOrigin(childProxy) { t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state") }
-	parentDocument, accessErr := childProxy.DocumentFor(mainProxy)
-	if accessErr != nil || parentDocument != page.Document() {
-		t.Fatalf("same-origin parent Document access = %p, %v; want %p", parentDocument, accessErr, page.Document())
-	}
-	childDocument, accessErr := mainProxy.DocumentFor(childProxy)
+	childDocument, accessErr := childProxy.DocumentFor(mainProxy)
 	if accessErr != nil || childDocument != child.Document() {
-		t.Fatalf("inherited-origin child Document access = %p, %v; want %p", childDocument, accessErr, child.Document())
+		t.Fatalf("same-origin child Document access = %p, %v; want %p", childDocument, accessErr, child.Document())
+	}
+	parentDocument, accessErr := mainProxy.DocumentFor(childProxy)
+	if accessErr != nil || parentDocument != page.Document() {
+		t.Fatalf("inherited-origin parent Document access = %p, %v; want %p", parentDocument, accessErr, page.Document())
 	}
 	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
 
@@ -389,14 +389,14 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if !mainProxy.SameOrigin(childProxy) {
 		t.Fatal("same-origin child navigation unexpectedly changed WindowProxy origin")
 	}
-	committedSameOriginDocument, accessErr := mainProxy.DocumentFor(childProxy)
+	committedSameOriginDocument, accessErr := childProxy.DocumentFor(mainProxy)
 	if accessErr != nil || committedSameOriginDocument != child.Document() {
 		t.Fatalf("same-origin navigation Document access = %p, %v; want current child Document %p", committedSameOriginDocument, accessErr, child.Document())
 	}
 	if committedSameOriginDocument == initialChildDocument {
 		t.Fatal("same-origin navigation retained the previous child Document")
 	}
-	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr != nil {
+	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr != nil {
 		t.Fatalf("same-origin child navigation lost parent Document access: %v", accessErr)
 	}
 
