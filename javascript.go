@@ -1950,6 +1950,7 @@ type browserAbortSignalState struct {
 type jsDOMBridge struct {
 	frame                   *Frame
 	windowProxies           map[*xhtml.Node]*headlessjs.Object
+	windowProxyTargets      map[*xhtml.Node]*WindowProxy
 	runtime                 *headlessjs.Runtime
 	localStorage            *Storage
 	sessionStorage          *Storage
@@ -1975,6 +1976,7 @@ type jsDOMBridge struct {
 func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorage, sessionStorage *Storage, frames ...*Frame) *jsDOMBridge {
 	bridge := &jsDOMBridge{
 		windowProxies: make(map[*xhtml.Node]*headlessjs.Object),
+		windowProxyTargets: make(map[*xhtml.Node]*WindowProxy),
 		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
 		localStorage: localStorage, sessionStorage: sessionStorage,
 		elements: make(map[*xhtml.Node]*headlessjs.Object),
@@ -3186,10 +3188,10 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
 			child := b.frame.page.frameForOwnerElement(element)
 			if child == nil { return headlessjs.Null() }
-			if existing := b.windowProxies[element.node]; existing != nil { return existing }
-			proxy := rt.NewObject()
 			windowProxy := child.WindowProxy()
 			if windowProxy == nil { return headlessjs.Null() }
+			if existing := b.windowProxies[element.node]; existing != nil && b.windowProxyTargets[element.node] == windowProxy { return existing }
+			proxy := rt.NewObject()
 			if err := proxy.DefineAccessorProperty("closed", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.Closed()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 			if err := proxy.DefineAccessorProperty("url", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.URL()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 			if err := proxy.Set("navigate", func(call headlessjs.FunctionCall) headlessjs.Value {
@@ -3199,6 +3201,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			}); err != nil { panic(err) }
 			if err := proxy.Set("sameOrigin", func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.SameOrigin(b.frame.WindowProxy())) }); err != nil { panic(err) }
 			b.windowProxies[element.node] = proxy
+			b.windowProxyTargets[element.node] = windowProxy
 			return proxy
 		}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	}
