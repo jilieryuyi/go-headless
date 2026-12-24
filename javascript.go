@@ -1974,6 +1974,7 @@ type jsDOMBridge struct {
 
 func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorage, sessionStorage *Storage, frames ...*Frame) *jsDOMBridge {
 	bridge := &jsDOMBridge{
+		windowProxies: make(map[*xhtml.Node]*headlessjs.Object),
 		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
 		localStorage: localStorage, sessionStorage: sessionStorage,
 		elements: make(map[*xhtml.Node]*headlessjs.Object),
@@ -3180,7 +3181,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 
-	if strings.EqualFold(element.TagName(), "iframe") {
+	if strings.EqualFold(element.node.Data, "iframe") {
 		if err := object.DefineAccessorProperty("contentWindow", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
 			child := b.frame.page.frameForOwnerElement(element)
@@ -3196,7 +3197,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 				if err := windowProxy.Navigate(context.Background(), call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
 				return headlessjs.Undefined()
 			}); err != nil { panic(err) }
-			if err := proxy.Set("sameOrigin", func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.SameOrigin(child.WindowProxy())) }); err != nil { panic(err) }
+			if err := proxy.Set("sameOrigin", func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.SameOrigin(b.frame.WindowProxy())) }); err != nil { panic(err) }
 			b.windowProxies[element.node] = proxy
 			return proxy
 		}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
