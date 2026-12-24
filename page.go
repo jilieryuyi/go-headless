@@ -1362,34 +1362,13 @@ func (p *Page) MainFrame() *Frame {
 // syncFrameTreeLocked rebuilds child frame nodes from the active document.
 // The caller must serialize document replacement (currently by holding p.jsMu)
 // and this method acquires p.frameMu. Retired frame work runs after frameMu unlock.
-func (p *Page) syncFrameTreeLocked(doc *Document) {
+func (p *Page) syncFrameTreeLocked(doc *Document) []*Frame {
 	if p == nil || doc == nil {
-		return
+		return nil
 	}
 	var detachedFrames []*Frame
 	p.frameMu.Lock()
-	defer func() {
-		p.frameMu.Unlock()
-		for _, frame := range detachedFrames {
-			p.frameMu.Lock()
-			detached := frame.detached
-			p.frameMu.Unlock()
-			if !detached {
-				continue
-			}
-			frame.navigation.mu.Lock()
-			cancel := frame.navigation.cancel
-			if cancel != nil {
-				frame.navigation.sequence++
-				frame.navigation.cancel = nil
-			}
-			frame.navigation.mu.Unlock()
-			if cancel != nil {
-				cancel()
-			}
-			p.retireDetachedFrameRuntime(frame)
-		}
-	}()
+	defer p.frameMu.Unlock()
 	if p.mainFrame == nil {
 		p.mainFrame = &Frame{page: p}
 	}
@@ -1454,6 +1433,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		parent.children = append(parent.children, child)
 		created[element.node] = child
 	}
+	return detachedFrames
 }
 
 // syncChildFramesLocked replaces a child Frame's descendants after its
@@ -2051,13 +2031,17 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.mainFrame.origin = cloneURL(finalURL)
 	p.current = finalURL
 	p.jsGeneration = navigationSeq
-	p.syncFrameTreeLocked(doc)
+	retiredFrames := p.syncFrameTreeLocked(doc)
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
 	p.resourceErrors = append([]error(nil), candidate.resourceErrors...)
 	p.jsMu.Unlock()
 	p.navigation.mu.Unlock()
+	// The new Document is now committed and visible. Retiring detached child
+	// navigations may wait for their per-Frame navigation locks, so it must not
+	// hold the Page navigation lock and delay this commit boundary.
+	cancelDetachedFrameNavigations(retiredFrames)
 	if previousOwner != nil && previousOwner != owner {
 		previousOwner.close()
 	}
