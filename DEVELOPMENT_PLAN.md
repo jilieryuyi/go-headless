@@ -10,6 +10,8 @@
 
 **Progress:** 67% implementation. The drainer now treats a closed current-owner `done` channel as definitive shutdown even if `executing` remains stale. The change is committed; local verification remains pending.
 
+**Latest verification report:** `go test ./... -json -timeout=300s` exited 1 but the runner captured zero failing tests and no package/compiler diagnostics. This is not enough evidence to attribute the failure to Stage 2765 or to make a speculative source change. Obtain the unfiltered stderr/stdout (including package-level build output and the final `go test` summary) before changing implementation. CI remains intentionally ignored.
+
 ---
 ## Stage 2764 — Gate Page mutation dispatch on the currently published Runtime owner (2026-12-24)
 
