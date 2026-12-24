@@ -1,12 +1,26 @@
+## Stage 2745 — Track effective origins across Frame creation and navigation commits (2026-12-24)
+
+- [x] Mark Stage 2744's effective-port normalization regression cases verified by the user's reported `go test ./... -json -timeout=300s` pass. Ignore all CI results.
+- [x] Store an effective tuple-origin snapshot on each Frame. Initial child and nested Frames inherit their creator's committed origin while their URL remains `about:blank`.
+- [x] Replace a child Frame's inherited origin only when its navigation successfully commits; update the main Frame origin at the Page navigation commit boundary.
+- [x] Add an internal same-origin Frame predicate that requires both Frames to belong to the same Page and remain attached to its live Frame tree.
+- [x] Add focused initial-about:blank inheritance coverage to the existing `page_test.go`; keep Frame tests together.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for the new effective-origin implementation.
+- [ ] Extend tests for cross-origin child navigation, redirects, nested inheritance, and detach; then design WindowProxy's restricted cross-origin surface without sharing Runtime objects across owner goroutines.
+
+**Progress:** effective-origin storage and commit lifecycle 100% implemented; initial inherited-origin regression 100% authored / pending local verification; WindowProxy/contentWindow/contentDocument exposure 0%.
+
+---
+
 ## Stage 2744 — Normalize effective ports in tuple-origin comparison (2026-12-24)
 
 - [x] Normalize explicit ports numerically before comparing tuple origins, so zero-padded ports compare by their effective numeric value (for example, `:00443` and the HTTPS default port).
 - [x] Preserve scheme-specific default ports and reject explicit port values outside the valid 0–65535 range rather than treating two malformed origins as same-origin.
 - [x] Add focused cases to the existing `page_test.go` origin table for explicit HTTP default port, zero-padded HTTPS default port, IPv6 host/default port, and out-of-range ports. Keep related tests together; do not create a new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for these new port-normalization cases. The pass reported before this commit does not verify these additions. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the port-normalization changes. Ignore all CI results.
 - [ ] Next, model effective Frame origins (including inherited initial `about:blank` and origin replacement only after successful navigation commit); then design constrained WindowProxy access. Do not expose direct child Runtime objects across owner goroutines.
 
-**Progress:** effective-port normalization 100% implemented; new regression cases 100% authored / pending local verification; Frame origin inheritance and WindowProxy enforcement 0%.
+**Progress:** effective-port normalization and regression coverage 100% implemented and user-verified; Frame origin inheritance and WindowProxy enforcement tracked in Stage 2745.
 
 ---
 
