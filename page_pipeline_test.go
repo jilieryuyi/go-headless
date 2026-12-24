@@ -11665,16 +11665,28 @@ func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T
 }
 
 func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/accepted-a.js": time.Millisecond,
-			"/accepted-b.js": time.Millisecond,
-			"/accepted-c.js": time.Millisecond,
-			"/accepted-d.js": time.Millisecond,
-			"/accepted-e.js": time.Millisecond,
-			"/accepted-f.js": time.Millisecond,
-		},
+	releaseByPath := map[string]chan struct{}{
+		"/accepted-a.js": make(chan struct{}),
+		"/accepted-b.js": make(chan struct{}),
+		"/accepted-c.js": make(chan struct{}),
+		"/accepted-d.js": make(chan struct{}),
+		"/accepted-e.js": make(chan struct{}),
+		"/accepted-f.js": make(chan struct{}),
 	}
+	var releaseOnce sync.Once
+	releaseAll := func() {
+		releaseOnce.Do(func() {
+			for _, release := range releaseByPath {
+				close(release)
+			}
+		})
+	}
+	defer releaseAll()
+	fetchReleases := make(map[string]<-chan struct{}, len(releaseByPath))
+	for path, release := range releaseByPath {
+		fetchReleases[path] = release
+	}
+	fetcher := &concurrentScriptTestFetcher{fetchReleaseByPath: fetchReleases}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
 	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1026, nil)
@@ -11720,6 +11732,22 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	}
 
 	deadline := time.After(time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := len(fetcher.fetchStartedPaths)
+		fetcher.mu.Unlock()
+		if started == len(releaseByPath) {
+			break
+		}
+		select {
+		case <-deadline:
+			close(release)
+			t.Fatal("all six async fetch workers did not start")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	releaseAll()
+	deadline = time.After(time.Second)
 	for len(owner.completions) != 6 {
 		select {
 		case <-deadline:
