@@ -2013,3 +2013,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the checkout is aligned, run the supplied focused tests in their existing module test files; only change production behavior when an executed assertion demonstrates a defect. Do not run or use CI results.
 
 **Stage 2633 progress:** Document resource-map locking, accessors, defensive snapshots, and shared-file regression tests are implemented on `main`; local ordinary/race validation remains pending. DOM node-graph synchronization and the JS bridge lock-order audit remain open. Keep related tests grouped in existing files; do not add per-test files.
+
+
+## 2026-12-24 — Document lifecycle test fixture: BrowserContext storage initialization
+
+- [x] Triage `TestDocumentLifecycleEventsAdvanceReadyStateInOrder`: the test fails while creating its parser script session, before lifecycle event assertions run. The error is `initialize page localStorage: browser context is not initialized`.
+- [x] Trace the failure to the test's manually constructed `Page`: it supplied the script pipeline but omitted both `browserContext` and `sessionStorage`. `newParserScriptExecutionSession` correctly obtains origin-scoped localStorage from `Page.browserContext` and page-owned sessionStorage; normal pages created through `BrowserContext.NewPage` receive both.
+- [x] Fix only the existing test fixture in `page_pipeline_test.go`: initialize a minimal BrowserContext with its localStorage map and provide `NewStorage()` for sessionStorage. No production lifecycle or storage behavior was changed, and no new test file was added.
+- [ ] Run `go test -count=1 -run '^TestDocumentLifecycleEventsAdvanceReadyStateInOrder$' -parallel=1 -timeout=1m github.com/jilieryuyi/go-headless` in a synchronized local checkout; then run the adjacent document lifecycle/parser-script tests together. Remote GitHub editing cannot execute Go tests, so validation remains pending.
+- [ ] If the next failure occurs, classify it from the actual test body/stack rather than assuming a storage regression. Ignore CI results.
+
+**本次状态：** 测试夹具修复已提交到 `main`；未声称测试通过。继续复用 `page_pipeline_test.go`，不增加独立测试文件。
