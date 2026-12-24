@@ -5082,3 +5082,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
 
 **Progress:** 80%. The repeated-close nested Frame regression is committed to main; local execution and the reported test-run failure remain unresolved.
+
+
+## Stage 2797 — Preserve nested Frame snapshots when Page closes (2026-12-24)
+
+- [x] Extend the existing Page.Close nested Frame lifecycle test to capture committed child and grandchild Document pointers and URLs before shutdown.
+- [x] Assert Page.Close retires both Parser Runtimes while preserving the detached Frames' last committed Document and URL snapshots.
+- [x] Keep the coverage in page_test.go alongside the existing Page.Close nested Runtime assertions.
+- [ ] Run focused Page.Close and nested Frame lifecycle tests locally; investigate the reported exit-1-with-no-test-output failure.
+- [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
+
+**Progress:** 80%. The nested Frame snapshot-retention regression is committed to main; local execution and verification remain pending.
