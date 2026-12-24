@@ -364,8 +364,10 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 			return p.browserContext.LocalStorage(originURL.String())
 		},
 		sessionStorage: p.SessionStorage,
-		notifyChange: func(document *Document, synchronous bool) {
-			if synchronous { p.notifyChangeSync(document) } else { p.notifyChange(document) }
+		notifyChange: func(document *Document, _ bool) {
+			// Parser-time mutations are published after navigation commit, but
+			// they must still share the Page's single notification drainer.
+			p.notifyChange(document)
 		},
 		rejectionHandler: p.unhandledPromiseRejectionHandler,
 		scriptExecutor: p.pipeline.scriptExecutor,
