@@ -414,6 +414,9 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if _, staleErr := childProxy.DocumentForGeneration(mainProxy, initialGeneration); staleErr == nil {
 		t.Fatal("previous child Document generation remained valid after navigation")
 	}
+	if _, staleQueryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), mainProxy, initialGeneration, "#child"); staleQueryErr == nil {
+		t.Fatal("previous child Document generation remained queryable after navigation")
+	}
 	if currentDocument, currentErr := childProxy.DocumentForGeneration(mainProxy, committedGeneration); currentErr != nil || currentDocument != committedSnapshot {
 		t.Fatalf("current generation-checked Document = (%p, %v), want %p", currentDocument, currentErr, committedSnapshot)
 	}
@@ -468,6 +471,9 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("detached child Frame remained eligible for same-origin access") }
 	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
 		t.Fatal("detached child WindowProxy exposed its Document")
+	}
+	if _, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), mainProxy, committedGeneration, "#child"); queryErr == nil {
+		t.Fatal("detached child WindowProxy exposed a Document snapshot")
 	}
 	if !childProxy.Closed() { t.Fatal("detached child WindowProxy did not report closed") }
 	if childProxy.URL() != "" { t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL()) }
