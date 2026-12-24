@@ -5681,13 +5681,7 @@ func splitCSSWhitespace(source string) []string {
 		}
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if start >= 0 && next > i+1 && isCSSWhitespace(source[next-1]) && hasCSSNumberPrefix(source[start:i]) {
-				// A hex escape's optional whitespace terminator ends a numeric
-				// dimension token. Do not attach the following border component
-				// (for example, "solid") to the dimension.
-				parts = append(parts, source[start:next-1])
-				start = -1
-			} else if start < 0 {
+			if start < 0 {
 				start = i
 			}
 			i = next - 1
