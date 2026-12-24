@@ -2122,6 +2122,18 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
 			if hasOwnString(property) {
+				// Materialized Storage keys remain own target properties after
+				// preventExtensions, but their configurable values still represent
+				// the shared backing area. Read that area on every access so other
+				// Page runtimes do not need to mutate this runtime's JS objects.
+				if materializedStorageKeys[property] {
+					if descriptor, ok := materializedDescriptors[property]; ok && descriptor.Configurable == headlessjs.FLAG_TRUE {
+						if value, exists := storage.GetItem(property); exists {
+							return b.runtime.ToValue(value)
+						}
+						return headlessjs.Undefined()
+					}
+				}
 				return target.Get(property)
 			}
 			if hasPrototypeString(property) {
@@ -2181,12 +2193,22 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		},
 		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
 			if descriptor, ok := materializedDescriptors[property]; ok {
-				// Storage API mutations can remove configurable materialized keys
-				// without going through the Proxy delete trap. Do not retain stale
-				// descriptors for target properties that no longer exist.
 				if !hasOwnString(property) {
 					delete(materializedDescriptors, property)
 					return headlessjs.PropertyDescriptor{}
+				}
+				if materializedStorageKeys[property] && descriptor.Configurable == headlessjs.FLAG_TRUE {
+					// A non-extensible target must continue reporting its own key,
+					// even after the backing Storage entry is removed. Its value can
+					// still be reflected dynamically because the target property is
+					// configurable.
+					if value, exists := storage.GetItem(property); exists {
+						descriptor.Value = b.runtime.ToValue(value)
+					} else {
+						descriptor.Value = headlessjs.Undefined()
+					}
+					materializedDescriptors[property] = descriptor
+					return descriptor
 				}
 				if descriptor.Writable == headlessjs.FLAG_TRUE {
 					descriptor.Value = target.Get(property)
