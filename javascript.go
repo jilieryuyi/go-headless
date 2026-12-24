@@ -1770,7 +1770,7 @@ func fetchScriptResourceWithRequest(
 	ctx context.Context,
 	fetcher ResourceFetcher,
 	maxResourceBytes int64,
-	request ResourceRequest,
+	resourceRequest ResourceRequest,
 	budget *ResourceBudget,
 	remainingBytes int64,
 ) (*fetchedScriptResource, error) {
@@ -1780,7 +1780,7 @@ func fetchScriptResourceWithRequest(
 	if fetcher == nil {
 		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
 	}
-	if request.URL == nil || (request.URL.Scheme != "http" && request.URL.Scheme != "https") || request.URL.Host == "" {
+	if resourceRequest.URL == nil || (request.URL.Scheme != "http" && request.URL.Scheme != "https") || request.URL.Host == "" {
 		return nil, fmt.Errorf("unsupported script URL")
 	}
 	maxBytes := int64(maxScriptBytes)
@@ -1794,11 +1794,11 @@ func fetchScriptResourceWithRequest(
 		maxBytes = remainingBytes
 	}
 	request.URL = cloneURL(request.URL)
-	if request.Kind == "" { request.Kind = ResourceKindClassicScript }
-	if request.Method == "" { request.Method = http.MethodGet }
-	if request.Header == nil { request.Header = make(http.Header) }
+	if resourceRequest.Kind == "" { request.Kind = ResourceKindClassicScript }
+	if resourceRequest.Method == "" { request.Method = http.MethodGet }
+	if resourceRequest.Header == nil { request.Header = make(http.Header) }
 	if request.Header.Get("Accept") == "" { request.Header.Set("Accept", "*/*") }
-	resource, err := fetcher.Fetch(ctx, request, maxBytes, budget)
+	resource, err := fetcher.Fetch(ctx, resourceRequest, maxBytes, budget)
 	if err != nil {
 		return nil, err
 	}
@@ -1807,9 +1807,9 @@ func fetchScriptResourceWithRequest(
 	}
 	finalURL := resource.FinalURL
 	if finalURL == nil {
-		finalURL = scriptURL
+		finalURL = resourceRequest.URL
 	}
-	request := &http.Request{Method: http.MethodGet, URL: cloneURL(finalURL), Header: requestHeaders.Clone()}
+	httpRequest := &http.Request{Method: resourceRequest.Method, URL: cloneURL(finalURL), Header: resourceRequest.Header.Clone()}
 	response := new(http.Response)
 	if resource.Response != nil {
 		*response = *resource.Response
@@ -1821,12 +1821,12 @@ func fetchScriptResourceWithRequest(
 	request.URL = cloneURL(finalURL)
 	response.StatusCode = resource.StatusCode
 	response.Header = resource.Header.Clone()
-	response.Request = resourceObserverRequest(request, response, resource.ResponseRequestMetadataComplete)
-	request = response.Request
+	response.Request = resourceObserverRequest(httpRequest, response, resource.ResponseRequestMetadataComplete)
+	httpRequest = response.Request
 	response.Body = io.NopCloser(strings.NewReader(string(resource.Body)))
 	return &fetchedScriptResource{
 		resource: resource, finalURL: cloneURL(finalURL),
-		request: request, response: response,
+		request: httpRequest, response: response,
 	}, nil
 }
 
