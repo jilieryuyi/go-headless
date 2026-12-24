@@ -16061,6 +16061,15 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("Page.Close did not preserve the detached grandchild Document and URL snapshots")
 	}
+	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild} {
+		if err := frame.Navigate(context.Background(), server.URL+"/after-close"); err == nil {
+			t.Errorf("%s frame accepted navigation after Page.Close", name)
+		}
+	}
+	if child.Document() != childDocument || child.URL() != childURL ||
+		grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("rejected post-close navigation changed a detached Frame snapshot")
+	}
 	for name, done := range map[string]<-chan struct{}{"child": childSession.owner.done, "grandchild": grandchildSession.owner.done} {
 		select {
 		case <-done:
