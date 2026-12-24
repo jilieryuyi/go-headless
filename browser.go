@@ -38,16 +38,16 @@ type RenderConfig struct {
 // Browser owns shared browser services and rendering defaults.
 // Pages created by a Browser inherit an independent copy of this configuration.
 type Browser struct {
-	client       *http.Client
-	userAgent    string
-	renderConfig RenderConfig
-	unhandledPromiseRejectionHandler func(reason any)
-	mu           sync.Mutex
-	pages        map[*Page]struct{}
-	contexts     map[*BrowserContext]struct{}
-	defaultContext *BrowserContext
-	closed       bool
-	closeDone    chan struct{}
+	client                            *http.Client
+	userAgent                         string
+	renderConfig                      RenderConfig
+	unhandledPromiseRejectionHandler  func(reason any)
+	mu                                sync.Mutex
+	pages                             map[*Page]struct{}
+	contexts                          map[*BrowserContext]struct{}
+	defaultContext                    *BrowserContext
+	closed                            bool
+	closeDone                         chan struct{}
 }
 
 // Option configures a Browser.
@@ -199,9 +199,9 @@ func (b *Browser) NewPage() (*Page, error) {
 // and deterministic context shutdown.
 type BrowserContext struct {
 	browser *Browser
-	mu sync.Mutex
-	pages map[*Page]struct{}
-	closed bool
+	mu      sync.Mutex
+	pages   map[*Page]struct{}
+	closed  bool
 }
 
 // NewContext creates an independently closable browsing context.
@@ -214,8 +214,13 @@ func (b *Browser) NewContext() (*BrowserContext, error) {
 	if b.closed {
 		return nil, errors.New("goheadless: browser is closed")
 	}
-	ctx := &BrowserContext{browser:b, pages:make(map[*Page]struct{})}
-	if b.contexts == nil { b.contexts = make(map[*BrowserContext]struct{}) }
+	ctx := &BrowserContext{
+		browser: b,
+		pages:   make(map[*Page]struct{}),
+	}
+	if b.contexts == nil {
+		b.contexts = make(map[*BrowserContext]struct{})
+	}
 	b.contexts[ctx] = struct{}{}
 	return ctx, nil
 }
@@ -238,33 +243,50 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	}
 	doc := newDocument()
 	page := &Page{
-		browser:b, browserContext:c,
-		client:b.client, userAgent:b.userAgent, renderConfig:b.renderConfig, document:doc,
-		unhandledPromiseRejectionHandler:b.unhandledPromiseRejectionHandler,
-		pipeline:newPagePipeline(b.client,b.userAgent),
+		browser:      b,
+		browserContext: c,
+		client:       b.client,
+		userAgent:    b.userAgent,
+		renderConfig: b.renderConfig,
+		document:     doc,
+		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
+		pipeline:     newPagePipeline(b.client, b.userAgent),
 	}
 	doc.onChange = func() { page.notifyChange(doc) }
-	if b.pages == nil { b.pages = make(map[*Page]struct{}) }
+	if b.pages == nil {
+		b.pages = make(map[*Page]struct{})
+	}
 	b.pages[page] = struct{}{}
-	if c.pages == nil { c.pages = make(map[*Page]struct{}) }
+	if c.pages == nil {
+		c.pages = make(map[*Page]struct{})
+	}
 	c.pages[page] = struct{}{}
-	return page,nil
+	return page, nil
 }
 
 // Close closes every page owned by the context. It is safe to call repeatedly.
 func (c *BrowserContext) Close() error {
-	if c == nil { return nil }
+	if c == nil {
+		return nil
+	}
 	c.mu.Lock()
-	if c.closed { c.mu.Unlock(); return nil }
+	if c.closed {
+		c.mu.Unlock()
+		return nil
+	}
 	c.closed = true
-	pages := make([]*Page,0,len(c.pages))
-	for p := range c.pages { pages=append(pages,p) }
+	pages := make([]*Page, 0, len(c.pages))
+	for p := range c.pages {
+		pages = append(pages, p)
+	}
 	c.pages = nil
 	c.mu.Unlock()
-	for _,p := range pages { _ = p.Close() }
+	for _, p := range pages {
+		_ = p.Close()
+	}
 	if c.browser != nil {
 		c.browser.mu.Lock()
-		delete(c.browser.contexts,c)
+		delete(c.browser.contexts, c)
 		c.browser.mu.Unlock()
 	}
 	return nil
@@ -272,7 +294,9 @@ func (c *BrowserContext) Close() error {
 
 // PageCount returns the number of pages currently owned by the context.
 func (c *BrowserContext) PageCount() int {
-	if c == nil { return 0 }
+	if c == nil {
+		return 0
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return len(c.pages)
@@ -301,7 +325,12 @@ func (b *Browser) Close() error {
 		pages = append(pages, page)
 	}
 	b.pages = nil
-	for ctx := range b.contexts { ctx.mu.Lock(); ctx.closed = true; ctx.pages = nil; ctx.mu.Unlock() }
+	for ctx := range b.contexts {
+		ctx.mu.Lock()
+		ctx.closed = true
+		ctx.pages = nil
+		ctx.mu.Unlock()
+	}
 	b.contexts = nil
 	b.mu.Unlock()
 
