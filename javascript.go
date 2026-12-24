@@ -441,6 +441,11 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		// owner.close from ever completing (for example, a queued infinite
 		// microtask). Pending jobs and Promise-rejection notifications are
 		// discarded by close below.
+		// Detach asynchronous notifications before retiring the bridge. Delayed
+		// host completions may still settle after this Runtime is gone; they must
+		// not wake the retired owner or retain the parser session through callbacks.
+		runtime.SetJobQueueNotifier(nil)
+		runtime.SetPromiseRejectionTracker(nil)
 		if bridge != nil { bridge.Close() }
 		session.eventLoop.close()
 	})
