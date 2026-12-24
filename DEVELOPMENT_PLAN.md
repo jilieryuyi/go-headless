@@ -135,11 +135,12 @@
 - [x] Add a URL tuple-origin comparator for HTTP(S) documents. It compares normalized scheme/host and effective port (including default 80/443), and rejects opaque/non-network URLs rather than accidentally treating identical opaque URL strings as same-origin.
 - [x] Add focused table-driven coverage in the existing `page_test.go` for same-origin paths, host casing, default and non-default ports, scheme/host mismatches, and opaque `about:blank` / `data:` URLs.
 - [x] User reports `go test ./... -json -timeout=300s` passed; this verifies the tuple-origin comparator and its original regression cases. Ignore CI results.
-- [ ] Model each Frame's effective origin, including initial `about:blank` inheritance from its parent and origin replacement on successful navigation commit.
+- [x] Model each Frame's effective origin, including initial `about:blank` inheritance from its parent and origin replacement on successful navigation commit; existing tests cover nested initial about:blank inheritance and cross-origin child navigation.
 - [ ] Add same-origin `contentWindow` / `contentDocument` exposure through a constrained WindowProxy; deny cross-origin DOM/runtime access and do not pass direct child Runtime objects across owner goroutines.
+- [x] Add host-side `WindowProxy.DocumentFor(caller)` as an origin-checked access primitive. It verifies same-Page attachment, current tuple-origin equality, and active target Document; it returns only the Go Document and never a Runtime-owned JavaScript value. Same-origin bridge exposure remains pending.
 - [ ] Cover nested frames, redirects, default ports, detached frames, and parent-origin changes in existing Page/Frame tests.
 
-**Progress:** tuple-origin comparison helper and original regression coverage 100% implemented and user-verified; Frame origin inheritance and WindowProxy enforcement 0%.
+**Progress:** tuple-origin comparison helper and original regression coverage 100% implemented and user-verified; Frame origin inheritance 100% implemented and user-verified; host-side origin-checked Document access 100% implemented (latest regression awaits user verification); JavaScript `contentDocument`/`WindowProxy.document` bridge enforcement remains pending.
 
 ---
 
@@ -177,7 +178,7 @@
 - [x] Retain `ResourceKindScript` as a compatibility alias to `ResourceKindClassicScript`, so stale or downstream references to the previous identifier cannot fail compilation; verify the current Frame fetch path uses the canonical enum.
 - [x] User reported `go test ./... -json -timeout=300s` passed before the parser-scheduler extraction. A subsequent user run failed to compile because the storage regression called the nonexistent `Frame.Eval`; corrected the test to execute storage operations in a child inline script and inspect its DOM marker. The corrected test and scheduler extraction await the next user test run. Ignore CI status/checks.
 
-**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100%; child inline/external parser-blocking classic-script execution implementation 100%; navigation-neutral scheduler extraction 60% (Page and Frame share bounded external-script fetch/response commit primitives and the common Document ScriptRecord discovery/classification; source accounting, ordered execution, stylesheet checkpointing, and policy orchestration remain partly separate); failure/cancellation cleanup implementation 100%; recoverable HTTP script failure handling 100% (regression authored, execution pending); parent/child isolation regression coverage 70% (lifecycle, inline/external execution, global isolation, HTTP error recovery, storage-origin isolation, Page.Close retirement, and parser-blocking script classification assertions are authored; latest classification regression awaits user test run); same-origin cross-frame access 0%.
+**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100%; child inline/external parser-blocking classic-script execution implementation 100%; navigation-neutral scheduler extraction 60% (Page and Frame share bounded external-script fetch/response commit primitives and the common Document ScriptRecord discovery/classification; source accounting, ordered execution, stylesheet checkpointing, and policy orchestration remain partly separate); failure/cancellation cleanup implementation 100%; recoverable HTTP script failure handling 100% (regression authored, execution pending); parent/child isolation regression coverage 75% (lifecycle, inline/external execution, global isolation, HTTP error recovery, storage-origin isolation, Page.Close retirement, and parser-blocking script classification assertions are authored and user-verified); same-origin cross-frame access 0%.
 
 ---
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
@@ -4275,6 +4276,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Replace the child scheduler's raw `GetElementsByTagName("script")` scan with the shared `Document.DiscoverResourcesForViewport` ScriptRecords, matching Page classification for classic, module, unsupported MIME, async, defer, and parser-blocking scripts.
 - [x] Preserve child-specific fetch initiator, source-node metadata, frame-sequence request notification, redirect final URL, byte budget, recoverable error event behavior, and parser-session execution order.
 - [x] Add a regression in the existing `page_test.go` proving only parser-blocking classic scripts execute during child navigation; JSON/unsupported MIME, module, async, and defer scripts remain unexecuted until their schedulers are implemented.
-- [ ] User verification: run `go test ./... -json -timeout=300s` on the updated `main`. Ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main`, including the child parser-blocking classic-script classification regression. Ignore CI results.
 
-**Progress:** Stage 2750 100% user-verified. Child Frame script classification now shares the Page document-discovery contract; full suite verification of the new parity regression is pending. Navigation-neutral scheduler extraction remains in progress.
+**Progress:** Stage 2750 100% user-verified. Child Frame script classification now shares the Page document-discovery contract; full suite verification of the new parity regression is user-confirmed. Navigation-neutral scheduler extraction remains in progress.
+
+
+## 2026-12-24 — Verify child script classification and add guarded Document access
+
+- [x] User reports `go test ./... -json -timeout=300s` passed on `main` after child Frame scheduling switched to shared `Document.DiscoverResourcesForViewport` ScriptRecords. Stage 2739 classification parity regression is user-verified; ignore CI results.
+- [x] Add `WindowProxy.DocumentFor(caller)` as a host-side same-origin access gate. It rejects nil/unrelated Page proxies, detached Frames, cross-origin tuples, and missing target Documents; initial inherited about:blank origins allow access, and successful cross-origin navigation revokes it.
+- [x] Extend the existing `TestFrameInitialAboutBlankInheritsCreatorOrigin` coverage for bidirectional same-origin Document access, cross-origin denial, unrelated Page denial, and detached-target denial. Keep tests in `page_test.go`.
+- [ ] User verification: run `go test ./... -json -timeout=300s` on updated `main`. Ignore CI results.
+- [ ] Do not expose `DocumentFor` as a JavaScript object yet: a child Document bridge must respect Runtime-owner serialization and must never pass child Runtime values into the parent Runtime.
+
+**Progress:** child parser-script classification parity 100% user-verified. Host-side origin-checked Document access 100% implemented; its new regression awaits user verification. JavaScript cross-frame DOM bridge and WindowProxy property enforcement remain pending.
