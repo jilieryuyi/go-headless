@@ -6424,3 +6424,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. The target test and its positive/negative sibling-boundary cases are confirmed in current `main`; the recurring undefined-`err` diagnostics still point to a different/stale `javascript.go` snapshot. Runtime validation is blocked before test execution. No speculative production change was made.
 
 **Source snapshot:** `main` HEAD `e24fcb95473b4ad1dd59e8f546a973f882e02378`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2891 — Triage nested :has() rejection regression report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedHasIsRejected` exists in the existing `css_test.go` (around line 17162); keep parser rejection coverage alongside the other CSS parser/`:has()` tests rather than creating a new file.
+- [x] Inspect the test's two invalid stylesheet cases: nested `:has()` inside a relative compound with a fallback selector branch, and nested `:has()` as the sole relative branch. Both assert that the containing CSS rule is rejected.
+- [x] Re-fetch current `main` and confirm HEAD is `e10890c072b2fc2307cc0e0491bb4dbb9df7f92e`.
+- [x] Re-fetch `javascript.go`; reported line 459 is a comment and line 498 is the bridge close guard. Neither contains an `err` reference, so the supplied compiler output again does not correspond to this remote source snapshot.
+- [x] Classify the reported failure correctly: package compilation stops before `TestCSSHasNestedHasIsRejected` runs; there is no evidence from this output that nested-`:has()` rejection is broken.
+- [x] Make no speculative parser or JavaScript production changes.
+- [ ] Synchronize the external test runner to exact commit `e10890c072b2fc2307cc0e0491bb4dbb9df7f92e`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedHasIsRejected$ -v -parallel=1 -timeout=1m0s .` against that exact checkout.
+- [ ] If the focused test executes, run adjacent nested-`:has()` parsing, comment/escape detection, and functional-pseudo rejection regressions in `css_test.go`.
+- [ ] Run the complete local Go test suite after focused regressions pass. Ignore all CI results.
+
+**Progress:** 60%. Test existence and intended rejection coverage are verified against current `main`; the reported compiler diagnostics still reference source content absent from that revision. Runtime validation remains blocked by the stale/mismatched external checkout. No production code changed.
+
+**Source snapshot:** `main` HEAD `e10890c072b2fc2307cc0e0491bb4dbb9df7f92e`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
