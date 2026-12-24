@@ -6,7 +6,7 @@
 - [ ] Run the focused Stage 2758 notification tests and `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Local execution remains unavailable in this session; ignore CI results.
 
 - [x] Record the latest user-reported local result after the Stage 2758 changes: `go test ./... -json -timeout=300s` exits 1 while building the root package `github.com/jilieryuyi/go-headless`; zero named failing tests were reported. The compiler diagnostic was not included, so this is tracked as an unresolved build failure rather than a test regression.
-- [ ] Obtain and inspect the complete compiler output from the exact latest `main` checkout before making another source change; confirm the checkout includes the current `main` HEAD and do not guess at a fix.
+- [ ] Obtain and inspect the complete compiler output from the exact latest `main` checkout to diagnose the previously reported root-package build failure; keep that unresolved build report separate from the independently identified observer-panic drainer defect.
 
 - [x] Fix the test-build error reported on 2026-12-24: `Document` has no `Body()` method; update the re-entrant Eval assertion to obtain the body via the supported `Document.QuerySelector("body")` API and fail clearly if absent.
 
