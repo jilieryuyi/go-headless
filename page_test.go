@@ -18318,3 +18318,68 @@ func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 		t.Fatalf("late OnLoad callback calls after second dispatch = %d, want 1", got)
 	}
 }
+
+
+func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommitLock(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>old</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	lockHeld := make(chan struct{})
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		// Hold the Page navigation lock after script preparation has completed.
+		// The child navigation must wait here before entering its commit section.
+		page.navigation.mu.Lock()
+		close(lockHeld)
+		return nil
+	})
+	result := make(chan error, 1)
+	go func() {
+		result <- child.Navigate(ctx, server.URL+"/old")
+	}()
+	select {
+	case <-lockHeld:
+	case <-time.After(2 * time.Second):
+		t.Fatal("parser script did not reach the commit-lock boundary")
+	}
+	cancel()
+	page.navigation.mu.Unlock()
+
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("child Navigate error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("canceled child navigation did not leave the commit-lock wait")
+	}
+	if got := child.URL(); got != "about:blank" {
+		t.Fatalf("child URL after cancellation while waiting for commit lock = %q, want about:blank", got)
+	}
+	if got := child.Document().QuerySelector("p"); got != nil {
+		t.Fatalf("canceled candidate document was committed: %v", got.TextContent())
+	}
+}
