@@ -1,3 +1,17 @@
+## Stage 2663 — Retained-node remove/reinsert notification report (2026-12-24)
+
+- [x] Inspect the existing `TestPageEvalDOMRemoveAndReinsertRetainedNode` in `page_test.go`: it performs three connected-DOM mutations (remove, append/reinsert, and text update) and expects exactly three notifications.
+- [x] Correlate the failure with the same `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` runner used by the prior duplicate-notification reports at 16:01:13–16:01:14.
+- [x] Recheck current `main`: `page.go` contains only observer cleanup calls (`setMutationObserver(nil)`), not a second active-document observer installation.
+- [x] Recheck parser-session setup in `javascript.go`: one `doc.onChange` callback forwards committed mutations to `p.notifyChange(doc)`; the duplicate-hook fix from commit `1dccc3f` is present.
+- [ ] Rebuild from latest `main` and rerun this retained-node test; do not reuse the supplied old executable.
+- [ ] In the fresh build, rerun the complete focused DOM notification/Eval group from Stages 2659–2662, including remove/reinsert and reentrant Eval coverage.
+- [ ] Record exact local test output; ignore CI results.
+
+**Implementation progress:** test-case inspection 100%; same-runner/stale-build correlation 100%; active-document hook audit 100%; fresh-build runtime verification 0%. No new production change is indicated by the pre-fix executable. Keep regression tests in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2662 — Eval DOM mutation duplicate-notification report (2026-12-24)
 
 - [x] Inspect the failing assertion in the existing `page_test.go`: a single DOM mutation during Eval must produce exactly one OnChange callback; the callback's read-only reentrant Eval must not add another mutation notification.
