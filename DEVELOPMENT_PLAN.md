@@ -1,6 +1,7 @@
 ## Stage 2754 — Expand the read-only iframe Document facade (2026-12-24)
 
 - [x] Fix the reported compile error in the iframe detach regression: `Page.Eval` returns `(Value, error)`, so discard the value explicitly when checking only the error.
+- [x] Recheck the repeated compiler diagnostic against `main` commit `21b9919456b6a31ebec6a1025ee556249059475d`: `page_test.go` now uses `_, err := page.Eval(...)` at the detach assertion, and a scan finds no remaining `if err := page.Eval(...)` single-result assignments. The repeated line-305 diagnostic therefore does not match the current `main` blob; require the test runner to build this commit or later before changing source again.
 - [ ] Extend the owner-thread snapshot contract with `getElementById` and immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers.
 - [ ] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; define null behavior when either node is absent.
 - [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
