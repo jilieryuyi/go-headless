@@ -1130,7 +1130,7 @@ func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 	changes := 0
 	doc.onChange = func() { changes++ }
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, doc)
+	bridge := newJSDOMBridge(runtime, doc, NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	if _, err := runtime.RunString(`
 		var target = document.getElementById("target");
@@ -1191,7 +1191,7 @@ func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
 	changes := 0
 	doc.onChange = func() { changes++ }
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, doc)
+	bridge := newJSDOMBridge(runtime, doc, NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	if _, err := runtime.RunString(`
 		var root = document.getElementById("root");
@@ -1228,7 +1228,7 @@ func TestJavaScriptDOMBridgeTextControlValueProperty(t *testing.T) {
 	document, err := parseDocument(strings.NewReader(`<html><body><input id="field" value="initial"><textarea id="memo">start</textarea></body></html>`))
 	if err != nil { t.Fatal(err) }
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, document)
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	value, err := runtime.RunString(`document.querySelector("#field").value = "changed"; document.querySelector("#field").value`)
 	if err != nil { t.Fatal(err) }
