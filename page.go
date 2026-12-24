@@ -26,9 +26,9 @@ import (
 
 // Page represents one top-level browsing context.
 type Page struct {
-	browser      *Browser
+	browser        *Browser
 	browserContext *BrowserContext
-	client       *http.Client
+	client         *http.Client
 	pipeline     pagePipeline
 	userAgent    string
 	renderConfig RenderConfig
