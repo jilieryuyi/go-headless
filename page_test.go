@@ -14462,6 +14462,52 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 }
 
 
+func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	checks := []struct{ source, want string }{
+		{\`localStorage.alpha = 'one'; localStorage.alpha\`, "one"},
+		{\`localStorage['0'] = 'zero'; localStorage[0]\`, "zero"},
+		{\`localStorage.getItem('alpha')\`, "one"},
+		{\`localStorage.getItem('0')\`, "zero"},
+		{\`localStorage.length\`, "2"},
+		{\`localStorage.key(0)\`, "alpha"},
+		{\`localStorage.key(1)\`, "0"},
+		{\`'alpha' in localStorage\`, "true"},
+		{\`Object.keys(localStorage).length\`, "2"},
+		{\`Object.getOwnPropertyDescriptor(localStorage, 'alpha').enumerable\`, "true"},
+		{\`typeof localStorage.setItem\`, "function"},
+	}
+	for _, check := range checks {
+		value, evalErr := page.Eval(context.Background(), check.source)
+		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
+		if got := fmt.Sprint(value); got != check.want {
+			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
+		}
+	}
+	local, err := page.browserContext.LocalStorage(server.URL)
+	if err != nil { t.Fatal(err) }
+	if got, ok := local.GetItem("alpha"); !ok || got != "one" { t.Fatalf("Go LocalStorage alpha = %q, %v; want one, true", got, ok) }
+	if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 = %q, %v; want zero, true", got, ok) }
+
+	if _, err := page.Eval(context.Background(), \`delete localStorage.alpha; 'alpha' in localStorage\`); err != nil {
+		t.Fatalf("delete Storage named property: %v", err)
+	}
+	if _, ok := local.GetItem("alpha"); ok { t.Fatal("deleting a named Storage property did not remove the backing key") }
+	if value, err := page.Eval(context.Background(), \`localStorage.length\`); err != nil {
+		t.Fatal(err)
+	} else if got := fmt.Sprint(value); got != "1" { t.Fatalf("Storage length after delete = %q, want 1", got) }
+}
+
 func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
