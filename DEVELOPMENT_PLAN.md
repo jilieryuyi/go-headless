@@ -1,4 +1,5 @@
 ## Stage 2749 — Verify contentWindow navigation and Frame retirement (2026-12-24)
+- [x] Fix `contentWindow` being undefined on the main document Runtime: parser-session construction previously copied `p.mainFrame` before the first navigation commit had initialized it. Resolve the stable handle through `p.MainFrame()` when building the parser host, ensuring the DOM bridge always has its owning Frame.
 
 - [x] Triage the repeated compile report at `page_test.go:256`, `:279`, and `:287`: it is the pre-fix `value.String()` diagnostic. Current `main` already contains `fmt.Sprint(value)` at all three locations (blob `820830a`, commit `ca12b0f`), and a fresh fetch confirms no `value.String()` calls remain. The runner is compiling an older checkout; do not reapply the same edit or mark Stage 2749 verified until it builds commit `f0d1aad` or later.
 
@@ -10,7 +11,7 @@
 - [x] Audit iframe DOM removal/reinsertion synchronization: active-document mutation dispatch already reconciles the Frame tree; existing `TestPageFrameTreeTracksActiveDocumentMutations` covers Go DOM insertion/removal and retained Frame identity. Keep `contentDocument` deferred.
 - [ ] Verify JS-side iframe remove/reinsert and cross-owner navigation scheduling on a synchronized checkout before broadening the JS Window surface.
 
-**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented; all three `Page.Eval` result assertions corrected in commit `ca12b0f`. The latest runner report still compiles the pre-fix source, so Stage 2749 remains unverified pending a run against current `main`.
+**Progress:** The initial runtime proxy and Eval assertions are in place. The reported runtime failure exposed an initialization-order bug: the main Frame handle was nil while the first parser Runtime was constructed. Fixed by obtaining it via `p.MainFrame()`; cross-origin navigation and detach regressions now await rerun.
 
 ---
 
