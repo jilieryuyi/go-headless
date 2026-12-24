@@ -15676,3 +15676,32 @@ func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
 		t.Fatal("Runtime owner did not retire after host context cancellation")
 	}
 }
+
+
+// Stage 2738: the legacy Page constructor remains a thin, behavior-preserving
+// adapter over the injected parser-session host.
+func TestPageParserScriptSessionWrapperPreservesHostServices(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	doc := newDocument()
+	baseURL, err := url.Parse("https://wrapper.example/document")
+	if err != nil { t.Fatal(err) }
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 19)
+	if err != nil { t.Fatalf("create Page parser session: %v", err) }
+	defer session.owner.close()
+
+	if session.document != doc { t.Fatal("Page wrapper did not retain the supplied Document") }
+	if session.owner == nil || session.owner.generation != 19 {
+		t.Fatalf("Page Runtime owner = %#v, want generation 19", session.owner)
+	}
+	if session.bridge == nil || session.bridge.document != doc {
+		t.Fatal("Page wrapper did not initialize a DOM bridge for the supplied Document")
+	}
+	if session.executor == nil { t.Fatal("Page wrapper did not select a script executor") }
+	if session.notifyChange == nil { t.Fatal("Page wrapper did not inject mutation notifications") }
+	if session.eventLoop == nil { t.Fatal("Page wrapper did not initialize a browser event loop") }
+}
