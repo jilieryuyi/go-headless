@@ -1,3 +1,15 @@
+## Stage 2647 — Audit direct Page literals in adjacent pipeline and rendering tests (2026-12-24)
+
+- [x] Re-audit all direct `&Page{...}` constructions in `page_pipeline_test.go`. The remaining literals belong to narrow unit tests for nil-context/source-budget rejection, async fetch coordination, and deferred request-observer side effects; they invoke those isolated methods without requiring BrowserContext or Storage initialization.
+- [x] Confirm the only remaining manually assembled `BrowserContext{browser: &Browser{}}` fixtures in `page_pipeline_test.go` are the two previously identified standalone parser-session tests with a nil base URL.
+- [x] Inspect the remaining direct `&Page{...}` constructions in `page_test.go`; they are request/response observer tests that intentionally provide only navigation state and do not create a document or parser session.
+- [x] Inspect `raster_test.go` Page literals; they provide a standalone Document and render configuration for screenshot encoding tests and do not require browser storage initialization.
+- [x] Inspect adjacent CSS, document, layout, text, font, and JavaScript test files for the same BrowserContext/Page-literal patterns; no additional matches requiring migration were found in the reviewed files.
+- [ ] Rebuild latest `main` and run the focused pipeline, parser-session, observer, and screenshot tests. Runtime verification remains pending; ignore CI results.
+
+**Implementation progress:** this pass found no further invalid partial BrowserContext fixtures. Remaining Page literals are scoped unit-test fixtures for isolated methods and were intentionally left unchanged; no production code or assertions were modified.
+
+---
 ## Stage 2646 — Verify all parser-session test fixtures after the initialization migration (2026-12-24)
 
 - [x] Re-scan all `newParserScriptExecutionSession` call sites in `page_pipeline_test.go`: 18 use the initialized shared Page helper, two nil-baseURL tests intentionally retain isolated in-memory fixtures, and two stylesheet-checkpoint tests create their Page through `browser.NewPage()` directly.
