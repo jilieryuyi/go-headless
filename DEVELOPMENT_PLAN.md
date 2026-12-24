@@ -15,13 +15,16 @@
 
 ## Stage 2770 — Audit Runtime-owner initialization callback lifecycle (2026-12-24)
 
-- [ ] Trace all `newPageRuntimeOwnerForGeneration` call sites and identify which Page/Frame state is visible while the initialization callback executes.
-- [ ] Verify whether initialization can mutate DOM state or enqueue notifications before the owner is published; determine whether `executing` must cover the initialization callback and any initialization-time jobs.
-- [ ] Review cancellation and panic paths: initialization watcher shutdown, `ClearInterrupt`, cleanup ordering, and constructor error publication.
-- [ ] Add a regression only if a reachable observable state transition is uncovered; keep it with existing Runtime-owner tests in `page_test.go`.
-- [ ] Run focused initialization/cancellation/cleanup tests and `go test ./... -json -timeout=300s` locally. Ignore CI results.
+- [x] Trace the parser-session call site in `javascript.go`: the owner is constructed before `session.owner` is published; initialization installs the DOM bridge, event-loop bindings, and the pre-commit `Document.onChange` buffer.
+- [x] Verify initialization's notification boundary: the document callback buffers parser-time changes until commit, and no script execution is started by the initialization closure. Still mark initialization as active owner work to preserve the invariant for any reentrant host binding behavior.
+- [x] Review cancellation and panic paths: the initialization watcher is joined before clearing the Runtime interrupt; initialization errors trigger owner-goroutine cleanup before the constructor returns; callback panic is contained.
+- [x] Mark initialization and cleanup callbacks through the state-preserving `invokeCallbackWhileExecuting` wrapper, so nested callback execution restores the previous state.
+- [ ] Add or adjust a regression for initialization callback state if a deterministic externally observable assertion is available; otherwise document why construction-time state cannot be observed through the public constructor.
+- [ ] Run focused initialization/cancellation/cleanup tests and `go test ./... -json -timeout=300s` after the latest code change. The user's passing report predates commit `fc8d768`; it does not verify this change. Ignore CI results.
 
-**Progress:** 0%. This is a source-audit stage; avoid changing initialization synchronization until call-site ownership and notification behavior are established.
+**Progress:** 70%. The initialization call site and lifecycle were traced, and initialization/cleanup now share the same state-preserving active-work wrapper as other owner callbacks. A constructor callback cannot directly observe the not-yet-returned owner, so a useful regression needs a reachable observable assertion rather than a test-only hook. Post-change local verification remains pending.
+
+**Implementation commit:** `fc8d768` (mark initialization and cleanup callbacks as executing work).
 
 ---
 
