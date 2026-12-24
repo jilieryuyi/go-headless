@@ -163,6 +163,7 @@ func (f *Frame) Document() *Document {
 // most recently committed navigation. The returned slice is a snapshot.
 func (f *Frame) Resources() []*ResourceResponse {
 	if f == nil || f.page == nil { return nil }
+	if f.IsMainFrame() { return f.page.Resources() }
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return append([]*ResourceResponse(nil), f.resources...)
@@ -172,6 +173,7 @@ func (f *Frame) Resources() []*ResourceResponse {
 // most recently committed navigation.
 func (f *Frame) ResourceErrors() []error {
 	if f == nil || f.page == nil { return nil }
+	if f.IsMainFrame() { return f.page.ResourceErrors() }
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return append([]error(nil), f.resourceErrors...)
@@ -465,11 +467,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 		}
 	}
-	if err := navigationCtx.Err(); err != nil {
-		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
-	}
-
-	if err := navigationCtx.Err(); err != nil {
+		if err := navigationCtx.Err(); err != nil {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
 
@@ -1986,6 +1984,15 @@ func (p *Page) ResponseHeaders() http.Header {
 
 // ResourceErrors returns a snapshot of non-fatal subresource loading errors
 // from the active page's most recent successful navigation.
+// Resources returns a snapshot of resources successfully loaded by the
+// most recently committed main-frame navigation.
+func (p *Page) Resources() []*ResourceResponse {
+	if p == nil { return nil }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	return append([]*ResourceResponse(nil), p.resources...)
+}
+
 func (p *Page) ResourceErrors() []error {
 	if p == nil { return nil }
 	p.jsMu.Lock()
