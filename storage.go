@@ -107,10 +107,10 @@ func (c *BrowserContext) LocalStorage(rawURL string) (*Storage, error) {
 // SessionStorage returns the storage area owned exclusively by this page.
 func (p *Page) SessionStorage() *Storage {
 	if p == nil { return nil }
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	closed := p.closed
 	storage := p.sessionStorage
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	if closed { return nil }
 	return storage
 }
