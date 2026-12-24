@@ -1,3 +1,20 @@
+## Stage 2674 — Web Storage named/indexed property regression report (2026-12-24)
+
+- [x] Inspect `TestPageJavaScriptWebStorageNamedAndIndexedProperties` in existing `page_test.go`; the report covers explicit-undefined descriptors, partial descriptors, readonly data properties, missing-key `getItem`, and Storage keys materialized by `preventExtensions`.
+- [x] Correlate the report with Stages 2669–2673: it uses the same old executable `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`; it does not prove the current `main` source fails.
+- [x] Audit current `javascript.go` Storage Proxy `DefineProperty`: ordinary virtual Storage keys are stored through `Storage.SetItem(property, value.String())` when descriptor flags remain writable/enumerable/configurable. This path requires special scrutiny for an explicitly supplied JavaScript `undefined`, because Storage stringification and ordinary JS data-property semantics are different.
+- [x] Audit `preventExtensions`: it materializes backing keys on the per-Runtime target and marks them in `materializedStorageKeys`; `Get`/descriptor traps consult the shared backing area while configurable/writable. The reported missing-key and cross-runtime observations need fresh execution to distinguish stale materialization from expected null/undefined conversion.
+- [x] Audit the readonly descriptor path: once writable becomes false, `Set` rejects mutation and `getItem` must still reflect the backing Storage area. No safe production change can be justified from the stale executable's mixed string/join output alone.
+- [x] Keep all related regression coverage in `page_test.go`; no test-file split.
+- [ ] Rebuild latest `main` and run `go test -count=1 -run '^TestPageJavaScriptWebStorageNamedAndIndexedProperties$' -parallel=1 -timeout=1m .`.
+- [ ] Run the adjacent Storage bindings, receiver checks, context/page isolation, descriptor, and preventExtensions cases from the same fresh build.
+- [ ] If reproduced, split assertions for JS value type/undefined, descriptor value, `getItem` null semantics, and post-`preventExtensions` shared-area updates; fix only the demonstrated common Proxy trap defect.
+- [ ] Record exact fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test-contract review 100%; stale-runner correlation 100%; Storage Proxy descriptor/materialization audit 100%; fresh-build verification 0%. No production patch is justified by this old executable alone.
+
+---
+
 ## Stage 2673 — Cross-page Web Storage removal visibility (2026-12-24)
 
 - [x] Inspect `TestPageJavaScriptWebStorageContextAndPageIsolation` in the existing `page_test.go`: two pages in one browser context share `localStorage`; after page A2 removes `shared`, page A1 must observe `undefined:false:false:1` for value, membership, own-key enumeration, and length.
