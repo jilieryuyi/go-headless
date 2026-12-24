@@ -1,4 +1,18 @@
 
+## Stage 2759 — Verify queued mutation notification shutdown semantics (2026-12-24)
+
+- [x] Inspect `Page.Close`, `notifyChange`, `flushPendingChangesAfterOwner`, `flushPendingChanges`, and `notifyChangeSync` on the current `main` checkout.
+- [x] Confirm `Page.Close` marks the Page closed before retiring its Runtime owner and clearing the active Document's mutation observer.
+- [x] Confirm queued notifications are consumed by the shared drainer but `notifyChangeSync` suppresses callbacks after close and rejects notifications whose Document is no longer active.
+- [x] Confirm observer callbacks already entered before `Close` are not forcibly interrupted; subsequent callbacks are revalidated against both active Document identity and Page closed state.
+- [ ] Add deterministic regression coverage in the existing `page_test.go` for queued notifications drained after `Page.Close`; assert no observer callback runs after shutdown and the drainer releases ownership.
+- [ ] Add a companion regression for a notification queued against a replaced Document; assert it is discarded without invoking observers for the stale Document.
+- [ ] Run the focused shutdown/notification regressions and the full local Go suite against the exact `main` checkout. This session cannot execute Go tests; do not mark runtime verification complete from source inspection or commits.
+- [ ] Reconcile Stage 2758/2759 verification only from local Go test output. Ignore all CI results.
+
+**Progress:** 35% audit and test design. Shutdown guards and stale-Document filtering are present in the current implementation; deterministic regression coverage and local execution remain pending. Reuse `page_test.go`; do not create a new test file.
+
+---
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
 - [x] Clear both drainer and deferred-scheduling ownership when an observer panic unwinds, so the next ordinary mutation can restart delivery after either synchronous or Runtime-deferred dispatch.
@@ -30,7 +44,7 @@
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 99% implementation and regression authoring; parser-commit mutations use the shared drainer, owner-shutdown handoff is covered, and observer-panic unwinding now releases drainer ownership without dropping queued entries. A fresh local checkout/build and focused/full Go test execution remain pending.
+**Progress:** 99% implementation and regression authoring; parser-commit mutations use the shared drainer, owner-shutdown handoff is covered, and observer-panic unwinding now releases drainer ownership without dropping queued entries. Stage 2759 audits Page shutdown and stale-Document notification suppression. A fresh local checkout/build and focused/full Go test execution remain pending.
 
 ---
 
