@@ -1507,7 +1507,18 @@ func (p *Page) retireDetachedFrameRuntime(frame *Frame) {
 
 func cancelDetachedFrameNavigations(frames []*Frame) {
 	for _, frame := range frames {
-		if frame == nil {
+		if frame == nil || frame.page == nil {
+			continue
+		}
+		// Frame-tree reconciliation temporarily marks every existing child as
+		// detached before reattaching the nodes that remain in the Document.
+		// Only retire frames that are still outside the published tree after
+		// reconciliation; otherwise an ordinary DOM mutation would cancel a
+		// retained iframe's navigation and Runtime.
+		frame.page.frameMu.Lock()
+		detached := frame.detached || !frame.page.containsFrameLocked(frame.page.mainFrame, frame)
+		frame.page.frameMu.Unlock()
+		if !detached {
 			continue
 		}
 		frame.navigation.mu.Lock()
@@ -3139,8 +3150,12 @@ func (p *Page) notifyChangeSync(document *Document) {
 	// Frame synchronization uses frameMu internally. Keep jsMu until it is
 	// complete so a navigation commit cannot install a new Document and then
 	// have this stale observer rebuild the frame tree from the old one.
-	p.syncFrameTreeLocked(document)
+	retiredFrames := p.syncFrameTreeLocked(document)
 	p.jsMu.Unlock()
+	// Reconciliation returns frames that were detached while rebuilding the
+	// tree. Retire them only after jsMu/frameMu are released: cancellation can
+	// unblock resource workers and Runtime-owner shutdown may wait for callbacks.
+	cancelDetachedFrameNavigations(retiredFrames)
 	for _, callback := range callbacks {
 		// A callback may replace the active document or close the Page.
 		p.jsMu.Lock()
