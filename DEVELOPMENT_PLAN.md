@@ -6339,3 +6339,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local Go suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static tracing confirms namespace bindings propagate from the stylesheet rule into each `:has()` relative branch, and matching tests each candidate region against the same anchor. The supplied command fails at package compilation, so no runtime conclusion can be drawn from this report; no speculative production change was made.
+
+
+## Stage 2887 — :has() mixed sibling chains with functional pseudo-classes (2026-12-24)
+
+- [x] Locate `TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses` in existing `css_test.go`; no new test file is needed.
+- [x] Trace the adjacent/general-sibling chain `+ :is(.bridge, .alternate) ~ :where(svg|rect)` from candidate traversal through `matchesCSSRelativeSelector`.
+- [x] Trace the general-sibling/adjacent chain `~ :not(.excluded, .gap) + :is(svg|rect)` and nested `:not(:is(...))`; verify predecessor search evaluates functional compounds on each candidate and follows each combinator in reverse.
+- [x] Verify namespace bindings from `@namespace svg` propagate through nested functional selector parsing and reject the HTML-namespace `rect` negative fixture.
+- [x] Verify the mixed selector-list rule retains both branches and matching is independent of branch order; the four groups cover positive, excluded, ordinary-positive, and wrong-namespace cases.
+- [x] Recheck the reported compiler locations in current `main/javascript.go`; current source declares `ownerErr` and `runtimeNotifierErr`, while the report references undefined `err` at those lines.
+- [ ] Synchronize the external runner checkout with the exact current `main` commit.
+- [ ] Run the focused functional-pseudo sibling-chain test and adjacent :has() sibling regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static inspection confirms the mixed sibling chains are evaluated by reverse combinator backtracking and nested functional compounds use the namespace-aware compound matcher. The supplied command fails during package compilation, before the test body runs; no production change is justified without runtime evidence.
