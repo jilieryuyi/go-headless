@@ -230,6 +230,33 @@ func TestSameOriginURL(t *testing.T) {
 	}
 }
 
+
+func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	child := children[0]
+	if child.URL() != "about:blank" { t.Fatalf("initial child URL = %q, want about:blank", child.URL()) }
+	if !sameOriginFrame(page.MainFrame(), child) { t.Fatal("initial about:blank child did not inherit creator origin") }
+	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
+}
+
+func mustParseURL(t *testing.T, raw string) *url.URL {
+	t.Helper()
+	parsed, err := url.Parse(raw)
+	if err != nil { t.Fatal(err) }
+	return parsed
+}
+
 func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/start" {
