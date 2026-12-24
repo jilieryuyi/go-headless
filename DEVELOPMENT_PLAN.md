@@ -6865,3 +6865,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 55%. Source inspection now narrows the shutdown mechanism: the browser event loop is closed only from the parser owner's cleanup handler, which runs after pageRuntimeOwner.close() (or owner-parent cancellation). The owner is shared between parserScriptExecutionSession.owner and navigationCandidate.runtimeOwner; the candidate rollback path is therefore a real close route, but the direct tests do not execute their cleanup defers before the reported failure. The production source review also enumerated Page/Frame retirement routes, but none is yet proven to target the in-flight standalone parser owner. The next change must record the first close caller deterministically; no production lifecycle behavior was changed speculatively.
 
 **Failure snapshot:** The three reported TestExecuteDocumentScriptsPumpsAsync*DuringParserBlockingFetch cases fail while the parser owner is expected to remain live: either task enqueue observes a closed browser event loop or async completion commit observes a closed Page Runtime owner.
+
+
+## Stage 2917 — Capture first explicit Runtime-owner shutdown caller (2026-12-25)
+
+- [x] Add race-safe first-close provenance to pageRuntimeOwner. The first caller that wins stopOnce records its function, source file, and line while preserving idempotent shutdown.
+- [x] Add pageRuntimeOwner.closedError(), retaining errors.Is compatibility with errPageRuntimeOwnerClosed while appending first-close provenance.
+- [x] Surface the close origin from Runtime-owner request handoff failures and the async parser scheduler's owner-done branches, including the async completion drain and required-fetch pump.
+- [x] Keep the instrumentation on main and avoid new test files; no unrelated lifecycle behavior was changed.
+- [ ] Run the three supplied parser-blocking async regressions and TestNavigateWaitsForAsyncScriptsBeforeWindowLoad locally; capture the first-close callsite from the new diagnostic error.
+- [ ] Fix the specific close path identified by the runtime diagnostic, then add a regression in page_pipeline_test.go or the existing Runtime-owner test file.
+- [ ] Run relevant lifecycle regressions and go test ./... -json -timeout=300s locally. CI results remain ignored.
+
+**Progress:** 65%. The prior static audit could not prove which explicit owner.close() call won the shutdown race. This stage adds synchronized, first-writer-only provenance at the actual stop boundary and threads it into the exact errors emitted by the failing async parser paths. The instrumentation is diagnostic, not the final lifecycle fix; no close is suppressed and no event-loop error is converted into success.
+
+**Current validation:** GitHub's file API was used to update main, but it cannot execute Go tests. The local test output supplied by the user predates these diagnostic commits, so the newly enriched error has not yet been observed. Do not mark the regression fixed until a local run confirms the caller and all targeted tests pass.
