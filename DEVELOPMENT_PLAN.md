@@ -5241,3 +5241,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally; capture complete output and diagnose any package-level failure or timeout. Ignore CI results.
 
 **Progress:** 80%. Parser-blocking child script cancellation coverage is committed to main in the existing page_test.go. Local focused and full-suite validation remain pending.
+
+
+## Stage 2810 — Interrupt child Runtime during DOMContentLoaded on Page shutdown (2026-12-24)
+
+- [x] Audit child navigation lifecycle dispatch: DOMContentLoaded/load handlers run after candidate commit on the frame-owned Runtime.
+- [x] Add `TestPageCloseInterruptsChildFrameDOMContentLoadedHandler` beside the existing Page.Close child-frame lifecycle regressions in `page_test.go`.
+- [x] Make the DOMContentLoaded handler publish a marker before entering a non-terminating JavaScript loop, so the test knows execution has entered the handler.
+- [x] Verify Page.Close returns promptly, interrupts the detached child Runtime, and allows child navigation to return with an error.
+- [x] Verify the child Frame is detached after shutdown.
+- [ ] Run the focused Stage 2804–2810 Page.Close cancellation/lifecycle regressions locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally; capture complete output and diagnose any package-level failure or timeout. Ignore CI results.
+
+**Progress:** 80%. Added deterministic coverage for shutdown during an actively executing post-commit child lifecycle handler. Static source audit confirms Page.Close retires detached Frame Runtime owners; local test execution remains pending.
