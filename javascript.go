@@ -357,7 +357,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
 	}
 	host := parserScriptExecutionHost{
-		frame: p.mainFrame,
+		frame: p.MainFrame(),
 		ownerContext: context.Background(),
 		localStorage: func(originURL *url.URL) (*Storage, error) {
 			if originURL == nil { return NewStorage(), nil }
