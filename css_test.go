@@ -14872,6 +14872,8 @@ func TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions(t *te
 		{name: "escaped identifier continuation", value: `t\68 in solid red`, want: []string{`t\68 in`, "solid", "red"}},
 		{name: "escaped dimension terminator", value: `2p\78 solid red`, want: []string{`2p\78`, "solid", "red"}},
 		{name: "escaped dimension fallback", value: `3p\000078 black`, want: []string{`3p\000078`, "black"}},
+		{name: "decimal-point identifier is not a dimension", value: `.p\\78 solid red`, want: []string{`.p\\78 solid`, "red"}},
+		{name: "signed decimal-point identifier is not a dimension", value: `-.p\\78 solid red`, want: []string{`-.p\\78 solid`, "red"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := splitCSSWhitespace(tc.value)
