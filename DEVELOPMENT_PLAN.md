@@ -4999,7 +4999,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Identify that caller cancellation while waiting for the commit locks could otherwise occur after the unlocked context check but before the Document replacement.
 - [x] Recheck the navigation context while holding both commit locks and before the sequence/attachment checks and Document replacement; release both locks before classifying cancellation.
 - [x] Add `TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommitLock` to `page_test.go`. The final parser-script executor acquires and holds the Page navigation lock, signals the test, and lets the test cancel the caller context before releasing the lock; the test verifies the old about:blank Document remains active.
-- [ ] Run focused child navigation cancellation tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the Stage 2789 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
+- [x] The user reported `go test ./... -json -timeout=300s` passed in full after the Stage 2789 regression and commit-lock guard were committed. Ignore CI results.
 
-**Progress:** 80%. The commit-lock cancellation guard and deterministic regression are committed; local verification remains.
+**Progress:** 100%. The user confirmed the full test suite passes after the deterministic commit-lock cancellation regression.
+
+
+## Stage 2790 — Verify Page.Close wins against a child navigation at the commit boundary (2026-12-24)
+
+- [x] Audit the Page shutdown path against child navigation's final commit lock sequence.
+- [x] Confirm Page.Close marks the Page closed and detaches child Frames before retiring their navigation and Runtime owners.
+- [ ] Add a deterministic regression that holds the child Frame navigation lock at the final script boundary, closes the Page, then releases the lock and verifies the child candidate cannot commit.
+- [ ] Verify Page.Close and the child navigation both terminate without deadlock and the child navigation returns an error.
+- [ ] Run focused child-frame close/cancellation tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2790 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
+
+**Progress:** 40%. The shutdown/commit ordering has been audited; regression coverage and local verification remain.
