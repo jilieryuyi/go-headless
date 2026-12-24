@@ -1,3 +1,17 @@
+## Stage 2631 — Reconcile stale local build diagnostics with main (2026-12-24)
+
+- [x] Re-fetch the current `main` versions of `storage.go`, `page_pipeline_test.go`, and `page.go`.
+- [x] Verify `SessionStorage` uses `p.navigation.mu` for both lock and unlock; no `p.navMu` references remain in `storage.go`.
+- [x] Verify both pipeline test fixtures initialize `navigationController.sequence` with their original values (1017 and 1); no `navSeq:` struct literal remains in `page_pipeline_test.go`.
+- [x] Confirm the Page type owns `navigation navigationController`.
+- [ ] Reconcile the user's test checkout with remote `main`: fetch and fast-forward/pull the latest main commit, then rerun the reported command. Do not reapply an already-present source fix.
+- [ ] If the same diagnostics persist after updating, capture `git rev-parse HEAD`, `git status --short`, and the exact local source around the reported lines; this will distinguish a stale checkout, uncommitted overwrite, or a different worktree.
+- [x] Keep changes on `main`, avoid extra files, and ignore CI results.
+
+**Implementation progress:** remote-source verification 100%; local checkout reconciliation and test verification pending. No tests were executed through the GitHub editing interface.
+
+---
+
 ## Stage 2630 — Complete navigation-controller field migration (2026-12-24)
 
 - [x] Trace the reported build failures to an incomplete Stage 2626 migration: `Page.navMu` and `Page.navSeq` no longer exist because synchronization and sequence state are owned by `Page.navigation`.
