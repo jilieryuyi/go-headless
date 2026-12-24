@@ -2497,3 +2497,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run adjacent nested-import, redirect-base, image-resource, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
 
 **本次状态：** 当前 `main` 的重定向嵌套 CSS Import 测试已使用共享 BrowserContext 初始化 helper。失败报告发生于 14:40，早于 fixture 标准化；当前源码仍保留完整的重定向、相对导入和资源 URL 断言。判定为旧 runner 快照问题，不修改生产逻辑、不新增测试文件。fresh build 与 Go 测试验证待执行。
+
+
+## 2026-12-24 — Canonical CSS import expansion after redirects failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects` in current `main` (approximately line 4114; supplied runner reports line 4109).
+- [x] Inspect its page setup: it uses `newInitializedPipelineTestPage(t, client, "css-import-redirect-alias-cache-test")` before navigation.
+- [x] Reconfirm the shared helper creates the Browser with `New(WithHTTPClient(client))`, obtains the Page through `browser.NewPage()`, registers cleanup, and only then installs the test-specific pipeline.
+- [x] Review the test's distinct redirect/cache semantics: both alias URLs are fetched to discover redirects; the canonical response is observed twice; its nested stylesheet is expanded/fetched once; cascade properties from both importing stylesheets and canonical/nested CSS are asserted.
+- [x] Compare report time (2026-12-24 14:40:21 +08:00) with the later fixture-normalization changes recorded above. Current `main` already uses the initialized helper; the failure predates that correction and occurs before redirects or canonical import expansion execute.
+- [x] Preserve the existing test and production redirect/import-cache behavior. No duplicate fixture modification or additional test file is justified by this stale BrowserContext initialization report.
+- [ ] Sync the runner checkout to exact latest `main`, rebuild the test binary, and rerun `TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects`.
+- [ ] If a fresh build still fails during localStorage initialization, record its exact commit and trace Page BrowserContext lifecycle into parser-session setup. If navigation proceeds, verify alias/canonical/nested hit counts and all computed style assertions.
+- [ ] After the focused test passes, run adjacent redirect alias cache, redirect-to-ancestor cycle, nested import, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
+
+**本次状态：** 当前 `main` 的 canonical import expansion 测试已使用共享完整初始化 helper；报告时间早于 fixture 标准化，且失败发生在重定向与缓存逻辑执行前。保留现有测试和生产实现，不新增测试文件。fresh build 与 Go 测试验证待执行。
