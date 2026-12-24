@@ -18548,3 +18548,58 @@ func TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument(t *testing
 		t.Fatalf("active parent content = %q, want replacement", got)
 	}
 }
+
+
+func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/nested":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/nested"); err != nil {
+		t.Fatalf("nested child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if grandchild.IsDetached() {
+		t.Fatal("grandchild unexpectedly detached before ancestor navigation")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child Navigate: %v", err)
+	}
+	if !grandchild.IsDetached() {
+		t.Fatal("grandchild remained attached after its ancestor Document was replaced")
+	}
+	if grandchild.Parent() != nil {
+		t.Fatal("detached grandchild retained a parent Frame")
+	}
+	if got := len(grandchild.Children()); got != 0 {
+		t.Fatalf("detached grandchild retained %d child Frames", got)
+	}
+	if got := child.Children(); len(got) != 0 {
+		t.Fatalf("replacement child retained %d descendants, want none", len(got))
+	}
+	if doc := child.Document(); doc == nil || doc.QuerySelector("p") == nil {
+		t.Fatal("child Frame did not expose its replacement Document")
+	}
+}
