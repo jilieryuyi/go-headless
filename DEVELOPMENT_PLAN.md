@@ -1924,3 +1924,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] 当前 CSS scanner / simple-block / case-sensitive / inheritance 回归组仍统一受本地 `page.go:1280` 未使用变量编译错误阻塞。取得本地 `page.go` 第 1270–1285 行及 `git diff -- page.go` 后再修复根因；不要继续对已能静态对应的 CSS 代码做无依据改动。
 
 - [x] 关联核查 `TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels`：测试覆盖自定义属性 `initial`（变为 guaranteed-invalid/缺失）、`inherit`（取父级计算值）和 `unset`（自定义属性按继承属性处理），并验证普通属性的 `var()` fallback 与 shorthand 展开。远程 `css.go` 已有对应分支：`applyCSSWideValue` 对 `--*` 的 initial 删除值、inherit 读取父级值、unset 按继承属性处理；计算样式在解析变量前先处理自定义属性。该测试本次同样未进入断言，仍被本地 `page.go:1280` 未使用变量错误阻塞；不据此判定功能通过或失败。
+
+- [x] 关联核查 `TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants`：测试在中间节点构造 `--tone/--accent` 与 `--spacing/--gap` 两组互相依赖的循环，验证循环属性回退到祖先计算值并继续传给后代，同时允许后代重新声明其中部分属性。远程 `computeNodeStyleCached` 会在解析本地候选前保存继承自定义属性快照；检测到 SCC 循环后删除循环成员并恢复该快照，之后后代从父级计算样式继承恢复值。该实现路径与测试预期一致，但测试本次未进入断言，不能记为通过。
+- [ ] CSS 自定义属性回归组的共同执行前置条件仍未满足：用户环境报告 `page.go:1280:2: declared and not used: doc`，而远程 `main` 同一行是注释、远程 `page.go` blob 为 `34768bf2967f7a61d399dafb928d4e91fbcba1ca`。这表明报错所对应的本地源码与当前远程文件不一致；在取得本地源码片段/HEAD/diff 前暂停重复追加相同阻塞条目和 CSS 实现改动。
