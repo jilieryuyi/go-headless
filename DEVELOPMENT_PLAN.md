@@ -1,3 +1,16 @@
+## Stage 2667 — Eval single-remove notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalElementRemoveNotifiesOnce`: one successful `Element.remove()` must detach the element and invoke the Page.OnChange callback exactly once.
+- [x] Correlate the `2, want 1` report with the same pre-fix `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` used by the Stage 2659–2666 notification failures.
+- [x] Re-audit latest `page.go`: its only `setMutationObserver` calls clear observers during document retirement/close; there is no active-document duplicate observer registration.
+- [x] Re-audit latest `javascript.go`: the parser session has exactly one `doc.onChange =` hook for forwarding document mutations.
+- [ ] Rebuild the test binary from current `main` and rerun this test plus the focused DOM notification group; the supplied stale executable does not exercise the current fix.
+- [ ] Record exact fresh-build local test output. CI remains out of scope.
+
+**Implementation progress:** single-remove contract inspection 100%; stale-binary correlation 100%; observer-registration audit 100%; parser-hook audit 100%; fresh-build verification 0%. No further production change is warranted from this stale-runner result. Keep related tests in `page_test.go`; no new test file.
+
+---
+
 ## Stage 2666 — Eval prepend/replace notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalElementPrependAndReplaceChild` in `page_test.go`: invalid arguments and replacement of a detached old child must not mutate; one successful prepend and one successful replace must emit two notifications.
