@@ -1237,6 +1237,40 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 }
 
 
+func TestCSSNestedNotFunctionalPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card { color: red; }
+		.card:not(:not(#excluded)) { color: blue; }
+	</style>
+	<div id="excluded" class="card"></div>
+	<div id="other" class="card"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, tc := range []struct { selector, wantID string }{
+		{".card:not(:not(#excluded))", "excluded"},
+		{".card:not(:not(.missing))", ""},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if tc.wantID == "" {
+			if got != nil { t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id")) }
+			continue
+		}
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	style, err := doc.ComputedStyle("#excluded")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("nested :not() specificity/cascade color = %q, want blue", got)
+	}
+	style, err = doc.ComputedStyle("#other")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("non-matching nested :not() color = %q, want red", got)
+	}
+}
+
 func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card { color: red; }
