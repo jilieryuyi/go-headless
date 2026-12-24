@@ -18953,3 +18953,64 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 		t.Fatal("Page.Close did not detach both child and grandchild Frames")
 	}
 }
+
+
+// Stage 2801: closing the Page reentrantly from the child document's request
+// observer must prevent that candidate from reaching the Frame commit boundary.
+func TestPageCloseFromChildNavigationRequestObserverPreventsCommit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body>candidate child</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+	if stableDocument == nil || stableURL != server.URL+"/stable" {
+		t.Fatalf("stable child snapshot = (%p, %q)", stableDocument, stableURL)
+	}
+
+	closeCalls, laterObservers := 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL == nil || request.URL.Path != "/candidate" { return }
+		closeCalls++
+		if err := page.Close(); err != nil {
+			t.Errorf("Page.Close from child request observer: %v", err)
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil && request.URL.Path == "/candidate" { laterObservers++ }
+	})
+
+	err = child.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("child navigation succeeded after Page.Close in its request observer") }
+	if closeCalls != 1 { t.Fatalf("Page.Close observer calls = %d, want 1", closeCalls) }
+	if laterObservers != 0 {
+		t.Fatalf("request observers after reentrant Page.Close = %d, want 0", laterObservers)
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("candidate navigation replaced the last committed child snapshot after Page.Close")
+	}
+	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
+}

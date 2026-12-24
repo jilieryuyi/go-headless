@@ -5128,3 +5128,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally; update validation statuses only from actual local results. Ignore all CI results.
 
 **Progress:** 80%. The concurrent nested-navigation regression and plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2801 — Reject child navigation when Page.Close wins during request observation (2026-12-24)
+
+- [x] Add a deterministic regression that calls Page.Close reentrantly from the candidate child document's OnRequest observer.
+- [x] Verify the candidate Navigate returns an error and cannot commit after shutdown.
+- [x] Verify later request observers are not dispatched after Page.Close.
+- [x] Verify the last committed child Document and URL remain unchanged and the Frame is detached.
+- [x] Keep the regression in page_test.go with the existing Page.Close and child Frame lifecycle coverage.
+- [ ] Run the focused Stage 2801 test locally.
+- [ ] Run go test ./... -json -timeout=300s locally and update validation statuses only from actual local results. Ignore all CI results.
+
+**Progress:** 80%. The deterministic shutdown/observer race regression and plan entry are committed to main; local execution and validation remain pending.
