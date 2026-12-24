@@ -1,3 +1,16 @@
+## Stage 2620 — Correct Storage regression test variable scope (2026-12-24)
+
+- [x] Re-evaluate the follow-up compiler diagnostics against the actual Go lexical scopes: the preceding `value, err` inside the `for` body is scoped to that body and is not available after the loop.
+- [x] Declare `value, err` with `:=` at the first use after the loop (the inherited Storage method collision regression).
+- [x] Reuse those function-scope variables with `=` for subsequent Storage evaluations, including the post-`preventExtensions` read.
+- [x] Keep all coverage in the existing `page_test.go`; no test files or assertions added/removed.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`. No Go tests were executed through the GitHub editing interface.
+
+**Implementation progress:** both reported scope/declaration errors corrected in source (100%); compilation and test verification pending.
+
+---
+
 ## Stage 2619 — Fix Storage isolation test short-declaration build error (2026-12-24)
 
 - [x] Trace the reported `page_test.go:14625:13: no new variables on left side of :=` to the Storage context/page-isolation regression test.
