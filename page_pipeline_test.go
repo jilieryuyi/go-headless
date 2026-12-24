@@ -6852,14 +6852,13 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	var runtimes []any
 	var documents []*Document
 	var sources []string
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-session-reuse-test")
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 		runtimes = append(runtimes, execution.Runtime)
 		documents = append(documents, execution.Document)
 		sources = append(sources, execution.Source)
 		return nil
-	})}}
+	})
 	session, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer session.owner.close()
