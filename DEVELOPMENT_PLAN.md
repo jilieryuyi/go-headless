@@ -8,8 +8,10 @@
 - [x] Keep all coverage in existing `page_test.go`; no production Storage behavior change and no new test file.
 - [x] Correlate the supplied runner report (`TestPageJavaScriptWebStorageNamedAndIndexedProperties`, started 2026-12-24 16:20:28 +08:00) with the current `main` head: commit `27ea775939b3d59a250591009327417a6d4d8781` was committed at 16:25:57 +08:00 and contains the corrected assertions. The report predates that commit, so it is a stale-snapshot signal rather than a failure of the current assertions; fresh local verification remains pending.
 - [ ] Rebuild the updated `main` commit and rerun `TestPageJavaScriptWebStorageNamedAndIndexedProperties`, then run the Storage binding, method receiver, context isolation, and Proxy removal/materialization tests. Record exact fresh local output; ignore CI results.
+- [x] Attempt to obtain a fresh local checkout of `main` for verification. The execution environment cannot resolve `github.com` (`git clone` failed with `Could not resolve host: github.com`); no repository checkout exists locally, so Go tests cannot honestly be reported as run. GitHub Actions/CI results are intentionally not consulted.
+- [ ] Resume the focused Go test run as soon as a local checkout or network-capable execution environment is available; do not treat the infrastructure blocker as a passing test.
 
-**Implementation progress:** Storage Proxy/Storage API semantics audit 100%; join-coercion diagnosis 100%; focused assertion corrections 100%; fresh-build verification 0%. The reported mismatches are addressed as test-expression issues; no production change was justified by the inspected implementation.
+**Implementation progress:** Storage Proxy/Storage API semantics audit 100%; join-coercion diagnosis 100%; focused assertion corrections 100%; fresh-build verification 0% (blocked: no local checkout and outbound DNS unavailable). Overall Stage 2683 implementation/review 80%; verification remains outstanding. The reported mismatches are addressed as test-expression issues; no production change was justified by the inspected implementation.
 
 ---
 
