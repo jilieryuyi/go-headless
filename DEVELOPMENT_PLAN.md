@@ -5635,3 +5635,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run all three named function-end tests together after the package compiles, then adjacent CSS tokenizer/function-value tests and the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Current remote source does not reproduce the reported compiler error, and the supplied test has not reached execution. No speculative JavaScript or CSS edit is justified until the test runner's source revision is identified.
+
+
+## Stage 2839 — Reconcile functional-comment cascade test with parser Runtime constructor compile fix (2026-12-24)
+
+- [x] Classify `TestCSSFunctionalCommentSelectorsReachStylesheetCascade` as blocked before test execution: the supplied output reports `undefined: err` at `javascript.go:459` and `javascript.go:498`, so it contains no CSS assertion failure.
+- [x] Trace both diagnostics to the parser Runtime owner constructor's captured `err` variable. The callback arguments were evaluated in a scope where the short-declared `err` from the constructor assignment was not yet in scope.
+- [x] Verify that commit `403d70bfb46f7f467a6ceb9af394b933165fd574` already fixes the defect on `main`: it uses the distinct declaration `owner, ownerErr := newPageRuntimeOwnerForGeneration(...)` and checks `ownerErr` after the call. The subsequent `owner.doForGeneration` keeps its own scoped `err`.
+- [x] Verify current `main` HEAD `1db54e88144354edabb2ee04e828edbf03cf0dce` contains that fixed `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3`; do not reapply or alter the already-correct production fix.
+- [ ] Ensure the local test runner is synchronized to this current `origin/main` commit (preserving local changes), then capture its HEAD and the actual `javascript.go` lines around the constructor before testing.
+- [ ] Run `go test -count=1 -run=^TestCSSFunctionalCommentSelectorsReachStylesheetCascade$ -v -parallel=1 -timeout=1m0s .` against the synchronized checkout; if it passes compilation, run the adjacent functional-comment selector tests together and then the full local Go suite. Ignore all CI results.
+
+**Progress:** 70%. The reported build defect is already fixed in current `main`; the failing run is from a checkout that does not contain that fix (or otherwise differs from the current branch snapshot). No CSS implementation change is justified by a test that never compiled. Local focused/full-suite verification remains outstanding.
