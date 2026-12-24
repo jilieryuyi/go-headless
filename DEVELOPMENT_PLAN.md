@@ -1,3 +1,16 @@
+## Stage 2701 — CSS :has() nested :scope context preservation (2026-12-24)
+
+- [x] Audit relative-selector candidate matching and identify a concrete context bug: the old anchor handling removed the first literal `:scope` substring from a compound, so `:is(:scope)`, `:where(:scope)`, and `:not(:scope)` were not evaluated with the `:has()` anchor as their scope.
+- [x] Replace the special-case substring deletion with a token-aware rewrite before the existing compound matcher: `:scope` becomes `*` for the anchor and an always-false `:not(*)` for non-anchor candidates, preserving nested functional-pseudo semantics without adding a second matcher.
+- [x] Ensure the rewrite skips CSS escapes, quoted strings, comments, and attribute-selector contents so literal text such as `[data-value=":scope"]` is not treated as a scope pseudo-class.
+- [x] Add focused regression coverage in the existing `css_test.go` for nested `:is()`, `:where()`, `:not()`, nested negation, and attribute-string preservation; exercise both anchor fixtures and keep tests grouped with CSS selector coverage.
+- [ ] Execute the focused `:has()`/relative-selector tests and the full CSS test group locally; no local checkout is available in this editing session. Ignore CI and do not claim test success from static review.
+- [ ] Review broader functional-pseudo combinations and escaped/comment-separated pseudo-token boundaries after executable verification.
+
+**Implementation progress:** defect isolation 100%; production fix committed 100%; regression test authoring 100%; executable verification 0% (local checkout unavailable; CI ignored). Stage remains in progress until local tests run.
+
+---
+
 ## Stage 2700 — CSS custom-property dependency graph and nested-fallback cycle audit (2026-12-24)
 
 - [x] Trace `findCSSCustomPropertyCycles`: dependency edges are collected from every `var()` reference, including references inside fallback arguments; missing targets are excluded and duplicate edges are deduplicated.
