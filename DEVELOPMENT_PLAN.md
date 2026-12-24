@@ -5954,3 +5954,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Existing test coverage and parser control flow have been audited; no production edit or duplicate test file is warranted from a compile-only failure. Checkout reconciliation and actual focused/full-suite test execution remain outstanding.
+
+
+## Stage 2862 — :has() descendant-combinator backtracking across nested compounds (2026-12-24)
+
+- [x] Locate `TestCSSHasDescendantCombinatorBacktracksAcrossNestedCompounds` in the existing `css_test.go`, adjacent to related :has() matching and specificity tests.
+- [x] Trace the fixture: `.outer > .middle .target` must not commit to the nearest nested `.middle`; it must backtrack to the outer `.middle` whose parent is `.outer`.
+- [x] Inspect `matchesCSSRelativeSelector`: descendant combinators enumerate candidate ancestors and recursively test the preceding compound; memoization keys each `(node, selector index)` state, allowing a failed inner candidate and a successful outer candidate to coexist.
+- [x] Confirm the search stops at the :has() anchor, preventing the descendant combinator from escaping its scope.
+- [x] Confirm the supplied invocation fails during package compilation at local `javascript.go:459:9` and `:498:5`, before the test body executes; this is not evidence of a matcher assertion failure.
+- [x] Recheck remote `main` `javascript.go`: the owner creation error is named `ownerErr`, while the later `err` is locally declared by the `if` initializer; the diagnostic still indicates a different local checkout.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test together with `TestCSSHasDescendantCombinatorDoesNotEscapeAnchor`, sibling backtracking tests, and the existing long-chain / nested-functional :has() tests.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. The matcher’s descendant search and per-state memoization statically support the backtracking scenario, and no implementation defect is demonstrated by the compile-only report. Local checkout reconciliation and executable focused/full-suite validation remain outstanding.
