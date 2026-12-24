@@ -13,7 +13,7 @@ func TestJSDOMBridgeRejectsForeignAndPlainObjects(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	runtime := js.New()
-	bridge := newJSDOMBridge(runtime, document)
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil { t.Fatalf("install bridge: %v", err) }
 
 	element := document.GetElementByID("target")
@@ -42,7 +42,7 @@ func BenchmarkJSDOMBridgeRealmInitialization(b *testing.B) {
 		document, err := parseDocument(strings.NewReader(markup))
 		if err != nil { b.Fatal(err) }
 		runtime := js.New()
-		bridge := newJSDOMBridge(runtime, document)
+		bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
 		if err := bridge.install(); err != nil { b.Fatal(err) }
 		for _, element := range document.GetElementsByTagName("div") {
 			bridge.elementValue(element)
