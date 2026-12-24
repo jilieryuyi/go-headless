@@ -1041,7 +1041,7 @@ window.asyncObservedDOMContentLoaded = window.domContentLoadedObserved === true;
 	defer server.Close()
 	defer release()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "async-load-wait-test")}
+	page := newInitializedPipelineTestPage(t, client, "async-load-wait-test")
 	navigationDone := make(chan error, 1)
 	go func() { navigationDone <- page.Navigate(context.Background(), server.URL+"/index.html") }()
 	select {
@@ -1086,7 +1086,7 @@ func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "script-cancel-navigation-test")}
+	page := newInitializedPipelineTestPage(t, client, "script-cancel-navigation-test")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	navigationDone := make(chan error, 1)
@@ -1141,7 +1141,8 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 		}
 		return ctx.Err()
 	})
-	page := &Page{client: client, pipeline: pipeline}
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
+	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
