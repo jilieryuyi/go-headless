@@ -7219,3 +7219,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. The failing path is isolated to child-frame detachment during a blocked nested CSS import; the Page.Close subcase passes. Added assertions now distinguish failed frame-tree detachment from a missing in-flight cancellation registration. Runtime validation is still required before claiming the cancellation defect is fixed.
 
 **Validation status:** Static source review and GitHub commit verification only. No Go tests executed; CI results are intentionally ignored.
+ 
+## Stage 2940 — Isolate child parser Runtime retention after iframe removal (2026-12-25)
+
+- [x] Trace the failing lifecycle test from iframe removal through the Document mutation observer, frame-tree reconciliation, detached-frame navigation invalidation, and parser Runtime retirement.
+- [x] Verify the retirement helper is intended to clear both `parserSession` and `runtimeCancel` even when no navigation cancellation function remains registered after a successful commit.
+- [x] Extend the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to assert the Frame is marked detached immediately after iframe removal, before checking Runtime fields.
+- [x] Keep the diagnostic assertion in the existing `page_test.go`; no new test file.
+- [ ] Run the focused test to determine whether the failure is in frame-tree detachment or in detached Runtime retirement.
+- [ ] Based on that result, fix the responsible lifecycle path and add an assertion that the retired Runtime owner has exited.
+- [ ] Run adjacent child-frame removal, replacement, Page.Close, and CSS import cancellation tests.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 35%. Static inspection shows the retirement helper should clear a committed child Runtime independently of whether an in-flight navigation cancel function is still present. The added assertion will distinguish failure to detach from failure to retire the Runtime. No runtime validation has been performed.
+
+**Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
