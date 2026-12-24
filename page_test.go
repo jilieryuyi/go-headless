@@ -14799,6 +14799,7 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`(() => { Object.defineProperty(localStorage, 'toString', { value: 'shadow', configurable: true }); const own = Object.prototype.hasOwnProperty.call(localStorage, 'toString'); const value = localStorage.toString; delete localStorage.toString; return [own, value, typeof localStorage.toString].join(':'); })()`, "true:shadow:function"},
 		{`(() => { localStorage.clear(); localStorage.setItem('alpha', 'A'); localStorage.beta = 'B'; localStorage.setItem('gamma', 'G'); localStorage.alpha = 'A2'; localStorage.removeItem('gamma'); localStorage.setItem('gamma', 'G2'); Object.defineProperty(localStorage, 'delta', { value: 'D', writable: true, enumerable: true, configurable: true }); Object.defineProperty(localStorage, 'beta', { value: 'B2' }); const order = [localStorage.key(0), localStorage.key(1), localStorage.key(2), localStorage.key(3)].join(','); const beta = Object.getOwnPropertyDescriptor(localStorage, 'beta'); localStorage.setItem('partial', 'P'); Object.defineProperty(localStorage, 'partial', { value: 'P2' }); const partial = Object.getOwnPropertyDescriptor(localStorage, 'partial'); localStorage.setItem('readonly', 'R'); Object.defineProperty(localStorage, 'readonly', { writable: false }); const readonly = Object.getOwnPropertyDescriptor(localStorage, 'readonly'); const setReadonly = Reflect.set(localStorage, 'readonly', 'changed'); const readonlyBacking = localStorage.getItem('readonly'); localStorage.setItem('hidden', 'H'); Object.defineProperty(localStorage, 'hidden', { enumerable: false }); const hidden = Object.getOwnPropertyDescriptor(localStorage, 'hidden'); Object.defineProperty(localStorage, 'newConfig', { value: 'N', configurable: true }); const fresh = Object.getOwnPropertyDescriptor(localStorage, 'newConfig'); const result = [order, localStorage.getItem('alpha'), beta.value, beta.writable, beta.enumerable, beta.configurable, partial.value, partial.writable, partial.enumerable, partial.configurable, readonly.value, readonly.writable, readonly.enumerable, readonly.configurable, setReadonly, readonlyBacking === null, hidden.value, hidden.writable, hidden.enumerable, hidden.configurable, fresh.value, fresh.writable, fresh.enumerable, fresh.configurable].join(':'); localStorage.clear(); localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero'); return result; })()`, "alpha,beta,gamma,delta:A2:B2:true:true:true:P2:true:true:true:R:false:true:true:false:true:H:true:false:true:N:false:false:true"},
 		{`(() => { localStorage.setItem('freezeA', 'one'); localStorage.setItem('freezeB', 'two'); const count = Reflect.ownKeys(localStorage).length; Object.preventExtensions(localStorage); return [Object.isExtensible(localStorage), localStorage.freezeA, localStorage.freezeB, Reflect.ownKeys(localStorage).includes('freezeA'), Reflect.ownKeys(localStorage).length === count, localStorage.getItem('freezeA') === null].join(':'); })()`, "false:one:two:true:true:false"},
+		{`(() => { localStorage.clear(); localStorage.setItem('deleteProbe', 'remove'); localStorage.setItem('keepProbe', 'keep'); delete localStorage.deleteProbe; return [localStorage.length, localStorage.getItem('deleteProbe') === null, localStorage.getItem('keepProbe')].join(':'); })()`, "1:true:keep"},
 		{`Reflect.set(localStorage, 'lateKey', 'late')`, "false"},
 		{`Reflect.defineProperty(localStorage, 'lateKey', { value: 'late' })`, "false"},
 		{`(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:true:true:true"},
@@ -14828,20 +14829,6 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 			if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok) }
 		}
 	}
-	// The final preventExtensions regression case intentionally clears the
-	// shared area. Seed two keys specifically for the following delete/length
-	// assertions so they test deletion rather than the previous case's cleanup.
-	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
-		t.Fatalf("seed Storage keys for named-property deletion: %v", err)
-	}
-	if _, err := page.Eval(context.Background(), `delete localStorage.alpha; 'alpha' in localStorage`); err != nil {
-		t.Fatalf("delete Storage named property: %v", err)
-	}
-	if _, ok := local.GetItem("alpha"); ok { t.Fatal("deleting a named Storage property did not remove the backing key") }
-	if value, err := page.Eval(context.Background(), `localStorage.length`); err != nil {
-		t.Fatal(err)
-	} else if got := fmt.Sprint(value); got != "1" { t.Fatalf("Storage length after delete = %q, want 1", got) }
-
 	// An own property may shadow an inherited Storage method, but deleting
 	// that own property must expose the prototype method again.
 	value, err := page.Eval(context.Background(), `localStorage.setItem = 'shadow'; delete localStorage.setItem; typeof localStorage.setItem`)
