@@ -919,7 +919,7 @@ func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) 
 	client := server.Client()
 	pipeline := newPagePipeline(client, "pipeline-test")
 	pipeline.maxNavigationBytes = int64(len(html) + len(stylesheet) - 1)
-	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
 		t.Fatal("Navigate succeeded after aggregate HTML+stylesheet bytes exceeded the navigation budget")
@@ -1142,7 +1142,7 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 		}
 		return ctx.Err()
 	})
-	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
+	page := newInitializedPipelineTestPage(t, client, "document-parser-boundary-test")
 	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
