@@ -201,7 +201,7 @@ func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 			http.Redirect(w, r, "/final", http.StatusFound)
 			return
 		}
-		_, _ = w.Write([]byte("<html><body>main frame ready</body></html>"))
+		_, _ = w.Write([]byte("<html><head><title>Main frame ready</title></head><body>main frame ready</body></html>"))
 	}))
 	defer server.Close()
 
@@ -226,8 +226,8 @@ func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	if page.URL() != wantURL { t.Fatalf("Page URL = %q, want %q", page.URL(), wantURL) }
 	if got, err := page.Title(); err != nil {
 		t.Fatalf("read committed main-frame document: %v", err)
-	} else if got != "" {
-		t.Fatalf("unexpected document title = %q", got)
+	} else if got != "Main frame ready" {
+		t.Fatalf("committed main-frame title = %q, want Main frame ready", got)
 	}
 
 	if err := page.Close(); err != nil { t.Fatal(err) }
