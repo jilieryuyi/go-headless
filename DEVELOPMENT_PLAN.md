@@ -6944,3 +6944,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 40%. This ordering change removes a known source of observer delay, but the unchanged failures still need targeted validation before the lifecycle issue can be considered resolved.
 
 **Validation status:** Code committed to main; Go tests have not been executed in this environment.
+
+
+## Stage 2922 — Reconcile iframe ownership without the Page Runtime lock (2026-12-25)
+
+- [x] Inspect the exact regression tests: host-side `Element.RemoveChild` expects parser Runtime retirement and navigation cancellation before the method returns.
+- [x] Identify why Stage 2920/2921 could still defer retirement: the observer used `jsMu.TryLock`, and on contention it launched a goroutine, violating the synchronous detach contract.
+- [x] Replace the observer's `jsMu` dependency with direct frame-tree reconciliation under `frameMu`.
+- [x] Guard stale observers by checking `mainFrame.document == document` while holding `frameMu`; this prevents an observer from a superseded Document from rebuilding the active tree.
+- [x] Release `frameMu` before canceling child navigation or retiring parser Runtime owners.
+- [ ] Run the three reported child-frame regressions.
+- [ ] Run iframe insertion/removal/reinsertion, retained-child navigation, and concurrent child navigation tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 65%. The prior observer path could fall back to asynchronous reconciliation whenever `jsMu` was occupied, which is incompatible with the tests' immediate post-`RemoveChild` assertions. The new path avoids the Page Runtime lock and performs structural detach reconciliation synchronously, while preserving a document-identity guard and releasing `frameMu` before cancellation/owner shutdown.
+
+**Validation status:** Committed to main. Go tests have not been run in this environment; no pass is claimed.
