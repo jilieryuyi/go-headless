@@ -6094,3 +6094,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. The target test is present, and source-level tracing supports its expected specificity result; no CSS implementation defect is established by the supplied output. The repeated compiler diagnostics point to a checkout that is behind the remote `main` fix. No speculative production change was made; executable validation remains pending.
+
+## Stage 2871 — :has() escaped string line continuations (2026-12-24)
+
+- [x] Locate `TestCSSHasEscapedStringLineContinuations` in the existing `css_test.go`; retain the regression alongside the existing :has() string and delimiter tests. No new file added.
+- [x] Confirm the supplied test command fails during package compilation with the same stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics, before the CSS test executes.
+- [x] Re-fetch current remote `main/javascript.go` and verify the previously corrected `rejectionHandlerErr` and `runtimeNotifierErr` identifiers remain present.
+- [x] Trace escaped LF and CRLF handling through `splitCSS`, `tokenizeCSSSelector`, `findCSSFunctionEnd`, `findCSSAttributeSelectorEnd`, and `parseCSSAttributeSelector`: each consumes a backslash-newline continuation as one escape and does not terminate the quoted string or expose embedded comma/bracket/parenthesis delimiters.
+- [x] Verify `decodeCSSString` removes escaped LF/CRLF continuations from the attribute value, while unescaped LF/CRLF are rejected by the quoted-value and attribute-boundary scanners.
+- [x] Verify both `:is()` and `:where()` paths normalize their selector-list arguments through the same attribute-string decoding and validation path.
+- [ ] Synchronize the test-runner checkout to the current `main` commit and verify the stale undefined-`err` diagnostics disappear.
+- [ ] Run `TestCSSHasEscapedStringLineContinuations` and adjacent :has() quoted-string, escaped-delimiter, and malformed-newline regression tests locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Source-level tracing covers both LF and CRLF line continuations, nested functional pseudo-classes, quoted attribute boundaries, and malformed unescaped newlines. The supplied output still does not execute the target test and does not establish a CSS defect. No speculative code change was made; synchronization and executable validation remain pending.
