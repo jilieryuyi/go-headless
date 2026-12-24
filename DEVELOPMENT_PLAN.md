@@ -32,23 +32,36 @@
 
 ---
 
+## Stage 2743 — Establish tuple-origin comparison groundwork for Frame access (2026-12-24)
+
+- [x] Add a URL tuple-origin comparator for HTTP(S) documents. It compares normalized scheme/host and effective port (including default 80/443), and rejects opaque/non-network URLs rather than accidentally treating identical opaque URL strings as same-origin.
+- [x] Add focused table-driven coverage in the existing `page_test.go` for same-origin paths, host casing, default and non-default ports, scheme/host mismatches, and opaque `about:blank` / `data:` URLs.
+- [ ] Await user local `go test ./... -json -timeout=300s` verification for the new origin comparator tests. Ignore CI results.
+- [ ] Model each Frame's effective origin, including initial `about:blank` inheritance from its parent and origin replacement on successful navigation commit.
+- [ ] Add same-origin `contentWindow` / `contentDocument` exposure through a constrained WindowProxy; deny cross-origin DOM/runtime access and do not pass direct child Runtime objects across owner goroutines.
+- [ ] Cover nested frames, redirects, default ports, detached frames, and parent-origin changes in existing Page/Frame tests.
+
+**Progress:** tuple-origin comparison helper 100% implemented; comparator regression coverage 100% authored / pending local verification; Frame origin inheritance and WindowProxy enforcement 0%.
+
+---
+
 ## Stage 2742 — Lock down request-aware script fetch contracts (2026-12-24)
 - [x] Isolate caller-owned request headers in `fetchScriptResourceWithRequest`: clone the `http.Header` map before applying default `Accept: */*`, avoiding mutation of caller state.
 - [x] Add a focused subtest to the existing `page_test.go` covering zero-value `ResourceKind` defaulting to `ResourceKindClassicScript`, default method/Accept behavior, preservation of custom headers, and no mutation of the caller's Header map.
-- [ ] Await user local `go test ./... -json -timeout=300s` verification for this additional regression and the prior compiler fixes. Ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the caller-header isolation fix and zero-value request regression were committed. This validates the Stage 2742 additions and the earlier compiler fixes; ignore CI results.
 - [!] The same two compiler diagnostics were reported again after the fixes were committed. Checked the live `main` branch at `56ab19907b7474b010fc0f899855f78f2b807f9c`: `javascript.go` no longer contains `resourceRequest.Kind == ""` and instead compares against `ResourceKindDocument`; `page.go` no longer uses the shadowing `:=` and assigns to the outer `source`. The reported build therefore appears to have used a checkout/snapshot older than the current remote `main`; do not add duplicate source changes until the tested checkout is confirmed.
 - [ ] Re-run after syncing local `main` to the verified commit above; if the diagnostics persist at that exact HEAD, provide `git status --short` and the two source excerpts so the mismatch can be isolated.
 - [x] Fix compiler error in `fetchScriptResourceWithRequest`: `ResourceKind` is a typed enum (`uint8`), not a string; its zero value is `ResourceKindDocument`. The script-only helper now recognizes that zero value before applying `ResourceKindClassicScript`.
 - [x] Fix child Frame source shadowing: assign the fetched body into the outer `source` variable so it remains available to the parser-blocking `session.Execute` call after the external-fetch branch.
-- [ ] Await user local `go test ./... -json -timeout=300s` verification for both compile fixes and the Stage 2742 request metadata regression. Ignore CI results.
+- [x] User-reported full-suite pass covers the compiler fixes and Stage 2742 request metadata regression. Ignore CI results.
 
 - [x] Add focused coverage in the existing `page_test.go` for the shared request-aware fetch primitive rather than creating a new test file.
 - [x] Assert preservation of Frame-specific initiator and request order, classic-script kind, HTTP method, custom headers, tight remaining-source byte limit, redirect final URL, and fetched response body.
-- [ ] Await user local `go test ./... -json -timeout=300s` verification for the newly added regression. Ignore CI results.
+- [x] User-reported full-suite pass includes the new request-header isolation and zero-value defaulting regression. Ignore CI results.
 - [ ] After verification, resume navigation-neutral parser-blocking scheduler extraction; keep async/defer out of scope until child event-loop scheduling is defined.
 - [ ] Then design same-origin WindowProxy/contentWindow and contentDocument access with inherited-origin handling for initial about:blank and strict cross-origin denial; do not expose direct Runtime objects across Frame owners.
 
-**Progress:** request metadata regression 100% authored; caller Header isolation fix 100% implemented; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
+**Progress:** request metadata regression 100% authored and user-verified; caller Header isolation fix 100% implemented and user-verified; scheduler extraction and same-origin WindowProxy work remain follow-up items.
 
 ---
 
