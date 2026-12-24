@@ -633,12 +633,10 @@ func executeChildFrameParserScripts(
 				continue
 			}
 			scriptURL := finalURL.ResolveReference(reference)
-			headers := make(http.Header)
-			headers.Set("Accept", "*/*")
-			loaded, fetchErr := page.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+			fetched, fetchErr := fetchScriptResourceWithRequest(ctx, page.pipeline.fetcher, page.pipeline.maxResourceBytes, ResourceRequest{
 				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
-				Order: order, Method: http.MethodGet, Header: headers, node: node,
-			}, int64(perScriptLimit), budget)
+				Order: order, Method: http.MethodGet, Header: make(http.Header), node: node,
+			}, budget, int64(perScriptLimit))
 			if fetchErr != nil {
 				if ctx.Err() != nil {
 					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
@@ -648,24 +646,28 @@ func executeChildFrameParserScripts(
 				}
 				continue
 			}
-			if loaded == nil {
-				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, errResourceFetcherEmptyResponse); reportErr != nil {
+			source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
+				func(request *http.Request, response *http.Response, body []byte) {
+					page.notifyFrameRequest(request, response, body, frame, sequence)
+				},
+				func(_ *url.URL, cause error) error {
+					return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
+				},
+			)
+			if commitErr != nil {
+				if ctx.Err() != nil {
+					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
+				}
+				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, commitErr); reportErr != nil {
 					return resources, reportErr
 				}
 				continue
 			}
-			resources = append(resources, loaded)
-			page.notifyLoadedFrameResource(loaded, scriptURL, headers, frame, sequence)
-			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				httpErr := fmt.Errorf("%w: unexpected HTTP status %d for %s", errScriptHTTPStatus, loaded.StatusCode, scriptURL.Redacted())
-				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, httpErr); reportErr != nil {
-					return resources, reportErr
+			resources = append(resources, fetched.resource)
+			if sourceURL != "" {
+				if parsedSourceURL, parseErr := url.Parse(sourceURL); parseErr == nil {
+					recordURL = parsedSourceURL
 				}
-				continue
-			}
-			source = string(loaded.Body)
-			if loaded.FinalURL != nil {
-				recordURL = cloneURL(loaded.FinalURL)
 			}
 		}
 		record := ScriptRecord{
