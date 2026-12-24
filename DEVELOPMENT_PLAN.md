@@ -1,3 +1,16 @@
+## Stage 2713 — Repair Web Storage cleanup-dependent fixtures (2026-12-24)
+
+- [x] Trace `Storage length after delete = 0`: the preceding final regression case deliberately calls `localStorage.clear()`, so the delete assertion had no remaining key to delete. Seed `alpha` and `0` immediately before the deletion/length assertions; the test now verifies that deleting one of two entries leaves exactly one.
+- [x] Correct cross-page frozen Storage clear serialization from `undefined:undefined:0` to `::0`, matching JavaScript `Array.prototype.join()` for two undefined values.
+- [x] Re-read current `main` CSS regression fixture: it already expects only the baseline rule for an invalid ordinary stylesheet selector list. The newly supplied failure message still says "baseline plus surviving valid rule", which is not the assertion in current `main`; treat it as evidence of a stale test checkout, not a reason to revert the corrected CSS semantics.
+- [ ] Run focused Web Storage and CSS tests against latest `main`, then `go test ./...`; ignore CI results.
+- [ ] If Web Storage deletion still leaves length 0 after fixture seeding, investigate Proxy delete trap and storage key ordering with the complete fresh test output.
+- [ ] Review the 15 omitted failures when full test names and diagnostics are available.
+
+**Implementation progress:** Web Storage deletion fixture 100%; frozen clear expectation 100%; CSS current-main comparison 100%; executable verification 0%. Stage remains in progress pending local Go test execution.
+
+---
+
 ## Stage 2712 — Align nested :has() stylesheet fixture with unforgiving selector lists (2026-12-24)
 
 - [x] Inspect the new `TestCSSHasNestedHasRecoveryBoundaries` failure and distinguish forgiving selector parsing inside `:is()`/`:where()` from ordinary stylesheet style-rule selector lists.
