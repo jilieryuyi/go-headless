@@ -15212,11 +15212,11 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
-			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+			_, _ = w.Write([]byte(`<html><body><script>globalThis.parentOnly = "parent"</script><iframe></iframe></body></html>`))
 		case "/child":
 			_, _ = w.Write([]byte(`<html><body><script>document.body.setAttribute("data-inline", "ran")</script><script src="/child.js"></script></body></html>`))
 		case "/child.js":
-			_, _ = w.Write([]byte(`document.body.setAttribute("data-external", "ran")`))
+			_, _ = w.Write([]byte(`globalThis.childOnly = "child"; document.body.setAttribute("data-external", "ran")`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -15241,6 +15241,12 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 	}
 	if child.parserSession == nil || len(child.parserSession.executedNodes) != 2 {
 		t.Fatalf("child parser session executed %d scripts, want 2", len(child.parserSession.executedNodes))
+	}
+	if value, evalErr := page.Eval(context.Background(), `typeof childOnly`); evalErr != nil || value != "undefined" {
+		t.Fatalf("child global leaked into parent Runtime: typeof childOnly = %#v, %v", value, evalErr)
+	}
+	if value, evalErr := page.Eval(context.Background(), `parentOnly`); evalErr != nil || value != "parent" {
+		t.Fatalf("parent Runtime was disturbed by child scripts: parentOnly = %#v, %v", value, evalErr)
 	}
 }
 
