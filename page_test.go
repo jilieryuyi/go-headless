@@ -7376,10 +7376,16 @@ func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 			() => root.appendChild("child"),
 			() => root.appendChild(42),
 			() => root.appendChild({}),
+			() => root.appendChild(true),
+			() => root.appendChild(Symbol("child")),
+			() => root.appendChild(() => {}),
 			() => root.removeChild(null),
 			() => root.removeChild(undefined),
 			() => root.removeChild("child"),
 			() => root.removeChild({}),
+			() => root.removeChild(false),
+			() => root.removeChild(Symbol("child")),
+			() => root.removeChild(() => {}),
 		];
 		return invalid.every(expectTypeError) &&
 			root.childElementCount === 1 &&
