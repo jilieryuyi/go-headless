@@ -1,3 +1,19 @@
+## Stage 2671 — Eval partial DOM mutations after script exception (2026-12-24)
+
+- [x] Inspect `TestPageEvalPartialDOMMutationsNotifyAfterScriptException` in the existing `page_test.go`: `setAttribute` and `textContent` mutations complete before a thrown exception; the final DOM state persists and exactly two mutation notifications are expected.
+- [x] Correlate the reported `4, want 2` with Stages 2669–2670: the supplied executable is again the identical pre-fix binary `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`; it is not evidence about the latest `main` source.
+- [x] Audit current `Page.Eval`: it drains the shared pending queue after the Runtime request regardless of whether the script returns normally or with an exception; the error is returned only after the drain.
+- [x] Audit `Document.notifyChange`: document-local `onChange` and the optional Page mutation observer are separate dispatch paths. Current `page.go` clears the optional observer on retirement/close and does not install a second active-document observer; current parser session installs one `doc.onChange` hook.
+- [x] Verify the two operations in the test use the existing Element mutation methods (`SetAttribute` and `SetTextContent`), both of which route through `Element.notifyChange`; no test-specific notification behavior should be introduced.
+- [ ] Rebuild from latest `main` and run `go test -count=1 -run '^TestPageEvalPartialDOMMutationsNotifyAfterScriptException$' -parallel=1 -timeout=1m .`.
+- [ ] Run this test with `TestPageEvalMutationBeforeErrorPersistsAndNotifies` and `TestPageEvalMutationBeforeCancellationPersistsAndNotifies` from the same fresh build.
+- [ ] If a fresh build still duplicates events, instrument/trace the single mutation dispatch chain from JS bridge -> Element method -> Document.notifyChange -> parser-session hook -> Page queue, and fix the common source.
+- [ ] Record fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test contract 100%; stale-runner correlation 100%; Eval error-path audit 100%; Document/observer registration audit 100%; fresh-build verification 0%. No production patch is justified by the supplied old executable. Related tests remain in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2670 — Eval mutation-before-error duplicate notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalMutationBeforeErrorPersistsAndNotifies` in the existing `page_test.go`: a DOM write completed before a thrown JavaScript exception remains committed and must invoke `OnChange` exactly once.
