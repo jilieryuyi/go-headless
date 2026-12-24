@@ -1,3 +1,17 @@
+## Stage 2662 — Eval DOM mutation duplicate-notification report (2026-12-24)
+
+- [x] Inspect the failing assertion in the existing `page_test.go`: a single DOM mutation during Eval must produce exactly one OnChange callback; the callback's read-only reentrant Eval must not add another mutation notification.
+- [x] Confirm the supplied failure comes from `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`, exactly the same runner directory as the prior 16:01:13 failures.
+- [x] Re-fetch current `main` and verify `page.go` contains no active-document `setMutationObserver` installation; the only remaining calls clear observers on retired/closed documents.
+- [x] Verify `javascript.go` installs one `doc.onChange` hook which routes committed parser-document mutations to `p.notifyChange(doc)`. The production duplicate-hook fix remains present (commit `1dccc3f`).
+- [ ] Rebuild from current `main` and rerun `TestPageEvalDOMMutationAndRecovery`; the supplied executable is stale and cannot validate the fix.
+- [ ] After rebuilding, rerun the related duplicate-notification tests from Stages 2659–2661 and record exact local output.
+- [ ] Keep CI results excluded from verification.
+
+**Implementation progress:** assertion triage 100%; current-source hook audit 100%; stale-runner correlation 100%; fresh-build runtime verification 0%. No additional production change is justified by this pre-fix executable. Test coverage remains in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2661 — Reentrant Eval OnChange notification regression report (2026-12-24)
 
 - [x] Inspect the reported assertion in the existing `page_test.go`: the test expects one callback for the outer mutation and one for the nested Eval mutation (2 total), but the supplied executable reports 4.
