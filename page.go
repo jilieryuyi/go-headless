@@ -70,7 +70,7 @@ type navigationController struct {
 
 // Frame represents a browsing frame owned by a Page. Child frames support
 // independent navigation, CSS imports, image loading, and resource snapshots;
-// isolated parser-script Runtime realms are initialized; parser-blocking script loading and media resources remain unsupported.
+// isolated parser-script Runtime realms execute inline and external parser-blocking classic scripts; async/defer scheduling and media resources remain unsupported.
 type Frame struct {
 	page         *Page
 	parent       *Frame
