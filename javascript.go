@@ -3186,6 +3186,9 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	if strings.EqualFold(element.node.Data, "iframe") {
 		if err := object.DefineAccessorProperty("contentWindow", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
+			// DOM mutation notifications may be deferred while this Runtime is
+			// executing. Reconcile synchronously before exposing the live proxy.
+			b.frame.page.syncFrameChildren(b.frame, b.document)
 			child := b.frame.page.frameForOwnerElement(element, b.frame)
 			if child == nil { return headlessjs.Null() }
 			windowProxy := child.WindowProxy()
