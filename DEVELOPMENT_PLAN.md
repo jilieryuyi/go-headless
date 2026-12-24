@@ -2230,3 +2230,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the broader async/defer/parser-blocking lifecycle regression set. Ignore all CI results.
 
 **本次状态：** 当前远程源码中目标测试的 Page 上下文完整，日志与已检查源码直接矛盾；本轮仅更新计划，不重复补夹具、不改生产代码。运行验证仍待本地从最新源码重新构建。
+
+
+## 2026-12-24 — Redirected external script URL test: current fixture already initializes Runtime storage context
+
+- [x] Inspect `TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL` on remote `main`.
+- [x] Confirm its `Page` fixture sets a non-nil `BrowserContext`, a non-nil `Browser`, an initialized localStorage map, and `sessionStorage: NewStorage()` before invoking `executeDocumentScripts`.
+- [x] Preserve the test's intended assertions: record the fetcher's final redirected script URL and count the successful loaded resource.
+- [x] Compare with the reported failure: it occurs while initializing the candidate JavaScript Runtime owner, before the script fetch/redirect assertions. The checked-in fixture already satisfies the storage preconditions, so do not add duplicate initialization or change production code based solely on this stale-binary report.
+- [ ] Rebuild the focused test binary from a clean checkout synchronized to the current `origin/main` commit and verify the compiled source revision.
+- [ ] Re-run `TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL` and adjacent external-script resource-recording tests. If reproduced with a fresh binary, inspect the Page pointer and BrowserContext/browser pointers immediately before Runtime owner creation.
+- [ ] Run the focused page-pipeline regression suite after the fresh build. Ignore CI results.
+
+**本次状态：** 远程源码中的目标测试夹具已完整初始化 storage context；错误发生在执行重定向脚本逻辑之前，与当前源码夹具不一致。本轮仅记录排查结论，不改测试和生产代码；本地重建与复测待完成。
