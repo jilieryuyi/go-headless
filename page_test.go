@@ -372,6 +372,14 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if mainProxy == nil || childProxy == nil { t.Fatal("attached Frame did not produce a WindowProxy") }
 	if child.WindowProxy() != childProxy { t.Fatal("Frame.WindowProxy did not preserve proxy identity") }
 	if !mainProxy.SameOrigin(childProxy) { t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state") }
+	parentDocument, accessErr := childProxy.DocumentFor(mainProxy)
+	if accessErr != nil || parentDocument != page.Document() {
+		t.Fatalf("same-origin parent Document access = %p, %v; want %p", parentDocument, accessErr, page.Document())
+	}
+	childDocument, accessErr := mainProxy.DocumentFor(childProxy)
+	if accessErr != nil || childDocument != child.Document() {
+		t.Fatalf("inherited-origin child Document access = %p, %v; want %p", childDocument, accessErr, child.Document())
+	}
 	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
 
 	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -383,6 +391,12 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	}
 	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("child retained inherited origin after cross-origin navigation commit") }
 	if mainProxy.SameOrigin(childProxy) { t.Fatal("WindowProxy retained same-origin state after child navigation") }
+	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
+		t.Fatal("cross-origin parent unexpectedly accessed child Document")
+	}
+	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr == nil {
+		t.Fatal("cross-origin child unexpectedly accessed parent Document")
+	}
 	if childProxy.Closed() { t.Fatal("navigated child WindowProxy unexpectedly reports closed") }
 	if child.origin == nil || child.origin.Host != mustParseURL(t, childServer.URL).Host {
 		t.Fatalf("committed child origin = %v, want %s", child.origin, childServer.URL)
@@ -395,11 +409,17 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if err := otherPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	if sameOriginFrame(page.MainFrame(), otherPage.MainFrame()) { t.Fatal("Frames from different Pages were considered same-origin peers") }
+	if _, accessErr := mainProxy.DocumentFor(otherPage.MainFrame().WindowProxy()); accessErr == nil {
+		t.Fatal("WindowProxy exposed a Document across unrelated Pages")
+	}
 
 	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 		t.Fatalf("detach child iframe: %v", err)
 	}
 	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("detached child Frame remained eligible for same-origin access") }
+	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
+		t.Fatal("detached child WindowProxy exposed its Document")
+	}
 	if !childProxy.Closed() { t.Fatal("detached child WindowProxy did not report closed") }
 	if childProxy.URL() != "" { t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL()) }
 	if err := childProxy.Navigate(context.Background(), childServer.URL); err == nil {
