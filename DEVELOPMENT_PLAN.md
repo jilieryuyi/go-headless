@@ -1,3 +1,17 @@
+## Stage 2726 — Verify repeated stale stylesheet-selector test report (2026-12-24)
+
+- [x] Re-read the current `main` HEAD: `114b6cb727dc59d278e44720b23b8c7ea97ad2fd`.
+- [x] Re-read `css_test.go` from that exact branch tip; `TestParseCSSRecoversValidTopLevelSelectorBranches` is absent.
+- [x] Confirm `TestParseCSSRejectsInvalidTopLevelSelectorBranches` is present and asserts rejection of `.valid,`, `.valid,,.also-valid`, and `.valid, >`.
+- [x] Confirm the production `parseCSS` implementation remains strict through `parseCSSUnforgivingSelectorList`.
+- [ ] Obtain a fresh test run built from this exact `main` commit. The supplied failure still names the removed test and its old line number, so it cannot be a failure from the currently fetched test source.
+- [ ] If the fresh run still fails, provide the complete eight failure names and untruncated diagnostics; the five omitted cases remain unknown.
+
+**Progress:** repository/source reconciliation 100%; independent Go test execution 0%; remaining five failure cases untriaged.
+
+**No code changes in this stage:** the same obsolete failure was reported again, and the corresponding test has already been replaced on `main`.
+
+---
 ## Stage 2725 — Align legacy stylesheet selector recovery test with unforgiving CSS rules (2026-12-24)
 
 - [x] Inspect the newly reported `TestParseCSSRecoversValidTopLevelSelectorBranches` failures and confirm the current `parseCSS` intentionally uses `parseCSSUnforgivingSelectorList`.
