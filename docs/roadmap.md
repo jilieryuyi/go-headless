@@ -1,8 +1,4 @@
-# Development Roadmap
-
-This roadmap is the source of truth for staged implementation. A milestone is complete only when its acceptance criteria and tests pass. Queued or failed CI does not block continued development; it remains explicitly pending until exact-head validation succeeds.
-
-## Milestone 0 — Repository foundation
+# Development Roadmap\n\nThe complete product architecture, subsystem inventory, milestone acceptance gates, and framework-first delivery sequence are maintained in [Browser Architecture Roadmap](browser-architecture-roadmap.md). This file retains the detailed subsystem milestone checklist and chronological technical scope.\n\n## Milestone 0 — Repository foundation
 
 **Status: implemented**
 
