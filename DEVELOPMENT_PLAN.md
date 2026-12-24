@@ -1,3 +1,16 @@
+## Stage 2649 — Reconcile the 14:40 test-runner failure batch with current main (2026-12-24)
+
+- [x] Group the newly reported parser-session failures (including `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic` and `TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts`) with the Page Eval failures (`TestPageEvalRuntimeRecoversAfterContextCancellation` and `TestPageEvalElementChildMethodsValidateArguments`) by their shared runner build context.
+- [x] Confirm the supplied reports refer to test executables/builds started around 2026-12-24 14:40 +08:00, while current `main` has continued receiving fixture and notification-dispatch changes after that time. The reports therefore do not establish failures in the current source revision.
+- [x] Inspect current `main` source for the Promise panic-isolation test: it now uses `newInitializedPipelineTestPage`; the non-blocking/oversized standalone-session test still uses its intentionally nil-baseURL isolated fixture, as classified in Stage 2646.
+- [x] Preserve all behavioral assertions and avoid repeating fixture edits or changing production logic based only on the old executable's output. Keep related tests in their existing `page_pipeline_test.go` and `page_test.go` modules.
+- [ ] Synchronize the local runner to the exact latest `main` commit and rebuild before interpreting or acting on this failure batch.
+- [ ] Re-run the focused parser-session and Page Eval groups from that fresh build; update each underlying stage only from reproducible current-source results. Ignore CI results.
+
+**Implementation progress:** stale-runner triage 100%; source/test re-verification 0%. No source changes are justified by this batch alone. Stage 2648's local verification remains pending; no CI status is used.
+
+---
+
 ## Stage 2648 — Complete repository-wide test fixture scope review (2026-12-24)
 
 - [x] Enumerate all tracked Go test files from the latest `main` tree: 83 test files total, comprising 27 root-package tests and 56 nested JavaScript/runtime/parser tests.
