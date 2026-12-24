@@ -10,6 +10,9 @@ import (
 	"encoding/asn1"
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"math/big"
 	"mime/multipart"
@@ -15372,5 +15375,70 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("child Document did not retain its external stylesheet source")
+	}
+}
+
+func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
+	var imageRequests atomic.Int32
+	var pngBuffer bytes.Buffer
+	if err := png.Encode(&pngBuffer, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	pngBody := append([]byte(nil), pngBuffer.Bytes()...)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><img src=\"/inline.png\"><p>background</p></body></html>"))
+		case "/child.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("p { background-image: url('/background.png'); }"))
+		case "/inline.png", "/background.png":
+			imageRequests.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(pngBody)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child: %v", err)
+	}
+	if got := imageRequests.Load(); got != 2 {
+		t.Fatalf("child image requests = %d, want 2", got)
+	}
+	doc := child.Document()
+	img := doc.QuerySelector("img")
+	body := doc.QuerySelector("body")
+	if img == nil || body == nil {
+		t.Fatal("child document is missing image or body element")
+	}
+	if decoded := doc.imageResourcesSnapshot()[img.node]; decoded == nil {
+		t.Fatal("child inline image was not decoded and retained")
+	}
+	if decoded := doc.backgroundImageResourcesSnapshot()[body.node]; len(decoded) != 1 {
+		t.Fatalf("child background image layers = %d, want 1", len(decoded))
+	}
+	if got := len(child.Resources()); got != 4 {
+		t.Fatalf("child loaded resource snapshots = %d, want document + stylesheet + 2 images (4)", got)
+	}
+	if got := len(child.ResourceErrors()); got != 0 {
+		t.Fatalf("child resource errors = %d, want 0: %v", got, child.ResourceErrors())
 	}
 }
