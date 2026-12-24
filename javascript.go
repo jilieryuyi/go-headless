@@ -1994,27 +1994,37 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	defineMethod := func(name string, method func(headlessjs.FunctionCall) headlessjs.Value) error {
 		return object.DefineDataProperty(name, rt.ToValue(method), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE)
 	}
+	requireStorageReceiver := func(call headlessjs.FunctionCall, method string) {
+		if call.This == nil || headlessjs.IsNull(call.This) || headlessjs.IsUndefined(call.This) || call.This.ToObject(rt) != object {
+			panic(rt.NewTypeError("Illegal invocation: Storage."+method+" called on an incompatible receiver"))
+		}
+	}
 	if err := defineMethod("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "getItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.getItem requires an argument")) }
 		value, ok := storage.GetItem(call.Argument(0).String())
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { return nil, err }
 	if err := defineMethod("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "setItem")
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
 		storage.SetItem(call.Argument(0).String(), call.Argument(1).String())
 		return headlessjs.Undefined()
 	}); err != nil { return nil, err }
 	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "removeItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
 		storage.RemoveItem(call.Argument(0).String())
 		return headlessjs.Undefined()
 	}); err != nil { return nil, err }
-	if err := defineMethod("clear", func(headlessjs.FunctionCall) headlessjs.Value {
+	if err := defineMethod("clear", func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "clear")
 		storage.Clear()
 		return headlessjs.Undefined()
 	}); err != nil { return nil, err }
 	if err := defineMethod("key", func(call headlessjs.FunctionCall) headlessjs.Value {
+		requireStorageReceiver(call, "key")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.key requires an argument")) }
 		key, ok := storage.Key(int(call.Argument(0).ToInteger()))
 		if !ok { return headlessjs.Null() }

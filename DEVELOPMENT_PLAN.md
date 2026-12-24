@@ -1,3 +1,13 @@
+## Stage 2593 — Enforce Web Storage method receiver brand checks (2026-12-24)
+
+- [x] Reject calls to `getItem`, `setItem`, `removeItem`, `clear`, and `key` when `this` is not the Storage object that owns the method.
+- [x] Preserve ordinary method calls on `localStorage` and `sessionStorage`.
+- [x] Add detached-call and `Function.prototype.call` regression coverage in existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% receiver validation and regression-test authoring. Storage prototype inheritance, indexed/named property behavior, quota accounting, persistence, and storage events remain subsequent work.
+
 ## Stage 2592 — Align JavaScript Web Storage property descriptors (2026-12-24)
 
 - [x] Define Storage methods as writable/configurable but non-enumerable properties instead of enumerable assignments.
