@@ -1,3 +1,17 @@
+## Stage 2682 — Cross-page Storage removal assertion (2026-12-24)
+
+- [x] Record the supplied failure in `TestPageJavaScriptWebStorageContextAndPageIsolation`: after page A2 removes the shared `localStorage` key, page A1 reports the joined result as `":false:false:1"`, while the test expected `"undefined:false:false:1"`.
+- [x] Trace the current Storage Proxy `Get` trap in `javascript.go`: when a virtual key is absent from the shared backing Storage area, it explicitly returns `headlessjs.Undefined()`. The `in` and `ownKeys` paths independently omit the removed key.
+- [x] Trace `Storage.removeItem`: it removes the shared backing entry; each page's Proxy reads that shared area dynamically, so no stale per-page JS property should be returned for this virtual key.
+- [x] Identify the assertion mismatch: JavaScript `Array.prototype.join(':')` converts an `undefined` array element to an empty field, not the literal string `"undefined"`. Thus the observed `":false:false:1"` is consistent with the intended missing-property semantics and the existing Proxy implementation.
+- [x] Correct the existing regression assertion without weakening it: use `typeof localStorage.shared` in the joined result, which explicitly yields the string `"undefined"` when the property is absent. Keep the same checks for the `in` operator, own-key enumeration, and storage length.
+- [x] Keep the test in existing `page_test.go`; no new test file and no production Storage behavior change.
+- [ ] Rebuild the updated `main` commit and rerun `TestPageJavaScriptWebStorageContextAndPageIsolation`, plus related Storage Proxy removal/materialization tests. Record exact fresh local output; ignore CI results.
+
+**Implementation progress:** Storage Proxy source audit 100%; JavaScript join semantics diagnosis 100%; focused assertion correction 100%; fresh-build verification 0%. No production code change was justified by this failure.
+
+---
+
 ## Stage 2681 — Reentrant navigation during Eval change dispatch (2026-12-24)
 
 - [x] Record the supplied failure: `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation` reports that the replacement Document was not committed; the callback's `Navigate` error assertion passed, so navigation returned nil without the expected active Document transition.
