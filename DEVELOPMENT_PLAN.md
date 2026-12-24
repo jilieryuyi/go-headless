@@ -1,3 +1,13 @@
+## Stage 2643 — Initialize parser script error-event tests with a real BrowserContext (2026-12-24)
+
+- [x] Proactively audit the remaining parser-session tests that use the incomplete `BrowserContext{browser: &Browser{}}` pattern. Two additional tests pass a non-nil document URL and therefore reach the same origin-scoped LocalStorage initialization path: `TestParserScriptExecutionSessionDispatchesNonBubblingScriptError` and `TestParserScriptErrorListenerExceptionDoesNotAbortDispatch`.
+- [x] Replace both partial Page fixtures with `newInitializedPipelineTestPage`; restore each test's `recordingScriptFetcher` after helper initialization. Preserve the script error event propagation/cancelability assertions and listener-exception continuation assertions.
+- [ ] Rebuild latest `main` and run both parser script error-event tests; verify non-bubbling, non-cancelable dispatch and continued listener execution after a listener throws.
+- [ ] Run the parser-session error-event tests together with the Promise panic-isolation tests. Keep nil-baseURL standalone tests unchanged unless a fresh test run demonstrates a fixture or implementation defect; their nil-URL Storage path is intentionally isolated in-memory. Ignore CI results.
+
+**Implementation progress:** two additional valid-origin parser-session fixtures corrected in the existing test file; no production change or new test file. Fresh-build verification pending.
+
+---
 ## Stage 2642 — Initialize the Promise-handler panic isolation test with a real BrowserContext (2026-12-24)
 
 - [x] Diagnose `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic`: the test used the same incomplete hand-built `BrowserContext{browser: &Browser{}}` fixture identified in Stages 2640–2641. Session creation fails during LocalStorage initialization, before the rejection handler panic-isolation behavior is exercised.
