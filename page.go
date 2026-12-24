@@ -2204,6 +2204,32 @@ func (p *Page) notifyLoad(document *Document) {
 
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte, navigationSeq uint64) {
+	p.notifyRequestWithCurrent(request, response, body, func() bool {
+		if p == nil { return false }
+		p.navigation.mu.Lock()
+		current := navigationSeq == p.navigation.sequence
+		p.navigation.mu.Unlock()
+		return current
+	})
+}
+
+// notifyFrameRequest uses the child frame's navigation sequence rather than
+// the Page's main-frame sequence, and suppresses notifications after detach.
+func (p *Page) notifyFrameRequest(request *http.Request, response *http.Response, body []byte, frame *Frame, frameSequence uint64) {
+	if p == nil || frame == nil { return }
+	p.notifyRequestWithCurrent(request, response, body, func() bool {
+		frame.navigation.mu.Lock()
+		current := frame.navigation.sequence == frameSequence
+		frame.navigation.mu.Unlock()
+		if !current { return false }
+		p.frameMu.Lock()
+		attached := !p.closed && !frame.detached && p.containsFrameLocked(p.mainFrame, frame)
+		p.frameMu.Unlock()
+		return attached
+	})
+}
+
+func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Response, body []byte, isCurrent func() bool) {
 	if p == nil || response == nil { return }
 	// The response passed here is an owned metadata snapshot. Close its body
 	// even when an observer panics; callbacks receive a separate reader below.
@@ -2222,20 +2248,14 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	if request == nil || request.URL == nil {
 		return
 	}
-	p.navigation.mu.Lock()
-	current := navigationSeq == p.navigation.sequence
-	p.navigation.mu.Unlock()
-	if !current { return }
+	if !isCurrent() { return }
 
 	p.jsMu.Lock()
 	callbacks := append([]func(*http.Request, *http.Response){}, p.onRequest...)
 	errorCallbacks := append([]func(*http.Request, error){}, p.onRequestError...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
-		p.navigation.mu.Lock()
-		current = navigationSeq == p.navigation.sequence
-		p.navigation.mu.Unlock()
-		if !current { return }
+		if !isCurrent() { return }
 
 		requestSnapshot, requestSnapshotOwnsBody := cloneRequestSnapshotWithOwnership(request)
 		// Keep a pristine copy for panic reporting. The callback may lazily
@@ -2331,10 +2351,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}
 			callbackErr := fmt.Errorf("goheadless: OnRequest callback panicked: %v", panicValue)
 			for _, errorCallback := range errorCallbacks {
-				p.navigation.mu.Lock()
-				current = navigationSeq == p.navigation.sequence
-				p.navigation.mu.Unlock()
-				if !current {
+				if !isCurrent() {
 					dispatchSuperseded = true
 					return
 				}
