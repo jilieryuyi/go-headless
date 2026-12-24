@@ -14598,7 +14598,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("deleting inherited Storage method affected hidden entry = %q, want %q", got, want)
 	}
 	if _, err := pageA1.Eval(context.Background(), `localStorage.removeItem('getItem')`); err != nil { t.Fatalf("clean up colliding Storage key: %v", err) }
-	if _, err := pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
+	if _, err = pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
 	value, err := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
