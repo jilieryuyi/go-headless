@@ -15250,6 +15250,41 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 	}
 }
 
+
+func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+		case "/child":
+			_, _ = w.Write([]byte(`<html><body><script>document.querySelector('script[src]').addEventListener('error', function () { document.body.setAttribute('data-script-error', 'yes') })</script><script src="/missing.js"></script><p>committed</p></body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation should recover from an external script HTTP failure: %v", err)
+	}
+	body := child.Document().QuerySelector("body")
+	if got, _ := body.GetAttribute("data-script-error"); got != "yes" {
+		t.Fatalf("script error event marker = %q, want yes", got)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "committed" {
+		t.Fatalf("child document content = %q, want committed", got)
+	}
+	if child.parserSession == nil || len(child.parserSession.executedNodes) != 1 {
+		t.Fatalf("child parser session executed %d scripts, want only the preceding inline listener", len(child.parserSession.executedNodes))
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
