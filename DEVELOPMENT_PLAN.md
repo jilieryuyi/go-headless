@@ -7416,3 +7416,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - Additional repeated report (2026-12-25, selector attribute mutation): `TestPageEvalAttributeMutationUpdatesSelectors` is blocked before execution by the same package-level compiler diagnostic, `page_pipeline_test.go:12695:50: undefined: sibling`. This does not establish a selector/attribute-mutation regression. Rechecked remote `main` lines 12675–12705: `sibling` is declared before use in the same enclosing test function; remote file blob SHA remains `43e1de00cfcb403f4dfc2d6e61a0d997cd901b16`. The compiler report therefore remains inconsistent with the fetched remote source. No speculative code changes. Consolidate this with the existing checkout/source discrepancy; Stage 2950 remains 90% and validation is blocked pending the failing checkout's HEAD, working-tree status, and actual source lines 12675–12704. Ignore CI results.
+
+
+## Stage 2951 — Distinguish inline coordinator execution from canceled async HTTP-status scripts (2026-12-25)
+
+- [x] Trace the failing async HTTP-status cancellation regression through `executeDocumentScripts`, `processAsyncCompletion`, and `commitFetchedScriptResource`.
+- [x] Confirm cancellation is checked before async HTTP-status recovery, resource commit, error-event dispatch, and external async script execution. The production cancellation boundary already prevents the canceled external script from being executed.
+- [x] Identify the test's single recorded script as the inline coordinator script: its executor waits for both async fetches and releases the HTTP-status response; the request observer is invoked only afterward when the navigation goroutine applies that async completion. The inline script therefore legitimately completes and is recorded before observer cancellation.
+- [x] Correct the assertion in the existing `page_pipeline_test.go` test to count only external script executions, preserving the requirement that no canceled async external script is recorded. No new test file and no production behavior change.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 80%. The assertion now measures the behavior named by the test rather than rejecting the intentionally executed inline coordination script. The change is committed to `main`; runtime verification is pending because this GitHub editing session does not provide a local Go test runner.
+
+**Test commit:** `9c8efbfd54f59b0abeda9acb4d335720933bc5d7`.
