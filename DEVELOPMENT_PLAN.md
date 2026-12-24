@@ -30,13 +30,17 @@
 - [x] Confirm the report is an outer execution cutoff: the runner terminates after approximately 150 seconds although the requested Go test timeout is 300 seconds; no failing test name, Go timeout panic, or goroutine dump was supplied.
 - [x] Recheck the current branch and plan: work remains on `main`; Stage 2628 iframe/frame integration and its focused regressions are committed, but focused and full-suite runtime verification remain pending.
 - [x] Preserve the rule that a timeout without test output is not evidence of a deadlock or a code-level regression; do not skip tests, weaken assertions, or increase timeouts to hide it.
-- [ ] Run the bounded diagnostics separately so each process stays below the external runner limit:
-  1. `go list ./...`
-  2. `go test . -count=1 -v -timeout 120s`
-  3. `go test ./js/... -count=1 -v -timeout 120s`
-  4. `go test ./internal/html5/... -count=1 -v -timeout 120s`
-  5. Run any remaining packages printed by `go list ./...` individually with `-timeout 120s`.
-- [ ] For any package that reaches the outer cutoff, return its final `=== RUN` line and package name. If Go's own timeout fires, return the complete panic and goroutine dump. If all packages pass separately, the failure is aggregate suite duration rather than a single hanging test; then group packages into bounded batches.
+- [ ] Run bounded diagnostics one package per process (do not combine `./js/...`, because its subpackages can collectively exceed the outer runner budget):
+  1. `go list ./...` to record the complete package list.
+  2. `go test . -count=1 -v -timeout 120s` (root browser/layout/page pipeline tests).
+  3. `go test ./js -count=1 -v -timeout 120s` (JS runtime and conformance tests).
+  4. `go test ./js/file -count=1 -v -timeout 120s`.
+  5. `go test ./js/ftoa -count=1 -v -timeout 120s`.
+  6. `go test ./js/parser -count=1 -v -timeout 120s`.
+  7. `go test ./js/unistring -count=1 -v -timeout 120s`.
+  8. Test any additional package printed by `go list ./...` individually. Run `go test ./internal/html5/...` only if that package is listed; its tracked source tree may not contain test files.
+- [ ] The tracked repository currently has 83 Go test files across six test-package directories: root (27), `js` (47), `js/file` (1), `js/ftoa` (2), `js/parser` (5), and `js/unistring` (1). This inventory narrows the test commands but does not identify a slow test or prove that the package list is unchanged at the user's checkout.
+- [ ] For any package that reaches the outer cutoff, return its final `=== RUN` line and package name. If Go's own timeout fires, return the complete panic and goroutine dump. If every package passes separately, the issue is aggregate suite duration or parallel resource contention; then test bounded batches or compare serial execution with `-p 1` rather than changing test semantics.
 - [ ] Do not start additional browser feature stages until Stage 2628's focused frame-tree/iframe tests and the package-level diagnosis have results.
 - [x] Keep same-module tests in existing test files, commit plan changes directly to `main`, and ignore CI results.
 
