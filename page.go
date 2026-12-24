@@ -2950,41 +2950,44 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		return
 	}
 	for {
-		if owner.executing.Load() {
-			select {
-			case <-owner.done:
-				// A stopped owner can retain a stale executing flag if shutdown
-				// races a waiter. Re-evaluate Page ownership instead of polling
-				// the already-closed done channel forever.
-			case <-time.After(time.Millisecond):
-				continue
-			}
-		}
-
-		// Re-check the current owner whenever the observed owner becomes
-		// idle. A second navigation can replace it while this waiter is
-		// attached to the first replacement.
+		// Always follow the Page's current owner before waiting. A navigation
+		// may replace the owner more than once while this drainer is parked.
 		p.ownerMu.Lock()
 		currentOwner := p.jsOwner
 		p.ownerMu.Unlock()
 		if currentOwner != nil && currentOwner != owner {
-			if currentOwner.executing.Load() {
-				owner = currentOwner
-				continue
-			}
-			// A replacement owner is already idle; the old owner's stopped
-			// state must not delay dispatch on the current Page generation.
+			owner = currentOwner
 		}
-		// No current Runtime owner is executing. Release the scheduling
-		// marker and drain the notifications retained across owner handoffs.
+
+		if owner.executing.Load() {
+			select {
+			case <-owner.done:
+				// Owner shutdown can close done while leaving a stale executing
+				// flag. Re-read Page ownership and execution state on next pass.
+			case <-time.After(time.Millisecond):
+			}
+			continue
+		}
+
+		// Close the handoff window: do not release the pending-dispatch marker
+		// if a replacement owner appeared while the previous one became idle.
+		p.ownerMu.Lock()
+		latestOwner := p.jsOwner
+		if latestOwner != owner || (latestOwner != nil && latestOwner.executing.Load()) {
+			if latestOwner != nil {
+				owner = latestOwner
+			}
+			p.ownerMu.Unlock()
+			continue
+		}
 		p.changeMu.Lock()
 		p.pendingChangeDispatch = false
 		p.changeMu.Unlock()
+		p.ownerMu.Unlock()
 		p.flushPendingChanges()
 		return
 	}
 }
-
 func (p *Page) flushPendingChanges() {
 	if p == nil {
 		return
