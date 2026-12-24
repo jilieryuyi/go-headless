@@ -1,3 +1,18 @@
+## Stage 2697 — Request/response observer snapshot isolation audit (2026-12-24)
+
+- [x] Trace `Page.notifyRequest` callback snapshot creation, navigation-generation checks, response-body ownership, panic recovery, and error-observer dispatch.
+- [x] Verify each request observer receives independent request URL/header/form/post-form/multipart metadata and each response observer receives isolated headers, trailers, transfer encoding, TLS state, and replayable response body.
+- [x] Verify request-body ownership is explicit: use `GetBody` only when it produces an independent reader; otherwise preserve shallow-copy ownership and do not close the caller's source body.
+- [x] Verify panic reporting starts from a pristine request metadata snapshot, retains lazily parsed form metadata where applicable, restores the source request body, and checks navigation supersession before each subsequent error callback.
+- [x] Cross-check existing `page_test.go` regressions for response/TLS/request/multipart isolation, independent redirect snapshots, fallback request identity and metadata, complete empty response metadata, panic cleanup, and observer-to-observer isolation.
+- [x] Trace resource response normalization: top-level response body/status/headers remain canonical; complete redirect request metadata is authoritative, while incomplete custom-fetcher metadata may recover known call-site method/headers without mutating the fetcher's request.
+- [x] No concrete defect established by this static source/assertion audit; preserve existing consolidated tests and avoid speculative changes.
+- [ ] Execute the focused OnRequest snapshot and resource observer regression group locally, followed by the Page and full package suites, when a local checkout is available.
+
+**Implementation progress:** observer dispatch/lifecycle audit 100%; request/response/TLS/multipart snapshot cross-check 100%; redirect/fallback normalization audit 100%; executable verification 0% (local checkout/network blocker remains; CI ignored and no test pass is claimed).
+
+---
+
 ## Stage 2696 — Concurrent resource batch and hierarchical byte-budget audit (2026-12-24)
 
 - [x] Trace `fetchResourceBatch`: sequential fallback for fetchers without explicit concurrency opt-in; bounded worker count for opted-in fetchers; fixed result slots preserve request order; empty successful responses are rejected.
