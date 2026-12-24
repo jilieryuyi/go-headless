@@ -15088,6 +15088,9 @@ func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testi
 	if !child.IsDetached() {
 		t.Fatal("removed child frame is not marked detached")
 	}
+	if child.Element() == nil {
+		t.Fatal("detached child frame lost its owning iframe element")
+	}
 	if child.Document() != childDocument {
 		t.Fatal("detaching a frame unexpectedly replaced its last Document")
 	}
