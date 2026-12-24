@@ -5341,7 +5341,11 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1008)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
