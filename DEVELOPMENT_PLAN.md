@@ -1,17 +1,19 @@
 
-## Stage 2758 —
+## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
-- [x] Fix the test-build error reported on 2026-12-24: `Document` has no `Body()` method; update the re-entrant Eval assertion to obtain the body via the supported `Document.QuerySelector("body")` API and fail clearly if absent. Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
+- [x] Fix the test-build error reported on 2026-12-24: `Document` has no `Body()` method; update the re-entrant Eval assertion to obtain the body via the supported `Document.QuerySelector("body")` API and fail clearly if absent.
 
 - [x] Audit the Stage 2757 implementation on current `main`: `flushPendingChanges` protects its own queue with `changeDispatchRunning`, but the uncontended branch of `notifyChange` still calls `notifyChangeSync` directly without acquiring that ownership.
 - [x] Identify the uncovered interleaving: a host-side synchronous observer callback can be running while a subsequent Runtime-owner request begins; the latter can schedule a pending-queue drainer because the synchronous callback does not own `changeDispatchRunning`.
 - [x] Add `TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest` to the existing `page_test.go`; it blocks a direct synchronous `notifyChange` callback, submits a Runtime-owner request that generates another notification, and asserts the second callback waits.
 - [x] Route every `notifyChange` event through the shared queue and `changeDispatchRunning` ownership protocol. Preserve synchronous draining when no Eval/Runtime owner is observed and deferred draining while Eval/Runtime work is active; observer callbacks still run without holding `changeMu`, `jsMu`, or Runtime ownership.
+- [x] Recheck the subsequent build-failure report against the current remote `main`: the reported `page_test.go:16099` call to `Document.Body()` is absent; the corresponding assertion now uses `QuerySelector("body")`. No second stale `.Body()` call exists anywhere in the current `page_test.go`.
+- [ ] Re-run the test build against commit `c1197e7f56ba06e9bc65994f093a3c7ae373203b` or newer. If the same diagnostic persists, verify the test runner has fetched the latest `main` commit rather than a cached checkout; do not make speculative source changes.
 - [ ] Cover re-entrant Eval and concurrent owner requests against both synchronous and deferred entry paths in the same existing `page_test.go`; do not create a new test file.
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 75% implementation and regression authoring. `notifyChange` routes the uncontended synchronous path through the shared single-drainer queue. The test-build failure caused by calling the nonexistent `Document.Body()` API is fixed by using `Document.QuerySelector("body")`; focused and full local Go test execution remain pending.
+**Progress:** 80% implementation and regression authoring; the reported stale build diagnostic was rechecked against current remote `main` and is no longer reproducible by source inspection. `notifyChange` routes the uncontended synchronous path through the shared single-drainer queue. The test-build failure caused by calling the nonexistent `Document.Body()` API is fixed by using `Document.QuerySelector("body")`; focused and full local Go test execution remain pending.
 
 ---
 
