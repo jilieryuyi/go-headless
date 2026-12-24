@@ -1873,11 +1873,6 @@ func normalizeCSSCompound(source string) (string, bool) {
     argument := source[i+1:end]
     selectors, valid := parseCSSUnforgivingSelectorList(argument)
     if !valid { return "", false }
-    for _, selector := range selectors {
-     for _, part := range selector.parts {
-      if strings.Contains(part, ":not(") { return "", false }
-     }
-    }
     result.WriteString(":not("); result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
     i = end + 1
    case "is", "where":
