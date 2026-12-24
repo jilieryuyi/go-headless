@@ -7146,3 +7146,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. The nested ancestor-replacement test now verifies cancellation of a grandchild's in-flight candidate and retirement of its previously committed Runtime owner, while preserving the detached Frame's last committed snapshot. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2935 — Verify Page.Close retires committed child Runtime during candidate cancellation (2026-12-25)
+
+- [x] Extend the existing `TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot` in `page_test.go` to capture the stable committed child parser Runtime owner before starting candidate navigation.
+- [x] Keep the candidate HTTP response blocked until Page.Close cancels its request, then verify the navigation returns an error.
+- [x] Assert Page.Close clears the committed child Runtime fields and does not return until the previously committed Runtime owner has exited.
+- [x] Preserve and verify the last committed child Document/URL snapshot and recursive detached state.
+- [x] Reuse the existing Page.Close lifecycle test; no new test file or production API.
+- [ ] Run focused Page.Close child/nested Runtime lifecycle and in-flight cancellation tests locally.
+- [ ] Run focused async script/microtask and async-before-window-load regressions in `page_pipeline_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 75%. The Page.Close in-flight child-navigation regression now covers cancellation of the candidate request and synchronous retirement of the child's previously committed Runtime owner in one scenario, while asserting snapshot preservation. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
