@@ -15115,3 +15115,57 @@ func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testi
 		t.Fatal("Page.Close did not detach the child frame")
 	}
 }
+
+
+func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>"+r.URL.Path+"</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	parentDocument := page.Document()
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigate: %v", err)
+	}
+	if child.Document() == nil || child.Document() == parentDocument {
+		t.Fatal("child navigation did not commit an independent Document")
+	}
+	if got := child.URL(); got != server.URL+"/child" {
+		t.Fatalf("child URL = %q, want %q", got, server.URL+"/child")
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "/child" {
+		t.Fatalf("child document content = %q, want /child", got)
+	}
+	if page.Document() != parentDocument {
+		t.Fatal("child navigation replaced the parent Document")
+	}
+}
+
+func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := child.Navigate(ctx, server.URL); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled child navigation error = %v, want context.Canceled", err)
+	}
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), server.URL); err == nil {
+		t.Fatal("detached child frame accepted navigation")
+	}
+}
