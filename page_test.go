@@ -14492,6 +14492,9 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`Reflect.deleteProperty(localStorage, 'locked')`, "false"},
 		{`localStorage.locked = 'changed'; localStorage.locked`, "fixed"},
 		{`localStorage.getItem('locked')`, "null"},
+		{`(() => { localStorage.setItem('promote', 'before'); Object.defineProperty(localStorage, 'promote', { configurable: false }); const d = Object.getOwnPropertyDescriptor(localStorage, 'promote'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "before:true:true:false"},
+		{`localStorage.getItem('promote')`, "null"},
+		{`Reflect.ownKeys(localStorage).includes('promote') && !Reflect.deleteProperty(localStorage, 'promote')`, "true"},
 		{`(() => { const key = Symbol('hidden'); Object.defineProperty(localStorage, key, { value: 'hidden', enumerable: false, configurable: true }); return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 		{`(() => { const key = Symbol('storage'); localStorage[key] = 'symbol'; return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 	}
