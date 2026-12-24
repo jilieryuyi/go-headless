@@ -9,6 +9,8 @@
 - [x] Add `TestPageMutationDrainerDiscardsReplacedDocument` to the existing `page_test.go`; it queues the old Document while dispatch is deferred, navigates to a replacement Document, then drains and verifies the retired Document is discarded.
 - [x] Add `TestPageMutationObserverStopsAfterCallbackClosesPage` to `page_test.go`; verify a callback that closes the Page prevents later callbacks in the same observer snapshot.
 - [x] Strengthen `TestPageMutationObserverStopsAfterCallbackClosesPage` to assert the queue, active drainer, and deferred-scheduling marker are all clear after callback-triggered shutdown.
+- [x] Record the latest user-reported local result (2026-12-24): `go test ./... -json -timeout=300s` exceeded the 5m15s outer limit and exited 1; no individual failing test or stack trace was supplied. Treat this as an unresolved suite timeout, not a passing run or a confirmed notification regression.
+- [ ] Obtain focused notification-test output and, if the suite times out again, the complete Go timeout stack/goroutine dump to identify the blocking test before changing production synchronization.
 - [ ] Run the focused shutdown/notification regressions and the full local Go suite against the exact `main` checkout. This session cannot execute Go tests; do not mark runtime verification complete from source inspection or commits.
 - [ ] Reconcile Stage 2758/2759 verification only from local Go test output. Ignore all CI results.
 
