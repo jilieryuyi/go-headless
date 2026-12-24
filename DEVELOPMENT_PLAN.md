@@ -1,3 +1,20 @@
+## Stage 2673 — Cross-page Web Storage removal visibility (2026-12-24)
+
+- [x] Inspect `TestPageJavaScriptWebStorageContextAndPageIsolation` in the existing `page_test.go`: two pages in one browser context share `localStorage`; after page A2 removes `shared`, page A1 must observe `undefined:false:false:1` for value, membership, own-key enumeration, and length.
+- [x] Correlate this report with Stages 2669–2672: the command again runs the same pre-existing executable `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`; it does not establish behavior of the current `main` revision.
+- [x] Inspect the Storage Proxy `Get` trap in `javascript.go`: it first consults materialized Storage descriptors, then inherited members, then the shared Storage area; an absent backing key should return JavaScript `undefined` unless a descriptor/materialized target property takes precedence.
+- [x] Inspect `removeItem`: it removes the shared backing key and synchronizes only the calling Runtime's target. Other page Proxies intentionally observe the shared area dynamically rather than mutating another Runtime's objects.
+- [x] Inspect `DeleteProperty`, `GetOwnPropertyDescriptor`, and `OwnKeys` interactions. The test's earlier descriptor access and subsequent direct property read make stale materialization/Proxy target state the specific area to verify if a fresh build reproduces.
+- [x] Keep coverage in existing `page_test.go`; no new test file.
+- [ ] Rebuild latest `main` and run `go test -count=1 -run '^TestPageJavaScriptWebStorageContextAndPageIsolation$' -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent Storage Proxy tests covering cross-page updates/removals, inherited method collisions, descriptors, and `preventExtensions` from the same fresh build.
+- [ ] If fresh execution reproduces, isolate whether the first `localStorage.shared` read or descriptor access materializes a stale property in page A1; fix the shared Proxy semantics without cross-Runtime object access.
+- [ ] Record exact fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test contract 100%; stale-runner correlation 100%; Storage backing-area and Proxy-trap audit 100%; fresh-build verification 0%. No production patch is justified by the supplied old executable alone.
+
+---
+
 ## Stage 2672 — Runtime recovery after Eval context cancellation (2026-12-24)
 
 - [x] Inspect `TestPageEvalRuntimeRecoversAfterContextCancellation` in the existing `page_test.go`: one DOM attribute mutation is confirmed before cancellation interrupts an infinite loop; the mutation must persist, `OnChange` must fire once, and the Runtime must remain reusable.
