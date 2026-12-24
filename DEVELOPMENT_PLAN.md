@@ -5410,3 +5410,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local Go suite after targeted tests pass. Ignore CI results.
 
 **Progress:** 70%. Static source inspection matches the test's expected behavior: the out-of-range form should be `:invalid`, while the in-range form should be `:valid`. The supplied execution report still fails during package compilation at stale local `javascript.go` references to undefined `err`, before this test can execute. No CSS implementation change is justified by that report; local synchronization and actual test execution remain pending.
+
+
+## Stage 2824 — Verify form aggregate validity includes internally and externally owned controls (2026-12-24)
+
+- [x] Inspect `TestCSSFormAggregateValidityIncludesOwnedControls` in the existing `css_validity_container_test.go` validity test group.
+- [x] Verify its fixture covers a required empty descendant control, a required empty external control with `form="owner"`, and a separate form with a valid control.
+- [x] Trace owner resolution in `cssRadioFormOwner`: explicit `form` references resolve against the tree root; controls without an explicit owner resolve to the nearest ancestor form.
+- [x] Trace aggregate evaluation in `isCSSAggregateValidityContainerInvalid`: it scans the tree root for form-associated controls and includes only controls whose resolved owner is the form being evaluated.
+- [x] Confirm each invalid required control is independently checked by `isCSSControlStaticallyInvalid`, while the unrelated form remains valid.
+- [ ] Synchronize the local checkout to the latest `origin/main`, confirm `javascript.go` uses `ownerErr`, and run this targeted test plus neighboring aggregate-validity tests.
+- [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
+
+**Progress:** 70%. The form-owner and aggregate-validity paths match the test's intended ownership semantics. The supplied report still fails at package compilation with stale local `javascript.go` references to undefined `err`; no CSS assertion has run. No implementation change is justified until the local checkout is synchronized and a real test failure is available.
