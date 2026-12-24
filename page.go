@@ -591,89 +591,94 @@ func executeChildFrameParserScripts(
 	resources []*ResourceResponse,
 ) ([]*ResourceResponse, error) {
 	maxScriptBytes := page.pipeline.maxScriptBytes
-	if maxScriptBytes <= 0 { maxScriptBytes = defaultMaxScriptBytes }
+	if maxScriptBytes <= 0 {
+		maxScriptBytes = defaultMaxScriptBytes
+	}
 	maxTotalScriptBytes := page.pipeline.maxTotalScriptBytes
-	if maxTotalScriptBytes <= 0 { maxTotalScriptBytes = defaultMaxTotalScriptBytes }
+	if maxTotalScriptBytes <= 0 {
+		maxTotalScriptBytes = defaultMaxTotalScriptBytes
+	}
 	candidate := &navigationCandidate{sequence: sequence, budget: budget, observerFrame: frame, observerSequence: sequence}
 	for order, element := range doc.GetElementsByTagName("script") {
-		if err := navigationCtx.Err(); err != nil {
-			return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		if err := ctx.Err(); err != nil {
+			return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 		}
 		node := element.node
 		if node == nil || !isExecutableHTMLScriptNode(node) {
 			continue
 		}
-		scheduling := ScriptSchedulingParserBlocking
 		if hasAttribute(node, "async") || hasAttribute(node, "defer") {
-			// Async/defer scheduling is intentionally deferred until the child
-			// event loop has a navigation-owned task scheduler.
+			// Async/defer scheduling is deferred until a child event-loop task scheduler exists.
 			continue
 		}
 		src := attribute(node, "src")
-		source := ""
-		inlineSource := ""
+		source, inlineSource := "", ""
 		recordURL := cloneURL(finalURL)
 		if src == "" {
-			remaining := maxTotalScriptBytes - parserSession.totalBytes
-			if remaining < 0 { remaining = 0 }
+			remaining := maxTotalScriptBytes - session.totalBytes
+			if remaining < 0 {
+				remaining = 0
+			}
 			var sourceErr error
 			source, _, sourceErr = boundedScriptTextContent(node, maxScriptBytes, remaining)
 			if sourceErr != nil {
-				runtimeCancel()
-				parserSession.owner.close()
-				return childResources, sourceErr
+				return resources, sourceErr
 			}
 			inlineSource = source
 		} else {
 			reference, parseErr := url.Parse(src)
 			if parseErr != nil {
-				if reportErr := parserSession.reportRecoverableScriptFailure(navigationCtx, pageScript{node: node}, parseErr); reportErr != nil {
-					return childResources, reportErr
+				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, parseErr); reportErr != nil {
+					return resources, reportErr
 				}
 				continue
 			}
 			scriptURL := finalURL.ResolveReference(reference)
 			headers := make(http.Header)
 			headers.Set("Accept", "*/*")
-			loaded, fetchErr := page.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+			loaded, fetchErr := page.pipeline.fetcher.Fetch(ctx, ResourceRequest{
 				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
 				Order: order, Method: http.MethodGet, Header: headers, node: node,
 			}, maxScriptBytes, budget)
 			if fetchErr != nil {
-				if navigationCtx.Err() != nil {
-					return childResources, fmt.Errorf("goheadless: frame navigation canceled: %w", navigationCtx.Err())
+				if ctx.Err() != nil {
+					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
 				}
-				if reportErr := parserSession.reportRecoverableScriptFailure(navigationCtx, pageScript{node: node}, fetchErr); reportErr != nil {
-					return childResources, reportErr
+				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, fetchErr); reportErr != nil {
+					return resources, reportErr
 				}
 				continue
 			}
 			if loaded == nil {
-				if reportErr := parserSession.reportRecoverableScriptFailure(navigationCtx, pageScript{node: node}, errResourceFetcherEmptyResponse); reportErr != nil {
-					return childResources, reportErr
+				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, errResourceFetcherEmptyResponse); reportErr != nil {
+					return resources, reportErr
 				}
 				continue
 			}
-			childResources = append(childResources, loaded)
-			page.notifyLoadedFrameResource(loaded, scriptURL, headers, f, sequence)
+			resources = append(resources, loaded)
+			page.notifyLoadedFrameResource(loaded, scriptURL, headers, frame, sequence)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				httpErr := fmt.Errorf("%w: unexpected HTTP status %d for %s", errScriptHTTPStatus, loaded.StatusCode, scriptURL.Redacted())
-				if reportErr := parserSession.reportRecoverableScriptFailure(navigationCtx, pageScript{node: node}, httpErr); reportErr != nil {
-					return childResources, reportErr
+				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, httpErr); reportErr != nil {
+					return resources, reportErr
 				}
 				continue
 			}
 			source = string(loaded.Body)
-			if loaded.FinalURL != nil { recordURL = cloneURL(loaded.FinalURL) }
+			if loaded.FinalURL != nil {
+				recordURL = cloneURL(loaded.FinalURL)
+			}
 		}
 		record := ScriptRecord{
 			SourceURL: recordURL, InlineSource: inlineSource, Kind: ScriptKindClassic,
-			Scheduling: scheduling, Order: order, External: src != "", node: node,
+			Scheduling: ScriptSchedulingParserBlocking, Order: order, External: src != "", node: node,
 		}
-		if err := parserSession.Execute(navigationCtx, candidate, record, source); err != nil {
-			return childResources, fmt.Errorf("goheadless: execute child frame parser-blocking script %d: %w", order, err)
+		if err := session.Execute(ctx, candidate, record, source); err != nil {
+			return resources, fmt.Errorf("goheadless: execute child frame parser-blocking script %d: %w", order, err)
 		}
-	}}
+	}
+	return resources, nil
+}
 
 // MainFrame returns the stable top-level Frame handle for this Page.
 func (p *Page) MainFrame() *Frame {
