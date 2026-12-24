@@ -1729,11 +1729,31 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 // snapshots. It deliberately does not mutate navigationCandidate or invoke
 // page callbacks, so callers may safely run it in bounded fetch workers.
 func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budget *ResourceBudget, remainingBytes int64) (*fetchedScriptResource, error) {
-	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
-		return nil, fmt.Errorf("unsupported script URL")
-	}
 	if p == nil || p.pipeline.fetcher == nil {
 		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
+	}
+	return fetchScriptResourceWithHost(ctx, p.pipeline.fetcher, p.pipeline.maxResourceBytes, scriptURL, budget, remainingBytes)
+}
+
+// fetchScriptResourceWithHost performs navigation-neutral classic-script
+// fetching and response snapshot construction. Navigation ownership, observer
+// delivery, and cancellation classification remain with the caller.
+func fetchScriptResourceWithHost(
+	ctx context.Context,
+	fetcher ResourceFetcher,
+	maxResourceBytes int64,
+	scriptURL *url.URL,
+	budget *ResourceBudget,
+	remainingBytes int64,
+) (*fetchedScriptResource, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("%w: script fetch context must not be nil", errScriptCommitInfrastructure)
+	}
+	if fetcher == nil {
+		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
+	}
+	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
+		return nil, fmt.Errorf("unsupported script URL")
 	}
 	maxBytes := int64(maxScriptBytes)
 	if remainingBytes <= 0 {
@@ -1742,12 +1762,12 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 	if remainingBytes < maxBytes {
 		maxBytes = remainingBytes
 	}
-	if p.pipeline.maxResourceBytes > 0 && p.pipeline.maxResourceBytes < maxBytes {
-		maxBytes = p.pipeline.maxResourceBytes
+	if maxResourceBytes > 0 && maxResourceBytes < maxBytes {
+		maxBytes = maxResourceBytes
 	}
 	requestHeaders := make(http.Header)
 	requestHeaders.Set("Accept", "*/*")
-	resource, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+	resource, err := fetcher.Fetch(ctx, ResourceRequest{
 		URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript,
 		Initiator: "script", Method: http.MethodGet, Header: requestHeaders,
 	}, maxBytes, budget)
