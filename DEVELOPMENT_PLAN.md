@@ -1,3 +1,19 @@
+## Stage 2603 — Enforce Storage Proxy extensibility invariants (2026-12-24)
+
+- [x] Expose `Object.IsExtensible()` and `Object.PreventExtensions()` through the Go runtime wrapper.
+- [x] Report the ordinary target's extensibility through the Storage Proxy `isExtensible` trap.
+- [x] Materialize every virtual Storage key onto the ordinary target before preventing extensions, then remove the backing duplicates.
+- [x] Reject new virtual Storage assignments and definitions after the target becomes non-extensible.
+- [x] Preserve completed descriptors for keys materialized during `preventExtensions`, including later compatible updates and deletion.
+- [x] Add regression coverage in existing `page_test.go` for `Object.preventExtensions`, `Object.isExtensible`, exact own-key visibility, rejected additions, descriptor fidelity, and deletion.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue Stage 2604: audit Symbol-keyed descriptors and ownKeys invariants across all Proxy traps.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2602 — Keep materialized Storage descriptors coherent (2026-12-24)
 
 - [x] Keep the reported descriptor value synchronized when a writable, non-configurable materialized property is assigned.
