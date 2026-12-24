@@ -16035,6 +16035,11 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
 		t.Fatalf("grandchild navigation: %v", err)
 	}
+	childDocument, grandchildDocument := child.Document(), grandchild.Document()
+	childURL, grandchildURL := child.URL(), grandchild.URL()
+	if childDocument == nil || grandchildDocument == nil || childURL == "" || grandchildURL == "" {
+		t.Fatal("nested Frames have no committed Document and URL snapshots")
+	}
 	childSession := child.parserSession
 	grandchildSession := grandchild.parserSession
 	if childSession == nil || childSession.owner == nil || child.runtimeCancel == nil {
@@ -16049,6 +16054,12 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the grandchild frame parser Runtime")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Fatal("Page.Close did not preserve the detached child Document and URL snapshots")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("Page.Close did not preserve the detached grandchild Document and URL snapshots")
 	}
 	for name, done := range map[string]<-chan struct{}{"child": childSession.owner.done, "grandchild": grandchildSession.owner.done} {
 		select {
