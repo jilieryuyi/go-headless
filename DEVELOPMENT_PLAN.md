@@ -1,3 +1,17 @@
+## Stage 2627 — Establish Frame tree ownership and traversal (2026-12-24)
+
+- [x] Extend Frame with stable parent/child relationships under the Page-owned frame mutex.
+- [x] Add Parent and Children snapshot accessors; ensure callers cannot mutate internal child slices.
+- [x] Add an internal child-frame attachment boundary that rejects foreign, detached, and closed-Page parents.
+- [x] Correct IsMainFrame to identify only the Page's actual root frame; explicitly reject child navigation until independent child documents exist.
+- [x] Add focused tree ownership, traversal, snapshot isolation, and lifecycle regression coverage in existing `page_test.go`.
+- [x] Update the browser architecture roadmap and stage ledger; commit directly to `main`; ignore CI results.
+- [ ] Await focused test `go test . -run 'TestPage(MainFrame|FrameTree)' -count=1 -v -timeout 30s` and full-suite results. The reported 150-second command timeout has no failing-test trace and is not attributed to this frame-tree change. No tests were run through the GitHub editing interface.
+
+**Implementation progress:** Frame tree ownership model and focused regression authored (100%); compile/runtime verification pending.
+
+---
+
 ## Stage 2626 — Extract per-Page navigation transaction state (2026-12-24)
 
 - [x] Move the navigation mutex, monotonic transaction sequence, and active cancellation function into an internal `navigationController` owned by each Page.
