@@ -15389,7 +15389,7 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		case "/parent":
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 		case "/child":
-			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><img src=\"/inline.png\"><p>background</p></body></html>"))
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><img src=\"/inline.png\"><img src=\"/broken.png\"><p>background</p></body></html>"))
 		case "/child.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = w.Write([]byte("p { background-image: url('/background.png'); }"))
@@ -15397,6 +15397,9 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 			imageRequests.Add(1)
 			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write(pngBody)
+		case "/broken.png":
+			imageRequests.Add(1)
+			http.Error(w, "missing image", http.StatusNotFound)
 		default:
 			http.NotFound(w, r)
 		}
@@ -15419,8 +15422,8 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
 	}
-	if got := imageRequests.Load(); got != 2 {
-		t.Fatalf("child image requests = %d, want 2", got)
+	if got := imageRequests.Load(); got != 3 {
+		t.Fatalf("child image requests = %d, want 3", got)
 	}
 	doc := child.Document()
 	img := doc.QuerySelector("img")
@@ -15434,10 +15437,11 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	if decoded := doc.backgroundImageResourcesSnapshot()[paragraph.node]; len(decoded) != 1 {
 		t.Fatalf("child background image layers = %d, want 1", len(decoded))
 	}
-	if got := len(child.Resources()); got != 4 {
-		t.Fatalf("child loaded resource snapshots = %d, want document + stylesheet + 2 images (4)", got)
+	if got := len(child.Resources()); got != 5 {
+		t.Fatalf("child loaded resource snapshots = %d, want document + stylesheet + 3 image responses (5)", got)
 	}
-	if got := len(child.ResourceErrors()); got != 0 {
-		t.Fatalf("child resource errors = %d, want 0: %v", got, child.ResourceErrors())
+	resourceErrors := child.ResourceErrors()
+	if len(resourceErrors) != 1 || !strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 404") {
+		t.Fatalf("child resource errors = %v, want one HTTP 404 image error", resourceErrors)
 	}
 }
