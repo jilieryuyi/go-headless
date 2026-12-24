@@ -5535,3 +5535,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent functional-pseudo, form-state, specificity, serialization, and cascade tests in existing CSS test files, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
 
 **Progress:** 70%. The target test and its selector, specificity, serialization, and cascade paths have been inspected. The provided log is a package compile failure and does not show a failed CSS assertion. No speculative CSS change is warranted until the local checkout is synchronized and the test can execute.
+
+
+## Stage 2833 — Reconcile independent form-state selector-list branches failure report (2026-12-24)
+
+- [x] Locate `TestCSSFormStatePseudoClassSelectorListBranchesStayIndependent` in the existing `css_validity_container_test.go`; keep related form-state tests grouped in that file.
+- [x] Verify selector-list matching path: `findCSSMatch` parses the unforgiving selector list and tests each candidate selector independently against each element; a failed branch does not suppress a later matching branch.
+- [x] Audit the positive branches: required-invalid text and optional-valid text are separate controls; their compound selectors are independently expected to match.
+- [x] Audit barred/disabled branches: `range` does not support `:required`; disabled controls are excluded from constraint-validation candidacy, so they do not match `:valid` or `:invalid`.
+- [x] Audit aggregate branches: form and fieldset `:invalid` depend on descendant constraint-validation state, while neither container should match `:valid` when an invalid candidate exists.
+- [x] Recheck supplied build error against current `main`: `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` declares `ownerErr` and returns that value at the reported locations; the supplied `undefined: err` output does not correspond to this checked-in source.
+- [ ] Synchronize the local checkout with `origin/main` and verify the local `javascript.go` content before rerunning tests.
+- [ ] Run the named test, adjacent form-state selector-list tests, and full local Go suite after the compile mismatch is resolved. Ignore CI results.
+
+**Progress:** 70%. The test fixture and independent selector-list branches have been audited against the current implementation. The reported process fails during package compilation, so it provides no runtime evidence of a selector-list assertion failure. No speculative CSS behavior change is justified.
