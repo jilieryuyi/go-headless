@@ -58,8 +58,8 @@ type Page struct {
 }
 
 // Frame represents a browsing frame owned by a Page.
- // The current engine exposes only the main frame; nested frame creation and
- // iframe browsing contexts are not implemented yet.
+// The current engine exposes only the main frame; nested frame creation and
+// iframe browsing contexts are not implemented yet.
 type Frame struct {
 	page *Page
 }
