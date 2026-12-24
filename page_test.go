@@ -8517,6 +8517,71 @@ func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
 	}
 }
  
+// TestAsyncCompletionDOMNotificationCanReenterPageEval verifies that DOM
+// mutations from a completion-triggered Runtime callback are dispatched only
+// after the owner finishes its checkpoint, allowing observers to re-enter Eval.
+func TestAsyncCompletionDOMNotificationCanReenterPageEval(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	page.jsMu.Lock()
+	generation := page.jsGeneration
+	page.jsMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+
+	result := make(chan any, 1)
+	page.OnChange(func(*Document) {
+		value, evalErr := page.Eval(context.Background(), "document.title")
+		if evalErr != nil {
+			result <- evalErr
+			return
+		}
+		result <- value
+	})
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: generation,
+		kind:       "async-completion-dom-mutation",
+		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
+			if _, runErr := runtime.RunString("document.title = 'completion-owner-change'"); runErr != nil {
+				panic(runErr)
+			}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue DOM-mutating completion: %v", err)
+	}
+
+	select {
+	case got := <-result:
+		if got != "completion-owner-change" {
+			t.Fatalf("reentrant Eval result = %#v, want completion-owner-change", got)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("completion-triggered DOM notification did not dispatch outside the Runtime owner")
+	}
+}
+
 func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
