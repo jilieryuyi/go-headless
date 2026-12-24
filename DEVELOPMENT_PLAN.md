@@ -67,6 +67,12 @@
 
 **Progress:** 35% diagnostic reconciliation. The latest timeout is recorded and prior lock-order mitigation reviewed; root cause remains unproven because no final verbose event or goroutine dump is available. No production code changed in this stage.
 
+- [x] Record the repeated user report for this continuation: the same full-suite command again exceeded the 5m15s wall-clock limit; it still contains no named test, final verbose event, or goroutine dump.
+- [x] Trace the main parser Runtime notification path: committed Document mutations call the host notifier, which enters the Page pending queue; wake checkpoints execute on the owner goroutine, but notification draining is deferred to a host goroutine when the owner is executing.
+- [x] Trace asynchronous host-completion delivery: completion callbacks publish into a result channel sized to the number of jobs and acknowledge through a similarly bounded channel; the callback itself does not synchronously acquire Page `jsMu`.
+- [x] Recheck child-frame lock ordering: asynchronous child notifications leave the child owner without waiting for Page `jsMu`; frame reconciliation releases `frameMu` before retiring sessions and waiting for their owners. No concrete Page-lock/owner-close cycle was established by this audit.
+- [ ] Preserve the exact checked-out commit and collect the first stalled test / full timeout goroutine dump using the focused-first commands above. Do not make speculative production changes based only on the wall-clock timeout.
+
 ---
 
 ## Stage 2755 — Verify iframe Document facade invalidation across navigation and detach (2026-12-24)
@@ -4546,8 +4552,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Trace the suspected `executing` check window in `notifyChange` against Runtime owner request, wake, and completion dispatch.
 - [x] Confirm that ordinary Page.Eval requests hold `jsMu` across the owner request, while `notifyChangeSync` must acquire `jsMu` before snapshotting the active Document and synchronizing frames. This serializes the Eval/request-start window and means an atomic `executing` recheck alone would not improve that path.
-- [ ] Trace and verify the wake-handler and host-completion mutation paths separately. They execute on the owner goroutine without an evident `jsMu` acquisition in the owner loop; do not add a shared lock until callback lock ordering and observer re-entry have been proven safe.
-- [ ] Add a deterministic regression for any confirmed overlap using the existing `page_test.go`; keep the owner tests grouped there.
+- [x] Trace the wake-handler and host-completion mutation paths: wake checkpoints route Document changes through the queued host notifier; asynchronous completion callbacks only publish bounded results/acknowledgements and do not synchronously wait for Page `jsMu`.
+- [x] Reconfirm the existing `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock` regression remains in `page_test.go`; no new test file is needed. No additional owner-start overlap was confirmed by this audit.
 - [ ] Run focused tests and the full Go test suite locally when a Go execution environment is available.
 
 **Progress:** The broad race hypothesis is narrowed: Eval is already serialized by `jsMu`; async wake/completion callback startup remains the unresolved boundary. No production change is justified until those callback paths and their lock ordering are traced.
