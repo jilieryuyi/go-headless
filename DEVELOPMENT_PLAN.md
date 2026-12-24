@@ -6915,3 +6915,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The reported failures shared a concrete missed lifecycle handoff: live-DOM mutation reconciliation discarded the retired-frame list, so the existing cancellation/Runtime-retirement routine was never called. The fix now consumes that list after releasing the Page JavaScript lock. The retirement helper also filters frames that reconciliation reattached, avoiding cancellation of surviving iframe browsing contexts.
 
 **Validation status:** The code and plan updates are committed to main. Go tests have not been run in this environment; the three named regressions remain unverified until the user reruns them locally. No test pass is claimed.
+
+
+## Stage 2920 — Make iframe detach reconciliation synchronous at the DOM boundary (2026-12-25)
+
+- [x] Re-evaluate the three unchanged child-frame failures after Stage 2919; the prior notification-queue fix was insufficient because Runtime-owner notifications can be deferred to a host goroutine.
+- [x] Trace Document mutation ordering: `Document.notifyChange` invokes the parser session's `onChange` hook before the optional mutation observer.
+- [x] Install a dedicated mutation observer on the committed main Document to reconcile iframe ownership independently of the deferred Page.OnChange notification queue.
+- [x] Add a `jsMu.TryLock` fast path so ordinary host-side DOM API mutations reconcile and cancel detached child work before returning; defer reconciliation when Page.Eval currently owns `jsMu` to avoid self-deadlock.
+- [x] Retire canceled child navigation and parser Runtime only after releasing `jsMu` and `frameMu`.
+- [ ] Run the three reported child-frame regressions and nearby iframe reconciliation tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 80%. Stage 2919 fixed the dropped retired-frame list in the normal notification drain, but the unchanged failures show that notification delivery may be deferred while a Runtime owner is executing. Stage 2920 adds an independent DOM-mutation reconciliation hook, with a nonblocking lock fast path for host-side mutations. This is a second, more direct lifecycle boundary; it remains unverified until the targeted tests are run.
+
+**Validation status:** Main-branch commits contain the observer hook and deferred fallback. Tests have not been executed in this environment. No pass is claimed.
