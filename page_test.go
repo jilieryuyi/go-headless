@@ -42,6 +42,82 @@ func (c *observedErrContext) Err() error {
 }
 
 
+
+func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Cookie"); got != "session=first" && got != "" {
+			t.Errorf("unexpected Cookie header %q", got)
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><html><body>ok</body></html>"))
+	}))
+	defer server.Close()
+	parsedURL, err := url.Parse(server.URL)
+	if err != nil { t.Fatal(err) }
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	first, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	second, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	firstPage, err := first.NewPage()
+	if err != nil { t.Fatal(err) }
+	secondPage, err := second.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	firstJar := first.CookieJar()
+	secondJar := second.CookieJar()
+	if firstJar == nil || secondJar == nil { t.Fatal("context cookie jar is nil") }
+	firstJar.SetCookies(parsedURL, []*http.Cookie{{Name:"session", Value:"first", Path:"/"}})
+	if got := firstJar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "first" {
+		t.Fatalf("first context cookies = %#v, want session=first", got)
+	}
+	if got := secondJar.Cookies(parsedURL); len(got) != 0 {
+		t.Fatalf("second context inherited first context cookies: %#v", got)
+	}
+	if err := firstPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := secondPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if got := firstPage.client.Jar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "first" {
+		t.Fatalf("first page client cookie jar = %#v, want session=first", got)
+	}
+	if got := secondPage.client.Jar.Cookies(parsedURL); len(got) != 0 {
+		t.Fatalf("second page client received another context's cookies: %#v", got)
+	}
+	if err := first.Close(); err != nil { t.Fatal(err) }
+	if first.CookieJar() != nil { t.Fatal("closed context still exposes its cookie jar") }
+	if got := second.CookieJar().Cookies(parsedURL); len(got) != 0 {
+		t.Fatalf("closing first context changed second context cookies: %#v", got)
+	}
+}
+
+func TestBrowserContextPagesShareTheirContextCookieJar(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><html><body>ok</body></html>"))
+	}))
+	defer server.Close()
+	parsedURL, err := url.Parse(server.URL)
+	if err != nil { t.Fatal(err) }
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	ctx, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	first, err := ctx.NewPage()
+	if err != nil { t.Fatal(err) }
+	second, err := ctx.NewPage()
+	if err != nil { t.Fatal(err) }
+	if first.client.Jar != second.client.Jar {
+		t.Fatal("pages in one context do not share the context cookie jar")
+	}
+	first.client.Jar.SetCookies(parsedURL, []*http.Cookie{{Name:"shared", Value:"yes", Path:"/"}})
+	if got := second.client.Jar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "yes" {
+		t.Fatalf("second page did not observe shared context cookie: %#v", got)
+	}
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
