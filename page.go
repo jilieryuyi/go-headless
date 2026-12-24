@@ -897,11 +897,11 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		return fmt.Errorf("goheadless: parse frame document: %w", err)
 	}
-	if doc == nil {
-		return errors.New("goheadless: frame document parser returned an empty document")
-	}
 	if err := navigationCtx.Err(); err != nil {
 		return frameNavigationCancellationError(err)
+	}
+	if doc == nil {
+		return errors.New("goheadless: frame document parser returned an empty document")
 	}
 
 	// Prepare the child document's external stylesheets before commit. This
@@ -956,6 +956,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 		}
+		if err := navigationCtx.Err(); err != nil {
+			return frameNavigationCancellationError(err)
+		}
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
 		}
@@ -987,6 +990,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 					return frameNavigationCancellationError(navigationCtx.Err())
 				}
 				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
+			}
+			if err := navigationCtx.Err(); err != nil {
+				return frameNavigationCancellationError(err)
 			}
 			if model == nil {
 				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
