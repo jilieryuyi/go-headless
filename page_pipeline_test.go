@@ -3693,6 +3693,23 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 
 // TestNavigateCSSImportMediaUsesViewport verifies @import media conditions
 // are evaluated against the same viewport as linked stylesheet discovery.
+// newInitializedPipelineTestPage creates a page with the same fully initialized
+// browser context used by normal callers while allowing tests to replace pipeline hooks.
+func newInitializedPipelineTestPage(t *testing.T, client *http.Client, userAgent string) *Page {
+	t.Helper()
+	browser, err := New(WithHTTPClient(client))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	t.Cleanup(func() { _ = browser.Close() })
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	page.pipeline = newPagePipeline(client, userAgent)
+	return page
+}
+
 func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 	hits := make(map[string]int)
 	var hitsMu sync.Mutex
@@ -3736,11 +3753,8 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{
-		client: client,
-		pipeline: newPagePipeline(client, "viewport-import-test"),
-		renderConfig: RenderConfig{ViewportWidth: 800, ViewportHeight: 600},
-	}
+	page := newInitializedPipelineTestPage(t, client, "viewport-import-test")
+	page.renderConfig = RenderConfig{ViewportWidth: 800, ViewportHeight: 600}
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
