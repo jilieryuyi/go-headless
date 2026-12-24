@@ -1,3 +1,15 @@
+## Stage 2708 — Border-width shorthand value grammar validation (2026-12-24)
+
+- [x] Audit adjacent shorthand validation after Stage 2707 and identify that `border-width` accepted arbitrary one-to-four tokens, including colors, styles, and unsupported units.
+- [x] Reuse the existing border-width component classifier during declaration validation so only supported nonnegative lengths, zero, and width keywords are accepted.
+- [x] Add valid/invalid component, arity, mixed-token, escaped-identifier, and declaration-retention regressions to the existing `css_test.go`.
+- [ ] Run focused border-width and border shorthand tests, then the full CSS test group locally; ignore CI results.
+- [ ] Continue auditing adjacent shorthand grammar for concrete validation gaps.
+
+**Implementation progress:** defect isolation 100%; production fix 100%; regression test authoring 100%; executable verification 0%. Stage remains in progress pending local Go test execution. CI results are ignored.
+
+---
+
 ## Stage 2707 — Border shorthand duplicate-component validation (2026-12-24)
 
 - [x] Inspect the existing border shorthand expansion and identify that repeated style-like or color-like components were silently ignored while other components were expanded.
