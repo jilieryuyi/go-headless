@@ -1119,6 +1119,13 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 
 	// Keep script scheduling separate from document preparation and commit.
 	childResources, err = executeChildFrameParserScripts(navigationCtx, page, f, doc, finalURL, sequence, budget, parserSession, childResources)
+	if err == nil {
+		if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
+			runtimeCancel()
+			parserSession.owner.close()
+			return frameNavigationCancellationError(cancellationErr)
+		}
+	}
 	if err != nil {
 		runtimeCancel()
 		parserSession.owner.close()
