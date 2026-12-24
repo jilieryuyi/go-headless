@@ -1,3 +1,16 @@
+## Stage 2591 — Make Web Storage JavaScript bridge installation fail-fast (2026-12-24)
+
+- [x] Change Storage object construction to return setup errors instead of silently discarding JavaScript property-definition failures.
+- [x] Check every method property installation (`getItem`, `setItem`, `removeItem`, `clear`, `key`).
+- [x] Check the `length` accessor definition and propagate contextual errors for LocalStorage/SessionStorage installation.
+- [x] Preserve current Storage method behavior and public API.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% fail-fast property-installation error handling. Full Storage prototype and Web IDL property semantics remain follow-up work.
+
+---
+
 ## Build-failure correction — update direct DOM bridge test constructors (2026-12-24)
 
 - [x] Root cause: the JavaScript bridge constructor gained explicit LocalStorage and SessionStorage parameters in Stage 2589, but five direct test call sites in `document_test.go` and `javascript_test.go` retained the old two-argument signature.
