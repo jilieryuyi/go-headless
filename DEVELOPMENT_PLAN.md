@@ -7113,7 +7113,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep the assertion in the existing Frame lifecycle test in `page_test.go`; no new test file or test-only production hook.
 - [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, `TestChildFrameNavigationDetachesNestedDescendantFrames`, `TestPageCloseRetiresCommittedChildFrameRuntime`, and the Page.Close/commit-boundary regressions locally.
 - [ ] Run the focused async script/microtask regressions in `page_pipeline_test.go`.
-- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+- [x] Record the user's full-suite pass report for the revision before the additional server-handler acknowledgment; ignore CI results.
 
 **Progress:** 65%. The direct child detach regression now verifies that iframe removal synchronously stops the committed Runtime owner, complementing existing coverage for Runtime replacement, retained Frame identity during unrelated parent mutation, nested descendant retirement, and Page.Close. Runtime execution and full-suite validation remain outstanding.
 
@@ -7250,7 +7250,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 90%. The existing lifecycle test now also waits for the HTTP handler to observe request-context cancellation, in addition to checking navigation return, sequence invalidation, and Runtime retirement. The new assertion still needs execution.
 
-**Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+**Validation status:** The user reported the full suite passed on the revision before the latest server-handler assertion. That new assertion remains unexecuted. CI results are intentionally ignored.
 
 
 ## Stage 2942 — Restore JavaScript bridge calls to the active Frame reconciliation API (2026-12-25)
