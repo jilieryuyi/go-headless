@@ -1,3 +1,13 @@
+## Latest verified main status (2026-12-24)
+
+- [x] Reconcile Stages 2761, 2762, 2764, 2765, and 2766 against the later user-reported local full-suite result. The run occurred after the relevant production/test commits and passed with `go test ./... -timeout=300s`; the root package completed in 18.517s and the other tested packages passed or were cached.
+- [x] Keep related Frame, iframe facade, Runtime-owner, and Page mutation-drainer regressions in the existing `page_test.go`; no test files were added.
+- [x] Ignore GitHub Actions/CI status as explicitly requested; verification is based only on the user's local Go test report.
+
+**Overall status:** The recent Frame/Runtime-owner stabilization stages through 2768 are implemented and covered by a passing full local suite. Continue with a narrowly scoped static audit of cleanup/owner shutdown ordering before adding more synchronization changes.
+
+---
+
 ## Stage 2768 — Preserve authority-only child Frame URL spelling (2026-12-24)
 
 - [x] Analyze the follow-up `TestIframeContentDocumentExposesRuntimeSafeFacade` failure: a child navigated to an authority-only URL (for example, `http://127.0.0.1:port`) reported a trailing slash, while `Frame.URL()` was expected to preserve the input URL.
