@@ -5,15 +5,15 @@
 - [x] Confirm the Runtime owner sets `executing=true/false` around request, completion, and wake callbacks, but does not expose an explicit idle barrier for host-side Page notification dispatch.
 - [x] Audit existing tests: `TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy` and `TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock` cover wake coalescing and the original lock-order regression, but do not deterministically exercise pending Page mutation drain racing with a subsequent owner request.
 - [x] Add a deterministic regression in existing `page_test.go` for pending mutation notifications racing with a subsequent Runtime-owner request; assert observer callbacks remain ordered and do not overlap.
-- [ ] Evaluate an explicit owner-idle/barrier protocol only if the regression demonstrates a real race; preserve the rule that callbacks and Runtime-bound values never cross owner boundaries.
-- [ ] Run focused tests and capture full verbose output/timeout stacks on the exact current `main` checkout. Do not claim this candidate caused the package timeout without reproduction.
-- [ ] Re-run the full local Go suite after any demonstrated fix; ignore all CI results.
+- [x] Add `TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests` to existing `page_test.go`; it holds the first observer callback and submits a second Runtime-owner mutation, verifying callbacks do not overlap.
+- [x] Add `changeDispatchRunning` as a single-drainer ownership flag protected by `changeMu`. Keep it set across observer callbacks; atomically release it only after the queue is observed empty under the same lock.
+- [x] Route mutations into the pending queue while a drainer is active or scheduled, preventing direct synchronous dispatch from bypassing the queue and overlapping the active callback.
+- [x] Avoid starting redundant async drainers while a drainer already owns the queue.
+- [x] Add `TestPageMutationNotificationDrainAllowsReentrantEval` in the same `page_test.go`; it verifies an observer can call `Eval` and that the nested mutation is drained after the callback returns.
+- [ ] Run both focused regressions on the exact current `main` checkout and retain verbose output. Production changes and tests are not verified until local Go execution is reported.
+- [ ] Run the full local Go suite after focused tests pass; capture full timeout stack if any package-level stall remains. Ignore all CI results.
 
-- [x] Add `TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests` to existing `page_test.go`. It holds the first observer callback, issues a second Runtime-owner request that queues another mutation, and asserts the second observer callback is not dispatched concurrently.
-- [ ] Run the focused regression on the exact current `main` checkout. The test is committed but remains unverified because no Go test runner is available in this session.
-- [ ] If the regression fails, serialize host-side pending-change draining without holding Runtime ownership across observer callbacks (callbacks may re-enter `Eval`); add a deterministic passing test before changing production synchronization.
-
-**Progress:** 55% audit. A deterministic regression for overlapping notification drainers is now present in the existing test file; execution and any production fix remain pending. The package timeout root cause is still unproven.
+**Progress:** 75% implementation and regression authoring. A single-drainer protocol now serializes pending notifications without holding `changeMu`, `jsMu`, or Runtime ownership across observer callbacks. Two focused regressions cover callback overlap and re-entrant Eval; local test execution remains pending. The package timeout root cause is still unproven.
 
 ---
 
