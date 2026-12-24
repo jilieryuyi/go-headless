@@ -16874,6 +16874,61 @@ func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
 }
 
 
+// TestParserSessionCommitNotificationHandoffConcurrentMutations verifies
+// mutations racing the parser-session commit boundary are published exactly
+// once, regardless of which side of committed.Store(true) they observe.
+func TestParserSessionCommitNotificationHandoffConcurrentMutations(t *testing.T) {
+	doc := newDocument()
+	baseURL, err := url.Parse("https://commit-handoff.example/document")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var synchronous atomic.Int32
+	var asynchronous atomic.Int32
+	host := parserScriptExecutionHost{
+		ownerContext: context.Background(),
+		localStorage: func(*url.URL) (*Storage, error) { return NewStorage(), nil },
+		sessionStorage: func() *Storage { return NewStorage() },
+		notifyChange: func(_ *Document, sync bool) {
+			if sync {
+				synchronous.Add(1)
+			} else {
+				asynchronous.Add(1)
+			}
+		},
+	}
+	session, err := newParserScriptExecutionSessionWithHost(doc, baseURL, nil, host)
+	if err != nil {
+		t.Fatalf("create parser session: %v", err)
+	}
+	defer session.owner.close()
+	if doc.onChange == nil {
+		t.Fatal("parser session did not install Document.onChange")
+	}
+
+	const mutations = 256
+	start := make(chan struct{})
+	var workers sync.WaitGroup
+	workers.Add(mutations)
+	for i := 0; i < mutations; i++ {
+		go func() {
+			defer workers.Done()
+			<-start
+			doc.onChange()
+		}()
+	}
+	close(start)
+	session.commitChanges()
+	workers.Wait()
+
+	got := synchronous.Load() + asynchronous.Load()
+	if got != mutations {
+		t.Fatalf("published mutation notifications = %d (sync=%d async=%d), want exactly %d",
+			got, synchronous.Load(), asynchronous.Load(), mutations)
+	}
+}
+
+
 // Stage 2738: the legacy Page constructor remains a thin, behavior-preserving
 // adapter over the injected parser-session host.
 func TestPageParserScriptSessionWrapperPreservesHostServices(t *testing.T) {
