@@ -2,9 +2,9 @@ package goheadless
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
-	"strings"
 	"testing"
 
 	js "github.com/jilieryuyi/go-headless/js"
