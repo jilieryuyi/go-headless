@@ -523,6 +523,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// Keep script scheduling separate from document preparation and commit.
 	childResources, err = executeChildFrameParserScripts(navigationCtx, page, f, doc, finalURL, sequence, budget, parserSession, childResources)
 	if err != nil {
+		runtimeCancel()
+		parserSession.owner.close()
 		return fmt.Errorf("goheadless: execute child frame scripts: %w", err)
 	}
 
