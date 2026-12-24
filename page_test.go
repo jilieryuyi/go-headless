@@ -15276,6 +15276,10 @@ func TestChildFrameNavigateCommitsRedirectFinalURL(t *testing.T) {
 			http.Redirect(w, r, "/final", http.StatusFound)
 			return
 		}
+		if r.URL.Path == "/parent" {
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+			return
+		}
 		if r.URL.Path != "/final" {
 			http.NotFound(w, r)
 			return
