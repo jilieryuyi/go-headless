@@ -18838,3 +18838,118 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 		t.Fatal("Page.Close did not leave the child Frame recursively detached")
 	}
 }
+
+
+// Stage 2800: Page.Close cancels concurrent in-flight navigations in nested
+// child Frames while retaining each Frame's last committed snapshot.
+func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t *testing.T) {
+	started := []chan struct{}{make(chan struct{}), make(chan struct{})}
+	canceled := []chan struct{}{make(chan struct{}), make(chan struct{})}
+	var canceledOnce [2]sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child-stable":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+		case "/child-pending", "/grandchild-pending":
+			index := 0
+			if r.URL.Path == "/grandchild-pending" {
+				index = 1
+			}
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><body>pending")
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(started[index])
+			<-r.Context().Done()
+			canceledOnce[index].Do(func() { close(canceled[index]) })
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent has %d child Frames, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child-stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child has %d grandchild Frames, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	if childDocument == nil || grandchildDocument == nil {
+		t.Fatal("expected committed child and grandchild Documents")
+	}
+
+	results := []chan error{make(chan error, 1), make(chan error, 1)}
+	go func() { results[0] <- child.Navigate(context.Background(), server.URL+"/child-pending") }()
+	go func() { results[1] <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-pending") }()
+	for i := range started {
+		select {
+		case <-started[i]:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("nested Frame navigation %d did not reach the server", i)
+		}
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Page.Close did not finish after canceling nested Frame navigations")
+	}
+	for i := range results {
+		select {
+		case err := <-results[i]:
+			if err == nil {
+				t.Fatalf("nested Frame navigation %d succeeded after Page.Close", i)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatalf("nested Frame navigation %d did not return after Page.Close", i)
+		}
+		select {
+		case <-canceled[i]:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("Page.Close did not cancel nested Frame request %d", i)
+		}
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Fatal("Page.Close or canceled navigation replaced the child snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("Page.Close or canceled navigation replaced the grandchild snapshot")
+	}
+	if !child.IsDetached() || !grandchild.IsDetached() {
+		t.Fatal("Page.Close did not detach both child and grandchild Frames")
+	}
+}

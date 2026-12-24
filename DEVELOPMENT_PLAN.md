@@ -5116,3 +5116,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally; update validation statuses only from actual local results. Ignore all CI results.
 
 **Progress:** 80%. The regression and plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2800 — Cancel concurrent nested Frame navigations during Page shutdown (2026-12-24)
+
+- [x] Add a regression with independently active child and grandchild Frame navigations.
+- [x] Verify Page.Close cancels both in-flight HTTP requests and both Navigate calls return errors.
+- [x] Verify each nested Frame retains its last committed Document and URL snapshot and is detached.
+- [x] Keep coverage in page_test.go beside existing Page.Close nested Frame lifecycle tests; no new test file.
+- [ ] Run the focused Stage 2800 test locally and verify both cancellation paths.
+- [ ] Run go test ./... -json -timeout=300s locally; update validation statuses only from actual local results. Ignore all CI results.
+
+**Progress:** 80%. The concurrent nested-navigation regression and plan entry are committed to main; local execution and validation remain pending.
