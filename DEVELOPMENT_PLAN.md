@@ -1,3 +1,20 @@
+## Stage 2613 — Frozen Storage direct mutation coherence (2026-12-24)
+
+- [x] Audit all mutator paths after Stage 2612 and find a follow-up gap: direct named-property assignment updated only the materialized JS target, while direct `delete` removed only the target property.
+- [x] Keep direct assignment to a materialized Storage-backed key synchronized with the shared backing Storage area.
+- [x] Remove the backing Storage entry when deleting a configurable materialized Storage-backed key.
+- [x] When `Object.defineProperty` changes a materialized Storage key away from the default writable/enumerable/configurable data-property shape, detach it from Storage and retain it as an ordinary own JS property.
+- [x] When a partial descriptor is applied to a still-Storage-backed materialized property, base its value on the latest shared backing value.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` to cover direct assignment and deletion after `Object.preventExtensions`, including visibility from a second Page.
+- [ ] Await focused Storage test and package verification; code editing did not execute Go tests.
+- [ ] Keep the full-suite 150-second runner cutoff diagnosis open. The report still lacks a last test/package or goroutine dump, so no specific test can responsibly be blamed.
+- [ ] Continue package-by-package isolation using the commands recorded below; do not alter test semantics or increase the Go timeout to mask the runner cutoff.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** mutator paths and regression coverage authored (100%); runtime verification pending.
+
+---
+
 ## Stage 2612 — Runtime-safe reads for materialized Storage properties (2026-12-24)
 
 - [x] Reject bridge-local cross-Page synchronization: each Page owns a distinct JavaScript Runtime, so another Page's JS target must never be mutated from this bridge.
