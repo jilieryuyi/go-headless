@@ -5295,3 +5295,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Rerun `go test ./... -json -timeout=300s`; if it still times out, capture package/test-level output and isolate the remaining blocking test. Ignore CI results.
 
 **Progress:** 70%. Cleanup detaches asynchronous host notifications and Promise rejection tracking. A further race audit found that delayed host completions could call `notifyRuntimeJobs` concurrently with Event Loop shutdown; wake signaling and the closed-state transition now share a mutex, and `TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose` covers concurrent notification/close. The reported full-suite timeout and integration behavior remain unverified until local tests run.
+
+
+## Stage 2814 — Quiesce in-flight Runtime wake callbacks before owner retirement (2026-12-24)
+
+- [x] Audit the notifier handoff in `Runtime.enqueueAsyncJob`: it copies the callback under `asyncJobsMu`, releases the lock, and only then invokes it. Therefore `SetJobQueueNotifier(nil)` alone cannot prevent a callback already copied by a concurrent producer from running after detachment.
+- [x] Add a small synchronized `runtimeJobNotifier` gate around the parser-session callback that wakes both the browser Event Loop and its `pageRuntimeOwner`.
+- [x] Close the gate before unregistering the Runtime notifier during parser-session cleanup; close waits for any in-flight callback and makes stale copied callbacks no-ops.
+- [x] Add `TestRuntimeJobNotifierCloseWaitsForInFlightCallback` beside the existing Event Loop shutdown tests in `javascript_test.go`; no new test file.
+- [ ] Run the focused notifier/Event Loop shutdown tests locally, followed by `go test ./... -json -timeout=300s`; record only local results and ignore CI.
+
+**Progress:** 80%. The concrete stale-callback window is closed by a mutex-protected gate, and the regression deterministically verifies that cleanup waits for an in-flight callback and rejects later calls. Local test execution remains pending.
