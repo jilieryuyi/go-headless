@@ -15607,3 +15607,72 @@ func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T)
 		t.Fatalf("committed child URL = %q, want replacement URL", got)
 	}
 }
+
+
+// Stage 2738: parser sessions validate their injected host and retire with
+// the host-owned context rather than relying on a Page-global Runtime owner.
+func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
+	doc := newDocument()
+	baseURL, err := url.Parse("https://child.example/document")
+	if err != nil { t.Fatal(err) }
+
+	validHost := parserScriptExecutionHost{
+		ownerContext: context.Background(),
+		localStorage: func(*url.URL) (*Storage, error) { return NewStorage(), nil },
+		sessionStorage: func() *Storage { return NewStorage() },
+		notifyChange: func(*Document, bool) {},
+	}
+	if _, err := newParserScriptExecutionSessionWithHost(nil, baseURL, nil, validHost); err == nil {
+		t.Fatal("nil document was accepted")
+	}
+	if _, err := newParserScriptExecutionSessionWithHost(doc, baseURL, nil, parserScriptExecutionHost{}); err == nil {
+		t.Fatal("empty host was accepted")
+	}
+	missingStorage := validHost
+	missingStorage.localStorage = nil
+	if _, err := newParserScriptExecutionSessionWithHost(doc, baseURL, nil, missingStorage); err == nil {
+		t.Fatal("host without localStorage resolver was accepted")
+	}
+	missingSessionStorage := validHost
+	missingSessionStorage.sessionStorage = nil
+	if _, err := newParserScriptExecutionSessionWithHost(doc, baseURL, nil, missingSessionStorage); err == nil {
+		t.Fatal("host without sessionStorage resolver was accepted")
+	}
+	missingNotifier := validHost
+	missingNotifier.notifyChange = nil
+	if _, err := newParserScriptExecutionSessionWithHost(doc, baseURL, nil, missingNotifier); err == nil {
+		t.Fatal("host without mutation notifier was accepted")
+	}
+
+	ownerContext, cancelOwner := context.WithCancel(context.Background())
+	defer cancelOwner()
+	var asyncNotifications atomic.Int32
+	var syncNotifications atomic.Int32
+	host := validHost
+	host.ownerContext = ownerContext
+	host.notifyChange = func(_ *Document, synchronous bool) {
+		if synchronous { syncNotifications.Add(1) } else { asyncNotifications.Add(1) }
+	}
+	session, err := newParserScriptExecutionSessionWithHost(doc, baseURL, []uint64{7}, host)
+	if err != nil { t.Fatalf("create host-backed parser session: %v", err) }
+	if session.owner == nil || session.owner.generation != 7 {
+		t.Fatalf("Runtime owner = %#v, want generation 7", session.owner)
+	}
+
+	session.pendingChanges.Add(2)
+	session.commitChanges()
+	if got := syncNotifications.Load(); got != 2 {
+		t.Fatalf("synchronous mutation notifications = %d, want 2", got)
+	}
+	if got := asyncNotifications.Load(); got != 0 {
+		t.Fatalf("asynchronous mutation notifications before commit = %d, want 0", got)
+	}
+
+	cancelOwner()
+	select {
+	case <-session.owner.done:
+	case <-time.After(2 * time.Second):
+		session.owner.close()
+		t.Fatal("Runtime owner did not retire after host context cancellation")
+	}
+}
