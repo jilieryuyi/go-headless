@@ -5269,3 +5269,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Rerun `go test ./... -json -timeout=300s` locally and determine whether the reported timeout is resolved; capture package/test-level output if it persists. Ignore CI results.
 
 **Progress:** 90%. Fixed a concrete shutdown hang in the Runtime cleanup path and added regression coverage for a queued infinite microtask. This is a plausible contributor to the reported suite timeout, but the full-suite result remains unverified until locally executed.
+
+
+## Stage 2812 — Audit remaining event-loop checkpoints after shutdown fix (2026-12-24)
+
+- [x] Search all `performMicrotaskCheckpoint` call sites after removing the Runtime cleanup checkpoint.
+- [x] Confirm remaining checkpoints are tied to active event-loop task execution, lifecycle dispatch, script error dispatch, or parser scheduling and receive an operation context.
+- [x] Confirm Runtime cleanup closes the DOM bridge and clears the event loop without invoking JavaScript callbacks.
+- [ ] Run focused child-frame Runtime replacement and Page.Close regressions locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally; if it still times out, retain package/test-level output to isolate the remaining blocker. Ignore CI results.
+
+**Progress:** 45%. Static audit found no remaining shutdown-time call to `performMicrotaskCheckpoint(context.Background())`; operational checkpoints remain context-bound. Runtime behavior and the full-suite timeout remain unverified without local Go test execution.
