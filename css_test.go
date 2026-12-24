@@ -31016,7 +31016,7 @@ func TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches(t *testing
 		":is(.valid, :unknown)",
 		":where(:unknown, .valid)",
 		":is/**/(.valid, :unknown)",
-		`:\\69 s(.valid, :unknown)`,
+		`:\69 s(.valid, :unknown)`,
 	} {
 		t.Run("forgiving function retains valid branch "+selector, func(t *testing.T) {
 			rules := parseCSS(selector+` { color: green; }`, 0)
