@@ -1,3 +1,18 @@
+## Stage 2681 — Reentrant navigation during Eval change dispatch (2026-12-24)
+
+- [x] Record the supplied failure: `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation` reports that the replacement Document was not committed; the callback's `Navigate` error assertion passed, so navigation returned nil without the expected active Document transition.
+- [x] Correlate this report with `TestPageEvalCanReenterFromOnChangeCallback`: both failures use the exact same temporary runner path `testrunner-build-1990400034\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`, making a shared source-level regression plausible (but still not proving which commit was built).
+- [x] Confirm both tests exercise callbacks dispatched while `Page.Eval` is draining queued Document changes; one re-enters Eval, the other synchronously navigates and requires old-Document callbacks to stop after replacement.
+- [x] Confirm the dispatch race in `Page.notifyChange`: it previously scheduled `flushPendingChangesAfterOwner` whenever the owner was executing, without excluding `evalActive`. The active Eval is already responsible for draining this queue after releasing `jsMu`; a concurrently scheduled background drainer can race the Eval caller, dispatch callbacks on an unexpected goroutine, and compete over queued notifications during reentrant lifecycle transitions.
+- [x] Fix the competing-drainer condition in `page.go`: schedule the background owner drainer only when `!p.evalActive`. Active Eval remains the sole queue owner and drains after releasing `jsMu`; asynchronous owner work with no active Eval retains the background dispatch path.
+- [x] Preserve the existing regression tests in `page_test.go`: no new test file and no weakened assertions. The two reported tests already cover nested Eval result propagation and synchronous replacement navigation/stale callback suppression.
+- [ ] Rebuild the exact updated `main` commit and run `TestPageEvalCanReenterFromOnChangeCallback` and `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation` together, then run related async owner completion notification tests to verify the background path remains active when no Eval owns the queue.
+- [ ] Record fresh local test output and update the stage. Do not use CI results.
+
+**Implementation progress:** competing-drainer race identified 100%; targeted dispatch guard implemented 100%; fresh-build regression verification 0%. The production change is narrowly scoped to dispatch ownership; runtime behavior remains unverified until a fresh build is run.
+
+---
+
 ## Stage 2680 — Reentrant Page.Eval from OnChange callback (2026-12-24)
 
 - [x] Record the supplied focused failure: `TestPageEvalCanReenterFromOnChangeCallback` reports the nested `page.Eval` result as nil instead of 41; the outer Eval is not reported as failing.
