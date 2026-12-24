@@ -56,7 +56,7 @@ Lifecycle hooks observe implemented boundaries: `OnLoad` fires after HTML parsin
 
 Pages expose three navigation/document events:
 
-- `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed the HTML, executed all supported classic scripts in document order, and installed the new Document.
+- `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed the HTML, completed the supported classic-script lifecycle (parser-blocking, deferred, and asynchronous external scripts), and installed the new Document.
 - `Page.OnChange(func(*Document))` runs after a public DOM mutation changes the document (attribute, text, HTML-fragment, or element-tree operations).
 - `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the navigation parser's or script runtime's independent buffer. After redirects, the request argument identifies the request that produced the returned response; intermediate redirect hops are not separately reported.
 
@@ -101,7 +101,7 @@ fmt.Println(value) // 42
 
 A successful subsequent navigation installs a fresh JavaScript realm for the new document. Eval before a successful navigation returns an error. Each evaluation is bounded by the script source-size and execution-time limits and can be interrupted through its context. Runtime calls are serialized per Page. Eval-triggered DOM changes are delivered through `Page.OnChange` after evaluation returns.
 
-**Security and limitations:** Eval executes trusted caller-supplied code with access to the page's DOM bridge; it is not a sandbox for untrusted JavaScript. The runtime remains an incomplete browser subset: timers, event-loop scheduling, modules, async tasks, fetch/XHR and full browser APIs are not provided.
+**Security and limitations:** Eval executes trusted caller-supplied code with access to the page's DOM bridge; it is not a sandbox for untrusted JavaScript. The runtime remains an incomplete browser subset: public browser event-loop APIs, timers, modules, workers, fetch/XHR and full browser APIs are not provided.
 
 ## Current capabilities
 
