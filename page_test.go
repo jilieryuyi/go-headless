@@ -14616,6 +14616,37 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("cross-page Storage removal = %q, want %q", got, want)
 	}
 
+	// preventExtensions materializes keys on this page's local Proxy target.
+	// Reads and descriptors must consult the shared Storage area instead of
+	// attempting to mutate JavaScript objects owned by another Runtime.
+	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('frozenShared', 'before'); localStorage.setItem('frozenClear', 'clear-me'); Object.preventExtensions(localStorage)`); err != nil {
+		t.Fatalf("prevent extensions on first page Storage: %v", err)
+	}
+	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('frozenShared', 'updated-by-page-a2')`); err != nil {
+		t.Fatalf("update frozen Storage property from second page: %v", err)
+	}
+	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenShared'); return [localStorage.frozenShared, d.value, Object.isExtensible(localStorage), Reflect.ownKeys(localStorage).includes('frozenShared')].join(':'); })()`)
+	if err != nil { t.Fatalf("read cross-page frozen Storage property: %v", err) }
+	if got, want := fmt.Sprint(value), "updated-by-page-a2:updated-by-page-a2:false:true"; got != want {
+		t.Fatalf("cross-page frozen Storage update = %q, want %q", got, want)
+	}
+	if _, err := pageA2.Eval(context.Background(), `localStorage.removeItem('frozenShared')`); err != nil {
+		t.Fatalf("remove frozen Storage property from second page: %v", err)
+	}
+	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenShared'); return [localStorage.frozenShared, d.value, Reflect.ownKeys(localStorage).includes('frozenShared')].join(':'); })()`)
+	if err != nil { t.Fatalf("read removed frozen Storage property: %v", err) }
+	if got, want := fmt.Sprint(value), "undefined:undefined:true"; got != want {
+		t.Fatalf("cross-page frozen Storage removal = %q, want %q", got, want)
+	}
+	if _, err := pageA2.Eval(context.Background(), `localStorage.clear()`); err != nil {
+		t.Fatalf("clear frozen Storage from second page: %v", err)
+	}
+	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenClear, Object.getOwnPropertyDescriptor(localStorage, 'frozenClear').value, localStorage.length].join(':')`)
+	if err != nil { t.Fatalf("read cleared frozen Storage property: %v", err) }
+	if got, want := fmt.Sprint(value), "undefined:undefined:0"; got != want {
+		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
+	}
+
 }
 
 
