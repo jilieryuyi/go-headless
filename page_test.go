@@ -15469,6 +15469,48 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 }
 
 
+func TestChildFrameNavigationExecutesOnlyParserBlockingClassicScripts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+		case "/child":
+			_, _ = w.Write([]byte(`<html><body>
+<script>document.body.setAttribute("data-classic", "ran")</script>
+<script type="application/json">document.body.setAttribute("data-json", "ran")</script>
+<script type="module">document.body.setAttribute("data-module", "ran")</script>
+<script async>document.body.setAttribute("data-async", "ran")</script>
+<script defer>document.body.setAttribute("data-defer", "ran")</script>
+</body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation: %v", err)
+	}
+	body := child.Document().QuerySelector("body")
+	if got, _ := body.GetAttribute("data-classic"); got != "ran" {
+		t.Fatalf("parser-blocking classic script marker = %q, want ran", got)
+	}
+	for _, name := range []string{"data-json", "data-module", "data-async", "data-defer"} {
+		if got, present := body.GetAttribute(name); present {
+			t.Errorf("non-parser-blocking classic script unexpectedly executed: %s=%q", name, got)
+		}
+	}
+	if child.parserSession == nil || len(child.parserSession.executedNodes) != 1 {
+		t.Fatalf("child parser session executed %d scripts, want exactly one parser-blocking classic script", len(child.parserSession.executedNodes))
+	}
+}
+
 func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
