@@ -1,16 +1,16 @@
-## Stage 2611 — Cross-page synchronization for non-extensible Storage proxies (2026-12-24)
+## Stage 2611 — Cross-page frozen Storage consistency investigation (2026-12-24)
 
-- [x] Identify a real coherence gap: after one page calls `Object.preventExtensions(localStorage)`, its Storage keys are materialized on that page's Proxy target and removed from the shared backing area.
-- [x] Confirm mutations issued through another page's Storage API previously synchronized only the calling page's Proxy, leaving the first page's materialized values stale.
-- [x] Change Storage API synchronization to visit every registered Proxy backed by the same `*Storage` area; update writable materialized values and delete configurable materialized keys on remove/clear.
-- [x] Keep non-configurable properties intact when target deletion is rejected; do not weaken ordinary JavaScript property invariants.
-- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` to cover cross-page `setItem`, `removeItem`, and `clear` after one page prevents extensions.
-- [x] Preserve the existing one-file-per-module test organization.
-- [ ] Await focused test execution and full package verification; GitHub file editing does not execute Go tests.
-- [ ] Continue diagnosing the externally imposed approximately 150-second full-suite cutoff independently of this Storage fix.
-- [x] Commit directly to `main`; ignore CI results.
+- [x] Inspect the Storage Proxy materialization and synchronization paths.
+- [x] Identify that each Page owns a separate JavaScript runtime and `jsDOMBridge`; a bridge-local map cannot enumerate or safely mutate another Page's Proxy target.
+- [x] Revert the attempted bridge-local cross-page synchronization change because it could not provide the claimed cross-runtime behavior.
+- [x] Remove the regression expectation that incorrectly assumed bridge-local synchronization could update another runtime.
+- [ ] Design a runtime-safe shared Storage notification/refresh mechanism, or make materialized Proxy traps consult shared backing state while preserving ECMAScript Proxy invariants.
+- [ ] Add cross-page tests only after the mechanism is implemented; keep them in the existing Storage test group in `page_test.go`.
+- [ ] Run focused Storage tests and package verification; execution remains pending.
+- [ ] Continue diagnosing the external approximately 150-second full-suite cutoff independently.
+- [x] Keep changes on `main`; ignore CI results.
 
-Implementation progress: production fix and regression-test authoring complete (100%); runtime verification pending.
+**Progress:** investigation and unsafe-attempt rollback complete; implementation deferred pending a runtime-safe design. No cross-page frozen-Proxy fix is claimed.
 
 ---
 
