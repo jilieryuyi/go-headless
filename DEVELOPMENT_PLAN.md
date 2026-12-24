@@ -1,3 +1,15 @@
+## Stage 2750 — Verify JavaScript iframe removal and reinsertion lifecycle (2026-12-24)
+
+- [x] Mark Stage 2749 fully verified after the user-reported full-suite pass; ignore all CI results.
+- [x] Add a focused regression to the existing `page_test.go` covering a retained `contentWindow` proxy after JavaScript removes its iframe.
+- [x] Cover reinsertion of the same iframe DOM node: the old proxy must remain closed, the reattached iframe must receive a distinct live proxy, and its initial URL must be `about:blank`.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout; user verification pending.
+- [ ] If the regression passes, audit repeated remove/insert cycles and nested iframe owner synchronization without adding another test file. If it fails, fix the shared Frame-tree reconciliation or proxy cache lifecycle rather than weakening assertions.
+
+**Progress:** Stage 2749 100% user-verified. Stage 2750 regression authored; runtime verification pending.
+
+---
+
 ## Stage 2749 — Verify contentWindow navigation and Frame retirement (2026-12-24)
 - [x] Fix `contentWindow` being undefined on the main document Runtime: parser-session construction previously copied `p.mainFrame` before the first navigation commit had initialized it. Resolve the stable handle through `p.MainFrame()` when building the parser host, ensuring the DOM bridge always has its owning Frame.
 
