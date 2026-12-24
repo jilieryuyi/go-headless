@@ -1,7 +1,7 @@
-## Stage 2541 — Verify exact subnormal samples on the positive 124/3 shared edge (2026-12-24)
+## Stage 2542 — Verify exact subnormal samples on the positive 125/3 shared edge (2026-12-24)
 
-- [x] Continue from Stage 2540 without claiming its validation; Stage 2540 remains pending user test feedback.
-- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=124x/3.
+- [x] Mark Stages 2540 and 2541 verified from the user's full-suite feedback; no test rerun performed.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=125x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
@@ -13,6 +13,21 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 
 ---
 
+## Stage 2541 — Verify exact subnormal samples on the positive 124/3 shared edge (2026-12-24)
+
+- [x] Continue from Stage 2540 without claiming its validation; Stage 2540 remains pending user test feedback.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=124x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; no test rerun performed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Full-suite validation passed per user feedback.
+
+---
+
 ## Stage 2540 — Verify exact subnormal samples on the positive 123/3 shared edge (2026-12-24)
 
 - [x] Mark Stages 2538 and 2539 verified from the user's full-suite feedback; no test rerun performed.
@@ -21,10 +36,10 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; no test rerun performed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Full-suite validation passed per user feedback.
 
 ---
 
