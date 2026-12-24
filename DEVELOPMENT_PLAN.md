@@ -1,3 +1,22 @@
+## Stage 2676 — ReplaceChild/SetInnerHTML duplicate notification report (2026-12-24)
+
+- [x] Inspect `TestPageReplaceChildAndInnerHTMLReferences` in existing `page_test.go`: one connected-tree replacement and one `SetInnerHTML` call must produce two callbacks; report says four.
+- [x] Correlate with Stages 2675 and 2669–2674: the supplied command still runs `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`; it is the same pre-existing test executable and cannot verify current `main`.
+- [x] Audit `Element.ReplaceChild`: it detaches the replacement node, inserts it before the old child, removes the old child, and invokes `e.notifyChange()` once. Detaching a newly created, disconnected replacement node does not notify.
+- [x] Audit `Element.SetInnerHTML`: it compares serialized content, replaces children only when content differs, and invokes `e.notifyChange()` once after the replacement.
+- [x] Audit `Element.notifyChange` and `Document.notifyChange`: each connected mutation enters the Document dispatcher once; Document can invoke both `onChange` and `mutationObserver`, so duplicate Page wiring remains the common path to rule out.
+- [x] Audit active navigation commit in `page.go`: parser-time changes are published through `parserExecution.commitChanges()`; comments explicitly state parser session already wires `Document.onChange` to `Page.notifyChange` and a second observer must not be installed.
+- [x] Audit initial Page creation in `browser.go`: the initial empty Document's `onChange` hook is assigned once to `page.notifyChange(doc)`. No additional active-document observer install appears in the inspected commit path.
+- [x] Keep coverage in existing `page_test.go`; no test-file split.
+- [ ] Rebuild latest `main` and run `go test -count=1 -run '^TestPageReplaceChildAndInnerHTMLReferences$' -parallel=1 -timeout=1m .`.
+- [ ] Run `TestPageOnChangeObservesDOMMutations`, `TestPageEvalElementRemoveNotifiesOnce`, and the DOM move/replacement tests from the same fresh build.
+- [ ] If fresh execution reproduces four callbacks, trace parser-session hook installation and any observer assignment on the committed Document; ensure exactly one Page dispatcher per mutation.
+- [ ] Record exact fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test-contract review 100%; stale-runner correlation 100%; ReplaceChild/SetInnerHTML/Document/Page dispatch audit 100%; fresh-build verification 0%. No production patch is justified by the old executable alone.
+
+---
+
 ## Stage 2675 — Public DOM OnChange duplicate-dispatch report (2026-12-24)
 
 - [x] Inspect `TestPageOnChangeObservesDOMMutations` in existing `page_test.go`: after navigation, two public DOM mutations (`SetAttribute`, `SetTextContent`) must produce exactly two callbacks; report says four.
