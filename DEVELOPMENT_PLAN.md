@@ -31,13 +31,15 @@
 
 ## Stage 2771 — Audit parser-session commit notification handoff (2026-12-24)
 
-- [ ] Trace the `Document.onChange` pre-commit buffer and `commitChanges` handoff, including concurrent mutation immediately before and after `committed.Store(true)`.
-- [ ] Verify that each buffered mutation is delivered exactly once, and determine whether the `pendingChanges.Add/Swap` loop can duplicate, lose, or misclassify notifications at the commit boundary.
-- [ ] Check how commit-time notifications interact with the Page's single mutation drainer and the active Runtime owner's `executing` state.
-- [ ] Reuse or extend existing parser-session/navigation notification tests in their current test file; avoid a new test file unless the module has no suitable home.
-- [ ] Run focused parser commit/notification tests and `go test ./... -json -timeout=300s` locally. Ignore CI results.
+- [x] Trace both commit call sites: top-level Page navigation and child Frame navigation publish the candidate Document before invoking `commitChanges`.
+- [x] Verify the atomic handoff: a mutation that increments before the commit swap is drained by commit; a mutation that increments after the swap rechecks `committed` and drains itself; a mutation observing committed initially notifies directly. Each path owns exactly one notification count.
+- [x] Confirm the Page host adapter routes all notifications through `Page.notifyChange`; the commit-time boolean only selects the host's synchronous/commit notification mode and does not install a second observer. The shared drainer serializes observer delivery.
+- [x] Add `TestParserSessionCommitNotificationHandoffConcurrentMutations` beside existing parser-session tests in `page_test.go`, racing 256 mutation callbacks against commit and asserting exactly one publication per mutation.
+- [ ] Run focused parser commit/notification tests and `go test ./... -json -timeout=300s` after commit `fbe1c3b`. The user's passing report predates this regression test commit. Ignore CI results.
 
-**Progress:** 0%. Static inspection identified a double-checking atomic handoff between parser-time buffered notifications and commit-time publication. Audit the race semantics before changing it.
+**Progress:** 85%. The commit-boundary handoff and both production call sites have been audited; existing Page notification routing confirms all events share the single mutation drainer. A concurrent regression now covers exact-once publication across the boundary. Post-change local verification remains pending.
+
+**Implementation commit:** `fbe1c3b` (concurrent parser commit notification regression).
 
 ---
 
