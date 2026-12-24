@@ -15766,3 +15766,61 @@ func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
 		if !errors.Is(err, context.Canceled) { t.Fatalf("error = %v, want context cancellation", err) }
 	})
 }
+
+
+type parserScriptHostTestFetcher struct {
+	response *ResourceResponse
+	request ResourceRequest
+	maxBytes int64
+	calls int
+	err error
+}
+
+func (f *parserScriptHostTestFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	f.calls++
+	f.request = request
+	f.maxBytes = maxBytes
+	return f.response, f.err
+}
+
+// Stage 2738: Page and child Frame hosts share the same bounded fetch and
+// immutable response-snapshot behavior without sharing navigation state.
+func TestFetchScriptResourceWithHost(t *testing.T) {
+	requestedURL, err := url.Parse("https://scripts.example/original.js")
+	if err != nil { t.Fatal(err) }
+	finalURL, err := url.Parse("https://cdn.example/final.js")
+	if err != nil { t.Fatal(err) }
+
+	t.Run("uses the tightest byte limit and preserves redirect snapshot", func(t *testing.T) {
+		fetcher := &parserScriptHostTestFetcher{response: &ResourceResponse{
+			FinalURL: finalURL, StatusCode: http.StatusOK,
+			Header: http.Header{"Content-Type": []string{"text/javascript"}},
+			Body: []byte("globalThis.loaded = true;"),
+		}}
+		fetched, err := fetchScriptResourceWithHost(context.Background(), fetcher, 1024, requestedURL, NewResourceBudget(4096), 512)
+		if err != nil { t.Fatalf("fetch script: %v", err) }
+		if fetcher.calls != 1 || fetcher.maxBytes != 512 { t.Fatalf("fetch calls/limit = %d/%d", fetcher.calls, fetcher.maxBytes) }
+		if fetcher.request.Kind != ResourceKindClassicScript || fetcher.request.Initiator != "script" || fetcher.request.Method != http.MethodGet {
+			t.Fatalf("request metadata = %#v", fetcher.request)
+		}
+		if fetcher.request.URL == requestedURL || fetcher.request.URL.String() != requestedURL.String() {
+			t.Fatal("fetcher did not receive an isolated copy of the requested URL")
+		}
+		if fetched.finalURL.String() != finalURL.String() || fetched.request.URL.String() != finalURL.String() {
+			t.Fatalf("final request URL = %v / %v", fetched.finalURL, fetched.request.URL)
+		}
+		if string(fetched.resource.Body) != "globalThis.loaded = true;" { t.Fatalf("body = %q", fetched.resource.Body) }
+		if fetched.response == nil || fetched.response.StatusCode != http.StatusOK { t.Fatal("response snapshot was not initialized") }
+	})
+
+	t.Run("rejects missing host and invalid budget before fetching", func(t *testing.T) {
+		fetcher := &parserScriptHostTestFetcher{}
+		if _, err := fetchScriptResourceWithHost(context.Background(), nil, 0, requestedURL, nil, 10); err == nil {
+			t.Fatal("nil fetcher was accepted")
+		}
+		if _, err := fetchScriptResourceWithHost(context.Background(), fetcher, 0, requestedURL, nil, 0); !errors.Is(err, errScriptSourceBudgetExceeded) {
+			t.Fatalf("zero remaining budget error = %v", err)
+		}
+		if fetcher.calls != 0 { t.Fatalf("fetch calls = %d, want 0", fetcher.calls) }
+	})
+}
