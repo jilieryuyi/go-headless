@@ -17433,11 +17433,17 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	defer page.Close()
 	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil { t.Fatal(err) }
 	oldDocument := page.Document()
-	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil { t.Fatal(err) }
-	if page.Document() == oldDocument { t.Fatal("navigation retained the previous Document") }
 	var callbacks atomic.Int32
 	page.OnChange(func(*Document) { callbacks.Add(1) })
-	page.notifyChange(oldDocument)
+	// Queue the old Document while dispatch is deferred, then replace it
+	// before allowing the shared drainer to consume the notification.
+	page.changeMu.Lock()
+	page.pendingChanges = append(page.pendingChanges, oldDocument)
+	page.pendingChangeDispatch = true
+	page.changeMu.Unlock()
+	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil { t.Fatal(err) }
+	if page.Document() == oldDocument { t.Fatal("navigation retained the previous Document") }
+	page.flushPendingChanges()
 	if got := callbacks.Load(); got != 0 {
 		t.Fatalf("observer callbacks for replaced Document = %d, want 0", got)
 	}
