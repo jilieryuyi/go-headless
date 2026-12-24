@@ -15998,6 +15998,37 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		if fetched.response == nil || fetched.response.StatusCode != http.StatusOK { t.Fatal("response snapshot was not initialized") }
 	})
 
+	t.Run("preserves frame-specific request metadata and remaining byte budget", func(t *testing.T) {
+		fetcher := &parserScriptHostTestFetcher{response: &ResourceResponse{
+			FinalURL: finalURL, StatusCode: http.StatusOK, Body: []byte("frame script"),
+		}}
+		headers := make(http.Header)
+		headers.Set("X-Frame-Script", "preserved")
+		request := ResourceRequest{
+			URL: requestedURL, Kind: ResourceKindClassicScript,
+			Initiator: "child-frame-script", Order: 7,
+			Method: http.MethodGet, Header: headers,
+		}
+		fetched, err := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
+		if err != nil { t.Fatalf("fetch frame script: %v", err) }
+		if fetcher.calls != 1 || fetcher.maxBytes != 128 {
+			t.Fatalf("fetch calls/limit = %d/%d, want 1/128", fetcher.calls, fetcher.maxBytes)
+		}
+		if fetcher.request.Initiator != "child-frame-script" || fetcher.request.Order != 7 ||
+			fetcher.request.Kind != ResourceKindClassicScript || fetcher.request.Method != http.MethodGet {
+			t.Fatalf("frame request metadata was not preserved: %#v", fetcher.request)
+		}
+		if fetcher.request.Header.Get("X-Frame-Script") != "preserved" {
+			t.Fatalf("custom request header = %q", fetcher.request.Header.Get("X-Frame-Script"))
+		}
+		if fetched.finalURL.String() != finalURL.String() || fetched.request.URL.String() != finalURL.String() {
+			t.Fatalf("redirect snapshot URL = %v / %v", fetched.finalURL, fetched.request.URL)
+		}
+		if string(fetched.resource.Body) != "frame script" {
+			t.Fatalf("fetched body = %q", fetched.resource.Body)
+		}
+	})
+
 	t.Run("rejects missing host and invalid budget before fetching", func(t *testing.T) {
 		fetcher := &parserScriptHostTestFetcher{}
 		if _, err := fetchScriptResourceWithHost(context.Background(), nil, 0, requestedURL, nil, 10); err == nil {
