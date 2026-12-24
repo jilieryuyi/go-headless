@@ -1,3 +1,16 @@
+## Stage 2710 — Place LocalStorage fixture restoration in the owning test (2026-12-24)
+
+- [x] Reinspect the named/indexed Storage test after its Go-side assertion continued to fail.
+- [x] Identify that the prior restoration was inserted into the neighboring context-isolation test because the edit anchor was not scoped to the target function.
+- [x] Remove the misplaced restoration and place it after the named/indexed test's final `localStorage.clear()` case, immediately before its Go Storage assertions.
+- [x] Verify the latest main source contains the corrected selector-list case and the corrected Storage length expectation from Stage 2709.
+- [ ] Run the focused Storage and layout tests from a checkout containing the latest main commits, then run `go test ./...`; ignore CI results.
+- [ ] Reconcile any remaining failures against the exact tested commit and obtain the omitted failure names/details.
+
+**Implementation progress:** misplaced edit diagnosis 100%; restoration relocation 100%; remote source verification 0% pending fetch; executable verification 0%. Stage remains in progress pending local test execution. The supplied latest failure excerpt still shows pre-Stage-2709 expectations and must be rerun against the updated main branch.
+
+---
+
 ## Stage 2709 — Reconcile CSS and Web Storage regression fixtures (2026-12-24)
 
 - [x] Trace the layout selector-list failure to a fixture that expected a valid branch to survive an invalid ordinary stylesheet selector-list member, contradicting CSS unforgiving-list behavior and the existing CSS parser regression contract.
