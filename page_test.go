@@ -313,6 +313,19 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	if _, err := page.Eval(context.Background(), `savedDocument.URL`); err == nil {
 		t.Fatal("stale contentDocument metadata accessor remained usable after child navigation")
 	}
+	for _, expression := range []string{
+		`savedDocument.title`,
+		`savedDocument.readyState`,
+		`savedDocument.documentElement`,
+		`savedDocument.body`,
+			`savedDocument.getElementById("child-content")`,
+			`savedDocument.querySelector("#child-content")`,
+			`savedDocument.querySelectorAll("p")`,
+	} {
+		if _, err := page.Eval(context.Background(), expression); err == nil {
+			t.Errorf("stale contentDocument operation %q remained usable after child navigation", expression)
+		}
+	}
 
 	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil { t.Fatal(err) }
 	if got := child.URL(); got != crossOriginServer.URL {
@@ -343,6 +356,20 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	value, err = page.Eval(context.Background(), `savedFrame.contentDocument === null`)
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "true" { t.Fatalf("detached contentDocument = %s, want true for null", got) }
+	for _, expression := range []string{
+		`savedDocument.title`,
+		`savedDocument.URL`,
+		`savedDocument.readyState`,
+		`savedDocument.documentElement`,
+		`savedDocument.body`,
+			`savedDocument.getElementById("child-content")`,
+			`savedDocument.querySelector("#child-content")`,
+			`savedDocument.querySelectorAll("p")`,
+	} {
+		if _, err := page.Eval(context.Background(), expression); err == nil {
+			t.Errorf("detached contentDocument operation %q remained usable", expression)
+		}
+	}
 }
 
 func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
