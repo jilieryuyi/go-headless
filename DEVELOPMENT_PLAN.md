@@ -6896,3 +6896,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 30%. Static audit confirms the event-loop close path is part of the owner cleanup callback and the notifier is quiesced before event-loop state is released. This does not establish that cleanup is the cause of the full-suite timeout. The timeout report has no package/test identity or goroutine stack, so a production change now would be speculative. The next required artifact is the Go timeout stack or the last test/package emitted before the harness killed the command.
 
 **Validation status:** No local Go runtime or checkout execution is available through the GitHub file interface used for main-branch edits. No test pass is claimed. The user's latest full-suite timeout is recorded as the current blocker; prior CI data remains intentionally ignored.
+
+
+## Stage 2919 — Retire child Frames after live DOM reconciliation (2026-12-25)
+
+- [x] Trace the three reported failures to the shared child-frame detach lifecycle.
+- [x] Confirm `syncFrameTreeLocked` returns the set of pre-existing child Frames that it temporarily detaches while rebuilding the tree.
+- [x] Fix `notifyChangeSync` to retain that return value and call `cancelDetachedFrameNavigations` after releasing `jsMu`; this retires detached parser sessions and cancels in-flight child navigation/resource fetch contexts on ordinary DOM mutations.
+- [x] Make `cancelDetachedFrameNavigations` re-check attachment after reconciliation, so iframe nodes that were detached temporarily and then reused are not spuriously canceled.
+- [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`.
+- [ ] Run `TestChildFrameRemovalCancelsInFlightNavigation`.
+- [ ] Run `TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads/detach`.
+- [ ] Run neighboring child-frame navigation/reconciliation tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 75%. The reported failures shared a concrete missed lifecycle handoff: live-DOM mutation reconciliation discarded the retired-frame list, so the existing cancellation/Runtime-retirement routine was never called. The fix now consumes that list after releasing the Page JavaScript lock. The retirement helper also filters frames that reconciliation reattached, avoiding cancellation of surviving iframe browsing contexts.
+
+**Validation status:** The code and plan updates are committed to main. Go tests have not been run in this environment; the three named regressions remain unverified until the user reruns them locally. No test pass is claimed.
