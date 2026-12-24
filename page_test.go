@@ -16029,6 +16029,29 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		}
 	})
 
+	t.Run("defaults zero resource kind without mutating caller headers", func(t *testing.T) {
+		fetcher := &parserScriptHostTestFetcher{response: &ResourceResponse{
+			FinalURL: finalURL, StatusCode: http.StatusOK, Body: []byte("default kind"),
+		}}
+		headers := make(http.Header)
+		headers.Set("X-Caller", "unchanged")
+		request := ResourceRequest{URL: requestedURL, Header: headers}
+		fetched, err := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
+		if err != nil { t.Fatalf("fetch zero-value request: %v", err) }
+		if fetcher.request.Kind != ResourceKindClassicScript {
+			t.Fatalf("default resource kind = %v, want classic script", fetcher.request.Kind)
+		}
+		if fetcher.request.Method != http.MethodGet || fetcher.request.Header.Get("Accept") != "*/*" {
+			t.Fatalf("default request metadata = %#v", fetcher.request)
+		}
+		if headers.Get("Accept") != "" || headers.Get("X-Caller") != "unchanged" {
+			t.Fatalf("caller headers were mutated: %#v", headers)
+		}
+		if fetcher.request.Header.Get("X-Caller") != "unchanged" || fetched == nil {
+			t.Fatalf("caller header was not preserved in fetch request: %#v", fetcher.request.Header)
+		}
+	})
+ 
 	t.Run("rejects missing host and invalid budget before fetching", func(t *testing.T) {
 		fetcher := &parserScriptHostTestFetcher{}
 		if _, err := fetchScriptResourceWithHost(context.Background(), nil, 0, requestedURL, nil, 10); err == nil {
