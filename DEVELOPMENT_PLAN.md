@@ -16,9 +16,21 @@
 - [ ] Verify whether callbacks registered reentrantly during `OnLoad` dispatch join the current batch or only later successful navigations.
 - [ ] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
 - [x] Add `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` beside existing lifecycle tests in `page_test.go`; no new test file.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this newly committed regression; do not count it as validation of the new test. Ignore CI results.
+- [x] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 80%. Inspection confirms `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. Registration uses the same mutex. The regression now verifies that an `OnLoad` callback registered during dispatch is deferred until the next load-notification batch. No production code change was needed; local validation remains outstanding.
+**Progress:** 100%. Inspection confirms `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. Registration uses the same mutex. `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` verifies a callback registered during dispatch is deferred until the next load-notification batch. The user confirms the full local suite passed after the regression was committed; no production change was needed.
+
+---
+
+## Stage 2777 — Audit OnRequestError registration and panic-handler snapshot semantics (2026-12-24)
+
+- [ ] Trace `OnRequestError` registration, the paired `onRequestError` snapshot, and panic dispatch in `notifyRequestWithCurrent`.
+- [ ] Verify whether an error handler registered from an `OnRequest` callback can handle a panic from that same in-flight callback or only subsequent request dispatches.
+- [ ] Verify handler registration during error-handler dispatch and whether it affects the current handler batch.
+- [ ] Add focused coverage beside existing OnRequest panic/registration tests in `page_test.go`, only if the public behavior is not already asserted.
+- [ ] Run focused request-observer tests and `go test ./... -json -timeout=300s` locally after changes. Ignore CI results.
+
+**Progress:** 0%. Existing code snapshots `onRequest` and `onRequestError` together under `jsMu` before invoking request callbacks. Existing tests cover panic propagation/reporting, handler panics, reentrant navigation, and request/error snapshot isolation. Next inspect the precise registration-during-dispatch coverage before adding anything.
 
 ---
 
