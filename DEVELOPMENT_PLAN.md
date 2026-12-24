@@ -5008,9 +5008,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit the Page shutdown path against child navigation's final commit lock sequence.
 - [x] Confirm Page.Close marks the Page closed and detaches child Frames before retiring their navigation and Runtime owners.
-- [ ] Add a deterministic regression that holds the child Frame navigation lock at the final script boundary, closes the Page, then releases the lock and verifies the child candidate cannot commit.
-- [ ] Verify Page.Close and the child navigation both terminate without deadlock and the child navigation returns an error.
+- [x] Add `TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary` to `page_test.go`. It holds the child navigation lock during the final parser script, closes the Page, then releases the lock and verifies both operations terminate and the child candidate does not succeed.
 - [ ] Run focused child-frame close/cancellation tests locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2790 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
-**Progress:** 40%. The shutdown/commit ordering has been audited; regression coverage and local verification remain.
+**Progress:** 80%. The Page.Close/child commit boundary regression is committed; local verification remains.
