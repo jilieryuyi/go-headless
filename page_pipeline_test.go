@@ -5598,8 +5598,8 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
 		sessionStorage: NewStorage(),
 		pipeline: pagePipeline{
-		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			fetcher: fetcher,
+			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
