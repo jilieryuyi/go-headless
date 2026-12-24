@@ -2509,7 +2509,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	select {
 	case <-mutationReached:
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Eval did not complete its DOM mutation before the deadline\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Eval did not complete its DOM mutation before the deadline\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	cancel()
 	select {
