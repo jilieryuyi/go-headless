@@ -6688,3 +6688,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. HTTP status is now classified before owner handoff, while response notification and error-event dispatch remain on their intended serialized paths. Go tests have not been executed in this environment; the reported failure is not yet confirmed resolved.
 
 **Source snapshot:** fix commit `792094b2cc359a35787fb6da7cd613e0e4f1a4a9`; `javascript.go` blob `429bb2389f26cca0bea168df48ee7a7c5af23b95`.
+
+
+## Stage 2906 — Preserve Runtime ownership while reporting async HTTP failures during deferred fetch (2026-12-25)
+
+- [x] Re-read the current regression `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` and the Stage 2905 async HTTP-status isolation change.
+- [x] Trace the failing path: the async non-2xx result is published directly to the navigation scheduler; while a deferred fetch is pending, the scheduler commits/notifies the failed response and dispatches the script element error event on the parser Runtime owner.
+- [x] Confirm the current test expects the async error event and its microtask checkpoint to complete before deferred script execution, while the deferred fetch itself must remain in flight.
+- [ ] Isolate why the async HTTP-failure commit path observes `errPageRuntimeOwnerClosed` only when a required deferred fetch is concurrently active; inspect all owner shutdown, candidate cleanup, and request-observer boundaries before changing ownership semantics.
+- [ ] Add a focused regression assertion in the existing `page_pipeline_test.go` (do not create a new test file) that distinguishes owner shutdown from request-context cancellation and verifies the owner remains usable after the async error event.
+- [ ] Fix the demonstrated lifecycle race without allowing a recoverable async HTTP error to retire the candidate Runtime or overtake the required deferred-script ordering.
+- [ ] Run the focused test repeatedly, then neighboring async/defer HTTP and transport-failure tests plus Runtime-owner shutdown tests.
+- [ ] Run `go test ./... -json -timeout=300s` locally when a Go execution environment is available; ignore all CI results.
+
+**Progress:** 20%. The relevant scheduler and completion paths are traced, but the precise shutdown trigger is not yet proven. No speculative production change has been made. The GitHub connector can inspect and update repository files but cannot execute the Go test suite, so verification remains pending.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch`; reported error: `load deferred script "/slow-defer.js": commit async script "/bad-async.js": page Runtime owner is closed`.
