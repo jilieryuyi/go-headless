@@ -1,3 +1,17 @@
+## Stage 2580 — Add positive 163/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=163x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
 ## Build-failure correction — raster shared-edge test identifiers (2026-12-24)
 
 - [x] Corrected stage-specific test identifiers for Stages 2575–2579 to match their fixtures: 158/3 through 162/3.
