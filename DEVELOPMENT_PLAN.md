@@ -5742,3 +5742,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run this test together with `TestCSSNotRejectsCommentOnlyMembers`, `TestCSSHasRejectsCommentOnlyRelativeBranches`, and the functional comment pipeline test; then run the complete local Go suite. Ignore CI results.
 
 **Progress:** 70%. Static inspection confirms the current remote parser distinguishes comment-only empty members from comments used as separators in both forgiving and unforgiving functional pseudo-class lists. No speculative CSS change was made while the local package fails before test execution.
+
+
+## Stage 2847 — Reconcile functional pseudo comment-boundary regression report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalPseudoCommentBoundaries` in the existing `css_test.go`; it exercises comment-contained fake delimiters and pseudo-classes inside `:nth-child()`, `:nth-last-child()`, and `:lang()` nested beneath `:has()`.
+- [x] Verify `findCSSFunctionEnd` skips complete comments before interpreting nested parentheses/brackets/braces, so comment text such as `)`, commas, and fake `:has()` tokens cannot terminate the containing function.
+- [x] Verify `tokenizeCSSSelector` treats comments as trivia and keeps nested functional arguments in the same compound; `removeCSSComments` preserves quoted strings while removing actual comments.
+- [x] Trace the downstream handlers: nth-child normalization uses the comment-aware nth argument parser, while `:lang()` uses the comment-aware language-range parser; the outer `:has()` parser consumes the normalized relative selector.
+- [x] Classify the supplied command as package build failure, not a failed comment-boundary assertion: compilation stops on undefined `err` in `javascript.go` before `TestCSSFunctionalPseudoCommentBoundaries` can run.
+- [x] Confirm remote `main` JavaScript lines around the reported region declare `ownerErr` for owner construction and scope the later `err` in an if initializer. The compiler output is inconsistent with the current remote source.
+- [ ] Synchronize the local runner checkout to remote `main` without overwriting local changes; capture local HEAD/status and inspect local `javascript.go` lines 459 and 498.
+- [ ] Run this test plus `TestCSSFunctionalSelectorListCommentBoundaries` and `TestCSSFunctionalSelectorSpecificityWithComments`; then run the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. Static inspection found the expected comment-aware function-boundary and argument parsing paths on remote `main`. No CSS code was changed because the supplied test never reached execution.
