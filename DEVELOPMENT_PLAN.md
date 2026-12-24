@@ -3,13 +3,13 @@
 
 - [x] Audit the Stage 2757 implementation on current `main`: `flushPendingChanges` protects its own queue with `changeDispatchRunning`, but the uncontended branch of `notifyChange` still calls `notifyChangeSync` directly without acquiring that ownership.
 - [x] Identify the uncovered interleaving: a host-side synchronous observer callback can be running while a subsequent Runtime-owner request begins; the latter can schedule a pending-queue drainer because the synchronous callback does not own `changeDispatchRunning`.
-- [ ] Add a deterministic regression to the existing `page_test.go` that blocks a direct synchronous `notifyChange` observer callback, submits a Runtime-owner request that generates another notification, and asserts the second callback cannot overlap the first.
-- [ ] Unify synchronous and deferred dispatch under one queue/drainer ownership protocol. Preserve synchronous delivery when no Eval/Runtime owner is active, preserve deferred delivery while Eval/Runtime work is active, and never hold `changeMu`, `jsMu`, or Runtime ownership while invoking observer callbacks.
+- [x] Add `TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest` to the existing `page_test.go`; it blocks a direct synchronous `notifyChange` callback, submits a Runtime-owner request that generates another notification, and asserts the second callback waits.
+- [x] Route every `notifyChange` event through the shared queue and `changeDispatchRunning` ownership protocol. Preserve synchronous draining when no Eval/Runtime owner is observed and deferred draining while Eval/Runtime work is active; observer callbacks still run without holding `changeMu`, `jsMu`, or Runtime ownership.
 - [ ] Cover re-entrant Eval and concurrent owner requests against both synchronous and deferred entry paths in the same existing `page_test.go`; do not create a new test file.
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 20% audit complete. A second entry path that bypasses the Stage 2757 single-drainer ownership was identified by source inspection. No production change is claimed yet; deterministic regression, unified dispatch, and local verification remain pending.
+**Progress:** 70% implementation and regression authoring. `notifyChange` now routes the uncontended synchronous path through the same single-drainer queue, and `page_test.go` contains `TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest` to block the direct callback while a second Runtime-owner request submits another mutation. Both changes are committed on `main`; focused and full local Go test execution remain pending.
 
 ---
 
