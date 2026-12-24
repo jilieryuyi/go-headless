@@ -13,6 +13,7 @@
 - [x] Fix the owner-shutdown handoff: when `flushPendingChangesAfterOwner` observes `owner.done`, clear the stale scheduling marker and invoke `flushPendingChanges` so notifications queued for a replacement document are not stranded.
 - [x] Add `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops` to the existing `page_test.go`; it simulates a stale executing observation at owner shutdown and asserts the queued notification is delivered and the queue is left empty.
 - [x] Re-audit the notification handoff after the owner-shutdown fix: `notifyChange` snapshots `jsOwner` under `ownerMu`, enqueues under `changeMu`, and every drain path acquires `changeDispatchRunning`; Eval releases `jsMu` before draining, preserving observer re-entry without holding Runtime ownership.
+- [ ] Add a focused handoff audit for the narrow navigation overlap where the retired Runtime owner's `done` signal wakes an older drainer after `p.jsOwner` has already been replaced. Verify whether the replacement owner can already be executing while replacement-document mutations are queued; if reproducible, hand the pending drain to the replacement owner rather than dispatching concurrently.
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
