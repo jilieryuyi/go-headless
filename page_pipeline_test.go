@@ -5787,15 +5787,19 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 		},
 	}
 	var externalExecutions atomic.Int32
-	page := &Page{pipeline: pagePipeline{
-		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
-			if execution.Record.External {
-				externalExecutions.Add(1)
-			}
-			return nil
-		}),
-	}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: fetcher,
+			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+				if execution.Record.External {
+					externalExecutions.Add(1)
+				}
+				return nil
+			}),
+		},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1018)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
