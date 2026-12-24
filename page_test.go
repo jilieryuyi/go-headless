@@ -14998,7 +14998,8 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	value, err = pageA2.Eval(context.Background(), `[localStorage.freezeSnapshot, localStorage.getItem('freezeSnapshot'), localStorage.length].join(':')`)
 	if err != nil { t.Fatalf("inspect frozen property after backing update: %v", err) }
-	if got, want := fmt.Sprint(value), "before-freeze:updated-through-storage-api:1"; got != want {
+	// The same-origin area still contains frozenClear and sealSnapshot from the preceding cases; updating freezeSnapshot replaces its value without deleting those keys.
+	if got, want := fmt.Sprint(value), "before-freeze:updated-through-storage-api:3"; got != want {
 		t.Fatalf("frozen Storage property/backing state = %q, want %q", got, want)
 	}
 
