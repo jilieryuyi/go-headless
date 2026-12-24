@@ -1,3 +1,15 @@
+## Stage 2645 — Initialize the remaining parser pipeline test pages through the Browser API (2026-12-24)
+
+- [x] Complete the audit of the 23 remaining partial `BrowserContext{browser: &Browser{}}` fixtures in `page_pipeline_test.go`.
+- [x] Migrate the 21 remaining tests that execute scripts against a non-nil document URL to `newInitializedPipelineTestPage`, covering microtask checkpoints, async/defer scheduling, aggregate source budgets, redirects, HTTP failures, cancellation, template/foreign-script filtering, and parser-blocking completion pumping.
+- [x] Preserve each test's custom `pagePipeline` fetcher and script executor, plus the explicit navigation sequence in the two cancellation tests.
+- [x] Keep the two standalone `ParserScriptExecutionSession` tests that intentionally pass a nil base URL unchanged; they exercise the isolated nil-origin Storage path rather than the non-nil origin initialization failure.
+- [ ] Rebuild latest `main` and run the focused parser/script pipeline tests. Confirm the fixtures initialize and their original assertions pass.
+- [ ] Review the remaining nil-baseURL cases and neighboring tests only if fresh local test output identifies a regression. Ignore CI results.
+
+**Implementation progress:** all 21 identified non-nil-origin partial Page fixtures in this audit are now initialized via the shared helper; only the two intentional nil-baseURL standalone fixtures retain manual construction. No production code or assertions were changed. Fresh-build verification pending.
+
+---
 ## Stage 2644 — Replace remaining partial BrowserContext fixtures in parser-session pipeline tests (2026-12-24)
 
 - [x] Audit direct `newParserScriptExecutionSession` call sites in `page_pipeline_test.go` and identify additional tests with non-nil document URLs that manually assembled `BrowserContext{browser: &Browser{}}`.
