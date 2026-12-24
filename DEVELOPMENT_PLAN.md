@@ -1,3 +1,15 @@
+## Stage 2716 — CSS escaped dimension token boundaries and Storage join expectation (2026-12-24)
+
+- [x] Fix `splitCSSWhitespace` so the optional whitespace terminator of a hexadecimal CSS escape ends a numeric dimension unit token, while remaining consumed within ordinary escaped identifiers. This preserves `t\\68 in` as one identifier component and splits `2p\\78 solid` / `3p\\000078 black` at the dimension boundary.
+- [x] Add a focused numeric-dimension boundary predicate that recognizes a numeric prefix followed by a non-empty unit before the escape; keep the existing CSS escape consumer unchanged for strings and ordinary identifiers.
+- [x] Reconcile the Storage descriptor-change assertion with JavaScript `Array.prototype.join()`: undefined property reads and descriptor values serialize as empty fields, so the observed `::false:recreated-after-descriptor-change` is consistent with the test expression. The test now asserts that actual serialization rather than the literal word `undefined`.
+- [ ] Run `TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions`, `TestPageJavaScriptWebStorageContextAndPageIsolation`, related CSS/Storage tests, and `go test ./...` against this exact `main`; ignore CI results.
+- [ ] Review the other 12 omitted failures from the same run before declaring the regression batch resolved.
+
+**Implementation progress:** CSS escaped dimension tokenization 100%; Storage join expectation reconciliation 100%; executable verification 0%. Stage remains in progress pending local Go test execution and review of the omitted failures.
+
+---
+
 ## Stage 2715 — Isolate Storage named-property deletion from Proxy hardening (2026-12-24)
 
 - [x] Trace the current named-property deletion regression in `page_test.go`: its standalone `delete localStorage.alpha` / length assertion ran after the preceding `Object.preventExtensions(localStorage)` scenario had irreversibly hardened the same Proxy target. The fixture therefore mixed ordinary named-property deletion with non-extensible Proxy invariants and depended on post-hardening writes.
