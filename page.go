@@ -2870,30 +2870,30 @@ func (p *Page) notifyChange(document *Document) {
 	p.ownerMu.Lock()
 	owner := p.jsOwner
 	p.ownerMu.Unlock()
+
+	// Every notification enters the same queue, including the uncontended
+	// synchronous path. This makes changeDispatchRunning the single ownership
+	// barrier for callbacks regardless of which goroutine produced a mutation.
 	p.changeMu.Lock()
-	if p.evalActive || p.changeDispatchRunning || p.pendingChangeDispatch || (owner != nil && owner.executing.Load()) {
-		p.pendingChanges = append(p.pendingChanges, document)
-		// An active Eval owns the queue and will drain it after releasing jsMu.
-		// Starting the async-owner drainer here would let it race the Eval caller,
-		// including callbacks that synchronously re-enter Eval or Navigate.
-		scheduleDispatch := !p.evalActive && !p.changeDispatchRunning && owner != nil && owner.executing.Load() && !p.pendingChangeDispatch
-		if scheduleDispatch {
-			p.pendingChangeDispatch = true
-		}
+	p.pendingChanges = append(p.pendingChanges, document)
+	if p.evalActive || p.changeDispatchRunning || p.pendingChangeDispatch {
 		p.changeMu.Unlock()
-		if scheduleDispatch {
-			// Async Runtime-owner work (for example a host completion or an
-			// explicitly submitted owner request) has no Eval caller to drain
-			// this Page queue. Dispatch from a separate goroutine after the
-			// owner leaves its current callback, never from the owner itself.
-			go p.flushPendingChangesAfterOwner(owner)
-		}
 		return
 	}
-	// No Runtime execution or Eval request owns this mutation; dispatch
-	// synchronously after releasing changeMu.
+	if owner != nil && owner.executing.Load() {
+		// Async Runtime-owner work has no Eval caller to drain the Page queue.
+		// Dispatch from a host goroutine after the owner leaves its callback.
+		p.pendingChangeDispatch = true
+		p.changeMu.Unlock()
+		go p.flushPendingChangesAfterOwner(owner)
+		return
+	}
 	p.changeMu.Unlock()
-	p.notifyChangeSync(document)
+
+	// Preserve synchronous delivery when no Eval/owner work was observed.
+	// If an owner request races this handoff, it can only append to the queue;
+	// the drainer retains exclusive ownership until all queued callbacks finish.
+	p.flushPendingChanges()
 }
 
 // flushPendingChangesAfterOwner waits until the Runtime owner has left its
