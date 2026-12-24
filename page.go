@@ -1331,6 +1331,25 @@ func (p *Page) Close() error {
 		p.jsGeneration = 0
 	}
 	p.ownerMu.Unlock()
+	if p.document != nil {
+		p.document.setMutationObserver(nil)
+	}
+	p.frameMu.Lock()
+	if p.mainFrame != nil {
+		var detach func(*Frame)
+		detach = func(frame *Frame) {
+			if frame == nil {
+				return
+			}
+			for _, child := range frame.children {
+				detach(child)
+			}
+			frame.parent = nil
+			frame.children = nil
+		}
+		detach(p.mainFrame)
+	}
+	p.frameMu.Unlock()
 	p.jsMu.Unlock()
 	p.navigation.mu.Lock()
 	if p.sessionStorage != nil {
