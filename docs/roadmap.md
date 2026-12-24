@@ -17143,3 +17143,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Sync the local checkout to the latest `main` and rerun the focused test. If the error persists, provide the current local lines around 1280 and the local commit SHA for an exact correction.
 - [ ] Continue P5 compatibility hardening with CSS import failure rollback and resource observer/callback ordering; keep coverage in `page_pipeline_test.go`.
 - [x] Direct `main`; CI results ignored.
+
+
+### P5 — Nested CSS import transaction rollback (2026-12-24)
+
+- [x] Add `TestNavigateCSSImportFailurePreservesCommittedDocument` to the existing `page_pipeline_test.go`; no new test file.
+- [x] Cover a successful initial navigation followed by a candidate page whose top-level stylesheet imports a nested stylesheet returning HTTP 503.
+- [x] Assert the nested import is requested exactly once, the candidate fails with an HTTP 503 diagnostic, the prior Document and status code remain committed, and candidate DOM does not leak.
+- [ ] Run the focused test and full local suite on this exact revision; no test execution was available during this remote GitHub edit.
+- [x] Re-check the repeated `page.go:1280 declared and not used: doc` report: current remote `main` still has blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`, whose line 1280 is inside the JS evaluation closure and has no `doc` declaration. Treat this as a local checkout/source mismatch until the local commit and surrounding lines are supplied; do not make a speculative edit.
+- [ ] Next: extend rollback coverage to nested import cancellation and verify resource observer/callback ordering on failed candidates.
+- [x] Direct `main`; CI results ignored.
