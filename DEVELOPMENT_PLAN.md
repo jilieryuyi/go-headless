@@ -1972,3 +1972,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] 同一编译阻塞批次追加 `TestCSSDefaultPseudoClassComposesWithFormStates`：用户报告的隔离测试仍在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。远程 `main` 的 `page.go` 对应位置（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）仍为 `Page.Eval` 代码，不存在该未使用变量。将该用例归入现有 `:default` 与表单状态组合回归批次；不据此判断伪类组合逻辑失败，不改实现、不新增测试文件。待本地源码差异解决且包可编译后，与同组用例集中验证。CI 结果忽略。
 
 - [x] 同一 ` :default `回归批次追加 `TestCSSDefaultPseudoClass`：用户报告的隔离测试仍因本地 `page.go:1280:2: declared and not used: doc` 在 package build 阶段失败，测试体未执行。远程 `main` 的 `page.go` blob 仍为 `34768bf2967f7a61d399dafb928d4e91fbcba1ca`，对应 `Page.Eval` 位置无该变量。将其与按钮类型/嵌套 form 边界、表单状态组合及 default/checked/selected 内容属性用例合并为同一待验证批次；不重复改 CSS 逻辑、不新增测试文件。该批次仍被本地源码不一致阻断，需先核对工作区并安全同步后统一运行。CI 结果忽略。
+
+
+- [x] 同一 CSS `:default` / form-owner 编译阻塞批次追加 `TestCSSDefaultSubmitterIsFirstPerFormOwner`：用户提供的隔离测试命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。重新读取当前远程 `main` 的 `page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），对应位置为 `owner, generation := p.jsOwner, p.jsGeneration`，不存在未使用的 `doc`。因此该报告仍属于本地工作区未同步/源码漂移批次，不是 default submitter 选择或 form-owner 规则的断言失败；不修改 CSS 表单逻辑、不新增测试文件。待检查本地 `git status --short`、`git rev-parse HEAD`、`git diff -- page.go` 并安全同步到最新 `origin/main` 后，与现有 `:default` / form-owner 测试组集中运行。验证状态保持待执行；忽略 CI 结果。
