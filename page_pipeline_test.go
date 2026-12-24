@@ -1292,6 +1292,16 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 // TestNavigateCSSImportFailuresAndLimits verifies import errors, cancellation,
 // nesting limits, and per-stylesheet import-count limits fail closed.
 func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
+	newTestPage := func(t *testing.T, client *http.Client, userAgent string) *Page {
+		t.Helper()
+		browser, err := New(WithHTTPClient(client))
+		if err != nil { t.Fatalf("New: %v", err) }
+		t.Cleanup(func() { _ = browser.Close() })
+		page, err := browser.NewPage()
+		if err != nil { t.Fatalf("NewPage: %v", err) }
+		page.pipeline = newPagePipeline(client, userAgent)
+		return page
+	}
 	t.Run("http failure", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch r.URL.Path {
@@ -1305,7 +1315,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-failure")}
+		page := newTestPage(t, client, "css-import-failure")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 			t.Fatal("Navigate succeeded despite imported stylesheet HTTP 404")
 		}
@@ -1328,7 +1338,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cancel")}
+		page := newTestPage(t, client, "css-import-cancel")
 		ctx, cancel := context.WithCancel(context.Background())
 		done := make(chan error, 1)
 		go func() { done <- page.Navigate(ctx, server.URL+"/") }()
@@ -1354,7 +1364,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-depth")}
+		page := newTestPage(t, client, "css-import-depth")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 			t.Fatal("Navigate succeeded beyond the CSS import nesting limit")
 		}
@@ -1378,7 +1388,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-depth-boundary")}
+		page := newTestPage(t, client, "css-import-depth-boundary")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 			t.Fatalf("Navigate at maximum allowed depth: %v", err)
 		}
@@ -1406,7 +1416,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-count")}
+		page := newTestPage(t, client, "css-import-count")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 			t.Fatal("Navigate succeeded beyond the CSS import count limit")
 		}
@@ -1442,7 +1452,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cache-depth-limit-test")}
+		page := newTestPage(t, client, "css-import-cache-depth-limit-test")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 			t.Fatal("Navigate succeeded: cached import bypassed maximum nesting depth")
 		} else if !strings.Contains(err.Error(), "CSS @import nesting exceeds limit") {
@@ -1478,7 +1488,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}))
 		defer server.Close()
 		client := server.Client()
-		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-count-boundary")}
+		page := newTestPage(t, client, "css-import-count-boundary")
 		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 			t.Fatalf("Navigate at maximum allowed import count: %v", err)
 		}
