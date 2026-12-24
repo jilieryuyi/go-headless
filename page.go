@@ -39,6 +39,7 @@ type Page struct {
 	jsGeneration uint64
 	jsMu         sync.Mutex
 	changeMu     sync.Mutex
+	evalActive   bool
 	pendingChanges []*Document
 	ownerMu      sync.Mutex
 	frameMu      sync.Mutex
@@ -1273,6 +1274,9 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	// never attempts to reacquire jsMu from inside this request.
 	evalCtx, cancelEval := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancelEval()
+	p.changeMu.Lock()
+	p.evalActive = true
+	p.changeMu.Unlock()
 	value, err := owner.doForGeneration(evalCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		value, err := runPageJavaScriptValue(evalCtx, runtime, source)
 		if value == nil {
@@ -1281,6 +1285,9 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		// Export on the Runtime owner goroutine; no Goja value escapes.
 		return value.Export(), err
 	})
+	p.changeMu.Lock()
+	p.evalActive = false
+	p.changeMu.Unlock()
 	p.jsMu.Unlock()
 	// Runtime mutations enqueue one notification apiece while the owner is
 	// executing. Dispatch only after releasing jsMu: observers may re-enter
@@ -1586,12 +1593,15 @@ func (p *Page) notifyChange(document *Document) {
 	p.ownerMu.Lock()
 	owner := p.jsOwner
 	p.ownerMu.Unlock()
-	if owner != nil && owner.executing.Load() {
-		p.changeMu.Lock()
+	p.changeMu.Lock()
+	defer p.changeMu.Unlock()
+	if p.evalActive || (owner != nil && owner.executing.Load()) {
 		p.pendingChanges = append(p.pendingChanges, document)
-		p.changeMu.Unlock()
 		return
 	}
+	// No Runtime execution or Eval request owns this mutation; dispatch
+	// synchronously after releasing changeMu.
+	p.changeMu.Unlock()
 	p.notifyChangeSync(document)
 }
 
