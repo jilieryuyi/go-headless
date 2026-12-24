@@ -159,6 +159,12 @@ func (w *WindowProxy) DocumentFor(caller *WindowProxy) (*Document, error) {
 // every committed navigation, allowing host-side facades to reject stale
 // wrappers without transferring JavaScript Runtime values between owners.
 func (w *WindowProxy) DocumentSnapshotFor(caller *WindowProxy) (*Document, uint64, error) {
+	return w.documentSnapshotFor(caller, 0, false)
+}
+
+// documentSnapshotFor keeps authorization, active-Document lookup, and an
+// optional generation check under one frame-tree lock.
+func (w *WindowProxy) documentSnapshotFor(caller *WindowProxy, expected uint64, checkGeneration bool) (*Document, uint64, error) {
 	if w == nil || caller == nil || w.frame == nil || caller.frame == nil {
 		return nil, 0, errors.New("goheadless: WindowProxy document access requires caller and target")
 	}
@@ -177,36 +183,35 @@ func (w *WindowProxy) DocumentSnapshotFor(caller *WindowProxy) (*Document, uint6
 	if !sameOriginURL(source.origin, target.origin) {
 		return nil, 0, errors.New("goheadless: cross-origin WindowProxy document access denied")
 	}
+	var doc *Document
+	var generation uint64
 	if target.parent == nil && target.ownerElement == nil {
-		if page.document == nil {
-			return nil, 0, errors.New("goheadless: target Frame has no active Document")
+		doc = page.document
+		generation = 1
+	} else {
+		doc = target.document
+		if target.documentGeneration == 0 {
+			target.documentGeneration = 1
 		}
-		return page.document, 1, nil
+		generation = target.documentGeneration
 	}
-	if target.document == nil {
+	if doc == nil {
 		return nil, 0, errors.New("goheadless: target Frame has no active Document")
 	}
-	if target.documentGeneration == 0 {
-		target.documentGeneration = 1
+	if checkGeneration && generation != expected {
+		return nil, 0, errors.New("goheadless: WindowProxy document generation is stale")
 	}
-	return target.document, target.documentGeneration, nil
+	return doc, generation, nil
 }
 
-// DocumentForGeneration returns the active child Document only if its
-// generation still matches a previously captured DocumentSnapshotFor result.
-// A zero generation is invalid and detached or cross-origin access is denied.
+// DocumentForGeneration returns the active Document only when its generation
+// still matches. The check is atomic with authorization and Document lookup.
 func (w *WindowProxy) DocumentForGeneration(caller *WindowProxy, generation uint64) (*Document, error) {
 	if generation == 0 {
 		return nil, errors.New("goheadless: WindowProxy document generation must be non-zero")
 	}
-	doc, current, err := w.DocumentSnapshotFor(caller)
-	if err != nil {
-		return nil, err
-	}
-	if current != generation {
-		return nil, errors.New("goheadless: WindowProxy document generation is stale")
-	}
-	return doc, nil
+	doc, _, err := w.documentSnapshotFor(caller, generation, true)
+	return doc, err
 }
 
 func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
