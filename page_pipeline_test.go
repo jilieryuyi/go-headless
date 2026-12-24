@@ -10285,7 +10285,19 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) { t.Fatalf("enqueue after close error = %v, want owner closed", err) }
 }
 func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast-a.js": 10 * time.Millisecond, "/fast-b.js": 15 * time.Millisecond, "/fast-c.js": 20 * time.Millisecond}}
+	releaseByPath := map[string]chan struct{}{
+		"/fast-a.js": make(chan struct{}),
+		"/fast-b.js": make(chan struct{}),
+		"/fast-c.js": make(chan struct{}),
+	}
+	var releaseOnce sync.Once
+	releaseAll := func() { releaseOnce.Do(func() {
+		for _, release := range releaseByPath { close(release) }
+	}) }
+	defer releaseAll()
+	fetchReleases := make(map[string]<-chan struct{}, len(releaseByPath))
+	for path, release := range releaseByPath { fetchReleases[path] = release }
+	fetcher := &concurrentScriptTestFetcher{fetchReleaseByPath: fetchReleases}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
 	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1011, nil)
@@ -10316,6 +10328,21 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	if err != nil { close(release); owner.close(); t.Fatalf("start async fetches: %v", err) }
 
 	deadline := time.After(time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := len(fetcher.fetchStartedPaths)
+		fetcher.mu.Unlock()
+		if started == len(releaseByPath) { break }
+		select {
+		case <-deadline:
+			close(release)
+			owner.close()
+			t.Fatal("all async fetch workers did not start")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	releaseAll()
+	deadline = time.After(time.Second)
 	for len(owner.completions) != 3 {
 		select {
 		case <-deadline:
