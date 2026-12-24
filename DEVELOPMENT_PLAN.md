@@ -7482,3 +7482,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Test commit:** `724a312d48e4d3b29c4f7441187af4a104479f9f`.
 
+
+
+## Stage 2956 — Make async observer-cancellation regression deterministic (2026-12-25)
+
+- [x] Trace `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` to the concurrent fetch setup: it started `/async.js` and `/sibling.js` without ordering their completions, while asserting that no resource at all had committed.
+- [x] Hold `/sibling.js` behind a context-aware release channel so the `/async.js` response is the only completion eligible to reach the observer first; navigation cancellation then releases the sibling fetch.
+- [x] Synchronize the inline executor on both fetches having started and the async Runtime-owner completion being queued, avoiding a scheduler-dependent early return.
+- [ ] Run `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` repeatedly and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
+
+**Progress:** 75%. The regression setup now deterministically tests cancellation of the observed `/async.js` response while its sibling is still in flight. The reported single-resource commit could have been the sibling completing before cancellation; this test change removes that race rather than weakening the assertion. This session did not independently execute Go tests.
+
+**Test commit:** `44d48291e98f31f93954177f736956a18621b47e`.
+
