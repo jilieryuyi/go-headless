@@ -15161,6 +15161,53 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	}
 }
 
+func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	// Install an iframe in the active parent document to obtain a child Frame.
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatalf("first child navigation: %v", err)
+	}
+	firstSession := child.parserSession
+	if firstSession == nil || firstSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("committed child frame has no owned parser Runtime")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatalf("second child navigation: %v", err)
+	}
+	if child.parserSession == nil || child.parserSession == firstSession {
+		t.Fatal("successful replacement navigation did not replace the child parser Runtime")
+	}
+	if err := iframe.Remove(); err != nil {
+		t.Fatalf("remove iframe: %v", err)
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("detached child frame retained its parser Runtime")
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
