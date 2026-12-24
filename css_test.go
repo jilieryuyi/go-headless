@@ -6835,6 +6835,27 @@ func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 	}
 }
 
+func TestCSSRelativeScopeRewritePreservesIdentifierBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		want string
+	}{
+		{selector: `:scope > .child`, want: `* > .child`},
+		{selector: `.escaped\\:scope`, want: `.escaped\\:scope`},
+		{selector: `:scope-extra`, want: `:scope-extra`},
+		{selector: `:scopeé`, want: `:scopeé`},
+		{selector: `[data-value=":scope"]`, want: `[data-value=":scope"]`},
+		{selector: `:scope /* :scope */ > .child`, want: `* /* :scope */ > .child`},
+	} {
+		if got := rewriteCSSRelativeScope(tc.selector, true); got != tc.want {
+			t.Errorf("rewriteCSSRelativeScope(%q) = %q, want %q", tc.selector, got, tc.want)
+		}
+	}
+	if got := rewriteCSSRelativeScope(`:scope > .child`, false); got != `:not(*) > .child` {
+		t.Errorf("non-anchor scope rewrite = %q, want %q", got, `:not(*) > .child`)
+	}
+}
+
 func TestCSSHasNestedFunctionalPseudoMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="box" class="box">
