@@ -1,3 +1,21 @@
+## Stage 2606 — Storage prototype shadowing and named-property visibility (2026-12-24)
+
+- [x] Add prototype-chain property detection for Storage named properties.
+- [x] Keep inherited Storage/Object prototype members visible to `in` and prevent same-named backing entries from leaking through property access.
+- [x] Exclude prototype-colliding backing keys from own descriptors, `Reflect.ownKeys`, and `Object.keys` results.
+- [x] Preserve prototype-colliding backing entries in the Storage area during `Object.preventExtensions`, rather than incorrectly materializing/removing hidden names.
+- [x] Route assignment and `Object.defineProperty` for inherited writable members to ordinary target-owned shadows; deleting the shadow reveals the inherited member again.
+- [x] Avoid caching a fake own descriptor when an inherited accessor (such as `__proto__`) handles assignment without creating an own property.
+- [x] Add regression cases to the existing `page_test.go` Storage property test group for `getItem` name collisions, inherited lookup, descriptors, ownKeys visibility, assignment shadowing, defineProperty shadowing, and deletion.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue investigating the full-suite 150-second runner cutoff when the last-running test name or goroutine stack is available; current timeout feedback does not identify a blocking test.
+- [ ] Next: audit Storage key ordering and descriptor synchronization after mixed API/property operations.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2605 — Audit numeric-index Storage Proxy routing (2026-12-24)
 
 - [x] Verify the runtime classifies canonical integer-like property keys separately and routes them through integer traps when available.
