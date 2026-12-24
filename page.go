@@ -1145,6 +1145,14 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 
 	page.navigation.mu.Lock()
 	f.navigation.mu.Lock()
+	// The caller may cancel while this navigation waits for the commit locks.
+	// Recheck under the same locks that protect the commit boundary so a
+	// canceled candidate cannot replace the active Document after lock wait.
+	if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
+		f.navigation.mu.Unlock()
+		page.navigation.mu.Unlock()
+		return frameNavigationCancellationError(cancellationErr)
+	}
 	if f.navigation.sequence != sequence {
 		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
