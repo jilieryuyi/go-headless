@@ -5328,3 +5328,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Ignore CI results; only local test execution determines verification status.
 
 **Progress:** 60%. The compile-time scope defect is corrected in source. Tests remain pending because no local Go execution environment is available in this session.
+
+
+## Stage 2817 — Remove outer `err` from parser owner construction (2026-12-24)
+
+- [x] Rework parser Runtime owner construction to bind the constructor error as `ownerErr` in the short declaration after callback literals are formed.
+- [x] Remove the outer `err` declaration and avoid reusing the generic identifier for constructor failure handling.
+- [ ] Confirm the latest `main` revision is present in the user's local checkout.
+- [ ] Run the reported CSS tests and parser async regression tests locally.
+- [ ] Run the full local `go test ./... -json -timeout=300s`; CI is not a verification source.
+
+**Progress:** 50%. The source no longer relies on an outer `err` binding for the owner constructor. Local test execution remains pending.
