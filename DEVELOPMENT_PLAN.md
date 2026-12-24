@@ -1,6 +1,7 @@
 
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
+- [x] Clear both drainer and deferred-scheduling ownership when an observer panic unwinds, so the next ordinary mutation can restart delivery after either synchronous or Runtime-deferred dispatch.
 - [x] Harden the shared drainer against observer panics: retain panic propagation, release `changeDispatchRunning` during panic unwinding, and pop one notification at a time so unprocessed queue entries remain available for a later drain.
 - [x] Add `TestPageMutationDrainerReleasesOwnershipAfterObserverPanic` to the existing `page_test.go`; it verifies queued work survives the panic and a subsequent drain empties the queue. No new test file was added.
 - [ ] Run the focused Stage 2758 notification tests and `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Local execution remains unavailable in this session; ignore CI results.
