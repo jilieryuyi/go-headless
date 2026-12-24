@@ -1,3 +1,15 @@
+## Stage 2707 — Border shorthand duplicate-component validation (2026-12-24)
+
+- [x] Inspect the existing border shorthand expansion and identify that repeated style-like or color-like components were silently ignored while other components were expanded.
+- [x] Correct the parser so a second border-style or border-color component leaves the original shorthand intact instead of partially applying an invalid value.
+- [x] Add focused regression cases for duplicate styles and colors in all-edge and side-specific border shorthands, in the existing `css_test.go`.
+- [ ] Run the focused border shorthand tests and the full CSS test group locally; do not use CI results as evidence.
+- [ ] Review adjacent shorthand grammar and declaration validation for similar duplicate-component acceptance.
+
+**Implementation progress:** defect isolation 100%; production fix 100%; regression test authoring 100%; executable verification 0%. Stage remains in progress pending local Go test execution. CI results are ignored.
+
+---
+
 ## Stage 2706 — Selector-list call-site parity and failed-suite triage (2026-12-24)
 
 - [x] Re-audit every production call site of `parseCSSUnforgivingSelectorList`: ordinary stylesheet rule headers, selector-based computed-style lookup, `:not()`, `:nth-child(... of ...)`, and the other filter-selector consumers consistently use unforgiving parsing.
