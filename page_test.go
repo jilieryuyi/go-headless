@@ -126,6 +126,70 @@ func TestBrowserContextPagesShareTheirContextCookieJar(t *testing.T) {
 	}
 }
 
+
+func TestStorageOperationsPreserveInsertionOrder(t *testing.T) {
+	storage := NewStorage()
+	if storage.Length() != 0 { t.Fatal("new storage is not empty") }
+	if _, ok := storage.GetItem("missing"); ok { t.Fatal("missing key unexpectedly exists") }
+	storage.SetItem("first", "1")
+	storage.SetItem("second", "2")
+	storage.SetItem("first", "updated")
+	if storage.Length() != 2 { t.Fatalf("storage length = %d, want 2", storage.Length()) }
+	if got, ok := storage.GetItem("first"); !ok || got != "updated" { t.Fatalf("first value = %q, %v", got, ok) }
+	if got, ok := storage.Key(0); !ok || got != "first" { t.Fatalf("key 0 = %q, %v", got, ok) }
+	if got, ok := storage.Key(1); !ok || got != "second" { t.Fatalf("key 1 = %q, %v", got, ok) }
+	if _, ok := storage.Key(-1); ok { t.Fatal("negative key index unexpectedly succeeded") }
+	storage.RemoveItem("first")
+	if got, ok := storage.Key(0); !ok || got != "second" { t.Fatalf("key after removal = %q, %v", got, ok) }
+	storage.Clear()
+	if storage.Length() != 0 { t.Fatal("Clear did not empty storage") }
+}
+
+func TestBrowserContextLocalStorageIsOriginScopedAndContextIsolated(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	first, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	second, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	a, err := first.LocalStorage("HTTPS://Example.COM:443/path?q=1")
+	if err != nil { t.Fatal(err) }
+	b, err := first.LocalStorage("https://example.com/another")
+	if err != nil { t.Fatal(err) }
+	if a != b { t.Fatal("equivalent origins did not share LocalStorage") }
+	a.SetItem("token", "first-context")
+	if got, ok := b.GetItem("token"); !ok || got != "first-context" { t.Fatalf("same-origin value = %q, %v", got, ok) }
+	otherOrigin, err := first.LocalStorage("https://sub.example.com")
+	if err != nil { t.Fatal(err) }
+	if _, ok := otherOrigin.GetItem("token"); ok { t.Fatal("different origin inherited LocalStorage") }
+	otherContext, err := second.LocalStorage("https://example.com")
+	if err != nil { t.Fatal(err) }
+	if _, ok := otherContext.GetItem("token"); ok { t.Fatal("different context inherited LocalStorage") }
+	if _, err := first.LocalStorage("file:///tmp/page.html"); err == nil { t.Fatal("file URL accepted as storage origin") }
+	if _, err := first.LocalStorage("https://user:pass@example.com"); err == nil { t.Fatal("URL with user info accepted as storage origin") }
+	if err := first.Close(); err != nil { t.Fatal(err) }
+	if _, err := first.LocalStorage("https://example.com"); err == nil { t.Fatal("closed context returned LocalStorage") }
+}
+
+func TestPageSessionStorageIsIndependentAndReleasedOnClose(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	ctx, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	first, err := ctx.NewPage()
+	if err != nil { t.Fatal(err) }
+	second, err := ctx.NewPage()
+	if err != nil { t.Fatal(err) }
+	if first.SessionStorage() == nil || second.SessionStorage() == nil { t.Fatal("page SessionStorage is nil") }
+	if first.SessionStorage() == second.SessionStorage() { t.Fatal("different pages share SessionStorage") }
+	first.SessionStorage().SetItem("tab", "one")
+	if _, ok := second.SessionStorage().GetItem("tab"); ok { t.Fatal("second page inherited first page SessionStorage") }
+	if err := first.Close(); err != nil { t.Fatal(err) }
+	if first.SessionStorage() != nil { t.Fatal("closed page still exposes SessionStorage") }
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
