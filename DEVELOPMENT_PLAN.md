@@ -1,13 +1,13 @@
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
 
-- [ ] Trace the current main-frame parser-script session, runtime owner, navigation candidate commit/retirement, and close lifecycle; identify reusable primitives without sharing the main-frame runtime owner with child frames.
+- [x] Initial source trace: child Frame currently owns document/navigation/resources only; navigateChild parses and commits the child document without creating a parser-script session. Page.Close shuts down the single Page jsOwner and separately cancels each child Frame navigation. Child execution therefore needs an explicit per-Frame runtime owner rather than reusing Page.jsOwner. Remaining: trace parser session creation/retirement and runtime owner internals before implementation.
 - [ ] Specify child-frame script ordering and resource policy: parser-blocking classic scripts, inline scripts, external scripts, async/defer behavior, script byte/count limits, cancellation, redirect final URLs, and observer delivery.
 - [ ] Design a per-Frame runtime owner/session with independent globals, document binding, timers/jobs, and deterministic shutdown on navigation replacement, frame detachment, parent document replacement, and Page.Close.
 - [ ] Add tests in existing page_test.go for parent/child global isolation, child inline and external classic scripts, navigation supersession, detach/close cleanup, and no parent DOM/Window leakage.
 - [ ] Implement child script loading and realm ownership only after the lifecycle design and tests establish explicit ownership boundaries.
 - [ ] Keep cross-frame Window/DOM exposure inaccessible until same-origin checks and origin inheritance for initial about:blank are implemented and tested.
 
-**Progress:** architecture/lifecycle trace 0%; script loading policy 0%; child runtime ownership design 0%; regression tests 0%; implementation 0%; same-origin access control 0%.
+**Progress:** Frame/Page lifecycle source trace 35% (child navigation + Page.Close audited; parser session internals pending); script loading policy 0%; child runtime ownership design 0%; regression tests 0%; implementation 0%; same-origin access control 0%.
 
 ---
 
