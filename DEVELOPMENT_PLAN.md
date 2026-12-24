@@ -6608,3 +6608,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. The failure cluster and relevant ownership/scheduling path are mapped. Static inspection shows that the event loop is closed by Runtime-owner cleanup, while async fetch workers publish through owner completions; however, the exact path that retires the owner in the reported direct-execution tests is not yet proven. No speculative production edit has been made. Full-suite timeout is recorded as a separate validation symptom, not assumed to be the cause of the three focused failures.
 
 **Source snapshot:** `main` HEAD `717f09d09e8e22e6658c3de44f0cec1ae6098967`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `runtime_owner.go` blob `bfd1552117949a6a3a3da424ec9d666077116842`; `page_pipeline.go` blob `c122bdb0dfae308b40490de24564e14c9222638c`; `page_pipeline_test.go` blob `8bc05b80a1477eb0d02d4b7f166223b62116c4e1`.
+
+
+## Stage 2901 — Fix parser Runtime cleanup handler registered as wake handler (2026-12-25)
+
+- [x] Reproduce the common failure mechanism from source ownership: parser Runtime owner constructor accepts optional handlers in the order `wakeHandler`, then `cleanupHandler`.
+- [x] Identify the concrete wiring defect in `newParserScriptExecutionSessionWithHost`: the Runtime shutdown cleanup callback (which closes the DOM bridge and `session.eventLoop`) was passed as the first optional handler, so every owner wake / async host-completion checkpoint invoked shutdown cleanup prematurely.
+- [x] Confirm the async-script failure sequence: an accepted `async-script-resource` completion is applied by `pageRuntimeOwner.run`; the owner invokes `wakeHandler` after apply; the misregistered handler closes the bridge and browser event loop; the next parser-blocking script then fails to enqueue on the closed event loop or dispatch through the closed Runtime.
+- [x] Fix `javascript.go` by passing `nil` for the optional wake handler and passing the existing callback as the second optional handler (cleanup handler). This preserves default owner-thread `Runtime.RunJobs` behavior while reserving bridge/event-loop teardown for actual Runtime shutdown.
+- [x] Keep the three regression tests grouped in the existing `page_pipeline_test.go`; no new test file or redundant test was added because these tests already exercise successful async completion, async HTTP failure, and async execution failure with microtasks.
+- [ ] Run the three focused tests against the updated `main` commit, preferably repeated with `-count=20` to expose scheduling races.
+- [ ] Run the adjacent parser async/defer/lifecycle regression group in `page_pipeline_test.go`.
+- [ ] Run the full local Go suite with `go test ./... -json -timeout=300s`; inspect any remaining failures and ignore all CI results.
+
+**Progress:** 75%. Root cause identified and production fix committed. The previous failure cluster is directly explained by handler-argument misregistration; source-level verification confirms the cleanup callback is now the second optional handler. Runtime test execution has not been performed in this environment, so test status remains unverified.
+
+**Source snapshot:** fix commit `b03dfefad76d82c2372ec3ffae5701f12d79c617`; `javascript.go` blob `e8993756fed65463ab5df9371b399fd9e0b4c086`.
