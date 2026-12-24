@@ -1,3 +1,16 @@
+## Stage 2722 — Reconcile repeated pre-fix CSS failure report (2026-12-24)
+
+- [x] Re-read `main` HEAD and verify it is `6a9c42722c21ecbaffc63ca85a20bee3457a58a0`.
+- [x] Verify `css.go` public `expandCSSDeclaration` delegates to strict mode (`allowRepeatedNonWidth=false`); duplicate style/color components return the unchanged shorthand.
+- [x] Verify only `var()`-substituted `border` declarations in computed-style expansion use the compatibility mode for the existing variable-width extraction behavior.
+- [x] Verify stylesheet `parseCSS` calls `parseCSSUnforgivingSelectorList` and discards the complete rule when any top-level selector branch is invalid.
+- [x] Reconfirm the reported failures are identical to the pre-fix signatures and therefore do not constitute fresh evidence against the current commit.
+- [ ] Test runner must checkout exact commit `6a9c42722c21ecbaffc63ca85a20bee3457a58a0`, remove/rebuild cached test binaries, and rerun the three reported tests before any further production-code change.
+- [ ] Obtain all 12 failing test names and complete assertion output from that fresh run; current report truncates after three cases.
+
+**Progress:** current-main source audit 100%; stale-report reconciliation 100%; fresh executable verification 0%; remaining nine failures not triaged. No source changes made in this stage. CI remains intentionally ignored.
+
+---
 ## Stage 2721 — Preserve strict authored shorthand and stylesheet selector-list validity (2026-12-24)
 
 - [x] Fix the regression in `TestCSSBorderShorthandRejectsDuplicateComponents`: public/internal authored `expandCSSDeclaration` now uses strict border shorthand classification again; duplicate style or color components retain the original shorthand unchanged.
