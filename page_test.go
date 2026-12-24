@@ -18924,6 +18924,8 @@ func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/nested":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable grandchild</p></body></html>")
 		case "/replacement":
 			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
 		case "/slow":
@@ -18953,6 +18955,15 @@ func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 		t.Fatalf("nested child Navigate: %v", err)
 	}
 	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+	stableSession := grandchild.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || grandchild.runtimeCancel == nil {
+		t.Fatal("grandchild did not retain its committed Document and Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
 
 	descendantResult := make(chan error, 1)
 	go func() {
@@ -18985,6 +18996,17 @@ func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 	}
 	if grandchild.Parent() != nil {
 		t.Fatal("detached grandchild retained a parent Frame")
+	}
+	select {
+	case <-stableOwnerDone:
+	default:
+		t.Fatal("ancestor replacement did not stop the grandchild's committed Runtime owner")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("detached grandchild retained its previously committed Runtime")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("ancestor replacement changed the grandchild's last committed Document or URL snapshot")
 	}
 }
 
