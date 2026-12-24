@@ -197,6 +197,35 @@ func TestPageSessionStorageIsIndependentAndReleasedOnClose(t *testing.T) {
 	if first.SessionStorage() != nil { t.Fatal("closed page still exposes SessionStorage") }
 }
 
+func TestSameOriginURL(t *testing.T) {
+	tests := []struct {
+		name string
+		left string
+		right string
+		want bool
+	}{
+		{name: "same origin", left: "https://example.test/a", right: "https://example.test/b", want: true},
+		{name: "host case and default port", left: "HTTPS://EXAMPLE.TEST:443/a", right: "https://example.test/b", want: true},
+		{name: "explicit non-default port", left: "https://example.test:8443/a", right: "https://example.test:8443/b", want: true},
+		{name: "different port", left: "https://example.test:8443/a", right: "https://example.test/b", want: false},
+		{name: "different scheme", left: "http://example.test/a", right: "https://example.test/a", want: false},
+		{name: "different host", left: "https://a.example.test/", right: "https://b.example.test/", want: false},
+		{name: "opaque about blank", left: "about:blank", right: "https://example.test/", want: false},
+		{name: "opaque data URL", left: "data:text/html,hello", right: "data:text/html,hello", want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			left, err := url.Parse(test.left)
+			if err != nil { t.Fatal(err) }
+			right, err := url.Parse(test.right)
+			if err != nil { t.Fatal(err) }
+			if got := sameOriginURL(left, right); got != test.want {
+				t.Fatalf("sameOriginURL(%q, %q) = %v, want %v", test.left, test.right, got, test.want)
+			}
+		})
+	}
+}
+
 func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/start" {
