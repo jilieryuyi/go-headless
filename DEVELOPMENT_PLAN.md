@@ -1,3 +1,17 @@
+## Stage 2689 — Async/defer scheduling and lifecycle boundary audit (2026-12-24)
+
+- [x] Trace classic-script classification and stable document ordering: external async scripts are independent; defer scripts retain document order; inline classic scripts execute in parser order even when async/defer attributes are present; async takes precedence over defer for external scripts.
+- [x] Trace concurrent async fetch handoff: bounded workers fetch immutable resource snapshots, then publish through the Runtime owner's bounded host-completion queue; only the navigation goroutine invokes observers, mutates the candidate, commits resources, and executes JavaScript.
+- [x] Trace failure/cancellation accounting: each delivered or discarded accepted completion publishes one terminal result; unclaimed jobs receive cancellation results; fatal resource-budget/owner-queue errors remain navigation-fatal; parent cancellation joins fetch workers and prevents ready-but-uncommitted results from being applied.
+- [x] Trace lifecycle ordering: defer scripts run after parser-blocking scripts and before `DOMContentLoaded`; async scripts do not delay `DOMContentLoaded`, but the navigation waits for async completion before returning to commit and dispatching `window.load`; sequential fetcher fallback preserves the same lifecycle boundary.
+- [x] Verify event-loop ordering: lifecycle dispatch updates `document.readyState`, dispatches `readystatechange` before the named event, and performs a microtask checkpoint before the scheduler advances; a checkpoint is also performed before each defer script after async completions have been applied.
+- [x] Map existing regression tests: async/defer precedence and stable planning; async scripts not blocking `DOMContentLoaded`; async fetch failure and HTTP status recovery; slow async fetch delaying `load`; cancellation joins workers; concurrent async completions during parser/defer fetch; completion queue saturation; cancellation racing a ready async result; owner shutdown and partial handoff failure.
+- [x] No new production defect or uncovered regression was established by static inspection; existing tests already exercise the critical scheduling and completion boundaries, so no duplicate test or speculative production change was added.
+- [ ] Run the focused async/defer lifecycle, queue-saturation, cancellation, and owner-shutdown tests together on a fresh local checkout; record exact command/output and ignore CI.
+
+**Implementation progress:** async/defer scheduling audit 100%; Runtime completion handoff audit 100%; lifecycle event ordering audit 100%; focused dynamic verification 0% (local checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
+
+---
 ## Stage 2688 — Parser-blocking script dependency and cancellation audit (2026-12-24)
 
 - [x] Trace resumable-parser checkpoints: only preceding applicable stylesheets are loaded before each parser-blocking classic script; later stylesheets and async/defer/module scripts are excluded from that checkpoint.
