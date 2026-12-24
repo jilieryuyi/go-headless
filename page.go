@@ -884,7 +884,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	docHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
 	page.notifyLoadedFrameResource(resource, parsed, docHeaders, f, sequence)
 	if err := navigationCtx.Err(); err != nil {
-		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		return frameNavigationCancellationError(err)
 	}
 	parser := page.pipeline.documentParser
 	if parser == nil {
@@ -898,7 +898,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: frame document parser returned an empty document")
 	}
 	if err := navigationCtx.Err(); err != nil {
-		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		return frameNavigationCancellationError(err)
 	}
 
 	// Prepare the child document's external stylesheets before commit. This
@@ -921,7 +921,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			continue
 		}
 		if err := navigationCtx.Err(); err != nil {
-			return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+			return frameNavigationCancellationError(err)
 		}
 		request := ResourceRequest{
 			URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
@@ -956,7 +956,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		childResources = append(childResources, loaded)
 		page.notifyLoadedFrameResource(loaded, stylesheet.URL, request.Header, f, sequence)
 		if err := navigationCtx.Err(); err != nil {
-			return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+			return frameNavigationCancellationError(err)
 		}
 		page.navigation.mu.Lock()
 		pageNavigationSequence := page.navigation.sequence
@@ -1028,7 +1028,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		imageResults := fetchResourceBatch(navigationCtx, page.pipeline.fetcher, imageFetchRequests, imageLimit, budget)
 		for index, result := range imageResults {
 			if err := navigationCtx.Err(); err != nil {
-				return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+				return frameNavigationCancellationError(err)
 			}
 			imageURL := imageFetchRequests[index].URL
 			if result.err != nil {
@@ -1043,7 +1043,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			childResources = append(childResources, loaded)
 			page.notifyLoadedFrameResource(loaded, imageURL, imageFetchRequests[index].Header, f, sequence)
 			if err := navigationCtx.Err(); err != nil {
-				return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+				return frameNavigationCancellationError(err)
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
@@ -1064,7 +1064,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 	}
 	if err := navigationCtx.Err(); err != nil {
-		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		return frameNavigationCancellationError(err)
 	}
 
 	// Build a candidate-owned Runtime independently of the navigation context:
