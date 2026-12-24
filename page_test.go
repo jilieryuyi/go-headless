@@ -248,6 +248,21 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if child.URL() != "about:blank" { t.Fatalf("initial child URL = %q, want about:blank", child.URL()) }
 	if !sameOriginFrame(page.MainFrame(), child) { t.Fatal("initial about:blank child did not inherit creator origin") }
 	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
+
+	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="nested"></iframe></body></html>`))
+	}))
+	defer childServer.Close()
+	if err := child.Navigate(context.Background(), childServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate inherited child cross-origin: %v", err)
+	}
+	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("child retained inherited origin after cross-origin navigation commit") }
+	if child.origin == nil || child.origin.Host != mustParseURL(t, childServer.URL).Host {
+		t.Fatalf("committed child origin = %v, want %s", child.origin, childServer.URL)
+	}
+	nested := child.Children()
+	if len(nested) != 1 { t.Fatalf("nested frame count = %d, want 1", len(nested)) }
+	if !sameOriginFrame(child, nested[0]) { t.Fatal("nested initial about:blank did not inherit the committed child origin") }
 }
 
 func mustParseURL(t *testing.T, raw string) *url.URL {
