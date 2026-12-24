@@ -6739,34 +6739,56 @@ func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
 // represented float64 inputs.
 func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) {
 	const (
-		fromX = 4.0810123577299855
-		toX = -4.482743093074437
+		fromAxis = 4.0810123577299855
+		toAxis = -4.482743093074437
 		boundary = 0.8877080115842806
-		fromY = -30415.00197792126
-		toY = 83024.75483145303
-		wantY = 11885.092942591631
+		fromOther = -30415.00197792126
+		toOther = 83024.75483145303
+		wantOther = 11885.092942591631
 	)
-	vertices := []PaintPoint{
-		{X: fromX, Y: fromY},
-		{X: toX, Y: toY},
-		{X: toX, Y: -100000},
-	}
-	for _, reverse := range []bool{false, true} {
-		polygon := append([]PaintPoint(nil), vertices...)
-		if reverse {
-			polygon[1], polygon[2] = polygon[2], polygon[1]
+	for _, axis := range []int{0, 1} {
+		axisName := "x"
+		vertices := []PaintPoint{
+			{X: fromAxis, Y: fromOther},
+			{X: toAxis, Y: toOther},
+			{X: toAxis, Y: -100000},
 		}
-		got := clipRasterPolygonAxis(polygon, 0, boundary, true)
-		found := false
-		for _, point := range got {
-			if point.X == boundary && point.Y == wantY {
-				found = true
-				break
+		if axis == 1 {
+			axisName = "y"
+			vertices = []PaintPoint{
+				{X: fromOther, Y: fromAxis},
+				{X: toOther, Y: toAxis},
+				{X: -100000, Y: toAxis},
 			}
 		}
-		if !found {
-			t.Errorf("reverse=%v: exact crossing (%.17g, %.17g) not found in clipped polygon: %+v",
-				reverse, boundary, wantY, got)
+		for _, keepGreater := range []bool{false, true} {
+			for _, reverse := range []bool{false, true} {
+				winding := append([]PaintPoint(nil), vertices...)
+				if reverse {
+					for left, right := 0, len(winding)-1; left < right; left, right = left+1, right-1 {
+						winding[left], winding[right] = winding[right], winding[left]
+					}
+				}
+				for start := range winding {
+					polygon := append([]PaintPoint(nil), winding[start:]...)
+					polygon = append(polygon, winding[:start]...)
+					got := clipRasterPolygonAxis(polygon, axis, boundary, keepGreater)
+					found := false
+					for _, point := range got {
+						if axis == 0 && point.X == boundary && point.Y == wantOther ||
+							axis == 1 && point.Y == boundary && point.X == wantOther {
+							found = true
+							break
+						}
+					}
+					if !found {
+						t.Errorf("axis=%s keepGreater=%v reverse=%v start=%d: exact crossing (%.17g, %.17g) not found: %+v",
+							axisName, keepGreater, reverse, start,
+							func() float64 { if axis == 0 { return boundary }; return wantOther }(),
+							func() float64 { if axis == 0 { return wantOther }; return boundary }(), got)
+					}
+				}
+			}
 		}
 	}
 }
