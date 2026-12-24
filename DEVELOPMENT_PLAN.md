@@ -5386,3 +5386,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent form aggregate-validity, disabled-control, and explicit-owner tests, then the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Existing source paths account for both exclusions, and the regression is already grouped with related form-validity tests. No speculative implementation change was made because the supplied run failed at package compilation before executing the target test. Local synchronization and Go test execution remain pending.
+
+
+## Stage 2822 — Verify disabled out-of-range controls do not invalidate their form (2026-12-24)
+
+- [x] Recheck current `main` at `98ab7055d4bbbf2163cb8b491026af9a0d0e0eef`; the parser Runtime constructor binds its result as `ownerErr` and the reported source locations do not contain the undefined-`err` references shown by the local build.
+- [x] Locate `TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls` in the existing `css_validity_container_test.go` aggregate-validity test group.
+- [x] Confirm the regression fixture contains a disabled number input whose value exceeds its max constraint, and expects the form to remain `:valid`, the control to match `:disabled`, and the control not to match `:invalid`.
+- [x] Trace the validation path: `isCSSConstraintValidationCandidate` rejects controls with the disabled attribute before range checks can make them invalid; form aggregation therefore does not count this control as an invalid candidate.
+- [ ] Update the local checkout to the latest `main` commit and verify the checked-out `javascript.go` constructor uses `ownerErr` before running further CSS tests.
+- [ ] Run `go test -count=1 -run='^TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls$' -v -parallel=1 -timeout=1m .`, adjacent disabled/range aggregate tests, and the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. The source and test fixture agree on the disabled-control exclusion rule. This report again stops at compilation and reproduces the same stale-checkout `undefined: err` diagnostics, so it supplies no evidence of a CSS regression. No implementation change was made; local checkout synchronization and all Go test execution remain pending.
