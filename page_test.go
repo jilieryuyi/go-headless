@@ -17003,6 +17003,52 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 }
 
 // Stage 2781: a child navigation started from OnRequestError supersedes the old error dispatch.
+// TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch verifies
+// cancellation during parser-blocking script preparation preserves navigation sequence semantics.
+func TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, `<html><body><script src="/script.js"></script><p>old</p></body></html>`)
+		case "/script.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			_, _ = io.WriteString(w, `window.scriptLoaded = true;`)
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	var replacementErr error
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil && request.URL.Path == "/script.js" {
+			replacementErr = child.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	oldErr := child.Navigate(context.Background(), server.URL+"/old")
+	if replacementErr != nil { t.Fatalf("replacement navigation from script request observer: %v", replacementErr) }
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "frame navigation superseded by a newer navigation") {
+		t.Fatalf("old child navigation error = %v, want frame navigation superseded error", oldErr)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
 func TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
