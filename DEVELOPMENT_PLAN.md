@@ -5687,3 +5687,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Execute this namespace-boundary test and adjacent namespace/comment functional-selector tests together after the package compiles; then run the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. The relevant tokenizer, attribute normalization, and namespace matching paths are present in remote `main`; this report remains blocked before test execution by a stale/different local checkout. No production CSS change is justified without an actual assertion failure.
+
+
+## Stage 2843 — Reconcile functional namespace-comment specificity report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalNamespaceCommentSpecificity` in the existing `css_test.go`; preserve the test alongside the related namespace/comment selector coverage.
+- [x] Review all five specificity expectations: `:is()` contributes the maximum argument specificity; `:where()` contributes zero; `:not()` contributes its argument specificity; `:nth-child(... of ...)` adds its pseudo-class specificity plus the maximum `of` selector specificity; `:has()` contributes the maximum relative-selector specificity.
+- [x] Trace implementation in `cssCompoundSpecificity`, `maxCSSSelectorListSpecificity`, and `maxCSSSelectorListSpecificityFromRelative`; confirm comments are removed/ignored by nested selector tokenization and attribute normalization before specificity is computed.
+- [x] Classify the supplied failure as a compile-time failure: the Go compiler reports undefined `err` in `javascript.go` before this specificity test can run, so none of the expected specificity values were evaluated by this invocation.
+- [x] Re-check remote `main` at the reported JavaScript lines: the constructor error is scoped as `ownerErr`, and the subsequent operation uses its own short-declared `err`; this does not match the reported stale source diagnostic.
+- [ ] Synchronize the local test runner to remote `main` while preserving local modifications; inspect local HEAD/status and the exact source at lines 459 and 498.
+- [ ] Run this specificity test together with the namespace comment-boundary and nested-binding tests, then run the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. Static review finds the expected specificity rules represented in the current remote implementation. No speculative CSS change is warranted while the supplied runner fails during package compilation.
