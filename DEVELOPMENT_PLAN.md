@@ -1900,3 +1900,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Once the compile gate is cleared, resume `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` and related custom-property inheritance/fallback coverage.
 
 **状态：** 远程 main 静态检查完成；本地版本差异待核对。未声称测试通过；CI 结果忽略。
+
+
+## CSS custom-property regression batch — blocked by local compile diagnostic (2026-12-24)
+
+- [x] Correlate the repeated failures for `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` and `TestCSSCustomPropertyNamesAreCaseSensitive`: both stop at compile time before either CSS assertion executes.
+- [x] Re-check current remote `main` `page.go` blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`: remote line 1280 is a comment inside `Page.Eval`; the only `doc :=` declarations are at lines 793 and 1401, both used. No safe remote source deletion can resolve the supplied local diagnostic.
+- [ ] Resolve local checkout drift/working-tree edit: inspect `git status --short` and `git diff -- page.go`; restore/synchronize only if the local change is unintended. Do not overwrite unrelated user work.
+- [ ] Re-run the two focused CSS tests after the package compiles; then continue case-sensitive custom-property name and multi-level invalid-value inheritance coverage.
+
+**状态：** CSS 两项测试均尚未真正执行；当前阻塞是本地 `page.go:1280` 编译错误，与远程 main 文件不匹配。不得把编译失败记作 CSS 回归失败或测试通过。CI 结果忽略。
