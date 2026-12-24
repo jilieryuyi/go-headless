@@ -1,4 +1,17 @@
 
+## Stage 2655 — Correct CSS import failure tests to preserve the initial active document (2026-12-24)
+
+- [x] Trace both reported failures to the test fixture: `BrowserContext.NewPage` initializes `Page.document` with `newDocument()`, so a fresh Page's active document is intentionally non-nil before its first successful navigation.
+- [x] Confirm the production navigation transaction returns on imported stylesheet HTTP failure or caller cancellation before candidate commit; failed candidates must preserve the currently active document.
+- [x] Update the HTTP-failure and caller-cancellation subtests to capture the initial document and assert pointer identity is unchanged after failure, rather than incorrectly expecting `Page.Document()` to be nil.
+- [x] Leave nesting/import-count boundary coverage unchanged; no production behavior or assertions about successful candidate commits were weakened.
+- [ ] Run `go test -count=1 -run '^TestNavigateCSSImportFailuresAndLimits$' -parallel=1 -timeout=1m .` locally.
+- [ ] Run adjacent navigation transaction tests, especially `TestNavigateKeepsActiveDocumentWhenNextStylesheetFails`; record exact local output and ignore CI.
+
+**Implementation progress:** failure triage 100%; initial-document lifecycle/source verification 100%; regression fixture correction 100%; local compile/runtime verification 0%. This is a test expectation correction, not a production fix: fresh Pages intentionally own an initial empty document. No CI result was used.
+
+---
+
 ## Stage 2654 — Drain DOM notifications produced by asynchronous Runtime-owner work (2026-12-24)
 
 - [x] Reproduce the reported failure from the current source path: a direct `pageRuntimeOwner.doForGeneration` mutation sets `owner.executing`, so `Page.notifyChange` queues the document, but no enclosing `Page.Eval` exists to call `flushPendingChanges` afterward.
