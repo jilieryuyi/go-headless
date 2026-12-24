@@ -6643,3 +6643,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. The lock inversion that blocked the parent commit is identified and corrected in production code. Static source verification confirms child cancellation now occurs only after Page navigation and JS locks are released. Go tests have not been executed in this environment.
 
 **Source snapshot:** fix commit `380ac85955fe250b24e33730b7c43b6906423ed6`; `page.go` blob `b770be392f9235e9eea668996265e7b6eb0a872e`.
+
+
+## Stage 2903 — Avoid Page.Close deadlock at child-frame commit boundary (2026-12-25)
+
+- [x] Inspect `TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary` and its timeout stack: child navigation was blocked acquiring its own `Frame.navigation.mu`, while still holding `Page.navigation.mu`; the test's `Page.Close` could not acquire the Page lock to publish `closed=true`.
+- [x] Confirm `Page.Close` intentionally marks the Page closed under `Page.navigation.mu` before waiting for child Frame locks, so it can interrupt in-flight child work once that Page lock is not monopolized by the commit waiter.
+- [x] Reverse only the child commit-boundary lock acquisition order to acquire `Frame.navigation.mu` before `Page.navigation.mu`; reverse the corresponding release order and retain cancellation/sequence checks while both locks are held.
+- [x] Preserve the existing startup lock path and the post-commit detached-frame cleanup ordering from Stage 2902; no new test file added.
+- [ ] Run `go test -count=20 -run='^TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run the adjacent child-frame commit cancellation, parent replacement, detach, and Page.Close tests.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 65%. The timeout's lock cycle is identified and the commit-boundary order is corrected so Page.Close can publish its closed state before child-lock retirement. Static source inspection only; Go tests have not been executed in this environment.
+
+**Source snapshot:** fix commit `f95e005061a3caa416b28c94bc1161e11f2958ff`; `page.go` blob `6e25c258b705de1900b1410b5bf7dc13a3618016`.
