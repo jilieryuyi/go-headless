@@ -7250,7 +7250,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 100%. The existing lifecycle test now verifies navigation return, sequence invalidation, Runtime retirement, and that the HTTP handler observes request-context cancellation after iframe detachment.
 
-**Validation status:** User-reported full-suite pass on the exact current `main` HEAD `6a262bd463539c292e19ae3aab050c2e4c17aecb`. This session did not independently execute Go tests. CI results are intentionally ignored.
+**Validation status:** User-reported full-suite pass on the tested code revision `6a262bd463539c292e19ae3aab050c2e4c17aecb` (before this plan-only commit). This session did not independently execute Go tests. CI results are intentionally ignored.
 
 
 ## Stage 2942 — Restore JavaScript bridge calls to the active Frame reconciliation API (2026-12-25)
@@ -7331,4 +7331,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 100%. The child-frame cancellation and raster regression status is reconciled with the latest user-reported full-suite pass. The additional server-handler assertion remains in the existing `page_test.go`; no new test file was added.
 
-**Validation status:** User-reported: `go test ./... -json -timeout=300s` passed all tests on exact current `main` HEAD `6a262bd463539c292e19ae3aab050c2e4c17aecb`. This session did not independently execute Go tests. CI results are intentionally ignored.
+**Validation status:** User-reported: `go test ./... -json -timeout=300s` passed all tests on tested code revision `6a262bd463539c292e19ae3aab050c2e4c17aecb` (before this plan-only commit). This session did not independently execute Go tests. CI results are intentionally ignored.
