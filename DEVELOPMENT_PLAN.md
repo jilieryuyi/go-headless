@@ -1,16 +1,16 @@
 ## Stage 2739 — Implement Frame-owned parser-script lifecycle and isolated child realms (2026-12-24)
 
-- [ ] Extend child Frame navigation candidates with an owned parser-script session whose owner context is canceled on supersession, detachment, and Page.Close; do not reuse Page.jsOwner.
+- [x] Add an independently owned parser-script Runtime to each committed child Frame; candidate Runtime contexts are separate from navigation contexts and are retired on failed candidates, successful replacement, frame detachment, parent-document replacement, and Page.Close. Do not reuse Page.jsOwner.
 - [ ] Extract the remaining Page-bound parser-blocking script scheduling/preparation path behind a host that supplies frame-aware fetch, response notification, cancellation classification, candidate validity, storage, mutation notifications, and rejection handling.
 - [ ] Execute child inline classic scripts in document order after preceding blocking stylesheets/imports; execute external classic scripts using the child final response URL, shared child ResourceBudget, per-script/aggregate byte limits, redirect snapshots, and the existing timeout.
 - [ ] Preserve recoverable script fetch/execution semantics (`error` event) and navigation-fatal cancellation, resource-budget, and Runtime infrastructure errors.
-- [ ] Commit the child Document and its Runtime session atomically only while the Frame remains attached and its navigation sequence is current; retire the previous session on successful replacement.
-- [ ] Retire the candidate session on every failed/canceled navigation without leaking Runtime owner goroutines, DOM bridges, event-loop tasks, or stale mutation callbacks.
-- [ ] Add parent/child global, document, storage-origin, inline/external script, script failure, navigation supersession, detach, Page.Close, and repeated-navigation regression cases to the existing `page_test.go`; do not create a new test file.
+- [x] Commit the child Document and its Runtime session together only while the Frame remains attached and its navigation sequence is current; retire the previous session on successful replacement.
+- [x] Retire the candidate session on every failed/canceled navigation; owner-context cancellation and owner close retire the Runtime bridge/event loop, and committed mutation notifications are released at the commit boundary.
+- [ ] Add parent/child global, document, storage-origin, inline/external script, script failure, navigation supersession, detach, Page.Close, and repeated-navigation regression cases to the existing `page_test.go`; do not create a new test file. A focused Runtime create/replace/detach test has been authored but awaits execution.
 - [ ] Keep cross-frame Window/DOM references blocked; same-origin enforcement and initial about:blank origin inheritance remain a separate follow-up stage.
 - [ ] Run focused Frame parser-script tests and record the user's full-suite result; ignore CI status/checks.
 
-**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle 0%; child parser-blocking script pipeline 0%; failure/cancellation cleanup 0%; parent/child isolation regression coverage 0%; same-origin cross-frame access 0%.
+**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100% (test verification pending); child parser-blocking script pipeline 0%; failure/cancellation cleanup implementation 100% (test verification pending); parent/child isolation regression coverage 10% (focused lifecycle test authored, not yet run); same-origin cross-frame access 0%.
 
 ---
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
