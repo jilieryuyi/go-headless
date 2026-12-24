@@ -2195,6 +2195,10 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 				return true
 			}
+			// A Storage key that collides with an inherited interface member is
+			// not exposed as a named property. Deleting that inherited member
+			// must not delete the hidden entry from the backing Storage area.
+			if hasPrototypeString(property) { return true }
 			storage.RemoveItem(property)
 			return true
 		},
