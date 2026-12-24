@@ -1,3 +1,17 @@
+## Stage 2715 — Isolate Storage named-property deletion from Proxy hardening (2026-12-24)
+
+- [x] Trace the current named-property deletion regression in `page_test.go`: its standalone `delete localStorage.alpha` / length assertion ran after the preceding `Object.preventExtensions(localStorage)` scenario had irreversibly hardened the same Proxy target. The fixture therefore mixed ordinary named-property deletion with non-extensible Proxy invariants and depended on post-hardening writes.
+- [x] Move the independent named-property deletion check into the existing table-driven sequence before `Object.preventExtensions`. It clears the shared area, inserts `deleteProbe` and `keepProbe`, deletes only the former, and asserts length 1 plus the surviving value. This keeps the check in the existing `page_test.go` module test.
+- [x] Remove the trailing post-hardening seed/delete assertion block; the table-driven regression now owns this behavior and no longer mutates an already-hardened Storage object after all later invariant checks.
+- [x] Preserve the separate post-`preventExtensions` deletion coverage for materialized `freezeA`, as well as the subsequent `clear()` synchronization assertions.
+- [ ] Run `TestPageJavaScriptWebStorageNamedAndIndexedProperties`, adjacent Storage tests, then `go test ./...` against this exact `main`; ignore CI results.
+- [ ] If deletion or length still fails, capture the exact test binary commit and full Eval error/result; investigate the Proxy delete trap and backing Storage separately rather than adding further fixture resets.
+- [ ] Reconcile the previously reported CSS failure against the exact current `css_test.go` revision; the latest failure excerpt may still be from an older test checkout.
+
+**Implementation progress:** Storage deletion fixture isolation 100%; separate hardened-Proxy coverage retained 100%; executable verification 0%. Stage remains in progress pending local Go test execution.
+
+---
+
 ## Stage 2714 — Align invalid-attribute recovery fixture with stylesheet list semantics (2026-12-24)
 
 - [x] Inspect `TestCSSInvalidAttributeSelectorRecovery`: its first rule has an invalid attribute selector, and its purported "later" rule also contains an invalid branch in the same ordinary stylesheet selector list. Since stylesheet selector lists are unforgiving, that second rule must also be discarded; expecting its valid comma sibling to survive contradicted the parser contract and Stage 2712.
