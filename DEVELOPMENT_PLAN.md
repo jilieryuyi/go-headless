@@ -7278,3 +7278,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 35%. The remote `main` source no longer contains the reported undefined-method references, so the previously reported build blocker is addressed in the repository. The reports are stale relative to that fix and provide no evidence of a raster clipping defect. The local execution environment in this session has no checked-out repository and cannot resolve GitHub for a clone, so focused Go tests and the full local suite have not been run. Do not mark the raster regressions passed until they are rerun against the fixed `main` source.
 
 **Validation status:** Remote source and commit history inspected; no Go tests executed. CI results are intentionally ignored.
+
+## Stage 2944 — Expand exact rational polygon clipping regression across axes and polygon orderings (2026-12-25)
+
+- [x] Extend the existing `TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce` in `raster_test.go` to exercise both X and Y clipping planes using the same adversarial exact-rational intersection.
+- [x] Cover both retained half-planes (`keepGreater` and `keepLess`), both polygon windings, and every cyclic starting vertex so the exact crossing is not dependent on traversal order.
+- [x] Keep the regression beside the existing polygon-axis clipping tests; no new test file and no production-code change.
+- [x] Improve failure diagnostics to report axis, retained half-plane, winding, cyclic start, and expected crossing coordinates.
+- [ ] Run `TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce` and `TestClipRasterPolygonAxisRemovesClosingDuplicateVertex` locally against the updated `main` checkout.
+- [ ] Run adjacent polygon clipping, exact midpoint/ties-to-even, overflow, idempotence, and clipping-order tests in the existing `raster_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally after focused raster tests pass. Ignore all CI results.
+
+**Progress:** 60%. The focused regression now checks 24 traversal/plane combinations (2 axes × 2 half-planes × 2 windings × 3 cyclic starts) using the exact same adversarial intersection, and is committed directly to `main` in commits `27bc5ac` and `65ad648`. The test code and remote source have been inspected, but no Go test has been executed in this session because there is no local repository checkout and the runtime cannot clone GitHub. Do not mark runtime validation complete based on source inspection.
+
+**Validation status:** Remote source inspection and commit verification only; no Go tests executed. CI results are intentionally ignored.
