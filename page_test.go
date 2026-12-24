@@ -15828,11 +15828,17 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if firstSession == nil || firstSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("committed child frame has no owned parser Runtime")
 	}
+	firstOwnerDone := firstSession.owner.done
 	if err := child.Navigate(context.Background(), server.URL+"/second"); err != nil {
 		t.Fatalf("second child navigation: %v", err)
 	}
 	if child.parserSession == nil || child.parserSession == firstSession {
 		t.Fatal("successful replacement navigation did not replace the child parser Runtime")
+	}
+	select {
+	case <-firstOwnerDone:
+	default:
+		t.Fatal("replaced child parser Runtime owner is still running")
 	}
 	if err := page.Document().QuerySelector("body").RemoveChild(iframe); err != nil {
 		t.Fatalf("remove iframe: %v", err)
