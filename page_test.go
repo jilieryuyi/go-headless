@@ -16691,10 +16691,12 @@ func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) 
 
 func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	started := make(chan struct{})
+	requestCanceled := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/slow" {
 			close(started)
 			<-r.Context().Done()
+			close(requestCanceled)
 			return
 		}
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
@@ -16751,6 +16753,11 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("detaching the iframe did not cancel its in-flight navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("detaching the iframe did not cancel the server-side request context")
 	}
 	select {
 	case <-stableOwnerDone:
