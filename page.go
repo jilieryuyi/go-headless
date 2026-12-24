@@ -1422,12 +1422,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if previousDocument != nil && previousDocument != doc {
 		previousDocument.setMutationObserver(nil)
 	}
+	if p.mainFrame == nil {
+		p.mainFrame = &Frame{page: p}
+	}
+	p.mainFrame.origin = cloneURL(finalURL)
+	p.current = finalURL
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
-	p.current = finalURL
-	if p.mainFrame != nil {
-		p.mainFrame.origin = cloneURL(finalURL)
-	}
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
