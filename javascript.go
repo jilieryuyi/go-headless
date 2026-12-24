@@ -73,6 +73,7 @@ func (l *browserEventLoop) notifyRuntimeJobs() {
 func (l *browserEventLoop) waitForRuntimeJobs(ctx context.Context) error {
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
+	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
 	select {
 	case <-ctx.Done(): return ctx.Err()
