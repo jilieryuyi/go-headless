@@ -5609,6 +5609,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2838 — Consolidate CSS function-end comment/string regression reports (2026-12-24)
 
+- [x] Inspect `TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline`: it checks comment elision in `:nth-child(An+B of ...)`, compound selector tokenization, `:lang()` ranges, and `:has()` through document parsing, stylesheet collection, matching, and computed-style cascade.
+- [x] Cross-check current paths: `stripCSSComments` removes comments without synthesizing whitespace and preserves quoted content; `splitCSSNthOfArgument` finds the whitespace-delimited `of` outside nested blocks; `:lang()` normalization/validation and `collectCSSRules` feed the stylesheet cascade. The test's quoted comment-like language range is intended to be rejected, not treated as a comment.
+- [x] Classify the supplied run as blocked before test execution by the recurring `javascript.go:459` / `javascript.go:498` undefined-`err` compile errors; no pipeline assertion result is available.
+
 - [x] Inspect `TestCSSFunctionalAttributeSpecificityCascade`: expected cascade outcomes exercise maximum-argument specificity for `:is()` and `:not()`, zero specificity for `:where()`, and relative-selector specificity for `:has()`.
 - [x] Compare the test cases with `cssCompoundSpecificity`: current implementation assigns max argument specificity to `:is()`/`:not()`, zero to `:where()`, and max relative-list specificity to `:has()`; the `:nth-child()` handling separately includes its argument specificity.
 - [x] Record this report as another pre-test compile failure, not a demonstrated cascade regression: the supplied output stops at `javascript.go:459` and `javascript.go:498` before tests execute.
