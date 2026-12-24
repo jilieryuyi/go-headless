@@ -647,7 +647,9 @@ func executeChildFrameParserScripts(
 				continue
 			}
 			resources = append(resources, fetched.resource)
-			source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
+			var sourceURL string
+			var commitErr error
+			source, sourceURL, commitErr = commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
 				func(request *http.Request, response *http.Response, body []byte) {
 					page.notifyFrameRequest(request, response, body, frame, sequence)
 				},
