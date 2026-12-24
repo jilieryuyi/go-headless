@@ -1796,6 +1796,9 @@ func fetchScriptResourceWithRequest(
 	resourceRequest.URL = cloneURL(resourceRequest.URL)
 	if resourceRequest.Kind == ResourceKindDocument { resourceRequest.Kind = ResourceKindClassicScript }
 	if resourceRequest.Method == "" { resourceRequest.Method = http.MethodGet }
+	// Header is a map: clone it before applying defaults so the helper never
+	// mutates request metadata owned by the caller.
+	resourceRequest.Header = resourceRequest.Header.Clone()
 	if resourceRequest.Header == nil { resourceRequest.Header = make(http.Header) }
 	if resourceRequest.Header.Get("Accept") == "" { resourceRequest.Header.Set("Accept", "*/*") }
 	resource, err := fetcher.Fetch(ctx, resourceRequest, maxBytes, budget)
