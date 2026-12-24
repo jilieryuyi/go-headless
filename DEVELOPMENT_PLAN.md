@@ -5339,3 +5339,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local `go test ./... -json -timeout=300s`; CI is not a verification source.
 
 **Progress:** 50%. The source no longer relies on an outer `err` binding for the owner constructor. Local test execution remains pending.
+
+## Stage 2818 — Reconcile parser constructor build report and verify forgiving :is() specificity (2026-12-24)
+
+- [x] Compare the reported `javascript.go` undefined-`err` diagnostics with the current `main` source.
+- [x] Confirm the constructor callback-scope fix is already present on `main` as commit `8d7b3bf7d50470ee423dea47865f0ac88ba4fad5` (parent `403d70bfb46f7f467a6ceb9af394b933165fd574`); the reported run predates that commit and must be treated as a stale-checkout/build result, not as a current-main regression.
+- [x] Audit `TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum` in the existing `css_test.go` module test group.
+- [x] Audit normalization and specificity paths: invalid nested `:not()` alternatives are discarded by forgiving `:is()` parsing, while valid non-matching alternatives remain in the parsed list and contribute to the maximum specificity.
+- [ ] Synchronize the local checkout to the current `main` head before rerunning the reported test.
+- [ ] Run `go test -count=1 -run='^TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum$' -v -parallel=1 -timeout=1m .` locally.
+- [ ] Run the adjacent forgiving-selector specificity/recovery tests in `css_test.go`, then the full local `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 65%. Current `main` already contains the parser constructor compile fix, and source inspection confirms the targeted CSS test and implementation paths cover the required specificity rule. No speculative CSS code change was made because the available evidence shows the reported test process stopped at compilation before exercising CSS behavior. Local synchronization and Go test execution remain pending.
