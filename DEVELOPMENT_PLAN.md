@@ -33,6 +33,8 @@
 ---
 
 ## Stage 2742 — Lock down request-aware script fetch contracts (2026-12-24)
+- [!] The same two compiler diagnostics were reported again after the fixes were committed. Checked the live `main` branch at `56ab19907b7474b010fc0f899855f78f2b807f9c`: `javascript.go` no longer contains `resourceRequest.Kind == ""` and instead compares against `ResourceKindDocument`; `page.go` no longer uses the shadowing `:=` and assigns to the outer `source`. The reported build therefore appears to have used a checkout/snapshot older than the current remote `main`; do not add duplicate source changes until the tested checkout is confirmed.
+- [ ] Re-run after syncing local `main` to the verified commit above; if the diagnostics persist at that exact HEAD, provide `git status --short` and the two source excerpts so the mismatch can be isolated.
 - [x] Fix compiler error in `fetchScriptResourceWithRequest`: `ResourceKind` is a typed enum (`uint8`), not a string; its zero value is `ResourceKindDocument`. The script-only helper now recognizes that zero value before applying `ResourceKindClassicScript`.
 - [x] Fix child Frame source shadowing: assign the fetched body into the outer `source` variable so it remains available to the parser-blocking `session.Execute` call after the external-fetch branch.
 - [ ] Await user local `go test ./... -json -timeout=300s` verification for both compile fixes and the Stage 2742 request metadata regression. Ignore CI results.
