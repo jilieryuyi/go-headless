@@ -1,3 +1,18 @@
+## Stage 2700 — CSS custom-property dependency graph and nested-fallback cycle audit (2026-12-24)
+
+- [x] Trace `findCSSCustomPropertyCycles`: dependency edges are collected from every `var()` reference, including references inside fallback arguments; missing targets are excluded and duplicate edges are deduplicated.
+- [x] Verify the iterative two-pass SCC implementation marks exactly vertices in strongly connected components (including self-loops), not acyclic prefixes/suffixes that merely reach a cycle; confirm traversal does not depend on recursive call depth.
+- [x] Cross-check `TestCSSCustomPropertyCycleGraphMatchesExhaustiveReachabilityOracle`: all 512 directed graphs over three vertices are compared against an independent reachability oracle.
+- [x] Cross-check `TestCSSNestedFallbackCycleGraphMatchesExhaustiveReachabilityOracle`: all 512 graph shapes are repeated with nested fallbacks and comment-separated/escaped `var` function identifiers.
+- [x] Cross-check order invariance (all 120 property insertion permutations plus reversed multi-edge order), connected SCC components, fallback-only edges, nested fallback dependencies, and long dependency chains in the existing `css_test.go`.
+- [x] Cross-check computed-style behavior for invalid local cyclic declarations: inherited values are restored; outer use-site fallbacks can recover, while fallbacks inside a cyclic custom-property dependency cannot make that property valid; recovered values propagate to descendants.
+- [x] Keep all coverage in the existing `css_test.go`; no new test file and no speculative production change because source and independent-oracle assertions reveal no concrete defect.
+- [ ] Execute the focused custom-property/cycle regression group locally against current `main`, then the broader CSS package tests when a local checkout is available. Ignore CI and do not infer local test success from static review.
+
+**Implementation progress:** SCC/source audit 100%; exhaustive graph-oracle review 100% (512 + 512 graph shapes); insertion/edge-order and inheritance/fallback assertion review 100%; executable verification 0% (local checkout unavailable in this editing session; CI ignored and no test pass is claimed).
+
+---
+
 ## Stage 2699 — CSS import cache, redirect canonicalization, and recursion-limit audit (2026-12-24)
 
 - [x] Trace `expandStylesheetImports` URL keys: fragment-free absolute URL keys deduplicate fragment variants while preserving the original import positions in the expanded cascade.
