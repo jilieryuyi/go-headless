@@ -5229,3 +5229,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally; capture complete stdout/stderr and identify the package/test holding the run when it exceeds the timeout. Ignore CI results.
 
 **Progress:** 90%. Multi-request child image cancellation coverage is committed. Static audit found the shared batch worker lifecycle and child-navigation cancellation checkpoints consistent with the intended shutdown contract; no production change is justified without a failing local regression. Focused and full local test validation remain pending.
+
+
+## Stage 2809 — Cancel child parser-blocking script fetch during Page shutdown (2026-12-24)
+
+- [x] Audit the child navigation pipeline and confirm parser-blocking external scripts are fetched after document, stylesheet, CSS import, and image preparation but before candidate commit.
+- [x] Add `TestPageCloseCancelsChildFrameParserBlockingScriptRequest` to the existing `page_test.go` Page.Close lifecycle section.
+- [x] Verify the regression waits for the external script request to start, closes the Page, and asserts request-context cancellation.
+- [x] Verify the child navigation returns an error, retains its last committed Document/URL snapshot, and remains detached after shutdown.
+- [ ] Run the focused Stage 2804–2809 Page.Close cancellation regressions locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally; capture complete output and diagnose any package-level failure or timeout. Ignore CI results.
+
+**Progress:** 80%. Parser-blocking child script cancellation coverage is committed to main in the existing page_test.go. Local focused and full-suite validation remain pending.
