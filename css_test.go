@@ -25382,11 +25382,11 @@ func TestCSSHasNestedHasRecoveryBoundaries(t *testing.T) {
 	}
 
 	rules := parseCSS("div { color: red; }\n"+combined+" { color: blue; }", 0)
-	if len(rules) != 2 {
-		t.Fatalf("parseCSS(combined selector) returned %d rules, want baseline plus surviving valid rule", len(rules))
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS(combined selector) returned %d rules, want only the baseline rule because stylesheet selector lists are unforgiving", len(rules))
 	}
-	if got := computeNodeStyle(anchor, rules)["color"]; got != "blue" {
-		t.Errorf("computed color = %q, want blue from surviving valid :has() branch", got)
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red because one invalid top-level selector branch invalidates the entire style rule", got)
 	}
 }
 
