@@ -5374,3 +5374,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent form aggregate-validity and explicit-owner tests, then the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Source inspection confirms that the existing ownership resolution and form aggregation paths implement the explicit-owner-over-ancestor rule, and the regression is already colocated with related tests. No speculative CSS change was made because the supplied process failed during compilation before reaching the test. Local synchronization and Go test execution remain pending.
+
+
+## Stage 2821 — Verify form aggregate validity excludes disabled and unowned controls (2026-12-24)
+
+- [x] Reconcile the reported compile failure with current `main` head `dcf955f5b143ca36fd7759f6f55ec235bb6f9313`; the report still references `javascript.go` undefined-`err` locations, while the committed parser constructor uses `ownerErr`. The CSS test was not reached.
+- [x] Locate `TestCSSFormAggregateValidityIgnoresDisabledAndUnownedControls` in the existing `css_validity_container_test.go` module test group.
+- [x] Audit the fixture and expected behavior: a disabled required descendant does not invalidate its form; a required control with `form="missing"` has no form owner, remains individually invalid, and must not affect the unrelated ancestor form.
+- [x] Trace the relevant implementation: `isCSSConstraintValidationCandidate` excludes disabled controls (including disabled-fieldset inheritance); `cssRadioFormOwner` returns no owner when an explicit `form` reference cannot resolve to a form; form aggregate validity compares the resolved owner with the form under evaluation.
+- [ ] Sync local checkout to current `main` and rerun `go test -count=1 -run='^TestCSSFormAggregateValidityIgnoresDisabledAndUnownedControls$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent form aggregate-validity, disabled-control, and explicit-owner tests, then the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. Existing source paths account for both exclusions, and the regression is already grouped with related form-validity tests. No speculative implementation change was made because the supplied run failed at package compilation before executing the target test. Local synchronization and Go test execution remain pending.
