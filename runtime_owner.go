@@ -585,16 +585,16 @@ func (o *pageRuntimeOwner) close() {
 	if o == nil {
 		return
 	}
-	o.stopOnce.Do(func() {
-		pc, file, line, ok := runtime.Caller(1)
-		caller := "unknown"
-		if ok {
-			name := "unknown"
-			if fn := runtime.FuncForPC(pc); fn != nil {
-				name = fn.Name()
-			}
-			caller = fmt.Sprintf("%s (%s:%d)", name, file, line)
+	pc, file, line, ok := runtime.Caller(1)
+	caller := "unknown"
+	if ok {
+		name := "unknown"
+		if fn := runtime.FuncForPC(pc); fn != nil {
+			name = fn.Name()
 		}
+		caller = fmt.Sprintf("%s (%s:%d)", name, file, line)
+	}
+	o.stopOnce.Do(func() {
 		o.closeInfoMu.Lock()
 		o.closeInfo = caller
 		o.closeInfoMu.Unlock()
