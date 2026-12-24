@@ -1,3 +1,14 @@
+## Stage 2646 — Verify all parser-session test fixtures after the initialization migration (2026-12-24)
+
+- [x] Re-scan all `newParserScriptExecutionSession` call sites in `page_pipeline_test.go`: 18 use the initialized shared Page helper, two nil-baseURL tests intentionally retain isolated in-memory fixtures, and two stylesheet-checkpoint tests create their Page through `browser.NewPage()` directly.
+- [x] Re-scan `page_pipeline_test.go`: the only remaining literal partial `BrowserContext{browser: &Browser{}}` constructions are the same two nil-baseURL standalone tests.
+- [x] Inspect `page_test.go` Page literals: remaining instances are isolated navigation request/response observer tests and do not construct a BrowserContext or start parser sessions.
+- [x] Confirm the shared helper calls `New`, `Browser.NewPage`, registers browser cleanup, and only then replaces the page pipeline.
+- [ ] Rebuild latest `main` and execute the focused test suite covering parser sessions, script execution, async fetch coordination, and lifecycle events. This remains a local verification task; do not infer success from CI.
+
+**Implementation progress:** fixture audit is complete for the discovered parser-session and page-pipeline test construction paths. No additional source edits were justified by this pass. Runtime test verification remains pending.
+
+---
 ## Stage 2645 — Initialize the remaining parser pipeline test pages through the Browser API (2026-12-24)
 
 - [x] Complete the audit of the 23 remaining partial `BrowserContext{browser: &Browser{}}` fixtures in `page_pipeline_test.go`.
