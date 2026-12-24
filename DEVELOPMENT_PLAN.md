@@ -1,3 +1,17 @@
+## Stage 2665 — Eval id/className accessor notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalElementIDAndClassNameAccessors` in the existing `page_test.go`: changed `id`, changed `className`, `removeAttribute(id)`, and `removeAttribute(class)` should produce four notifications; repeated assignments to identical values are no-ops.
+- [x] Correlate the `8, want 4` report with the same `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` runner used by all preceding 16:01:13–16:01:14 notification failures.
+- [x] Re-audit latest `main`: `page.go` has only two `setMutationObserver(nil)` cleanup sites (retired document and Page close), with no active-document duplicate observer installation.
+- [x] Re-audit `javascript.go`: exactly one parser-document `doc.onChange =` hook remains and forwards committed changes to `p.notifyChange(doc)`.
+- [ ] Rebuild from latest `main` and rerun `TestPageEvalElementIDAndClassNameAccessors` with a fresh test binary.
+- [ ] In the same fresh build, run the focused mutation-notification regression group tracked in Stages 2659–2664, covering Eval, child methods, retained-node operations, and detached documents.
+- [ ] Record exact local test output; ignore CI results.
+
+**Implementation progress:** accessor/no-op contract inspection 100%; same stale-runner correlation 100%; active-document observer audit 100%; parser hook audit 100%; fresh-build runtime verification 0%. No further production change is justified by this pre-fix executable. Keep tests consolidated in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2664 — Eval child-method argument validation notification report (2026-12-24)
 
 - [x] Inspect the existing `TestPageEvalElementChildMethodsValidateArguments` in `page_test.go`: invalid append/remove arguments must emit zero notifications; one valid append and one valid remove must emit exactly two.
