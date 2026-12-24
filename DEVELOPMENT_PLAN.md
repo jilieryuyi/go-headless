@@ -5,6 +5,7 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] Fix build failure caused by stale duplicate test identifiers: Stage 2556 now names its 139/3 fixture correctly, and Stage 2557 names its 140/3 fixture correctly.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
