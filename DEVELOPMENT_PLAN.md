@@ -5767,3 +5767,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Resolve the separate local compiler mismatch reported at `javascript.go:459` and `javascript.go:498`; remote `main` currently declares `ownerErr` and scopes the later `err` correctly.
 
 **Progress:** 75%. A concrete parser gap was identified and fixed in remote `main`; execution remains unverified because the reported local build currently fails before tests run.
+
+## Stage 2849 — Functional selector-list comment boundary reconciliation (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalSelectorListCommentBoundaries` in the existing `css_test.go`; keep it beside `TestCSSFunctionalSelectorSpecificityWithComments` and the related functional pseudo-class comment tests.
+- [x] Inspect all three cases: forgiving `:is()` and `:where()` lists, plus unforgiving `:not()`; each embeds a comma and fake pseudo-class text inside a CSS comment nested under `:has()`.
+- [x] Trace the full parsing path: `findCSSFunctionEnd` and `splitCSS` skip comment contents; `normalizeCSSCompound` removes comments before pseudo-name parsing; forgiving lists discard invalid/empty branches while `:not()` uses `parseCSSUnforgivingSelectorList`.
+- [x] Confirm the reported command did not execute the CSS test: compilation stopped on undefined `err` in the runner's `javascript.go`, before any test assertion.
+- [x] Verify remote `main` has the corrected Runtime-owner constructor scope (`ownerErr`) at the reported location; the supplied compiler diagnostics therefore come from a stale or different checkout.
+- [ ] Synchronize the actual local test runner with current `origin/main` without discarding local changes; record branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run `TestCSSFunctionalSelectorListCommentBoundaries`, `TestCSSFunctionalSelectorSpecificityWithComments`, `TestCSSFunctionalPseudoCommentBoundaries`, and `TestCSSFunctionalPseudoCommentNameBoundaries` together on the synchronized checkout.
+- [ ] If focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore CI results.
+
+**Progress:** 75%. The current remote parser contains the expected comment-aware boundaries along the selector-list pipeline, and the regression is already grouped in `css_test.go`. No speculative CSS change was made because the supplied invocation failed during package compilation. Focused and full-suite execution remain pending reconciliation of the local runner checkout.
