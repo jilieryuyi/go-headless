@@ -14580,18 +14580,19 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	}
 	if _, err := pageA1.Eval(context.Background(), "localStorage.setItem('shared', 'context-a'); sessionStorage.setItem('private', 'page-a1')"); err != nil { t.Fatal(err) }
+	var value any
 	for _, check := range []struct{ page *Page; source, want string }{
 		{pageA2, "localStorage.getItem('shared')", "context-a"},
 		{pageA2, "sessionStorage.getItem('private')", "null"},
 		{pageB, "localStorage.getItem('shared')", "null"},
 		{pageB, "sessionStorage.getItem('private')", "null"},
 	} {
-		value, err := check.page.Eval(context.Background(), check.source)
+		value, err = check.page.Eval(context.Background(), check.source)
 		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
 	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('getItem', 'hidden-method-collision')`); err != nil { t.Fatal(err) }
-	value, err := pageA1.Eval(context.Background(), `(() => { const deleted = delete localStorage.getItem; return [deleted, typeof localStorage.getItem, localStorage.getItem('getItem')].join(':'); })()`)
+	value, err = pageA1.Eval(context.Background(), `(() => { const deleted = delete localStorage.getItem; return [deleted, typeof localStorage.getItem, localStorage.getItem('getItem')].join(':'); })()`)
 	if err != nil { t.Fatalf("delete inherited Storage method with colliding key: %v", err) }
 	if got, want := fmt.Sprint(value), "true:function:hidden-method-collision"; got != want {
 		t.Fatalf("deleting inherited Storage method affected hidden entry = %q, want %q", got, want)
