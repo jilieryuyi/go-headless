@@ -6108,3 +6108,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Source-level tracing covers both LF and CRLF line continuations, nested functional pseudo-classes, quoted attribute boundaries, and malformed unescaped newlines. The supplied output still does not execute the target test and does not establish a CSS defect. No speculative code change was made; synchronization and executable validation remain pending.
+
+## Stage 2872 — :has() general-sibling backtracking across relative compounds (2026-12-24)
+
+- [x] Locate `TestCSSHasGeneralSiblingBacktracksAcrossRelativeCompounds` in the existing `css_test.go`; keep this regression with the current :has() relative-selector tests. No new file added.
+- [x] Confirm the supplied command fails before test execution with the repeated stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics.
+- [x] Re-fetch current remote `main/javascript.go`; verify the fixed `rejectionHandlerErr` and `runtimeNotifierErr` identifiers are still present.
+- [x] Trace the fixture selector `> .outer + .middle ~ .target` into synthetic anchor, `.outer`, `.middle`, and `.target` compounds with `>`, `+`, and `~` combinators.
+- [x] Verify the general-sibling branch tries the nearest preceding element sibling first, then continues to earlier siblings when the remaining relative-compound chain fails.
+- [x] Verify memoization is keyed by the exact (DOM node, selector-part index) state, so a failed attempt to match the second `.middle` does not poison the independent attempt at the earlier `.middle`.
+- [x] Trace the fixture: the nearest `.middle` fails its adjacent `+` requirement; the earlier `.middle` succeeds because its immediately preceding element sibling is `.outer`. The target therefore has a valid backtracking path.
+- [ ] Synchronize the external test-runner checkout to the current remote `main` and confirm the stale JavaScript compile diagnostics disappear.
+- [ ] Run this focused test and neighboring :has() general-sibling, adjacent-sibling, and multi-compound relative-selector regressions locally.
+- [ ] Run the full local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. The existing backtracking and memoization logic follows the required sibling search for this fixture; no production defect is established by the supplied build failure. No speculative CSS edit was made. The runner synchronization and executable test validation remain outstanding.
