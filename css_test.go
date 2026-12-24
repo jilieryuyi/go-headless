@@ -30983,3 +30983,46 @@ func TestCSSBorderShorthandExpandsWidthStyleAndColor(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches verifies
+// ordinary selector lists remain unforgiving while :is() and :where() keep
+// their independently forgiving argument semantics.
+func TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+
+	for _, selector := range []string{
+		".valid, :unknown",
+		".valid, div::before",
+		".valid, :not(.other,)",
+	} {
+		t.Run("stylesheet rejects "+selector, func(t *testing.T) {
+			if rules := parseCSS(selector+` { color: red; }`, 0); len(rules) != 0 {
+				t.Errorf("parseCSS accepted invalid selector list %q: %#v", selector, rules)
+			}
+		})
+		t.Run("query rejects "+selector, func(t *testing.T) {
+			if got := findCSSMatch(node, selector); got != nil {
+				t.Errorf("findCSSMatch(%q) returned a partial-list match: %#v", selector, got)
+			}
+		})
+	}
+
+	for _, selector := range []string{
+		":is(.valid, :unknown)",
+		":where(:unknown, .valid)",
+		":is/**/(.valid, :unknown)",
+		`:\\69 s(.valid, :unknown)`,
+	} {
+		t.Run("forgiving function retains valid branch "+selector, func(t *testing.T) {
+			rules := parseCSS(selector+` { color: green; }`, 0)
+			if len(rules) != 1 || !rules[0].selectors[0].matches(node) {
+				t.Errorf("parseCSS did not retain valid branch in %q: %#v", selector, rules)
+			}
+		})
+	}
+}
