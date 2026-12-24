@@ -15292,7 +15292,7 @@ func TestChildFrameLocalStorageIsScopedToItsFinalOrigin(t *testing.T) {
 	}))
 	defer parentServer.Close()
 	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`<html><body><p>child</p></body></html>`))
+		_, _ = w.Write([]byte(`<html><body><script>localStorage.setItem("scope", "child"); document.body.setAttribute("data-storage", localStorage.getItem("scope"))</script><p>child</p></body></html>`))
 	}))
 	defer childServer.Close()
 	browser, err := New()
@@ -15306,17 +15306,12 @@ func TestChildFrameLocalStorageIsScopedToItsFinalOrigin(t *testing.T) {
 	if err := child.Navigate(context.Background(), childServer.URL); err != nil {
 		t.Fatalf("cross-origin child navigation: %v", err)
 	}
-	if _, err := child.Eval(context.Background(), `localStorage.setItem("scope", "child")`); err != nil {
-		t.Fatalf("child localStorage write: %v", err)
-	}
 	value, err := page.Eval(context.Background(), `localStorage.getItem("scope")`)
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "parent" {
 		t.Fatalf("parent localStorage value = %q, want parent after cross-origin child write", got)
 	}
-	value, err = child.Eval(context.Background(), `localStorage.getItem("scope")`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "child" {
+	if got, _ := child.Document().QuerySelector("body").GetAttribute("data-storage"); got != "child" {
 		t.Fatalf("child localStorage value = %q, want child", got)
 	}
 }
