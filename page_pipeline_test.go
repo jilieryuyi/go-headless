@@ -10972,10 +10972,13 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 // verifies script exceptions are isolated and error-listener microtasks are
 // checkpointed before the waiting parser-blocking script executes.
 func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch(t *testing.T) {
+	blockingFetchRelease := make(chan struct{})
+	var blockingFetchReleaseOnce sync.Once
+	releaseBlockingFetch := func() { blockingFetchReleaseOnce.Do(func() { close(blockingFetchRelease) }) }
+	defer releaseBlockingFetch()
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/throw-async.js": 15 * time.Millisecond,
-			"/slow-blocking.js": 180 * time.Millisecond,
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/slow-blocking.js": blockingFetchRelease,
 		},
 		bodies: map[string][]byte{
 			"/throw-async.js": []byte(`throw new Error("async boom")`),
@@ -11023,6 +11026,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			}
 			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
 			if path == "/throw-async.js" {
+				// Release the parser-blocking fetch only after the async script
+				// (including its thrown exception) has completed on the owner.
+				releaseBlockingFetch()
 				diagnosticPhase.Store("async executor returned")
 			} else if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor returned")
