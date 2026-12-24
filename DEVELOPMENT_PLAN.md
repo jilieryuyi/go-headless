@@ -1,7 +1,7 @@
-## Stage 2515 — Verify exact subnormal samples on the positive-ninety-eighths shared edge (2026-12-24)
+## Stage 2516 — Verify exact subnormal samples on the positive-ninety-ninths shared edge (2026-12-24)
 
-- [x] Mark Stage 2514 verified from the user's full-suite feedback; no test rerun performed.
-- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=98x/3.
+- [x] Mark Stage 2515 verified from the user's full-suite feedback; no test rerun performed.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=99x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
@@ -10,6 +10,21 @@
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
+## Stage 2515 — Verify exact subnormal samples on the positive-ninety-eighths shared edge (2026-12-24)
+
+- [x] Mark Stage 2514 verified from the user's full-suite feedback; no test rerun performed.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=98x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; no test rerun performed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Full-suite validation passed per user feedback.
 
 ---
 
