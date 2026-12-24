@@ -6782,3 +6782,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 55%. This is another budget-ordering variant, but the failure still occurs before the expected aggregate budget error and therefore cannot be fixed safely by changing the budget comparison. The owner uses a background parent context and the configured execution timeout is five seconds; neither explains a failure around 0.11 seconds. The explicit close caller remains unknown. No production code or test code was changed because the repository connector cannot run the reproducer and static evidence does not establish a safe root-cause patch.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins`; got `script execution infrastructure failure: enqueue script task: browser event loop is closed`, expected fatal aggregate resource-budget error.
+
+
+## Stage 2912 — Async observer cancellation lifecycle panic (2026-12-25)
+
+- [x] Add `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` to the shared Async completion / parser lifecycle investigation.
+- [x] Confirm the test's request observer cancels the caller context when the async script response is committed; the expected result is `context.Canceled`, and the async script must not execute or be committed.
+- [x] Trace the reported error to the subsequent `dispatchLifecycleEvent(..., "document", "", "interactive")` call. The Runtime-owner wrapper converted a nil-pointer panic inside the owner callback into `page Runtime owner callback panic`, masking the expected cancellation.
+- [x] Confirm `dispatchLifecycleEvent` checks session/owner/bridge before dispatch, then dereferences `s.bridge.documentTarget` inside the owner callback; it currently has no in-callback cancellation check or explicit closed-bridge/target guard.
+- [ ] Determine why the lifecycle transition is entered after the async observer cancels the parent context, and why the bridge/target is nil at callback execution. Establish whether a cancellation-vs-request handoff race or a prior owner cleanup is responsible; static inspection alone does not establish this.
+- [ ] Add a regression that deterministically cancels from the observer while an async completion is being published; make lifecycle dispatch preserve context cancellation and avoid panics if the realm is already retired.
+- [ ] Re-run this test together with the async completion, DOMContentLoaded, budget-ordering, HTTP-error, and invalid-URL regressions. Ignore CI results.
+
+**Progress:** 45%. The new failure provides a concrete secondary defect: a lifecycle callback panic masks the expected cancellation. The callback has no cancellation recheck after the owner request handoff and assumes the DOM bridge's target remains available. However, the exact nil dereference and why the callback runs after cancellation are not yet proven from the available static trace. No production or test changes were made because the GitHub connector cannot execute the reproducer and a speculative guard could hide an owner-lifecycle race.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels`; got `transition document to interactive: page Runtime owner callback panic: runtime error: invalid memory address or nil pointer dereference`, expected `context.Canceled`.
