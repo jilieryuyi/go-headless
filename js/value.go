@@ -841,6 +841,17 @@ func (o *Object) GetOwnPropertyNames() (keys []string) {
 
 // Symbols returns a list of Object's enumerable symbol properties.
 // This method will panic with an *Exception if a JavaScript exception is thrown in the process. Use Runtime.Try to catch these.
+// GetOwnPropertySymbols returns all own symbol properties, including non-enumerable ones.
+// It is the Go equivalent of Object.getOwnPropertySymbols().
+func (o *Object) GetOwnPropertySymbols() []*Symbol {
+	symbols := o.self.symbols(true, nil)
+	ret := make([]*Symbol, len(symbols))
+	for i, sym := range symbols {
+		ret[i], _ = sym.(*Symbol)
+	}
+	return ret
+}
+
 func (o *Object) Symbols() []*Symbol {
 	symbols := o.self.symbols(false, nil)
 	ret := make([]*Symbol, len(symbols))
