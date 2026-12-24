@@ -2243,3 +2243,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused page-pipeline regression suite after the fresh build. Ignore CI results.
 
 **本次状态：** 远程源码中的目标测试夹具已完整初始化 storage context；错误发生在执行重定向脚本逻辑之前，与当前源码夹具不一致。本轮仅记录排查结论，不改测试和生产代码；本地重建与复测待完成。
+
+
+## 2026-12-24 — Invalid async script URL recovery test: storage fixture verified
+
+- [x] Inspect `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling` in current remote `main`.
+- [x] Confirm the test constructs `Page` with non-nil `BrowserContext`, non-nil `Browser`, initialized localStorage map, and `sessionStorage: NewStorage()` before calling `newParserScriptExecutionSession`.
+- [x] Confirm the test exercises an invalid async URL alongside a valid sibling and retains assertions for one error event, successful sibling execution, and script recording.
+- [x] Determine that the reported localStorage initialization failure occurs before URL parsing/recovery behavior is exercised; no additional fixture initialization is missing in the checked-in source.
+- [ ] Rebuild the focused test executable from a clean checkout synchronized with current `origin/main`, verifying that the compiled test source matches the remote revision.
+- [ ] Re-run this test and the neighboring async invalid-URL/recoverable-script-failure tests. If it fails with a fresh build, inspect Page/context/browser pointers immediately before `newParserScriptExecutionSession` and trace any mutation between fixture construction and that call.
+- [ ] Run the page-pipeline async script recovery regression set after the clean build. Ignore CI results.
+
+**本次状态：** 当前远程目标测试已具备完整 storage context，失败日志发生在 invalid URL 恢复逻辑执行前，继续指向运行器旧二进制或源码快照不一致。本轮仅更新计划，不重复修改 fixture 或生产代码；本地重建与运行验证待完成。
