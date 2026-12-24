@@ -1137,8 +1137,17 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		committedGeneration = f.documentGeneration
 		f.document = doc
-		f.url = finalURL.String()
-		f.origin = cloneURL(finalURL)
+		// net/http may normalize an authority-only request URL by adding
+		// the implicit root path "/". Preserve the caller-visible URL spelling
+		// when the effective response URL differs only by that default path;
+		// explicit paths and redirect destinations continue to use finalURL.
+		committedURL := finalURL
+		if parsed.Path == "" && finalURL.Path == "/" &&
+			parsed.RawQuery == finalURL.RawQuery && sameOriginURL(parsed, finalURL) {
+			committedURL = parsed
+		}
+		f.url = committedURL.String()
+		f.origin = cloneURL(committedURL)
 		f.resources = append([]*ResourceResponse(nil), childResources...)
 		f.resourceErrors = append([]error(nil), childResourceErrors...)
 		retiredFrames = page.syncChildFramesLocked(f, doc)
