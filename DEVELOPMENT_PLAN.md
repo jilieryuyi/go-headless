@@ -7189,3 +7189,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. The queued-result cancellation regression now establishes a deterministic acceptance boundary using per-URL barriers before canceling the parent context. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2938 — Remove scheduler delays from async owner-apply/shutdown race coverage (2026-12-25)
+
+- [x] Replace the one-millisecond fetch delay in `TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown` with explicit fetch-start and fetch-release channels.
+- [x] Ensure each iteration reaches the queued-completion boundary before racing Runtime owner shutdown against release of the in-flight owner callback.
+- [x] Fix the queued-result cancellation test's release-channel cleanup declaration order so its deferred cleanup captures the initialized tracking map.
+- [x] Preserve the 32-iteration exactly-once result, coordinator join, and worker retirement assertions.
+- [x] Keep all changes in `page_pipeline_test.go`; no new test file or production behavior change.
+- [ ] Run focused async owner apply/shutdown, owner-close handoff, queued-result cancellation, queue saturation, and partial handoff failure tests locally.
+- [ ] Run focused parser-blocking async completion/microtask and async-before-window-load regressions.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 75%. The apply/shutdown race now uses explicit fetch synchronization rather than a millisecond delay, and the queued-cancellation test's cleanup declaration order is corrected. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
