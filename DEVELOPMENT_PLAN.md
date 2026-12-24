@@ -7265,3 +7265,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. The three compile-time references now target the existing reconciliation implementation and the source fix is committed. Runtime regression tests and the full local test suite have not yet been executed.
 
 **Validation status:** GitHub source inspection and commit verification only. No Go tests executed; CI results are intentionally ignored.
+
+## Stage 2943 — Revalidate raster clipping regressions after restoring the main-branch build (2026-12-25)
+
+- [x] Reconcile the latest user-reported `TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce` and `TestClipRasterPolygonAxisRemovesClosingDuplicateVertex` reports with the repository history: both stopped at compilation because `javascript.go` referenced the removed `Page.syncFrameChildren` method; neither raster test body ran.
+- [x] Verify that commit `081f3b0` on `main` replaces all three stale calls with the existing `reconcileFrameTreeAfterDOMMutation` implementation, and that `5edffa0` records the compile-fix plan update.
+- [x] Inspect the current `javascript.go` call sites and the frame reconciliation implementation in `page.go`; the three call sites now target the existing API.
+- [ ] Run both exact raster clipping regressions against the current `main` checkout after synchronizing the local runner; record the first actual assertion/runtime failure, if any.
+- [ ] Run adjacent raster polygon clipping tests in their existing raster test file; do not create a new test file.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the focused tests pass. Ignore all CI results.
+
+**Progress:** 35%. The remote `main` source no longer contains the reported undefined-method references, so the previously reported build blocker is addressed in the repository. The reports are stale relative to that fix and provide no evidence of a raster clipping defect. The local execution environment in this session has no checked-out repository and cannot resolve GitHub for a clone, so focused Go tests and the full local suite have not been run. Do not mark the raster regressions passed until they are rerun against the fixed `main` source.
+
+**Validation status:** Remote source and commit history inspected; no Go tests executed. CI results are intentionally ignored.
