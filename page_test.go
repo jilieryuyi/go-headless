@@ -17221,3 +17221,78 @@ func TestPageAsyncMutationDrainerContainsObserverPanic(t *testing.T) {
 		t.Fatalf("observer callback count after async panic recovery = %d, want 2", got)
 	}
 }
+
+
+func TestPageMutationDrainerTransfersWaitToReplacementOwner(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	originalOwner := page.jsOwner
+	replacementOwner := &pageRuntimeOwner{done: make(chan struct{})}
+	replacementOwner.executing.Store(true)
+	page.jsOwner = replacementOwner
+	page.ownerMu.Unlock()
+	defer func() {
+		page.ownerMu.Lock()
+		page.jsOwner = originalOwner
+		page.ownerMu.Unlock()
+	}()
+
+	oldOwner := &pageRuntimeOwner{done: make(chan struct{})}
+	oldOwner.executing.Store(true)
+	close(oldOwner.done)
+
+	document := page.Document()
+	callbackCalled := make(chan struct{}, 1)
+	page.OnChange(func(*Document) {
+		select {
+		case callbackCalled <- struct{}{}:
+		default:
+		}
+	})
+	page.changeMu.Lock()
+	page.pendingChanges = append(page.pendingChanges, document)
+	page.pendingChangeDispatch = true
+	page.changeMu.Unlock()
+
+	drainDone := make(chan struct{})
+	go func() {
+		page.flushPendingChangesAfterOwner(oldOwner)
+		close(drainDone)
+	}()
+
+	select {
+	case <-callbackCalled:
+		t.Fatal("notification dispatched while replacement Runtime owner was executing")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	replacementOwner.executing.Store(false)
+	select {
+	case <-callbackCalled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("notification was not dispatched after replacement owner became idle")
+	}
+	select {
+	case <-drainDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("notification drainer did not finish")
+	}
+}
