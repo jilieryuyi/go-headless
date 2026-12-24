@@ -17483,4 +17483,12 @@ func TestPageMutationObserverStopsAfterCallbackClosesPage(t *testing.T) {
 	if got := secondCallbacks.Load(); got != 0 {
 		t.Fatalf("later observer callbacks after close = %d, want 0", got)
 	}
+	page.changeMu.Lock()
+	running := page.changeDispatchRunning
+	scheduled := page.pendingChangeDispatch
+	pending := len(page.pendingChanges)
+	page.changeMu.Unlock()
+	if running || scheduled || pending != 0 {
+		t.Fatalf("queue after callback closes Page: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
+	}
 }
