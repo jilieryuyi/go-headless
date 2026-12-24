@@ -732,8 +732,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	// Publish parser-time DOM mutations only after the candidate becomes active.
-	// Install the Page observer afterwards: OnChange observes mutations made
-	// against the active document, not the initial HTML parser's construction.
+	// The parser session owns the Document.onChange hook; no second Page
+	// observer is installed for this committed Document.
 	parserExecution.commitChanges()
 	// The parser session already wires Document.onChange to Page.notifyChange.
 	// Installing a second mutation observer here would dispatch every active
