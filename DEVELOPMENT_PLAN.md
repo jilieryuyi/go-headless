@@ -2408,3 +2408,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run adjacent image-resource and navigation non-fatal-resource tests from the same `page_pipeline_test.go` module batch. Ignore CI results.
 
 **本次状态：** 已确认当前 `main` 的目标测试已使用完整 Browser/BrowserContext 初始化 helper，且 helper 的生产构造路径会为 Page 设置非空 `browserContext`。失败报告时间早于这次夹具修复，因此归类为旧测试快照/二进制报告；没有重复修改夹具或生产图片加载逻辑。远程 GitHub 编辑环境无法执行 Go 测试，fresh checkout/build 后验证仍未完成。
+
+
+## 2026-12-24 — External-stylesheet cascade failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateLoadsExternalStylesheetsIntoDocumentCascade` in current `main`; it is now at approximately line 833, while the supplied runner reports line 864.
+- [x] Inspect the complete test setup: it constructs the page with `newInitializedPipelineTestPage(t, client, "pipeline-test")` before registering the request observer or navigating.
+- [x] Verify the shared helper and production page-construction path: `New(WithHTTPClient(client))` creates the default BrowserContext; `browser.NewPage()` delegates to that context; the context-created Page receives its `browserContext`, context HTTP client, and session storage before the test-specific pipeline is installed.
+- [x] Compare the report timestamp (2026-12-24 14:40 +08:00) with the later fixture normalization commits recorded in the preceding plan entries. This failure report predates the current initialized fixture; the old line number also differs from current `main`.
+- [x] Preserve the existing cascade test and shared fixture helper. Do not add another test file or alter stylesheet fetch/cascade production behavior based on an initialization failure from an older source snapshot.
+- [ ] Sync the runner checkout to the exact latest `main` commit, rebuild the test binary, and rerun `TestNavigateLoadsExternalStylesheetsIntoDocumentCascade`.
+- [ ] If a fresh build still reports a nil BrowserContext, capture the exact checked-out commit and inspect whether the helper or Page lifecycle is bypassed/cleared before parser session initialization. If navigation proceeds, verify redirect observation, both parsed stylesheet models, and cascade assertions.
+- [ ] Run adjacent external-stylesheet navigation tests from the existing `page_pipeline_test.go` group after the focused test passes. Ignore CI results.
+
+**本次状态：** 当前 `main` 的目标测试已使用完整 BrowserContext 初始化 helper；失败报告来自更早的测试快照（报告行 864，当前约 833，且报告时间早于夹具修复提交）。未重复修改测试夹具、未改生产代码、未新增测试文件。需要同步最新 `main` 并重新编译后验证；Go 测试尚未在远程 GitHub 编辑环境执行。
