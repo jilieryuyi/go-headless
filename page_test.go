@@ -15324,7 +15324,11 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 		case "/child.css":
 			stylesheetRequests.Add(1)
 			w.Header().Set("Content-Type", "text/css")
-			_, _ = w.Write([]byte("p { color: rgb(1, 2, 3); }"))
+			_, _ = w.Write([]byte("@import url(\"/nested.css\"); p { color: rgb(1, 2, 3); }"))
+		case "/nested.css":
+			stylesheetRequests.Add(1)
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("body { background-color: rgb(4, 5, 6); }"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -15347,14 +15351,17 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
 	}
-	if got := stylesheetRequests.Load(); got != 1 {
-		t.Fatalf("child stylesheet requests = %d, want 1", got)
+	if got := stylesheetRequests.Load(); got != 2 {
+		t.Fatalf("child stylesheet and @import requests = %d, want 2", got)
 	}
 	sources, rules, bases := child.Document().stylesheetResourcesSnapshot()
 	var found bool
 	for node, source := range sources {
 		if strings.Contains(source, "rgb(1, 2, 3)") {
 			found = true
+			if !strings.Contains(source, "rgb(4, 5, 6)") {
+				t.Fatal("child stylesheet source does not include its imported stylesheet")
+			}
 			if len(rules[node]) == 0 {
 				t.Fatal("child stylesheet was fetched but no CSS rules were retained")
 			}
