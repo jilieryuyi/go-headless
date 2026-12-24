@@ -1,6 +1,6 @@
 ## Stage 2633 — Specify dynamic iframe / Frame Tree synchronization boundary (2026-12-24)
 
-- [x] Recheck current `main` and confirm the last commit is the Frame roadmap alignment; subsequent user turns again reported the same aggregate `go test ./... -count=1 -v -timeout 300s` outer-runner cutoff, but still supplied no package-isolated output. Stage 2632's verification gate therefore remains open.
+- [x] Recheck current `main`; the preceding implementation commit is the Frame roadmap alignment, and the latest plan-only commit records repeated aggregate `go test ./... -count=1 -v -timeout 300s` outer-runner cutoffs. No package-isolated output has been supplied, so Stage 2632's verification gate remains open.
 - [x] Trace the current lifecycle seam: `Page.syncFrameTreeLocked` rebuilds iframe-backed children only during successful document commit; `Document.onChange` is temporarily captured during `Page.Eval` and mutation notifications are subsequently published after the runtime request.
 - [x] Correct the stale `Frame` type comment: parsed iframe elements are represented in the tree, while child documents, resource loading, separate realms, and child navigation remain unsupported.
 - [ ] After Stage 2632 package-level verification, add mutation-driven frame synchronization at a single Page-owned boundary. Reconcile against the active committed Document, not a candidate document; preserve the stable main-frame handle and retain existing child Frame identity for iframe elements that remain connected.
