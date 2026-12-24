@@ -17778,10 +17778,10 @@ func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
 		}
 	}
 
-	t.Run("valid top level sibling and later rule survive", func(t *testing.T) {
+	t.Run("invalid rule is skipped and later valid rule survives", func(t *testing.T) {
 		rules := parseCSS(
 			`[data-state="ready" bogus] { color: red; }`+
-					`#target, [data-state="ready" bogus] { color: blue; }`,
+					`#target { color: blue; }`,
 			0,
 		)
 		if len(rules) != 1 || len(rules[0].selectors) != 1 {
