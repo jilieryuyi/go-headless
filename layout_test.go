@@ -1835,9 +1835,9 @@ func TestLayoutCSSSelectorListValidityAndSpecificity(t *testing.T) {
 			wantBFC: true,
 		},
 		{
-			name: "invalid selector list member does not discard valid member",
+			name: "invalid selector list member invalidates the whole rule",
 			rules: "???, .parent { overflow: hidden; }",
-			wantBFC: true,
+			wantBFC: false,
 		},
 		{
 			name: "specificity comes from matching selector rather than list maximum",
