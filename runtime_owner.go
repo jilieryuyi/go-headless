@@ -115,6 +115,19 @@ func invokePageRuntimeOwnerCallback(callback func()) (err error) {
 	return nil
 }
 
+// invokePageRuntimeOwnerCallbackWhileExecuting marks host callbacks that run
+// on the owner goroutine as active work. Preserve the prior state because a
+// discard callback may be nested inside an already active completion callback.
+func (o *pageRuntimeOwner) invokeCallbackWhileExecuting(callback func()) error {
+	if o == nil {
+		return invokePageRuntimeOwnerCallback(callback)
+	}
+	wasExecuting := o.executing.Load()
+	o.executing.Store(true)
+	defer o.executing.Store(wasExecuting)
+	return invokePageRuntimeOwnerCallback(callback)
+}
+
 func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.Runtime) error, initialized chan<- error) {
 	defer func() {
 		o.closePendingHostCompletions()
@@ -195,7 +208,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		case completion := <-o.completions:
 			discard := func(err error) {
 				if completion.discard != nil {
-					_ = invokePageRuntimeOwnerCallback(func() { completion.discard(err) })
+					_ = o.invokeCallbackWhileExecuting(func() { completion.discard(err) })
 				}
 			}
 			if completion.generation != o.generation { discard(errPageRuntimeOwnerStaleGeneration); continue }
@@ -444,7 +457,7 @@ func (o *pageRuntimeOwner) closePendingHostCompletions() {
 			o.completionMu.Unlock()
 			for _, completion := range pending {
 				if completion.discard != nil {
-					_ = invokePageRuntimeOwnerCallback(func() { completion.discard(errPageRuntimeOwnerClosed) })
+					_ = o.invokeCallbackWhileExecuting(func() { completion.discard(errPageRuntimeOwnerClosed) })
 				}
 			}
 			return
