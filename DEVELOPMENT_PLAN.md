@@ -1,3 +1,18 @@
+## Stage 2614 — Storage seal/freeze backing-area semantics (2026-12-24)
+
+- [x] Audit the `Object.seal`/`Object.freeze` path: both invoke `preventExtensions` and then tighten materialized own-property descriptors.
+- [x] Preserve the underlying Storage entry when a materialized named property becomes non-default/non-configurable; descriptor hardening must not silently remove data from `getItem`, `key`, or `length`.
+- [x] Keep configurable or writable materialized properties dynamically readable from the shared backing area; retain the target value for non-configurable, non-writable properties to satisfy the Proxy `get` invariant.
+- [x] Keep own-property descriptors aligned with the backing value when the target descriptor remains configurable or writable; a frozen non-configurable/non-writable property remains a stable snapshot.
+- [x] Extend the existing Storage context/isolation test in `page_test.go` to freeze one Page's Storage, mutate its backing entry through another Page's Storage API, and verify the frozen property snapshot remains stable while `getItem` and `length` reflect the backing area.
+- [ ] Await focused Storage test and package verification; code editing did not execute Go tests.
+- [ ] Continue isolating the reported ~150-second full-suite runner cutoff; no last test/package or goroutine dump has been supplied, so its cause remains unresolved.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** seal/freeze backing semantics and regression coverage authored (100%); runtime verification pending.
+
+---
+
 ## Stage 2613 — Frozen Storage direct mutation coherence (2026-12-24)
 
 - [x] Audit all mutator paths after Stage 2612 and find a follow-up gap: direct named-property assignment updated only the materialized JS target, while direct `delete` removed only the target property.
