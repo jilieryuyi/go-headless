@@ -1,3 +1,20 @@
+## Stage 2678 — DOM replacement notification path consistency (2026-12-24)
+
+- [x] Re-read the complete `TestPageReplaceChildAndInnerHTMLReferences` assertions in existing `page_test.go`: setup mutations occur on a detached replacement node and therefore must not notify; `ReplaceChild` contributes one connected-tree notification; `SetInnerHTML` contributes one, for two total.
+- [x] Inspect `Element.ReplaceChild`: `detachElementNode` performs raw tree detachment without notifying, insertion/removal are followed by one parent `notifyChange`; replacing a node with itself is a no-op.
+- [x] Inspect `Element.SetInnerHTML`: fragment parsing and serialization do not notify; identical serialized markup is a no-op; changed content is installed before one `notifyChange`.
+- [x] Inspect `SetTextContent`, `AppendChild`, `PrependChild`, `RemoveChild`, and `Remove` as comparison paths: each successful connected-tree operation funnels through one notification call; detached subtree setup remains silent.
+- [x] Confirm the test registers exactly one Page callback after navigation and checks the count after both mutations; no test callback duplication is present in the test body.
+- [x] Correct a contradictory navigation-commit comment in `page.go`: it previously said “Install the Page observer afterwards” immediately before explaining that no second observer is installed. The revised comment now accurately states that the parser session owns the single `Document.onChange` hook.
+- [x] Keep regression coverage in the existing `page_test.go`; no new test file.
+- [ ] Rebuild latest `main` and run `TestPageReplaceChildAndInnerHTMLReferences` plus related DOM mutation tests; no local Go execution environment has been confirmed in this session.
+- [ ] If fresh build reproduces the four callbacks, capture the actual callback count at the Document hook, Page enqueue/direct dispatch, and Page callback boundary before modifying behavior.
+- [ ] Record exact fresh test output. Ignore all CI results.
+
+**Implementation progress:** DOM operation-level audit 100%; test-body callback audit 100%; navigation comment consistency 100%; duplicate root cause confirmed 0%; fresh-build verification 0%. Only a misleading comment was changed; no runtime behavior was altered without a fresh reproduction.
+
+---
+
 ## Stage 2677 — Active Document notification wiring audit (2026-12-24)
 
 - [x] Trace all Go-source assignments to `Document.onChange`: initial Page creation in `browser.go` wires the initial empty Document once; `newParserScriptExecutionSession` in `javascript.go` installs the hook once on the candidate Document and gates parser-time changes with `committed`.
