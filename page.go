@@ -81,6 +81,8 @@ type Frame struct {
 	detached     bool
 	resources    []*ResourceResponse
 	resourceErrors []error
+	parserSession *parserScriptExecutionSession
+	runtimeCancel context.CancelFunc
 	navigation   navigationController
 }
 
@@ -487,6 +489,44 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
 
+	// Build a candidate-owned Runtime independently of the navigation context:
+	// the committed realm must survive the navigation transaction's deferred
+	// cancellation, while failed candidates must be retired immediately.
+	runtimeCtx, runtimeCancel := context.WithCancel(context.Background())
+	parserSession, sessionErr := newParserScriptExecutionSessionWithHost(doc, finalURL, []uint64{sequence}, parserScriptExecutionHost{
+		ownerContext: runtimeCtx,
+		localStorage: func(originURL *url.URL) (*Storage, error) {
+			if originURL == nil {
+				return NewStorage(), nil
+			}
+			if page.browserContext == nil {
+				return nil, errors.New("goheadless: frame browser context is not initialized")
+			}
+			return page.browserContext.LocalStorage(originURL.String())
+		},
+		sessionStorage: page.SessionStorage,
+		notifyChange: func(document *Document, synchronous bool) {
+			if synchronous {
+				page.notifyChangeSync(document)
+			} else {
+				page.notifyChange(document)
+			}
+		},
+		rejectionHandler: page.unhandledPromiseRejectionHandler,
+		scriptExecutor: page.pipeline.scriptExecutor,
+	})
+	if sessionErr != nil {
+		runtimeCancel()
+		return fmt.Errorf("goheadless: initialize child frame Runtime: %w", sessionErr)
+	}
+	sessionCommitted := false
+	defer func() {
+		if !sessionCommitted {
+			runtimeCancel()
+			parserSession.owner.close()
+		}
+	}()
+
 	page.navigation.mu.Lock()
 	f.navigation.mu.Lock()
 	if f.navigation.sequence != sequence {
@@ -495,9 +535,15 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: frame navigation superseded by a newer navigation")
 	}
 	var retiredFrames []*Frame
+	var previousSession *parserScriptExecutionSession
+	var previousRuntimeCancel context.CancelFunc
 	page.frameMu.Lock()
 	attached = !page.closed && !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	if attached {
+		previousSession = f.parserSession
+		previousRuntimeCancel = f.runtimeCancel
+		f.parserSession = parserSession
+		f.runtimeCancel = runtimeCancel
 		f.document = doc
 		f.url = finalURL.String()
 		f.resources = append([]*ResourceResponse(nil), childResources...)
@@ -505,6 +551,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		retiredFrames = page.syncChildFramesLocked(f, doc)
 	}
 	page.frameMu.Unlock()
+	if attached {
+		sessionCommitted = true
+		retireFrameParserSession(previousSession, previousRuntimeCancel)
+	}
 	cancelDetachedFrameNavigations(retiredFrames)
 	f.navigation.mu.Unlock()
 	page.navigation.mu.Unlock()
@@ -649,6 +699,29 @@ func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
 	return retired
 }
 
+// retireFrameParserSession stops a frame-owned realm after its Frame has
+// been detached or its committed Document has been replaced. The caller must
+// first remove the session from the Frame under frameMu.
+func retireFrameParserSession(session *parserScriptExecutionSession, cancel context.CancelFunc) {
+	if cancel != nil {
+		cancel()
+	}
+	if session != nil && session.owner != nil {
+		session.owner.close()
+	}
+}
+
+func (p *Page) retireDetachedFrameRuntime(frame *Frame) {
+	if p == nil || frame == nil {
+		return
+	}
+	p.frameMu.Lock()
+	session, cancel := frame.parserSession, frame.runtimeCancel
+	frame.parserSession, frame.runtimeCancel = nil, nil
+	p.frameMu.Unlock()
+	retireFrameParserSession(session, cancel)
+}
+
 func cancelDetachedFrameNavigations(frames []*Frame) {
 	for _, frame := range frames {
 		if frame == nil {
@@ -664,6 +737,7 @@ func cancelDetachedFrameNavigations(frames []*Frame) {
 		if cancel != nil {
 			cancel()
 		}
+		frame.page.retireDetachedFrameRuntime(frame)
 	}
 }
 
@@ -1857,6 +1931,7 @@ func (p *Page) Close() error {
 		if cancel != nil {
 			cancel()
 		}
+		p.retireDetachedFrameRuntime(frame)
 	}
 	p.jsMu.Unlock()
 	p.navigation.mu.Lock()
