@@ -6080,3 +6080,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. The target test and its sibling-combinator matcher paths are present and statically consistent with the fixture. The repeated compile diagnostics are stale relative to the already-updated remote `main`; they do not establish a CSS matching failure. No speculative CSS production change was made. Checkout synchronization and executable focused/full-suite validation remain pending.
+
+## Stage 2870 — :has() escaped relative-selector specificity across sibling combinators (2026-12-24)
+
+- [x] Locate `TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators` in the existing `css_test.go`; keep specificity regressions beside the sibling matching and relative-selector-list specificity tests. No new file added.
+- [x] Confirm the supplied failure is still a package compile failure at the old `javascript.go:459:9` and `:498:5` locations; the reported test itself is not reached.
+- [x] Re-fetch current `main/javascript.go`: the rejection-handler recovery uses `rejectionHandlerErr`, and the runtime notifier setup uses `runtimeNotifierErr`. The supplied undefined-`err` diagnostics are inconsistent with the current remote source.
+- [x] Trace the expected specificity: the outer `.target` contributes one class; the :has() relative selector contributes one class for `.child\\2B item` and one ID for `#a\\3E b`; the synthetic anchor placeholder is excluded. Expected aggregate is (1 ID, 2 classes, 0 types).
+- [x] Inspect `cssCompoundSpecificity`: it skips complete CSS escapes before treating punctuation as selector delimiters, so escaped plus/greater-than characters are not counted as extra classes, IDs, attributes, or pseudo-classes.
+- [x] Inspect `parseCSSRelativeSelectorList` and `maxCSSSelectorListSpecificityFromRelative`: the relative list is parsed into a synthetic anchor plus actual compounds, and specificity is computed from `parts[1:]`, excluding the synthetic anchor.
+- [ ] Synchronize the external test-runner checkout to the current `main` commit and verify its local `javascript.go` no longer contains the stale undefined-`err` sites before rerunning tests.
+- [ ] Run this specificity test and the neighboring escaped sibling matching and relative-selector-list specificity tests locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. The target test is present, and source-level tracing supports its expected specificity result; no CSS implementation defect is established by the supplied output. The repeated compiler diagnostics point to a checkout that is behind the remote `main` fix. No speculative production change was made; executable validation remains pending.
