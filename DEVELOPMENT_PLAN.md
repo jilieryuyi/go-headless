@@ -70,9 +70,19 @@
 
 - [x] Trace the shared request dispatcher's currentness checks across panic reporting and error-observer callbacks.
 - [x] Add `TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch` in existing `page_test.go`, asserting an error observer can replace the child navigation and that remaining stale error handlers are skipped.
-- [ ] Run focused child-frame observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+- [x] Run focused child-frame observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after this test change. Ignore CI results.
 
-**Progress:** 80%. The dispatcher rechecks frame currentness before every error callback, matching its per-request observer behavior. The new child-frame regression has been committed; validation of this latest test remains outstanding.
+**Progress:** 100%. The dispatcher rechecks frame currentness before every error callback. The new regression verifies reentrant child navigation from an error observer suppresses stale handlers and preserves the replacement document. The user confirms the full local test suite passed after the test commit.
+
+---
+
+## Stage 2782 — Audit parser Runtime retirement after child-frame navigation replacement (2026-12-24)
+
+- [x] Trace candidate Runtime ownership and commit ordering in `Frame.navigateChild`: the candidate session is prepared independently, committed atomically with the Document, then the previous session is retired after navigation/frame locks are released.
+- [x] Extend existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to retain the previous owner completion channel and assert the old Runtime owner has stopped after successful replacement.
+- [ ] Run focused parser Runtime lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+
+**Progress:** 80%. Static inspection found the intended ownership boundary: the replacement session becomes active at the frame commit point, then `retireFrameParserSession` cancels and closes the previous owner outside Page navigation and frame-tree locks. The regression now verifies old-owner termination; latest-test validation remains outstanding.
 
 
 ## Stage 2780 — Audit reentrant child-frame navigation from request observers (2026-12-24)
