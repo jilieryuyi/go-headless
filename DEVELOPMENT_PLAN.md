@@ -2316,3 +2316,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run both source-budget regressions (required-fetch-wins and concurrent-async revalidation) plus async/defer resource commit tests from the same fresh build. Ignore CI results.
 
 **本次状态：** 这是当前 `main` 中另一个真实遗漏的 Runtime 测试夹具；已补齐 BrowserContext/localStorage/sessionStorage，修复提交为 `a09dfb5`。未执行 Go 测试，需从最新源码重建后验证。
+
+## 2026-12-24 — Aggregate-budget-exhausted external-fetch skip test reports missing storage in stale binary
+
+- [x] Inspect `TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted` in current remote `main`.
+- [x] Verify its Page fixture already initializes `BrowserContext` with a non-nil `Browser` and localStorage map, and initializes page sessionStorage before executing document scripts.
+- [x] Confirm the test's intended behavior is to execute four inline scripts that exhaust the aggregate source budget, reject before fetching the subsequent external script, and assert the fetcher call count remains zero.
+- [x] Compare source positions: the supplied executable reports line 6188, while the current checked-in target test starts at line 6240 (52 lines later). The failure therefore comes from a different/older source snapshot that lacks the fixture currently present on `main`.
+- [x] Do not duplicate an already-present fixture or alter production budget logic without a fresh-source reproduction.
+- [ ] Synchronize the test runner checkout to latest `origin/main` (including commits `a09dfb5` and later), rebuild the focused test binary, and rerun this test.
+- [ ] If a fresh build still fails, inspect the Page/context passed to candidate Runtime initialization; otherwise verify the aggregate-budget error and zero external-fetch assertion. Ignore CI results.
+
+**本次状态：** 当前远程 `main` 的目标测试已具备完整 BrowserContext/storage 夹具，失败二进制报告行号比当前测试起始行早 52 行，判定为旧/不同源码快照。没有重复改动代码；本轮仅更新计划，待同步源码并重建后验证。
