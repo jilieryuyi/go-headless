@@ -41,9 +41,7 @@ type Page struct {
 	ownerMu      sync.Mutex
 	frameMu      sync.Mutex
 	mainFrame    *Frame
-	navMu        sync.Mutex
-	navSeq       uint64
-	navCancel    context.CancelFunc
+	navigation   navigationController
 	closed       bool
 	closeDone    chan struct{}
 	resources    []*ResourceResponse
@@ -55,6 +53,15 @@ type Page struct {
 	onChange     []func(*Document)
 	onRequest      []func(*http.Request, *http.Response)
 	onRequestError []func(*http.Request, error)
+}
+
+// navigationController owns the sequencing and cancellation state for a
+// Page's in-flight navigation transaction. Its mutex also guards Page.closed
+// so close and navigation-intent linearization remain atomic.
+type navigationController struct {
+	mu       sync.Mutex
+	sequence uint64
+	cancel   context.CancelFunc
 }
 
 // Frame represents a browsing frame owned by a Page.
@@ -117,9 +124,9 @@ func (p *Page) navigationOwnerIsActive(doc *Document, owner *pageRuntimeOwner, g
 	if p == nil {
 		return false
 	}
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	closed := p.closed
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	if closed {
 		return false
 	}
@@ -173,24 +180,24 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// A newer valid navigation intent actively cancels the previous candidate.
 	// Keep navSeq as the final guard because cancellation may race with progress.
 	navigationCtx, cancelNavigation := context.WithCancel(ctx)
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	if p.closed {
-		p.navMu.Unlock()
+		p.navigation.mu.Unlock()
 		cancelNavigation()
 		return errors.New("goheadless: page is closed")
 	}
 	// Recheck at the navigation-intent linearization point. The context may
 	// have been canceled after the preflight check but before acquiring navMu.
 	if err := ctx.Err(); err != nil {
-		p.navMu.Unlock()
+		p.navigation.mu.Unlock()
 		cancelNavigation()
 		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
 	}
-	previousCancel := p.navCancel
-	p.navSeq++
-	navigationSeq := p.navSeq
-	p.navCancel = cancelNavigation
-	p.navMu.Unlock()
+	previousCancel := p.navigation.cancel
+	p.navigation.sequence++
+	navigationSeq := p.navigation.sequence
+	p.navigation.cancel = cancelNavigation
+	p.navigation.mu.Unlock()
 	navigationBudget := p.pipeline.maxNavigationBytes
 	if navigationBudget <= 0 { navigationBudget = defaultMaxNavigationBytes }
 	candidate := &navigationCandidate{
@@ -206,11 +213,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if candidate.progress.current() != NavigationPhaseCommitted {
 			_ = candidate.progress.advance(NavigationPhaseFailed)
 		}
-		p.navMu.Lock()
-		if p.navSeq == navigationSeq {
-			p.navCancel = nil
+		p.navigation.mu.Lock()
+		if p.navigation.sequence == navigationSeq {
+			p.navigation.cancel = nil
 		}
-		p.navMu.Unlock()
+		p.navigation.mu.Unlock()
 		candidate.close()
 	}()
 	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil { return err }
@@ -248,9 +255,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// An OnRequest callback may synchronously complete a replacement navigation.
 	// In that case the replacement is already authoritative and the superseded
 	// candidate must stop without surfacing its canceled parser context.
-	p.navMu.Lock()
-	requestSuperseded := navigationSeq != p.navSeq
-	p.navMu.Unlock()
+	p.navigation.mu.Lock()
+	requestSuperseded := navigationSeq != p.navigation.sequence
+	p.navigation.mu.Unlock()
 	if requestSuperseded {
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
@@ -562,13 +569,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return err
 	}
 	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
-	p.navMu.Lock()
-	if navigationSeq != p.navSeq {
-		p.navMu.Unlock()
+	p.navigation.mu.Lock()
+	if navigationSeq != p.navigation.sequence {
+		p.navigation.mu.Unlock()
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
 	if err := navigationCtx.Err(); err != nil {
-		p.navMu.Unlock()
+		p.navigation.mu.Unlock()
 		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
@@ -584,7 +591,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
 	p.resourceErrors = append([]error(nil), candidate.resourceErrors...)
 	p.jsMu.Unlock()
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	if previousOwner != nil && previousOwner != owner {
 		previousOwner.close()
 	}
@@ -1096,9 +1103,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 // navigation superseding this candidate. The generation check remains authoritative
 // even when the underlying context has also been canceled.
 func (p *Page) navigationCancellationError(sequence uint64, displayURL string, cause error) error {
-	p.navMu.Lock()
-	superseded := sequence != p.navSeq
-	p.navMu.Unlock()
+	p.navigation.mu.Lock()
+	superseded := sequence != p.navigation.sequence
+	p.navigation.mu.Unlock()
 	if superseded {
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
@@ -1120,9 +1127,9 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	}
 	// Closed is protected by navMu. Do not hold navMu while waiting for jsMu:
 	// navigation commit takes those locks in that order.
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	closed := p.closed
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	if closed {
 		return nil, errors.New("goheadless: page is closed")
 	}
@@ -1166,10 +1173,10 @@ func (p *Page) Close() error {
 	if p == nil {
 		return nil
 	}
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	if p.closed {
 		closeDone := p.closeDone
-		p.navMu.Unlock()
+		p.navigation.mu.Unlock()
 		if closeDone != nil {
 			<-closeDone
 		}
@@ -1178,10 +1185,10 @@ func (p *Page) Close() error {
 	p.closed = true
 	p.closeDone = make(chan struct{})
 	closeDone := p.closeDone
-	p.navSeq++
-	cancelNavigation := p.navCancel
-	p.navCancel = nil
-	p.navMu.Unlock()
+	p.navigation.sequence++
+	cancelNavigation := p.navigation.cancel
+	p.navigation.cancel = nil
+	p.navigation.mu.Unlock()
 
 	if cancelNavigation != nil {
 		cancelNavigation()
@@ -1203,12 +1210,12 @@ func (p *Page) Close() error {
 	}
 	p.ownerMu.Unlock()
 	p.jsMu.Unlock()
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	if p.sessionStorage != nil {
 		p.sessionStorage.Clear()
 		p.sessionStorage = nil
 	}
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	if p.browser != nil {
 		p.browser.mu.Lock()
 		delete(p.browser.pages, p)
@@ -1446,9 +1453,9 @@ func (p *Page) isClosed() bool {
 	if p == nil {
 		return true
 	}
-	p.navMu.Lock()
+	p.navigation.mu.Lock()
 	closed := p.closed
-	p.navMu.Unlock()
+	p.navigation.mu.Unlock()
 	return closed
 }
 
@@ -1516,9 +1523,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	if request == nil || request.URL == nil {
 		return
 	}
-	p.navMu.Lock()
-	current := navigationSeq == p.navSeq
-	p.navMu.Unlock()
+	p.navigation.mu.Lock()
+	current := navigationSeq == p.navigation.sequence
+	p.navigation.mu.Unlock()
 	if !current { return }
 
 	p.jsMu.Lock()
@@ -1526,9 +1533,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	errorCallbacks := append([]func(*http.Request, error){}, p.onRequestError...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
-		p.navMu.Lock()
-		current = navigationSeq == p.navSeq
-		p.navMu.Unlock()
+		p.navigation.mu.Lock()
+		current = navigationSeq == p.navigation.sequence
+		p.navigation.mu.Unlock()
 		if !current { return }
 
 		requestSnapshot, requestSnapshotOwnsBody := cloneRequestSnapshotWithOwnership(request)
@@ -1625,9 +1632,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}
 			callbackErr := fmt.Errorf("goheadless: OnRequest callback panicked: %v", panicValue)
 			for _, errorCallback := range errorCallbacks {
-				p.navMu.Lock()
-				current = navigationSeq == p.navSeq
-				p.navMu.Unlock()
+				p.navigation.mu.Lock()
+				current = navigationSeq == p.navigation.sequence
+				p.navigation.mu.Unlock()
 				if !current {
 					dispatchSuperseded = true
 					return
