@@ -15893,6 +15893,102 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	}
 }
 
+
+func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	var enterOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte("<html><body><script>globalThis.candidateScriptRan = true</script></body></html>"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	initialDocument := child.Document()
+	initialURL := child.URL()
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		enterOnce.Do(func() { close(scriptEntered) })
+		select {
+		case <-releaseScript:
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	})
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/child") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("child candidate script did not start")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	// Wait until Close has published the closed state, but do not wait for it
+	// to finish: it must still retire the child candidate without allowing its
+	// in-flight navigation to cross the commit boundary.
+	deadline := time.NewTimer(3 * time.Second)
+	ticker := time.NewTicker(time.Millisecond)
+	defer deadline.Stop()
+	defer ticker.Stop()
+	closed := false
+	for !closed {
+		select {
+		case <-deadline.C:
+			t.Fatal("Page.Close did not publish the closed state")
+		case <-ticker.C:
+			page.navigation.mu.Lock()
+			closed = page.closed
+			page.navigation.mu.Unlock()
+		}
+	}
+	close(releaseScript)
+
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation committed after Page.Close published the closed state")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not stop after Page.Close")
+	}
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish retiring the child candidate Runtime")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("uncommitted child candidate was retained on the detached Frame")
+	}
+	if child.Document() != initialDocument || child.URL() != initialURL {
+		t.Fatal("child candidate changed the active Frame document or URL after Page.Close")
+	}
+}
+
 func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
