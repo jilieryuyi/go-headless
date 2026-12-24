@@ -2885,7 +2885,13 @@ func (p *Page) notifyChange(document *Document) {
 		// Dispatch from a host goroutine after the owner leaves its callback.
 		p.pendingChangeDispatch = true
 		p.changeMu.Unlock()
-		go p.flushPendingChangesAfterOwner(owner)
+		// This detached host goroutine has no synchronous caller to receive
+		// an observer panic. Contain it at the goroutine boundary; the drainer
+		// itself releases ownership and preserves the remaining queued work.
+		go func() {
+			defer func() { _ = recover() }()
+			p.flushPendingChangesAfterOwner(owner)
+		}()
 		return
 	}
 	p.changeMu.Unlock()
