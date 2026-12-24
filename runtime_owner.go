@@ -492,7 +492,7 @@ func (o *pageRuntimeOwner) do(ctx context.Context, run func(*headlessjs.Runtime)
 // doForGeneration rejects requests created for an older or newer Page realm.
 func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint64, run func(*headlessjs.Runtime) (any, error)) (any, error) {
 	if o == nil {
-		return nil, errPageRuntimeOwnerClosed
+		return nil, o.closedError()
 	}
 	if ctx == nil {
 		return nil, errors.New("goheadless: page Runtime request context must not be nil")
@@ -539,7 +539,7 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 				return nil, err
 			}
 		}
-		return nil, errPageRuntimeOwnerClosed
+		return nil, o.closedError()
 	case <-o.done:
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -549,7 +549,7 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 				return nil, err
 			}
 		}
-		return nil, errPageRuntimeOwnerClosed
+		return nil, o.closedError()
 	case o.requests <- request:
 	}
 	select {
@@ -564,7 +564,7 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 			case result := <-request.result:
 				return result.value, result.err
 			default:
-				return nil, errPageRuntimeOwnerClosed
+				return nil, o.closedError()
 			}
 		}
 	case <-o.done:
@@ -573,7 +573,7 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 		case result := <-request.result:
 			return result.value, result.err
 		default:
-			return nil, errPageRuntimeOwnerClosed
+			return nil, o.closedError()
 		}
 	case result := <-request.result:
 		return result.value, result.err
