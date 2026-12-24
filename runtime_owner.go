@@ -229,6 +229,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				if callbackErr != nil {
 					discard(callbackErr)
 				} else if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
+					// Applying a host completion can enqueue JavaScript jobs.
+					// Keep the owner marked executing through the checkpoint:
+					// jobs may mutate the DOM and notify the Page, which must
+					// defer observer delivery until this Runtime callback ends.
 					if o.wakeHandler != nil {
 						_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
 					} else {
