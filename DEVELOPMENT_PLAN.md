@@ -1,3 +1,17 @@
+## Stage 2666 — Eval prepend/replace notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalElementPrependAndReplaceChild` in `page_test.go`: invalid arguments and replacement of a detached old child must not mutate; one successful prepend and one successful replace must emit two notifications.
+- [x] Correlate the `4, want 2` failure with the same `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` used for the full 16:01:14 failure cluster.
+- [x] Verify latest `page.go` still has only observer cleanup calls (`setMutationObserver(nil)`) and no second active-document observer installation.
+- [x] Verify latest `javascript.go` still has exactly one parser-document `doc.onChange =` notification hook.
+- [ ] Rebuild from the latest `main` and rerun `TestPageEvalElementPrependAndReplaceChild`; the supplied executable predates the duplicate-hook fix and cannot validate it.
+- [ ] In the same fresh build, run the complete focused DOM mutation notification group from Stages 2659–2665, not the isolated stale executable.
+- [ ] Record exact local test output; ignore CI results.
+
+**Implementation progress:** prepend/replace mutation contract inspection 100%; stale-runner correlation 100%; active-document observer audit 100%; parser hook audit 100%; fresh-build runtime verification 0%. No new production patch is justified by this old binary. Tests remain grouped in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2665 — Eval id/className accessor notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalElementIDAndClassNameAccessors` in the existing `page_test.go`: changed `id`, changed `className`, `removeAttribute(id)`, and `removeAttribute(class)` should produce four notifications; repeated assignments to identical values are no-ops.
