@@ -19062,6 +19062,11 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 	if stableDocument == nil || stableURL != server.URL+"/child-stable" {
 		t.Fatalf("stable child snapshot = (%p, %q), want a committed document and stable URL", stableDocument, stableURL)
 	}
+	stableSession := child.parserSession
+	if stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("stable child has no committed parser Runtime to retire")
+	}
+	stableOwnerDone := stableSession.owner.done
 
 	navigationResult := make(chan error, 1)
 	go func() {
@@ -19099,6 +19104,14 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("Page.Close or canceled child navigation replaced the last committed child snapshot")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("Page.Close retained the child's committed parser Runtime")
+	}
+	select {
+	case <-stableOwnerDone:
+	default:
+		t.Fatal("Page.Close returned before the committed child Runtime owner exited")
 	}
 	if !child.IsDetached() || child.Parent() != nil || len(child.Children()) != 0 {
 		t.Fatal("Page.Close did not leave the child Frame recursively detached")
