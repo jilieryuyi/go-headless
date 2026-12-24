@@ -364,9 +364,9 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		charsetPrelude = false
 		importPrelude = false
 		namespacePrelude = false
-		selectors := parseSelectorList(header)
+		selectors, validSelectorList := parseCSSUnforgivingSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if len(selectors) == 0 || len(declarations) == 0 { continue }
+		if !validSelectorList || len(declarations) == 0 { continue }
 		bindings := make(map[string]string, len(namespaces))
 		for prefix, uri := range namespaces { bindings[prefix] = uri }
 		var defaultBinding *string
@@ -4996,7 +4996,11 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			}
 			continue
 		}
-		for expanded, expandedValue := range expandCSSDeclaration(property, resolved) {
+		expandedValues := expandCSSDeclaration(property, resolved)
+		if property == "border" && containsCSSVarFunction(candidate.value) {
+			expandedValues = expandCSSDeclarationInternal(property, resolved, true)
+		}
+		for expanded, expandedValue := range expandedValues {
 			if expanded == property { continue }
 			applyCandidate(computedCandidates, expanded, cssCandidate{
 				value: expandedValue, important: candidate.important,
@@ -5811,6 +5815,13 @@ func isCSSBorderWidthComponent(value string) bool {
 
 // expandCSSDeclaration expands the supported box-model shorthand subset.
 func expandCSSDeclaration(property, value string) map[string]string {
+	return expandCSSDeclarationInternal(property, value, false)
+}
+
+// expandCSSDeclarationInternal optionally tolerates repeated non-width
+// components when a border shorthand has already undergone var() substitution.
+// The ordinary authored shorthand parser remains strict.
+func expandCSSDeclarationInternal(property, value string, allowRepeatedNonWidth bool) map[string]string {
 	parts := splitCSSWhitespace(value)
 	if property == "margin" || property == "padding" || property == "border-width" {
 		if len(parts) < 1 || len(parts) > 4 { return map[string]string{property:value} }
@@ -5857,13 +5868,13 @@ func expandCSSDeclaration(property, value string) map[string]string {
 				if width != "" { return map[string]string{property: value} }
 				width = part
 			case borderStyle(part):
-				// Repeated non-width tokens must not be mistaken for an
-				// additional width candidate. Preserve the first recognized
-				// style while continuing to classify later components.
+				// Repeated non-width components invalidate an authored shorthand.
+				// Variable-substituted shorthand expansion separately preserves
+				// an unambiguous width candidate for the supported computed subset.
+				if style != "" && !allowRepeatedNonWidth { return map[string]string{property: value} }
 				if style == "" { style = part }
 			case borderColor(part):
-				// Likewise, a second color-like token does not invalidate an
-				// otherwise unambiguous width component in this supported subset.
+				if color != "" && !allowRepeatedNonWidth { return map[string]string{property: value} }
 				if color == "" { color = part }
 			default:
 				return map[string]string{property: value}
