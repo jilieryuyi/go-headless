@@ -4262,3 +4262,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Fix reported immediate-close failure by synchronously reconciling the owning Frame's iframe descendants when `contentWindow` is accessed, preserving Frame handles for connected owner nodes.
 - [x] Prevent `frameForOwnerElement` from creating a child Frame for an iframe node that is no longer connected to its owning Document.
+- [x] Synchronize the owning Frame subtree immediately after JavaScript `appendChild`, `removeChild`, `prependChild`, `replaceChild`, and `remove`, so remove-then-reinsert sequences cannot hide a detached generation before the next proxy read.
