@@ -19,7 +19,7 @@
 - [ ] Run focused child resource/observer tests and full `go test ./... -json -timeout=300s` on the updated `main` revision.
 - [ ] Next: route nested CSS `@import` observer events through the child Frame lifetime (the existing import expander still uses Page navigation ownership), then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
 
-**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100% and user-verified; child image/background-image implementation 100%; per-frame resource/error snapshots 100%; image and child observer regression authored 100% / executed 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
+**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100% and user-verified; child image/background-image implementation 100%; per-frame resource/error snapshots 100%; image regression user-verified 100%; child observer regression authored 100% / executed 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
 
 ---
 
