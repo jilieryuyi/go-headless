@@ -6572,3 +6572,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Parser test intent and its negative/false-positive boundaries have been statically inspected. Runtime validation remains blocked by compiler diagnostics that do not correspond to the checked-in `javascript.go`. No production code changed.
 
 **Source snapshot:** `main` HEAD `ab7530850170f0844bf033ffb7a25752a9bbc2c3`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+
+## Stage 2899 — Triage preclassified descendant/sibling :has() region regression report (2026-12-25)
+
+- [x] Locate `TestCSSHasPreclassifiedDescendantAndSiblingRegions` in the existing `css_test.go` (around line 3332); keep related :has() traversal tests grouped in this file.
+- [x] Inspect the test fixture and assertions: one descendant-region positive, adjacent-sibling positive, general-sibling positive, and unrelated-region negative for `.card:has(> .inside .target, + .next > .target, ~ .later > .target)`.
+- [x] Fetch the current `main` `javascript.go` source and inspect the reported locations. In the fetched source, line 459 is the Runtime-owner constructor declaration and line 498 is the `ownerErr` check; neither references an undefined `err`. The previous plan's source audit likewise established that these diagnostics do not match the current blob.
+- [x] Classify the supplied output as a package compilation failure before the named CSS test executes; it contains no result for descendant/sibling candidate-region matching.
+- [x] Avoid speculative edits to the CSS matcher or unrelated JavaScript Runtime setup. No new test file is needed.
+- [ ] Synchronize the external Go test checkout to the exact current `main` commit `22ec210bbc64d9917c75bc063012766296859ca3`; capture `git rev-parse HEAD` and inspect `javascript.go` lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasPreclassifiedDescendantAndSiblingRegions$ -v -parallel=1 -timeout=1m0s .` on that exact checkout.
+- [ ] If the focused test executes, run the adjacent :has() candidate-region, descendant-boundary, adjacent/general-sibling, and nested functional-pseudo regressions together from `css_test.go`.
+- [ ] Run the complete local Go suite after the focused CSS regressions pass. Ignore all CI results.
+
+**Progress:** 60%. The named test's intent and all four region assertions are statically verified, and the current checked-in JavaScript source does not contain the reported undefined-`err` references at the cited lines. Runtime validation is still blocked by a stale or mismatched external checkout; GitHub source inspection cannot execute Go tests. No production code changed.
+
+**Source snapshot:** current `main` HEAD `22ec210bbc64d9917c75bc063012766296859ca3`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
