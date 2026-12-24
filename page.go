@@ -2942,14 +2942,19 @@ func (p *Page) flushPendingChanges() {
 	// A user observer may panic. Preserve the historical panic propagation,
 	// but always release drainer ownership so a later flush can resume the
 	// still-queued notifications.
+	panicking := true
 	defer func() {
-		if recovered := recover(); recovered != nil {
-			p.changeMu.Lock()
-			p.changeDispatchRunning = false
-			p.pendingChangeDispatch = false
-			p.changeMu.Unlock()
-			panic(recovered)
+		if !panicking {
+			return
 		}
+		recovered := recover()
+		p.changeMu.Lock()
+		p.changeDispatchRunning = false
+		p.pendingChangeDispatch = false
+		p.changeMu.Unlock()
+		// Re-panic even when the original value was nil (possible with
+		// GODEBUG=panicnil=1); cleanup must not swallow observer panics.
+		panic(recovered)
 	}()
 
 	for {
@@ -2958,6 +2963,7 @@ func (p *Page) flushPendingChanges() {
 			p.changeDispatchRunning = false
 			p.pendingChangeDispatch = false
 			p.changeMu.Unlock()
+			panicking = false
 			return
 		}
 		// Pop one item at a time. If its callback panics, later notifications
