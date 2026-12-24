@@ -7010,3 +7010,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The source review found a concrete inversion between the child navigation start and commit paths. Both now acquire the per-Frame navigation mutex before the Page navigation mutex. A concurrent-start stress regression has been added, but its effectiveness and the fix itself still require runtime validation.
 
 **Validation status:** Lock-order fix, stress test, and plan update committed to main. Go tests have not been executed in this environment; no pass is claimed.
+
+
+## Stage 2926 — Diagnose parser Runtime retirement and async-script event-loop shutdown (2026-12-25)
+
+- [x] Reconfirm the active development target is `main`; the latest plan/source files were read from that ref. Continue direct commits to `main`.
+- [x] Group the latest user-reported regressions by subsystem instead of creating new test files: child-frame parser Runtime retirement (`TestChildFrameNavigationOwnsAndRetiresParserRuntime`) stays with the existing Frame lifecycle tests in `page_test.go`; async-script scheduling and load ordering (`TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`, `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad`) stay in the existing `page_pipeline_test.go`.
+- [x] Inspect the current event-loop shutdown boundary: `browserEventLoop.close` is called from parser-session Runtime-owner cleanup; task enqueue and task execution are performed from the Runtime-owner generation callback. The current static evidence does not yet identify which lifecycle transition closes the loop before the async script callback enqueues its task.
+- [x] Recheck the child-frame retirement path: frame reconciliation collects retired Frame handles; cancellation is performed after releasing `frameMu`; the cancellation helper follows the established `frame.navigation.mu -> frameMu` order and rechecks attachment before invalidating navigation.
+- [ ] Obtain the exact local failure output and active test state for the latest async-script and child-frame Runtime reports; distinguish a deterministic assertion failure from a timeout or stale-session race.
+- [ ] Trace every owner/session replacement and cancellation edge between async fetch completion, Runtime-owner callback scheduling, script task enqueue, microtask checkpoint, and parser-session cleanup. Identify the precise owner generation and session identity at the failure boundary before changing production code.
+- [ ] Add or extend deterministic regression assertions in the existing `page_pipeline_test.go` and `page_test.go`; do not create new test files or timing-only hooks unless required to expose a proven race.
+- [ ] Run the focused async-script/load-order tests and child-frame Runtime retirement tests locally, then run `go test ./... -json -timeout=300s`. Record only user/local execution results; ignore CI.
+- [x] Keep the plan and implementation on `main`; preserve the existing test-file grouping.
+
+**Progress:** 30%. The current source confirms that event-loop cleanup is owned by the parser Runtime owner and that child-frame cancellation occurs after structural locks are released. This narrows the audit boundary but does not yet prove why an async script observes a closed loop or why the child Runtime retirement assertion fails. No speculative production change has been made. Runtime validation remains pending because this repository-editing path can inspect and commit GitHub files but cannot execute the Go test suite.
+
+**Validation status:** The latest user-reported local failures remain open. No test pass is claimed, and CI results are intentionally excluded.
