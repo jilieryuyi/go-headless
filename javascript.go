@@ -32,10 +32,6 @@ const (
 
 
  
-// browserEventLoop is a navigation-goroutine-owned task/microtask scheduler.
-// It deliberately has no internal goroutines or locks: JavaScript Runtime access
-// remains serialized by the caller. Resource workers must enqueue completion
-// work and let the navigation goroutine drain it.
 // runtimeJobNotifier serializes in-flight asynchronous wake callbacks with
 // Runtime-owner cleanup. Clearing the Runtime's notifier alone is insufficient:
 // enqueueAsyncJob may already have copied the old callback before detachment.
@@ -70,6 +66,10 @@ func (n *runtimeJobNotifier) close() {
 	n.mu.Unlock()
 }
 
+// browserEventLoop is a navigation-goroutine-owned task/microtask scheduler.
+// It deliberately has no internal goroutines or locks: JavaScript Runtime access
+// remains serialized by the caller. Resource workers must enqueue completion
+// work and let the navigation goroutine drain it.
 type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	microtasks []func(context.Context) error
