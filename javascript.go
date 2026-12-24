@@ -2070,8 +2070,17 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	// Storage named/indexed properties while inherited interface members remain
 	// ordinary prototype properties.
 	b.storageAreas[target] = storage
+	hasOwnString := func(property string) bool {
+		for _, ownProperty := range target.GetOwnPropertyNames() {
+			if ownProperty == property { return true }
+		}
+		return false
+	}
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
+			if hasOwnString(property) {
+				return target.Get(property)
+			}
 			if value := target.Get(property); !headlessjs.IsUndefined(value) {
 				return value
 			}
@@ -2081,14 +2090,14 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			return headlessjs.Undefined()
 		},
 		Set: func(_ *headlessjs.Object, property string, value headlessjs.Value, _ headlessjs.Value) bool {
-			if !headlessjs.IsUndefined(target.Get(property)) {
+			if hasOwnString(property) {
 				return target.Set(property, value) == nil
 			}
 			storage.SetItem(property, value.String())
 			return true
 		},
 		Has: func(_ *headlessjs.Object, property string) bool {
-			if !headlessjs.IsUndefined(target.Get(property)) { return true }
+			if hasOwnString(property) { return true }
 			_, ok := storage.GetItem(property)
 			return ok
 		},
@@ -2096,16 +2105,12 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// Deleting an own property created by shadowing an inherited Storage
 			// member must reveal the prototype member again. Only names that are
 			// not own target properties are backed by the Storage area.
-			for _, ownProperty := range target.GetOwnPropertyNames() {
-				if ownProperty == property {
-					return target.Delete(property) == nil
-				}
-			}
+			if hasOwnString(property) { return target.Delete(property) == nil }
 			storage.RemoveItem(property)
 			return true
 		},
 		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
-			if !headlessjs.IsUndefined(target.Get(property)) { return headlessjs.PropertyDescriptor{} }
+			if hasOwnString(property) { return headlessjs.PropertyDescriptor{} }
 			value, ok := storage.GetItem(property)
 			if !ok { return headlessjs.PropertyDescriptor{} }
 			return headlessjs.PropertyDescriptor{
@@ -2114,7 +2119,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			}
 		},
 		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
-			if !headlessjs.IsUndefined(target.Get(property)) || descriptor.IsAccessor() { return false }
+			if hasOwnString(property) || descriptor.IsAccessor() { return false }
 			if descriptor.Value == nil {
 				_, exists := storage.GetItem(property)
 				return exists
@@ -2123,11 +2128,15 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			return true
 		},
 		OwnKeys: func(_ *headlessjs.Object) *headlessjs.Object {
-			keys := make([]interface{}, 0, storage.Length())
+			// Proxy ownKeys must retain every own target key, including symbols,
+			// before adding virtual Storage keys. Otherwise symbol properties
+			// created on the ordinary target violate Proxy invariants.
+			keys := make([]interface{}, 0, len(target.GetOwnPropertyNames())+len(target.Symbols())+storage.Length())
+			for _, key := range target.GetOwnPropertyNames() { keys = append(keys, key) }
+			for _, symbol := range target.Symbols() { keys = append(keys, symbol) }
 			for index := 0; index < storage.Length(); index++ {
 				key, ok := storage.Key(index)
-				if !ok { continue }
-				if !headlessjs.IsUndefined(target.Get(key)) { continue }
+				if !ok || hasOwnString(key) { continue }
 				keys = append(keys, key)
 			}
 			return b.runtime.NewArray(keys...)
