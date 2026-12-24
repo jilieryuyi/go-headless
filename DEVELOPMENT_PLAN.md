@@ -5577,3 +5577,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the named test, adjacent input-type/checked/default/required tests, and the full local Go suite once package compilation succeeds. Ignore CI results.
 
 **Progress:** 70%. The target test matrix and the corresponding pseudo-class applicability helpers were reviewed. The supplied failure is a package build error before test execution, not evidence of a failed input-type assertion. No speculative implementation change was made.
+
+
+## Stage 2836 — Reconcile form-state pseudos inside :has() and nth-child filters (2026-12-24)
+
+- [x] Locate `TestCSSFormStatePseudosInHasAndNthFilters` in existing `css_test.go`; retain the current module test-file grouping.
+- [x] Audit relative-selector parsing and matching for `:has(> input:is(:required, :disabled))`: relative selector branches are parsed, the leading child combinator is retained, and candidate matching delegates to the ordinary compound matcher.
+- [x] Audit `:required` / `:disabled` matching in nested `:is()`; the structural pseudo matcher dispatches these form-state predicates through the existing applicability and disabled-state helpers.
+- [x] Audit `:nth-child(An+B of selector-list)`: split the top-level `of` clause, parse its unforgiving selector list, filter element siblings before calculating the index, and propagate namespace context to each filter selector.
+- [x] Audit specificity: `:has()` contributes the maximum relative-selector specificity; `:nth-child()` contributes its own pseudo-class specificity plus the maximum specificity of its `of` selector list; `:is()` contributes the maximum argument specificity.
+- [x] Audit stylesheet application and serialization round-trip assertions in the existing test; no separate test file is warranted.
+- [x] Recheck the reported compiler location against current `main`: `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` still declares and checks `ownerErr`, not an out-of-scope `err`.
+- [ ] Synchronize local checkout to `origin/main` while preserving uncommitted work; confirm branch and local `javascript.go` contents.
+- [ ] Run the named test, adjacent `:has()` / `:nth-child(of ...)` selector tests, and full Go suite after the package build issue is resolved. Ignore CI results.
+
+**Progress:** 70%. The relevant parser, matcher, specificity, and stylesheet paths were inspected and appear consistent with the target assertions. The supplied log fails during package compilation before this test can run; no speculative CSS change was made.
