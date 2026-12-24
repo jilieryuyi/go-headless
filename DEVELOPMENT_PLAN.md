@@ -4523,3 +4523,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Keep this report separate from CI status. The user explicitly requires CI results to be ignored; only local Go test output supplied by the user or a verified local run can change test status.
 
 **Progress:** Root cause unresolved. The latest summary contains no failing test name, package diagnostic, or goroutine stack, so no additional production-code change can yet be justified safely.
+
+
+## Replacement Runtime owner notification handoff
+
+- [x] Static audit found a handoff race: when a queued async drainer observes the retired owner's `done` channel, navigation may already have installed a replacement owner that is executing. Draining immediately could dispatch queued observers before the replacement Runtime finishes its current callback.
+- [x] Transfer the existing waiter to the replacement owner when it is already executing; retain the scheduling marker and queue until that owner becomes idle.
+- [x] Add `TestPageMutationDrainerTransfersWaitToReplacementOwner` in the existing `page_test.go` to verify queued callbacks remain deferred until the replacement owner becomes idle.
+- [ ] Run the focused handoff and async panic tests, then `go test ./... -json -timeout=300s` locally. This environment cannot execute Go tests; do not infer test success from commits or CI.
+
+**Progress:** Implementation and regression authoring complete; local Go test verification pending.
