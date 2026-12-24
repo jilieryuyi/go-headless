@@ -482,7 +482,7 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 			}
 		}
 		return nil
-	}, func(runtime *headlessjs.Runtime) {
+	}, nil, func(runtime *headlessjs.Runtime) {
 		// Runtime shutdown is a cancellation boundary, not an event-loop
 		// checkpoint. Running queued JavaScript here can execute arbitrary
 		// user callbacks after the realm has been retired and can prevent
