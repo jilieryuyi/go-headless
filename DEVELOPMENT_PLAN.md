@@ -7077,12 +7077,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2930 — Add deterministic Frame-retirement regression coverage (2026-12-25)
 
-- [ ] Extend the existing `page_test.go` Frame lifecycle tests to retain an iframe node/Frame handle through a parent-document reconciliation and assert identity is preserved when the node remains connected.
+- [x] Extend `TestChildFrameNavigationOwnsAndRetiresParserRuntime` in `page_test.go`: after the child commits its replacement Runtime, append an unrelated parent sibling and assert the same Frame/session remain attached and the Runtime owner's `done` channel remains open.
 - [ ] Add a deterministic in-flight child-navigation retirement case: hold the child response, detach/replace the owning iframe, verify the navigation is canceled and its candidate Runtime owner is closed, then release the handler and assert no stale commit occurs.
 - [ ] Add a nested-frame variant only if the current direct-child regression exposes a distinct untested path; keep all assertions in `page_test.go`.
 - [ ] Inspect the resulting test for deadlock-safe barriers and bounded timeouts; avoid sleeps as the synchronization mechanism.
 - [ ] Run the focused Frame lifecycle tests and the complete Go suite locally. Do not use CI results as validation.
 
-**Progress:** 10%. The source paths are now consolidated; deterministic runtime coverage is the next required step. No Go tests have been run in this environment.
+**Progress:** 25%. Added a focused regression assertion for the reconciliation false-positive boundary: a harmless parent DOM mutation must preserve a retained child Frame's committed parser session and Runtime owner. Existing tests already cover actual iframe removal and recursive ancestor replacement; the remaining additions focus on in-flight cancellation and final validation. The new test has not been executed.
 
-**Validation status:** Static source changes only. The `page.go` cleanup commit removes the unused helper; compile/test validation is pending.
+**Validation status:** Static source edits only. The regression assertion is committed but not run; compile/test validation is pending.
