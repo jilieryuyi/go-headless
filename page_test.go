@@ -274,6 +274,55 @@ func TestPageFrameTreeOwnershipAndSnapshots(t *testing.T) {
 	}
 }
 
+func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
+	var requestCount atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if requestCount.Add(1) == 1 {
+			_, _ = w.Write([]byte(`<html><body><iframe id="first" src="/child"></iframe><iframe id="second"></iframe></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("navigate to iframe document: %v", err)
+	}
+
+	main := page.MainFrame()
+	children := main.Children()
+	if len(children) != 2 {
+		t.Fatalf("main frame child count = %d, want 2", len(children))
+	}
+	for i, wantID := range []string{"first", "second"} {
+		owner := children[i].Element()
+		if owner == nil { t.Fatalf("child frame %d has no iframe owner element", i) }
+		if got, ok := owner.GetAttribute("id"); !ok || got != wantID {
+			t.Fatalf("child frame %d owner id = %q, %v; want %q", i, got, ok, wantID)
+		}
+		if children[i].Parent() != main || children[i].IsMainFrame() {
+			t.Fatalf("child frame %d has incorrect tree identity", i)
+		}
+	}
+	oldChild := children[0]
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("navigate to replacement iframe document: %v", err)
+	}
+	children = main.Children()
+	if len(children) != 1 { t.Fatalf("replacement main frame child count = %d, want 1", len(children)) }
+	if got, ok := children[0].Element().GetAttribute("id"); !ok || got != "replacement" {
+		t.Fatalf("replacement iframe owner id = %q, %v; want replacement", got, ok)
+	}
+	if children[0] == oldChild {
+		t.Fatal("new document reused a child frame from the previous document")
+	}
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
