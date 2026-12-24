@@ -1,3 +1,13 @@
+## Stage 2641 — Initialize the unhandled-Promise diagnostic bounds test with a real BrowserContext (2026-12-24)
+
+- [x] Diagnose `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics`: the test constructed a `Page` with a placeholder `BrowserContext{browser: &Browser{}}`, reproducing the same incomplete-browser fixture defect as Stage 2640. Parser-session construction fails during origin-scoped LocalStorage initialization, before Promise callback panic handling or diagnostic-cap assertions run.
+- [x] Reuse `newInitializedPipelineTestPage` in `page_pipeline_test.go`; retain the test-specific `recordingScriptFetcher` and panicking `unhandledPromiseRejectionHandler` by assigning those hooks after helper initialization. Keep the synthetic near-cap diagnostics buffer, two rejected Promises, retained-error cap, and dropped-error count assertions unchanged.
+- [ ] Rebuild latest `main` and run `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics`; verify both callback panics are contained, diagnostics remain capped, and the dropped count is one.
+- [ ] Run the adjacent parser-session diagnostics and Promise rejection lifecycle tests together. If other tests in this module hand-build an incomplete BrowserContext, correct them using the existing shared helper rather than adding another helper or test file. Ignore CI results.
+
+**Implementation progress:** fixture correction committed; fresh-build verification pending. This is the second parser-session test found using the same invalid partial BrowserContext setup.
+
+---
 ## Stage 2640 — Initialize the parser-session Runtime reuse test with a real BrowserContext (2026-12-24)
 
 - [x] Diagnose `TestParserScriptExecutionSessionReusesRuntimeAndDocument`: the test manually assembled a partial `BrowserContext` around an empty `Browser`, bypassing `New()` and leaving the browser's HTTP client/context lifecycle uninitialized. The failure occurred during origin-scoped LocalStorage setup, before either script execution or the Runtime/Document reuse assertions.
