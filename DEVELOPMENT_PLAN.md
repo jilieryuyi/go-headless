@@ -1,3 +1,18 @@
+## Stage 2690 — Runtime owner and Promise-job generation-boundary audit (2026-12-24)
+
+- [x] Trace Runtime ownership: initialization, requests, host completions, wake/checkpoint callbacks, and cleanup all execute on the owner goroutine; external goroutines only interrupt execution or publish Go-owned completion data.
+- [x] Trace request cancellation: pre-handoff cancellation prevents dispatch; post-handoff cancellation waits for the owner to finish/interruption before callers can mutate owner-shared state; cancellation is rechecked before execution and before publishing the result.
+- [x] Trace generation checks: every owner request and host completion is generation-bound; stale completion IDs/generations are rejected or discarded, and Page navigation/close swaps or retires owners without exposing Runtime-bound values across generations.
+- [x] Trace Promise/microtask wakeups: Goja's job notifier coalesces event-loop and owner wake signals; checkpoints run on the owner after Eval/script/lifecycle tasks and after accepted host completions; nested jobs are drained to quiescence subject to the configured checkpoint cap.
+- [x] Trace shutdown ordering: stop/context cancellation takes priority over queued owner events; in-flight callbacks are interrupted and joined; queued completions are detached under the completion lock and discarded outside it; bridge/event-loop cleanup runs after owner work has stopped.
+- [x] Review Page.Eval lock boundary: Eval holds jsMu across the owner request, exports results on the owner thread, clears evalActive and releases jsMu before draining DOM notifications, allowing observer re-entry without racing a background notification drainer.
+- [x] Map existing regression coverage for queued request cancellation, parent cancellation precedence, stale generations, completion deduplication/queue saturation, wake coalescing, Promise job draining, queued microtasks after Eval, close during Eval/wake/completion, and cleanup/discard panic containment.
+- [x] No concrete owner-generation or Promise-job race requiring a code change was established; existing tests cover the reviewed transitions, so no speculative production or duplicate test change was made.
+- [ ] Run focused Runtime-owner, Promise-job, Eval cancellation, and navigation-supersession tests together on a fresh local checkout; record exact command/output and ignore CI.
+
+**Implementation progress:** Runtime ownership and generation-boundary audit 100%; Promise-job wake/checkpoint audit 100%; focused dynamic verification 0% (local checkout/network blocker remains recorded in Stage 2683). No production code change is justified by this audit.
+
+---
 ## Stage 2689 — Async/defer scheduling and lifecycle boundary audit (2026-12-24)
 
 - [x] Trace classic-script classification and stable document ordering: external async scripts are independent; defer scripts retain document order; inline classic scripts execute in parser order even when async/defer attributes are present; async takes precedence over defer for external scripts.
