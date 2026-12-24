@@ -16027,18 +16027,35 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation: %v", err)
 	}
-	session := child.parserSession
-	if session == nil || session.owner == nil || child.runtimeCancel == nil {
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child frame has %d grandchildren, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild navigation: %v", err)
+	}
+	childSession := child.parserSession
+	grandchildSession := grandchild.parserSession
+	if childSession == nil || childSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("child frame has no committed Runtime to retire")
+	}
+	if grandchildSession == nil || grandchildSession.owner == nil || grandchild.runtimeCancel == nil {
+		t.Fatal("grandchild frame has no committed Runtime to retire")
 	}
 	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the child frame parser Runtime")
 	}
-	select {
-	case <-session.owner.done:
-	default:
-		t.Fatal("Page.Close did not stop the child Runtime owner")
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("Page.Close retained the grandchild frame parser Runtime")
+	}
+	for name, owner := range map[string]*runtimeOwner{"child": childSession.owner, "grandchild": grandchildSession.owner} {
+		select {
+		case <-owner.done:
+		default:
+			t.Fatalf("Page.Close did not stop the %s Runtime owner", name)
+		}
 	}
 }
 
