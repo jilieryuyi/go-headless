@@ -14518,11 +14518,11 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`Reflect.set(localStorage, 'lateKey', 'late')`, "false"},
 		{`Reflect.defineProperty(localStorage, 'lateKey', { value: 'late' })`, "false"},
 		{`(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:true:true:true"},
-		{`(() => { Object.defineProperty(localStorage, 'freezeA', { writable: false }); const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:false:true:true"},
-		{`Reflect.deleteProperty(localStorage, 'freezeA') && !Reflect.ownKeys(localStorage).includes('freezeA')`, "true"},
 		{`(() => { localStorage.setItem('freezeA', 'updated'); const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [localStorage.freezeA, localStorage.getItem('freezeA'), d.value, Reflect.ownKeys(localStorage).includes('freezeA')].join(':'); })()`, "updated:updated:updated:true"},
 		{`(() => { localStorage.removeItem('freezeB'); return [localStorage.freezeB, localStorage.getItem('freezeB'), Reflect.ownKeys(localStorage).includes('freezeB'), Object.getOwnPropertyDescriptor(localStorage, 'freezeB') === undefined].join(':'); })()`, "undefined:null:false:true"},
 		{`(() => { localStorage.setItem('postFreeze', 'value'); return [localStorage.postFreeze, localStorage.getItem('postFreeze'), Reflect.ownKeys(localStorage).includes('postFreeze'), Object.getOwnPropertyDescriptor(localStorage, 'postFreeze') === undefined].join(':'); })()`, "value:value:false:true"},
+		{`(() => { Object.defineProperty(localStorage, 'freezeA', { writable: false }); const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:false:true:true"},
+		{`Reflect.deleteProperty(localStorage, 'freezeA') && !Reflect.ownKeys(localStorage).includes('freezeA')`, "true"},
 		{`(() => { localStorage.clear(); return [localStorage.length, Reflect.ownKeys(localStorage).includes('freezeA'), Reflect.ownKeys(localStorage).includes('postFreeze'), localStorage.getItem('postFreeze')].join(':'); })()`, "0:false:false:null"},
 
 
