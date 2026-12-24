@@ -2452,3 +2452,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run the adjacent CSS import budget, failure/limit, embedded-import, and import-order tests in the existing test file. Ignore CI results.
 
 **本次状态：** 当前 `main` 的嵌套 CSS Import 测试已使用共享的完整 BrowserContext fixture；helper 实现也已复核。报告时间早于 fixture 标准化，且报告行 1232 与当前约 1217 行不一致，故归类为旧 runner 快照问题。没有修改生产代码或增加测试文件；fresh checkout/build 和 Go 测试验证仍待执行。
+
+
+## 2026-12-24 — Inline CSS import cascade-position failure predates initialized-page fixture
+
+- [x] Locate `TestNavigatePreservesInlineImportCascadePositions` in current `main` (approximately line 3883; supplied runner reports line 3876).
+- [x] Inspect the test fixture: it creates the page through `newInitializedPipelineTestPage(t, client, "inline-import-order-test")` before calling `Navigate`.
+- [x] Recheck the helper in the same current source revision: it initializes a Browser with `New(WithHTTPClient(client))`, obtains the Page via `browser.NewPage()`, registers Browser cleanup, and replaces only the Page pipeline after context initialization.
+- [x] Verify the test's inline import ordering scenario and assertions remain present: first embedded import, intervening linked stylesheet, last embedded import, all three resource requests, and the final purple declaration from the last import.
+- [x] Compare the report timestamp (2026-12-24 14:40 +08:00) with the later initialized-fixture normalization commits already recorded in this plan. Although this report's line number differs by only a few lines from current source, its timestamp predates the fixture correction; current source explicitly uses the initialized helper.
+- [x] Leave CSS cascade/import production behavior and the existing test unchanged; no additional test file or repeated fixture patch is warranted for this old pre-navigation initialization failure.
+- [ ] Sync the test runner to the exact latest `main` revision, rebuild the test binary, and rerun `TestNavigatePreservesInlineImportCascadePositions`.
+- [ ] If a fresh build still reports nil BrowserContext during localStorage initialization, record its commit and trace Page lifecycle before parser-session creation. If navigation proceeds, validate request counts and the final purple computed color.
+- [ ] After the focused test passes, run the adjacent embedded import, nested import, redirect-base, and stylesheet document-order tests in `page_pipeline_test.go`. Ignore CI results.
+
+**本次状态：** 当前 `main` 中该测试已通过共享 helper 创建带 BrowserContext 的 Page；失败报告发生在 fixture 标准化之前。当前测试的内嵌导入级联顺序断言完整保留。判定为旧 runner 快照报告，不修改生产代码、不增加测试文件。最新 main 的重建及 Go 测试仍待实际执行。
