@@ -14816,22 +14816,18 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
 		if check.want == "null" {
 			if value != nil { t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value) }
-			continue
-		}
-		if got := fmt.Sprint(value); got != check.want {
+		} else if got := fmt.Sprint(value); got != check.want {
 			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
 		}
-	}
-	// The final preventExtensions case clears Storage; restore the entries
-	// before verifying that JavaScript writes are visible through the Go API.
-	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
-		t.Fatalf("restore LocalStorage entries for Go-side verification: %v", err)
+		// Check the shared Go storage immediately after the first JavaScript
+		// writes, before later cases deliberately clear and replace its keys.
+		if check.source == `localStorage.getItem('0')` {
+			if got, ok := local.GetItem("alpha"); !ok || got != "one" { t.Fatalf("Go LocalStorage alpha after JavaScript writes = %q, %v; want one, true", got, ok) }
+			if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok) }
+		}
 	}
 	local, err := page.browserContext.LocalStorage(server.URL)
 	if err != nil { t.Fatal(err) }
-	if got, ok := local.GetItem("alpha"); !ok || got != "one" { t.Fatalf("Go LocalStorage alpha = %q, %v; want one, true", got, ok) }
-	if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 = %q, %v; want zero, true", got, ok) }
-
 	if _, err := page.Eval(context.Background(), `delete localStorage.alpha; 'alpha' in localStorage`); err != nil {
 		t.Fatalf("delete Storage named property: %v", err)
 	}
