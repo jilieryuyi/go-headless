@@ -15842,6 +15842,99 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 }
 
+// TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest verifies
+// that a Runtime-owner request cannot bypass a synchronous host-side notification.
+func TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+	document := page.Document()
+	firstCallbackStarted := make(chan struct{})
+	releaseFirstCallback := make(chan struct{})
+	secondCallbackStarted := make(chan struct{})
+	var callbackCount atomic.Int32
+	page.OnChange(func(*Document) {
+		switch callbackCount.Add(1) {
+		case 1:
+			close(firstCallbackStarted)
+			<-releaseFirstCallback
+		case 2:
+			close(secondCallbackStarted)
+		}
+	})
+
+	firstDispatchDone := make(chan struct{})
+	go func() {
+		page.notifyChange(document)
+		close(firstDispatchDone)
+	}()
+	select {
+	case <-firstCallbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("synchronous mutation observer callback did not start")
+	}
+
+	secondRequestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			page.notifyChange(document)
+			return nil, nil
+		})
+		secondRequestDone <- err
+	}()
+	select {
+	case err := <-secondRequestDone:
+		if err != nil {
+			close(releaseFirstCallback)
+			t.Fatalf("Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		close(releaseFirstCallback)
+		t.Fatal("Runtime request did not finish while the host observer was blocked")
+	}
+
+	select {
+	case <-secondCallbackStarted:
+		close(releaseFirstCallback)
+		t.Fatal("Runtime mutation observer overlapped the synchronous host callback")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	close(releaseFirstCallback)
+	select {
+	case <-firstDispatchDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("synchronous notification did not finish after releasing its callback")
+	}
+	select {
+	case <-secondCallbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime mutation observer was not dispatched after the first callback completed")
+	}
+}
+
 // TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests verifies
 // that a second owner request cannot start a second notification drainer while
 // the first observer callback is still running.
