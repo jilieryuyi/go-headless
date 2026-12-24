@@ -17296,3 +17296,89 @@ func TestPageMutationDrainerTransfersWaitToReplacementOwner(t *testing.T) {
 		t.Fatal("notification drainer did not finish")
 	}
 }
+
+
+func TestPageMutationDrainerFollowsRepeatedReplacementOwners(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	firstReplacement := &pageRuntimeOwner{done: make(chan struct{})}
+	firstReplacement.executing.Store(true)
+	secondReplacement := &pageRuntimeOwner{done: make(chan struct{})}
+	secondReplacement.executing.Store(true)
+
+	page.ownerMu.Lock()
+	originalOwner := page.jsOwner
+	page.jsOwner = firstReplacement
+	page.ownerMu.Unlock()
+	defer func() {
+		page.ownerMu.Lock()
+		page.jsOwner = originalOwner
+		page.ownerMu.Unlock()
+	}()
+
+	oldOwner := &pageRuntimeOwner{done: make(chan struct{})}
+	oldOwner.executing.Store(true)
+	close(oldOwner.done)
+
+	document := page.Document()
+	callbackCalled := make(chan struct{}, 1)
+	page.OnChange(func(*Document) {
+		select {
+		case callbackCalled <- struct{}{}:
+		default:
+		}
+	})
+	page.changeMu.Lock()
+	page.pendingChanges = append(page.pendingChanges, document)
+	page.pendingChangeDispatch = true
+	page.changeMu.Unlock()
+
+	drainDone := make(chan struct{})
+	go func() {
+		page.flushPendingChangesAfterOwner(oldOwner)
+		close(drainDone)
+	}()
+
+	// Allow the waiter to transfer from the retired owner to the first
+	// replacement before a second navigation replaces that owner.
+	time.Sleep(20 * time.Millisecond)
+	page.ownerMu.Lock()
+	page.jsOwner = secondReplacement
+	page.ownerMu.Unlock()
+	firstReplacement.executing.Store(false)
+
+	select {
+	case <-callbackCalled:
+		t.Fatal("notification dispatched while the second replacement owner was executing")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	secondReplacement.executing.Store(false)
+	select {
+	case <-callbackCalled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("notification was not dispatched after the second replacement owner became idle")
+	}
+	select {
+	case <-drainDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("notification drainer did not finish after repeated owner handoffs")
+	}
+}
