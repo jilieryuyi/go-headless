@@ -6407,3 +6407,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Repository-side inspection is complete and confirms the target test exists, but the supplied compile diagnostics refer to source that does not match the current remote `main`. No code change is justified until the runner is synchronized and the focused test actually executes. Local Go execution is not available through the GitHub source inspection, so runtime validation remains pending.
 
 **Source snapshot:** `main` HEAD `e930893a0d045717474f8c99855311f11e9d2158`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2890 — Triage nested :has() functional-pseudo sibling regression report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedFunctionalPseudoSiblingMatching` exists in the existing `css_test.go` (around line 6967); retain sibling-pseudo coverage in that shared CSS test file.
+- [x] Confirm the current `main` HEAD is `e24fcb95473b4ad1dd59e8f546a973f882e02378`, which includes Stage 2889's plan update.
+- [x] Fetch current `javascript.go` and re-inspect the supplied compiler locations: line 459 is a comment and line 498 closes the bridge; neither references `err`. The reported diagnostics still do not match this remote source snapshot.
+- [x] Inspect the regression's five cases: nested `:is()` adjacent-sibling positive, nested `:not()` allowed general-sibling positive, `:where()` adjacent-sibling boundary negative, `:where()` general-sibling positive, and `:not()` all-candidates-excluded negative.
+- [x] Confirm each case parses one selector and checks both original and normalized/serialized selector forms; no extra test file is needed.
+- [x] Avoid changing matcher production code because the supplied output is a package compile failure and contains no executed CSS assertion.
+- [ ] Synchronize the external runner to exact commit `e24fcb95473b4ad1dd59e8f546a973f882e02378`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedFunctionalPseudoSiblingMatching$ -v -parallel=1 -timeout=1m0s .` against that exact checkout.
+- [ ] If the focused test executes successfully, run it together with `TestCSSHasNestedFunctionalPseudoMatching`, `TestCSSHasNestedFunctionalPseudoClassesInRelativeCompound`, and adjacent/general-sibling `:has()` regressions in `css_test.go`.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 60%. The target test and its positive/negative sibling-boundary cases are confirmed in current `main`; the recurring undefined-`err` diagnostics still point to a different/stale `javascript.go` snapshot. Runtime validation is blocked before test execution. No speculative production change was made.
+
+**Source snapshot:** `main` HEAD `e24fcb95473b4ad1dd59e8f546a973f882e02378`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
