@@ -334,16 +334,41 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		if stylesheetURL == nil {
 			stylesheetURL = stylesheet.URL
 		}
-		model, parseErr := processor.ParseStylesheet(navigationCtx, string(loaded.Body), stylesheetURL)
+		source := string(loaded.Body)
+		model, parseErr := processor.ParseStylesheet(navigationCtx, source, stylesheetURL)
 		if parseErr != nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 		}
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
 		}
+		page.navigation.mu.Lock()
+		pageNavigationSequence := page.navigation.sequence
+		page.navigation.mu.Unlock()
+		importCache := make(map[string]string)
+		importSegments := make(map[string][]cssStylesheetSource)
+		rootKey := stylesheetURLKey(stylesheetURL)
+		expandedSource, importErr := page.expandStylesheetImports(
+			navigationCtx, source, stylesheetURL, pageNavigationSequence, budget, processor,
+			&navigationCandidate{budget: budget},
+			map[string]struct{}{rootKey: {}}, importCache, importSegments, 0, new(int),
+		)
+		if importErr != nil {
+			return fmt.Errorf("goheadless: expand child frame stylesheet imports: %w", importErr)
+		}
+		if expandedSource != source {
+			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, stylesheetURL)
+			if parseErr != nil {
+				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
+			}
+			if model == nil {
+				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
+			}
+		}
 		model.Href = cloneURL(stylesheetURL)
 		model.Order = stylesheet.Order
-		model.Source = string(loaded.Body)
+		model.Source = expandedSource
+		model.rules = cssRulesFromStylesheetSources(importSegments[rootKey])
 		doc.setExternalStylesheet(stylesheet.node, model.Source, model.rules, stylesheetURL)
 	}
 	if err := navigationCtx.Err(); err != nil {
