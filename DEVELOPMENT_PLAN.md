@@ -5660,3 +5660,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run this named test and the neighboring functional escaped-identifier / selector serialization tests together after compilation succeeds; then run the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Test intent and the relevant serializer path are reviewed. Execution remains blocked by a compiler failure in the supplied checkout; no CSS production change or new test file is warranted until the checkout is reconciled and the test actually runs.
+
+
+## Stage 2841 — Reconcile functional escaped-identifier round-trip report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalEscapedIdentifierRoundTrip` in the existing `css_test.go`; retain it with the related functional escaped-identifier tests (no additional test file).
+- [x] Inspect its cases: punctuation-heavy class identifiers are escaped in CSS syntax, then exercised directly and nested inside `:has()`, `:is()`, and `:not()`; each case checks initial matching, selector serialization/reparse, matching after round-trip, specificity equality, and computed-style cascade.
+- [x] Inspect `decodeCSSIdentifier`: CSS hexadecimal escapes are decoded as Unicode code points; NULL, values above U+10FFFF, and surrogate code points normalize to U+FFFD, while malformed raw UTF-8 is rejected. This supports the replacement-character test's expected decoding semantics.
+- [x] Classify this reported run as a package-build failure, not a selector assertion failure: the compiler stops at `javascript.go:459` and `javascript.go:498` before `TestCSSFunctionalEscapedIdentifierRoundTrip` executes.
+- [x] Verify current remote `main` already has the parser owner-constructor fix (`owner, ownerErr := ...`, followed by `if ownerErr != nil`); the supplied diagnostic lines do not match the current checked-in source.
+- [ ] Reconcile the local test-runner checkout with the current remote `main` revision, preserving uncommitted changes; inspect local HEAD, status, and `javascript.go` around the reported lines.
+- [ ] Run `TestCSSFunctionalEscapedIdentifierRoundTrip`, `TestCSSFunctionalEscapedIdentifierReplacementRoundTrip`, and adjacent selector serialization tests together after package compilation succeeds; then run the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. The fixture and identifier decoder have been reviewed. The supplied log contains no test assertion output, so no CSS change is justified; execution remains pending synchronization of the stale/different local checkout.
