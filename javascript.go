@@ -2093,7 +2093,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if hasOwnString(property) {
 				return target.Get(property)
 			}
- 			if hasPrototypeString(property) {
+			if hasPrototypeString(property) {
 				return target.Get(property)
 			}
 			if value := target.Get(property); !headlessjs.IsUndefined(value) {
@@ -2115,9 +2115,14 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			}
 			if hasPrototypeString(property) {
 				if err := target.Set(property, value); err != nil { return false }
-				materializedDescriptors[property] = headlessjs.PropertyDescriptor{
-					Value: target.Get(property), Writable: headlessjs.FLAG_TRUE,
-					Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
+				// Some inherited properties (for example Object.prototype's
+				// __proto__ accessor) handle assignment without creating an own
+				// data property. Cache only actual own-property shadows.
+				if hasOwnString(property) {
+					materializedDescriptors[property] = headlessjs.PropertyDescriptor{
+						Value: target.Get(property), Writable: headlessjs.FLAG_TRUE,
+						Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
+					}
 				}
 				return true
 			}
