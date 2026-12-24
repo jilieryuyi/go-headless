@@ -4375,9 +4375,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User reports the full `go test ./... -json -timeout=300s` suite passed after adding `WindowProxy.DocumentFor(caller)`; same-origin allow and cross-origin/unrelated/detached deny regressions are user-verified. Ignore CI results.
 - [x] Diagnose the reported regression: the production `DocumentFor` method correctly returns the target proxy's Document; the test had reversed target/caller expectations. Correct the bidirectional assertions and same-origin navigation assertion without changing production access control.
 - [ ] User verification: rerun `go test ./... -json -timeout=300s` after correcting the test's target/caller expectations. Ignore CI results.
-- [ ] Continue the JavaScript bridge design only with explicit Runtime-owner dispatch; do not expose a child Runtime object or child DOM wrapper directly in the parent Runtime.
+- [x] Implement the JavaScript `iframe.contentDocument` bridge through explicit child Runtime-owner dispatch and Go-owned snapshots; do not expose a child Runtime object or child DOM wrapper directly in the parent Runtime. Regression coverage is in the existing `page_test.go`; latest full-suite verification remains pending under Stage 2755.
 
-**Progress:** Host-side same-origin Document access gate and baseline regression 100% user-verified. Same-origin navigation Document replacement regression added; awaits user verification. JavaScript cross-frame Document bridge remains pending.
+**Progress:** Host-side same-origin Document access gate and baseline regression 100% user-verified. Same-origin navigation Document replacement regression added; awaits user verification. JavaScript cross-frame `contentDocument` bridge is implemented as a Runtime-safe snapshot facade; latest full-suite verification is tracked under Stage 2755.
 
 
 ## 2026-12-24 — Correct WindowProxy DocumentFor regression expectations
