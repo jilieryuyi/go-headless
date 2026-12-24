@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"sync"
 	"sync/atomic"
 
@@ -62,6 +63,8 @@ type pageRuntimeOwner struct {
 	stop       chan struct{}
 	done       chan struct{}
 	stopOnce   sync.Once
+	closeInfoMu sync.Mutex
+	closeInfo string
 	executing  atomic.Bool
 }
 
@@ -582,8 +585,37 @@ func (o *pageRuntimeOwner) close() {
 	if o == nil {
 		return
 	}
-	o.stopOnce.Do(func() { close(o.stop) })
+	o.stopOnce.Do(func() {
+		pc, file, line, ok := runtime.Caller(1)
+		caller := "unknown"
+		if ok {
+			name := "unknown"
+			if fn := runtime.FuncForPC(pc); fn != nil {
+				name = fn.Name()
+			}
+			caller = fmt.Sprintf("%s (%s:%d)", name, file, line)
+		}
+		o.closeInfoMu.Lock()
+		o.closeInfo = caller
+		o.closeInfoMu.Unlock()
+		close(o.stop)
+	})
 	<-o.done
+}
+
+// closedError retains errors.Is compatibility while exposing the first
+// explicit close caller for deterministic lifecycle diagnostics.
+func (o *pageRuntimeOwner) closedError() error {
+	if o == nil {
+		return errPageRuntimeOwnerClosed
+	}
+	o.closeInfoMu.Lock()
+	caller := o.closeInfo
+	o.closeInfoMu.Unlock()
+	if caller == "" {
+		return errPageRuntimeOwnerClosed
+	}
+	return fmt.Errorf("%w (first close: %s)", errPageRuntimeOwnerClosed, caller)
 }
 
 func isClosed(ch <-chan struct{}) bool {
