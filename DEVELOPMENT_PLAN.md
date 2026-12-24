@@ -1,3 +1,17 @@
+## Stage 2731 — Align escaped-tag selector regression with strict top-level list semantics (2026-12-24)
+
+- [x] Compare the reported failure against current `main`; unlike the prior stale reports, this test is present in the current `css_test.go`.
+- [x] Trace the failing expectation: `#broken>+, #target` expects forgiving recovery of a malformed top-level branch, while `findCSSMatch` deliberately uses `parseCSSUnforgivingSelectorList`.
+- [x] Cross-check the explicit strict-list contract tests: malformed top-level branches (including trailing/empty members, unsupported pseudos, and invalid combinators) reject the entire list; `:is()` and `:where()` retain their separate forgiving behavior.
+- [x] Preserve escaped tag-name and escaped-comma coverage; rename the test to `TestCSSSelectorEscapedTagNamesAndInvalidSelectorList` and assert that the malformed top-level list returns no match.
+- [x] Change only the existing CSS module test file; no production parser change and no new test file.
+- [ ] Run the focused escaped-tag/strict-list/forgiving-function tests on exact current `main`, then run `go test ./... -count=1 -timeout=300s`.
+- [ ] Review the complete next failure report (if any) before changing behavior. Ignore CI results.
+
+**Progress:** failure/source audit 100%; test expectation alignment 100%; production implementation changes 0% (not warranted); focused execution 0%; full suite 0%.
+
+---
+
 ## Stage 2730 — Refresh architecture documentation from the current framework implementation (2026-12-24)
 
 - [x] Audit the current Browser/BrowserContext implementation: context-owned HTTP client and cookie jar, origin-keyed local storage, per-Page session storage, page ownership and deterministic close are present; permissions and complete context policy are not.
