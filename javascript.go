@@ -2057,6 +2057,11 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	return nil
 }
 
+func flagForStorageDescriptor(value bool) headlessjs.Flag {
+	if value { return headlessjs.FLAG_TRUE }
+	return headlessjs.FLAG_FALSE
+}
+
 // storageObject creates an instance whose methods and length accessor are inherited
 // from the realm's shared Storage.prototype.
 func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
@@ -2076,6 +2081,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		}
 		return false
 	}
+	materializedDescriptors := make(map[string]headlessjs.PropertyDescriptor)
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
 			if hasOwnString(property) {
@@ -2110,6 +2116,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			return true
 		},
 		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
+			if descriptor, ok := materializedDescriptors[property]; ok { return descriptor }
 			if hasOwnString(property) { return headlessjs.PropertyDescriptor{} }
 			value, ok := storage.GetItem(property)
 			if !ok { return headlessjs.PropertyDescriptor{} }
@@ -2119,21 +2126,31 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			}
 		},
 		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
-			// Virtual Storage entries are always reported as configurable own
-			// properties. Claiming success for a non-configurable descriptor
-			// would violate the Proxy invariant because the corresponding
-			// property does not exist on the ordinary target. Until such entries
-			// can be materialized on the target with their full descriptor,
-			// reject non-configurable definitions rather than lying to the
-			// JavaScript engine.
-			if hasOwnString(property) || descriptor.IsAccessor() || descriptor.Configurable != headlessjs.FLAG_TRUE {
+			if hasOwnString(property) || descriptor.IsAccessor() { return false }
+			if descriptor.Configurable == headlessjs.FLAG_TRUE {
+				if descriptor.Value == nil {
+					_, exists := storage.GetItem(property)
+					return exists
+				}
+				storage.SetItem(property, descriptor.Value.String())
+				return true
+			}
+
+			// Non-configurable properties must exist on the ordinary Proxy
+			// target. Materialize them there and retain the completed data
+			// descriptor so getOwnPropertyDescriptor reports the same shape.
+			value := descriptor.Value
+			if value == nil { value = headlessjs.Undefined() }
+			writable := descriptor.Writable == headlessjs.FLAG_TRUE
+			enumerable := descriptor.Enumerable == headlessjs.FLAG_TRUE
+			configurable := descriptor.Configurable == headlessjs.FLAG_TRUE
+			if err := target.DefineDataProperty(property, value, writable, enumerable, configurable); err != nil {
 				return false
 			}
-			if descriptor.Value == nil {
-				_, exists := storage.GetItem(property)
-				return exists
+			materializedDescriptors[property] = headlessjs.PropertyDescriptor{
+				Value: value, Writable: flagForStorageDescriptor(writable),
+				Enumerable: flagForStorageDescriptor(enumerable), Configurable: flagForStorageDescriptor(configurable),
 			}
-			storage.SetItem(property, descriptor.Value.String())
 			return true
 		},
 		OwnKeys: func(_ *headlessjs.Object) *headlessjs.Object {
