@@ -602,6 +602,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 			if cancel != nil {
 				cancel()
 			}
+			p.retireDetachedFrameRuntime(frame)
 		}
 	}()
 	if p.mainFrame == nil {
