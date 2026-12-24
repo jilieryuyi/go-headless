@@ -1,3 +1,13 @@
+## Stage 2592 — Align JavaScript Web Storage property descriptors (2026-12-24)
+
+- [x] Define Storage methods as writable/configurable but non-enumerable properties instead of enumerable assignments.
+- [x] Expose the `length` accessor as configurable and non-enumerable.
+- [x] Add regression coverage for Object.keys, method descriptors, length descriptor, and own-property visibility in existing `page_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% descriptor correction and focused regression-test authoring. Full Storage.prototype inheritance and Web IDL receiver semantics remain future work.
+
 ## Build-failure correction — update page pipeline DOM bridge test constructors (2026-12-24)
 
 - [x] Root cause: an additional 39 direct test/benchmark bridge constructions in the large existing `page_pipeline_test.go` retained the pre-Stage-2589 two-argument constructor signature.
