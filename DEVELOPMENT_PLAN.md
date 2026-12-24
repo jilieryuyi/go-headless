@@ -7244,11 +7244,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep all diagnostics in the existing `page_test.go`; no new test file.
 - [x] Run `TestChildFrameRemovalCancelsInFlightNavigation` and adjacent child-frame lifecycle tests as part of the reported full-suite pass.
 - [x] Verify the current detach path invalidates the navigation sequence and clears cancellation registration, as asserted by the passing regression.
-- [ ] Add an explicit server-handler cancellation acknowledgment; current regression verifies prompt navigation return but does not separately wait for the handler to observe request-context cancellation.
+- [x] Add an explicit server-handler cancellation acknowledgment in the existing `page_test.go`; the test now waits for the handler to observe `r.Context().Done()` after iframe detachment.
 - [x] Run adjacent child-frame removal, replacement, CSS import cancellation, parser Runtime retirement, and Page.Close tests as part of the reported full suite.
 - [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
 
-**Progress:** 80%. The existing lifecycle test passes according to the user's full-suite report and verifies detachment invalidates the active navigation and retires the committed Runtime. One additional assertion remains useful: explicitly wait for the HTTP handler to observe request-context cancellation.
+**Progress:** 90%. The existing lifecycle test now also waits for the HTTP handler to observe request-context cancellation, in addition to checking navigation return, sequence invalidation, and Runtime retirement. The new assertion still needs execution.
 
 **Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
 
@@ -7326,8 +7326,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Re-read the expanded raster clipping regression in `raster_test.go`; keep the 24-case coverage alongside existing clipping tests.
 - [x] Update Stages 2939–2944 to distinguish validations covered by the reported full-suite pass from any still-missing assertion.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed all tests on the current `main` revision; ignore all CI results.
-- [ ] Add an explicit server-handler acknowledgment to `TestChildFrameRemovalCancelsInFlightNavigation` proving that the in-flight HTTP request context is canceled at iframe detachment; keep it in `page_test.go`.
+- [x] Add an explicit server-handler acknowledgment to `TestChildFrameRemovalCancelsInFlightNavigation` proving that the in-flight HTTP request context is canceled at iframe detachment; keep it in `page_test.go`.
+- [ ] Run the updated focused child-frame cancellation test and `go test ./... -json -timeout=300s` against this commit; the user's full-suite pass predates this additional assertion.
 
-**Progress:** 85%. The user-reported full-suite pass closes the existing child-frame and raster regression validation items. Static inspection found one remaining precision improvement in the child-frame cancellation test: it waits for the navigation call to return but does not separately synchronize on the server handler observing request-context cancellation. No new test file is needed.
+**Progress:** 90%. The user-reported full-suite pass closes the existing child-frame and raster regression validation items. The missing server-handler cancellation acknowledgment has now been added to the existing `page_test.go`; the updated test and full suite still need to be run against this commit. No new test file was added.
 
-**Validation status:** Full suite reported passed by the user on `main`; not independently rerun in this session. CI results are intentionally ignored.
+**Validation status:** The full suite was reported passed by the user before the latest test-only commit. The newly added assertion has not yet been executed in this session. CI results are intentionally ignored.
