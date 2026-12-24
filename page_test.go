@@ -323,6 +323,66 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 	}
 }
 
+func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="stable"></iframe></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("navigate: %v", err)
+	}
+
+	main := page.MainFrame()
+	children := main.Children()
+	if len(children) != 1 { t.Fatalf("initial child count = %d, want 1", len(children)) }
+	stable := children[0]
+	doc := page.Document()
+	body := doc.QuerySelector("body")
+	if body == nil { t.Fatal("document body not found") }
+
+	var changes atomic.Int32
+	page.OnChange(func(got *Document) {
+		if got == doc { changes.Add(1) }
+	})
+	inserted, err := doc.CreateElement("iframe")
+	if err != nil { t.Fatal(err) }
+	if err := inserted.SetAttribute("id", "inserted"); err != nil { t.Fatal(err) }
+	if err := body.AppendChild(inserted); err != nil { t.Fatal(err) }
+
+	children = main.Children()
+	if len(children) != 2 { t.Fatalf("after insertion child count = %d, want 2", len(children)) }
+	if children[0] != stable { t.Fatal("unmodified iframe lost its Frame identity after sibling insertion") }
+	if children[1].Element() == nil {
+		t.Fatal("inserted iframe has no owner element")
+	}
+	if got, ok := children[1].Element().GetAttribute("id"); !ok || got != "inserted" {
+		t.Fatalf("inserted iframe id = %q, %v; want inserted", got, ok)
+	}
+
+	if err := body.RemoveChild(inserted); err != nil { t.Fatal(err) }
+	children = main.Children()
+	if len(children) != 1 || children[0] != stable {
+		t.Fatalf("after removal children = %d, stable identity retained = %v", len(children), len(children) == 1 && children[0] == stable)
+	}
+	if changes.Load() < 2 {
+		t.Fatalf("OnChange notifications = %d, want at least 2", changes.Load())
+	}
+
+	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	if got := main.Children(); len(got) != 0 {
+		t.Fatalf("closed page retained %d child frames", len(got))
+	}
+	if stable.Parent() != nil {
+		t.Fatal("closed page retained a parent link on a detached child frame")
+	}
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
