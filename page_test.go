@@ -195,6 +195,47 @@ func TestPageSessionStorageIsIndependentAndReleasedOnClose(t *testing.T) {
 	if first.SessionStorage() != nil { t.Fatal("closed page still exposes SessionStorage") }
 }
 
+func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/start" {
+			http.Redirect(w, r, "/final", http.StatusFound)
+			return
+		}
+		_, _ = w.Write([]byte("<html><body>main frame ready</body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	frame := page.MainFrame()
+	if frame == nil { t.Fatal("Page.MainFrame returned nil") }
+	if frame != page.MainFrame() { t.Fatal("Page.MainFrame did not return a stable handle") }
+	if !frame.IsMainFrame() { t.Fatal("Page.MainFrame handle is not marked as the main frame") }
+	if frame.Page() != page { t.Fatal("main frame does not reference its owning Page") }
+	if frame.URL() != "" || page.URL() != "" { t.Fatal("new main frame unexpectedly has a committed URL") }
+
+	if err := frame.Navigate(context.Background(), server.URL+"/start"); err != nil {
+		t.Fatalf("main-frame navigation: %v", err)
+	}
+	wantURL := server.URL + "/final"
+	if frame.URL() != wantURL { t.Fatalf("main frame URL = %q, want %q", frame.URL(), wantURL) }
+	if page.URL() != wantURL { t.Fatalf("Page URL = %q, want %q", page.URL(), wantURL) }
+	if got, err := page.Title(); err != nil {
+		t.Fatalf("read committed main-frame document: %v", err)
+	} else if got != "" {
+		t.Fatalf("unexpected document title = %q", got)
+	}
+
+	if err := page.Close(); err != nil { t.Fatal(err) }
+	if err := frame.Navigate(context.Background(), server.URL+"/final"); err == nil {
+		t.Fatal("main-frame navigation succeeded after the owning Page was closed")
+	}
+}
+
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
  browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
  first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
