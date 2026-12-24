@@ -2,7 +2,7 @@
 
 - [x] Add a Frame-owned navigation sequence and cancellation slot, independent from the Page main-frame navigation controller.
 - [x] Implement child Frame.Navigate for absolute HTTP(S) URLs using the existing bounded resource fetcher and document parser; preserve the parent Page Document and URL.
-- [x] Commit child Documents only if the same Frame remains attached and the navigation sequence is still current; reject detached frames and canceled caller contexts.
+- [x] Commit child Documents only if the same Frame remains attached and the navigation sequence is still current; rebuild nested Frame ownership on commit; reject detached frames and canceled caller contexts.
 - [x] Supersede prior navigation attempts within the same child Frame and cancel in-flight navigation when its iframe is detached or its Page closes. Preserve navigation for connected iframe reparenting.
 - [x] Add regression coverage in page_test.go for successful isolated child navigation, canceled/detached rejection, removal during an in-flight request, and same-frame navigation supersession.
 - [ ] Run focused Frame tests and go test ./... -json -timeout=300s after these Stage 2735 changes. The user's reported all-pass result applies to the preceding baseline; no CI result is used.
