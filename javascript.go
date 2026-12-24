@@ -3287,6 +3287,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 				{name: "documentElement", value: func(s FrameDocumentSnapshot) headlessjs.Value { if s.DocumentElement == nil { return headlessjs.Null() }; return elementValue(*s.DocumentElement) }},
 				{name: "body", value: func(s FrameDocumentSnapshot) headlessjs.Value { if s.Body == nil { return headlessjs.Null() }; return elementValue(*s.Body) }},
 			} {
+				property := property
 				getter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 					return property.value(documentSnapshot())
 				})
