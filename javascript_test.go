@@ -78,6 +78,9 @@ func TestBrowserEventLoopCloseDiscardsPendingWork(t *testing.T) {
 	if err := loop.performMicrotaskCheckpoint(context.Background()); err == nil {
 		t.Fatal("performMicrotaskCheckpoint after close succeeded")
 	}
+	if err := loop.waitForRuntimeJobs(context.Background()); err == nil {
+		t.Fatal("waitForRuntimeJobs after close succeeded")
+	}
 	if err := loop.enqueueTask(task); err == nil {
 		t.Fatal("enqueueTask after close succeeded")
 	}
