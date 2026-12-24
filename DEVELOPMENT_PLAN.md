@@ -1,3 +1,17 @@
+## Stage 2600 — Reject invariant-breaking non-configurable Storage Proxy definitions (2026-12-24)
+
+- [x] Identify that the Storage Proxy `defineProperty` trap could report success for a non-configurable virtual key that does not exist on the ordinary target, violating Proxy invariants.
+- [x] Reject non-configurable virtual named-property definitions until the implementation can materialize their complete descriptors on the target.
+- [x] Preserve configurable data-property behavior and existing Storage named/indexed access.
+- [x] Add focused regression checks for TypeError rejection and absence of the rejected virtual key in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Follow up by materializing non-configurable properties on the target and reflecting their descriptors, then audit `preventExtensions`/non-extensible target behavior.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2599 — Include non-enumerable symbols in Storage Proxy ownKeys (2026-12-24)
 
 - [x] Confirm the existing `Object.Symbols()` helper returns enumerable symbols only and is insufficient for Proxy `ownKeys` invariants.
