@@ -1910,3 +1910,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the two focused CSS tests after the package compiles; then continue case-sensitive custom-property name and multi-level invalid-value inheritance coverage.
 
 **状态：** CSS 两项测试均尚未真正执行；当前阻塞是本地 `page.go:1280` 编译错误，与远程 main 文件不匹配。不得把编译失败记作 CSS 回归失败或测试通过。CI 结果忽略。
+
+
+- [x] 追加核对 `TestCSSCustomPropertyNamesRemainCaseSensitive`：该用例已存在于远程 `css_test.go`（当前约第 5252 行）；本次报告的 `TestCSSCustomPropertyNamesAreCaseSensitive` 也存在（当前约第 12642 行）。两者都因 `page.go:1280` 的包级编译错误而未进入测试函数，不能据此判断大小写语义实现失败。
+- [ ] 等待本地 `page.go` 与远程 `main` 对齐或提供该文件第 1260–1290 行及 `git diff -- page.go`，再定位真实未使用变量；在此之前不对远程 `page.go` 做猜测性修改。
