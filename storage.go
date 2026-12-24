@@ -129,7 +129,8 @@ func canonicalStorageOrigin(rawURL string) (string, error) {
 		if parseErr != nil || parsedPort < 1 || parsedPort > 65535 {
 			return "", errors.New("goheadless: storage origin has an invalid port")
 		}
-		if (scheme == "http" && port == "80") || (scheme == "https" && port == "443") { port = "" }
+		port = strconv.Itoa(parsedPort)
+		if (scheme == "http" && parsedPort == 80) || (scheme == "https" && parsedPort == 443) { port = "" }
 	}
 	if port != "" { host = net.JoinHostPort(host, port) } else if strings.Contains(host, ":") { host = "[" + host + "]" }
 	return scheme + "://" + host, nil
