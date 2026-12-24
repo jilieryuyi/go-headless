@@ -1,3 +1,19 @@
+## Stage 2733 — Define the independent child-frame browsing-context boundary (2026-12-24)
+
+- [x] Reconcile the repeated CSS failure report against current `main`: the reported test name is absent; the corrected strict-list test is present. Treat the report as an old checkout/test binary until a failure from the exact current revision is supplied.
+- [x] Audit current `Frame` and `Page` ownership: all frames currently share one Page, one committed Document, one navigation controller, and one JavaScript runtime owner. Child Frame exposes only tree ownership/iframe element; child URL is empty and navigation is explicitly unsupported.
+- [x] Confirm `newDocument()` can provide a detached initial HTML Document, but it does not provide a child browsing context by itself: there is no frame-scoped runtime owner, resource pipeline transaction, base URL, lifecycle state, or independent cancellation.
+- [x] Define the first child-frame implementation boundary before adding public APIs: a Frame-scoped browsing context state must own Document, committed URL/base URL, lifecycle/closed state, navigation sequence/cancel function, runtime owner/generation, and loaded resources/errors. Page remains the top-level owner and supplies shared BrowserContext/client/pipeline services.
+- [x] Define commit/retirement invariants: a child navigation builds a candidate off to the side; only the still-attached Frame with the current navigation generation may commit; superseded candidates cancel and release resources; replacement closes the previous child runtime after commit; detaching a Frame cancels in-flight work and retires descendants; Page.Close recursively closes every frame context.
+- [x] Define origin and security invariant: child frames must not silently share the parent's JavaScript global or storage namespace; origin/base URL and same-origin access checks must be explicit before script-visible parent/child Window access is exposed.
+- [x] Define test placement: extend existing `page_test.go` Frame tests and existing navigation/runtime tests; do not create a new test file for the same Page/Frame module.
+- [ ] Implement the first vertical slice: initial about:blank child Document + frame-scoped state and lifecycle, then child navigation over the existing bounded resource loader, then independent JS realm. Keep child script execution and cross-frame DOM access unavailable until isolation contracts are enforced.
+- [ ] Add local-server tests for child navigation success/failure/cancellation/supersession, iframe removal during load, nested frame shutdown, and parent Page.Close; run focused and full Go tests locally. Ignore CI results.
+
+**Progress:** stale CSS report reconciliation 100%; child-frame ownership audit 100%; lifecycle/commit/isolation design 100%; child-frame runtime implementation 0%; child-frame navigation 0%; local Go verification 0%. No production code changes in this stage.
+
+---
+
 ## Stage 2732 — Reject stale CSS failure report and verify Frame mutation milestone (2026-12-24)
 
 - [x] Compare the supplied `TestCSSSelectorEscapedTagNamesAndSelectorListRecovery` name with current `main`: it is absent from `css_test.go`; current test is `TestCSSSelectorEscapedTagNamesAndInvalidSelectorList`.
