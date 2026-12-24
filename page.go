@@ -27,6 +27,7 @@ import (
 // Page represents one top-level browsing context.
 type Page struct {
 	browser      *Browser
+	browserContext *BrowserContext
 	client       *http.Client
 	pipeline     pagePipeline
 	userAgent    string
@@ -1158,6 +1159,11 @@ func (p *Page) Close() error {
 		p.browser.mu.Lock()
 		delete(p.browser.pages, p)
 		p.browser.mu.Unlock()
+	}
+	if p.browserContext != nil {
+		p.browserContext.mu.Lock()
+		delete(p.browserContext.pages, p)
+		p.browserContext.mu.Unlock()
 	}
 	close(closeDone)
 	return nil
