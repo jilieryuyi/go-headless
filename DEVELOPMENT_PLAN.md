@@ -5897,3 +5897,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete `go test ./... -json -timeout=300s` suite after focused validation. Ignore CI results.
 
 **Progress:** 75%. Static inspection found no fixed chain-length cap or clear parser defect in the path exercised by this 1,024-compound acceptance test. Runtime verification remains blocked by the local compile failure; no speculative production change was made.
+
+
+## Stage 2858 — :has() adjacent/general-sibling scope isolation (2026-12-24)
+
+- [x] Locate `TestCSSHasAdjacentAndGeneralSiblingScopeBranches` in the existing root `css_test.go`; keep it beside the related `:has()` sibling-scope and mixed-combinator regressions.
+- [x] Inspect the fixture's five matching outcomes: both branches, adjacent-only, general-sibling-only, neither, and a later adjacent match that must not satisfy the adjacent branch.
+- [x] Verify the test exercises both direct selector matching and computed-style cascade for the successful branch cases; no additional test file is needed.
+- [x] Recheck remote `main` `javascript.go` around the reported lines: owner construction declares `owner, ownerErr := ...`, checks `ownerErr`, and the later `err` is scoped by the `if` initializer. The reported `undefined: err` diagnostics do not match current remote source.
+- [ ] Reconcile the actual local test-runner checkout with `main` while preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run `TestCSSHasAdjacentAndGeneralSiblingScopeBranches` together with `TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches`, `TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion`, and the adjacent/general-sibling backtracking tests.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. The regression is present in the shared CSS test file and covers both matching and cascade behavior. Remote `main` already contains the JavaScript compile-scope correction; the supplied failure therefore points to a stale or different local checkout and does not establish a CSS regression. No speculative CSS change was made. Local checkout reconciliation and executable focused/full-suite validation remain pending.
