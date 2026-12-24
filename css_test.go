@@ -6805,6 +6805,36 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 }
 
 
+func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="anchor"><span class="child"></span></section>
+		<section id="other"><span class="child"></span></section>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		want bool
+	}{
+		{selector: `:is(:scope) > .child`, want: true},
+		{selector: `:where(:scope) > .child`, want: true},
+		{selector: `:not(:scope) > .child`, want: false},
+		{selector: `:is(:not(:scope)) > .child`, want: false},
+		{selector: `:is([data-value=":scope"]) > .child`, want: false},
+	}
+	for _, tc := range cases {
+		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
+		if !ok { t.Fatalf("parseCSSRelativeSelectorList(%q) failed", tc.selector) }
+		for _, id := range []string{"anchor", "other"} {
+			anchor := findCSSMatch(doc.root, "#"+id)
+			got := matchesCSSHas(anchor, selectors)
+			if got != tc.want {
+				t.Errorf("#%s:has(%s) = %v, want %v", id, tc.selector, got, tc.want)
+			}
+		}
+	}
+}
+
 func TestCSSHasNestedFunctionalPseudoMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="box" class="box">
