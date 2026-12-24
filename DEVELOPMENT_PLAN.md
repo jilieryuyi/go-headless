@@ -5780,3 +5780,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore CI results.
 
 **Progress:** 75%. The current remote parser contains the expected comment-aware boundaries along the selector-list pipeline, and the regression is already grouped in `css_test.go`. No speculative CSS change was made because the supplied invocation failed during package compilation. Focused and full-suite execution remain pending reconciliation of the local runner checkout.
+
+## Stage 2850 — Functional selector-list invalid UTF-8 recovery semantics (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode` in the existing `css_test.go`; keep it with the related functional selector-list recovery tests.
+- [x] Inspect the fixture's three contracts: forgiving `:is()` must discard an invalid UTF-8 branch and retain a valid sibling; `:has()` and `:not()` must not match by accepting an invalid branch.
+- [x] Trace raw identifier validation through `decodeCSSIdentifier`: malformed UTF-8 (`utf8.RuneError` with a one-byte decode) is rejected rather than silently normalized; class, type, pseudo-name, and attribute normalization paths consume that validation.
+- [x] Trace functional-list mode dispatch in `normalizeCSSCompound`: `:is()`/`:where()` use the forgiving `parseSelectorList`; `:not()` uses `parseCSSUnforgivingSelectorList`; `:has()` uses `parseCSSRelativeSelectorList` and rejects an invalid relative-list parse.
+- [x] Classify the supplied invocation accurately: package compilation fails at `javascript.go:459` and `javascript.go:498`, so the named CSS test never executes and provides no assertion-level evidence of an invalid-UTF8 regression.
+- [x] Verify remote `main` currently uses `ownerErr` for Runtime-owner construction and scopes the later `err` in the `owner.doForGeneration` if-initializer; do not reapply an already-present JavaScript fix.
+- [ ] Reconcile the actual local test-runner checkout with current `origin/main`, preserving local modifications; capture branch, HEAD, worktree status, and the exact local `javascript.go` source around the reported lines.
+- [ ] Run `TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode`, `TestCSSWhereForgivesInvalidUTF8BranchesWithoutAddingSpecificity`, and `TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics` together after synchronization.
+- [ ] If focused tests pass, run the full local `go test ./... -json -timeout=300s` suite. Ignore CI results.
+
+**Progress:** 75%. The existing regression is grouped with related CSS tests, and the source paths implementing the forgiving/unforgiving distinction have been traced. No CSS production change is justified by a test that never compiled. Local focused and full-suite verification remain blocked on reconciling the runner checkout.
