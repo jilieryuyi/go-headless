@@ -1,3 +1,17 @@
+## Stage 2560 — Add positive 143/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=143x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
 ## Stage 2559 — Add positive 142/3 exact-subnormal shared-edge coverage (2026-12-24)
 
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=142x/3.
@@ -6,7 +20,7 @@
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
 - [x] Fix build failure caused by stale duplicate test identifiers: Stage 2556 now names its 139/3 fixture correctly, and Stage 2557 names its 140/3 fixture correctly.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed; no test rerun performed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
