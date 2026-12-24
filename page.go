@@ -2910,14 +2910,12 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		return
 	}
 	for {
-		ownerStopped := false
 		if owner.executing.Load() {
 			select {
 			case <-owner.done:
 				// A stopped owner can retain a stale executing flag if shutdown
 				// races a waiter. Re-evaluate Page ownership instead of polling
 				// the already-closed done channel forever.
-				ownerStopped = true
 			case <-time.After(time.Millisecond):
 				continue
 			}
@@ -2937,11 +2935,6 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 			// A replacement owner is already idle; the old owner's stopped
 			// state must not delay dispatch on the current Page generation.
 		}
-		if ownerStopped && currentOwner == owner {
-			// The observed owner has exited. Its executing bit is no longer
-			// authoritative, so queued host notifications can be drained.
-		}
-
 		// No current Runtime owner is executing. Release the scheduling
 		// marker and drain the notifications retained across owner handoffs.
 		p.changeMu.Lock()
