@@ -6736,3 +6736,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. The invalid URL is proven to be a preflight recoverable fetch-job error, not a fetched/committed resource; its error event must be dispatched directly on the still-live parser owner. The owner shutdown trigger remains unresolved, so no speculative production change has been made. Go tests cannot be executed by the repository connector.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling`; `load async script "http://[::1": goheadless: commit async script "/bad-async.js": goheadless: page Runtime owner is closed`.
+
+
+## Stage 2909 — Preserve deferred budget rejection during concurrent async fetch (2026-12-25)
+
+- [x] Inspect `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: four async resources each reserve/commit `maxScriptBytes`; the deferred sibling has a one-byte body and must be rejected before commit because the aggregate is already at `maxTotalScriptBytes`.
+- [x] Trace the intended required-fetch ordering: after receiving the deferred response, `fetchRequiredAndPump` drains ready async completions, computes `remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes()`, and should return `errResourceBudgetExceeded` before committing or executing the deferred resource.
+- [x] Trace the observed failure: the deferred script reaches `execute`, where `eventLoop.enqueueTask` returns `browser event loop is closed`; this is a Runtime-owner cleanup symptom that masks the expected budget rejection.
+- [x] Verify `browserEventLoop.close` is called by the parser Runtime owner's cleanup handler, and enumerate the repository's explicit owner shutdown paths: candidate cleanup, Page.Close/Browser.Close, frame-session retirement, and failed session initialization.
+- [ ] Identify which shutdown path can run before this direct `executeDocumentScripts` test returns, given that its candidate cleanup and Browser cleanup are registered as test defers/cleanups.
+- [ ] Add a focused lifecycle assertion to distinguish parent-context cancellation, explicit owner.stop, and premature candidate/Page cleanup; then fix the common lifecycle cause without weakening aggregate budget validation.
+- [ ] Run this budget regression together with invalid-URL, async HTTP, deferred-fetch, and parser-blocking-fetch regressions, then run neighboring tests locally. Ignore all CI results.
+
+**Progress:** 45%. The expected aggregate-budget rejection point is confirmed and the observed error is downstream of premature parser event-loop shutdown. The explicit owner-close call responsible for that shutdown is not yet established; no speculative production change was made. The repository connector cannot execute Go tests.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`; got `load deferred script \"/defer.js\": script execution infrastructure failure: enqueue script task: browser event loop is closed`, expected `errResourceBudgetExceeded`.
