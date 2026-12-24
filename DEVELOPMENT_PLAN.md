@@ -1,3 +1,15 @@
+## Stage 2740 — Repair child parser-script limit integration (2026-12-24)
+
+- [x] Fix the reported `pagePipeline.maxScriptBytes` / `maxTotalScriptBytes` compile break: child Frame script preparation now uses the existing package-level `maxScriptBytes` and `maxTotalScriptBytes` limits, matching the parser-session policy instead of referencing nonexistent pipeline fields/default constants.
+- [x] Preserve per-script and aggregate inline/external source bounds; keep the existing Page pipeline fetcher and shared child-navigation ResourceBudget.
+- [x] Audit the current `main` version of `page_test.go`: it contains no `child.Eval` calls (the reported test errors appear to refer to a different/stale test revision). The current storage-origin regression uses inline child script execution and parent `page.Eval` only.
+- [ ] Await user-reported local `go test ./... -json -timeout=300s` result after the compile fix. Ignore all CI results.
+- [ ] If compilation succeeds, continue Stage 2739 scheduler extraction and same-origin cross-frame access isolation.
+
+**Progress:** reported page.go compile errors 100% addressed in source; test-file discrepancy audit 100%; local verification 0% pending user run.
+
+---
+
 ## Stage 2739 — Implement Frame-owned parser-script lifecycle and isolated child realms (2026-12-24)
 
 - [x] Add an independently owned parser-script Runtime to each committed child Frame; candidate Runtime contexts are separate from navigation contexts and are retired on failed candidates, successful replacement, frame detachment, parent-document replacement, and Page.Close. Do not reuse Page.jsOwner.
