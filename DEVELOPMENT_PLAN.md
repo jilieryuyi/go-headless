@@ -6201,3 +6201,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Static matching-path inspection supports the fixture's adjacency and general-sibling expectations and found no proven implementation defect. Runtime assertions remain unverified because the supplied command fails before test execution.
+
+
+## Stage 2878 — :has() linear combinators use deterministic matching (2026-12-24)
+
+- [x] Locate `TestCSSHasLinearCombinatorsUseDeterministicMatching` in the existing `css_test.go`; keep this regression beside the other `:has()` matching tests and do not create another test file.
+- [x] Confirm the supplied test report fails before test execution because the runner reports `undefined: err` at `javascript.go:459:9` and `:498:5`; the CSS assertions have not run.
+- [x] Inspect current remote `main`: `javascript.go` already uses the scoped `rejectionHandlerErr` and explicitly declared `runtimeNotifierErr`; the reported stale identifiers are not present in the current source snapshot. Do not introduce a speculative code change to already-correct source.
+- [x] Inspect the existing CSS regression: `.card:has(> .outer > .middle + .target)` must match the direct-child/descendant/adjacent-sibling chain, while the fixture containing an intervening `.gap` sibling must remain unmatched.
+- [x] Confirm the existing relative-selector matcher and neighboring mixed/leading sibling tests are colocated in `css_test.go`; preserve this organization.
+- [ ] Synchronize the external test-runner checkout to the exact current `main` commit and verify the stale JavaScript compilation diagnostics disappear.
+- [ ] Run this focused test and adjacent `:has()` linear, adjacent-sibling, general-sibling, and mixed-branch regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 62.5%. The regression is present and the current remote JavaScript source contains the corrected scoped error identifiers; static tracing agrees with the fixture's expected linear combinator behavior. The provided failure output is from a source snapshot that does not match current `main`, and executable verification remains outstanding. No unnecessary production or test-file changes were made.
