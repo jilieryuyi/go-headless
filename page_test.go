@@ -16968,3 +16968,96 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		if fetcher.calls != 0 { t.Fatalf("fetch calls = %d, want 0", fetcher.calls) }
 	})
 }
+
+
+// TestPageParserCommitMutationNotificationUsesSharedDrainer verifies that
+// parser-time mutations published at navigation commit cannot bypass an
+// already-running Page mutation notification callback.
+func TestPageParserCommitMutationNotificationUsesSharedDrainer(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/next" {
+			_, _ = w.Write([]byte(`<html><body><script>document.body.setAttribute('data-parser-commit', 'yes')</script></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte("<html><body><p>initial</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	firstDocument := page.Document()
+	firstCallbackStarted := make(chan struct{})
+	releaseFirstCallback := make(chan struct{})
+	secondCallbackStarted := make(chan struct{})
+	var callbackCount atomic.Int32
+	page.OnChange(func(*Document) {
+		switch callbackCount.Add(1) {
+		case 1:
+			close(firstCallbackStarted)
+			<-releaseFirstCallback
+		case 2:
+			close(secondCallbackStarted)
+		}
+	})
+
+	firstDispatchDone := make(chan struct{})
+	go func() {
+		page.notifyChange(firstDocument)
+		close(firstDispatchDone)
+	}()
+	select {
+	case <-firstCallbackStarted:
+	case <-time.After(2 * time.Second):
+		close(releaseFirstCallback)
+		t.Fatal("initial mutation observer callback did not start")
+	}
+
+	navigationDone := make(chan error, 1)
+	go func() {
+		navigationDone <- page.Navigate(context.Background(), server.URL+"/next")
+	}()
+	select {
+	case err := <-navigationDone:
+		if err != nil {
+			close(releaseFirstCallback)
+			t.Fatalf("navigate to parser-mutating document: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		close(releaseFirstCallback)
+		t.Fatal("navigation did not finish while the prior observer callback was blocked")
+	}
+
+	select {
+	case <-secondCallbackStarted:
+		close(releaseFirstCallback)
+		t.Fatal("parser-commit mutation callback bypassed the active notification drainer")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	close(releaseFirstCallback)
+	select {
+	case <-firstDispatchDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("initial notification drainer did not finish after callback release")
+	}
+	select {
+	case <-secondCallbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("parser-commit mutation was not dispatched after the active callback completed")
+	}
+	if got := callbackCount.Load(); got != 2 {
+		t.Fatalf("mutation callback count = %d, want 2", got)
+	}
+}
