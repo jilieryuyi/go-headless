@@ -1,3 +1,18 @@
+## Stage 2728 — Align legacy CSS selector-list recovery tests with strict top-level semantics (2026-12-24)
+
+- [x] Re-read the supplied four-failure report against current `main`; all three named failing test functions exist in the fetched current `css_test.go`, so this report is not the same stale test-name mismatch as Stage 2727.
+- [x] Confirm the production parser still enforces unforgiving top-level lists: `findCSSMatch` and stylesheet `parseCSS` use `parseCSSUnforgivingSelectorList`; the dedicated tests `TestFindCSSMatchRejectsInvalidTopLevelSelectorBranches`, `TestParseCSSRejectsInvalidTopLevelSelectorBranches`, and `TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches` explicitly lock this behavior.
+- [x] Rename/rewrite `TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover` as `TestCSSSelectorListRejectsEmptyMembersAndInvalidCombinators`; leading/trailing empty branches and invalid combinators now assert whole-list rejection.
+- [x] Rename/rewrite `TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches` as `TestCSSCombinatorInvalidSequencesRejectSelectorLists`; invalid branches are no longer expected to recover a valid sibling.
+- [x] Keep quoted/escaped comma coverage focused on delimiter handling: remove the contradictory unsupported-pseudo branch from the `text-decoration` rule while retaining quoted and escaped comma selectors and the separate valid multi-branch rule.
+- [x] Keep all coverage in the existing `css_test.go`; no new test file and no production parser change.
+- [ ] Run the three corrected focused tests plus `TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches`, `TestCSSSelectorListQuotedAndEscapedCommas`, and adjacent forgiving `:is()`/`:where()` tests from a clean checkout of the latest `main`.
+- [ ] Run `go test ./... -timeout=300s` locally after focused tests pass; ignore CI results and capture all failure names if any remain.
+
+**Progress:** failure/source reconciliation 100%; contradictory test expectation updates 100%; current-source post-edit audit 100%; focused Go execution 0%; full Go suite 0%. Production behavior intentionally unchanged.
+
+---
+
 ## Stage 2727 — Re-audit the reported CSS selector failure against the latest main sources (2026-12-24)
 
 - [x] Refresh the plan from `main`; the latest repository commit visible in the commit history is `39c804692d86a238a85140407e93111becd0a48b` (the immediately preceding source/test commits are `114b6cb727dc59d278e44720b23b8c7ea97ad2fd` and `cc8ea9fa817e710bb0660ac57e936e2b885d1865`).
