@@ -1184,7 +1184,13 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		}
 		child.page = p
 		child.parent = parent
-		child.origin = cloneURL(parent.origin)
+		// Reconciliation must preserve the origin of a retained browsing
+		// context after it commits its own navigation. Only initial or
+		// explicitly navigated about:blank documents inherit their creator's
+		// effective origin.
+		if child.url == "" || child.url == "about:blank" {
+			child.origin = cloneURL(parent.origin)
+		}
 		child.ownerElement = element
 		child.children = nil
 		child.detached = false
