@@ -1,3 +1,21 @@
+## Stage 2618 — Diagnose the external full-suite timeout without masking failures (2026-12-24)
+
+- [x] Reconcile the reported command settings: Go's `-timeout 300s` is 300 seconds, while the supplied runner report says the outer execution limit is 150 seconds. The observed failure is therefore an external process cutoff unless Go emits its own timeout panic first.
+- [x] Inspect the tracked Go package layout: 11 package directories contain Go source; 83 tracked Go test files are distributed across the root package (27), `js` (47), `js/file` (1), `js/ftoa` (2), `js/parser` (5), and `js/unistring` (1). This is inventory only and does not identify a slow test.
+- [x] Define bounded diagnostic runs so the runner can identify a package and last test instead of repeatedly losing the entire suite:
+  - `go test . -count=1 -v -timeout 120s`
+  - `go test ./js -count=1 -v -timeout 120s`
+  - `go test ./js/file ./js/ftoa ./js/parser ./js/unistring -count=1 -v -timeout 120s`
+  - `go test ./internal/html5/... -count=1 -v -timeout 120s`
+  - `go list ./...` to confirm the package list before running any remaining leaf packages individually.
+- [ ] Await the first diagnostic output. If a command reaches the outer 150-second cutoff, capture its final `=== RUN` line and package; if Go's own timeout fires, preserve the complete panic and goroutine dump. Do not infer deadlock from an outer cutoff.
+- [ ] Do not change test assertions, skip tests, increase timeouts, or claim a code-level fix without identifying evidence.
+- [x] Ignore CI results and keep all repository changes on `main`.
+
+**Implementation progress:** timeout classification and actionable package-level diagnosis documented (100%); root cause remains unverified pending command output. No tests were run through the GitHub editing interface.
+
+---
+
 ## Stage 2617 — Deleting inherited Storage members without deleting hidden keys (2026-12-24)
 
 - [x] Audit `DeleteProperty` for names that collide with inherited `Storage.prototype` members.
