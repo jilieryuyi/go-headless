@@ -2946,40 +2946,25 @@ func (p *Page) notifyChange(document *Document) {
 // current callback, then drains notifications on a host goroutine. This keeps
 // observer callbacks free to re-enter Page.Eval without deadlocking the owner.
 func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
-	if p == nil || owner == nil {
+	if p == nil {
 		return
 	}
+	// The supplied owner is only the trigger for deferred dispatch. It may
+	// already have been retired, so always gate delivery on the Page's
+	// currently published owner rather than waiting on the trigger's done
+	// channel or executing flag.
+	_ = owner
 	for {
-		// Always follow the Page's current owner before waiting. A navigation
-		// may replace the owner more than once while this drainer is parked.
 		p.ownerMu.Lock()
 		currentOwner := p.jsOwner
-		p.ownerMu.Unlock()
-		if currentOwner != nil && currentOwner != owner {
-			owner = currentOwner
-		}
-
-		if owner.executing.Load() {
-			select {
-			case <-owner.done:
-				// Owner shutdown can close done while leaving a stale executing
-				// flag. Re-read Page ownership and execution state on next pass.
-			case <-time.After(time.Millisecond):
-			}
-			continue
-		}
-
-		// Close the handoff window: do not release the pending-dispatch marker
-		// if a replacement owner appeared while the previous one became idle.
-		p.ownerMu.Lock()
-		latestOwner := p.jsOwner
-		if latestOwner != nil && (latestOwner != owner || latestOwner.executing.Load()) {
-			if latestOwner != nil {
-				owner = latestOwner
-			}
+		if currentOwner != nil && currentOwner.executing.Load() {
 			p.ownerMu.Unlock()
+			time.Sleep(time.Millisecond)
 			continue
 		}
+		// Keep ownerMu until the scheduling marker is released. This makes
+		// the idle-owner check and handoff decision atomic with publication
+		// of a replacement owner.
 		p.changeMu.Lock()
 		p.pendingChangeDispatch = false
 		p.changeMu.Unlock()
