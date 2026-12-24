@@ -1,3 +1,19 @@
+## Stage 2608 — Storage descriptor edge cases and timeout diagnosis (2026-12-24)
+
+- [x] Verify explicit JavaScript `undefined` is represented by a non-nil runtime Value and is distinct from an omitted descriptor `value` field; preserve the existing distinction in the Storage trap.
+- [x] Add regression coverage for explicit `undefined` on a virtual Storage property and verify the resulting Storage DOMString value and descriptor attributes.
+- [x] Add regression coverage confirming accessor descriptors are rejected for virtual Storage named properties, including both `Reflect.defineProperty` and `Object.defineProperty` behavior.
+- [x] Add a prototype-collision regression for defining an own configurable `toString` shadow and revealing the inherited method after deletion.
+- [ ] Await user-local execution of the focused Storage test group and full suite.
+- [ ] Diagnose the reported full-suite cutoff: the only supplied evidence is external termination after approximately 150 seconds, despite Go's 300-second timeout; no final test name, goroutine dump, or Go timeout panic was supplied. Do not attribute this to a specific test or alter coverage without evidence.
+- [ ] For localization, run focused Storage tests separately from package-wide tests and capture the final verbose test name if the external runner still terminates the process.
+- [ ] Next: audit Storage API behavior after `Object.preventExtensions` and target materialization, especially `clear`, `removeItem`, and descriptor-preserving writes.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% regression-test authoring and descriptor-boundary audit; runtime verification and timeout diagnosis pending.
+
+---
+
 ## Stage 2607 — Storage insertion order and descriptor synchronization (2026-12-24)
 
 - [x] Audit insertion ordering shared by Storage API writes and named-property assignment; both use the same ordered backing store.
