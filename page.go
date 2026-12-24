@@ -569,7 +569,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			headers := make(http.Header)
 			headers.Set("Accept", "*/*")
 			loaded, fetchErr := page.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
-				URL: cloneURL(scriptURL), Kind: ResourceKindScript, Initiator: "child-frame-script",
+				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
 				Order: order, Method: http.MethodGet, Header: headers, node: node,
 			}, maxScriptBytes, budget)
 			if fetchErr != nil {
