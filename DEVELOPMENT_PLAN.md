@@ -2293,3 +2293,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` and the focused async/defer/resource-commit regression group. Ignore CI results.
 
 **本次状态：** 已补齐两个 Runtime-backed async 生命周期测试的 BrowserContext/localStorage/sessionStorage 夹具，修复提交为 `4b8cb37`。本轮未执行 Go 测试；需从最新 `main` 重新构建后验证。
+
+## 2026-12-24 — Sequential async fallback DOMContentLoaded failure after fixture repair
+
+- [x] Re-inspect `TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded` in the latest remote `main` after commit `4b8cb37`.
+- [x] Verify its Page fixture now explicitly initializes `browserContext` with a non-nil `Browser` and localStorage map, and initializes page `sessionStorage` before calling `executeDocumentScripts`.
+- [x] Compare the supplied failure location (`page_pipeline_test.go:6066`) with the current target test start (line 6091): the test binary's source layout predates the committed fixture update. The reported localStorage initialization failure therefore comes from a stale/different source snapshot, not from the current checked-in fixture.
+- [x] Avoid duplicating the fixture change or altering production code: current `main` already contains the required initialization.
+- [ ] Synchronize the test runner checkout to the latest `origin/main` (including `4b8cb37`), rebuild the test executable, and rerun this exact test.
+- [ ] If the fresh build still reports an uninitialized context, inspect the actual Page/context passed into Runtime initialization and trace any overwrite or lifecycle mutation; otherwise continue with the async lifecycle regression group. Ignore CI results.
+
+**本次状态：** 当前 `main` 的目标测试夹具已正确初始化；失败日志的行号比当前目标测试起始行早 25 行，且错误发生于旧二进制所对应的 fixture 状态。暂不重复改代码，必须先同步并重建测试二进制以验证已提交修复。
