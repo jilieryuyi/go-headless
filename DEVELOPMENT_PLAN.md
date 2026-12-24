@@ -1,3 +1,19 @@
+## Stage 2587 — Isolate HTTP cookie state per BrowserContext (2026-12-24)
+
+- [x] Give every BrowserContext its own standard-library cookie jar.
+- [x] Reuse the browser's configured HTTP client settings and transport through a context-local client copy.
+- [x] Route every page and resource pipeline in a context through that context's client.
+- [x] Expose the context-owned jar through BrowserContext.CookieJar().
+- [x] Verify cookie sharing among pages in one context and isolation across contexts.
+- [x] Verify closing one context releases its jar reference without affecting another context.
+- [x] Add regression coverage to existing page_test.go; do not create a new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; validation pending user feedback. Cookie isolation covers HTTP client cookie state only; localStorage/sessionStorage, permissions, cache partitioning, and broader browser security isolation remain separate roadmap items.
+
+---
+
 ## Stage 2586 — Add BrowserContext lifecycle foundation (2026-12-24)
 
 - [x] Add BrowserContext as the owner of a page group.
