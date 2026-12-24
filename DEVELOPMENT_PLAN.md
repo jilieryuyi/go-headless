@@ -2191,3 +2191,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the deferred-fetch counterpart and adjacent parser-blocking/async lifecycle tests. Ignore all CI results.
 
 **本次状态：** 已修复目标测试缺少 Page 存储上下文的问题并提交到 `main`；尚未执行 Go 测试，运行验证待本地同步后进行。
+
+
+## 2026-12-24 — Async execution failure/microtask test reports missing BrowserContext during parser-session creation
+
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch` in current remote `main`.
+- [x] Confirm its Page fixture already initializes `browserContext` with a non-nil browser and localStorage map, and initializes `sessionStorage` before calling `newParserScriptExecutionSession`.
+- [x] Confirm the test proceeds to construct the parser script session explicitly; the reported failure at that call is inconsistent with the current checked-in Page fixture, rather than evidence of a missing initialization in current `main`.
+- [x] Preserve the test's async execution-error event and microtask assertions; do not add redundant fixture setup or change parser-session production behavior based on a stale binary report.
+- [ ] Synchronize local checkout to the latest `origin/main`, inspect/preserve local changes, and rebuild the test executable from that exact source (the supplied command uses a prebuilt `.test.exe`; its build provenance must be verified).
+- [ ] Re-run `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`. If the fresh binary still reports missing BrowserContext, inspect the exact compiled source and trace `newParserScriptExecutionSession`'s initialization path before editing.
+- [ ] After the isolated test reaches its intended assertions, run adjacent parser-blocking async error, microtask, and lifecycle tests. Ignore all CI results.
+
+**本次状态：** 当前远程测试夹具已经包含完整 BrowserContext/localStorage/sessionStorage；失败日志与已检查源码不一致。本轮仅记录复现与构建产物核验待办，不修改测试或生产代码。
