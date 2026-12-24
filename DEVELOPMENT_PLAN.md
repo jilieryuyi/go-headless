@@ -1,3 +1,15 @@
+## Stage 2635 — Correct cross-Page Web Storage named-property reads (2026-12-24)
+
+- [x] Triage `TestPageJavaScriptWebStorageContextAndPageIsolation`: same-origin `localStorage.getItem` sharing already works, but named property reads on the first Page's distinct Storage Proxy returned empty values after another Page updated the shared backing area. The Proxy `Get` trap checked incidental own properties on its Runtime-local target before consulting the shared Storage area, allowing a stale/undefined target value to mask the current shared entry.
+- [x] Change the Storage Proxy `Get` trap to preserve explicitly materialized descriptors and inherited interface members, then read virtual named properties from the shared Storage area before falling back to incidental own target properties. This keeps per-Page JS Proxy targets isolated while making same-origin named-property reads reflect cross-Page updates. Existing Proxy descriptor, preventExtensions, seal, and freeze behavior remains on the same implementation path.
+- [x] Correct missing-item assertions in the existing Web Storage tests in `page_test.go`: `Storage.getItem` correctly returns JavaScript `null`, and the established `Page.Eval("null")` contract exports that value as Go `nil` (the existing Eval contract test explicitly requires nil). The previous `fmt.Sprint(value) == "null"` expectations incorrectly contradicted that API contract. Assert nil directly for missing keys and origin-isolated storage; do not change JavaScript null semantics or Eval's Go return representation.
+- [ ] Validate `TestPageJavaScriptWebStorageContextAndPageIsolation` and `TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation` against the latest `main`. Confirm cross-Page named reads return `updated` and `from-page-a2`, while missing `getItem` values are Go nil. Then run adjacent Storage Proxy descriptor, enumeration, preventExtensions, seal/freeze, origin-isolation, and sessionStorage lifecycle regressions.
+- [ ] After user-run focused validation, update this stage's verification state. Do not use CI outcomes.
+
+**Implementation progress:** Proxy read ordering and existing Storage test assertions updated in `javascript.go` and `page_test.go`; no new files created. Implementation 100%, verification pending (0%).
+
+---
+
 ## Stage 2634 — Restore active Document mutation notification wiring (2026-12-24)
 
 - [x] Triage `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation`: the test body executes and Eval returns the expected JavaScript result, but the first old-document observer receives zero calls. Current `page.go` contains the queued-dispatch implementation (`notifyChange`, `flushPendingChanges`) and `document.go` exposes a separately synchronized `mutationObserver`; however, a full `main` source audit found that `setMutationObserver` is only called during Page.Close and is never installed when a navigation commits. Consequently DOM mutations in the active document never enter the Page queue. This is a missing observer-wiring defect, not a reason to weaken the reentrant-navigation assertions.
