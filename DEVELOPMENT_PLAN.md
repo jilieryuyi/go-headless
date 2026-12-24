@@ -1,5 +1,6 @@
 ## Stage 2754 — Expand the read-only iframe Document facade (2026-12-24)
 
+- [x] Fix the reported compile error in the iframe detach regression: `Page.Eval` returns `(Value, error)`, so discard the value explicitly when checking only the error.
 - [ ] Extend the owner-thread snapshot contract with `getElementById` and immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers.
 - [ ] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; define null behavior when either node is absent.
 - [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
