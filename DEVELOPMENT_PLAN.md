@@ -2069,3 +2069,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Continue auditing manually constructed Page fixtures that create parser sessions; distinguish tests that intentionally exercise initialization failures from tests that need a valid BrowserContext.
 
 **本次状态：** 六个测试夹具已补齐 BrowserContext/localStorage 与 sessionStorage，并已提交；脚本错误事件、HTTP 状态失败后的 async sibling 继续执行等行为断言尚待本地运行验证。
+
+
+## 2026-12-24 — Deferred-fetch failure report matches an already-fixed fixture
+
+- [x] Re-check `TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure` in current `main`. Its Page fixture at `page_pipeline_test.go:5397-5401` already initializes BrowserContext/localStorage and sessionStorage before parser-session creation.
+- [x] Compare the reported failing line with current source; the test log line number is offset from the current function location. The reported BrowserContext initialization error therefore comes from a stale/different local source snapshot, not the current committed fixture.
+- [ ] Synchronize the local checkout with the latest `origin/main` (currently `0fb4f5f6ed2feaa9950b65810440791c6d26174d`), first inspecting and preserving local modifications.
+- [ ] Rebuild and rerun `TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure` from that exact source. If the same error persists, compare the actual compiled checkout and fixture contents before changing code.
+- [ ] After the isolated test, run the neighboring deferred/async fetch tests. Do not infer successful deferred execution from fixture inspection alone.
+- [ ] Ignore CI results as requested.
+
+**本次状态：** 远程目标测试夹具已包含完整存储上下文；本次不重复修改测试或生产代码。实际测试验证待本地同步后执行。
