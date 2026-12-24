@@ -1,3 +1,17 @@
+## Stage 2735 — Add child Frame navigation transactions and detach cancellation (2026-12-24)
+
+- [x] Add a Frame-owned navigation sequence and cancellation slot, independent from the Page main-frame navigation controller.
+- [x] Implement child Frame.Navigate for absolute HTTP(S) URLs using the existing bounded resource fetcher and document parser; preserve the parent Page Document and URL.
+- [x] Commit child Documents only if the same Frame remains attached and the navigation sequence is still current; reject detached frames and canceled caller contexts.
+- [x] Supersede prior navigation attempts within the same child Frame and cancel in-flight navigation when its iframe is detached or its Page closes. Preserve navigation for connected iframe reparenting.
+- [x] Add regression coverage in page_test.go for successful isolated child navigation, canceled/detached rejection, and removal during an in-flight request.
+- [ ] Run focused Frame tests and go test ./... -json -timeout=300s after these Stage 2735 changes. The user's reported all-pass result applies to the preceding baseline; no CI result is used.
+- [ ] Next increment: load child-frame stylesheets/images/scripts through the bounded pipeline, then introduce a separate child JavaScript realm and frame-aware event lifecycle. Child-frame redirects are accepted by the fetcher but need dedicated redirect/commit tests.
+
+**Progress:** frame-owned navigation/cancellation state 100%; child document fetch/parse/commit 100%; detached/superseded commit guards 100%; removal/Page-close cancellation 100%; regression tests authored 100% / executed 0%; child subresources/scripts 0%; independent JS realm 0%.
+
+---
+
 ## Stage 2734 — Give child Frames isolated initial Documents and explicit detach lifecycle (2026-12-24)
 
 - [x] Extend each child Frame with its own initial about:blank Document and committed URL; the main Frame continues to delegate to the Page's active Document and URL.
@@ -5,7 +19,7 @@
 - [x] Mark removed child frames detached while preserving their last Document snapshot; connected reparenting continues to reuse the same Frame identity, while a detached iframe reinserted into the document receives a new Frame and a new initial Document.
 - [x] Recursively mark child Frames detached during Page.Close.
 - [x] Add lifecycle regression coverage to the existing page_test.go; no new test file.
-- [ ] Run the focused Frame lifecycle tests and the full Go suite locally against the latest main; this GitHub-only editing session cannot execute Go tests. Ignore all CI results.
+- [x] User-reported baseline verification: go test ./... -json -timeout=300s passed before Stage 2735 changes; CI results ignored.
 - [ ] Next increment: introduce child-frame navigation transaction state and cancellation, then connect candidate child Documents to the existing bounded resource loader. Keep child script execution and cross-frame Window/DOM access unavailable until per-frame runtime and origin isolation are implemented.
 
 **Progress:** child initial Document/URL 100%; public detached-state inspection 100%; detach/reinsert identity and Document isolation 100%; Page-close detachment 100%; regression tests authored 100% / executed 0%; child navigation/resource loading 0%; independent JS realm 0%. Production implementation committed; local Go verification pending.
