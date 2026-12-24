@@ -7097,10 +7097,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm the close/commit serialization boundary: Page.Close publishes page.closed under page.navigation.mu; child commit acquires frame.navigation.mu -> page.navigation.mu and checks !page.closed again while holding frameMu.
 - [x] Add TestChildFrameNavigationDoesNotCommitAfterPageClose beside the existing child-frame lifecycle tests in page_test.go. The test blocks candidate script execution, waits for the closed state to be published, then releases the candidate and asserts that it cannot replace the child Frame's active Document/URL or retain a parser Runtime.
 - [x] Keep the regression in the existing page_test.go; no new test file and no production API/test hook added.
+- [x] Assert the child Frame reports detached after Page.Close, in addition to preserving its pre-navigation Document/URL and rejecting candidate Runtime publication.
 - [ ] Run the focused Page.Close/child navigation lifecycle tests, including TestChildFrameNavigationOwnsAndRetiresParserRuntime, TestChildFrameRemovalCancelsInFlightNavigation, and TestChildFrameNavigationDoesNotCommitAfterPageClose.
 - [ ] Run the async script/microtask and async-before-window-load regressions in page_pipeline_test.go.
 - [ ] Run go test ./... -json -timeout=300s locally. Record local results only; ignore CI.
 
-**Progress:** 70%. Static control-flow review confirms the Page-close publication and child commit use a shared navigation mutex boundary, and the new regression holds an uncommitted candidate Runtime across that boundary to verify that close wins without publishing candidate state. The regression is committed but not yet executed. Runtime validation is outstanding; no test pass is claimed.
+**Progress:** 80%. Static control-flow review confirms the Page-close publication and child commit use a shared navigation mutex boundary. The deterministic regression now verifies that a held candidate cannot commit after close publication, that the pre-existing child Document/URL remain unchanged, that the child reports detached, and that no candidate session/cancel handle is published on the Frame. The regression is committed but not yet executed. Runtime validation is outstanding; no test pass is claimed.
 
 **Validation status:** GitHub source inspection only. A local clone/test attempt could not reach github.com because the execution environment has no DNS/network access. CI results are intentionally ignored.
