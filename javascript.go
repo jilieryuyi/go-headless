@@ -1947,10 +1947,17 @@ type browserAbortSignalState struct {
 	reason headlessjs.Value
 }
 
+type jsFrameDocumentFacade struct {
+	target *WindowProxy
+	generation uint64
+	object *headlessjs.Object
+}
+
 type jsDOMBridge struct {
 	frame                   *Frame
 	windowProxies           map[*xhtml.Node]*headlessjs.Object
 	windowProxyTargets      map[*xhtml.Node]*WindowProxy
+	documentFacades         map[*xhtml.Node]*jsFrameDocumentFacade
 	runtime                 *headlessjs.Runtime
 	localStorage            *Storage
 	sessionStorage          *Storage
@@ -1977,6 +1984,7 @@ func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorag
 	bridge := &jsDOMBridge{
 		windowProxies: make(map[*xhtml.Node]*headlessjs.Object),
 		windowProxyTargets: make(map[*xhtml.Node]*WindowProxy),
+		documentFacades: make(map[*xhtml.Node]*jsFrameDocumentFacade),
 		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
 		localStorage: localStorage, sessionStorage: sessionStorage,
 		elements: make(map[*xhtml.Node]*headlessjs.Object),
@@ -3216,6 +3224,48 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			b.windowProxies[element.node] = proxy
 			b.windowProxyTargets[element.node] = windowProxy
 			return proxy
+		}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+		if err := object.DefineAccessorProperty("contentDocument", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
+			if b.frame == nil || b.frame.page == nil { return headlessjs.Null() }
+			b.frame.page.syncFrameChildren(b.frame, b.document)
+			child := b.frame.page.frameForOwnerElement(element, b.frame)
+			if child == nil { return headlessjs.Null() }
+			target := child.WindowProxy()
+			caller := b.frame.WindowProxy()
+			if target == nil || caller == nil { return headlessjs.Null() }
+			_, generation, snapshotErr := target.DocumentSnapshotFor(caller)
+			if snapshotErr != nil || generation == 0 { return headlessjs.Null() }
+			if existing := b.documentFacades[element.node]; existing != nil &&
+				existing.target == target && existing.generation == generation {
+				return existing.object
+			}
+			facade := rt.NewObject()
+			state := &jsFrameDocumentFacade{target: target, generation: generation, object: facade}
+			queryAll := func(selector string) headlessjs.Value {
+				snapshots, err := target.QuerySelectorAllSnapshot(context.Background(), caller, generation, selector)
+				if err != nil { panic(rt.NewGoError(err)) }
+				values := make([]interface{}, 0, len(snapshots))
+				for _, snapshot := range snapshots {
+					node := rt.NewObject()
+					if err := node.Set("tagName", snapshot.TagName); err != nil { panic(err) }
+					if err := node.Set("id", snapshot.ID); err != nil { panic(err) }
+					if err := node.Set("textContent", snapshot.TextContent); err != nil { panic(err) }
+					values = append(values, node)
+				}
+				return rt.NewArray(values...)
+			}
+			if err := facade.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
+				requireArguments(call, 1, "Document.querySelectorAll")
+				return queryAll(call.Argument(0).String())
+			}); err != nil { panic(err) }
+			if err := facade.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
+				requireArguments(call, 1, "Document.querySelector")
+				matches := queryAll(call.Argument(0).String()).(*headlessjs.Object)
+				if matches.Get("length").ToInteger() == 0 { return headlessjs.Null() }
+				return matches.Get("0")
+			}); err != nil { panic(err) }
+			b.documentFacades[element.node] = state
+			return facade
 		}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	}
 
