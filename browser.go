@@ -287,8 +287,9 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	page := &Page{
 		browser:      b,
 		browserContext: c,
-		client:       c.client,
-		userAgent:    b.userAgent,
+		client:         c.client,
+		sessionStorage: NewStorage(),
+		userAgent:      b.userAgent,
 		renderConfig: b.renderConfig,
 		document:     doc,
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
