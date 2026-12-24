@@ -302,7 +302,7 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "true" { t.Fatalf("cross-origin contentDocument = %s, want true for null", got) }
 
-	if err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil { t.Fatal(err) }
 	value, err = page.Eval(context.Background(), `savedFrame.contentDocument === null`)
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "true" { t.Fatalf("detached contentDocument = %s, want true for null", got) }
