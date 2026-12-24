@@ -5,6 +5,7 @@
 - [ ] Extend the owner-thread snapshot contract with `getElementById` and immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers.
 - [ ] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; define null behavior when either node is absent.
 - [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
+- [x] Fix the reported cross-origin `contentDocument` regression by explicitly checking `target.SameOrigin(caller)` in the JavaScript getter before requesting a child Document snapshot; cross-origin access now fails closed to JavaScript `null` even if the snapshot path unexpectedly succeeds.
 - [ ] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation must produce a new facade and stale facade operations must fail.
 - [ ] Add focused integration coverage to the existing `page_test.go` for ID lookup, metadata, root/body snapshots, missing nodes, cross-origin denial, navigation replacement, and detach. Do not add a new test file.
 - [ ] Keep the facade read-only; defer mutation, live collections, events, layout, and arbitrary cross-Runtime objects until their owner-thread contracts are separately designed.
