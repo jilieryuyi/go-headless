@@ -2024,3 +2024,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the next failure occurs, classify it from the actual test body/stack rather than assuming a storage regression. Ignore CI results.
 
 **本次状态：** 测试夹具修复已提交到 `main`；未声称测试通过。继续复用 `page_pipeline_test.go`，不增加独立测试文件。
+
+
+## 2026-12-24 — Async/deferred cancellation test fixtures require initialized page storage
+
+- [x] Triage `TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches`: its synchronization waits for the async and deferred fetches to be active simultaneously. The test manually constructs `Page` without a `BrowserContext` or page `sessionStorage`, then calls `executeDocumentScripts` without supplying a parser session; that path creates the session internally and initializes localStorage before any fetch begins.
+- [x] Verify current `main/javascript.go`: `newParserScriptExecutionSession` obtains origin-scoped localStorage through `p.browserContext.LocalStorage(baseURL.String())` and initializes the page storage bridge before `executeDocumentScripts` starts asynchronous script fetch workers. An incomplete fixture therefore prevents the test from reaching the intended overlap assertion; it is not evidence that the production fetch scheduler serialized the two requests.
+- [x] Initialize BrowserContext/localStorage and page sessionStorage in the reported test's existing `page_pipeline_test.go` fixture.
+- [x] Apply the same fixture correction to adjacent `TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses`, which has the same manually constructed Page and internally created parser session.
+- [ ] Re-run both focused tests in the synchronized local checkout. Confirm both fetch paths enter the fetcher concurrently, then verify cancellation/owner-close joins all workers and commits no canceled resources. Remote GitHub editing cannot execute Go tests; validation remains pending.
+- [ ] Continue checking only directly adjacent cancellation/fetch-pump fixtures for the same omitted storage setup; do not change scheduler logic unless a fully initialized fixture reproduces a concurrency defect. Ignore CI results.
+
+**本次状态：** 两个相关测试夹具已补齐并提交到 `main`；生产并发调度逻辑未修改；无新增测试文件。
