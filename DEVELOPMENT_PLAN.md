@@ -3,8 +3,8 @@
 - [x] Fix the reported compile error in the iframe detach regression: `Page.Eval` returns `(Value, error)`, so discard the value explicitly when checking only the error.
 - [x] Recheck the repeated compiler diagnostic against `main` commit `21b9919456b6a31ebec6a1025ee556249059475d`: `page_test.go` now uses `_, err := page.Eval(...)` at the detach assertion, and a scan finds no remaining `if err := page.Eval(...)` single-result assignments. The repeated line-305 diagnostic therefore does not match the current `main` blob; require the test runner to build this commit or later before changing source again.
 - [x] Extend the owner-thread snapshot contract with `getElementById`: resolve the element on the child Runtime owner, revalidate origin/attachment/parser-session/Document generation, and return only a Go-owned `FrameElementSnapshot`; expose it on the parent-Runtime facade with `null` for a missing ID.
-- [ ] Extend the owner-thread snapshot contract with immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers.
-- [ ] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; define null behavior when either node is absent.
+- [x] Extend the owner-thread snapshot contract with immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers. Values are captured on the child Runtime owner and copied into a Go-owned snapshot.
+- [x] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; return `null` when either node is absent.
 - [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
 - [x] Add a browser-facing same-origin guard before child Document snapshot access. For committed network documents, compare tuple origins derived from the current committed Frame URLs as well as cached Frame origin state; retain `SameOrigin` for inherited `about:` documents. This closes the repeated regression where cached origin metadata alone did not deny a cross-origin child navigation.
 - [x] Fix the underlying Frame-tree reconciliation bug in both `syncFrameChildren` and `syncFrameTreeLocked`: each path previously overwrote a retained child Frame's effective origin with its parent's origin, even after the child committed a cross-origin navigation. Only initial/empty `about:blank` children now inherit during reconciliation; committed child origins are preserved.
@@ -12,10 +12,11 @@
 - [!] The earlier `TestIframeContentDocumentExposesRuntimeSafeFacade` diagnostic did not match the then-current `page_test.go` line layout and appeared to come from a pre-`8c710d1` snapshot. Since the iframe regression has now been extended again, treat any repeat as actionable only after confirming the runner built the latest `main` commit; do not infer source state from an old line number.
 - [ ] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation must produce a new facade and stale facade operations must fail.
 - [x] Add focused integration coverage to the existing `page_test.go` for `getElementById`, including a missing-ID `null` result; keep the regression in the existing iframe facade test.
-- [ ] Add focused integration coverage to the existing `page_test.go` for metadata, root/body snapshots, cross-origin denial, navigation replacement, and detach. Do not add a new test file.
+- [x] Add focused integration coverage to the existing `page_test.go` for metadata (`title`, `URL`, `readyState`), root/body snapshots, and stale metadata access after navigation; retain the tests in the existing iframe facade test.
+- [ ] Add focused integration coverage to the existing `page_test.go` for absent root/body nodes, cross-origin denial of individual snapshot getters, and detach. Do not add a new test file.
 - [ ] Keep the facade read-only; defer mutation, live collections, events, layout, and arbitrary cross-Runtime objects until their owner-thread contracts are separately designed.
 
-**Progress:** 15% implementation. The generation-checked owner-thread `getElementById` snapshot and parent-Runtime facade are implemented; immutable metadata and root/body snapshots remain pending. Scope remains limited to owner-marshalled, immutable snapshots; no child Runtime-owned values cross into the parent Runtime.
+**Progress:** 30% implementation. Generation-checked owner-thread snapshots now cover `getElementById`, immutable metadata (`title`, `URL`, `readyState`), and root/body elements; the parent-Runtime facade exposes read-only accessors and tests stale metadata after navigation. Missing-node, individual cross-origin getter, detach, and broader lifecycle coverage remain pending. No child Runtime-owned values cross into the parent Runtime.
 
 ---
 
