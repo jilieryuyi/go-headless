@@ -2050,6 +2050,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.mainFrame.origin = cloneURL(finalURL)
 	p.current = finalURL
 	p.jsGeneration = navigationSeq
+	// Keep frame reconciliation on a dedicated mutation hook. The parser
+	// session's onChange hook may defer observer delivery while its Runtime
+	// owner is executing, but iframe detachment must invalidate child work at
+	// the DOM mutation boundary.
+	doc.setMutationObserver(func() { p.reconcileFrameTreeAfterDOMMutation(doc) })
 	retiredFrames := p.syncFrameTreeLocked(doc)
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
@@ -3134,6 +3139,40 @@ func (p *Page) isClosed() bool {
 	closed := p.closed
 	p.navigation.mu.Unlock()
 	return closed
+}
+
+// reconcileFrameTreeAfterDOMMutation keeps iframe ownership in sync with
+// direct DOM API mutations even when the Runtime-owner notification path is
+// deferred. It deliberately does not dispatch Page.OnChange callbacks; those
+// remain owned by the normal notification queue.
+func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
+	if p == nil || document == nil {
+		return
+	}
+	reconcile := func() {
+		p.jsMu.Lock()
+		if p.document != document || p.isClosed() {
+			p.jsMu.Unlock()
+			return
+		}
+		retiredFrames := p.syncFrameTreeLocked(document)
+		p.jsMu.Unlock()
+		cancelDetachedFrameNavigations(retiredFrames)
+	}
+	// DOM mutations can originate inside Page.Eval, which holds jsMu for the
+	// duration of the Runtime request. Defer rather than self-deadlock there;
+	// ordinary host-side DOM mutations take the synchronous fast path.
+	if p.jsMu.TryLock() {
+		if p.document != document {
+			p.jsMu.Unlock()
+			return
+		}
+		retiredFrames := p.syncFrameTreeLocked(document)
+		p.jsMu.Unlock()
+		cancelDetachedFrameNavigations(retiredFrames)
+		return
+	}
+	go reconcile()
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
