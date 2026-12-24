@@ -596,9 +596,13 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			childResources = append(childResources, loaded)
 			page.notifyLoadedFrameResource(loaded, scriptURL, headers, f, sequence)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				runtimeCancel()
-				parserSession.owner.close()
-				return fmt.Errorf("goheadless: load child frame script %s: unexpected HTTP status %d", scriptURL.Redacted(), loaded.StatusCode)
+				httpErr := fmt.Errorf("%w: unexpected HTTP status %d for %s", errScriptHTTPStatus, loaded.StatusCode, scriptURL.Redacted())
+				if reportErr := parserSession.reportRecoverableScriptFailure(navigationCtx, pageScript{node: node}, httpErr); reportErr != nil {
+					runtimeCancel()
+					parserSession.owner.close()
+					return reportErr
+				}
+				continue
 			}
 			source = string(loaded.Body)
 			if loaded.FinalURL != nil { recordURL = cloneURL(loaded.FinalURL) }
