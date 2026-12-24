@@ -35,11 +35,23 @@
 - [x] Verify the atomic handoff: a mutation that increments before the commit swap is drained by commit; a mutation that increments after the swap rechecks `committed` and drains itself; a mutation observing committed initially notifies directly. Each path owns exactly one notification count.
 - [x] Confirm the Page host adapter routes all notifications through `Page.notifyChange`; the commit-time boolean only selects the host's synchronous/commit notification mode and does not install a second observer. The shared drainer serializes observer delivery.
 - [x] Add `TestParserSessionCommitNotificationHandoffConcurrentMutations` beside existing parser-session tests in `page_test.go`, racing 256 mutation callbacks against commit and asserting exactly one publication per mutation.
-- [ ] Run focused parser commit/notification tests and `go test ./... -json -timeout=300s` after commit `fbe1c3b`. The user's passing report predates this regression test commit. Ignore CI results.
+- [x] Run focused parser commit/notification coverage and `go test ./... -json -timeout=300s` after commit `fbe1c3b`; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 85%. The commit-boundary handoff and both production call sites have been audited; existing Page notification routing confirms all events share the single mutation drainer. A concurrent regression now covers exact-once publication across the boundary. Post-change local verification remains pending.
+**Progress:** 100%. The user confirmed that the full local Go test suite passed after the concurrent commit-boundary regression was added. No CI result was used.
 
 **Implementation commit:** `fbe1c3b` (concurrent parser commit notification regression).
+
+---
+
+## Stage 2772 — Audit Page mutation-drainer owner handoff linearization (2026-12-24)
+
+- [ ] Trace the complete handoff from `notifyChange` scheduling through `flushPendingChangesAfterOwner`, including owner replacement and shutdown while the waiter is polling.
+- [ ] Verify whether the idle-owner observation remains valid until observer callbacks begin, especially across releasing `ownerMu` and entering `flushPendingChanges`.
+- [ ] Check lock ordering among `ownerMu`, `changeMu`, `navigation.mu`, and Runtime-owner execution state; identify any lost wakeup, stale-owner dispatch, or callback-under-owner race.
+- [ ] Extend existing owner-replacement/drainer tests in `page_test.go` only if a concrete untested interleaving is found; avoid redundant coverage.
+- [ ] Run focused mutation-drainer tests and `go test ./... -json -timeout=300s` locally after any code/test changes. Ignore CI results.
+
+**Progress:** 0%. Initial inspection shows the waiter validates the currently published owner under `ownerMu`, clears the scheduling marker under `changeMu`, then releases `ownerMu` before starting the drainer. Audit whether this gap is safe under owner publication and execution transitions before modifying synchronization.
 
 ---
 
