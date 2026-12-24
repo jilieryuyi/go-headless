@@ -39,6 +39,8 @@ type Page struct {
 	jsGeneration uint64
 	jsMu         sync.Mutex
 	ownerMu      sync.Mutex
+	frameMu      sync.Mutex
+	mainFrame    *Frame
 	navMu        sync.Mutex
 	navSeq       uint64
 	navCancel    context.CancelFunc
@@ -53,6 +55,51 @@ type Page struct {
 	onChange     []func(*Document)
 	onRequest      []func(*http.Request, *http.Response)
 	onRequestError []func(*http.Request, error)
+}
+
+// Frame represents a browsing frame owned by a Page.
+ // The current engine exposes only the main frame; nested frame creation and
+ // iframe browsing contexts are not implemented yet.
+type Frame struct {
+	page *Page
+}
+
+// Page returns the Page that owns this frame.
+func (f *Frame) Page() *Page {
+	if f == nil { return nil }
+	return f.page
+}
+
+// IsMainFrame reports whether this is the Page's top-level frame.
+func (f *Frame) IsMainFrame() bool {
+	return f != nil && f.page != nil
+}
+
+// URL returns the frame's committed URL, or an empty string before navigation.
+func (f *Frame) URL() string {
+	if f == nil || f.page == nil { return "" }
+	return f.page.URL()
+}
+
+// Navigate performs navigation in this frame. For the currently supported
+// main frame this delegates to the owning Page's navigation transaction.
+func (f *Frame) Navigate(ctx context.Context, rawURL string) error {
+	if f == nil || f.page == nil {
+		return errors.New("goheadless: frame is not initialized")
+	}
+	return f.page.Navigate(ctx, rawURL)
+}
+
+// MainFrame returns the stable top-level Frame handle for this Page.
+// Nested frames are not supported yet.
+func (p *Page) MainFrame() *Frame {
+	if p == nil { return nil }
+	p.frameMu.Lock()
+	defer p.frameMu.Unlock()
+	if p.mainFrame == nil {
+		p.mainFrame = &Frame{page: p}
+	}
+	return p.mainFrame
 }
 
 // RenderConfig returns this page's rendering configuration by value.
