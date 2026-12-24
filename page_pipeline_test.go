@@ -5515,10 +5515,13 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{
-		fetcher: &recordingScriptFetcher{},
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if execution.Record.Scheduling == ScriptSchedulingDefer {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: &recordingScriptFetcher{},
+			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+				if execution.Record.Scheduling == ScriptSchedulingDefer {
 				execution.Source = `if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition"); lifecycle.push("defer:" + document.readyState);`
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
