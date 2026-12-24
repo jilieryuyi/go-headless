@@ -12680,10 +12680,14 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
 	}}
+	sibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/sibling.js"}, {Key: "async", Val: ""},
+	}}
 	inline := newScriptTextNode("globalThis.inlineScriptRan = true")
-	async.NextSibling, inline.PrevSibling = inline, async
+	async.NextSibling, sibling.PrevSibling = sibling, async
+	sibling.NextSibling, inline.PrevSibling = inline, sibling
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: async, LastChild: inline}
-	async.Parent, inline.Parent = body, body
+	async.Parent, sibling.Parent, inline.Parent = body, body, body
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
