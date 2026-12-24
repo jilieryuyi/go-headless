@@ -29,7 +29,7 @@ import (
 )
 
 // observedErrContext exposes the first Navigate context preflight so a test
-// can cancel while the caller is blocked on Page.navMu.
+// can cancel while the caller is blocked on Page.navigation.mu.
 type observedErrContext struct {
 	context.Context
 	firstErr chan struct{}
@@ -4880,16 +4880,16 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	deadline := time.Now().Add(time.Second)
 	for {
-		if !page.navMu.TryLock() {
+		if !page.navigation.mu.TryLock() {
 			if time.Now().After(deadline) {
 				unlockState()
-				t.Fatalf("could not inspect page close state within 1s; navMu remained locked; goroutines:\n%s", pageTestGoroutineDump())
+				t.Fatalf("could not inspect page close state within 1s; navigation.mu remained locked; goroutines:\n%s", pageTestGoroutineDump())
 			}
 			time.Sleep(time.Millisecond)
 			continue
 		}
 		closed := page.closed
-		page.navMu.Unlock()
+		page.navigation.mu.Unlock()
 		if closed {
 			break
 		}
@@ -5097,31 +5097,31 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	if err := page.Navigate(canceledCtx, server.URL+"/pre-canceled"); !errors.Is(err, context.Canceled) {
 		t.Fatalf("pre-canceled Navigate error = %v, want context.Canceled", err)
 	}
-	// Hold navMu after the first context check to force cancellation in the
+	// Hold navigation.mu after the first context check to force cancellation in the
 	// preflight-to-publication window using a real cancelable context.
 	raceBase, cancelRaceNavigation := context.WithCancel(context.Background())
 	raceCtx := &observedErrContext{Context: raceBase, firstErr: make(chan struct{})}
 	raceResult := make(chan error, 1)
-	page.navMu.Lock()
+	page.navigation.mu.Lock()
 	go func() {
 		raceResult <- page.Navigate(raceCtx, server.URL+"/canceled-before-publication")
 	}()
 	select {
 	case <-raceCtx.firstErr:
 	case <-time.After(2 * time.Second):
-		page.navMu.Unlock()
+		page.navigation.mu.Unlock()
 		cancelRaceNavigation()
 		t.Fatal("navigation did not reach its initial context check")
 	}
 	cancelRaceNavigation()
-	page.navMu.Unlock()
+	page.navigation.mu.Unlock()
 	select {
 	case raceErr := <-raceResult:
 		if !errors.Is(raceErr, context.Canceled) {
 			t.Fatalf("context canceled before intent publication error = %v, want context.Canceled", raceErr)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatal("navigation did not reject context canceled while waiting for navMu")
+		t.Fatal("navigation did not reject context canceled while waiting for navigation.mu")
 	}
 
 	releaseValidResponse()
@@ -7733,9 +7733,9 @@ func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
 
 	deadline := time.Now().Add(time.Second)
 	for {
-		page.navMu.Lock()
+		page.navigation.mu.Lock()
 		closed := page.closed
-		page.navMu.Unlock()
+		page.navigation.mu.Unlock()
 		if closed {
 			break
 		}
@@ -7885,7 +7885,7 @@ func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
 func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/fallback.js")
 	if err != nil { t.Fatal(err) }
-	page := &Page{navSeq: 1}
+	page := &Page{navigation: navigationController{sequence: 1}}
 	called := false
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
 		called = true
@@ -7908,7 +7908,7 @@ func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.
 func TestPageOnRequestRejectsMissingRequestURL(t *testing.T) {
 	validURL, err := url.Parse("https://example.test/recovered.js")
 	if err != nil { t.Fatal(err) }
-	page := &Page{navSeq: 1}
+	page := &Page{navigation: navigationController{sequence: 1}}
 	calls := 0
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
 		calls++
@@ -8259,7 +8259,7 @@ func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing
 func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/assets/app.css")
 	if err != nil { t.Fatal(err) }
-	page := &Page{navSeq: 7}
+	page := &Page{navigation: navigationController{sequence: 7}}
 	request := &http.Request{
 		Method: http.MethodGet,
 		URL: resourceURL,
@@ -8316,7 +8316,7 @@ func TestPageOnRequestReplayableRequestBodiesAreIsolated(t *testing.T) {
 			return io.NopCloser(bytes.NewBufferString(payload)), nil
 		},
 	}
-	page := &Page{navSeq: 7}
+	page := &Page{navigation: navigationController{sequence: 7}}
 	calls := 0
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(req *http.Request, response *http.Response) {
@@ -8357,7 +8357,7 @@ func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
 		Body: newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
-	page := &Page{navSeq: 9}
+	page := &Page{navigation: navigationController{sequence: 9}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("observer failure") },
 	}
@@ -8391,7 +8391,7 @@ func TestPageOnRequestKeepsSourceBodyOpenWhenReplayFails(t *testing.T) {
 		Body: requestBody,
 		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
 	}
-	page := &Page{navSeq: 10}
+	page := &Page{navigation: navigationController{sequence: 10}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(snapshot *http.Request, _ *http.Response) {
 			if snapshot.Body != requestBody { t.Error("failed replay unexpectedly replaced source body") }
@@ -8419,7 +8419,7 @@ func TestPageOnRequestErrorPanicClosesReplayableRequestSnapshots(t *testing.T) {
 		Body: newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
-	page := &Page{navSeq: 11}
+	page := &Page{navigation: navigationController{sequence: 11}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("observer failure") },
 	}
@@ -8458,7 +8458,7 @@ func TestPageOnRequestErrorBodiesAreIsolatedAcrossObservers(t *testing.T) {
 		Body: newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
-	page := &Page{navSeq: 12}
+	page := &Page{navigation: navigationController{sequence: 12}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("observer failure") },
 	}
@@ -8503,7 +8503,7 @@ func TestPageOnRequestErrorReentrantNavigationStopsDispatchAndClosesBodies(t *te
 		Body: newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
-	page := &Page{navSeq: 21}
+	page := &Page{navigation: navigationController{sequence: 21}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("trigger error dispatch") },
 	}
@@ -8512,9 +8512,9 @@ func TestPageOnRequestErrorReentrantNavigationStopsDispatchAndClosesBodies(t *te
 		func(snapshot *http.Request, _ error) {
 			firstCalls++
 			if snapshot.Body == request.Body { t.Error("error observer received source body") }
-			page.navMu.Lock()
-			page.navSeq++
-			page.navMu.Unlock()
+			page.navigation.mu.Lock()
+			page.navigation.sequence++
+			page.navigation.mu.Unlock()
 		},
 		func(*http.Request, error) { secondCalls++ },
 	}
@@ -8596,7 +8596,7 @@ func TestPageOnRequestErrorPanicStopsLaterHandlersAndClosesBodies(t *testing.T) 
 		Body: newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
-	page := &Page{navSeq: 22}
+	page := &Page{navigation: navigationController{sequence: 22}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("request observer failure") },
 	}
@@ -8647,7 +8647,7 @@ func TestPageOnRequestErrorMetadataIsolatedAcrossObservers(t *testing.T) {
 		PostForm: url.Values{"field": []string{"original-post-form"}},
 		TransferEncoding: []string{"chunked"},
 	}
-	page := &Page{navSeq: 23}
+	page := &Page{navigation: navigationController{sequence: 23}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("request observer failure") },
 	}
@@ -8708,7 +8708,7 @@ func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T
 		URL:          &url.URL{Scheme: "https", Host: "example.test", Path: "/upload"},
 		MultipartForm: form,
 	}
-	page := &Page{navSeq: 24}
+	page := &Page{navigation: navigationController{sequence: 24}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("request observer failure") },
 	}
@@ -8769,7 +8769,7 @@ func TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations(t *
 			File: map[string][]*multipart.FileHeader{},
 		},
 	}
-	page := &Page{navSeq: 25}
+	page := &Page{navigation: navigationController{sequence: 25}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(snapshot *http.Request, response *http.Response) {
 			snapshot.URL.Path = "/mutated"
@@ -8834,7 +8834,7 @@ func TestPageOnRequestErrorKeepsNonReplayableSourceBodyOpen(t *testing.T) {
 		Body: requestBody,
 		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
 	}
-	page := &Page{navSeq: 26}
+	page := &Page{navigation: navigationController{sequence: 26}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(*http.Request, *http.Response) { panic("request observer failure") },
 	}
