@@ -256,6 +256,48 @@ func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 	if got := value.String(); got != `[true,true,true,true]` { t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got) }
 }
 
+func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
+	parentServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
+	}))
+	defer parentServer.Close()
+	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body>child</body></html>`))
+	}))
+	defer childServer.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
+	value, err := page.Eval(context.Background(), `(() => {
+		globalThis.savedChildWindow = document.getElementById("child").contentWindow;
+		return JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin()]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := value.String(); got != `[false,true]` { t.Fatalf("initial contentWindow state = %s, want [false,true]", got) }
+
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), childServer.URL+"/cross-origin"); err != nil { t.Fatalf("navigate child cross-origin: %v", err) }
+	value, err = page.Eval(context.Background(), `JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin(), savedChildWindow.url])`)
+	if err != nil { t.Fatal(err) }
+	if got, want := value.String(), fmt.Sprintf(`[false,false,%q]`, childServer.URL+"/cross-origin"); got != want {
+		t.Fatalf("contentWindow after cross-origin navigation = %s, want %s", got, want)
+	}
+
+	oldProxy := child.WindowProxy()
+	if oldProxy == nil { t.Fatal("child Frame lost its WindowProxy before parent navigation") }
+	emptyParent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body>replacement</body></html>`))
+	}))
+	defer emptyParent.Close()
+	if err := page.Navigate(context.Background(), emptyParent.URL); err != nil { t.Fatalf("replace parent document: %v", err) }
+	if !oldProxy.Closed() { t.Fatal("child WindowProxy remained open after parent navigation detached its Frame") }
+}
+
 func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
