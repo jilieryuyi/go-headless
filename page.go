@@ -1119,6 +1119,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	var retiredFrames []*Frame
 	var previousSession *parserScriptExecutionSession
 	var previousRuntimeCancel context.CancelFunc
+	var committedGeneration uint64
 	page.frameMu.Lock()
 	attached = !page.closed && !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	if attached {
@@ -1134,6 +1135,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		} else {
 			f.documentGeneration++
 		}
+		committedGeneration = f.documentGeneration
 		f.document = doc
 		f.url = finalURL.String()
 		f.origin = cloneURL(finalURL)
@@ -1156,6 +1158,38 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	cancelDetachedFrameNavigations(retiredFrames)
 	if !attached {
 		return errors.New("goheadless: frame detached before navigation commit")
+	}
+	// Child Documents follow the same post-parse lifecycle boundary as the
+	// top-level Page: become interactive, dispatch DOMContentLoaded, then
+	// transition to complete and dispatch window load. Without these steps
+	// the child DOM facade remains permanently at readyState="loading".
+	frameIsActive := func() bool {
+		page.frameMu.Lock()
+		defer page.frameMu.Unlock()
+		return !page.closed && !f.detached &&
+			page.containsFrameLocked(page.mainFrame, f) &&
+			f.document == doc && f.documentGeneration == committedGeneration &&
+			f.parserSession == parserSession
+	}
+	if !frameIsActive() {
+		return nil
+	}
+	lifecycleContext, cancelLifecycle := context.WithTimeout(context.Background(), scriptExecutionLimit)
+	defer cancelLifecycle()
+	if err := parserSession.dispatchLifecycleEvent(lifecycleContext, "document", "DOMContentLoaded", "interactive"); err != nil {
+		if !frameIsActive() {
+			return nil
+		}
+		return fmt.Errorf("goheadless: dispatch child frame DOMContentLoaded: %w", err)
+	}
+	if !frameIsActive() {
+		return nil
+	}
+	if err := parserSession.dispatchLifecycleEvent(lifecycleContext, "window", "load", "complete"); err != nil {
+		if !frameIsActive() {
+			return nil
+		}
+		return fmt.Errorf("goheadless: dispatch child frame window load: %w", err)
 	}
 	return nil
 }
