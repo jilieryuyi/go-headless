@@ -14380,8 +14380,8 @@ func TestPageJavaScriptWebStorageLengthGetterReceiverCheck(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 
 	for _, source := range []string{
-		`Object.getOwnPropertyDescriptor(localStorage, 'length').get.call({})`,
-		`Object.getOwnPropertyDescriptor(sessionStorage, 'length').get.call(null)`,
+		`Object.getOwnPropertyDescriptor(Storage.prototype, 'length').get.call({})`,
+		`Object.getOwnPropertyDescriptor(Storage.prototype, 'length').get.call(null)`,
 	} {
 		if _, evalErr := page.Eval(context.Background(), source); evalErr == nil {
 			t.Errorf("Eval(%q) succeeded; want incompatible Storage receiver error", source)
