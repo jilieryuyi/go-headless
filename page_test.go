@@ -19105,3 +19105,70 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 	}
 	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
 }
+
+
+// Stage 2804: shutdown during a child stylesheet fetch must cancel the
+// outstanding subresource and leave the last committed child Document intact.
+func TestPageCloseCancelsInFlightChildStylesheetNavigation(t *testing.T) {
+	stylesheetStarted := make(chan struct{})
+	stylesheetCanceled := make(chan struct{})
+	var startedOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/blocked.css'></head><body>candidate</body></html>")
+		case "/blocked.css":
+			startedOnce.Do(func() { close(stylesheetStarted) })
+			<-r.Context().Done()
+			close(stylesheetCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-stylesheetStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("child stylesheet request did not start")
+	}
+
+	if err := page.Close(); err != nil { t.Fatalf("Page.Close during child stylesheet fetch: %v", err) }
+	select {
+	case <-stylesheetCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the in-flight child stylesheet request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("child navigation succeeded after Page.Close canceled its stylesheet") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after stylesheet cancellation")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled stylesheet navigation replaced the last committed child snapshot")
+	}
+	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
+}

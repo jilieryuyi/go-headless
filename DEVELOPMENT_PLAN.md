@@ -5166,3 +5166,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and capture complete package-level output if it exits without test events. Ignore all CI results.
 
 **Progress:** 80%. Concurrent Close coverage is committed to main; local execution and diagnosis of the reported exit-1 result remain pending.
+
+
+## Stage 2804 — Cancel child stylesheet loading during Page shutdown (2026-12-24)
+
+- [x] Add a child-navigation regression that blocks on an external stylesheet after the candidate HTML response has been parsed.
+- [x] Verify Page.Close cancels the outstanding stylesheet HTTP request.
+- [x] Verify the child navigation returns an error and cannot replace the previously committed Document/URL.
+- [x] Verify the child Frame is detached and keep the test beside the existing Page.Close regressions in page_test.go.
+- [ ] Run the focused Stage 2804 test locally.
+- [ ] Run go test ./... -json -timeout=300s locally and capture complete output for any package-level failure. Ignore all CI results.
+
+**Progress:** 80%. Child stylesheet cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
