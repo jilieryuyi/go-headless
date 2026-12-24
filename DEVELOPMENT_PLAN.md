@@ -1,3 +1,17 @@
+## Stage 2696 — Concurrent resource batch and hierarchical byte-budget audit (2026-12-24)
+
+- [x] Trace `fetchResourceBatch`: sequential fallback for fetchers without explicit concurrency opt-in; bounded worker count for opted-in fetchers; fixed result slots preserve request order; empty successful responses are rejected.
+- [x] Verify cancellation semantics: workers check context before each fetch, the batch joins all workers, completed responses remain available, and unfinished slots receive the context error.
+- [x] Trace `ResourceBudget.Reserve`: negative/overflow reservations are rejected; local limit is checked before parent reservation; parent reservation occurs before child usage is published; recursive parent accounting uses a one-way child-to-parent lock order.
+- [x] Cross-check existing `page_pipeline_test.go` coverage for bounded concurrency/order, cancellation with completed-result retention and zero active workers, local+navigation limits under concurrent reservations, nested ancestor accounting, and concurrent reservation limits.
+- [x] Confirm no concrete implementation defect from source and assertion review; avoid speculative production changes and retain the current consolidated test file.
+- [ ] Run the focused batch/budget tests locally, including `TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder`, `TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending`, `TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently`, `TestNestedChildResourceBudgetsAccountForEveryAncestor`, and `TestResourceBudgetConcurrentReservationsStayWithinLimit`.
+- [ ] Run the full resource loader and navigation pipeline groups, then the full Go suite, once an exact local checkout is available.
+
+**Implementation progress:** concurrent batch source audit 100%; hierarchical budget source audit 100%; regression assertion cross-check 100%; executable verification 0% (local checkout/network blocker remains; CI ignored and no test pass is claimed).
+
+---
+
 ## Stage 2695 — Runtime-owner completion and shutdown invariant audit (2026-12-24)
 
 - [x] Trace `pageRuntimeOwner.run` initialization, request dispatch, wake handling, completion application, interruption watchers, and deferred shutdown cleanup in `runtime_owner.go`.
