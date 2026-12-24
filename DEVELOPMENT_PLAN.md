@@ -2304,3 +2304,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the fresh build still reports an uninitialized context, inspect the actual Page/context passed into Runtime initialization and trace any overwrite or lifecycle mutation; otherwise continue with the async lifecycle regression group. Ignore CI results.
 
 **本次状态：** 当前 `main` 的目标测试夹具已正确初始化；失败日志的行号比当前目标测试起始行早 25 行，且错误发生于旧二进制所对应的 fixture 状态。暂不重复改代码，必须先同步并重建测试二进制以验证已提交修复。
+
+## 2026-12-24 — Required-fetch-wins aggregate source-budget test missing Runtime storage fixture
+
+- [x] Inspect `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` in current remote `main`.
+- [x] Confirm this test still constructed a Runtime-backed Page with only `pipeline`; unlike the adjacent revalidation test, it had no BrowserContext/browser/localStorage or page sessionStorage.
+- [x] Trace the reported error: candidate Runtime owner initialization fails before the required defer fetch, concurrent async fetches, aggregate byte accounting, or resource-commit assertions execute.
+- [x] Add the minimal BrowserContext (non-nil Browser and initialized localStorage map) plus `NewStorage()` sessionStorage to this test fixture.
+- [x] Preserve the fetch delays, aggregate budget expectations, fast required defer resource commit assertion, and worker-join assertion; keep the test in `page_pipeline_test.go`.
+- [ ] Run `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` from a fresh checkout synchronized to latest `main`.
+- [ ] Run both source-budget regressions (required-fetch-wins and concurrent-async revalidation) plus async/defer resource commit tests from the same fresh build. Ignore CI results.
+
+**本次状态：** 这是当前 `main` 中另一个真实遗漏的 Runtime 测试夹具；已补齐 BrowserContext/localStorage/sessionStorage，修复提交为 `a09dfb5`。未执行 Go 测试，需从最新源码重建后验证。
