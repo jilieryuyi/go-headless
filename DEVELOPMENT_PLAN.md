@@ -5924,3 +5924,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. The test is already grouped in `css_test.go`, and static tracing confirms the intended quoted-string handling in the tokenizer. The supplied failure is a package compile failure from a checkout that does not match current remote `main`; it does not demonstrate a CSS parser assertion failure. No production code or duplicate test file was added. Local checkout reconciliation and focused/full-suite execution remain pending.
+
+
+## Stage 2860 — :has() comment-aware forgiving recovery (2026-12-24)
+
+- [x] Locate `TestCSSHasCommentForgivingRecovery` in the existing root `css_test.go`; keep both subtests adjacent to the other :has() comment/parser regressions.
+- [x] Inspect the valid-recovery case: a complete CSS comment contains comma, closing-parenthesis, and unsupported-pseudo-looking text; it must be ignored while the later valid `:has()` relative branch remains matchable.
+- [x] Inspect the malformed-input case: an unterminated comment inside `:has()` must invalidate the containing selector and must not emit a partial CSS rule.
+- [x] Trace comment handling through `splitCSSInternal` (comments skipped before delimiter/block processing), `tokenizeCSSSelector` (comments skipped outside quoted strings), `skipCSSComment` (unterminated comments consume input to EOF), and `parseCSSRelativeSelectorList` (all relative branches are required to be valid).
+- [x] Confirm the supplied invocation fails before test execution with package compile errors at local `javascript.go:459:9` and `:498:5`; it provides no assertion result for either subtest.
+- [x] Recheck remote `main` JavaScript source: Runtime-owner initialization declares/checks `ownerErr`; later `err` is introduced by the `if` initializer, so the reported diagnostics do not match the current remote file.
+- [ ] Reconcile the local test-runner checkout with remote `main` while preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test together with `TestCSSHasCommentDelimitersInsideAttributeStrings`, comment-boundary functional selector tests, and malformed/unterminated comment recovery tests.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Both intended recovery cases are present in the existing CSS test file. Static tracing shows comment contents are skipped before selector-list delimiters and malformed comments consume the remainder, while the enclosing functional block remains unclosed and is rejected. No CSS production change is justified by the supplied output because compilation stops before the test. Local checkout reconciliation and executable focused/full-suite validation remain pending.
