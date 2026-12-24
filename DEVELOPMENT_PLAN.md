@@ -2527,3 +2527,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run adjacent cross-top-level import cache, fragment deduplication, redirect canonicalization, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
 
 **本次状态：** 当前 `main` 的跨文档样式表导入复用测试已采用共享初始化 helper；失败点仍是导航前的 BrowserContext 初始化，且报告早于 fixture 修复。保留测试和生产逻辑，fresh build 与 Go 测试待验证。
+
+
+## 2026-12-24 — Shared CSS import cache across top-level stylesheets failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets` in current `main` (approximately line 4067; supplied runner reports line 4057).
+- [x] Confirm its Page setup uses `newInitializedPipelineTestPage(t, client, "css-import-shared-top-level-cache-test")` before Navigate.
+- [x] Reconfirm the shared helper creates a Browser with `New(WithHTTPClient(client))`, creates the Page through `browser.NewPage()`, registers Browser cleanup, and only then replaces the test pipeline.
+- [x] Review test intent: a shared import referenced from two top-level stylesheets is fetched once; both import positions remain represented in the expanded rule set; parent declarations and shared font-size all survive computed-style evaluation.
+- [x] Compare the 14:40:21 +08:00 report with the later fixture normalization. Current `main` already uses the initialized helper; the reported localStorage/BrowserContext error occurs before any stylesheet fetch/cache/cascade execution and predates that correction.
+- [x] Preserve the fixture and production cache implementation; no additional test file or duplicate helper change is warranted.
+- [ ] Sync runner checkout to exact latest `main`, rebuild the test binary, and rerun `TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets`.
+- [ ] If a fresh build still fails during localStorage initialization, capture its exact commit and trace BrowserContext lifecycle into parser-session setup. If navigation proceeds, verify shared request count, four expanded rules, and computed styles.
+- [ ] After the focused test passes, run adjacent cross-document import reuse, fragment deduplication, redirected canonical import reuse, and CSS cascade tests in `page_pipeline_test.go`. Ignore CI results.
+
+**本次状态：** 当前 `main` 的跨顶层样式表共享导入缓存测试已采用完整初始化 helper；报告仍停留在导航前 BrowserContext 初始化，且时间早于 fixture 标准化。保留现有测试和生产实现，fresh build 与 Go 测试验证待执行。
