@@ -1,3 +1,15 @@
+## Stage 2639 — Handle parser sessions without a document URL (2026-12-24)
+
+- [x] Diagnose `TestParserScriptExecutionSessionDoesNotRecordFailedScript`: its valid standalone parser-session fixture passes a nil base URL, but Runtime initialization unconditionally called `baseURL.String()`, panicking before the script-execution assertion.
+- [x] Preserve origin-scoped BrowserContext LocalStorage when an absolute document URL is available.
+- [x] For a standalone parser session with no document URL, initialize an isolated in-memory Storage area for that Runtime instead of dereferencing nil or inventing a shared origin.
+- [ ] Rebuild latest `main` and run `TestParserScriptExecutionSessionDoesNotRecordFailedScript`; verify the expected script-execution error is returned and the failed script is not recorded.
+- [ ] Run adjacent parser-session tests that pass nil and non-nil base URLs, including parser error-event dispatch and session scheduling/size validation.
+
+**Implementation progress:** nil-URL storage initialization corrected in `javascript.go`; no test fixture weakening or new test file. Source update 100%, fresh-build verification pending (0%).
+
+---
+
 ## Stage 2638 — Exclude initial parser construction from Page.OnChange (2026-12-24)
 
 - [x] Diagnose `TestPageOnChangeObservesDOMMutations`: the Page mutation observer was attached before `parserExecution.commitChanges()`. Committing the candidate therefore replayed the initial HTML parser's queued mutations through `OnChange`, in addition to the two explicit post-navigation DOM mutations in the test.
