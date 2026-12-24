@@ -5255,3 +5255,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally; capture complete output and diagnose any package-level failure or timeout. Ignore CI results.
 
 **Progress:** 90%. Added deterministic coverage for shutdown during an actively executing post-commit child lifecycle handler, including the commit-success boundary and suppression of the later window load event. Static source audit confirms Page.Close retires detached Frame Runtime owners; local test execution remains pending.
+
+
+## Stage 2811 — Replace child Runtime while its lifecycle handler is active (2026-12-24)
+
+- [x] Audit the child commit path: the new parser session is installed under the frame-tree lock, then the previous Runtime owner is retired after releasing navigation/frame locks.
+- [x] Add `TestChildFrameNavigationReplacesRuntimeDuringDOMContentLoaded` to the existing `page_test.go` lifecycle regression group.
+- [x] Exercise replacement while the previous Document's DOMContentLoaded handler is executing a non-terminating JavaScript loop.
+- [x] Assert the replacement navigation completes, the previous committed navigation retains its successful commit result, and the new Document/URL remain active.
+- [ ] Run the focused Stage 2804–2811 child-frame cancellation and Runtime replacement regressions locally.
+- [ ] Diagnose the reported `go test ./... -json -timeout=300s` timeout with package/test-level output; rerun locally if an execution environment is available. Ignore CI results.
+
+**Progress:** 70%. Added a regression for retiring an old child Runtime during active post-commit lifecycle execution. The reported full-suite timeout is recorded as unresolved; no local test execution is available in this GitHub-only workflow.
