@@ -1998,32 +1998,23 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	if b.storageAreas == nil { b.storageAreas = make(map[*headlessjs.Object]*Storage) }
 	if b.storageTargets == nil { b.storageTargets = make(map[*headlessjs.Object]*headlessjs.Object) }
 	if b.materializedStorageKeys == nil { b.materializedStorageKeys = make(map[*headlessjs.Object]map[string]bool) }
-	// A Storage area is shared by multiple page-local Proxy objects. Keep
-	// non-extensible proxies' materialized named properties coherent when a
-	// different page mutates the same backing Storage area through its API.
-	syncMaterializedKey := func(storage *Storage, key string, exists bool, value string) {
-		for receiver, receiverStorage := range b.storageAreas {
-			if receiverStorage != storage || !b.materializedStorageKeys[receiver][key] { continue }
-			target := b.storageTargets[receiver]
-			if target == nil { continue }
-			if exists {
-				_ = target.Set(key, b.runtime.ToValue(value))
-				continue
-			}
-			if err := target.Delete(key); err == nil {
-				delete(b.materializedStorageKeys[receiver], key)
-			}
+	syncMaterializedKey := func(receiver *headlessjs.Object, key string, exists bool, value string) {
+		target := b.storageTargets[receiver]
+		if target == nil || !b.materializedStorageKeys[receiver][key] { return }
+		if exists {
+			_ = target.Set(key, b.runtime.ToValue(value))
+			return
+		}
+		if err := target.Delete(key); err == nil {
+			delete(b.materializedStorageKeys[receiver], key)
 		}
 	}
-	syncMaterializedKeys := func(storage *Storage) {
-		for receiver, receiverStorage := range b.storageAreas {
-			if receiverStorage != storage { continue }
-			target := b.storageTargets[receiver]
-			if target == nil { continue }
-			for key := range b.materializedStorageKeys[receiver] {
-				if err := target.Delete(key); err == nil {
-					delete(b.materializedStorageKeys[receiver], key)
-				}
+	syncMaterializedKeys := func(receiver *headlessjs.Object) {
+		target := b.storageTargets[receiver]
+		if target == nil { return }
+		for key := range b.materializedStorageKeys[receiver] {
+			if err := target.Delete(key); err == nil {
+				delete(b.materializedStorageKeys[receiver], key)
 			}
 		}
 	}
@@ -2063,7 +2054,7 @@ func (b *jsDOMBridge) installStorageInterface() error {
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
 		key, value := call.Argument(0).String(), call.Argument(1).String()
 		storage.SetItem(key, value)
-		syncMaterializedKey(storage, key, true, value)
+		syncMaterializedKey(call.This.(*headlessjs.Object), key, true, value)
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
@@ -2071,13 +2062,13 @@ func (b *jsDOMBridge) installStorageInterface() error {
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
 		key := call.Argument(0).String()
 		storage.RemoveItem(key)
-		syncMaterializedKey(storage, key, false, "")
+		syncMaterializedKey(call.This.(*headlessjs.Object), key, false, "")
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("clear", func(call headlessjs.FunctionCall) headlessjs.Value {
-		storage := storageForReceiver(call, "clear")
-		storage.Clear()
-		syncMaterializedKeys(storage)
+		receiver := call.This.(*headlessjs.Object)
+		storageForReceiver(call, "clear").Clear()
+		syncMaterializedKeys(receiver)
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("key", func(call headlessjs.FunctionCall) headlessjs.Value {
