@@ -5243,7 +5243,8 @@ func TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake(t *testing.T) {
 	const generation = uint64(101)
 	wakeExecuting := make(chan bool, 1)
 	var owner *pageRuntimeOwner
-	owner, err := newPageRuntimeOwnerForGeneration(
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
 		context.Background(),
 		generation,
 		nil,
