@@ -1,5 +1,7 @@
 
-## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
+## Stage 2758 —
+
+- [x] Fix the test-build error reported on 2026-12-24: `Document` has no `Body()` method; update the re-entrant Eval assertion to obtain the body via the supported `Document.QuerySelector("body")` API and fail clearly if absent. Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
 - [x] Audit the Stage 2757 implementation on current `main`: `flushPendingChanges` protects its own queue with `changeDispatchRunning`, but the uncontended branch of `notifyChange` still calls `notifyChangeSync` directly without acquiring that ownership.
 - [x] Identify the uncovered interleaving: a host-side synchronous observer callback can be running while a subsequent Runtime-owner request begins; the latter can schedule a pending-queue drainer because the synchronous callback does not own `changeDispatchRunning`.
@@ -9,7 +11,7 @@
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 70% implementation and regression authoring. `notifyChange` now routes the uncontended synchronous path through the same single-drainer queue, and `page_test.go` contains `TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest` to block the direct callback while a second Runtime-owner request submits another mutation. Both changes are committed on `main`; focused and full local Go test execution remain pending.
+**Progress:** 75% implementation and regression authoring. `notifyChange` routes the uncontended synchronous path through the shared single-drainer queue. The test-build failure caused by calling the nonexistent `Document.Body()` API is fixed by using `Document.QuerySelector("body")`; focused and full local Go test execution remain pending.
 
 ---
 
