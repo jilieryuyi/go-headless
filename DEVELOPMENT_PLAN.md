@@ -4541,3 +4541,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run both owner-handoff regression tests and the async panic regression locally, then run the full Go test command. Local execution is not available in this environment.
 
 **Progress:** Repeated-owner handoff implementation and regression test are committed; runtime verification remains pending.
+
+## Runtime owner execution-start coordination audit
+
+- [x] Trace the suspected `executing` check window in `notifyChange` against Runtime owner request, wake, and completion dispatch.
+- [x] Confirm that ordinary Page.Eval requests hold `jsMu` across the owner request, while `notifyChangeSync` must acquire `jsMu` before snapshotting the active Document and synchronizing frames. This serializes the Eval/request-start window and means an atomic `executing` recheck alone would not improve that path.
+- [ ] Trace and verify the wake-handler and host-completion mutation paths separately. They execute on the owner goroutine without an evident `jsMu` acquisition in the owner loop; do not add a shared lock until callback lock ordering and observer re-entry have been proven safe.
+- [ ] Add a deterministic regression for any confirmed overlap using the existing `page_test.go`; keep the owner tests grouped there.
+- [ ] Run focused tests and the full Go test suite locally when a Go execution environment is available.
+
+**Progress:** The broad race hypothesis is narrowed: Eval is already serialized by `jsMu`; async wake/completion callback startup remains the unresolved boundary. No production change is justified until those callback paths and their lock ordering are traced.
