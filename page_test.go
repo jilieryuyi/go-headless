@@ -18557,6 +18557,8 @@ func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/nested":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>grandchild</p></body></html>")
 		case "/replacement":
 			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
 		default:
@@ -18584,6 +18586,14 @@ func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 	if grandchild.IsDetached() {
 		t.Fatal("grandchild unexpectedly detached before ancestor navigation")
 	}
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+	grandchildSession := grandchild.parserSession
+	if grandchildSession == nil || grandchildSession.owner == nil || grandchild.runtimeCancel == nil {
+		t.Fatal("grandchild did not retain its committed parser Runtime")
+	}
+	grandchildOwnerDone := grandchildSession.owner.done
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatalf("replacement child Navigate: %v", err)
 	}
@@ -18592,6 +18602,14 @@ func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 	}
 	if grandchild.Parent() != nil {
 		t.Fatal("detached grandchild retained a parent Frame")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("detached grandchild retained its parser Runtime")
+	}
+	select {
+	case <-grandchildOwnerDone:
+	default:
+		t.Fatal("ancestor replacement did not stop the grandchild Runtime owner")
 	}
 	if got := len(grandchild.Children()); got != 0 {
 		t.Fatalf("detached grandchild retained %d child Frames", got)
