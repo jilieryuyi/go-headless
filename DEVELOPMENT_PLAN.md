@@ -27,15 +27,16 @@
 
 ## Stage 2753 — Specify a Runtime-safe iframe Document facade (2026-12-24)
 
-- [ ] Trace the lifecycle and synchronization guarantees of child Frame parser Runtime owners, including whether child navigation and parent-side DOM access can overlap.
-- [ ] Choose a single owner for each child Document operation; parent Runtime callbacks must marshal requests rather than touch child Runtime values or caches directly.
+- [x] Trace child Frame lifecycle: each child owns a `parserSession` and `runtimeCancel`; detachment clears both under `frameMu` and retires the parser session after releasing the lock.
+- [x] Trace child navigation: navigation has a per-Frame sequence/cancel context and commits a replacement Document; parent-side bridge access can occur while child navigation is in flight, so a facade must validate both attachment and active-Document generation at operation time.
+- [x] Choose the child Document's owner as the only executor of child Runtime operations; parent Runtime callbacks must marshal requests rather than touch child Runtime values or caches directly.
 - [ ] Define facade identity: repeated same-origin reads in one parent Runtime return a stable wrapper for the current child Document; successful child navigation invalidates the old wrapper and exposes a new one.
 - [ ] Define stale-wrapper behavior after navigation, detach, parent navigation, and Page close; stale wrappers must not regain access if the iframe node is reinserted.
 - [ ] Define which Document/Node/Element methods can be safely proxied initially and which require deferred support; do not claim full browser Document compatibility prematurely.
 - [ ] Add focused tests to `page_test.go` only after the owner-marshalling contract is implemented; cover reentrancy, cancellation, and concurrent navigation as well as origin checks.
 - [ ] Run focused and full Go tests; ignore all CI results.
 
-**Progress:** 0% implementation; introduced as the next design milestone based on the Stage 2752 Runtime-ownership audit.
+**Progress:** lifecycle/owner audit and initial execution-boundary decision 40%; facade contract, marshalling, invalidation, and tests pending. No cross-Runtime JS values are exposed.
 
 ---
 
