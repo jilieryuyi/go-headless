@@ -10,7 +10,8 @@
 - [x] User-reported full `go test ./... -json -timeout=300s` passed after child stylesheet and recursive `@import` support.
 - [x] Load child `<img>` and CSS `background-image` resources after the child stylesheet cascade is prepared; decode images into the child Document using the same navigation byte budget and bounded batch fetch.
 - [x] Add per-frame `Resources()` and `ResourceErrors()` snapshots for the latest committed child navigation.
-- [x] Add regression coverage for child inline images, CSS background images, decoded image retention, and per-frame resource snapshots in `page_test.go`.
+- [x] Add regression coverage for child inline images, CSS background images, decoded image retention, per-frame resource snapshots, and non-fatal HTTP image errors in `page_test.go`.
+- [x] Expose `Page.Resources()` and delegate main-frame `Frame.Resources()` / `Frame.ResourceErrors()` to the existing page-level navigation snapshots.
 - [ ] Run focused child resource tests and full `go test ./... -json -timeout=300s` on the updated `main` revision.
 - [ ] Next: strengthen resource error/observer semantics, then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
 
