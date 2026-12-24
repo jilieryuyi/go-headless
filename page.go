@@ -70,7 +70,8 @@ type navigationController struct {
 type Frame struct {
 	page     *Page
 	parent   *Frame
-	children []*Frame
+	children     []*Frame
+	ownerElement *Element
 }
 
 // Page returns the Page that owns this frame.
@@ -91,6 +92,15 @@ func (f *Frame) Children() []*Frame {
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return append([]*Frame(nil), f.children...)
+}
+
+// Element returns the iframe element that owns this child frame.
+// The main frame has no owner element.
+func (f *Frame) Element() *Element {
+	if f == nil || f.page == nil || f.IsMainFrame() {
+		return nil
+	}
+	return f.ownerElement
 }
 
 // IsMainFrame reports whether this is the Page's stable top-level frame.
@@ -129,6 +139,28 @@ func (p *Page) MainFrame() *Frame {
 		p.mainFrame = &Frame{page: p}
 	}
 	return p.mainFrame
+}
+
+// syncFrameTreeLocked rebuilds child frame nodes from the committed document.
+// The caller must hold p.navigation.mu; this method acquires p.frameMu.
+func (p *Page) syncFrameTreeLocked(doc *Document) {
+	if p == nil || doc == nil {
+		return
+	}
+	p.frameMu.Lock()
+	defer p.frameMu.Unlock()
+	if p.mainFrame == nil {
+		p.mainFrame = &Frame{page: p}
+	}
+	p.mainFrame.children = nil
+	for _, element := range doc.GetElementsByTagName("iframe") {
+		child := &Frame{
+			page:         p,
+			parent:       p.mainFrame,
+			ownerElement: element,
+		}
+		p.mainFrame.children = append(p.mainFrame.children, child)
+	}
 }
 
 // newChildFrame attaches a frame node to an existing frame in this Page's
@@ -642,6 +674,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.jsOwner = owner
 	p.ownerMu.Unlock()
 	p.document = doc
+	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
 	p.current = finalURL
 	p.status = resource.StatusCode
