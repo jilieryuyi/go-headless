@@ -11681,7 +11681,13 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 			}
 		})
 	}
-	defer releaseAll()
+	defer func() {
+		for path, release := range releaseByPath {
+			if !released[path] {
+				close(release)
+			}
+		}
+	}()
 	fetchReleases := make(map[string]<-chan struct{}, len(releaseByPath))
 	for path, release := range releaseByPath {
 		fetchReleases[path] = release
@@ -11731,22 +11737,47 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		t.Fatalf("start async fetches: %v", err)
 	}
 
+	released := make(map[string]bool, len(releaseByPath))
+	releaseStarted := func(paths []string) {
+		for _, path := range paths {
+			if !released[path] {
+				close(releaseByPath[path])
+				released[path] = true
+			}
+		}
+	}
 	deadline := time.After(time.Second)
 	for {
 		fetcher.mu.Lock()
-		started := len(fetcher.fetchStartedPaths)
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
 		fetcher.mu.Unlock()
-		if started == len(releaseByPath) {
+		if len(started) >= maxConcurrentScriptFetches {
+			releaseStarted(started)
 			break
 		}
 		select {
 		case <-deadline:
 			close(release)
-			t.Fatal("all six async fetch workers did not start")
+			t.Fatal("initial async fetch workers did not start")
 		case <-time.After(time.Millisecond):
 		}
 	}
-	releaseAll()
+	deadline = time.After(time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		fetcher.mu.Unlock()
+		if len(started) == len(releaseByPath) {
+			releaseStarted(started)
+			break
+		}
+		select {
+		case <-deadline:
+			close(release)
+			t.Fatal("remaining async fetch workers did not start after the first batch completed")
+		case <-time.After(time.Millisecond):
+		}
+	}
 	deadline = time.After(time.Second)
 	for len(owner.completions) != 6 {
 		select {
