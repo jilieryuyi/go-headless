@@ -6154,3 +6154,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the full local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Static tracing supports the valid escape and malformed-input expectations, but execution remains blocked before the test starts. No speculative production change was made.
+
+## Stage 2875 — :has() rejects an entire selector containing an invalid attribute branch (2026-12-24)
+
+- [x] Locate `TestCSSHasInvalidAttributeBranchRejectsWholeSelector` in the existing `css_test.go`; preserve the current test-file organization.
+- [x] Confirm the supplied run fails before test execution because the external checkout reports stale `javascript.go:459:9` and `:498:5` undefined-`err` errors.
+- [x] Re-fetch current remote `main/javascript.go`; verify the fetched file contains `rejectionHandlerErr` and `runtimeNotifierErr`, and the reported line locations do not match this source snapshot.
+- [x] Trace stylesheet rule admission: `parseCSS` calls `parseCSSUnforgivingSelectorList` and skips a rule unless its entire header parses successfully.
+- [x] Trace unforgiving outer list handling: `parseCSSUnforgivingSelectorList` requires every top-level selector branch to parse as exactly one selector; invalid branches cannot be silently retained as partial rules.
+- [x] Trace :has() relative-list handling: `parseCSSRelativeSelectorList` rejects any empty or invalid relative branch, and each compound passes through `normalizeCSSCompound`.
+- [x] Trace the malformed attribute suffix `[data-state="ready" bogus]`: `parseCSSAttributeSelector` permits only the supported operator/value/optional-flag grammar and rejects extra suffix tokens such as `bogus`; normalization propagates failure to the enclosing :has() and rule.
+- [x] Verify the fixture's two invalid `section:has(...)` rules are skipped independently and the subsequent valid `#after` rule remains eligible for parsing.
+- [ ] Synchronize the external test runner to the current remote `main`; verify compilation succeeds against the fetched `javascript.go`.
+- [ ] Run this focused test and adjacent :has() invalid-branch / unforgiving-list tests locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Static control-flow tracing supports whole-selector rejection and recovery to the following valid rule. The supplied report does not execute this test, so runtime behavior remains unverified; no speculative production edit was made.
