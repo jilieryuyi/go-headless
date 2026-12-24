@@ -1,3 +1,15 @@
+## Stage 2619 — Fix Storage isolation test short-declaration build error (2026-12-24)
+
+- [x] Trace the reported `page_test.go:14625:13: no new variables on left side of :=` to the Storage context/page-isolation regression test.
+- [x] Reuse the `value` and `err` variables already declared earlier in the same test scope; change the later frozen-Storage evaluation from `value, err :=` to `value, err =`.
+- [x] Keep the regression in the existing `page_test.go` Storage test group; do not add a test file or change assertions.
+- [x] Commit the correction directly to `main`; ignore CI results.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`. No Go tests were executed through the GitHub editing interface.
+
+**Implementation progress:** reported compile error corrected (100%); build/test verification pending user feedback.
+
+---
+
 ## Stage 2618 — Diagnose the external full-suite timeout without masking failures (2026-12-24)
 
 - [x] Reconcile the reported command settings: Go's `-timeout 300s` is 300 seconds, while the supplied runner report says the outer execution limit is 150 seconds. The observed failure is therefore an external process cutoff unless Go emits its own timeout panic first.
