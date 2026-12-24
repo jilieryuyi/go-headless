@@ -7105,3 +7105,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Static control-flow review confirms the Page-close publication and child commit use a shared navigation mutex boundary. The deterministic regression now verifies that a held candidate cannot commit after close publication, that the pre-existing child Document/URL remain unchanged, that the child reports detached, and that no candidate session/cancel handle is published on the Frame. The regression is committed but not yet executed. Runtime validation is outstanding; no test pass is claimed.
 
 **Validation status:** GitHub source inspection only. A local clone/test attempt could not reach github.com because the execution environment has no DNS/network access. CI results are intentionally ignored.
+
+## Stage 2932 — Assert child Runtime owner shutdown on iframe removal (2026-12-25)
+
+- [x] Reuse the `secondOwnerDone` channel already captured by `TestChildFrameNavigationOwnsAndRetiresParserRuntime` for the committed child Runtime.
+- [x] After removing the iframe, assert both Frame Runtime fields are cleared and the owner `done` channel is already closed; this checks actual owner goroutine termination rather than only pointer cleanup.
+- [x] Keep the assertion in the existing Frame lifecycle test in `page_test.go`; no new test file or test-only production hook.
+- [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, `TestChildFrameNavigationDetachesNestedDescendantFrames`, `TestPageCloseRetiresCommittedChildFrameRuntime`, and the Page.Close/commit-boundary regressions locally.
+- [ ] Run the focused async script/microtask regressions in `page_pipeline_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 65%. The direct child detach regression now verifies that iframe removal synchronously stops the committed Runtime owner, complementing existing coverage for Runtime replacement, retained Frame identity during unrelated parent mutation, nested descendant retirement, and Page.Close. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
