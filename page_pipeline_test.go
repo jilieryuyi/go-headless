@@ -890,11 +890,15 @@ func TestNavigateFailsWhenExternalStylesheetCannotBeLoaded(t *testing.T) {
 
 	client := server.Client()
 	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
+	previous := page.Document()
+	if previous == nil {
+		t.Fatal("new Page did not initialize its initial document")
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
 		t.Fatal("Navigate succeeded despite an HTTP error loading an external stylesheet")
 	}
-	if page.Document() != nil {
-		t.Fatal("failed stylesheet candidate unexpectedly committed its document")
+	if got := page.Document(); got != previous {
+		t.Fatal("failed stylesheet navigation replaced the previously active document")
 	}
 }
 
