@@ -18461,3 +18461,90 @@ func TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *test
 		t.Fatal("Page.Close did not detach the child Frame")
 	}
 }
+
+
+func TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><p>parent</p><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>child candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("initial parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	childLockHeld := make(chan struct{})
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		// Pause the child after parsing, before it can enter its commit section.
+		child.navigation.mu.Lock()
+		close(childLockHeld)
+		return nil
+	})
+	childResult := make(chan error, 1)
+	go func() { childResult <- child.Navigate(context.Background(), server.URL+"/child") }()
+	select {
+	case <-childLockHeld:
+	case <-time.After(2 * time.Second):
+		t.Fatal("child parser script did not reach the commit boundary")
+	}
+
+	parentResult := make(chan error, 1)
+	go func() { parentResult <- page.Navigate(context.Background(), server.URL+"/replacement") }()
+	deadline := time.After(2 * time.Second)
+	for {
+		doc := page.Document()
+		if doc != nil {
+			if element := doc.QuerySelector("p"); element != nil && element.TextContent() == "replacement" {
+				break
+			}
+		}
+		select {
+		case <-deadline:
+			child.navigation.mu.Unlock()
+			t.Fatal("parent replacement did not commit while child commit lock was held")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	child.navigation.mu.Unlock()
+
+	select {
+	case err := <-childResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after its iframe was removed by parent replacement")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("child navigation did not finish after parent replacement")
+	}
+	select {
+	case err := <-parentResult:
+		if err != nil {
+			t.Fatalf("parent replacement Navigate: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("parent replacement did not finish after child lock was released")
+	}
+	if !child.IsDetached() {
+		t.Fatal("old child Frame was not detached by parent replacement")
+	}
+	if got := page.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("active parent content = %q, want replacement", got)
+	}
+}
