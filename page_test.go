@@ -15215,3 +15215,49 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 		t.Fatal("child frame was not marked detached")
 	}
 }
+
+
+func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
+	slowStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/slow":
+			close(slowStarted)
+			<-r.Context().Done()
+		case "/fast":
+			_, _ = w.Write([]byte("<html><body><p>fast</p></body></html>"))
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	slowResult := make(chan error, 1)
+	go func() { slowResult <- child.Navigate(context.Background(), server.URL+"/slow") }()
+	select {
+	case <-slowStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("slow child navigation did not start")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/fast"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-slowResult:
+		if err == nil { t.Fatal("superseded child navigation unexpectedly succeeded") }
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement navigation did not cancel the previous attempt")
+	}
+	if got := child.URL(); got != server.URL+"/fast" {
+		t.Fatalf("committed child URL = %q, want %q", got, server.URL+"/fast")
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "fast" {
+		t.Fatalf("committed child content = %q, want fast", got)
+	}
+}
