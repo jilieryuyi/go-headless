@@ -53,6 +53,7 @@ type browserEventLoop struct {
 	reportUnhandledPromiseRejection func(browserPromiseRejection)
 	droppedPromiseRejectionEvents uint64
 	wakeOnce sync.Once
+	wakeMu sync.Mutex
 	wake chan struct{}
 	closed bool
 }
@@ -64,6 +65,9 @@ const maxReportedMicrotaskErrors = 100
 // signals the navigation owner; JavaScript is always drained by that owner.
 func (l *browserEventLoop) notifyRuntimeJobs() {
 	if l == nil { return }
+	l.wakeMu.Lock()
+	defer l.wakeMu.Unlock()
+	if l.closed { return }
 	l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
 	select { case l.wake <- struct{}{}: default: }
 }
@@ -87,7 +91,9 @@ func (l *browserEventLoop) close() {
 	if l == nil {
 		return
 	}
+	l.wakeMu.Lock()
 	l.closed = true
+	l.wakeMu.Unlock()
 	for i := range l.tasks {
 		l.tasks[i] = nil
 	}
