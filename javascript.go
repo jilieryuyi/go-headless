@@ -326,7 +326,7 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 // HTML parser lifecycle. It deliberately performs no resource I/O; the
 // navigation checkpoint handler fetches source before calling Execute.
 type parserScriptExecutionSession struct {
-	page *Page
+	notifyChange func(*Document, bool)
 	owner *pageRuntimeOwner
 	bridge *jsDOMBridge
 	eventLoop *browserEventLoop
@@ -339,82 +339,91 @@ type parserScriptExecutionSession struct {
 	committed atomic.Bool
 }
 
+// parserScriptExecutionHost supplies the Page-specific services used by a
+// parser session. Keeping these dependencies explicit lets child Frames own
+// isolated Runtime realms without borrowing the Page's active JavaScript owner.
+type parserScriptExecutionHost struct {
+	ownerContext context.Context
+	localStorage func(*url.URL) (*Storage, error)
+	sessionStorage func() *Storage
+	notifyChange func(*Document, bool)
+	rejectionHandler func(any)
+	scriptExecutor ScriptExecutor
+}
+
 func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, generations ...uint64) (*parserScriptExecutionSession, error) {
-	if p == nil || doc == nil || doc.root == nil {
+	if p == nil {
 		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
 	}
+	host := parserScriptExecutionHost{
+		ownerContext: context.Background(),
+		localStorage: func(originURL *url.URL) (*Storage, error) {
+			if originURL == nil { return NewStorage(), nil }
+			return p.browserContext.LocalStorage(originURL.String())
+		},
+		sessionStorage: p.SessionStorage,
+		notifyChange: func(document *Document, synchronous bool) {
+			if synchronous { p.notifyChangeSync(document) } else { p.notifyChange(document) }
+		},
+		rejectionHandler: p.unhandledPromiseRejectionHandler,
+		scriptExecutor: p.pipeline.scriptExecutor,
+	}
+	return newParserScriptExecutionSessionWithHost(doc, baseURL, generations, host)
+}
+
+func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, generations []uint64, host parserScriptExecutionHost) (*parserScriptExecutionSession, error) {
+	if doc == nil || doc.root == nil {
+		return nil, fmt.Errorf("goheadless: parser script execution requires a document")
+	}
+	if host.ownerContext == nil { return nil, fmt.Errorf("goheadless: parser script execution owner context must not be nil") }
+	if host.localStorage == nil || host.sessionStorage == nil || host.notifyChange == nil {
+		return nil, fmt.Errorf("goheadless: parser script execution host is incomplete")
+	}
 	generation := uint64(1)
-	if len(generations) > 0 {
-		generation = generations[0]
-	}
-	executor := p.pipeline.scriptExecutor
-	if executor == nil {
-		executor = headlessJSScriptExecutor{}
-	}
+	if len(generations) > 0 { generation = generations[0] }
+	executor := host.scriptExecutor
+	if executor == nil { executor = headlessJSScriptExecutor{} }
 	session := &parserScriptExecutionSession{
-		page: p,
-		document: doc,
-		baseURL: cloneURL(baseURL),
-		executor: executor,
+		notifyChange: host.notifyChange,
+		document: doc, baseURL: cloneURL(baseURL), executor: executor,
 		executedNodes: make(map[*xhtml.Node]struct{}),
 	}
 	session.eventLoop = &browserEventLoop{}
-	if handler := p.unhandledPromiseRejectionHandler; handler != nil {
+	if handler := host.rejectionHandler; handler != nil {
 		session.eventLoop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
 			defer func() {
 				if recovered := recover(); recovered != nil {
 					var err error
-					if recoveredErr, ok := recovered.(error); ok {
-						err = recoveredErr
-					} else {
-						err = fmt.Errorf("host rejection handler panicked: %v", recovered)
-					}
+					if recoveredErr, ok := recovered.(error); ok { err = recoveredErr } else { err = fmt.Errorf("host rejection handler panicked: %v", recovered) }
 					if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 						session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, err)
-					} else {
-						session.eventLoop.droppedReportedErrors++
-					}
+					} else { session.eventLoop.droppedReportedErrors++ }
 				}
 			}()
 			handler(rejection.Reason.Export())
 		}
 	}
 	var bridge *jsDOMBridge
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) error {
+	owner, err := newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
-		var localStorage *Storage
-		if baseURL == nil {
-			// Standalone parser sessions have no document origin to partition
-			// localStorage by. Give this in-memory realm an isolated area rather
-			// than dereferencing a nil URL or inventing a shared origin.
-			localStorage = NewStorage()
-		} else {
-			var storageErr error
-			localStorage, storageErr = p.browserContext.LocalStorage(baseURL.String())
-			if storageErr != nil { return fmt.Errorf("goheadless: initialize page localStorage: %w", storageErr) }
-		}
-		sessionStorage := p.SessionStorage()
-		if sessionStorage == nil { return fmt.Errorf("goheadless: initialize page sessionStorage: page is closed") }
+		localStorage, storageErr := host.localStorage(baseURL)
+		if storageErr != nil { return fmt.Errorf("goheadless: initialize parser localStorage: %w", storageErr) }
+		sessionStorage := host.sessionStorage()
+		if sessionStorage == nil { return fmt.Errorf("goheadless: initialize parser sessionStorage: host is closed") }
 		bridge = newJSDOMBridge(runtime, doc, localStorage, sessionStorage)
 		session.bridge = bridge
 		bridge.eventLoop = session.eventLoop
 		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
-		if err := bridge.install(); err != nil {
-			return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
-		}
-		if err := installBrowserEventLoopBindings(runtime, session.eventLoop); err != nil {
-			return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
-		}
+		if err := bridge.install(); err != nil { return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err) }
+		if err := installBrowserEventLoopBindings(runtime, session.eventLoop); err != nil { return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err) }
 		doc.onChange = func() {
 			if session.committed.Load() {
-				p.notifyChange(doc)
+				host.notifyChange(doc, false)
 				return
 			}
 			session.pendingChanges.Add(1)
 			if session.committed.Load() {
-				for count := session.pendingChanges.Swap(0); count > 0; count-- {
-					p.notifyChange(doc)
-				}
+				for count := session.pendingChanges.Swap(0); count > 0; count-- { host.notifyChange(doc, false) }
 			}
 		}
 		return nil
@@ -422,25 +431,16 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		if err := session.eventLoop.performMicrotaskCheckpoint(context.Background()); err != nil {
 			if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 				session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, fmt.Errorf("asynchronous Runtime checkpoint: %w", err))
-			} else {
-				session.eventLoop.droppedReportedErrors++
-			}
+			} else { session.eventLoop.droppedReportedErrors++ }
 		}
 	}, func(runtime *headlessjs.Runtime) {
-		if bridge != nil {
-			bridge.Close()
-		}
+		if bridge != nil { bridge.Close() }
 		session.eventLoop.close()
 	})
-	if err != nil {
-		return nil, err
-	}
+	if err != nil { return nil, err }
 	session.owner = owner
 	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
-		runtime.SetJobQueueNotifier(func() {
-			session.eventLoop.notifyRuntimeJobs()
-			owner.notify()
-		})
+		runtime.SetJobQueueNotifier(func() { session.eventLoop.notifyRuntimeJobs(); owner.notify() })
 		return nil, nil
 	}); err != nil {
 		owner.close()
@@ -571,7 +571,7 @@ func (s *parserScriptExecutionSession) commitChanges() {
 	}
 	s.committed.Store(true)
 	for count := s.pendingChanges.Swap(0); count > 0; count-- {
-		s.page.notifyChangeSync(s.document)
+		s.notifyChange(s.document, true)
 	}
 }
 
