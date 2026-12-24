@@ -1,3 +1,17 @@
+## Stage 2688 — Parser-blocking script dependency and cancellation audit (2026-12-24)
+
+- [x] Trace resumable-parser checkpoints: only preceding applicable stylesheets are loaded before each parser-blocking classic script; later stylesheets and async/defer/module scripts are excluded from that checkpoint.
+- [x] Trace dependency order: external blocking stylesheets are fetched and parsed, recursive imports are expanded, preceding inline style blocks are prepared, and only then is the blocking script fetched/executed against the same candidate Document and Runtime.
+- [x] Verify failure classification: preceding stylesheet HTTP/parse/import failures abort the candidate before script execution; parser-blocking script HTTP failures are fatal, while recoverable resource-fetch failures follow the script-element error path.
+- [x] Verify observer cancellation boundaries: stylesheet/script request observers run before subsequent parsing/execution, and context cancellation is rechecked immediately afterward; existing Browser.Close regression tests assert later observers/parsing/execution are skipped and the committed Document remains active.
+- [x] Map existing tests in `page_pipeline_test.go`: `TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting`, `TestHandleParserBlockingCheckpointStopsOnStylesheetFailure`, `TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM`, `TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing`, `TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution`, plus async observer-cancellation coverage.
+- [x] Confirm candidate resource ownership: successful blocking stylesheet/import/script responses are retained on the candidate and copied to Page state only at commit; failed or canceled candidates do not publish their resource snapshot.
+- [x] No additional regression or production defect was established by static inspection; existing tests already cover the identified ordering and cancellation boundaries, so no duplicate test or speculative code change was added.
+- [ ] Run the focused parser-checkpoint, stylesheet-failure, observer-cancellation, and async-cancellation tests together on a fresh local checkout; record exact command/output and ignore CI.
+
+**Implementation progress:** parser-blocking dependency-order audit 100%; observer cancellation audit 100%; candidate resource publication audit 100%; focused dynamic verification 0% (local checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
+
+---
 ## Stage 2687 — Concurrent subresource fetch and navigation-budget audit (2026-12-24)
 
 - [x] Trace `fetchResourceBatch`: concurrent fetching is opt-in through `ConcurrentResourceFetcher`, worker count is bounded by `maxConcurrentSubresourceFetches`, results remain indexed by source position, and cancellation is checked before work and after workers join.
