@@ -1,3 +1,15 @@
+## Stage 2721 — Preserve strict authored shorthand and stylesheet selector-list validity (2026-12-24)
+
+- [x] Fix the regression in `TestCSSBorderShorthandRejectsDuplicateComponents`: public/internal authored `expandCSSDeclaration` now uses strict border shorthand classification again; duplicate style or color components retain the original shorthand unchanged.
+- [x] Keep the variable-substitution regression coverage without weakening authored parsing: `computeNodeStyle` uses a dedicated internal expansion mode only for `border` declarations whose authored value contains `var()`. That mode retains the first style/color token while still rejecting duplicate width candidates, allowing the existing variable-backed width extraction tests to exercise their intended subset.
+- [x] Fix `TestLayoutCSSSelectorListValidityAndSpecificity/invalid_selector_list_member_invalidates_the_whole_rule`: `parseCSS` now uses `parseCSSUnforgivingSelectorList` for stylesheet rule selectors, so one invalid top-level member invalidates the whole rule. `findCSSMatch` remains on the independent forgiving branch parser; the two contexts no longer share the wrong validity policy.
+- [x] Keep the changes and regression tests in existing `css.go`, `css_test.go`, and `layout_test.go`; no test files added.
+- [ ] Run focused tests: `TestCSSBorderShorthandRejectsDuplicateComponents`, `TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths`, `TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade`, `TestLayoutCSSSelectorListValidityAndSpecificity`, and `TestFindCSSMatchRecoversValidTopLevelSelectorBranches`; then run `go test ./...` locally. Ignore CI results.
+- [ ] Reconcile the remaining nine failures from the reported total of 12 using their full test names and assertions; only three recent failures were supplied.
+
+**Implementation progress:** authored border strictness restored 100%; var()-specific border expansion isolated 100%; stylesheet selector-list strictness restored 100%; executable verification 0%; remaining failure triage pending complete output. Stage remains in progress.
+
+---
 ## Stage 2720 — Reconcile repeated regression report with current main (2026-12-24)
 
 - [x] Compare the reported Storage assertion with current `main`: the report says `want ...:1`, while `page_test.go` at line 15002 now explicitly expects `want ...:3` and documents the three same-origin keys. The supplied test output therefore comes from a checkout/test binary older than commit `a3fe06f277cb94fdf89d79139960a792d384460b`.
