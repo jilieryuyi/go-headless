@@ -14504,6 +14504,8 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`(() => { localStorage.setItem('freezeA', 'one'); localStorage.setItem('freezeB', 'two'); const count = Reflect.ownKeys(localStorage).length; Object.preventExtensions(localStorage); return [Object.isExtensible(localStorage), localStorage.freezeA, localStorage.freezeB, Reflect.ownKeys(localStorage).includes('freezeA'), Reflect.ownKeys(localStorage).length === count, localStorage.getItem('freezeA')].join(':'); })()`, "false:one:two:true:true:null"},
 		{`Reflect.set(localStorage, 'lateKey', 'late')`, "false"},
 		{`Reflect.defineProperty(localStorage, 'lateKey', { value: 'late' })`, "false"},
+		{`(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:true:true:true"},
+		{`(() => { Object.defineProperty(localStorage, 'freezeA', { writable: false }); const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "one:false:true:true"},
 		{`Reflect.deleteProperty(localStorage, 'freezeA') && !Reflect.ownKeys(localStorage).includes('freezeA')`, "true"},
 	}
 	for _, check := range checks {
