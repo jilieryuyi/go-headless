@@ -298,6 +298,56 @@ func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
 	if !oldProxy.Closed() { t.Fatal("child WindowProxy remained open after parent navigation detached its Frame") }
 }
 
+func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		globalThis.savedFrameElement = document.getElementById("child");
+		globalThis.savedFrameWindow = savedFrameElement.contentWindow;
+		return JSON.stringify([savedFrameWindow.closed, savedFrameWindow.url]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[false,"about:blank"]` {
+		t.Fatalf("initial iframe proxy = %s, want [false,about:blank]", got)
+	}
+
+	value, err = page.Eval(context.Background(), `(() => {
+		document.body.removeChild(savedFrameElement);
+		return JSON.stringify([savedFrameWindow.closed, document.getElementById("child") === null]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[true,true]` {
+		t.Fatalf("removed iframe proxy state = %s, want [true,true]", got)
+	}
+
+	value, err = page.Eval(context.Background(), `(() => {
+		document.body.appendChild(savedFrameElement);
+		const next = savedFrameElement.contentWindow;
+		return JSON.stringify([
+			next !== savedFrameWindow,
+			next.closed === false,
+			next.url === "about:blank",
+			savedFrameWindow.closed === true
+		]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[true,true,true,true]` {
+		t.Fatalf("reinserted iframe proxy state = %s, want [true,true,true,true]", got)
+	}
+	if children := page.MainFrame().Children(); len(children) != 1 {
+		t.Fatalf("reinserted iframe child count = %d, want 1", len(children))
+	}
+}
+
 func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
