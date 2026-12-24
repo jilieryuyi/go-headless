@@ -5070,3 +5070,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
 
 **Progress:** 80%. The nested Page.Close Runtime-retirement regression is committed to main; local execution and verification remain pending.
+
+
+## Stage 2796 — Verify repeated Page.Close preserves recursive Frame detachment (2026-12-24)
+
+- [x] Review existing coverage for concurrent Page.Close cleanup and child-navigation commit rejection; avoid duplicating those scenarios.
+- [x] Extend TestPageCloseRetiresCommittedChildFrameRuntime in page_test.go to call Page.Close again after nested child and grandchild Runtime retirement.
+- [x] Assert the repeated close preserves detached state, nil parent links, and empty descendant lists at both Frame levels.
+- [x] Keep the regression beside the existing Page.Close Frame lifecycle test; no new test file added.
+- [ ] Run focused Page.Close and nested Frame lifecycle tests locally; investigate the reported exit-1-with-no-test-output failure.
+- [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
+
+**Progress:** 80%. The repeated-close nested Frame regression is committed to main; local execution and the reported test-run failure remain unresolved.
