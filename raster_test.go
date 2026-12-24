@@ -23279,7 +23279,7 @@ func TestRasterTopLeftPositiveOneHundredTwentyEightThirdsDiagonalSharedEdgeOwnsE
 
 // Stage 2546: cover the positive 129/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
-func TestRasterTopLeftPositiveOneHundredTwentyNineThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
+func TestRasterTopLeftPositiveOneHundredThirtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
@@ -23346,7 +23346,7 @@ func TestRasterTopLeftPositiveOneHundredTwentyNineThirdsDiagonalSharedEdgeOwnsEx
 
 // Stage 2547: cover the positive 130/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
-func TestRasterTopLeftPositiveOneHundredTwentyNineThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
+func TestRasterTopLeftPositiveOneHundredThirtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
