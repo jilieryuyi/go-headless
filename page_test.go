@@ -15285,6 +15285,72 @@ func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testi
 	}
 }
 
+
+func TestChildFrameLocalStorageIsScopedToItsFinalOrigin(t *testing.T) {
+	parentServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+	}))
+	defer parentServer.Close()
+	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><p>child</p></body></html>`))
+	}))
+	defer childServer.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), `localStorage.setItem("scope", "parent")`); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), childServer.URL); err != nil {
+		t.Fatalf("cross-origin child navigation: %v", err)
+	}
+	if _, err := child.Eval(context.Background(), `localStorage.setItem("scope", "child")`); err != nil {
+		t.Fatalf("child localStorage write: %v", err)
+	}
+	value, err := page.Eval(context.Background(), `localStorage.getItem("scope")`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "parent" {
+		t.Fatalf("parent localStorage value = %q, want parent after cross-origin child write", got)
+	}
+	value, err = child.Eval(context.Background(), `localStorage.getItem("scope")`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "child" {
+		t.Fatalf("child localStorage value = %q, want child", got)
+	}
+}
+
+func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation: %v", err)
+	}
+	session := child.parserSession
+	if session == nil || session.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("child frame has no committed Runtime to retire")
+	}
+	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("Page.Close retained the child frame parser Runtime")
+	}
+	select {
+	case <-session.owner.done:
+	default:
+		t.Fatal("Page.Close did not stop the child Runtime owner")
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
