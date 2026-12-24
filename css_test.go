@@ -6807,7 +6807,7 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 
 func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
-		<section id="anchor"><span class="child"></span></section>
+		<section id="anchor"><span class="child" data-value=":scope"></span></section>
 		<section id="other"><span class="child"></span></section>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
@@ -6820,7 +6820,7 @@ func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 		{selector: `:where(:scope) > .child`, want: true},
 		{selector: `:not(:scope) > .child`, want: false},
 		{selector: `:is(:not(:scope)) > .child`, want: false},
-		{selector: `:is([data-value=":scope"]) > .child`, want: false},
+		{selector: `.child:is([data-value=":scope"])`, want: true},
 	}
 	for _, tc := range cases {
 		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
