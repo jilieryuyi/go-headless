@@ -50,9 +50,19 @@
 - [x] Trace `notifyFrameRequest` currentness checks for frame navigation sequence, Page closed state, and frame-tree attachment.
 - [x] Review existing child-frame tests for canceled, detached, closed, and superseded resource loads; existing CSS import tests cover stale asynchronous subresource suppression.
 - [x] Add `TestChildFrameDetachFromOnRequestStopsDispatch` in existing `page_test.go`, verifying detaching the child from the first `OnRequest` callback prevents the second callback and aborts the child navigation.
+- [x] Run focused child-frame observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after the Frame detach regression commit. Ignore CI results.
+
+**Progress:** 100%. Frame request dispatch rechecks the frame navigation sequence, Page closed state, and attachment before each observer callback. The new regression directly verifies reentrant detach suppresses the remaining callback batch and aborts navigation. The user confirms the complete local test suite passed after the test commit.
+
+---
+
+## Stage 2780 — Audit reentrant child-frame navigation from request observers (2026-12-24)
+
+- [x] Trace how a child Frame navigation sequence changes when another navigation is started synchronously from an `OnRequest` callback.
+- [x] Add `TestChildFrameNavigationFromOnRequestSupersedesDispatch` in existing `page_test.go`, asserting the old dispatch stops, the replacement request is observed, and the replacement document remains committed.
 - [ ] Run focused child-frame observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
 
-**Progress:** 80%. `notifyFrameRequest` checks the child navigation sequence, Page closed state, and current attachment before every observer callback through the shared request dispatcher. Existing tests cover canceled CSS imports after detach/close and supersession; the new test directly exercises reentrant detach from an observer. Validation of the latest regression remains outstanding.
+**Progress:** 80%. The shared request dispatcher checks the frame's current navigation sequence before each callback, so a reentrant replacement should suppress remaining callbacks for the old request while allowing the replacement request's own observer batch. The regression has been committed; validation of this latest test remains outstanding.
 
 ---
 
