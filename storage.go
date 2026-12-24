@@ -109,9 +109,10 @@ func (p *Page) SessionStorage() *Storage {
 	if p == nil { return nil }
 	p.navMu.Lock()
 	closed := p.closed
+	storage := p.sessionStorage
 	p.navMu.Unlock()
 	if closed { return nil }
-	return p.sessionStorage
+	return storage
 }
 
 func canonicalStorageOrigin(rawURL string) (string, error) {
