@@ -4930,6 +4930,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test -run '^TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext$' -count=1` locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally and record the result. Ignore CI results.
 
+
+- [x] Follow-up race review: serialize the final attachment check and navigation-sequence invalidation with the same `navigation.mu -> frameMu` order used by child navigation commit, preventing a detach/commit race between the check and cancellation.
+
 **Progress:** 75%. Regression implementation is committed; local focused and full-suite verification are pending.
 
 
