@@ -2256,3 +2256,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the page-pipeline async script recovery regression set after the clean build. Ignore CI results.
 
 **本次状态：** 当前远程目标测试已具备完整 storage context，失败日志发生在 invalid URL 恢复逻辑执行前，继续指向运行器旧二进制或源码快照不一致。本轮仅更新计划，不重复修改 fixture 或生产代码；本地重建与运行验证待完成。
+
+## 2026-12-24 — Invalid external script URL recovery test reports uninitialized BrowserContext
+
+- [x] Inspect `TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL` in the current remote `main` `page_pipeline_test.go`.
+- [x] Verify the checked-in Page fixture explicitly initializes `browserContext` with a non-nil `Browser` and `localStorage` map, and initializes page `sessionStorage` before calling `newParserScriptExecutionSession`.
+- [x] Trace the reported failure boundary: the error is returned during parser Runtime session construction, before the invalid external script URL is parsed and before recovery/error-event/sibling-script assertions execute.
+- [x] Compare source locations: the supplied prebuilt test binary reports `page_pipeline_test.go:10303`, while the current checked-in target test begins at line 10374. Together with the already-verified complete fixture, this is evidence that the reported executable was built from a different/stale source snapshot; it is not a reproducible failure of current `main`.
+- [x] Keep the diagnosis grouped with the existing parser-session/BrowserContext stale-binary reports; do not add duplicate fixture initialization, weaken assertions, or change production Runtime behavior without a fresh-source reproduction.
+- [ ] Synchronize the local checkout to the latest `origin/main`, inspect and preserve local changes, and rebuild the focused test binary from that exact checkout.
+- [ ] Re-run `TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL`. If the fresh binary still fails, inspect `page`, `page.browserContext`, `page.browserContext.browser`, and localStorage state immediately before `newParserScriptExecutionSession`, then trace any mutation/lifecycle race.
+- [ ] Run the adjacent invalid URL recovery, async sibling, parser-session creation, and recoverable external-script failure tests from the same fresh build. Ignore all CI results.
+
+**本次状态：** 已检查当前 `main` 的测试夹具和失败位置；当前源码已提供完整 BrowserContext/storage 初始化，且目标测试行号与失败二进制报告不一致。判定为旧/不同源码快照的高概率问题，当前没有足够证据修改生产代码或测试夹具。下一步以同步源码重建后的隔离测试作为行为验证门槛。
