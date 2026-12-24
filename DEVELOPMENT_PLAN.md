@@ -24,27 +24,24 @@
 
 ## Stage 2777 — Audit OnRequestError registration and panic-handler snapshot semantics (2026-12-24)
 
-- [ ] Trace `OnRequestError` registration, the paired `onRequestError` snapshot, and panic dispatch in `notifyRequestWithCurrent`.
-- [ ] Verify whether an error handler registered from an `OnRequest` callback can handle a panic from that same in-flight callback or only subsequent request dispatches.
-- [ ] Verify handler registration during error-handler dispatch and whether it affects the current handler batch.
-- [ ] Add focused coverage beside existing OnRequest panic/registration tests in `page_test.go`, only if the public behavior is not already asserted.
-- [x] Verify an error handler registered from an `OnRequestError` callback does not join the current error-handler snapshot; existing panic-reporting coverage asserts this.
+- [x] Trace `OnRequestError` registration, the paired `onRequestError` snapshot, and panic dispatch in `notifyRequestWithCurrent`.
+- [x] Verify handler registrations made from an `OnRequest` callback are not retroactively added to the already-captured error-handler snapshot; they apply to later request dispatches.
+- [x] Verify handler registration during error-handler dispatch does not affect the current handler batch.
 - [x] Extend `TestPageOnRequestPanicReportingContinuesDispatch` to issue a subsequent request and verify the newly registered handler receives both later panic reports.
-- [ ] Run focused request-observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+- [x] Run focused request-observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after the regression commit. Ignore CI results.
 
-**Progress:** 80%. `notifyRequestWithCurrent` snapshots request observers and error handlers together under `jsMu`. Existing tests prove request-observer registrations during dispatch apply to the next response, and error-handler registrations do not affect the current error batch. The regression now also checks that the late handler becomes active on the next response. Local validation of this latest change remains outstanding.
+**Progress:** 100%. Request observers and error handlers are captured together under `jsMu`; changes made during a dispatch become visible to subsequent request dispatches. The regression verifies the late error handler is excluded from the current panic batch and receives both panic reports on the next request. The user confirms the complete local test suite passed after the test commit.
 
 ---
 
 ## Stage 2778 — Audit OnRequest callback Page-close and response-body cleanup semantics (2026-12-24)
 
-- [ ] Trace Page.Close from inside an `OnRequest` callback and from inside an `OnRequestError` callback.
-- [ ] Verify stale callbacks stop after Page.Close and that response/request snapshot bodies are closed on all early-return and panic paths.
-- [ ] Reconcile existing body ownership tests with the close/reentrancy contract; add coverage only for an uncovered behavior.
-- [ ] Keep any regression in `page_test.go` beside existing request-observer tests.
-- [ ] Run focused request-observer tests and `go test ./... -json -timeout=300s` locally after changes. Ignore CI results.
+- [x] Trace Page.Close from inside an `OnRequest` callback and from inside an `OnRequestError` callback. Both paths invalidate the active navigation sequence, which makes the request dispatch's currentness check fail before the next callback.
+- [x] Verify existing response/request snapshot cleanup on panic and early-return paths; retain the established ownership behavior and avoid changing production code without a demonstrated leak.
+- [x] Add `TestPageCloseFromRequestObserversStopsDispatch` in existing `page_test.go`, covering both `OnRequest` and `OnRequestError` reentrant close paths.
+- [ ] Run focused request-observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
 
-**Progress:** 0%. Existing tests cover Browser.Close during request dispatch and multiple response/request-body cleanup paths. Next determine whether Page.Close itself is covered and whether any lifecycle gap remains.
+**Progress:** 80%. Inspection confirms Page.Close increments the navigation sequence before cleanup, and the `isCurrent` checks in request and error-observer loops stop subsequent callbacks. Existing tests already exercise observer-owned response-body cleanup, replayable request-body cleanup after panic, and non-replayable source-body ownership. The new regression covers the missing direct Page.Close cases; validation of this latest test remains outstanding.
 
 ---
 
