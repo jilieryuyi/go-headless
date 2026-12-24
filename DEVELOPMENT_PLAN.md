@@ -1,13 +1,15 @@
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
 
 - [x] Initial source trace: child Frame currently owns document/navigation/resources only; navigateChild parses and commits the child document without creating a parser-script session. Page.Close shuts down the single Page jsOwner and separately cancels each child Frame navigation. Child execution therefore needs an explicit per-Frame runtime owner rather than reusing Page.jsOwner. Remaining: trace parser session creation/retirement and runtime owner internals before implementation.
-- [ ] Specify child-frame script ordering and resource policy: parser-blocking classic scripts, inline scripts, external scripts, async/defer behavior, script byte/count limits, cancellation, redirect final URLs, and observer delivery. Reuse existing scheduler/limits where compatible; explicitly decide whether async execution is frame-navigation-goroutine owned or dispatched through frame-owned event-loop tasks.
-- [ ] Design a per-Frame runtime owner/session with independent globals, document binding, timers/jobs, and deterministic shutdown on navigation replacement, frame detachment, parent document replacement, and Page.Close.
+- [x] Define initial child script policy: preserve document order for parser-blocking classic scripts; resolve/fetch external sources against the child final response URL and notify observers under the child navigation sequence; apply per-script/aggregate byte limits and execution timeout; fail/cancel on child navigation supersession or detachment. Defer async/defer execution until the child-owned event loop can schedule completion without leaking Runtime values across goroutines.
+- [ ] Validate this policy against existing script preparation, resource budget, redirect, and error-event behavior before wiring it into child navigation.
+- [x] Define ownership constraints: each committed child document receives a fresh Runtime owner + DOM bridge + browser event loop; owner generation is tied to the Frame navigation sequence; bridge and event-loop cleanup must run on the Runtime owner goroutine; only exported values may cross owner boundaries; child localStorage is selected by child origin while sessionStorage partitioning must retain top-level browsing-context semantics.
+- [ ] Refactor parserScriptExecutionSession construction behind a host/context dependency that supplies storage, mutation notifications, rejection handling, and runtime generation, while preserving current Page behavior; then reuse it for Frame-owned sessions.
 - [ ] Add tests in existing page_test.go for parent/child global isolation, child inline and external classic scripts, navigation supersession, detach/close cleanup, and no parent DOM/Window leakage.
 - [ ] Implement child script loading and realm ownership only after the lifecycle design and tests establish explicit ownership boundaries.
 - [ ] Keep cross-frame Window/DOM exposure inaccessible until same-origin checks and origin inheritance for initial about:blank are implemented and tested.
 
-**Progress:** Frame/Page/parser-runtime source trace 100%; classic-script scheduler and limit inventory 100%; child script policy 20%; Frame-scoped host/runtime abstraction 15%; regression tests 0%; implementation 0%; same-origin access control 0%.
+**Progress:** Frame/Page/parser-runtime source trace 100%; classic-script scheduler and limit inventory 100%; initial child script policy 65%; Frame runtime ownership contract 60%; host/context abstraction 0%; regression tests 0%; implementation 0%; same-origin access control 0%.
 
 ---
 
