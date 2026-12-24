@@ -38,10 +38,13 @@
 - [x] Add `page_test.go` coverage proving main-Document generation advances and stale generations are rejected after Page navigation.
 - [x] Store the active main Document and its generation together on the main Frame under `frameMu`, so snapshot lookup observes a coherent committed pair.
 - [x] Invalidate the main Frame's Document snapshot during Page close and test that closed Pages no longer expose it.
+- [x] Add a narrow read-only child Document selector snapshot API that dispatches through the child parser session's Runtime owner and returns only Go-owned tag, ID, and text data.
+- [x] Revalidate same-origin authorization, attachment, active Document identity, Frame generation, and parser-session identity on the child owner goroutine under `frameMu` before reading the DOM.
+- [x] Add `page_test.go` coverage for successful same-origin owner-thread selector snapshots and cross-origin rejection.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout; ignore all CI results.
-- [ ] Run focused and full Go tests after main-Frame generation and Page-close invalidation changes; ignore all CI results.
+- [ ] Run focused and full Go tests after child owner-thread snapshot API changes; ignore all CI results.
 
-**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and focused regression test additions 92%; parent-Runtime facade wrapper, child-owner operation marshalling, and post-change test verification remain pending. No cross-Runtime JS values are exposed.
+**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with focused tests 94%; parent-Runtime `contentDocument` wrapper integration, broader stale/detach coverage, and post-change test verification remain pending. No cross-Runtime JS values are exposed.
 
 ---
 
