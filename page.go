@@ -828,8 +828,9 @@ func (p *Page) MainFrame() *Frame {
 	return p.mainFrame
 }
 
-// syncFrameTreeLocked rebuilds child frame nodes from the committed document.
-// The caller must hold p.navigation.mu; this method acquires p.frameMu.
+// syncFrameTreeLocked rebuilds child frame nodes from the active document.
+// The caller must serialize document replacement (currently by holding p.jsMu)
+// and this method acquires p.frameMu. Retired frame work runs after frameMu unlock.
 func (p *Page) syncFrameTreeLocked(doc *Document) {
 	if p == nil || doc == nil {
 		return
