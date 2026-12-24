@@ -18,9 +18,9 @@
 - [x] Keep the JS proxy cached per iframe node and construct it only inside the owning Runtime.
 - [x] Add an integration regression in the existing `page_test.go` for stable identity, inherited origin, URL and lifecycle state.
 - [x] User reports `go test ./... -json -timeout=300s` passed for the initial restricted `contentWindow` bridge. Ignore all CI results.
-- [ ] Extend coverage for detach/reinsert, cross-origin navigation, and cross-owner navigation scheduling before considering any additional Window properties. Do not expose `contentDocument` until an owner-safe document API exists.
+- [x] Extend cross-origin navigation and parent-navigation detach coverage in Stage 2749; iframe DOM removal/reinsertion and cross-owner scheduling remain follow-up work. Do not expose `contentDocument` until an owner-safe document API exists.
 
-**Progress:** Restricted `contentWindow` proxy bridge 100% authored / pending verification; `contentDocument` 0%.
+**Progress:** Restricted `contentWindow` proxy bridge 100% implemented and user-verified for its initial identity/lifecycle contract; cross-origin and detach regressions are tracked in Stage 2749; `contentDocument` 0%.
 
 ---
 
