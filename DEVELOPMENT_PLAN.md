@@ -1,4 +1,17 @@
 
+## Stage 2656 — Correct CSS navigation-budget failure document assertion (2026-12-24)
+
+- [x] Trace the failure to the same Page lifecycle contract: `newInitializedPipelineTestPage` creates a Page with an initial active empty document before navigation.
+- [x] Confirm the navigation-budget failure occurs while expanding the imported stylesheet, before candidate commit; the active document must remain the initial document.
+- [x] Replace the invalid nil assertion with an identity assertion against the pre-navigation document.
+- [x] Keep the aggregate budget setup and failure assertion unchanged; no production code changed.
+- [ ] Run `go test -count=1 -run '^TestNavigateCSSImportsConsumeSharedNavigationBudget$' -parallel=1 -timeout=1m .` locally.
+- [ ] Run adjacent CSS import failure/limit and failed-navigation preservation tests; record local output and ignore CI.
+
+**Implementation progress:** failure triage 100%; source/lifecycle verification 100%; regression assertion correction 100%; local compile/runtime verification 0%. This is a test expectation correction, not a production behavior change. No CI result was used.
+
+---
+
 ## Stage 2655 — Correct CSS import failure tests to preserve the initial active document (2026-12-24)
 
 - [x] Trace both reported failures to the test fixture: `BrowserContext.NewPage` initializes `Page.document` with `newDocument()`, so a fresh Page's active document is intentionally non-nil before its first successful navigation.
