@@ -1,3 +1,16 @@
+## Stage 2714 — Align invalid-attribute recovery fixture with stylesheet list semantics (2026-12-24)
+
+- [x] Inspect `TestCSSInvalidAttributeSelectorRecovery`: its first rule has an invalid attribute selector, and its purported "later" rule also contains an invalid branch in the same ordinary stylesheet selector list. Since stylesheet selector lists are unforgiving, that second rule must also be discarded; expecting its valid comma sibling to survive contradicted the parser contract and Stage 2712.
+- [x] Keep the recovery assertion focused on top-level rule recovery: retain the malformed first rule, then provide a separate fully valid `#target` rule and verify it survives.
+- [x] Reconfirm latest `main` already seeds `alpha` and `0` immediately before the Storage deletion assertion and expects `::0` for joined undefined values. The supplied Storage diagnostics still show the pre-Stage-2713 fixture and pre-Stage-2711 expectation; they are stale relative to current `main`.
+- [ ] Run focused CSS and Storage tests against current `main`, then `go test ./...`; ignore CI results.
+- [ ] Investigate any fresh failure that reproduces with the current fixture and complete source revision.
+- [ ] Review the 14 omitted failures when complete names and diagnostics are available.
+
+**Implementation progress:** CSS fixture semantics 100%; Storage stale-log comparison 100%; executable verification 0%. Stage remains in progress pending local Go test execution.
+
+---
+
 ## Stage 2713 — Repair Web Storage cleanup-dependent fixtures (2026-12-24)
 
 - [x] Trace `Storage length after delete = 0`: the preceding final regression case deliberately calls `localStorage.clear()`, so the delete assertion had no remaining key to delete. Seed `alpha` and `0` immediately before the deletion/length assertions; the test now verifies that deleting one of two entries leaves exactly one.
