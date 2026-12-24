@@ -18383,3 +18383,81 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 		t.Fatalf("canceled candidate document was committed: %v", got.TextContent())
 	}
 }
+
+
+func TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	lockHeld := make(chan struct{})
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		// Freeze the child navigation at the final commit-lock boundary.
+		child.navigation.mu.Lock()
+		close(lockHeld)
+		return nil
+	})
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/child")
+	}()
+	select {
+	case <-lockHeld:
+	case <-time.After(2 * time.Second):
+		t.Fatal("child parser script did not reach the commit-lock boundary")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	deadline := time.After(2 * time.Second)
+	for !page.isClosed() {
+		select {
+		case <-deadline:
+			child.navigation.mu.Unlock()
+			t.Fatal("Page.Close did not mark the Page closed while child commit lock was held")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	child.navigation.mu.Unlock()
+
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("child navigation did not finish after Page.Close released the commit lock")
+	}
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Close did not finish after child commit lock was released")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}
