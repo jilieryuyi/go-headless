@@ -1,3 +1,19 @@
+## Stage 2680 — Reentrant Page.Eval from OnChange callback (2026-12-24)
+
+- [x] Record the supplied focused failure: `TestPageEvalCanReenterFromOnChangeCallback` reports the nested `page.Eval` result as nil instead of 41; the outer Eval is not reported as failing.
+- [x] Confirm the report uses a different temporary runner directory (`testrunner-build-1990400034`) from the prior DOM-notification report (`testrunner-build-870334853`); the path still does not identify the exact source commit used for that build.
+- [x] Re-read the test in existing `page_test.go`: it registers one callback, performs one outer JS mutation, performs a nested Eval from that callback (which mutates the DOM and ends with expression 41), then checks a later independent Eval and callback recovery.
+- [x] Trace `Page.Eval`: it holds `jsMu` only during the Runtime request, clears `evalActive`, releases `jsMu`, then drains pending notifications before returning. Thus the callback is intentionally invoked after the outer Runtime request has completed and after `jsMu` is released.
+- [x] Trace `pageRuntimeOwner.doForGeneration`: each request has a dedicated buffered result channel; the owner exports the request result and publishes it after clearing `executing`. The inspected request path does not intentionally replace a successful JavaScript value with nil.
+- [x] Identify a concrete dispatch race to investigate: `Page.notifyChange` schedules `flushPendingChangesAfterOwner` whenever the Runtime owner is executing, even when `evalActive` is true and the enclosing `Page.Eval` will itself drain the same queue after releasing `jsMu`. The background dispatcher and caller-owned `flushPendingChanges` can therefore race to drain the queue; this is an avoidable competing-drainer path during Eval.
+- [ ] Establish whether that competing-drainer race explains the nil nested result by reproducing on a checkout built from the exact current `main` commit and tracing outer/nested request result values plus queue-drainer ownership.
+- [ ] If confirmed, prevent the background owner dispatcher from competing with an active Eval-owned drain while preserving async-owner completion delivery; add/extend focused regression coverage in existing `page_test.go`.
+- [ ] Run `TestPageEvalCanReenterFromOnChangeCallback` and related reentrant Eval / async owner notification tests against a fresh local build; record exact commit and output. Ignore CI results.
+
+**Implementation progress:** failure contract and source-path review 100%; competing-drainer race identified 100%; causal confirmation 0%; production fix 0%; fresh-build verification 0%. No speculative behavior change until the nil result is tied to a specific dispatch/request race.
+
+---
+
 ## Stage 2679 — Current-main DOM notification hook reconciliation (2026-12-24)
 
 - [x] Re-read the exact failing assertion in `TestPageReplaceChildAndInnerHTMLReferences`: the connected replacement and the subsequent `SetInnerHTML` each contribute one callback; detached replacement-node setup contributes none; expected total remains two.
