@@ -6751,3 +6751,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. The expected aggregate-budget rejection point is confirmed and the observed error is downstream of premature parser event-loop shutdown. The explicit owner-close call responsible for that shutdown is not yet established; no speculative production change was made. The repository connector cannot execute Go tests.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`; got `load deferred script \"/defer.js\": script execution infrastructure failure: enqueue script task: browser event loop is closed`, expected `errResourceBudgetExceeded`.
+
+
+## Stage 2910 — Async scripts and DOMContentLoaded lifecycle regression (2026-12-25)
+
+- [x] Add the new failure `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` to the shared Runtime-owner investigation.
+- [x] Confirm this test uses a standalone candidate with `context.Background()`, a fresh parser session, and two successful concurrent async fetches; it does not exercise invalid URLs, HTTP errors, or source-budget rejection.
+- [x] Confirm `newParserScriptExecutionSession` supplies `context.Background()` as owner context, and `browserEventLoop.close()` is called by the parser owner's cleanup handler.
+- [x] Confirm the failure is raised from `execute` while enqueueing a normal script task, not from the async fetch worker's completion publication. The event-loop closed flag is protected by `wakeMu` only in close/notification paths; task enqueue reads it on the owner thread.
+- [x] Enumerate direct parser-session owner close paths in production: session notifier initialization failure, candidate cleanup, and the shared owner cleanup invoked by Page/Frame retirement. No explicit close is present in the normal async completion or DOMContentLoaded path.
+- [ ] Establish which direct close path is reached in this standalone test, or whether a reentrant callback/owner shutdown is racing with the parser task. The current code trace is insufficient to identify the caller without a local trace/test run.
+- [ ] Add deterministic owner-close provenance instrumentation or a narrow lifecycle regression in `page_pipeline_test.go`; fix the shared premature-close cause while preserving asynchronous DOMContentLoaded semantics.
+- [ ] Run this test plus the invalid-URL, async HTTP, deferred-fetch, parser-blocking-fetch, and aggregate-budget regressions locally. Ignore all CI results.
+
+**Progress:** 50%. The new test rules out malformed URL, HTTP status, and budget rejection as necessary conditions: a normal successful async script task can encounter the closed event loop. Owner context cancellation is not the obvious cause because the standalone parser session is created with `context.Background()`. The event loop is closed only by parser-owner cleanup, but the explicit close caller is still unproven. No production code or tests were changed; repository connector cannot execute Go tests.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded`; `script execution infrastructure failure: enqueue script task: goheadless: browser event loop is closed`.
