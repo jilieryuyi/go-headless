@@ -14486,6 +14486,7 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`Object.keys(localStorage).length`, "2"},
 		{`Object.getOwnPropertyDescriptor(localStorage, 'alpha').enumerable`, "true"},
 		{`typeof localStorage.setItem`, "function"},
+		{`(() => { const key = Symbol('hidden'); Object.defineProperty(localStorage, key, { value: 'hidden', enumerable: false, configurable: true }); return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 		{`(() => { const key = Symbol('storage'); localStorage[key] = 'symbol'; return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 	}
 	for _, check := range checks {
