@@ -233,11 +233,7 @@ func TestSameOriginURL(t *testing.T) {
 
 func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe><script>
-			const frame = document.getElementById("child");
-			const first = frame.contentWindow;
-			globalThis.proxyChecks = [first === frame.contentWindow, first.closed === false, first.url === "about:blank", first.sameOrigin() === true];
-		</script></body></html>`))
+		_, _ = w.Write([]byte(`<html><body><iframe id="child"></iframe></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
@@ -246,7 +242,16 @@ func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	value, err := page.Eval(context.Background(), `JSON.stringify(globalThis.proxyChecks)`)
+	value, err := page.Eval(context.Background(), `(() => {
+		const frame = document.getElementById("child");
+		const first = frame.contentWindow;
+		return JSON.stringify([
+			first === frame.contentWindow,
+			first.closed === false,
+			first.url === "about:blank",
+			first.sameOrigin() === true
+		]);
+	})()`)
 	if err != nil { t.Fatal(err) }
 	if got := value.String(); got != `[true,true,true,true]` { t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got) }
 }
