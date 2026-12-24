@@ -3162,7 +3162,16 @@ func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
 		cancelDetachedFrameNavigations(retiredFrames)
 		return
 	}
-	go reconcile()
+	go func() {
+		p.jsMu.Lock()
+		if p.document != document {
+			p.jsMu.Unlock()
+			return
+		}
+		retiredFrames := p.syncFrameTreeLocked(document)
+		p.jsMu.Unlock()
+		cancelDetachedFrameNavigations(retiredFrames)
+	}()
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
