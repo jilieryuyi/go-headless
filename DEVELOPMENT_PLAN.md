@@ -1,3 +1,16 @@
+## Stage 2685 — Runtime-owner notification handoff audit (2026-12-24)
+
+- [x] Trace `pageRuntimeOwner.run` for all three execution classes that can run JavaScript: explicit requests, host completions, and wake/microtask checkpoints. Each sets `executing` before entering Runtime work and clears it after the callback/checkpoint returns.
+- [x] Trace `Page.Eval` ownership separately: it sets `evalActive` while holding `jsMu`, the Runtime owner exports the result before returning it, and Eval clears `evalActive`, releases `jsMu`, then drains queued DOM notifications. The `!p.evalActive` scheduling guard therefore prevents an async drainer from competing with the Eval caller.
+- [x] Trace the async-owner handoff: `notifyChange` queues while `owner.executing` is true; the host drainer waits for that execution to finish, then drains without holding `jsMu` or `changeMu`, allowing observer callbacks to re-enter Page APIs.
+- [x] Confirm the existing regression coverage in `page_test.go`: `TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns`, `TestPageEvalCanReenterFromOnChangeCallback`, `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation`, and Runtime-owner wake/completion fairness tests cover adjacent ownership boundaries.
+- [x] Check shutdown behavior: owner shutdown closes `done`; a waiting async drainer exits without dispatching callbacks after its owner has terminated. This is consistent with Page/Runtime teardown; no evidence supports dispatching retired-generation notifications.
+- [x] No additional production change is justified by this static audit. In particular, do not add a second observer path or change callback scheduling without a fresh local reproduction.
+- [ ] On a local checkout, run the focused Eval reentrancy tests together with `TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns`, Runtime-owner completion/wake tests, and the DOM notification tests. Record exact commit and output; ignore CI.
+
+**Implementation progress:** Runtime execution-state audit 100%; Eval-vs-async queue ownership review 100%; existing regression coverage mapping 100%; additional code changes 0% (none justified); fresh local verification 0% (checkout/network blocker remains recorded in Stage 2683).
+
+---
 ## Stage 2684 — Storage Proxy invariants after materialization (2026-12-24)
 
 - [x] Re-read the current `storageObject` Proxy implementation in `javascript.go`, including `Get`, `Set`, `Has`, `DeleteProperty`, `GetOwnPropertyDescriptor`, `DefineProperty`, `PreventExtensions`, and `OwnKeys`.
