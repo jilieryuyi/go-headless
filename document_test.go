@@ -1,8 +1,10 @@
 package goheadless
 
 import (
+	"image"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	headlessjs "github.com/jilieryuyi/go-headless/js"
@@ -1236,4 +1238,47 @@ func TestJavaScriptDOMBridgeTextControlValueProperty(t *testing.T) {
 	value, err = runtime.RunString(`document.querySelector("#memo").value = "edited"; document.querySelector("#memo").value`)
 	if err != nil { t.Fatal(err) }
 	if got := value.String(); got != "edited" { t.Fatalf("textarea value property = %q, want edited", got) }
+}
+
+
+func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
+	doc := newDocument()
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "img"}
+	decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+
+	var workers sync.WaitGroup
+	for worker := 0; worker < 8; worker++ {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for iteration := 0; iteration < 250; iteration++ {
+				doc.setImageResource(node, decoded)
+				doc.setBackgroundImageResource(node, decoded)
+				doc.setParsedStylesheet(node, []cssRule{{}}, nil)
+				doc.setExternalStylesheet(node, "a { color: red }", []cssRule{{}}, nil)
+				if !doc.hasParsedStylesheet(node) {
+					t.Error("stylesheet resource disappeared during concurrent writes")
+					return
+				}
+				doc.imageResourcesSnapshot()
+				doc.backgroundImageResourcesSnapshot()
+				doc.stylesheetResourcesSnapshot()
+			}
+		}()
+	}
+	workers.Wait()
+
+	if got := len(doc.imageResourcesSnapshot()); got != 1 {
+		t.Fatalf("image resource snapshot contains %d entries, want 1", got)
+	}
+	if got := len(doc.backgroundImageResourcesSnapshot()[node]); got != 8*250 {
+		t.Fatalf("background image layers = %d, want %d", got, 8*250)
+	}
+	sources, parsed, _ := doc.stylesheetResourcesSnapshot()
+	if sources[node] != "a { color: red }" {
+		t.Fatalf("external stylesheet source = %q", sources[node])
+	}
+	if len(parsed[node]) != 1 {
+		t.Fatalf("parsed stylesheet rules = %d, want 1", len(parsed[node]))
+	}
 }
