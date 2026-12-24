@@ -140,8 +140,10 @@ Keep module boundaries explicit and dependency direction one-way: orchestration 
 ## Immediate next increments
 
 - [x] Stage 2585: establish and record this product-level architecture roadmap and inventory.
-- [x] Stage 2586: design and implement the first BrowserContext ownership slice, preserving Browser.NewPage as a compatibility shortcut.
-- [x] Stage 2587: add context/page lifecycle and isolation tests in existing page tests.
+- [x] Stage 2586–2587: implement BrowserContext ownership, lifecycle, and initial isolation coverage while preserving Browser.NewPage compatibility.
 - [x] Stage 2625: add a stable main-frame handle and frame-level navigation delegation while preserving Page.Navigate compatibility.
-- Stage 2626: extract the existing per-Page navigation sequencing/cancellation state behind an internal navigation-controller boundary without changing commit, supersession, or callback semantics.
-- Stage 2627+: add a minimal frame-tree ownership model and only then consider child-frame creation and iframe navigation.
+- [x] Stage 2626: extract per-Page navigation sequencing/cancellation into the navigation-controller boundary.
+- [x] Stage 2627: establish Frame parent/child ownership and snapshot traversal.
+- [x] Stage 2628: associate parsed iframe elements with child Frame nodes on document commit.
+- [ ] Stage 2629–2632 verification gate: resolve the recurring outer test-runner cutoff using one-package-per-process diagnostics. Do not begin another browser feature slice until the focused Frame tests and package-level test results are available; the supplied cutoff contains no failing test trace and does not establish a product-code defect.
+- [ ] Next P0 vertical slice after verification: synchronize Frame tree membership with dynamic iframe DOM mutations, with explicit detach/re-attach and Page-close semantics. Keep child document loading, separate realms, and child navigation as later increments rather than implying they exist.
