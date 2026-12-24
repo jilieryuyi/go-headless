@@ -1,3 +1,17 @@
+## Stage 2734 — Give child Frames isolated initial Documents and explicit detach lifecycle (2026-12-24)
+
+- [x] Extend each child Frame with its own initial about:blank Document and committed URL; the main Frame continues to delegate to the Page's active Document and URL.
+- [x] Add Frame.Document() and Frame.IsDetached() so callers can inspect the child browsing-context boundary without exposing a shared parent Document.
+- [x] Mark removed child frames detached while preserving their last Document snapshot; connected reparenting continues to reuse the same Frame identity, while a detached iframe reinserted into the document receives a new Frame and a new initial Document.
+- [x] Recursively mark child Frames detached during Page.Close.
+- [x] Add lifecycle regression coverage to the existing page_test.go; no new test file.
+- [ ] Run the focused Frame lifecycle tests and the full Go suite locally against the latest main; this GitHub-only editing session cannot execute Go tests. Ignore all CI results.
+- [ ] Next increment: introduce child-frame navigation transaction state and cancellation, then connect candidate child Documents to the existing bounded resource loader. Keep child script execution and cross-frame Window/DOM access unavailable until per-frame runtime and origin isolation are implemented.
+
+**Progress:** child initial Document/URL 100%; public detached-state inspection 100%; detach/reinsert identity and Document isolation 100%; Page-close detachment 100%; regression tests authored 100% / executed 0%; child navigation/resource loading 0%; independent JS realm 0%. Production implementation committed; local Go verification pending.
+
+---
+
 ## Stage 2733 — Define the independent child-frame browsing-context boundary (2026-12-24)
 
 - [x] Reconcile the repeated CSS failure report against current `main`: the reported test name is absent; the corrected strict-list test is present. Treat the report as an old checkout/test binary until a failure from the exact current revision is supplied.
