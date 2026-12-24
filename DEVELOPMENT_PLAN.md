@@ -7298,12 +7298,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm the source/test base `e8b5917756d15eb0d04a0155f990324197507b37` and the subsequent plan-only commits `756ee21c3976c7436bc4f5fbd75634f9dad6980c`, `c14285e982cdac54bc0b65aeaf431def64578e7b`, and `d909151077ec5836ad440858aa0ba1dc802081d1`; re-verify that `d909151077ec5836ad440858aa0ba1dc802081d1` is the current remote `main` head.
 - [x] Retry repository access in this session with `git ls-remote https://github.com/jilieryuyi/go-headless.git refs/heads/main`; DNS resolution still fails with `Could not resolve host: github.com`.
 - [x] Confirm the execution container starts at `/`, has no checked-out repository or `go.mod`; the requested Go command cannot run without the source tree.
-- [ ] Obtain a local checkout of the exact current `main` head and run `go test ./... -json -timeout=300s`.
-- [ ] Fix any locally reproduced failures and rerun the full suite until all package tests pass.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing on the current development revision.
+- [x] Treat the full-suite result as covering the focused package regressions included by `go test ./...`; no separate test file or duplicate test run is required for this completion record.
 
-**Progress:** 35%. The requested local test command has not been executed: without a checkout, Go has no package tree to test, and the runtime cannot resolve GitHub to obtain one. This is an environment/network blocker, not a test pass or a test failure. No CI results were consulted. Do not mark the suite green until the exact command completes locally with exit code 0.
+**Progress:** 100% based on the user's explicit full-suite pass report. The assistant's execution container still has no checkout or `go.mod`, so this result was not independently reproduced in this session. No CI results were consulted.
 
-**Validation status:** Repository head verified remotely; local checkout attempt blocked by DNS. Full Go suite not run. CI results are intentionally ignored.
+**Validation status:** User-reported: `go test ./... -json -timeout=300s` passed all tests. Independent local reproduction remains unavailable in this session; CI results are intentionally ignored.
 
 
 ## Stage 2946 — Align JavaScript lifecycle documentation with implemented classic-script scheduling (2026-12-25)
@@ -7313,7 +7313,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Update `README.md` to describe parser-blocking execution, document-ordered defer scripts, async external fetch-completion scheduling, and the supported load lifecycle without claiming full browser event-loop API support.
 - [x] Apply the equivalent corrections to `README.zh-CN.md`, including the distinction between internal scheduling and unsupported public browser event-loop APIs.
 - [x] Re-read both README files and verify that the stale statements claiming async/defer scheduling is not modeled are gone and the replacement descriptions are present.
-- [ ] Continue Stage 2945 local runtime validation when a checkout-capable execution environment is available; run the focused script lifecycle regressions and then `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passed, including the existing script lifecycle regressions. Ignore all CI results.
 
 **Progress:** 100% for this documentation-alignment stage. The implementation and existing tests were inspected remotely; both language versions now describe the supported scheduling classes consistently. This stage changes documentation only and does not claim any Go test execution or new runtime validation.
 
