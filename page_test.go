@@ -14662,6 +14662,23 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
 	}
 
+	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('freezeSnapshot', 'before-freeze'); Object.freeze(localStorage)`); err != nil {
+		t.Fatalf("freeze second page Storage: %v", err)
+	}
+	value, err = pageA2.Eval(context.Background(), `[Object.isFrozen(localStorage), localStorage.freezeSnapshot, localStorage.getItem('freezeSnapshot')].join(':')`)
+	if err != nil { t.Fatalf("inspect frozen Storage property: %v", err) }
+	if got, want := fmt.Sprint(value), "true:before-freeze:before-freeze"; got != want {
+		t.Fatalf("frozen Storage initial state = %q, want %q", got, want)
+	}
+	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('freezeSnapshot', 'updated-through-storage-api')`); err != nil {
+		t.Fatalf("update frozen Storage entry through API from first page: %v", err)
+	}
+	value, err = pageA2.Eval(context.Background(), `[localStorage.freezeSnapshot, localStorage.getItem('freezeSnapshot'), localStorage.length].join(':')`)
+	if err != nil { t.Fatalf("inspect frozen property after backing update: %v", err) }
+	if got, want := fmt.Sprint(value), "before-freeze:updated-through-storage-api:1"; got != want {
+		t.Fatalf("frozen Storage property/backing state = %q, want %q", got, want)
+	}
+
 }
 
 
