@@ -2482,3 +2482,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run adjacent embedded import, nested import, inline-import cascade-position, and external stylesheet ordering tests in `page_pipeline_test.go`. Ignore CI results.
 
 **本次状态：** 当前 `main` 中该测试在两个子测试开始前就创建了完整初始化的 Page；两个导航都在 CSS Cascade 断言之前因旧运行环境的 BrowserContext 初始化错误而失败。报告时间早于 fixture 标准化。保留测试及生产代码不变，不新增测试文件；fresh build 和 Go 测试验证待执行。
+
+
+## 2026-12-24 — Nested imports from redirected stylesheet URLs failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL` in current `main` (approximately line 3930; supplied runner reports line 3932).
+- [x] Inspect its setup: the test constructs the Page with `newInitializedPipelineTestPage(t, client, "redirected-css-import-test")` before navigation.
+- [x] Reconfirm the shared helper creates a Browser via `New(WithHTTPClient(client))`, creates the Page through `browser.NewPage()`, registers Browser cleanup, and installs the custom pipeline only after context initialization.
+- [x] Review the intended regression coverage: stylesheet redirect, nested import redirect, resolution of subsequent relative imports against each final response URL, image URL resolution from the nested stylesheet, request counts, and computed CSS properties.
+- [x] Compare the supplied report time (2026-12-24 14:40:21 +08:00) with the fixture-normalization changes already recorded in this plan. Current `main` already uses the initialized helper; the report predates that correction and points to a nearby but shifted source line.
+- [x] Keep the test and CSS import/redirect implementation unchanged; the failure occurs during parser-session localStorage initialization before any redirect or import behavior is exercised. No new test file is needed.
+- [ ] Sync the runner checkout to exact latest `main`, rebuild the test binary, and rerun `TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL`.
+- [ ] If a fresh build still fails before navigation, capture the exact commit and trace Page BrowserContext lifetime into parser-session initialization. If navigation proceeds, validate all redirect/import/image request counts and computed styles.
+- [ ] After the focused test passes, run adjacent nested-import, redirect-base, image-resource, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
+
+**本次状态：** 当前 `main` 的重定向嵌套 CSS Import 测试已使用共享 BrowserContext 初始化 helper。失败报告发生于 14:40，早于 fixture 标准化；当前源码仍保留完整的重定向、相对导入和资源 URL 断言。判定为旧 runner 快照问题，不修改生产逻辑、不新增测试文件。fresh build 与 Go 测试验证待执行。
