@@ -5423,3 +5423,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
 
 **Progress:** 70%. The form-owner and aggregate-validity paths match the test's intended ownership semantics. The supplied report still fails at package compilation with stale local `javascript.go` references to undefined `err`; no CSS assertion has run. No implementation change is justified until the local checkout is synchronized and a real test failure is available.
+
+
+## Stage 2825 — Verify required radio-group state contributes to form aggregate validity (2026-12-24)
+
+- [x] Inspect `TestCSSFormAggregateValidityIncludesRequiredRadioGroupState` in the existing `css_validity_container_test.go`.
+- [x] Confirm the fixture has two same-name radios owned by one form, one marked required, and neither checked; a separate form has a checked radio with the same name.
+- [x] Trace `isCSSRadioGroupMissingValue`: it groups radios by non-empty name and resolved form owner, then reports value-missing when any group member is required and none is checked.
+- [x] Trace `isCSSStaticallyValidControl`: radio controls consult the group-level missing-value result, and form aggregate evaluation delegates to this predicate for associated controls.
+- [x] Confirm form ownership isolates the second form's checked radio from the required, unchecked group in the first form.
+- [ ] Synchronize local checkout to latest `origin/main`, verify `javascript.go` uses `ownerErr`, then run this target and adjacent required-radio aggregate tests.
+- [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
+
+**Progress:** 70%. Static inspection matches the fixture's expected behavior: the first form and both of its radio members should be invalid; the independent form with a checked radio should be valid. The supplied log still fails before test execution due to stale local `javascript.go` references to undefined `err`. No CSS implementation change is justified by this compile-only report; local synchronization and runtime verification remain pending.
