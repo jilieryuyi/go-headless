@@ -1,3 +1,18 @@
+## Stage 2625 — Establish the main-frame API boundary (2026-12-24)
+
+- [x] Audit the existing BrowserContext/Page lifecycle and confirm that Pages have navigation transactions but no first-class frame handle.
+- [x] Add a stable `Page.MainFrame()` handle with an explicit owner reference; repeated calls return the same handle.
+- [x] Expose the supported frame-level surface (`Frame.Page`, `Frame.IsMainFrame`, `Frame.URL`, and `Frame.Navigate`) and delegate navigation to the existing Page transaction.
+- [x] Preserve `Page.Navigate` as the compatibility API; do not duplicate or fork navigation state.
+- [x] Add an end-to-end regression in the existing `page_test.go` covering stable identity, redirect/final-URL visibility, and rejection after Page close.
+- [x] Update the product architecture roadmap and identify the next controller extraction stage.
+- [x] Commit directly to `main`; ignore all CI results.
+- [ ] Await user-local focused and full-suite Go test results. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** main-frame API boundary and regression authored (100%); runtime/compile verification pending.
+
+---
+
 ## Stage 2624 — Isolate same-context Storage read variables (2026-12-24)
 
 - [x] Re-fetch the current `main` source and inspect the exact reported neighborhood; the source already contained an assignment at the previously reported location, indicating the recurring diagnostic may be tied to stale/local line state.
