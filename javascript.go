@@ -1228,6 +1228,16 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if errors.Is(completed.err, context.Canceled) && asyncDone != nil {
 				return nil
 			}
+			if errors.Is(completed.err, errScriptHTTPStatus) && completed.fetched != nil {
+				// HTTP status is known from the fetched response, not the
+				// network operation. Preserve request-observer delivery on the
+				// navigation goroutine while keeping this non-executable result
+				// off the Runtime completion queue.
+				_, _, commitErr := p.commitFetchedScriptResource(execCtx, completed.fetched, navigationSeq, candidate)
+				if commitErr != nil && !errors.Is(commitErr, errScriptHTTPStatus) {
+					return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, commitErr)
+				}
+			}
 			if err := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
 				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
 			}
@@ -1609,6 +1619,10 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					err := job.err
 					if err == nil { fetched, err = p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes) }
 					completedAt := time.Now()
+					if err == nil && fetched != nil && fetched.resource != nil &&
+						(fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices) {
+						err = fmt.Errorf("%w: %d", errScriptHTTPStatus, fetched.resource.StatusCode)
+					}
 					if err == nil {
 						sourceBudgetMu.Lock()
 						bodyBytes := int64(len(fetched.resource.Body))
