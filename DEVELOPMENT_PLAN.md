@@ -5873,3 +5873,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Restore a reproducible local checkout before attempting further CSS behavior changes.
 
 **Updated progress:** 75%. This companion test adds overlapping coverage to Stage 2855; it does not justify a separate implementation change. The blocker remains the local compile error, not an observed CSS assertion failure.
+
+## Stage 2856 — HTML floating-point grammar validation (2026-12-24)
+
+- [x] Check remote `main` for `TestCSSHTMLFloatingPointParserUsesHTMLGrammar` in the existing `css_test.go`; the named test is not present in that file.
+- [x] Search the repository code index for the exact test name and HTML floating-point parser terminology; no matching indexed source was returned.
+- [x] Confirm the supplied command fails at package compilation (`javascript.go:459:9` and `:498:5`, `undefined: err`) before any test body can execute.
+- [ ] Identify the local file and implementation containing the named test and HTML floating-point parser once the local checkout can be inspected.
+- [ ] Compare that local implementation with the HTML floating-point parsing grammar and add/fix focused cases in the existing relevant test file (do not create a new test file unnecessarily).
+- [ ] Restore compilation first, then run the focused test and adjacent parser tests; run `go test ./... -json -timeout=300s` after focused validation. Ignore CI results.
+
+**Progress:** 25%. The reported test cannot yet be traced to remote `main`; neither a parser defect nor a test failure is established because the package does not compile in the reported checkout.
