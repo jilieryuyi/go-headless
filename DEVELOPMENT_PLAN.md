@@ -1,3 +1,17 @@
+## Stage 2605 — Audit numeric-index Storage Proxy routing (2026-12-24)
+
+- [x] Verify the runtime classifies canonical integer-like property keys separately and routes them through integer traps when available.
+- [x] Verify the Proxy runtime falls back to the corresponding string trap when an integer-specific trap is not configured; Storage's string handlers therefore remain the single source of named-property behavior.
+- [x] Add regression cases for canonical numeric access, non-canonical keys (`01`, `-0`), large integer-like keys, `Reflect.has`, `Reflect.defineProperty`, and deletion in the existing Storage test group.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Investigate the reported full-suite 150-second runner cutoff when a specific last-running test or goroutine stack is available; the timeout report contains no failing test name or stack, so no particular test can yet be identified as the cause.
+- [ ] Next: continue Storage Proxy invariant review for prototype shadowing and descriptor edge cases.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% routing audit and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2604 — Verify Symbol-keyed Storage Proxy invariants (2026-12-24)
 
 - [x] Confirm the runtime exposes dedicated Symbol traps for get/set/has/define/delete and own-property descriptors.
