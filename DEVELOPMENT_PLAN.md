@@ -1,3 +1,18 @@
+## Full-suite timeout incident — 2026-12-24 (after Stage 2609)
+
+- [x] Confirm the active development target is `main`; latest recorded implementation stage is Stage 2609.
+- [x] Record the exact user-reported command: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Record the observed runner result: process terminated after approximately 150 seconds, before the configured Go test timeout of 300 seconds.
+- [x] Confirm the report contains no final `=== RUN`/`--- PASS` test name, package name, Go timeout panic, or goroutine dump.
+- [ ] Do not change test semantics, remove tests, increase Go's timeout, or label this as a Go test failure without identifying the package/test that stalls.
+- [ ] Next diagnostic: run focused Storage tests, then run package tests one package at a time with verbose output; capture the last emitted test name/package when the 150-second cutoff occurs. If one package stalls, rerun that package with `-timeout 120s` and capture the Go timeout goroutine dump.
+- [ ] If the command runner itself still cuts off at 150 seconds, split the package set into multiple commands below that limit and report each package's result; this distinguishes a single blocked test from aggregate suite duration.
+- [x] Ignore all CI status/results as requested.
+
+**Diagnosis status:** unresolved; the available evidence proves only an external approximately 150-second execution cap, not that Go's 300-second test timeout fired. Runtime verification was not performed through the GitHub file-editing interface.
+
+---
+
 ## Stage 2609 — Storage mutations after preventExtensions (2026-12-24)
 
 - [x] Track the ordinary target and Storage-backed keys materialized during `Object.preventExtensions` for each Storage Proxy.
