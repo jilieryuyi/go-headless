@@ -834,6 +834,15 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if previousCancel != nil {
 		previousCancel()
 	}
+	frameNavigationCancellationError := func(cause error) error {
+		f.navigation.mu.Lock()
+		superseded := f.navigation.sequence != sequence
+		f.navigation.mu.Unlock()
+		if superseded {
+			return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		}
+		return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
+	}
 	defer func() {
 		f.navigation.mu.Lock()
 		if f.navigation.sequence == sequence {
@@ -860,7 +869,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}, maxDocumentBytes, budget)
 	if err != nil {
 		if navigationCtx.Err() != nil {
-			return fmt.Errorf("goheadless: frame navigation canceled: %w", navigationCtx.Err())
+			return frameNavigationCancellationError(navigationCtx.Err())
 		}
 		return fmt.Errorf("goheadless: navigate frame to %s: %w", parsed.Redacted(), err)
 	}
@@ -922,7 +931,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		loaded, fetchErr := page.pipeline.fetcher.Fetch(navigationCtx, request, stylesheetLimit, budget)
 		if fetchErr != nil {
 			if navigationCtx.Err() != nil {
-				return fmt.Errorf("goheadless: frame navigation canceled: %w", navigationCtx.Err())
+				return frameNavigationCancellationError(navigationCtx.Err())
 			}
 			return fmt.Errorf("goheadless: load child frame stylesheet %s: %w", stylesheet.URL.Redacted(), fetchErr)
 		}
