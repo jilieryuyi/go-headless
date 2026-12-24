@@ -451,12 +451,13 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		}
 	}
 	var bridge *jsDOMBridge
-	var owner *pageRuntimeOwner
 	runtimeNotifier := newRuntimeJobNotifier(func() {
+		// The notifier only wakes the navigation/event-loop coordinator.
+		// Runtime jobs are drained at explicit owner-thread checkpoints; waking
+		// the owner loop here would run microtasks outside those checkpoints.
 		session.eventLoop.notifyRuntimeJobs()
-		owner.notify()
 	})
-	owner, err = newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
+	owner, err := newPageRuntimeOwnerForGeneration(host.ownerContext, generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		localStorage, storageErr := host.localStorage(baseURL)
 		if storageErr != nil { return fmt.Errorf("goheadless: initialize parser localStorage: %w", storageErr) }
