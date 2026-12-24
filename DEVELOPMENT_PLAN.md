@@ -13,6 +13,8 @@
 
 **Latest validation feedback (2026-12-24):** The full `go test ./... -json -timeout=300s` run again exceeded the external 5m15s limit and exited 1. The report contains no failing test name, package-level diagnostic, or goroutine dump, so this is recorded as an unresolved suite timeout rather than evidence that Stage 2760 regressions failed. Do not change synchronization based only on this summary. Next diagnostic input needed: raw `go test` JSON/stderr around the final events, or the Go timeout goroutine dump; run the focused Runtime-owner and mutation-notification test group separately if possible.
 
+**Mutation drainer follow-up (2026-12-24):** Code review found a concrete non-terminating wait in `flushPendingChangesAfterOwner`: when the observed owner had `executing=true` and its `done` channel was already closed, the waiter repeatedly selected the closed channel and continued without re-reading `Page.jsOwner`. This is directly exercised by the existing `TestPageMutationDrainerTransfersWaitToReplacementOwner` setup (retired owner has a closed `done` channel and a replacement owner is active), and could explain a focused-test hang. The drainer now leaves the wait on owner shutdown, re-checks the current Page owner, transfers to an executing replacement, or drains when no current owner is executing. This is a code-level diagnosis, not yet a confirmed explanation for the reported full-suite timeout; rerun focused tests to verify.
+
 ---
 
 ## Stage 2759 — Verify queued mutation notification shutdown semantics (2026-12-24)
