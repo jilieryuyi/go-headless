@@ -2957,7 +2957,15 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 	for {
 		p.ownerMu.Lock()
 		currentOwner := p.jsOwner
-		if currentOwner != nil && currentOwner.executing.Load() {
+		ownerStopped := false
+		if currentOwner != nil && currentOwner.done != nil {
+			select {
+			case <-currentOwner.done:
+				ownerStopped = true
+			default:
+			}
+		}
+		if currentOwner != nil && currentOwner.executing.Load() && !ownerStopped {
 			p.ownerMu.Unlock()
 			time.Sleep(time.Millisecond)
 			continue
