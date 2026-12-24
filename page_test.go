@@ -5242,12 +5242,13 @@ func TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions(t *testing.T
 func TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake(t *testing.T) {
 	const generation = uint64(101)
 	wakeExecuting := make(chan bool, 1)
+	var owner *pageRuntimeOwner
 	owner, err := newPageRuntimeOwnerForGeneration(
 		context.Background(),
 		generation,
 		nil,
 		func(*headlessjs.Runtime) {
-			wakeExecuting <- ownerExecutingForTest(ownerPlaceholder)
+			wakeExecuting <- owner.executing.Load()
 		},
 	)
 	if err != nil {
