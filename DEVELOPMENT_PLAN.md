@@ -5009,7 +5009,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the Page shutdown path against child navigation's final commit lock sequence.
 - [x] Confirm Page.Close marks the Page closed and detaches child Frames before retiring their navigation and Runtime owners.
 - [x] Add `TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary` to `page_test.go`. It holds the child navigation lock during the final parser script, closes the Page, then releases the lock and verifies both operations terminate and the child candidate does not succeed.
-- [ ] Run focused child-frame close/cancellation tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2790 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
+- [x] The user reported `go test ./... -json -timeout=300s` passed in full after the Page.Close commit-boundary regression was committed. Ignore CI results.
 
-**Progress:** 80%. The Page.Close/child commit boundary regression is committed; local verification remains.
+**Progress:** 100%. The user confirmed the full test suite passes after the Page.Close/child commit-boundary regression.
+
+
+## Stage 2791 — Prevent child commit after its parent Document removes the iframe (2026-12-24)
+
+- [x] Audit the child commit path against parent-document replacement and frame-tree reconciliation.
+- [x] Confirm child commit revalidates attachment under `frameMu`, while parent navigation removes the old child subtree at its own commit boundary.
+- [ ] Add a deterministic regression that pauses a child at its final commit boundary, commits a parent replacement without the iframe, then releases the child and verifies it cannot commit.
+- [ ] Verify parent navigation and child navigation both finish without deadlock.
+- [ ] Run focused parent/child navigation-detachment tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2791 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
+
+**Progress:** 40%. The parent replacement/child commit ordering is audited; regression coverage and local verification remain.
