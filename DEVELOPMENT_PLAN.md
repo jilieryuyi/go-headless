@@ -1,9 +1,22 @@
+## Stage 2736 — Child-frame navigation resource and redirect correctness (2026-12-24)
+
+- [x] Record the user-reported all-pass result for `go test ./... -json -timeout=300s` after the Stage 2735 synthetic Frame URL correction; CI results remain ignored.
+- [x] Audit the child navigation commit path: it commits `ResourceResponse.FinalURL` when present, but currently parses only the child document and intentionally skips its stylesheet, CSS import, image, and script resource graph.
+- [x] Add a regression test in the existing `page_test.go` proving that a redirected child navigation commits the final response URL and document body.
+- [ ] Run the new focused redirect test and the full Go test suite on the updated `main` revision.
+- [ ] Next implementation slice: add child-owned stylesheet loading (including `@import`) through the existing resource fetcher and navigation byte budget; preserve parent Page resources, callbacks, and stylesheets. Keep script execution disabled until a child-specific JavaScript realm and origin policy exist.
+- [ ] Follow with child image/background-image loading and per-frame resource/error snapshots; then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
+
+**Progress:** Stage 2735 user-reported full-suite verification 100%; child redirect regression authored 100% / executed 0%; child stylesheet/import loading 0%; child image loading 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
+
+---
+
 ## Stage 2735 follow-up — Leave synthetic Frame URL unset at construction (2026-12-24)
 
 - [x] Correct the synthetic `newChildFrame` constructor: it now leaves URL empty instead of initializing it to `about:blank`.
 - [x] Preserve `about:blank` for iframe-backed child Frames created from actual DOM elements.
 - [x] Keep `Frame.URL()` returning empty when no owner iframe element exists.
-- [ ] Re-run `TestPageFrameTreeOwnershipAndSnapshots` and the full `go test ./... -json -timeout=300s`; awaiting user execution. CI results remain ignored.
+- [x] User-reported full `go test ./... -json -timeout=300s` passed after this fix. CI results remain ignored.
 
 **Progress:** constructor-level fix committed; runtime verification pending.
 
@@ -14,7 +27,7 @@
 - [x] Make `Frame.URL()` return an empty string for synthetic child Frames without an owning iframe element; real iframe-backed Frames retain the `about:blank` initial URL.
 - [x] Keep `Frame.Element()` as a direct view of the retained owner element, including after detachment, so DOM reinsertion can reuse the original node.
 - [x] Extend `TestPageFrameTreeOwnershipAndSnapshots` to cover the synthetic-frame URL/owner contract.
-- [ ] Re-run the focused frame lifecycle tests and full `go test ./... -json -timeout=300s`; runtime verification is pending. CI results remain ignored.
+- [x] User-reported full `go test ./... -json -timeout=300s` passed after the synthetic URL and detached-owner fixes. CI results remain ignored.
 
 **Progress:** implementation and regression assertions committed; test execution pending.
 
@@ -24,7 +37,7 @@
 
 - [x] Fix Frame.Element() so detaching a child Frame does not hide its owning iframe DOM element; the retained node can be reinserted, and frame-tree synchronization creates a fresh Frame identity.
 - [x] Extend TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle to assert that a detached Frame still exposes its owner element before reinsertion.
-- [ ] Re-run the focused lifecycle test and full `go test ./... -json -timeout=300s`; awaiting user execution. CI results remain ignored.
+- [x] User-reported full `go test ./... -json -timeout=300s` passed after the detached-owner reinsertion fix. CI results remain ignored.
 
 **Progress:** fix and regression assertion committed; runtime verification pending.
 
@@ -37,10 +50,10 @@
 - [x] Commit child Documents only if the same Frame remains attached and the navigation sequence is still current; rebuild nested Frame ownership on commit; reject detached frames and canceled caller contexts.
 - [x] Supersede prior navigation attempts within the same child Frame and cancel in-flight navigation when its iframe is detached or its Page closes. Preserve navigation for connected iframe reparenting.
 - [x] Add regression coverage in page_test.go for successful isolated child navigation, canceled/detached rejection, removal during an in-flight request, and same-frame navigation supersession.
-- [ ] Run focused Frame tests and go test ./... -json -timeout=300s after these Stage 2735 changes. The user's reported all-pass result applies to the preceding baseline; no CI result is used.
+- [x] User-reported `go test ./... -json -timeout=300s` passed after Stage 2735 and its synthetic-frame URL follow-up. CI results remain ignored.
 - [ ] Next increment: load child-frame stylesheets/images/scripts through the bounded pipeline, then introduce a separate child JavaScript realm and frame-aware event lifecycle. Child-frame redirects are accepted by the fetcher but need dedicated redirect/commit tests.
 
-**Progress:** frame-owned navigation/cancellation state 100%; child document fetch/parse/commit 100%; detached/superseded commit guards 100%; removal/Page-close cancellation 100%; regression tests authored 100% / executed 0%; child subresources/scripts 0%; independent JS realm 0%.
+**Progress:** frame-owned navigation/cancellation state 100%; child document fetch/parse/commit 100%; detached/superseded commit guards 100%; removal/Page-close cancellation 100%; regression tests authored and user-verified 100%; child subresources/scripts 0%; independent JS realm 0%.
 
 ---
 
