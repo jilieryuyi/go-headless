@@ -17005,6 +17005,50 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 // Stage 2781: a child navigation started from OnRequestError supersedes the old error dispatch.
 // TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch verifies
 // cancellation during parser-blocking script preparation preserves navigation sequence semantics.
+// TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpty verifies
+// context cancellation wins over an empty-document result from an in-flight parser.
+func TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpty(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body><p>old</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	var replacementErr error
+	var parseCalls int
+	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+		parseCalls++
+		if parseCalls == 1 {
+			replacementErr = child.Navigate(context.Background(), server.URL+"/replacement")
+			return nil, nil
+		}
+		return (html5DocumentParser{}).Parse(ctx, reader)
+	})
+	oldErr := child.Navigate(context.Background(), server.URL+"/old")
+	if replacementErr != nil { t.Fatalf("replacement navigation from document parser: %v", replacementErr) }
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "frame navigation superseded by a newer navigation") {
+		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
 func TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
