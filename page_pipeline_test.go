@@ -5294,7 +5294,10 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	var laterScriptExecutions int
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if strings.Contains(execution.Source, "laterScriptRan") {
@@ -5423,7 +5426,10 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 36)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
@@ -5470,7 +5476,10 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 37)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
@@ -10338,7 +10347,10 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10380,7 +10392,10 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher}}
 	candidate, err := newNavigationCandidate(context.Background(), 1011)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10468,7 +10483,10 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher}}
 	candidate, err := newNavigationCandidate(context.Background(), 1012)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
