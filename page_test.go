@@ -15120,7 +15120,7 @@ func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testi
 func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body := "<html><body><p>" + r.URL.Path + "</p>"
-		if r.URL.Path == "/parent" {
+		if r.URL.Path == "/parent" || r.URL.Path == "/child" {
 			body += "<iframe></iframe>"
 		}
 		_, _ = w.Write([]byte(body + "</body></html>"))
@@ -15148,6 +15148,10 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	}
 	if page.Document() != parentDocument {
 		t.Fatal("child navigation replaced the parent Document")
+	}
+	nested := child.Children()
+	if len(nested) != 1 || nested[0].Document() == nil || nested[0].URL() != "about:blank" {
+		t.Fatal("child navigation did not rebuild its nested frame tree")
 	}
 }
 
