@@ -1,3 +1,15 @@
+## Stage 2766 — Mark Runtime owner cleanup callbacks as active work (2026-12-24)
+
+- [x] Review all Runtime-owner callback paths and find that `cleanupHandler` ran on the owner goroutine without setting `executing`.
+- [x] Mark the owner as executing for the duration of cleanup callback invocation, matching request, wake, and completion callback behavior.
+- [x] Reset `executing` after cleanup callback completion; callback panics remain contained by `invokePageRuntimeOwnerCallback`.
+- [x] Add `TestPageRuntimeOwnerMarksCleanupCallbackExecuting` to the existing `page_test.go` test module.
+- [ ] Run the focused cleanup-state regression and Runtime owner lifecycle tests.
+- [ ] Re-run Page mutation drainer tests and `go test ./... -json -timeout=300s`; capture unfiltered package/compiler output if the runner again reports zero failed tests. Ignore CI results.
+
+**Progress:** 67% implementation. Cleanup callbacks now participate in the same `executing` lifecycle signal as other Runtime-owner callbacks. Source and regression test are committed; local verification remains pending.
+
+---
 ## Stage 2765 — Drain queued Page mutations after the scheduled Runtime owner stops (2026-12-24)
 
 - [x] Inspect `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops`: shutdown closes the owner's `done` channel while a stale `executing=true` observation may remain.
