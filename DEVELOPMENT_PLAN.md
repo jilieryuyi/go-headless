@@ -1,3 +1,11 @@
+## Build-failure correction — update page pipeline DOM bridge test constructors (2026-12-24)
+
+- [x] Root cause: an additional 39 direct test/benchmark bridge constructions in the large existing `page_pipeline_test.go` retained the pre-Stage-2589 two-argument constructor signature.
+- [x] Update all 39 call sites to supply fresh independent `NewStorage()` values for LocalStorage and SessionStorage.
+- [x] Keep coverage and fixtures in the existing test file; do not create new test files or weaken the production constructor.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
 ## Stage 2591 — Make Web Storage JavaScript bridge installation fail-fast (2026-12-24)
 
 - [x] Change Storage object construction to return setup errors instead of silently discarding JavaScript property-definition failures.
