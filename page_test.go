@@ -17007,6 +17007,47 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 // cancellation during parser-blocking script preparation preserves navigation sequence semantics.
 // TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpty verifies
 // context cancellation wins over an empty-document result from an in-flight parser.
+// TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScript
+// verifies cancellation is checked at the final pre-commit boundary.
+func TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScript(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>old</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		cancel()
+		return nil
+	})
+	err = child.Navigate(ctx, server.URL+"/old")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("child Navigate error = %v, want context.Canceled", err)
+	}
+	if got := child.URL(); got != "about:blank" {
+		t.Fatalf("child URL after canceled pre-commit navigation = %q, want about:blank", got)
+	}
+	if got := child.Document().QuerySelector("p"); got != nil {
+		t.Fatalf("canceled candidate document was committed: %v", got.TextContent())
+	}
+}
+
 func TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpty(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
