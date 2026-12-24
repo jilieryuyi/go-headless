@@ -912,6 +912,17 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	if outerFrame.Parent() != nil || innerFrame.Parent() != nil {
 		t.Fatal("removed iframe subtree retained frame parent links")
 	}
+	if !outerFrame.IsDetached() || !innerFrame.IsDetached() {
+		t.Fatal("removing the iframe subtree did not detach every nested Frame")
+	}
+	select {
+	case <-nestedOwnerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("detaching the iframe subtree did not retire the nested Runtime owner")
+	}
+	if innerFrame.parserSession != nil || innerFrame.runtimeCancel != nil {
+		t.Fatal("detached nested Frame retained its committed parser Runtime")
+	}
 	if err := wrapper.AppendChild(outer); err != nil { t.Fatal(err) }
 	children = main.Children()
 	reinsertedFrame := (*Frame)(nil)
@@ -922,6 +933,10 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	}
 	if reinsertedFrame == nil || reinsertedFrame == outerFrame {
 		t.Fatal("detached iframe reinsertion did not create a fresh frame handle")
+	}
+	reinsertedNested := reinsertedFrame.Children()
+	if len(reinsertedNested) != 1 || reinsertedNested[0] == innerFrame {
+		t.Fatal("reinserting the iframe subtree did not create a fresh nested Frame handle")
 	}
 
 	if changes.Load() < 5 {
