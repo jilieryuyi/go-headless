@@ -1,3 +1,17 @@
+## Stage 2767 — Complete child-frame Document lifecycle after commit (2026-12-24)
+
+- [x] Analyze `TestIframeContentDocumentExposesRuntimeSafeFacade`: all facade fields matched except `readyState`, which remained `loading` after `Frame.Navigate` returned.
+- [x] Trace the state source to `jsDOMBridge.readyState` and `parserScriptExecutionSession.dispatchLifecycleEvent`; child navigation created and committed a parser session but never dispatched the post-parse lifecycle phases.
+- [x] Capture the committed child Document generation and add an active-frame/session check around lifecycle dispatch so a reentrant navigation or detach suppresses stale lifecycle work.
+- [x] After child commit, transition to `interactive` and dispatch `DOMContentLoaded`, then transition to `complete` and dispatch window `load`, using the child Runtime owner and a bounded lifecycle context.
+- [x] Reuse the existing `TestIframeContentDocumentExposesRuntimeSafeFacade` assertion in `page_test.go`; no new test file was added.
+- [ ] Run the focused iframe facade test and adjacent child-frame navigation/lifecycle tests with `-count=1`.
+- [ ] Run `go test ./... -timeout=300s` on the updated `main` checkout; report exact output. Ignore CI results.
+
+**Progress:** 75% implementation. Child navigation now follows the post-parse lifecycle phases used by the top-level Page, preventing the committed child Document facade from remaining in `readyState="loading"`. The change is committed; focused and full local verification remain pending because this session has no working repository checkout.
+
+---
+
 ## Stage 2766 — Mark Runtime owner cleanup callbacks as active work (2026-12-24)
 
 - [x] Review all Runtime-owner callback paths and find that `cleanupHandler` ran on the owner goroutine without setting `executing`.
