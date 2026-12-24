@@ -1,3 +1,17 @@
+## Stage 2764 — Gate Page mutation dispatch on the currently published Runtime owner (2026-12-24)
+
+- [x] Inspect `TestPageMutationDrainerTransfersWaitToReplacementOwner`: the triggering owner is already retired, while the Page has a distinct replacement owner that must gate notification delivery.
+- [x] Remove reliance on the trigger owner's `done` channel and `executing` flag; treat it only as the signal that deferred dispatch was scheduled.
+- [x] Poll the currently published `Page.jsOwner` until it is idle, checking it under `ownerMu` and releasing the lock while waiting.
+- [x] Clear `pendingChangeDispatch` while the current-owner check is still protected by `ownerMu`, then hand off to the existing serialized notification drainer.
+- [x] Reuse the existing regression tests in `page_test.go`; no new test file added.
+- [ ] Run `TestPageMutationDrainerTransfersWaitToReplacementOwner` and `TestPageMutationDrainerFollowsRepeatedReplacementOwners` locally with `-count=1`.
+- [ ] Run all `TestPageMutationDrainer` and Page mutation observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
+- [ ] Review any remaining race involving owner publication after the scheduling marker is released.
+
+**Progress:** 67% implementation. Dispatch now waits on the Page's current Runtime owner rather than the possibly retired owner passed by the original notification. The change is committed; focused and full local test verification remain pending.
+
+---
 ## Stage 2763 — Follow repeated Runtime-owner replacements while draining Page mutations (2026-12-24)
 
 - [x] Inspect the existing regression in `page_test.go`: a queued notification must remain deferred while the first and second replacement Runtime owners are executing, then dispatch when the second owner becomes idle.
@@ -8,7 +22,7 @@
 - [ ] Run adjacent Page mutation drainer/observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
 - [ ] Inspect any remaining failure for lock-order or owner-publication races before expanding the change.
 
-**Progress:** 67% implementation. The drainer now follows the current owner at the beginning of every wait cycle and validates the latest published owner before draining. Changes are committed; focused and full local test verification remain pending.
+**Progress:** Superseded by Stage 2764. The initial owner-following adjustment did not resolve the single-replacement regression; see the follow-up stage for the revised current-owner-only wait strategy.
 
 ---
 ## Stage 2762 — Remove Runtime-safe iframe facade URL self-deadlock (2026-12-24)
