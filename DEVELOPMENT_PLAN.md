@@ -21,6 +21,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] Keep the Stage 2546 regression function name unique from later positive-slope cases.
 - [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
