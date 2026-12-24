@@ -10707,9 +10707,11 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 	// boundary. Either terminal path may win, but every fetch must be
 	// delivered exactly once and all workers must be joined.
 	for iteration := 0; iteration < 32; iteration++ {
-		fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-			"/race.js": time.Millisecond,
-		}}
+		fetchRelease := make(chan struct{})
+		fetcher := &concurrentScriptTestFetcher{
+			fetchStarted: make(chan struct{}),
+			fetchRelease: fetchRelease,
+		}
 		page := &Page{pipeline: pagePipeline{fetcher: fetcher},
 	}
 		owner, err := newPageRuntimeOwnerForGeneration(context.Background(), uint64(1100+iteration), nil)
@@ -10741,6 +10743,14 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 			owner.close()
 			t.Fatalf("iteration %d: start async fetch: %v", iteration, err)
 		}
+		select {
+		case <-fetcher.fetchStarted:
+		case <-time.After(time.Second):
+			close(release)
+			owner.close()
+			t.Fatalf("iteration %d: async fetch did not start", iteration)
+		}
+		close(fetchRelease)
 		deadline := time.After(time.Second)
 		for len(owner.completions) == 0 {
 			select {
