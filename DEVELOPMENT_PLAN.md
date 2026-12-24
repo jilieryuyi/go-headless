@@ -1,3 +1,17 @@
+## Stage 2669 — Eval mutation-before-cancellation duplicate notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalMutationBeforeCancellationPersistsAndNotifies` in the existing `page_test.go`: the DOM mutation must persist when Eval is canceled afterwards, and the completed mutation must produce exactly one `OnChange` callback.
+- [x] Correlate the reported `2, want 1` result with the exact same pre-fix runner directory used by Stages 2659–2668: `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`. The supplied executable is not a fresh build of the current `main`.
+- [x] Audit current `page.go`: Eval sets `evalActive`, buffers mutations while the Runtime owner executes, releases `jsMu`, and drains `pendingChanges`; the Page does not install a second active-document mutation observer during navigation commit.
+- [x] Reconfirm the current parser-session notification path has one `Document.onChange` hook forwarding committed DOM mutations to `Page.notifyChange`; the duplicate active-document observer fix from commit `1dccc3f` remains in the current source history.
+- [ ] Rebuild from current `main` and run `go test -count=1 -run '^TestPageEvalMutationBeforeCancellationPersistsAndNotifies$' -parallel=1 -timeout=1m .`; do not reuse the supplied executable.
+- [ ] In the same fresh local build, rerun the focused Eval/DOM notification group from Stages 2659–2668, including mutation persistence on cancellation, reentrant Eval, and single-mutation accessor/child-operation coverage.
+- [ ] Record exact local fresh-build output. Ignore all CI results.
+
+**Implementation progress:** test contract inspection 100%; runner/stale-build correlation 100%; Eval queue and cancellation-path inspection 100%; active-document observer audit 100%; parser hook audit 100%; fresh-build runtime verification 0%. No additional production patch is justified by this pre-fix executable. Keep the regression test in the existing `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2668 — Eval textContent/innerHTML notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalElementTextContentAndInnerHTML`: one effective `textContent` write and one effective `innerHTML` write should emit two notifications total; repeating identical values is a no-op.
