@@ -1794,7 +1794,7 @@ func fetchScriptResourceWithRequest(
 		maxBytes = remainingBytes
 	}
 	resourceRequest.URL = cloneURL(resourceRequest.URL)
-	if resourceRequest.Kind == "" { resourceRequest.Kind = ResourceKindClassicScript }
+	if resourceRequest.Kind == ResourceKindDocument { resourceRequest.Kind = ResourceKindClassicScript }
 	if resourceRequest.Method == "" { resourceRequest.Method = http.MethodGet }
 	if resourceRequest.Header == nil { resourceRequest.Header = make(http.Header) }
 	if resourceRequest.Header.Get("Accept") == "" { resourceRequest.Header.Set("Accept", "*/*") }
