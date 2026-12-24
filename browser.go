@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/http/cookiejar"
 	"sync"
 	"time"
 )
@@ -176,7 +177,10 @@ func New(options ...Option) (*Browser, error) {
 		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
 		pages: make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
 	}
-	defaultContext := &BrowserContext{browser:b, pages:make(map[*Page]struct{})}
+	defaultContext, err := newBrowserContext(b)
+	if err != nil {
+		return nil, err
+	}
 	b.defaultContext = defaultContext
 	b.contexts[defaultContext] = struct{}{}
 	return b, nil
@@ -198,10 +202,45 @@ func (b *Browser) NewPage() (*Page, error) {
 // by later browser-framework stages; this initial contract owns page creation
 // and deterministic context shutdown.
 type BrowserContext struct {
-	browser *Browser
-	mu      sync.Mutex
-	pages   map[*Page]struct{}
-	closed  bool
+	browser   *Browser
+	client    *http.Client
+	cookieJar http.CookieJar
+	mu        sync.Mutex
+	pages     map[*Page]struct{}
+	closed    bool
+}
+
+// newBrowserContext creates an isolated HTTP cookie jar while reusing the
+// browser's configured transport, timeout, redirect policy, and other client
+// settings. The caller must hold no context lock.
+func newBrowserContext(browser *Browser) (*BrowserContext, error) {
+	if browser == nil || browser.client == nil {
+		return nil, errors.New("goheadless: browser is not initialized")
+	}
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: create browser context cookie jar: %w", err)
+	}
+	client := *browser.client
+	client.Jar = jar
+	return &BrowserContext{
+		browser: browser,
+		client: &client,
+		cookieJar: jar,
+		pages: make(map[*Page]struct{}),
+	}, nil
+}
+
+// CookieJar returns the standard-library cookie jar owned by this context.
+// Pages in the same context share it; other contexts receive independent jars.
+// The returned jar remains a standalone object if the context is later closed.
+func (c *BrowserContext) CookieJar() http.CookieJar {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.cookieJar
 }
 
 // NewContext creates an independently closable browsing context.
@@ -214,9 +253,9 @@ func (b *Browser) NewContext() (*BrowserContext, error) {
 	if b.closed {
 		return nil, errors.New("goheadless: browser is closed")
 	}
-	ctx := &BrowserContext{
-		browser: b,
-		pages:   make(map[*Page]struct{}),
+	ctx, err := newBrowserContext(b)
+	if err != nil {
+		return nil, err
 	}
 	if b.contexts == nil {
 		b.contexts = make(map[*BrowserContext]struct{})
@@ -245,12 +284,12 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	page := &Page{
 		browser:      b,
 		browserContext: c,
-		client:       b.client,
+		client:       c.client,
 		userAgent:    b.userAgent,
 		renderConfig: b.renderConfig,
 		document:     doc,
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
-		pipeline:     newPagePipeline(b.client, b.userAgent),
+		pipeline:     newPagePipeline(c.client, b.userAgent),
 	}
 	doc.onChange = func() { page.notifyChange(doc) }
 	if b.pages == nil {
@@ -280,6 +319,8 @@ func (c *BrowserContext) Close() error {
 		pages = append(pages, p)
 	}
 	c.pages = nil
+	c.client = nil
+	c.cookieJar = nil
 	c.mu.Unlock()
 	for _, p := range pages {
 		_ = p.Close()
