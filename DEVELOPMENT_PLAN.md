@@ -1929,3 +1929,5 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] CSS 自定义属性回归组的共同执行前置条件仍未满足：用户环境报告 `page.go:1280:2: declared and not used: doc`，而远程 `main` 同一行是注释、远程 `page.go` blob 为 `34768bf2967f7a61d399dafb928d4e91fbcba1ca`。这表明报错所对应的本地源码与当前远程文件不一致；在取得本地源码片段/HEAD/diff 前暂停重复追加相同阻塞条目和 CSS 实现改动。
 
 - [x] 关联核查 `TestCSSDatalistBarredSelectAndTextareaDoNotInvalidateAggregates`（位于 `css_validity_container_test.go`）：测试覆盖 datalist 内 required select/textarea 不匹配 `:valid` 或 `:invalid`，且不污染所属 form/fieldset 的聚合有效性；对照控件仍应正常参与验证。远程 `css.go` 的 `isCSSConstraintValidationCandidate` 会排除 datalist 后代，`:valid`/`:invalid` 先检查候选资格，聚合计算则经 `isCSSControlStaticallyInvalid` 使用同一资格判断，静态路径符合测试意图。本次仍未执行到断言（被本地 page.go 编译错误拦截）。
+
+- [x] 关联核查 `TestCSSDatalistConstraintValidationBarringRequiresHTMLNamespace`（位于 `css_validity_container_test.go`）：测试通过 SVG `foreignObject` 与 MathML `annotation-xml[encoding=text/html]` 验证 HTML 集成点中的控件，不应因为祖先是 SVG/MathML 的同名 `datalist` 而被错误排除；真正 HTML namespace 的 `datalist` 后代仍应被排除。`isCSSInsideDatalist` 只将 `Namespace == ""` 且标签为 `datalist` 的祖先视为约束验证屏障，与测试边界相符。测试仍被用户本地 `page.go:1280` 编译错误拦截，未执行断言。
