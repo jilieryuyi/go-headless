@@ -14828,6 +14828,10 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	} {
 		value, err = check.page.Eval(context.Background(), check.source)
 		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
+		if check.want == "null" {
+			if value != nil { t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value) }
+			continue
+		}
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
 	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('getItem', 'hidden-method-collision')`); err != nil { t.Fatal(err) }
@@ -14896,7 +14900,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	if got := fmt.Sprint(value); got != "true" { t.Fatalf("delete frozen Storage named property = %q, want true", got) }
 	value, err = pageA2.Eval(context.Background(), `localStorage.getItem('frozenDelete')`)
 	if err != nil { t.Fatalf("read deleted frozen Storage key from second page: %v", err) }
-	if got := fmt.Sprint(value); got != "null" { t.Fatalf("deleted frozen Storage key = %q, want null", got) }
+	if value != nil { t.Fatalf("deleted frozen Storage key = %#v, want nil (JavaScript null)", value) }
 	if _, err := pageA2.Eval(context.Background(), `localStorage.removeItem('frozenShared')`); err != nil {
 		t.Fatalf("remove frozen Storage property from second page: %v", err)
 	}
@@ -14981,6 +14985,10 @@ func TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation(t *testin
 	} {
 		value, err := page.Eval(context.Background(), check.source)
 		if err != nil { t.Fatalf("Eval(%q) at second origin: %v", check.source, err) }
+		if check.want == "null" {
+			if value != nil { t.Errorf("Eval(%q) at second origin = %#v, want nil (JavaScript null)", check.source, value) }
+			continue
+		}
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) at second origin = %q, want %q", check.source, got, check.want) }
 	}
 	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'b')"); err != nil { t.Fatal(err) }
