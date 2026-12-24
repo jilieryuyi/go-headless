@@ -6392,3 +6392,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. Static inspection confirms the mixed sibling chains are evaluated by reverse combinator backtracking and nested functional compounds use the namespace-aware compound matcher. The supplied command fails during package compilation, before the test body runs; no production change is justified without runtime evidence.
 
 **Runner synchronization note (2026-12-25):** The current remote `main` HEAD is `fddeec23aaa2e81e720af1be2feeb66b47e3cb94`, and the fetched source at the reported compiler locations is internally scoped correctly. The user-supplied Windows build diagnostics therefore do not establish a defect in this remote snapshot; they indicate that the test runner is compiling a different/stale checkout or file revision. Before changing production code, synchronize the runner to this exact SHA and verify `git rev-parse HEAD` plus the contents of `javascript.go` around lines 450–505. Do not mark runtime validation complete until the focused test actually starts and finishes.
+
+## Stage 2889 — Triage nested :has() regression report against current main source (2026-12-25)
+
+- [x] Verify the target `TestCSSHasNestedFunctionalPseudoMatching` exists in the existing `css_test.go` (around line 6883); keep this and related selector tests in that module file.
+- [x] Read the live `main` ref and record its exact HEAD: `e930893a0d045717474f8c99855311f11e9d2158`.
+- [x] Fetch `javascript.go` directly from `main` and inspect the reported compiler locations: line 459 is a comment; line 498 is `if bridge != nil { bridge.Close() }`. Neither line references an undefined `err`.
+- [x] Confirm the reported undefined-`err` diagnostics cannot be reproduced from the currently fetched `main` source snapshot and therefore do not establish a defect in the CSS matcher.
+- [x] Avoid speculative production edits; no CSS assertion ran in the supplied report because compilation stopped first.
+- [ ] Synchronize the external Go test runner to exact commit `e930893a0d045717474f8c99855311f11e9d2158`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedFunctionalPseudoMatching$ -v -parallel=1 -timeout=1m0s .` against that exact checkout.
+- [ ] If the focused test starts and passes, run the adjacent nested functional-pseudo and :has() regressions in `css_test.go`; then run the full local Go test suite. Ignore all CI results.
+
+**Progress:** 60%. Repository-side inspection is complete and confirms the target test exists, but the supplied compile diagnostics refer to source that does not match the current remote `main`. No code change is justified until the runner is synchronized and the focused test actually executes. Local Go execution is not available through the GitHub source inspection, so runtime validation remains pending.
+
+**Source snapshot:** `main` HEAD `e930893a0d045717474f8c99855311f11e9d2158`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
