@@ -1918,3 +1918,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] 追加关联失败记录：`TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText` 同样在 Go package build 阶段被 `page.go:1280:2: declared and not used: doc` 拦截，未进入 scanner 断言。远程 `main` 的 `css.go` scanner 实现及对应测试均已复核；当前没有可依据此输出判定的 scanner 逻辑缺陷。
 - [ ] 本地编译错误解除后，集中运行 `go test -count=1 -run '^(TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText|TestCSSCustomPropertyNamesAreCaseSensitive|TestCSSCustomPropertyNamesRemainCaseSensitive|TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels)$' -parallel=1 -timeout=1m github.com/jilieryuyi/go-headless`，再按真实断言失败继续修复。
+
+
+- [x] 关联记录 `TestCSSCustomPropertyReferencesRespectSimpleBlockBoundaries`：该测试覆盖 `var()` 参数中的方括号 simple block，确保块内不匹配的 `)` 不会提前终止外层函数，同时仍能发现嵌套 fallback 中的 `var(--theme)`。远程 `css.go` 的 `findCSSFunctionEnd` 使用按类型匹配的 delimiter stack，scanner 会继续遍历 fallback；静态检查未发现可由本次编译输出证明的实现缺陷。
+- [ ] 当前 CSS scanner / simple-block / case-sensitive / inheritance 回归组仍统一受本地 `page.go:1280` 未使用变量编译错误阻塞。取得本地 `page.go` 第 1270–1285 行及 `git diff -- page.go` 后再修复根因；不要继续对已能静态对应的 CSS 代码做无依据改动。
