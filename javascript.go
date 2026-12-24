@@ -2153,6 +2153,9 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				if descriptor, ok := materializedDescriptors[property]; ok && descriptor.Writable == headlessjs.FLAG_TRUE {
 					descriptor.Value = value
 					materializedDescriptors[property] = descriptor
+					if materializedStorageKeys[property] {
+						storage.SetItem(property, value.String())
+					}
 				}
 				return true
 			}
@@ -2183,9 +2186,13 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// member must reveal the prototype member again. Only names that are
 			// not own target properties are backed by the Storage area.
 			if hasOwnString(property) {
+				wasStorageKey := materializedStorageKeys[property]
 				if err := target.Delete(property); err != nil { return false }
 				delete(materializedDescriptors, property)
 				delete(materializedStorageKeys, property)
+				if wasStorageKey {
+					storage.RemoveItem(property)
+				}
 				return true
 			}
 			storage.RemoveItem(property)
@@ -2232,6 +2239,13 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if descriptor.IsAccessor() { return false }
 			if current, materialized := materializedDescriptors[property]; materialized {
 				value := current.Value
+				if materializedStorageKeys[property] {
+					if stored, exists := storage.GetItem(property); exists {
+						value = b.runtime.ToValue(stored)
+					} else {
+						value = headlessjs.Undefined()
+					}
+				}
 				if descriptor.Value != nil { value = descriptor.Value }
 				writable := current.Writable
 				if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
@@ -2248,6 +2262,14 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					if current.Writable == headlessjs.FLAG_FALSE && !value.SameAs(current.Value) { return false }
 				}
 				if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil { return false }
+				if materializedStorageKeys[property] {
+					if writable == headlessjs.FLAG_TRUE && enumerable == headlessjs.FLAG_TRUE && configurable == headlessjs.FLAG_TRUE {
+						storage.SetItem(property, value.String())
+					} else {
+						storage.RemoveItem(property)
+						delete(materializedStorageKeys, property)
+					}
+				}
 				current.Value, current.Writable = value, writable
 				current.Enumerable, current.Configurable = enumerable, configurable
 				materializedDescriptors[property] = current
