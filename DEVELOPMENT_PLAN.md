@@ -1,3 +1,13 @@
+## Test-failure correction — initialize Page SessionStorage (2026-12-24)
+
+- [x] Root cause: `BrowserContext.NewPage` constructed each Page without initializing its `sessionStorage` field, so the accessor returned nil on every newly created page.
+- [x] Initialize an independent `NewStorage()` instance in the Page constructor; pages in the same context remain isolated.
+- [x] Keep regression coverage in the existing `page_test.go` test `TestPageSessionStorageIsIndependentAndReleasedOnClose`.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+---
+
 ## Build-failure correction — BrowserContext LocalStorage fmt import (2026-12-24)
 
 - [x] Confirmed the reported undefined `fmt` reference in `browser.go` was caused by a missing import in the earlier snapshot.
