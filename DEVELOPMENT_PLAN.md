@@ -5034,3 +5034,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2792 changes. Ignore CI results.
 
 **Progress:** 80%. Recursive descendant detachment coverage is committed; local verification remains.
+
+
+## Stage 2793 — Verify recursive detach cancels in-flight descendant navigation (2026-12-24)
+
+- [x] Audit the recursive retirement path: child Document replacement collects the entire former descendant subtree, then cancelDetachedFrameNavigations increments each active navigation sequence, cancels its context, and retires its parser Runtime after releasing the frame-tree lock.
+- [x] Identify the missing behavioral assertion in Stage 2792: existing coverage verified descendant detachment and parent-link cleanup, but did not prove an already-running grandchild resource request is canceled.
+- [x] Add TestChildFrameReplacementCancelsNestedDescendantNavigation beside the existing nested Frame navigation tests in page_test.go; it waits for a grandchild request to start, replaces the ancestor child Document, and asserts prompt navigation termination, request-context cancellation, and detached ancestry.
+- [x] Keep all related regression coverage in the existing page_test.go; no new test file was created.
+- [ ] Run the focused Stage 2792–2793 nested Frame tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally after the new regression. Ignore all CI results.
+
+**Progress:** 80%. The missing in-flight descendant cancellation assertion is now committed to main. Local focused and full-suite verification remain pending; no CI result is used.
