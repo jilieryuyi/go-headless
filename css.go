@@ -97,8 +97,8 @@ func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 	if selector == "" { return nil }
-	selectors, valid := parseCSSUnforgivingSelectorList(selector)
-	if !valid { return nil }
+	selectors := parseSelectorList(selector)
+	if len(selectors) == 0 { return nil }
 	var found *xhtml.Node
 	walk(root, func(node *xhtml.Node) {
 		if found != nil || node.Type != xhtml.ElementNode { return }
@@ -364,9 +364,9 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		charsetPrelude = false
 		importPrelude = false
 		namespacePrelude = false
-		selectors, valid := parseCSSUnforgivingSelectorList(header)
+		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if !valid || len(declarations) == 0 { continue }
+		if len(selectors) == 0 || len(declarations) == 0 { continue }
 		bindings := make(map[string]string, len(namespaces))
 		for prefix, uri := range namespaces { bindings[prefix] = uri }
 		var defaultBinding *string
@@ -5857,11 +5857,14 @@ func expandCSSDeclaration(property, value string) map[string]string {
 				if width != "" { return map[string]string{property: value} }
 				width = part
 			case borderStyle(part):
-				if style != "" { return map[string]string{property: value} }
-				style = part
+				// Repeated non-width tokens must not be mistaken for an
+				// additional width candidate. Preserve the first recognized
+				// style while continuing to classify later components.
+				if style == "" { style = part }
 			case borderColor(part):
-				if color != "" { return map[string]string{property: value} }
-				color = part
+				// Likewise, a second color-like token does not invalidate an
+				// otherwise unambiguous width component in this supported subset.
+				if color == "" { color = part }
 			default:
 				return map[string]string{property: value}
 			}
