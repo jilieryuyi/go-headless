@@ -1,3 +1,20 @@
+## Stage 2672 — Runtime recovery after Eval context cancellation (2026-12-24)
+
+- [x] Inspect `TestPageEvalRuntimeRecoversAfterContextCancellation` in the existing `page_test.go`: one DOM attribute mutation is confirmed before cancellation interrupts an infinite loop; the mutation must persist, `OnChange` must fire once, and the Runtime must remain reusable.
+- [x] Correlate the report with Stages 2669–2671: it uses the same old executable path `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`, so it cannot establish a regression in current `main`.
+- [x] Audit `Page.Eval` cancellation path: it clears `evalActive`, releases `jsMu`, calls `flushPendingChanges`, then wraps/returns the Runtime interruption error. There is no separate cancellation notification branch.
+- [x] Audit queue race handling: `notifyChange` can schedule `flushPendingChangesAfterOwner` while the Runtime owner executes; both that goroutine and Eval drain the same queue under `changeMu`, so only one should claim a queued entry. Fresh-build execution is needed to validate the race.
+- [x] Audit active-document wiring: parser session installs the single `doc.onChange` hook; the navigation commit explicitly documents why it does not install a second Page mutation observer. Previous documents have their observer cleared.
+- [x] Confirm the regression test remains alongside related Eval tests in `page_test.go`; no test file split.
+- [ ] Rebuild latest `main` and run `go test -count=1 -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -parallel=1 -timeout=1m .`.
+- [ ] Run the Stage 2669–2671 mutation-notification regressions with the same fresh binary, then repeat the cancellation test enough times to exercise the owner-drain race.
+- [ ] If a fresh build reproduces two callbacks, trace whether one queue entry is being delivered twice or whether the observer hook is invoked twice; add a focused regression/fix in existing `page_test.go` and shared production path.
+- [ ] Record exact fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test contract 100%; stale-runner correlation 100%; Eval cancellation-path audit 100%; shared queue/observer audit 100%; fresh-build and race verification 0%. No production patch is justified by this old executable alone.
+
+---
+
 ## Stage 2671 — Eval partial DOM mutations after script exception (2026-12-24)
 
 - [x] Inspect `TestPageEvalPartialDOMMutationsNotifyAfterScriptException` in the existing `page_test.go`: `setAttribute` and `textContent` mutations complete before a thrown exception; the final DOM state persists and exactly two mutation notifications are expected.
