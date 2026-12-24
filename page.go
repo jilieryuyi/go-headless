@@ -709,7 +709,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	previousOwner := p.jsOwner
 	p.jsOwner = owner
 	p.ownerMu.Unlock()
-	doc.setMutationObserver(func() { p.notifyChange(doc) })
 	p.document = doc
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
