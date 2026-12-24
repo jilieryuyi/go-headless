@@ -1952,3 +1952,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] 同一编译阻塞批次追加核查 `TestCSSDeepCustomPropertyDependencyChains`：用户报告的隔离命令仍在包编译阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，深层依赖链测试未运行。已确认用例位于现有 `css_test.go`，构造 256 层自定义属性依赖链，并验证直接值链、fallback 链及最终计算样式；测试内部的 `doc` 用于 `ComputedStyle`，与编译诊断指向的 `page.go` 不是同一位置。远程 `main` 的 `page.go` 对应位置无未使用变量（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）。归并到本地工作区未同步阻塞批次，不改 CSS 变量依赖算法、不新增测试文件；待本地同步后再运行该用例及自定义属性依赖链回归组。CI 结果忽略。
 
 - [x] 同一编译阻塞批次追加核查 `TestCSSDefaultAndCheckedApplicabilityMatrix`：用户报告的隔离命令仍在包编译阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，伪类适用性断言未运行。已定位测试位于 `css_default_state_test.go`（与默认态测试同模块集中维护），覆盖 checkbox/radio/option 的 `:checked`、`:default`，以及不适用元素和未选中控件的排除；当前远程 `main` 的 `page.go` 对应位置无该未使用变量（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`）。归并至本地工作区未同步编译阻塞批次，不改伪类实现、不新增测试文件；测试验证状态仍为待执行，待本地同步后统一运行 default/checked 伪类回归组。CI 结果忽略。
+
+
+## CSS namespace/nth-of-type regression — local compile blocker (2026-12-24)
+
+- [x] 记录用户报告的 `TestCSSDefaultAndWildcardNamespaceNthOfType` 隔离测试失败。
+- [x] 确认失败发生在 package build 阶段：`page.go:1280:2: declared and not used: doc`；测试函数没有执行，不能归类为 CSS namespace 或 `:nth-of-type` 断言失败。
+- [x] 重新核对当前远程 `main` 的 `page.go` 第 1270–1288 行及 blob SHA `34768bf2967f7a61d399dafb928d4e91fbcba1ca`：该位置属于 `Page.Eval`，没有 `doc` 声明；远程代码使用 `owner, generation := p.jsOwner, p.jsGeneration`。
+- [ ] 解除本地源码/远程 main 不一致：同步前检查 `git status --short`、`git rev-parse HEAD`、`git diff -- page.go`，保护未提交用户修改；确认安全后再同步最新 `origin/main`。
+- [ ] 编译恢复后，集中运行 namespace / `:nth-of-type` 相关测试（继续复用现有 CSS 测试文件），再根据真实断言结果修复实现。
+- [x] 直接维护 `main`；不新增测试文件；忽略所有 CI 结果。
+
+**状态：** 根因定位为本地构建源码与当前远程 `main` 不一致，远程源码静态核查完成；本地同步及测试验证待完成。该用例未执行，不能标记为通过或 CSS 功能失败。
