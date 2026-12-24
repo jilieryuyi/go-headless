@@ -1,3 +1,18 @@
+## Stage 2615 — Preserve backing entries during Storage materialization (2026-12-24)
+
+- [x] Trace `Object.preventExtensions` and the subsequent `Object.seal`/`Object.freeze` descriptor transitions.
+- [x] Fix the root cause: materializing virtual Storage keys onto the Proxy target must not remove their shared backing entries. Keep the backing area authoritative for Storage API methods and other Page runtimes; `ownKeys` already avoids duplicates by checking target own properties.
+- [x] Add a regression assertion that all named values and `length` remain intact immediately after `Object.preventExtensions`, before any other Page mutates Storage.
+- [x] Add a sealed-Storage regression: a second Page updates the shared backing entry through `setItem`, and the sealed-but-writable named property and Storage API read agree.
+- [x] Retain the freeze regression from Stage 2614: the frozen named property remains a stable snapshot while `getItem` and `length` continue to reflect shared backing state.
+- [ ] Await focused Storage test and package verification; no Go tests were executed through the GitHub editing interface.
+- [ ] Keep the reported ~150-second `go test ./...` runner cutoff unresolved until package-by-package output identifies a last test/package or supplies a Go timeout stack. Do not weaken tests or alter timeout settings to conceal it.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** root-cause fix and focused regression coverage authored (100%); runtime verification pending.
+
+---
+
 ## Stage 2614 — Storage seal/freeze backing-area semantics (2026-12-24)
 
 - [x] Audit the `Object.seal`/`Object.freeze` path: both invoke `preventExtensions` and then tighten materialized own-property descriptors.
