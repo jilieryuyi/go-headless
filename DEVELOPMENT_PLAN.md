@@ -4931,3 +4931,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally and record the result. Ignore CI results.
 
 **Progress:** 75%. Regression implementation is committed; local focused and full-suite verification are pending.
+
+
+## Stage 2784 — Verify in-flight child navigation caller cancellation (2026-12-24)
+
+- [x] Confirm existing coverage tested only a context canceled before `Frame.navigateChild` started; it did not prove cancellation after the fetch had begun.
+- [x] Extend the existing `TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext` in `page_test.go` with a request-start synchronization channel and cancellation of the active request.
+- [x] Assert the active navigation returns promptly and preserves `context.Canceled` via `errors.Is`.
+- [x] Commit the focused regression in `page_test.go` without creating another test file.
+- [ ] Run the focused cancellation test and full Go suite locally. The user's previously reported full-suite pass predates this added regression; do not treat it as verification of this new test.
+
+**Progress:** 80%. Implementation and test are committed; local verification remains pending.
+
+## Stage 2785 — Normalize cancellation during child document and CSS parsing (2026-12-24)
+
+- [x] Audit child navigation parser boundaries and CSS import expansion for cancellation that occurs while a parser is running.
+- [x] Ensure a canceled child document parse and root/expanded stylesheet parse use the frame navigation sequence classifier instead of returning a generic parser error.
+- [x] Ensure `expandStylesheetImports` classifies cancellation returned by a stylesheet parser using the candidate's Frame sequence, preserving superseded-navigation semantics.
+- [x] Add `TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing` beside existing Child Frame navigation tests in `page_test.go`. The test re-enters navigation from the CSS import parser and checks the old attempt reports supersession while the replacement document remains committed.
+- [x] Keep the regression in the existing test file; no new test file was added.
+- [ ] Run the new focused test, the existing child-frame cancellation and supersession tests, and `go test ./... -json -timeout=300s` locally. No local Go execution is available in this environment; ignore CI results.
+
+**Progress:** 80%. Production fix and regression are committed; local verification is pending.
