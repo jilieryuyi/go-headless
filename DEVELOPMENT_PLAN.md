@@ -6673,3 +6673,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. Recoverable fetch failures no longer require a Runtime-owner completion handoff because they carry no Runtime mutation; script error-event dispatch remains serialized on the owner. Go tests have not been executed in this environment, so the reported failure is not yet confirmed resolved.
 
 **Source snapshot:** fix commit `a07c3ea86c741a978af7d1d5194bcbea2cf3c275`; `javascript.go` blob `d3d040e7dbdeca9bd0c76128a0904f19f4d3ef1e`.
+
+
+## Stage 2905 — Isolate async HTTP-status failures before Runtime handoff (2026-12-25)
+
+- [x] Trace `TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure`: non-2xx responses were only classified during navigation-side commit, after the fetched response had already passed through the Runtime-owner completion queue.
+- [x] Classify non-2xx async script responses in the fetch worker as `errScriptHTTPStatus`, making them eligible for the direct terminal-result path alongside recoverable transport failures.
+- [x] Preserve request-observer delivery by committing/notifying the failed response on the navigation goroutine, then dispatch the script element's `error` event; never append the failed response as a successfully loaded script resource or execute its body.
+- [x] Keep successful response handoff and fatal/infrastructure handling unchanged.
+- [ ] Run `go test -count=20 -run='^TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run neighboring async transport-failure, HTTP-failure-during-deferred-fetch, async sibling ordering, and request-observer tests.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 70%. HTTP status is now classified before owner handoff, while response notification and error-event dispatch remain on their intended serialized paths. Go tests have not been executed in this environment; the reported failure is not yet confirmed resolved.
+
+**Source snapshot:** fix commit `792094b2cc359a35787fb6da7cd613e0e4f1a4a9`; `javascript.go` blob `429bb2389f26cca0bea168df48ee7a7c5af23b95`.
