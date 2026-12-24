@@ -5563,3 +5563,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the named test, adjacent fieldset/optgroup enabled-state tests, then the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. The inherited-state fixture and relevant implementation paths were inspected. The provided command terminates at package compilation, before this test runs; no CSS assertion failure is established, so no speculative source change was made.
+
+
+## Stage 2835 — Reconcile applicable input-type form-state pseudo-classes (2026-12-24)
+
+- [x] Locate `TestCSSFormStatePseudoClassesRespectApplicableInputTypes` in existing `css_test.go`; no new test file is needed.
+- [x] Audit `:checked`: only checkbox/radio inputs match; a text input carrying a checked content attribute does not.
+- [x] Audit `:default`: checkbox/radio inputs require checked state; submit/image inputs require default-submitter status; ordinary button-type buttons do not match.
+- [x] Audit `:required` / `:optional`: hidden, button, submit, reset, image, range, and color input types are excluded; select and textarea are applicable.
+- [x] Verify unknown input types follow the text-input fallback in `cssInputType`, and therefore remain applicable to requiredness.
+- [x] Recheck current `main` compiler source: `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` uses `ownerErr` at the reported scope; supplied `undefined: err` diagnostics do not match this source revision.
+- [ ] Synchronize local checkout to latest `origin/main` without discarding local changes; verify local `javascript.go` and branch state.
+- [ ] Run the named test, adjacent input-type/checked/default/required tests, and the full local Go suite once package compilation succeeds. Ignore CI results.
+
+**Progress:** 70%. The target test matrix and the corresponding pseudo-class applicability helpers were reviewed. The supplied failure is a package build error before test execution, not evidence of a failed input-type assertion. No speculative implementation change was made.
