@@ -6960,3 +6960,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. The prior observer path could fall back to asynchronous reconciliation whenever `jsMu` was occupied, which is incompatible with the tests' immediate post-`RemoveChild` assertions. The new path avoids the Page Runtime lock and performs structural detach reconciliation synchronously, while preserving a document-identity guard and releasing `frameMu` before cancellation/owner shutdown.
 
 **Validation status:** Committed to main. Go tests have not been run in this environment; no pass is claimed.
+
+
+## Stage 2923 — Lock-contention regression coverage for iframe detach (2026-12-25)
+
+- [x] Review child-navigation commit lock order against the new frameMu-only reconciliation path; reconciliation releases frameMu before waiting on a Frame navigation lock, avoiding a frameMu/navigation.mu cycle.
+- [x] Confirm the existing iframe mutation tests cover reinsertion and fresh Frame identity after detach.
+- [x] Strengthen `TestChildFrameRemovalCancelsInFlightNavigation` to hold `page.jsMu` while calling host-side `Element.RemoveChild`, proving detach reconciliation must not depend on the Page Runtime lock.
+- [ ] Run the modified regression and the three original child-frame failures.
+- [ ] Run the existing iframe mutation/reinsertion and child-navigation supersession tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 75%. The code-path review confirms the detach observer now needs only `frameMu`, and it releases that lock before cancellation acquires the per-Frame navigation lock. The existing tree tests already assert reinsertion produces a fresh Frame handle; this stage adds explicit coverage for the prior `jsMu.TryLock` asynchronous fallback condition. Runtime validation remains outstanding.
+
+**Validation status:** Test and plan updates are committed to main. Go tests have not been run in this environment; no pass is claimed.
