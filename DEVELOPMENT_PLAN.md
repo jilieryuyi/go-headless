@@ -6441,3 +6441,21 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Test existence and intended rejection coverage are verified against current `main`; the reported compiler diagnostics still reference source content absent from that revision. Runtime validation remains blocked by the stale/mismatched external checkout. No production code changed.
 
 **Source snapshot:** `main` HEAD `e10890c072b2fc2307cc0e0491bb4dbb9df7f92e`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2892 — Triage nested :has() recovery-boundary regression report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedHasRecoveryBoundaries` exists in the existing `css_test.go` (around line 25336); retain the coverage in that shared CSS test file.
+- [x] Review the test's recovery semantics: an invalid nested-`:has()` top-level selector-list branch is discarded while a valid sibling branch survives parsing, matching, serialization, and round-trip parsing.
+- [x] Review the unforgiving contexts: nested invalidity inside a single `:has()` relative-selector list rejects the whole selector, and the corresponding stylesheet rule is discarded; a stylesheet rule with a top-level selector list containing the invalid branch is also discarded.
+- [x] Confirm current `main` HEAD is `85f9c017006b4b3e1a274e54321cace014fb2e5c`.
+- [x] Re-check current `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: line 459 is a comment and line 498 is `if bridge != nil { bridge.Close() }`; neither matches the reported undefined-`err` diagnostics.
+- [x] Classify the supplied output as a package build failure before test execution, not a failed recovery-boundary assertion.
+- [x] Avoid speculative changes to selector recovery or JavaScript code; the current test already expresses the relevant forgiving/unforgiving boundary behavior.
+- [ ] Synchronize the external runner to current `main` commit `85f9c017006b4b3e1a274e54321cace014fb2e5c`, verify `git rev-parse HEAD`, and inspect `javascript.go` lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedHasRecoveryBoundaries$ -v -parallel=1 -timeout=1m0s .` against that exact checkout.
+- [ ] If the focused test runs, execute adjacent nested-`:has()` rejection, selector-list recovery, serialization round-trip, and forgiving pseudo-class regressions.
+- [ ] Run the full local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 60%. The test and its intended recovery-boundary assertions are verified statically in the current repository. Runtime validation remains blocked because the reported compiler errors do not match the current `javascript.go` snapshot. No production code changed.
+
+**Source snapshot:** `main` HEAD `85f9c017006b4b3e1a274e54321cace014fb2e5c`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
