@@ -1,3 +1,20 @@
+## Stage 2693 — Stylesheet-failure and parser-checkpoint regression audit (2026-12-24)
+
+- [x] Re-read the existing stylesheet-failure regressions in `page_pipeline_test.go` and compare their distinct assertions:
+  - `TestNavigateFailsWhenExternalStylesheetCannotBeLoaded` checks a first navigation from the initialized Page fails on an HTTP 404 stylesheet and leaves the initial Document pointer intact.
+  - `TestFailedStylesheetNavigationPreservesCommittedDocument` first commits a titled document, then verifies a failed candidate preserves the committed Document and title and emits neither OnChange nor OnLoad.
+  - `TestNavigateKeepsActiveDocumentWhenNextStylesheetFails` verifies a later HTTP 503 stylesheet failure preserves the previous Document pointer and its queryable DOM.
+- [x] Keep the three cases together in the existing pipeline test file: they cover separate starting states and externally observable rollback guarantees; they are not justification for another test file.
+- [x] Re-read `TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting`: it checks external stylesheet, nested CSS import, and script request ordering; script receives the expected source/document/runtime; candidate resource and stylesheet bookkeeping is checked.
+- [x] Re-read `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad`: it deterministically gates a slow async fetch, checks Navigate remains pending until it settles, and verifies DOMContentLoaded, failed-script error handling, async execution, and load observation.
+- [x] No concrete implementation defect or contradictory assertion was demonstrated by this source-level review; avoid changing production behavior without executable reproduction.
+- [ ] Execute the stylesheet rollback group and parser/async lifecycle group locally against a fresh checkout of the exact current `main` SHA. Record command, exit status, and output; ignore CI.
+- [ ] Continue Stage 2691's Runtime-owner group and full local suite after local checkout becomes available.
+
+**Implementation progress:** stylesheet rollback assertion audit 100%; parser-blocking dependency ordering audit 100%; async/load lifecycle assertion audit 100%; fresh executable verification 0% (blocked by the unresolved checkout/network issue recorded in Stage 2683). No test pass is claimed.
+
+---
+
 ## Stage 2692 — Storage named/indexed-property regression assertion audit (2026-12-24)
 
 - [x] Re-read the complete `TestPageJavaScriptWebStorageNamedAndIndexedProperties` body on current `main` (98 lines); confirm coverage is colocated in the existing `page_test.go` module test file.
