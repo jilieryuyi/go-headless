@@ -29,6 +29,7 @@ type Page struct {
 	browser        *Browser
 	browserContext *BrowserContext
 	client         *http.Client
+	sessionStorage *Storage
 	pipeline     pagePipeline
 	userAgent    string
 	renderConfig RenderConfig
@@ -1155,6 +1156,10 @@ func (p *Page) Close() error {
 	}
 	p.ownerMu.Unlock()
 	p.jsMu.Unlock()
+	if p.sessionStorage != nil {
+		p.sessionStorage.Clear()
+		p.sessionStorage = nil
+	}
 	if p.browser != nil {
 		p.browser.mu.Lock()
 		delete(p.browser.pages, p)
