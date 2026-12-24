@@ -31048,3 +31048,32 @@ func TestCSSBorderShorthandRejectsDuplicateComponents(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSBorderWidthValueValidation(t *testing.T) {
+	valid := []string{
+		"thin", "medium", "thick", "0", "1px", "2.5px",
+		"1px 2px", "thin medium thick", "0 1px 2px 3px",
+		"\\74 hick", "1\\70 x",
+	}
+	for _, value := range valid {
+		if !validCSSPropertyValue("border-width", value) {
+			t.Errorf("valid border-width %q was rejected", value)
+		}
+		if got := parseCSSDeclarations("border-width: " + value + ";"); len(got) == 0 {
+			t.Errorf("valid border-width declaration %q was discarded", value)
+		}
+	}
+	invalid := []string{
+		"", "solid", "red", "auto", "1px solid", "thin thick medium thick thin",
+		"inherit 1px", "1px bogus", "1em", "10%",
+	}
+	for _, value := range invalid {
+		if validCSSPropertyValue("border-width", value) {
+			t.Errorf("invalid border-width %q was accepted", value)
+		}
+		if got := parseCSSDeclarations("border-width: " + value + ";"); len(got) != 0 {
+			t.Errorf("invalid border-width declaration %q was retained: %#v", value, got)
+		}
+	}
+}
