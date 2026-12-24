@@ -542,6 +542,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		src := attribute(node, "src")
 		source := ""
+		inlineSource := ""
 		recordURL := cloneURL(finalURL)
 		if src == "" {
 			remaining := maxTotalScriptBytes - parserSession.totalBytes
@@ -553,6 +554,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 				parserSession.owner.close()
 				return sourceErr
 			}
+			inlineSource = source
 		} else {
 			reference, parseErr := url.Parse(src)
 			if parseErr != nil {
@@ -602,7 +604,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			if loaded.FinalURL != nil { recordURL = cloneURL(loaded.FinalURL) }
 		}
 		record := ScriptRecord{
-			SourceURL: recordURL, InlineSource: source, Kind: ScriptKindClassic,
+			SourceURL: recordURL, InlineSource: inlineSource, Kind: ScriptKindClassic,
 			Scheduling: scheduling, Order: order, External: src != "", node: node,
 		}
 		if err := parserSession.Execute(navigationCtx, candidate, record, source); err != nil {
