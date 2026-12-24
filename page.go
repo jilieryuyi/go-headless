@@ -1594,9 +1594,9 @@ func (p *Page) notifyChange(document *Document) {
 	owner := p.jsOwner
 	p.ownerMu.Unlock()
 	p.changeMu.Lock()
-	defer p.changeMu.Unlock()
 	if p.evalActive || (owner != nil && owner.executing.Load()) {
 		p.pendingChanges = append(p.pendingChanges, document)
+		p.changeMu.Unlock()
 		return
 	}
 	// No Runtime execution or Eval request owns this mutation; dispatch
