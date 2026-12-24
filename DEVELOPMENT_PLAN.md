@@ -3,11 +3,12 @@
 
 - [x] Audit `pageRuntimeOwner.run` completion handling and identify that `executing` was cleared after `completion.apply` but before `wakeHandler` / `runtime.RunJobs`.
 - [x] Keep `executing` true through the completion-triggered JavaScript job checkpoint, so DOM mutations from jobs remain deferred until the owner finishes the entire Runtime callback.
-- [x] Add `TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake` in the existing `page_test.go` to assert the owner remains busy inside the wake handler.
+- [x] Trace the production parser-session wake handler to `browserEventLoop.performMicrotaskCheckpoint`, confirming that completion-triggered jobs are part of the real asynchronous DOM mutation path.
+- [x] Strengthen `TestPageRuntimeOwnerRemainsExecutingThroughCompletionWake` in the existing `page_test.go`: the completion enqueues a Runtime job, the wake handler runs `runtime.RunJobs`, and the job asserts the owner remains executing.
 - [ ] Run the focused Runtime-owner and mutation-notification tests, then the full local suite. No local Go execution is available in this session; do not infer success from source changes or CI.
 - [ ] If the full suite still exceeds 5m15s, capture the Go timeout goroutine dump and identify the blocked test before further synchronization changes.
 
-**Progress:** 60% implementation and regression authoring. The completion checkpoint state boundary is corrected and covered by a focused regression; runtime test execution and confirmation against the reported suite timeout remain pending.
+**Progress:** 70% implementation and regression authoring. The completion checkpoint state boundary is corrected, the production call path is traced, and the regression now observes execution state from inside a completion-triggered Runtime job. Test execution and confirmation against the reported suite timeout remain pending.
 
 ---
 
