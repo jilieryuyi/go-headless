@@ -2346,6 +2346,10 @@ func (p *Page) Close() error {
 	var closingFrames []*Frame
 	p.frameMu.Lock()
 	if p.mainFrame != nil {
+		// Retire the root Document snapshot as part of Page shutdown. The
+		// main Frame remains a stable handle, but it no longer authorizes
+		// access to a Document after its Runtime owner has been closed.
+		p.mainFrame.document = nil
 		var detach func(*Frame)
 		detach = func(frame *Frame) {
 			if frame == nil {
