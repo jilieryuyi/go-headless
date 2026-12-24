@@ -6817,3 +6817,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`: async `/bad-async.js` commit reports Page Runtime owner closed while `/slow-blocking.js` is pending.
 - `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`: parser-blocking `/slow-blocking.js` fails to enqueue because the browser event loop is closed.
 - Retain Stage 2912 observer-cancellation panic as a related lifecycle symptom, not yet a proven identical trigger.
+
+
+## Stage 2914 — Isolate parser Runtime owner shutdown in direct execution regressions (2026-12-25)
+
+- [x] Re-read the three reported tests from the current main branch. They call `executeDocumentScripts` directly with a standalone `navigationCandidate`; they do not enter `Page.Navigate` and do not execute its deferred `candidate.close()` cleanup before the failing assertion.
+- [x] Confirm the tests either create their parser session through `executeDocumentScripts` or create it directly with `newParserScriptExecutionSession`; both paths use the standalone parser-session constructor whose owner parent is `context.Background()`.
+- [x] Reconfirm candidate ownership assignment: `executeDocumentScripts` stores the parser owner in `candidate.runtimeOwner`, while the tests defer candidate/session cleanup until after the call returns.
+- [x] Inspect the async worker handoff path: fetch workers only enqueue host completions; owner apply/discard callbacks publish Go-owned results; navigation goroutine commits resources and dispatches events. Worker-pool cancellation is scoped to `fetchCtx` and does not cancel the parser Runtime owner context.
+- [x] Confirm `pageRuntimeOwner.close()` is the only production path that closes `o.stop`; the owner run loop otherwise exits on its parent context. This makes the unresolved shutdown source a call to `close()` (or an unexpected parent-context change), not the async worker pool itself.
+- [ ] Enumerate every direct and indirect production caller of `pageRuntimeOwner.close()` across the repository and capture the first caller in a deterministic diagnostic (caller function + source line + generation).
+- [ ] Determine whether a Page/Frame lifecycle callback, observer reentrancy, or another shared owner reference closes the standalone parser owner during direct execution.
+- [ ] Add a focused regression for the confirmed caller, repair ownership/retirement, then run the affected tests and full Go suite in an executable checkout. Keep related tests together in `page_pipeline_test.go`; ignore CI results.
+
+**Progress:** 70%. This stage rules out the previously suspected `Page.Navigate` deferred candidate cleanup as the immediate trigger for the three direct-execution regressions: their failing calls occur before those test-level defers run, and they do not enter `Page.Navigate`. It also confirms that internal async fetch-pool cancellation cannot stop the parser owner because the owner is constructed with a background parent context. The next required proof is the first caller of `pageRuntimeOwner.close()`; no speculative production change was made.
+
+**Additional source facts:** `executeDocumentScripts` assigns `candidate.runtimeOwner = parserSession.owner`; the direct tests defer `candidate.close()` and/or `session.owner.close()` only after execution returns. The worker coordinator's `cancel()` targets its private `fetchCtx`, while owner shutdown is controlled by `o.stop` or the owner parent context.
