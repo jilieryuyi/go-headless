@@ -11218,7 +11218,6 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 				case <-time.After(time.Second):
 					return errors.New("async fetch did not start")
 				}
-				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
 				for len(session.owner.completions) == 0 {
 					select {
