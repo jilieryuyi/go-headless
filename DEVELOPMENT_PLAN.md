@@ -4398,4 +4398,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the stack identifies a blocked goroutine, trace lock ownership and Runtime-owner dispatch before changing production code. Preserve existing assertions and group any regression in the existing module test file.
 - [ ] Run the focused regression, adjacent Frame/iframe tests, and then `go test ./... -json -timeout=300s`; record local results only. Ignore all CI results.
 
+
+
+- [x] Continue static audit of `WindowProxy.DocumentSnapshot`: it releases `frameMu` before dispatching to the child Runtime owner, then revalidates target/caller attachment, same-origin state, Document pointer/generation, parser-session identity, and owner identity on the owner goroutine. The snapshot contains only Go-owned strings and element metadata; this path does not directly transfer child Runtime values to the parent.
+- [x] Compare the available conversation history for an earlier copy of the timeout diagnostics. No timeout stack, last `=== RUN` event, or exact runner checkout was present; earlier unrelated package failures were compile errors and do not identify this current timeout.
+- [ ] Do not infer that the latest iframe snapshot getter caused the 301.852s timeout from chronology alone. Continue only after obtaining the timeout stack/last test event, or a fresh local reproduction on the exact commit.
+
 **Progress:** 25% triage. Exact failing package, timeout duration, and current source head are confirmed; no test name or goroutine stack is present, so production changes would currently be speculative. Await exact runner timeout stack/last test event before narrowing or changing code.
