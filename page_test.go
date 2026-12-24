@@ -14486,6 +14486,8 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`Object.keys(localStorage).length`, "2"},
 		{`Object.getOwnPropertyDescriptor(localStorage, 'alpha').enumerable`, "true"},
 		{`typeof localStorage.setItem`, "function"},
+		{`(() => { try { Object.defineProperty(localStorage, 'locked', { value: 'fixed', configurable: false }); return 'accepted'; } catch (error) { return error instanceof TypeError ? 'rejected' : error.name; } })()`, "rejected"},
+		{`'locked' in localStorage`, "false"},
 		{`(() => { const key = Symbol('hidden'); Object.defineProperty(localStorage, key, { value: 'hidden', enumerable: false, configurable: true }); return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 		{`(() => { const key = Symbol('storage'); localStorage[key] = 'symbol'; return Reflect.ownKeys(localStorage).includes(key); })()`, "true"},
 	}
