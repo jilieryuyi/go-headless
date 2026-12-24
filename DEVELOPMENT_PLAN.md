@@ -15,10 +15,10 @@
 - [ ] Trace `OnLoad` registration, snapshot creation, and callback dispatch under navigation replacement and Page.Close.
 - [ ] Verify whether callbacks registered reentrantly during `OnLoad` dispatch join the current batch or only later successful navigations.
 - [ ] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
-- [ ] Add a focused regression beside existing lifecycle tests in `page_test.go`, reusing the existing test file.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after changes. Ignore CI results.
+- [x] Add `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` beside existing lifecycle tests in `page_test.go`; no new test file.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this newly committed regression; do not count it as validation of the new test. Ignore CI results.
 
-**Progress:** 0%. Inspection shows `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. The registration method uses the same mutex. Next verify the reentrant registration contract with a regression test.
+**Progress:** 80%. Inspection confirms `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. Registration uses the same mutex. The regression now verifies that an `OnLoad` callback registered during dispatch is deferred until the next load-notification batch. No production code change was needed; local validation remains outstanding.
 
 ---
 
