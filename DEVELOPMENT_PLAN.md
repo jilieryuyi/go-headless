@@ -1,13 +1,27 @@
+## Stage 2748 — Expose a restricted iframe contentWindow proxy (2026-12-24)
+
+- [x] Associate parser-script DOM bridges with their owning Frame, including independently navigated child Frames.
+- [x] Resolve iframe owner elements to their currently attached child Frame without exposing child Runtime values.
+- [x] Expose a stable, parent-Runtime-local `iframe.contentWindow` object with only `closed`, `url`, `navigate()`, and a dynamic `sameOrigin()` check.
+- [x] Keep the JS proxy cached per iframe node and construct it only inside the owning Runtime.
+- [x] Add an integration regression in the existing `page_test.go` for stable identity, inherited origin, URL and lifecycle state.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for the new `contentWindow` bridge.
+- [ ] Extend coverage for detach/reinsert, cross-origin navigation, and cross-owner navigation scheduling before considering any additional Window properties. Do not expose `contentDocument` until an owner-safe document API exists.
+
+**Progress:** Restricted `contentWindow` proxy bridge 100% authored / pending verification; `contentDocument` 0%.
+
+---
+
 ## Stage 2747 — Introduce a Runtime-safe host-side WindowProxy handle (2026-12-24)
 
 - [x] Add a stable `WindowProxy` handle cached by each attached Frame; the handle contains only a Go Frame reference and no Runtime-bound JS values.
 - [x] Expose lifecycle-safe `Closed`, `URL`, and `Navigate` operations, rejecting navigation through detached proxies.
 - [x] Add dynamic `SameOrigin` checks that re-evaluate current Frame attachment and effective origins instead of caching authorization.
 - [x] Extend the existing Frame test to cover stable proxy identity, inherited same-origin state, origin changes after navigation, and detached-target behavior.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for the new WindowProxy API and tests.
+- [x] User reports `go test ./... -json -timeout=300s` passed for the host-side WindowProxy API and lifecycle tests. Ignore all CI results.
 - [ ] Next: connect iframe `contentWindow` to a per-parent-Runtime proxy object. Keep the JS object local to its owning Runtime; marshal any child-owner work through that owner's request queue. Add `contentDocument` only after a same-origin, owner-safe document snapshot/operation design is established.
 
-**Progress:** Host-side WindowProxy identity and lifecycle API 100% implemented; JS `contentWindow` / `contentDocument` bindings 0%.
+**Progress:** Host-side WindowProxy identity and lifecycle API 100% implemented and user-verified; initial JS `contentWindow` proxy binding implemented in Stage 2748; `contentDocument` remains pending.
 
 ---
 
