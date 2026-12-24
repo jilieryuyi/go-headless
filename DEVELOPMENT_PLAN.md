@@ -3,10 +3,23 @@
 - [x] Reproduce and isolate the reported assertion: `TestFrameInitialAboutBlankInheritsCreatorOrigin` fails when a child WindowProxy reads its same-origin parent Document and receives a pointer different from `page.Document()`.
 - [x] Inspect `WindowProxy.DocumentFor`: the parent Document path depended on strict `target == page.mainFrame` identity, while a non-root path returned the Frame-local Document slot.
 - [x] Resolve the attached root browsing context by its root-tree role (`parent == nil` and no owner iframe) after attachment validation, rather than relying only on pointer equality.
-- [ ] User-run focused regression `go test ./... -run '^TestFrameInitialAboutBlankInheritsCreatorOrigin$' -count=1`; then run `go test ./... -json -timeout=300s`. Ignore all CI results.
-- [ ] If the pointer mismatch persists, add a focused diagnostic assertion for `mainProxy` root identity and audit all root Frame construction paths before changing Document ownership semantics.
+- [x] User reports the full command `go test ./... -json -timeout=300s` passed after the root-frame resolution correction. Treat this as local test verification; ignore all CI results.
+- [x] Confirm the existing `TestFrameInitialAboutBlankInheritsCreatorOrigin` regression covers both child-to-parent and parent-to-child Document identity/access for inherited initial-about:blank origins.
 
-**Progress:** root-frame resolution correction committed to `main`; source-side diagnosis and patch 100%, runtime verification pending (0%). Preserve the existing same-module tests in `page_test.go`.
+**Progress:** 100% complete; root browsing-context resolution correction committed and full repository test suite user-verified. Preserve related Frame tests in `page_test.go`.
+
+---
+
+## Stage 2752 — Design owner-safe iframe contentDocument exposure (2026-12-24)
+
+- [ ] Audit the existing DOM bridge and Runtime ownership model for returning a child Frame Document into the parent Runtime; do not pass child-Runtime-owned JS values or wrappers across Runtime goroutines.
+- [ ] Define the observable browser-compatible contract for `iframe.contentDocument`: same-origin returns the active child Document, cross-origin and detached frames return null, and initial `about:blank` uses the inherited creator origin.
+- [ ] Determine whether the existing host-side `WindowProxy.DocumentFor` can serve as the sole authorization boundary while creating a parent-Runtime-local Document wrapper.
+- [ ] Add focused integration coverage to the existing `page_test.go` for same-origin access, cross-origin denial, initial-about:blank inheritance, child navigation replacement, and detach; do not create a separate test file.
+- [ ] Implement only after confirming wrapper creation and DOM operations remain on the owning Runtime's execution path; otherwise document the required Runtime-safe bridge boundary and defer exposure.
+- [ ] Run the focused tests and full `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 0% implementation; scope and safety constraints recorded. No JavaScript `contentDocument` surface exists yet.
 
 ---
 
