@@ -14590,6 +14590,12 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
+	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('getItem', 'hidden-method-collision')`); err != nil { t.Fatal(err) }
+	value, err = pageA1.Eval(context.Background(), `(() => { const deleted = delete localStorage.getItem; return [deleted, typeof localStorage.getItem, localStorage.getItem('getItem')].join(':'); })()`)
+	if err != nil { t.Fatalf("delete inherited Storage method with colliding key: %v", err) }
+	if got, want := fmt.Sprint(value), "true:function:hidden-method-collision"; got != want {
+		t.Fatalf("deleting inherited Storage method affected hidden entry = %q, want %q", got, want)
+	}
 	if _, err := pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
 	value, err := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
 	if err != nil { t.Fatal(err) }
