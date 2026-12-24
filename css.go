@@ -1076,6 +1076,9 @@ func validCSSPropertyValue(property, value string) bool {
 			if isCSSWideKeywordComponent(part) {
 				return false
 			}
+			if property == "border-width" && !isCSSBorderWidthComponent(part) {
+				return false
+			}
 		}
 		return true
 	}
