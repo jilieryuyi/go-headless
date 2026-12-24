@@ -1,3 +1,16 @@
+## Stage 2754 — Expand the read-only iframe Document facade (2026-12-24)
+
+- [ ] Extend the owner-thread snapshot contract with `getElementById` and immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers.
+- [ ] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; define null behavior when either node is absent.
+- [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
+- [ ] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation must produce a new facade and stale facade operations must fail.
+- [ ] Add focused integration coverage to the existing `page_test.go` for ID lookup, metadata, root/body snapshots, missing nodes, cross-origin denial, navigation replacement, and detach. Do not add a new test file.
+- [ ] Keep the facade read-only; defer mutation, live collections, events, layout, and arbitrary cross-Runtime objects until their owner-thread contracts are separately designed.
+
+**Progress:** 0% implementation. Scope is deliberately limited to owner-marshalled, immutable snapshots; no child Runtime-owned values may cross into the parent Runtime.
+
+---
+
 ## Stage 2751 — Correct inherited-origin parent Document resolution (2026-12-24)
 
 - [x] Reproduce and isolate the reported assertion: `TestFrameInitialAboutBlankInheritsCreatorOrigin` fails when a child WindowProxy reads its same-origin parent Document and receives a pointer different from `page.Document()`.
@@ -48,9 +61,9 @@
 - [x] Integrate a parent-Runtime-owned, generation-bound read-only `iframe.contentDocument` facade; same-origin reads cache by iframe node, child WindowProxy, and Document generation, while cross-origin and detached access return null.
 - [x] Route facade `querySelector` and `querySelectorAll` through the child Runtime owner's Go-only snapshot API; materialize returned tagName, id, and textContent objects in the parent Runtime.
 - [x] Add focused `page_test.go` coverage for same-origin facade identity and selector snapshots, replacement after child navigation, stale-wrapper rejection, and cross-origin/detached null behavior.
-- [ ] Re-run focused and full Go tests after the compile fix and facade integration; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main`, including the integrated parent-Runtime `contentDocument` facade and lifecycle regressions; mark the implementation verified and ignore all CI results.
 
-**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with navigation, cross-origin, stale-generation, and detach regression coverage, plus the parent-Runtime `contentDocument` facade and focused lifecycle tests 98%; post-change test verification remains pending. No cross-Runtime JS values are exposed.
+**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, the child-owner read-only selector snapshot API, and the parent-Runtime `contentDocument` facade with navigation, cross-origin, stale-generation, and detach regressions are 100% complete and user-verified. No cross-Runtime JS values are exposed. Follow-up API parity is tracked in Stage 2754.
 
 ---
 
