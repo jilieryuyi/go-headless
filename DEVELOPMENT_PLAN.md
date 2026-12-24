@@ -6170,3 +6170,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Static control-flow tracing supports whole-selector rejection and recovery to the following valid rule. The supplied report does not execute this test, so runtime behavior remains unverified; no speculative production edit was made.
+
+## Stage 2876 — :has() iterative traversal on deep element trees (2026-12-24)
+
+- [x] Locate `TestCSSHasIterativeTraversalHandlesDeepElementTrees` in existing `css_test.go`; keep the regression alongside other :has() traversal tests.
+- [x] Confirm the supplied command fails before Go test execution with stale `javascript.go:459:9` and `:498:5` undefined-`err` compiler diagnostics.
+- [x] Re-fetch current remote `main/javascript.go`; verify `rejectionHandlerErr` and `runtimeNotifierErr` remain present and the fetched file SHA is unchanged from the previously inspected main snapshot.
+- [x] Trace `matchesCSSHas` candidate traversal: `visitSubtree` uses an explicit `[]*xhtml.Node` stack, seeds element children in reverse sibling order, and iteratively pops/visits descendants; it does not recurse with Go call frames.
+- [x] Verify non-element children are intentionally skipped because text and comment nodes cannot contain element descendants; the fixture's interleaved comment/text nodes therefore do not interrupt traversal.
+- [x] Trace the `.target` relative selector: the candidate matcher checks the target compound and scans ancestors iteratively until it reaches the anchor; no recursive descent is required for this one-compound relative selector.
+- [x] Verify the 12,000-level fixture marks only the deepest element as `.target`, so the traversal must reach that final element before returning true.
+- [x] Verify the explicit traversal stack is reset for each subtree root and reused safely; a successful visit returns immediately, while unsuccessful traversal drains the stack before the next region.
+- [ ] Synchronize the external runner checkout to current remote `main` and confirm the stale JavaScript compiler errors disappear.
+- [ ] Run this focused deep-tree test and neighboring :has() traversal/backtracking tests locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Static control-flow inspection confirms the candidate-tree walk is iterative and correctly ignores non-element leaf nodes. The supplied report never reaches the test, so stack-safety at runtime remains unverified; no speculative production change was made.
