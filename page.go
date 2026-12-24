@@ -152,6 +152,18 @@ func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
 
 func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
 	if p == nil || element == nil || element.node == nil || parent == nil || parent.page != p { return nil }
+	// A detached iframe node must not resurrect its retired child Frame merely
+	// because script retains the Element wrapper and reads contentWindow.
+	connected := false
+	if element.document != nil {
+		for node := element.node; node != nil; node = node.Parent {
+			if node == element.document.root {
+				connected = true
+				break
+			}
+		}
+	}
+	if !connected { return nil }
 	p.frameMu.Lock()
 	defer p.frameMu.Unlock()
 	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) { return nil }
@@ -169,6 +181,75 @@ func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
 	}
 	parent.children = append(parent.children, child)
 	return child
+}
+
+// syncFrameChildren reconciles a frame's active Document with its direct and
+// nested iframe descendants while preserving Frame handles for still-connected
+// owner nodes. Retired runtimes and navigations are stopped after frameMu unlock.
+func (p *Page) syncFrameChildren(parent *Frame, doc *Document) {
+	if p == nil || parent == nil || doc == nil || parent.page != p { return }
+	if parent == p.MainFrame() {
+		p.syncFrameTreeLocked(doc)
+		return
+	}
+	var retired []*Frame
+	p.frameMu.Lock()
+	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) {
+		p.frameMu.Unlock()
+		return
+	}
+	existing := make(map[*xhtml.Node]*Frame)
+	var collect func(*Frame)
+	collect = func(frame *Frame) {
+		if frame == nil { return }
+		if frame.ownerElement != nil && frame.ownerElement.node != nil {
+			existing[frame.ownerElement.node] = frame
+		}
+		for _, child := range frame.children { collect(child) }
+	}
+	for _, child := range parent.children { collect(child) }
+	for _, frame := range existing {
+		frame.parent = nil
+		frame.children = nil
+		frame.detached = true
+		retired = append(retired, frame)
+	}
+	parent.children = nil
+	created := make(map[*xhtml.Node]*Frame, len(existing))
+	for _, element := range doc.GetElementsByTagName("iframe") {
+		frameParent := parent
+		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+			if ancestor.node == nil || ancestor.node.Data != "iframe" { continue }
+			if candidate := created[ancestor.node]; candidate != nil { frameParent = candidate }
+			break
+		}
+		child := existing[element.node]
+		if child == nil { child = &Frame{page:p, document:newDocument(), url:"about:blank"} }
+		child.page = p
+		child.parent = frameParent
+		child.origin = cloneURL(frameParent.origin)
+		child.ownerElement = element
+		child.children = nil
+		child.detached = false
+		frameParent.children = append(frameParent.children, child)
+		created[element.node] = child
+	}
+	p.frameMu.Unlock()
+	for _, frame := range retired {
+		p.frameMu.Lock()
+		detached := frame.detached
+		p.frameMu.Unlock()
+		if !detached { continue }
+		frame.navigation.mu.Lock()
+		cancel := frame.navigation.cancel
+		if cancel != nil {
+			frame.navigation.sequence++
+			frame.navigation.cancel = nil
+		}
+		frame.navigation.mu.Unlock()
+		if cancel != nil { cancel() }
+		p.retireDetachedFrameRuntime(frame)
+	}
 }
 
 // sameOriginURL compares the tuple origins used by HTTP(S) documents.
