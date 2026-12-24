@@ -1,3 +1,16 @@
+## Stage 2683 — Storage named-property assertion semantics (2026-12-24)
+
+- [x] Record the supplied failures in `TestPageJavaScriptWebStorageNamedAndIndexedProperties`: explicit-undefined property definition produced string-valued named-property semantics; null Storage API results appeared as empty fields inside joined arrays; the same null-join mismatch occurred for frozen/materialized Storage keys.
+- [x] Trace `storageObject` Proxy `DefineProperty`: for a default writable/enumerable/configurable named property, the implementation stores `value.String()` in the Storage backing area. This matches Web Storage's string conversion for named-property values, including JavaScript `undefined` becoming the string `"undefined"`. The test now explicitly checks the resulting string type instead of expecting an undefined JS value.
+- [x] Trace `Storage.getItem` and Proxy `Get`: absent entries return JavaScript `null` from `getItem`; absent virtual named properties return `undefined`. In a joined array, null and undefined produce empty fields rather than the literal strings `"null"` or `"undefined"`.
+- [x] Correct the existing regression expressions to test value identity/type explicitly: use `typeof` for the converted named property, `=== null` for missing `getItem` results, and `typeof` plus boolean checks for a removed property on a non-extensible target. Preserve the independent descriptor, writability, enumeration, and key-order checks.
+- [x] Keep all coverage in existing `page_test.go`; no production Storage behavior change and no new test file.
+- [ ] Rebuild the updated `main` commit and rerun `TestPageJavaScriptWebStorageNamedAndIndexedProperties`, then run the Storage binding, method receiver, context isolation, and Proxy removal/materialization tests. Record exact fresh local output; ignore CI results.
+
+**Implementation progress:** Storage Proxy/Storage API semantics audit 100%; join-coercion diagnosis 100%; focused assertion corrections 100%; fresh-build verification 0%. The reported mismatches are addressed as test-expression issues; no production change was justified by the inspected implementation.
+
+---
+
 ## Stage 2682 — Cross-page Storage removal assertion (2026-12-24)
 
 - [x] Record the supplied failure in `TestPageJavaScriptWebStorageContextAndPageIsolation`: after page A2 removes the shared `localStorage` key, page A1 reports the joined result as `":false:false:1"`, while the test expected `"undefined:false:false:1"`.
