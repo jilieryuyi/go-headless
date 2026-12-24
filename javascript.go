@@ -1859,24 +1859,24 @@ type browserAbortSignalState struct {
 }
 
 type jsDOMBridge struct {
-	runtime  *headlessjs.Runtime
-	localStorage *Storage
-	sessionStorage *Storage
-	storagePrototype *headlessjs.Object
-	storageAreas map[*headlessjs.Object]*Storage
-	timeOrigin time.Time
-	readyState string
-	document *Document
-	documentTarget *headlessjs.Object
-	windowTarget *headlessjs.Object
-	elements map[*xhtml.Node]*headlessjs.Object
-	nodes    map[*headlessjs.Object]*Element
-	eventListeners map[*headlessjs.Object]map[string][]browserEventListener
-	eventStates map[*headlessjs.Object]*browserDOMEventState
-	abortSignalStates map[*headlessjs.Object]*browserAbortSignalState
-	abortControllerSignals map[*headlessjs.Object]*headlessjs.Object
-	eventLoop *browserEventLoop
-	closed bool
+	runtime                 *headlessjs.Runtime
+	localStorage            *Storage
+	sessionStorage          *Storage
+	storagePrototype        *headlessjs.Object
+	storageAreas            map[*headlessjs.Object]*Storage
+	timeOrigin              time.Time
+	readyState              string
+	document                *Document
+	documentTarget          *headlessjs.Object
+	windowTarget            *headlessjs.Object
+	elements                map[*xhtml.Node]*headlessjs.Object
+	nodes                   map[*headlessjs.Object]*Element
+	eventListeners          map[*headlessjs.Object]map[string][]browserEventListener
+	eventStates             map[*headlessjs.Object]*browserDOMEventState
+	abortSignalStates       map[*headlessjs.Object]*browserAbortSignalState
+	abortControllerSignals  map[*headlessjs.Object]*headlessjs.Object
+	eventLoop               *browserEventLoop
+	closed                  bool
 }
 
 func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorage, sessionStorage *Storage) *jsDOMBridge {
@@ -1990,7 +1990,6 @@ func (b *jsDOMBridge) install() error {
 
 
 
-// storageObject exposes one Go-owned Storage area to the page JavaScript realm.
 // installStorageInterface installs the shared Web IDL Storage interface prototype.
 func (b *jsDOMBridge) installStorageInterface() error {
 	rt := b.runtime
