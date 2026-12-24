@@ -310,6 +310,68 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 
 
  
+// FrameDocumentSnapshot contains immutable, Runtime-independent Document data.
+type FrameDocumentSnapshot struct {
+	Title string
+	URL string
+	ReadyState string
+	DocumentElement *FrameElementSnapshot
+	Body *FrameElementSnapshot
+}
+
+// DocumentSnapshot resolves metadata and root/body elements on the child
+// Runtime owner. It returns no Runtime values or host DOM pointers.
+func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy, generation uint64) (FrameDocumentSnapshot, error) {
+	if ctx == nil { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot context must not be nil") }
+	if w == nil || caller == nil || w.frame == nil || caller.frame == nil { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot requires caller and target") }
+	target, source := w.frame, caller.frame
+	page := target.page
+	if page == nil || source.page != page { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for unrelated browsing contexts") }
+	page.frameMu.Lock()
+	if target.detached || source.detached || !page.containsFrameLocked(page.mainFrame, target) || !page.containsFrameLocked(page.mainFrame, source) {
+		page.frameMu.Unlock()
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for detached frame")
+	}
+	if !sameOriginURL(source.origin, target.origin) {
+		page.frameMu.Unlock()
+		return FrameDocumentSnapshot{}, errors.New("goheadless: cross-origin child Document snapshot denied")
+	}
+	doc, session := target.document, target.parserSession
+	if doc == nil || generation == 0 || target.documentGeneration != generation {
+		page.frameMu.Unlock()
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot generation is stale")
+	}
+	if session == nil || session.owner == nil || session.bridge == nil {
+		page.frameMu.Unlock()
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document Runtime owner is unavailable")
+	}
+	owner, ownerGeneration := session.owner, session.owner.generation
+	page.frameMu.Unlock()
+	result, err := owner.doForGeneration(ctx, ownerGeneration, func(*headlessjs.Runtime) (any, error) {
+		page.frameMu.Lock()
+		defer page.frameMu.Unlock()
+		if target.detached || source.detached || !page.containsFrameLocked(page.mainFrame, target) || !page.containsFrameLocked(page.mainFrame, source) ||
+			!sameOriginURL(source.origin, target.origin) || target.document != doc || target.documentGeneration != generation || target.parserSession != session || session.owner != owner {
+			return nil, errors.New("goheadless: child Document snapshot generation is stale")
+		}
+		snapshot := FrameDocumentSnapshot{Title: doc.Title(), URL: target.url, ReadyState: session.bridge.readyState}
+		makeElement := func(tag string) *FrameElementSnapshot {
+			elements := doc.GetElementsByTagName(tag)
+			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil { return nil }
+			e := elements[0]
+			id, _ := e.GetAttribute("id")
+			return &FrameElementSnapshot{TagName: e.node.Data, ID: id, TextContent: e.TextContent()}
+		}
+		snapshot.DocumentElement = makeElement("html")
+		snapshot.Body = makeElement("body")
+		return snapshot, nil
+	})
+	if err != nil { return FrameDocumentSnapshot{}, err }
+	snapshot, ok := result.(FrameDocumentSnapshot)
+	if !ok { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot returned an invalid result") }
+	return snapshot, nil
+}
+
 // GetElementByIDSnapshot resolves one element on the target Frame's Runtime
 // owner and returns only Go-owned data. Authorization, attachment, owner,
 // parser-session, and Document-generation checks are repeated on that owner.
