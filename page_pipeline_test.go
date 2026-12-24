@@ -808,7 +808,7 @@ func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
 	scriptURL, err := url.Parse(server.URL + "/app.js")
 	if err != nil { t.Fatal(err) }
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	budget := NewResourceBudget(int64(len(source) + 1))
 	got, finalURL, err := page.fetchScript(context.Background(), scriptURL, 0, budget)
 	if err != nil { t.Fatalf("fetch external script: %v", err) }
@@ -853,7 +853,7 @@ func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	var observedStylesheet bool
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		if request.URL.Path == "/static/site.css" && response.StatusCode == http.StatusOK {
@@ -889,7 +889,7 @@ func TestNavigateFailsWhenExternalStylesheetCannotBeLoaded(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
 		t.Fatal("Navigate succeeded despite an HTTP error loading an external stylesheet")
 	}
@@ -919,7 +919,8 @@ func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) 
 	client := server.Client()
 	pipeline := newPagePipeline(client, "pipeline-test")
 	pipeline.maxNavigationBytes = int64(len(html) + len(stylesheet) - 1)
-	page := &Page{client: client, pipeline: pipeline}
+	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
 		t.Fatal("Navigate succeeded after aggregate HTML+stylesheet bytes exceeded the navigation budget")
 	}
@@ -1236,7 +1237,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -1282,7 +1283,8 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 	client := server.Client()
 	pipeline := newPagePipeline(client, "css-import-budget-test")
 	pipeline.maxNavigationBytes = int64(len(html) + len(mainCSS) + len(importedCSS) - 1)
-	page := &Page{client: client, pipeline: pipeline}
+	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 		t.Fatal("Navigate succeeded after imported CSS exceeded the aggregate navigation budget")
 	}
@@ -1520,7 +1522,7 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "image-pipeline-test")}
+	page := newInitializedPipelineTestPage(t, client, "image-pipeline-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4496,7 +4498,8 @@ func TestNavigateUsesConfiguredHTMLDocumentParser(t *testing.T) {
 		if err := ctx.Err(); err != nil { return nil, err }
 		return parseDocument(reader)
 	})
-	page := &Page{client: client, pipeline: pipeline}
+	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
