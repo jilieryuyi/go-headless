@@ -269,6 +269,8 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		const matches = first.querySelectorAll("p");
 		const selected = first.querySelector("#child-content");
 		const byID = first.getElementById("child-content");
+		const root = first.documentElement;
+		const body = first.body;
 		return JSON.stringify([
 			first !== null,
 			first === frame.contentDocument,
@@ -279,11 +281,19 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 			selected.id,
 			byID.tagName,
 			byID.textContent,
-			first.getElementById("missing") === null
+			first.getElementById("missing") === null,
+			first.title,
+			first.URL,
+			first.readyState,
+			root.tagName,
+			root.textContent,
+			body.tagName,
+			body.textContent
 		]);
 	})()`)
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[true,true,1,"P","child-content","child document","child-content","P","child document",true]` {
+	want := `[true,true,1,"P","child-content","child document","child-content","P","child document",true,"","`+parentServer.URL+`/child","complete","HTML","child document","BODY","child document"]`
+	if got := fmt.Sprint(value); got != want {
 		t.Fatalf("same-origin contentDocument facade = %s", got)
 	}
 
