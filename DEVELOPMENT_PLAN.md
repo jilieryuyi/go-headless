@@ -5,9 +5,9 @@
 - [x] Align stylesheet rule parsing with the existing `TestParseCSSRecoversValidTopLevelSelectorBranches` contract so a malformed top-level sibling does not discard valid branches.
 - [x] Fix variable-backed border shorthand classification: duplicate style/color-like components no longer abort width extraction when the width candidate is unambiguous; duplicate width candidates remain rejected by the existing ambiguity guard.
 - [ ] Run `TestFindCSSMatchRecoversValidTopLevelSelectorBranches`, `TestParseCSSRecoversValidTopLevelSelectorBranches`, border shorthand variable tests, and `go test ./...` locally. Ignore CI results.
-- [ ] Investigate `TestPageJavaScriptWebStorageContextAndPageIsolation`: current test sequence intentionally leaves three same-origin keys (`frozenClear`, `sealSnapshot`, `freezeSnapshot`) in shared context storage before asserting `length`; expected `1` conflicts with the test's own preceding successful shared-storage writes. Verify intended semantics and test fixture chronology before changing implementation or expectation.
+- [x] Resolve `TestPageJavaScriptWebStorageContextAndPageIsolation`: the preceding test steps recreate `frozenClear`, add `sealSnapshot`, then add `freezeSnapshot` in the same origin-scoped context area. Updating `freezeSnapshot` replaces its value and must leave `length == 3`; corrected the stale expected count and documented the retained keys in the existing `page_test.go` test.
 
-**Implementation progress:** selector recovery 100%; stylesheet branch recovery 100%; variable-backed border width recovery 100%; executable verification 0%; Storage failure diagnosis 50%. Stage remains in progress.
+**Implementation progress:** selector recovery 100%; stylesheet branch recovery 100%; variable-backed border width recovery 100%; executable verification 0%; Storage failure diagnosis and fixture correction 100%. Stage remains in progress pending executable verification.
 
 ---
 ## Stage 2718 — Validate the mantissa before treating escaped units as dimensions (2026-12-24)
