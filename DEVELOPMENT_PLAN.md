@@ -5023,3 +5023,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2791 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
 **Progress:** 80%. The parent replacement/child commit regression is committed; local verification remains.
+
+
+## Stage 2792 — Verify recursive descendant retirement on child Document replacement (2026-12-24)
+
+- [x] Audit `syncChildFramesLocked` recursive subtree collection and the post-commit `cancelDetachedFrameNavigations` retirement path.
+- [x] Confirm descendants are detached, parent links cleared, and descendant navigation/runtime owners retired after the ancestor child commits a replacement Document.
+- [x] Add `TestChildFrameNavigationDetachesNestedDescendantFrames` to `page_test.go`, covering a nested iframe subtree removed by child-frame navigation.
+- [ ] Run focused nested child-frame and parent-replacement tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2792 changes. Ignore CI results.
+
+**Progress:** 80%. Recursive descendant detachment coverage is committed; local verification remains.
