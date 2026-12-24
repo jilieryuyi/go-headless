@@ -36,7 +36,7 @@
 - [ ] Add focused tests to `page_test.go` only after the owner-marshalling contract is implemented; cover reentrancy, cancellation, and concurrent navigation as well as origin checks.
 - [ ] Run focused and full Go tests; ignore all CI results.
 
-**Progress:** lifecycle/owner audit and initial execution-boundary decision 40%; facade contract, marshalling, invalidation, and tests pending. No cross-Runtime JS values are exposed.
+**Progress:** lifecycle/owner audit and facade identity/staleness/API-boundary contract 70%; owner-thread request marshalling, generation token plumbing, implementation, and tests pending. No cross-Runtime JS values are exposed.
 
 ---
 
