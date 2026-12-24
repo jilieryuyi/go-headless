@@ -5609,6 +5609,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2838 — Consolidate CSS function-end comment/string regression reports (2026-12-24)
 
+- [x] Inspect `TestCSSFunctionEndSkipsEscapedClosingDelimiters`: both literal escaped `\)` and hexadecimal escape `\29 ` are consumed by `consumeCSSEscape`, preventing the escaped right parenthesis from closing the function prematurely.
+- [x] Confirm the test's failure report is still only the package compile blocker at `javascript.go:459` and `javascript.go:498`; the supplied invocation never reached this assertion.
+
 - [x] Inspect `TestCSSFunctionEndRequiresMatchingDelimiterTypes` cases in existing `css_test.go` and compare expected indices against the typed-stack implementation: mixed nesting, mismatched closers, quoted delimiters, and escaped delimiters are handled consistently by the current code inspection.
 - [x] Classify the newly reported failure as the same pre-test package compilation blocker (`javascript.go:459`, `javascript.go:498`); no assertion from this test has executed in the supplied run.
 
