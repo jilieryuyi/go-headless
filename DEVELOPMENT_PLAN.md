@@ -1,3 +1,17 @@
+## Stage 2582 — Add positive 165/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add focused regression samples on the exact shared edge y=165x/3.
+- [x] Preserve all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations for both adjacent triangles.
+- [x] Assert exactly one triangle owns each exact shared-edge sample.
+- [x] Reuse `raster_test.go`; avoid extra test files and unnecessary production changes.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% test implementation. Adds 360 ownership decisions (10 exact subnormal/zero samples × 36 triangle-permutation pairs). Validation pending user feedback.
+
+---
+
 ## Stage 2581 — Add positive 164/3 exact-subnormal shared-edge coverage (2026-12-24)
 
 - [x] Add focused regression samples on the exact shared edge y=164x/3.
