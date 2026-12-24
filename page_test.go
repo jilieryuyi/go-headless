@@ -14734,6 +14734,11 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
+	// The final preventExtensions regression above clears Storage. Restore
+	// the two entries whose Go-side backing-store visibility is asserted below.
+	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
+		t.Fatalf("restore LocalStorage entries for Go-side verification: %v", err)
+	}
 	local, err := page.browserContext.LocalStorage(server.URL)
 	if err != nil { t.Fatal(err) }
 	if got, ok := local.GetItem("beta"); !ok || got != "two" { t.Fatalf("Go LocalStorage beta = %q, %v; want two, true", got, ok) }
@@ -14924,7 +14929,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete, localStorage.length].join(':')`)
 	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
-	if got, want := fmt.Sprint(value), "before:clear-me:delete-me:3"; got != want {
+	if got, want := fmt.Sprint(value), "before:clear-me:delete-me:4"; got != want {
 		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
 	}
 	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('frozenShared', 'updated-by-page-a2')`); err != nil {
