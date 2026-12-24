@@ -1,3 +1,19 @@
+## Stage 2610 — Verify same-context cross-page Storage property coherence (2026-12-24)
+
+- [x] Audit the Storage Proxy read/has/descriptor/ownKeys paths: unmaterialized named properties read from the shared Storage backing area on each operation.
+- [x] Confirm each page has its own JavaScript Proxy while pages in one BrowserContext share the same origin-scoped LocalStorage area.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go`; do not create another test file.
+- [x] Cover cross-page `setItem` visibility through named-property reads, `Object.keys`, own descriptors, and `length`.
+- [x] Cover cross-page `removeItem` visibility through named-property reads, `in`, `Object.keys`, and `length`.
+- [ ] Await user-local focused Storage and package/full-suite verification; tests were not executed through the GitHub editing interface.
+- [ ] Keep the full-suite external ~150-second cutoff diagnosis open; capture the last test/package and goroutine dump before attributing it to a code path.
+- [ ] Next: audit cross-page mutations after one page materializes Storage properties with `Object.preventExtensions`; define the expected behavior for materialized descriptors before changing synchronization.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% regression-test authoring and code-path audit; runtime verification pending. No production behavior was changed because the inspected virtual-property paths already consult the shared Storage area dynamically.
+
+---
+
 ## Full-suite timeout incident — 2026-12-24 (after Stage 2609)
 
 - [x] Confirm the active development target is `main`; latest recorded implementation stage is Stage 2609.
