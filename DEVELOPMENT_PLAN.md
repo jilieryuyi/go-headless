@@ -15,13 +15,12 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 
 ## Stage 2550 — Add positive 133/3 exact-subnormal shared-edge coverage (2026-12-24)
 
-- [x] Preserve Stage 2549 and Stage 2548 validation as pending; no local test-pass claim is made.
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=133x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.nchronizing `main`: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
@@ -30,13 +29,12 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 
 ## Stage 2549 — Add positive 132/3 exact-subnormal shared-edge coverage (2026-12-24)
 
-- [x] Preserve Stage 2548 validation as pending; no local test-pass claim is made.
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=132x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.nchronizing `main`: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
@@ -52,6 +50,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
 - [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.nt=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed; no test rerun performed. `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
