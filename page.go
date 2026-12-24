@@ -418,8 +418,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if sessionErr != nil { return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr) }
 		doc = parserSession.Document()
 		if doc == nil { return errors.New("goheadless: resumable HTML parser returned an empty document") }
-		doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
-		doc.externalStyleSheets = make(map[*xhtml.Node]string)
+		doc.ensureStylesheetResources()
 		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
 		if err != nil { return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err) }
 		candidate.runtimeOwner = parserExecution.owner
@@ -468,15 +467,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	processor := p.pipeline.stylesheetProcessor
 	if processor == nil { processor = cssStylesheetProcessor{} }
-	if doc.parsedStyleSheets == nil { doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
-	if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string) }
+	doc.ensureStylesheetResources()
 	// Share imported stylesheet expansions across every stylesheet in this
 	// navigation. Repeated @imports still occupy each source position, while
 	// their network payload is fetched only once per canonical URL.
 	if len(stylesheetRequests) > 0 {
-		if doc.externalStyleSheets == nil {
-			doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
-		}
 		// Top-level stylesheets are independent network requests. Fetch them
 		// through the bounded batch path, then parse and notify in discovery
 		// order so CSS cascade order and observer ordering remain deterministic.
@@ -484,7 +479,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		pendingStylesheetRefs := make([]ResourceRequest, 0, len(stylesheetRequests))
 		for _, stylesheet := range stylesheetRequests {
 			if stylesheet.node != nil {
-				if _, prepared := doc.parsedStyleSheets[stylesheet.node]; prepared {
+				if doc.hasParsedStylesheet(stylesheet.node) {
 					continue
 				}
 			}
@@ -562,10 +557,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			if stylesheet.node != nil {
-				doc.externalStyleSheets[stylesheet.node] = model.Source
-				doc.parsedStyleSheets[stylesheet.node] = model.rules
-				if doc.stylesheetBaseURLs == nil { doc.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
-				doc.stylesheetBaseURLs[stylesheet.node] = cloneURL(finalStylesheetURL)
+				doc.setExternalStylesheet(stylesheet.node, model.Source, model.rules, finalStylesheetURL)
 			}
 		}
 	}
@@ -576,14 +568,14 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) { return }
-		if _, prepared := doc.parsedStyleSheets[node]; prepared { return }
+		if doc.hasParsedStylesheet(node) { return }
 		var source strings.Builder
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 		}
 		inlineSource := source.String()
 		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
-			doc.parsedStyleSheets[node] = nil
+			doc.setParsedStylesheet(node, nil, nil)
 			return
 		}
 		model, parseErr := processor.ParseStylesheet(navigationCtx, inlineSource, finalURL)
@@ -619,9 +611,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 		styleOrder++
 		candidate.stylesheets = append(candidate.stylesheets, model)
-		doc.parsedStyleSheets[node] = model.rules
-		if doc.stylesheetBaseURLs == nil { doc.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
-		doc.stylesheetBaseURLs[node] = cloneURL(finalURL)
+		doc.setParsedStylesheet(node, model.rules, baseURL)
+		doc.setParsedStylesheet(node, model.rules, finalURL)
 	})
 	if embeddedStyleErr != nil { return embeddedStyleErr }
 
@@ -801,8 +792,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 	if err := ctx.Err(); err != nil { return err }
 	if processor == nil { processor = cssStylesheetProcessor{} }
 	doc := session.document
-	if doc.parsedStyleSheets == nil { doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
-	if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string) }
+	doc.ensureStylesheetResources()
 	if cssImportCache == nil { cssImportCache = make(map[string]string) }
 
 	// Inline style elements encountered before this parser pause participate in
@@ -811,7 +801,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 		if err := ctx.Err(); err != nil { return err }
 		if stylesheet.URL == nil { return errors.New("goheadless: blocking stylesheet URL must not be nil") }
 		if stylesheet.node != nil {
-			if _, exists := doc.parsedStyleSheets[stylesheet.node]; exists { continue }
+			if doc.hasParsedStylesheet(stylesheet.node) { continue }
 		}
 		headers := make(http.Header)
 		headers.Set("Accept", "text/css,*/*;q=0.1")
@@ -852,8 +842,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 		model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 		candidate.stylesheets = append(candidate.stylesheets, model)
 		if stylesheet.node != nil {
-			doc.externalStyleSheets[stylesheet.node] = expanded
-			doc.parsedStyleSheets[stylesheet.node] = model.rules
+			doc.setExternalStylesheet(stylesheet.node, expanded, model.rules, finalURL)
 		}
 		candidate.loadedResources = append(candidate.loadedResources, loaded)
 	}
@@ -915,9 +904,9 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 		if node == nil { return false, nil }
 		if node == stop { return true, nil }
 		if node.Type == xhtml.ElementNode && node.Data == "style" && !isInsideHTMLTemplate(node) {
-			if _, exists := doc.parsedStyleSheets[node]; !exists {
+			if !doc.hasParsedStylesheet(node) {
 				if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
-					doc.parsedStyleSheets[node] = nil
+					doc.setParsedStylesheet(node, nil, nil)
 				} else {
 					var source strings.Builder
 					for child := node.FirstChild; child != nil; child = child.NextSibling {
@@ -938,7 +927,7 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 					model.Href, model.Order, model.Source, model.Inline = cloneURL(baseURL), len(candidate.stylesheets), expanded, true
 					model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 					candidate.stylesheets = append(candidate.stylesheets, model)
-					doc.parsedStyleSheets[node] = model.rules
+					doc.setParsedStylesheet(node, model.rules, baseURL)
 				}
 			}
 		}
