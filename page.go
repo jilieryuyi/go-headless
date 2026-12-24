@@ -2946,6 +2946,7 @@ func (p *Page) flushPendingChanges() {
 		if recovered := recover(); recovered != nil {
 			p.changeMu.Lock()
 			p.changeDispatchRunning = false
+			p.pendingChangeDispatch = false
 			p.changeMu.Unlock()
 			panic(recovered)
 		}
