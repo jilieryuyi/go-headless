@@ -1771,6 +1771,10 @@ func findCSSFunctionEnd(source string, open int) int {
 }
 
 func normalizeCSSCompound(source string) (string, bool) {
+	// CSS comments are removed before selector names are tokenized. In particular,
+	// comments adjacent to ':' or inside a pseudo-class name do not terminate
+	// the name token (for example, :/**/lang and :n/**/th-child).
+	source = removeCSSComments(source)
  if source == "*" { return source, true }
  if bar := strings.IndexByte(source, '|'); bar >= 0 && !strings.ContainsAny(source[:bar], "#.[:") {
   prefix := source[:bar]
