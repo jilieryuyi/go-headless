@@ -7118,3 +7118,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. The direct child detach regression now verifies that iframe removal synchronously stops the committed Runtime owner, complementing existing coverage for Runtime replacement, retained Frame identity during unrelated parent mutation, nested descendant retirement, and Page.Close. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2933 — Verify committed child Runtime retirement during in-flight detach (2026-12-25)
+
+- [x] Extend the existing `TestChildFrameRemovalCancelsInFlightNavigation` in `page_test.go`: first commit a stable child Document/Runtime, then start a second navigation whose resource request is held until cancellation.
+- [x] Remove the iframe while the second navigation is in flight and verify the request/navigation is canceled.
+- [x] Assert the previously committed Runtime owner's `done` channel is closed, the detached Frame no longer publishes Runtime fields, and the last committed Document/URL snapshot is preserved.
+- [x] Keep the coverage in the existing Frame lifecycle test; no new test file or production API.
+- [ ] Run the focused child removal, Runtime replacement, nested descendant retirement, and Page.Close lifecycle tests locally.
+- [ ] Run the focused async script/microtask and async-before-window-load regressions in `page_pipeline_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 70%. The in-flight removal test now exercises both sides of the detach boundary: cancellation of the candidate navigation and synchronous retirement of the previously committed Runtime owner, while preserving the last committed Document/URL snapshot. Runtime execution and full-suite validation remain outstanding.
+
+**Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
