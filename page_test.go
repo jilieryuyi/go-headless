@@ -17061,3 +17061,71 @@ func TestPageParserCommitMutationNotificationUsesSharedDrainer(t *testing.T) {
 		t.Fatalf("mutation callback count = %d, want 2", got)
 	}
 }
+
+
+// TestPageMutationDrainerReleasesOwnershipAfterObserverPanic verifies that a
+// panicking observer does not permanently own the shared drainer or discard
+// notifications queued behind the callback.
+func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	document := page.Document()
+	var callbackCount atomic.Int32
+	page.OnChange(func(*Document) {
+		if callbackCount.Add(1) == 1 {
+			// Queue another notification while this drainer owns dispatch.
+			page.notifyChange(document)
+			panic("observer panic")
+		}
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		page.notifyChange(document)
+	}()
+	if recovered != "observer panic" {
+		t.Fatalf("observer panic = %v, want propagated panic", recovered)
+	}
+
+	page.changeMu.Lock()
+	running := page.changeDispatchRunning
+	pending := len(page.pendingChanges)
+	page.changeMu.Unlock()
+	if running {
+		t.Fatal("notification drainer retained ownership after observer panic")
+	}
+	if pending != 1 {
+		t.Fatalf("queued notifications after observer panic = %d, want 1", pending)
+	}
+
+	page.flushPendingChanges()
+	if got := callbackCount.Load(); got != 2 {
+		t.Fatalf("observer callback count after resumed drain = %d, want 2", got)
+	}
+	page.changeMu.Lock()
+	running = page.changeDispatchRunning
+	pending = len(page.pendingChanges)
+	scheduled := page.pendingChangeDispatch
+	page.changeMu.Unlock()
+	if running || scheduled || pending != 0 {
+		t.Fatalf("queue state after resumed drain: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
+	}
+}
