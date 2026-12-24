@@ -646,6 +646,7 @@ func executeChildFrameParserScripts(
 				}
 				continue
 			}
+			resources = append(resources, fetched.resource)
 			source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
 				func(request *http.Request, response *http.Response, body []byte) {
 					page.notifyFrameRequest(request, response, body, frame, sequence)
@@ -663,7 +664,6 @@ func executeChildFrameParserScripts(
 				}
 				continue
 			}
-			resources = append(resources, fetched.resource)
 			if sourceURL != "" {
 				if parsedSourceURL, parseErr := url.Parse(sourceURL); parseErr == nil {
 					recordURL = parsedSourceURL
