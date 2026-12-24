@@ -1,3 +1,14 @@
+## Stage 2638 — Exclude initial parser construction from Page.OnChange (2026-12-24)
+
+- [x] Diagnose `TestPageOnChangeObservesDOMMutations`: the Page mutation observer was attached before `parserExecution.commitChanges()`. Committing the candidate therefore replayed the initial HTML parser's queued mutations through `OnChange`, in addition to the two explicit post-navigation DOM mutations in the test.
+- [x] Move installation of the Page-owned Document mutation observer to immediately after `parserExecution.commitChanges()`. The candidate is already committed and active at this point; subsequent live DOM mutations continue through the existing queued `notifyChange` / `flushPendingChanges` path.
+- [ ] Rebuild latest `main` and run `TestPageOnChangeObservesDOMMutations`. Expected behavior: exactly two callbacks for the two explicit mutations, with the current Document passed each time.
+- [ ] Run adjacent Page Eval mutation-notification, reentrant-navigation, and stale-document suppression tests to ensure queued Runtime changes and observer retirement remain correct. Ignore CI results.
+
+**Implementation progress:** observer installation ordering corrected in `page.go`; no new test file or production API change. Source update 100%, fresh-build verification pending (0%).
+
+---
+
 ## Stage 2637 — Confirm origin-isolation test output is from a stale executable (2026-12-24)
 
 - [x] Compare the supplied failure with the current `page_test.go`. The current `TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation` already treats a missing `localStorage.getItem('origin')` result as Go `nil`, matching the established `Page.Eval("null")` contract.
