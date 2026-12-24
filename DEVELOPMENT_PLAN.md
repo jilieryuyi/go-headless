@@ -1,4 +1,17 @@
 
+## Stage 2652 — Complete invalid argument matrix for all child mutation methods (2026-12-24)
+
+- [x] Review the existing `TestPageEvalElementPrependAndReplaceChild` and the shared bridge validation used by `prependChild` and `replaceChild`.
+- [x] Extend the existing test to cover nullish values, booleans, Symbols, and functions for `prependChild`, and invalid values in both the new-child and old-child positions of `replaceChild`.
+- [x] Assert rejected values leave the original child tree unchanged and produce no change notifications; retain the existing successful-operation identity and detached-old-child checks.
+- [x] Keep all cases in the existing `page_test.go` test and reuse its existing fixture.
+- [ ] Run `go test -count=1 -run '^(TestPageEvalElementChildMethodsValidateArguments|TestPageEvalElementPrependAndReplaceChild)$' .` locally against current `main`.
+- [ ] Run adjacent Page Eval argument-validation tests locally and record exact output; ignore CI results.
+
+**Implementation progress:** static bridge/test review 100%; focused test-matrix expansion 100%; local compile/runtime verification 0%. No production behavior was changed. The GitHub repository connection cannot execute the Go toolchain, so runtime results remain pending and must not be inferred from CI.
+
+---
+
 ## Stage 2651 — Expand invalid JavaScript child-node argument coverage (2026-12-24)
 
 - [x] Review the existing `TestPageEvalElementChildMethodsValidateArguments` in `page_test.go` and the bridge's `elementFromValue` validation path in `javascript.go`.
