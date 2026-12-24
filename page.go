@@ -153,13 +153,28 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		p.mainFrame = &Frame{page: p}
 	}
 	p.mainFrame.children = nil
+	created := make([]*Frame, 0)
 	for _, element := range doc.GetElementsByTagName("iframe") {
+		parent := p.mainFrame
+		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+			if ancestor.node == nil || ancestor.node.Data != "iframe" {
+				continue
+			}
+			for _, candidate := range created {
+				if candidate.ownerElement != nil && candidate.ownerElement.node == ancestor.node {
+					parent = candidate
+					break
+				}
+			}
+			break
+		}
 		child := &Frame{
 			page:         p,
-			parent:       p.mainFrame,
+			parent:       parent,
 			ownerElement: element,
 		}
-		p.mainFrame.children = append(p.mainFrame.children, child)
+		parent.children = append(parent.children, child)
+		created = append(created, child)
 	}
 }
 
