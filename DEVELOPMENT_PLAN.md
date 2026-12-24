@@ -5093,3 +5093,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
 
 **Progress:** 80%. The nested Frame snapshot-retention regression is committed to main; local execution and verification remain pending.
+
+
+## Stage 2798 — Reject descendant Frame navigation after Page shutdown (2026-12-24)
+
+- [x] Extend the existing nested Page.Close lifecycle test to attempt navigation from both detached child and grandchild Frames after shutdown.
+- [x] Assert both attempts are rejected and neither rejection mutates the retained Document or URL snapshots.
+- [x] Keep the regression beside the nested Runtime-retirement and snapshot-preservation assertions in page_test.go.
+- [ ] Run the focused nested Page.Close test locally and verify the reported go test exit-1-with-no-test-output issue.
+- [ ] Run go test ./... -json -timeout=300s locally; update dependent stage statuses only from actual test output. Ignore all CI results.
+
+**Progress:** 80%. The post-close descendant navigation regression is committed to main; local test execution and validation remain pending.
