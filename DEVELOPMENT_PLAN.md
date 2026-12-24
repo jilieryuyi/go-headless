@@ -2373,3 +2373,5 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If a fresh build still fails, capture its exact revision and output and investigate the current Runtime initialization/queue handoff. Ignore CI results.
 
 **本次状态：** 当前 `main` 的目标测试已有完整 Storage 初始化，失败报告行号比当前源码早 106 行，判定为旧/不同源码快照；未改测试或生产代码，等待 fresh checkout/rebuild 验证。
+
+- [x] Triage and fix `TestFailedStylesheetNavigationPreservesCommittedDocument`: the initial navigation failed before reaching stylesheet behavior because its hand-built `Page{client, pipeline}` omitted the required `BrowserContext` and per-page storage lifecycle. Replaced that fixture in the existing `page_pipeline_test.go` with the public `New(WithHTTPClient(...))` + `Browser.NewPage()` construction path and deferred `Browser.Close()`; this initializes the context, localStorage, sessionStorage, and page-owned pipeline consistently with production. No production code or new test file was added. Committed directly to `main` as `5a3d55a`. The Go test has not been run in this remote GitHub editing session; treat the fixture correction as implemented, verification pending. CI results ignored.
