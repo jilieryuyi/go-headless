@@ -11673,14 +11673,7 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		"/accepted-e.js": make(chan struct{}),
 		"/accepted-f.js": make(chan struct{}),
 	}
-	var releaseOnce sync.Once
-	releaseAll := func() {
-		releaseOnce.Do(func() {
-			for _, release := range releaseByPath {
-				close(release)
-			}
-		})
-	}
+	released := make(map[string]bool, len(releaseByPath))
 	defer func() {
 		for path, release := range releaseByPath {
 			if !released[path] {
@@ -11737,7 +11730,6 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		t.Fatalf("start async fetches: %v", err)
 	}
 
-	released := make(map[string]bool, len(releaseByPath))
 	releaseStarted := func(paths []string) {
 		for _, path := range paths {
 			if !released[path] {
