@@ -6974,3 +6974,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The code-path review confirms the detach observer now needs only `frameMu`, and it releases that lock before cancellation acquires the per-Frame navigation lock. The existing tree tests already assert reinsertion produces a fresh Frame handle; this stage adds explicit coverage for the prior `jsMu.TryLock` asynchronous fallback condition. Runtime validation remains outstanding.
 
 **Validation status:** Test and plan updates are committed to main. Go tests have not been run in this environment; no pass is claimed.
+
+
+## Stage 2924 — Separate structural detach coverage from Page notifications (2026-12-25)
+
+- [x] Review the Stage 2923 lock-contention test and trace `Document.notifyChange -> Page.notifyChange -> flushPendingChanges -> notifyChangeSync`.
+- [x] Correct the test design: manually holding `jsMu` around public `RemoveChild` can block the independent Page.OnChange drain when no Eval/Runtime-owner request is active; that setup tests an invalid lock state and can deadlock.
+- [x] Restore the public `TestChildFrameRemovalCancelsInFlightNavigation` to exercise the actual `RemoveChild` boundary without an artificial lock.
+- [x] Add `TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock`, which isolates the structural reconciliation helper under `jsMu` and asserts synchronous detachment.
+- [ ] Run both tests plus the original parser Runtime retirement and CSS import cancellation regressions.
+- [ ] Run iframe mutation/reinsertion and child navigation supersession tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 70%. The test review exposed an invalid contention setup rather than a confirmed product defect: holding `jsMu` while invoking the full public mutation path also causes the independent synchronous Page.OnChange queue to wait for that same lock. The revised coverage isolates the structural observer's lock independence and keeps the public API cancellation test realistic. Runtime validation remains outstanding.
+
+**Validation status:** Test correction committed to main. Go tests have not been run in this environment; no pass is claimed.
