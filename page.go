@@ -186,7 +186,7 @@ func (w *WindowProxy) documentSnapshotFor(caller *WindowProxy, expected uint64, 
 	var doc *Document
 	var generation uint64
 	if target.parent == nil && target.ownerElement == nil {
-		doc = page.document
+		doc = target.document
 		generation = target.documentGeneration
 		if generation == 0 {
 			generation = 1
@@ -1045,6 +1045,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 	} else {
 		p.mainFrame.documentGeneration = p.jsGeneration
 	}
+	p.mainFrame.document = doc
 	// Reuse child Frame handles for iframe nodes that remain in this same
 	// committed Document. A navigation commit supplies a different Document,
 	// so its iframe nodes naturally receive fresh Frame handles.
