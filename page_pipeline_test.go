@@ -5651,7 +5651,11 @@ func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 		"/async.js": 5 * time.Second,
 		"/defer.js": 5 * time.Second,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1008)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -5703,7 +5707,11 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 		"/async.js": 5 * time.Second,
 		"/defer.js": 5 * time.Second,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{fetcher: fetcher},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1009)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
