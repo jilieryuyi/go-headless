@@ -7493,5 +7493,5 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 75%. The regression setup now deterministically tests cancellation of the observed `/async.js` response while its sibling is still in flight. The reported single-resource commit could have been the sibling completing before cancellation; this test change removes that race rather than weakening the assertion. This session did not independently execute Go tests.
 
-**Test commit:** `44d48291e98f31f93954177f736956a18621b47e`.
+**Test commits:** `44d48291e98f31f93954177f736956a18621b47e`, `a794ea7f30d9f64791dc0fbcb0cedd00cadc7224` (removed the obsolete close of the former shared release channel after switching to per-path cancellation).
 
