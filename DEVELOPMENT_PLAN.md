@@ -5807,3 +5807,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local `go test ./... -json -timeout=300s` suite after focused tests pass. Ignore CI results.
 
 **Progress:** 75%. The test expectations and current remote parser/specificity paths have been statically reconciled. No production change was made without executable regression evidence. Focused and full-suite execution remain blocked by the local/remote checkout mismatch.
+
+## Stage 2852 — General-sibling selector backtracking (2026-12-24)
+
+- [x] Locate `TestCSSGeneralSiblingMatchingBacktracksAcrossCandidates` in existing `css_test.go`.
+- [x] Trace the fixture: the nearest `.candidate` fails the preceding adjacent-sibling `i.anchor` condition, while an earlier candidate satisfies the complete selector chain.
+- [x] Inspect `cssSelector.matches` fast path for `~`; it tries the nearest matching sibling first.
+- [x] Inspect fallback matcher; it iterates all preceding element siblings for `~`, recursively validates the prior selector segment, and memoizes node/index states.
+- [x] Confirm the supplied command fails during package compilation in local `javascript.go` before the target test executes; remote `main` has the `ownerErr` declaration and locally scoped `err` in the corresponding constructor path.
+- [ ] Reconcile local checkout with remote `main` without discarding uncommitted work; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Execute the focused backtracking test and related combinator regression tests on the reconciled checkout.
+- [ ] After focused tests pass, run the complete `go test ./... -json -timeout=300s` suite. Ignore CI results.
+
+**Progress:** 75%. Static inspection confirms the matcher contains the intended backtracking path; runtime verification remains blocked by the local/remote checkout mismatch. No production code was changed without a runnable regression test.
