@@ -14315,6 +14315,36 @@ func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
 }
 
 
+func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	checks := []struct{ source, want string }{
+		{"Object.keys(localStorage).length", "0"},
+		{"Object.keys(sessionStorage).length", "0"},
+		{"Object.getOwnPropertyDescriptor(localStorage, 'getItem').enumerable", "false"},
+		{"Object.getOwnPropertyDescriptor(localStorage, 'setItem').writable", "true"},
+		{"Object.getOwnPropertyDescriptor(localStorage, 'length').enumerable", "false"},
+		{"Object.getOwnPropertyDescriptor(localStorage, 'length').configurable", "true"},
+		{"Object.prototype.hasOwnProperty.call(localStorage, 'getItem')", "true"},
+	}
+	for _, check := range checks {
+		value, evalErr := page.Eval(context.Background(), check.source)
+		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
+		if got := fmt.Sprint(value); got != check.want {
+			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
+		}
+	}
+}
+
 func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
