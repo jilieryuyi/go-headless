@@ -1599,27 +1599,25 @@ func (p *Page) isClosed() bool {
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
-	if p == nil || document == nil {
+	if p == nil || document == nil || p.isClosed() {
 		return
 	}
-	// Navigation commit and Frame Tree reconciliation share navigation.mu.
-	// Take locks in navigation -> js -> frame order, then release all of them
-	// before dispatching observer callbacks.
-	p.navigation.mu.Lock()
-	if p.closed {
-		p.navigation.mu.Unlock()
-		return
-	}
+	// Do not hold navigation.mu while waiting for jsMu. Eval holds jsMu for
+	// the duration of a Runtime request, and a concurrent Navigate must be
+	// able to acquire navigation.mu and fetch its replacement response before
+	// it waits to commit. Holding navigation.mu across that wait would block
+	// the navigation intent behind this best-effort observer dispatch.
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
-		p.navigation.mu.Unlock()
 		return
 	}
 	callbacks := append([]func(*Document){}, p.onChange...)
-	p.jsMu.Unlock()
+	// Frame synchronization uses frameMu internally. Keep jsMu until it is
+	// complete so a navigation commit cannot install a new Document and then
+	// have this stale observer rebuild the frame tree from the old one.
 	p.syncFrameTreeLocked(document)
-	p.navigation.mu.Unlock()
+	p.jsMu.Unlock()
 	for _, callback := range callbacks {
 		// A callback may replace the active document or close the Page.
 		p.jsMu.Lock()
