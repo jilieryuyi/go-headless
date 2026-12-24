@@ -3,6 +3,7 @@ package goheadless
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"strings"
 	"testing"
 
@@ -131,5 +132,40 @@ drained:
 			t.Fatal("closed event loop accepted a Runtime wake notification")
 		default:
 		}
+	}
+}
+
+
+// Stage 2814: detaching a Runtime notifier waits for any callback that was
+// already copied by an asynchronous enqueue, and prevents later invocations.
+func TestRuntimeJobNotifierCloseWaitsForInFlightCallback(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	closed := make(chan struct{})
+	var calls atomic.Int32
+	notifier := newRuntimeJobNotifier(func() {
+		calls.Add(1)
+		close(started)
+		<-release
+	})
+
+	go notifier.signal()
+	<-started
+
+	go func() {
+		notifier.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+		t.Fatal("notifier close returned while a callback was still running")
+	default:
+	}
+
+	close(release)
+	<-closed
+	notifier.signal()
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("notifier callback count = %d, want 1", got)
 	}
 }
