@@ -1,3 +1,13 @@
+## Stage 2735 follow-up — Preserve detached iframe owner element (2026-12-24)
+
+- [x] Fix Frame.Element() so detaching a child Frame does not hide its owning iframe DOM element; the retained node can be reinserted, and frame-tree synchronization creates a fresh Frame identity.
+- [x] Extend TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle to assert that a detached Frame still exposes its owner element before reinsertion.
+- [ ] Re-run the focused lifecycle test and full `go test ./... -json -timeout=300s`; awaiting user execution. CI results remain ignored.
+
+**Progress:** fix and regression assertion committed; runtime verification pending.
+
+---
+
 ## Stage 2735 — Add child Frame navigation transactions and detach cancellation (2026-12-24)
 
 - [x] Add a Frame-owned navigation sequence and cancellation slot, independent from the Page main-frame navigation controller.
