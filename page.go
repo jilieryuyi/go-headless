@@ -153,29 +153,50 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 	if p.mainFrame == nil {
 		p.mainFrame = &Frame{page: p}
 	}
+	// Reuse child Frame handles for iframe nodes that remain in this same
+	// committed Document. A navigation commit supplies a different Document,
+	// so its iframe nodes naturally receive fresh Frame handles.
+	existing := make(map[*xhtml.Node]*Frame)
+	var collect func(*Frame)
+	collect = func(frame *Frame) {
+		if frame == nil {
+			return
+		}
+		if frame.ownerElement != nil && frame.ownerElement.node != nil {
+			existing[frame.ownerElement.node] = frame
+		}
+		for _, child := range frame.children {
+			collect(child)
+		}
+	}
+	collect(p.mainFrame)
+	for _, frame := range existing {
+		frame.parent = nil
+		frame.children = nil
+	}
 	p.mainFrame.children = nil
-	created := make([]*Frame, 0)
+	created := make(map[*xhtml.Node]*Frame, len(existing))
 	for _, element := range doc.GetElementsByTagName("iframe") {
 		parent := p.mainFrame
 		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
 			if ancestor.node == nil || ancestor.node.Data != "iframe" {
 				continue
 			}
-			for _, candidate := range created {
-				if candidate.ownerElement != nil && candidate.ownerElement.node == ancestor.node {
-					parent = candidate
-					break
-				}
+			if candidate := created[ancestor.node]; candidate != nil {
+				parent = candidate
 			}
 			break
 		}
-		child := &Frame{
-			page:         p,
-			parent:       parent,
-			ownerElement: element,
+		child := existing[element.node]
+		if child == nil {
+			child = &Frame{page: p}
 		}
+		child.page = p
+		child.parent = parent
+		child.ownerElement = element
+		child.children = nil
 		parent.children = append(parent.children, child)
-		created = append(created, child)
+		created[element.node] = child
 	}
 }
 
