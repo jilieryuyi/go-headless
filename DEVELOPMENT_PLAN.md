@@ -1,3 +1,22 @@
+## Stage 2629 — Isolate the recurring full-suite runner cutoff (2026-12-24)
+
+- [x] Confirm the report is an outer execution cutoff: the runner terminates after approximately 150 seconds although the requested Go test timeout is 300 seconds; no failing test name, Go timeout panic, or goroutine dump was supplied.
+- [x] Recheck the current branch and plan: work remains on `main`; Stage 2628 iframe/frame integration and its focused regressions are committed, but focused and full-suite runtime verification remain pending.
+- [x] Preserve the rule that a timeout without test output is not evidence of a deadlock or a code-level regression; do not skip tests, weaken assertions, or increase timeouts to hide it.
+- [ ] Run the bounded diagnostics separately so each process stays below the external runner limit:
+  1. `go list ./...`
+  2. `go test . -count=1 -v -timeout 120s`
+  3. `go test ./js/... -count=1 -v -timeout 120s`
+  4. `go test ./internal/html5/... -count=1 -v -timeout 120s`
+  5. Run any remaining packages printed by `go list ./...` individually with `-timeout 120s`.
+- [ ] For any package that reaches the outer cutoff, return its final `=== RUN` line and package name. If Go's own timeout fires, return the complete panic and goroutine dump. If all packages pass separately, the failure is aggregate suite duration rather than a single hanging test; then group packages into bounded batches.
+- [ ] Do not start additional browser feature stages until Stage 2628's focused frame-tree/iframe tests and the package-level diagnosis have results.
+- [x] Keep same-module tests in existing test files, commit plan changes directly to `main`, and ignore CI results.
+
+**Implementation progress:** diagnosis and next commands recorded (100%); root cause remains unverified because the supplied report contains only the outer 150-second cutoff. No Go tests can be executed through the GitHub repository editing interface.
+
+---
+
 ## Stage 2628 — Bind parsed iframe elements to Frame nodes (2026-12-24)
 
 - [x] Associate each parsed iframe element in the committed document with a child Frame owned by the stable main frame.
