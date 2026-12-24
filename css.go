@@ -97,8 +97,8 @@ func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 	if selector == "" { return nil }
-	selectors := parseSelectorList(selector)
-	if len(selectors) == 0 { return nil }
+	selectors, valid := parseCSSUnforgivingSelectorList(selector)
+	if !valid { return nil }
 	var found *xhtml.Node
 	walk(root, func(node *xhtml.Node) {
 		if found != nil || node.Type != xhtml.ElementNode { return }
@@ -364,9 +364,9 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		charsetPrelude = false
 		importPrelude = false
 		namespacePrelude = false
-		selectors := parseSelectorList(header)
+		selectors, valid := parseCSSUnforgivingSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if len(selectors) == 0 || len(declarations) == 0 { continue }
+		if !valid || len(declarations) == 0 { continue }
 		bindings := make(map[string]string, len(namespaces))
 		for prefix, uri := range namespaces { bindings[prefix] = uri }
 		var defaultBinding *string
