@@ -638,7 +638,7 @@ func executeChildFrameParserScripts(
 			loaded, fetchErr := page.pipeline.fetcher.Fetch(ctx, ResourceRequest{
 				URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-script",
 				Order: order, Method: http.MethodGet, Header: headers, node: node,
-			}, perScriptLimit, budget)
+			}, int64(perScriptLimit), budget)
 			if fetchErr != nil {
 				if ctx.Err() != nil {
 					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
