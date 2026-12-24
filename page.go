@@ -68,10 +68,9 @@ type navigationController struct {
 	cancel   context.CancelFunc
 }
 
-// Frame represents a browsing frame owned by a Page.
-// The current frame tree models the main frame and parsed iframe elements;
-// child-frame documents, resource loading, script realms, and navigation are
-// not implemented yet.
+// Frame represents a browsing frame owned by a Page. Child frames currently
+// support independent document navigation; per-frame script realms and the
+// full subresource pipeline remain unsupported.
 type Frame struct {
 	page         *Page
 	parent       *Frame
@@ -80,6 +79,7 @@ type Frame struct {
 	document     *Document
 	url          string
 	detached     bool
+	navigation   navigationController
 }
 
 // Page returns the Page that owns this frame.
@@ -171,16 +171,130 @@ func (f *Frame) IsDetached() bool {
 	return f.detached
 }
 
-// Navigate delegates main-frame navigation to the owning Page. Child-frame
-// navigation remains unsupported until independent frame documents exist.
+// Navigate commits an independently fetched and parsed document in this frame.
+// Main-frame navigation remains delegated to Page.Navigate. Child frames use
+// their own sequence and cancellation state; scripts and subresources are not
+// executed or loaded by this initial implementation.
 func (f *Frame) Navigate(ctx context.Context, rawURL string) error {
 	if f == nil || f.page == nil {
 		return errors.New("goheadless: frame is not initialized")
 	}
-	if !f.IsMainFrame() {
-		return errors.New("goheadless: child frame navigation is not supported")
+	if f.IsMainFrame() {
+		return f.page.Navigate(ctx, rawURL)
 	}
-	return f.page.Navigate(ctx, rawURL)
+	return f.navigateChild(ctx, rawURL)
+}
+
+func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
+	if ctx == nil {
+		return errors.New("goheadless: context must not be nil")
+	}
+	parsed, err := url.ParseRequestURI(rawURL)
+	if err != nil {
+		return fmt.Errorf("goheadless: invalid frame navigation URL: %w", err)
+	}
+	if (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return errors.New("goheadless: frame navigation URL must be absolute HTTP(S)")
+	}
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("goheadless: frame navigation context canceled: %w", err)
+	}
+	page := f.page
+	if page.pipeline.fetcher == nil {
+		return errors.New("goheadless: frame resource loader is not initialized")
+	}
+	navigationCtx, cancel := context.WithCancel(ctx)
+	f.navigation.mu.Lock()
+	if err := ctx.Err(); err != nil {
+		f.navigation.mu.Unlock()
+		cancel()
+		return fmt.Errorf("goheadless: frame navigation context canceled: %w", err)
+	}
+	page.frameMu.Lock()
+	attached := !f.detached && page.containsFrameLocked(page.mainFrame, f) && !page.closed
+	page.frameMu.Unlock()
+	if !attached {
+		f.navigation.mu.Unlock()
+		cancel()
+		return errors.New("goheadless: frame is detached")
+	}
+	previousCancel := f.navigation.cancel
+	f.navigation.sequence++
+	sequence := f.navigation.sequence
+	f.navigation.cancel = cancel
+	f.navigation.mu.Unlock()
+	if previousCancel != nil {
+		previousCancel()
+	}
+	defer func() {
+		f.navigation.mu.Lock()
+		if f.navigation.sequence == sequence {
+			f.navigation.cancel = nil
+		}
+		f.navigation.mu.Unlock()
+		cancel()
+	}()
+
+	budgetLimit := page.pipeline.maxNavigationBytes
+	if budgetLimit <= 0 {
+		budgetLimit = defaultMaxNavigationBytes
+	}
+	budget := NewResourceBudget(budgetLimit)
+	maxDocumentBytes := page.pipeline.maxDocumentBytes
+	if maxDocumentBytes <= 0 {
+		maxDocumentBytes = defaultMaxDocumentBytes
+	}
+	headers := make(http.Header)
+	headers.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+	resource, err := page.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+		URL: parsed, Kind: ResourceKindDocument, Initiator: "frame-navigation",
+		Method: http.MethodGet, Header: headers,
+	}, maxDocumentBytes, budget)
+	if err != nil {
+		if navigationCtx.Err() != nil {
+			return fmt.Errorf("goheadless: frame navigation canceled: %w", navigationCtx.Err())
+		}
+		return fmt.Errorf("goheadless: navigate frame to %s: %w", parsed.Redacted(), err)
+	}
+	if resource == nil {
+		return fmt.Errorf("goheadless: navigate frame to %s: %w", parsed.Redacted(), errResourceFetcherEmptyResponse)
+	}
+	finalURL := parsed
+	if resource.FinalURL != nil {
+		finalURL = resource.FinalURL
+	}
+	parser := page.pipeline.documentParser
+	if parser == nil {
+		parser = html5DocumentParser{}
+	}
+	doc, err := parser.Parse(navigationCtx, strings.NewReader(string(resource.Body)))
+	if err != nil {
+		return fmt.Errorf("goheadless: parse frame document: %w", err)
+	}
+	if doc == nil {
+		return errors.New("goheadless: frame document parser returned an empty document")
+	}
+	if err := navigationCtx.Err(); err != nil {
+		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+	}
+
+	f.navigation.mu.Lock()
+	if f.navigation.sequence != sequence {
+		f.navigation.mu.Unlock()
+		return errors.New("goheadless: frame navigation superseded by a newer navigation")
+	}
+	page.frameMu.Lock()
+	attached = !f.detached && page.containsFrameLocked(page.mainFrame, f) && !page.closed
+	if attached {
+		f.document = doc
+		f.url = finalURL.String()
+	}
+	page.frameMu.Unlock()
+	f.navigation.mu.Unlock()
+	if !attached {
+		return errors.New("goheadless: frame detached before navigation commit")
+	}
+	return nil
 }
 
 // MainFrame returns the stable top-level Frame handle for this Page.
@@ -200,8 +314,23 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 	if p == nil || doc == nil {
 		return
 	}
+	var detachedFrames []*Frame
 	p.frameMu.Lock()
-	defer p.frameMu.Unlock()
+	defer func() {
+		p.frameMu.Unlock()
+		for _, frame := range detachedFrames {
+			frame.navigation.mu.Lock()
+			cancel := frame.navigation.cancel
+			if cancel != nil {
+				frame.navigation.sequence++
+				frame.navigation.cancel = nil
+			}
+			frame.navigation.mu.Unlock()
+			if cancel != nil {
+				cancel()
+			}
+		}
+	}()
 	if p.mainFrame == nil {
 		p.mainFrame = &Frame{page: p}
 	}
@@ -226,6 +355,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		frame.parent = nil
 		frame.children = nil
 		frame.detached = true
+		detachedFrames = append(detachedFrames, frame)
 	}
 	p.mainFrame.children = nil
 	created := make(map[*xhtml.Node]*Frame, len(existing))
@@ -274,7 +404,7 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	if !p.containsFrameLocked(p.mainFrame, parent) {
 		return nil, errors.New("goheadless: parent frame is not attached to this page")
 	}
-	child := &Frame{page: p, parent: parent}
+	child := &Frame{page: p, parent: parent, document: newDocument(), url: "about:blank"}
 	parent.children = append(parent.children, child)
 	return child, nil
 }
@@ -1395,6 +1525,7 @@ func (p *Page) Close() error {
 	if p.document != nil {
 		p.document.setMutationObserver(nil)
 	}
+	var closingFrames []*Frame
 	p.frameMu.Lock()
 	if p.mainFrame != nil {
 		var detach func(*Frame)
@@ -1409,11 +1540,24 @@ func (p *Page) Close() error {
 			frame.children = nil
 			if frame != p.mainFrame {
 				frame.detached = true
+				closingFrames = append(closingFrames, frame)
 			}
 		}
 		detach(p.mainFrame)
 	}
 	p.frameMu.Unlock()
+	for _, frame := range closingFrames {
+		frame.navigation.mu.Lock()
+		cancel := frame.navigation.cancel
+		if cancel != nil {
+			frame.navigation.sequence++
+			frame.navigation.cancel = nil
+		}
+		frame.navigation.mu.Unlock()
+		if cancel != nil {
+			cancel()
+		}
+	}
 	p.jsMu.Unlock()
 	p.navigation.mu.Lock()
 	if p.sessionStorage != nil {
