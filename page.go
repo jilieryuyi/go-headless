@@ -149,6 +149,23 @@ func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
 	return w.frame.Navigate(ctx, rawURL)
 }
 
+
+func (p *Page) frameForOwnerElement(element *Element) *Frame {
+	if p == nil || element == nil { return nil }
+	p.frameMu.Lock()
+	defer p.frameMu.Unlock()
+	var find func(*Frame) *Frame
+	find = func(parent *Frame) *Frame {
+		if parent == nil { return nil }
+		for _, child := range parent.children {
+			if child.ownerElement == element && !child.detached { return child }
+			if found := find(child); found != nil { return found }
+		}
+		return nil
+	}
+	return find(p.mainFrame)
+}
+
 // sameOriginURL compares the tuple origins used by HTTP(S) documents.
 // Opaque and non-network origins are deliberately not treated as same-origin;
 // initial about:blank inheritance is handled by the owning Frame, not by URL
@@ -609,6 +626,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// cancellation, while failed candidates must be retired immediately.
 	runtimeCtx, runtimeCancel := context.WithCancel(context.Background())
 	parserSession, sessionErr := newParserScriptExecutionSessionWithHost(doc, finalURL, []uint64{sequence}, parserScriptExecutionHost{
+		frame: f,
 		ownerContext: runtimeCtx,
 		localStorage: func(originURL *url.URL) (*Storage, error) {
 			if originURL == nil {
