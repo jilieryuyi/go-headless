@@ -3809,7 +3809,7 @@ func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "inline-css-import-test")}
+	page := newInitializedPipelineTestPage(t, client, "inline-css-import-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -3851,7 +3851,7 @@ func TestNavigatePreservesInterleavedStylesheetDocumentOrder(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "stylesheet-order-test")}
+	page := newInitializedPipelineTestPage(t, client, "stylesheet-order-test")
 	for _, tc := range []struct {
 		path string
 		want string
@@ -3903,7 +3903,7 @@ func TestNavigatePreservesInlineImportCascadePositions(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "inline-import-order-test")}
+	page := newInitializedPipelineTestPage(t, client, "inline-import-order-test")
 	if err := page.Navigate(context.Background(), server.URL+"/pages/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -3959,7 +3959,7 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "redirected-css-import-test")}
+	page := newInitializedPipelineTestPage(t, client, "redirected-css-import-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4009,7 +4009,7 @@ func TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets(t *testing.T)
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cache-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-cache-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4048,7 +4048,7 @@ func TestNavigateDeduplicatesCSSImportsWithDifferentFragments(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-fragment-cache-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-fragment-cache-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4084,7 +4084,7 @@ func TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-shared-top-level-cache-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-shared-top-level-cache-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4136,7 +4136,7 @@ func TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-redirect-alias-cache-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-redirect-alias-cache-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -4186,7 +4186,7 @@ func TestNavigateCSSImportRedirectToAncestorStopsCycle(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-redirect-ancestor-cycle-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-import-redirect-ancestor-cycle-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: redirect back to an ancestor should be skipped, got %v", err)
 	}
@@ -4231,7 +4231,7 @@ func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "css-failure-transaction-test")}
+	page := newInitializedPipelineTestPage(t, client, "css-failure-transaction-test")
 	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
