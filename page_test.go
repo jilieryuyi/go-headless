@@ -15842,6 +15842,105 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 }
 
+// TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests verifies
+// that a second owner request cannot start a second notification drainer while
+// the first observer callback is still running.
+func TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+	document := page.Document()
+	firstCallbackStarted := make(chan struct{})
+	releaseFirstCallback := make(chan struct{})
+	secondCallbackStarted := make(chan struct{})
+	var callbackCount atomic.Int32
+	page.OnChange(func(*Document) {
+		switch callbackCount.Add(1) {
+		case 1:
+			close(firstCallbackStarted)
+			<-releaseFirstCallback
+		case 2:
+			close(secondCallbackStarted)
+		}
+	})
+
+	firstRequestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			page.notifyChange(document)
+			return nil, nil
+		})
+		firstRequestDone <- err
+	}()
+	select {
+	case err := <-firstRequestDone:
+		if err != nil {
+			t.Fatalf("first Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("first Runtime request did not finish")
+	}
+	select {
+	case <-firstCallbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first mutation observer callback did not start")
+	}
+
+	secondRequestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			page.notifyChange(document)
+			return nil, nil
+		})
+		secondRequestDone <- err
+	}()
+	select {
+	case err := <-secondRequestDone:
+		if err != nil {
+			t.Fatalf("second Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		close(releaseFirstCallback)
+		t.Fatal("second Runtime request did not finish")
+	}
+
+	select {
+	case <-secondCallbackStarted:
+		close(releaseFirstCallback)
+		t.Fatal("second mutation observer callback overlapped the first callback")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	close(releaseFirstCallback)
+	select {
+	case <-secondCallbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("second mutation observer callback was not dispatched after the first completed")
+	}
+}
+
 func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
