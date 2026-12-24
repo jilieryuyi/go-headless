@@ -278,7 +278,7 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 	var requestCount atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if requestCount.Add(1) == 1 {
-			_, _ = w.Write([]byte(`<html><body><iframe id="first" src="/child"></iframe><iframe id="second"></iframe></body></html>`))
+			_, _ = w.Write([]byte(`<html><body><iframe id="first" src="/child"><iframe id="nested"></iframe></iframe><iframe id="second"></iframe></body></html>`))
 			return
 		}
 		_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
@@ -310,6 +310,13 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 		}
 	}
 	oldChild := children[0]
+	if nested := oldChild.Children(); len(nested) != 1 {
+		t.Fatalf("first iframe nested child count = %d, want 1", len(nested))
+	} else if nested[0].Parent() != oldChild {
+		t.Fatal("nested iframe was not attached to its nearest iframe ancestor")
+	} else if got, ok := nested[0].Element().GetAttribute("id"); !ok || got != "nested" {
+		t.Fatalf("nested iframe owner id = %q, %v; want nested", got, ok)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatalf("navigate to replacement iframe document: %v", err)
 	}
