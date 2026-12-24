@@ -2129,3 +2129,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the rebuilt test still fails, capture the new exact line and inspect the current execution path before modifying code.
 
 **本次状态：** 当前远程 HTTP 404 测试夹具已包含所需 BrowserContext 与 storage；日志行号落后当前源码 48 行，优先判定为旧测试快照。测试行为仍待同步重建后验证。
+
+
+## 2026-12-24 — Async resource-budget fatality test fixture
+
+- [x] Triage `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal`: the reported failure occurred before any async resource fetch or fatal-budget assertion. The test constructed a bare `Page` without `BrowserContext` or page `sessionStorage`; `executeDocumentScripts` creates a parser-script Runtime owner first, and its localStorage bridge requires an initialized browser context.
+- [x] Initialize the test's BrowserContext (with origin-scoped localStorage map) and page sessionStorage, matching the established neighboring `page_pipeline_test.go` fixtures. Keep the regression's fatal budget error, worker-join, no-script-execution, and no-resource-commit assertions unchanged.
+- [x] Keep the fix in the existing `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Run `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal` and adjacent async/deferred budget tests from a synchronized local checkout. Remote GitHub editing cannot execute Go tests; runtime validation remains pending.
+- [ ] If the focused test now reaches the intended assertions but fails, investigate async batch error classification/cancellation and preserve navigation-fatal resource-budget errors. Ignore all CI results.
+
+**本次状态：** 已修复测试夹具的 BrowserContext/localStorage 与 sessionStorage 初始化，并提交到 `main`；尚未声称测试通过。
