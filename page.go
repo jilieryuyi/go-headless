@@ -78,6 +78,8 @@ type Frame struct {
 	document     *Document
 	url          string
 	detached     bool
+	resources    []*ResourceResponse
+	resourceErrors []error
 	navigation   navigationController
 }
 
@@ -155,6 +157,24 @@ func (f *Frame) Document() *Document {
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return f.document
+}
+
+// Resources returns the resources successfully loaded by this frame's
+// most recently committed navigation. The returned slice is a snapshot.
+func (f *Frame) Resources() []*ResourceResponse {
+	if f == nil || f.page == nil { return nil }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return append([]*ResourceResponse(nil), f.resources...)
+}
+
+// ResourceErrors returns non-fatal resource loading errors from this frame's
+// most recently committed navigation.
+func (f *Frame) ResourceErrors() []error {
+	if f == nil || f.page == nil { return nil }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return append([]error(nil), f.resourceErrors...)
 }
 
 // IsDetached reports whether a child frame has been removed from its parent
@@ -295,6 +315,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// uses the same bounded fetcher and transaction budget as the document,
 	// while keeping the parent Page's active stylesheet collection untouched.
 	doc.ensureStylesheetResources()
+	childResources := []*ResourceResponse{resource}
+	var childResourceErrors []error
 	processor := page.pipeline.stylesheetProcessor
 	if processor == nil {
 		processor = cssStylesheetProcessor{}
@@ -341,17 +363,20 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
 		}
+		childResources = append(childResources, loaded)
 		page.navigation.mu.Lock()
 		pageNavigationSequence := page.navigation.sequence
 		page.navigation.mu.Unlock()
 		importCache := make(map[string]string)
 		importSegments := make(map[string][]cssStylesheetSource)
 		rootKey := stylesheetURLKey(stylesheetURL)
+		importCandidate := &navigationCandidate{budget: budget}
 		expandedSource, importErr := page.expandStylesheetImports(
 			navigationCtx, source, stylesheetURL, pageNavigationSequence, budget, processor,
-			&navigationCandidate{budget: budget},
+			importCandidate,
 			map[string]struct{}{rootKey: {}}, importCache, importSegments, 0, new(int),
 		)
+		childResources = append(childResources, importCandidate.loadedResources...)
 		if importErr != nil {
 			return fmt.Errorf("goheadless: expand child frame stylesheet imports: %w", importErr)
 		}
@@ -370,6 +395,80 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		model.rules = cssRulesFromStylesheetSources(importSegments[rootKey])
 		doc.setExternalStylesheet(stylesheet.node, model.Source, model.rules, stylesheetURL)
 	}
+	// Images are discovered only after child stylesheets and their imports
+	// have populated the child Document's CSS cascade.
+	imageRequests := make([]ResourceRequest, 0)
+	for _, discoveredResource := range discovered.Resources {
+		if discoveredResource.Kind == ResourceKindImage {
+			imageRequests = append(imageRequests, discoveredResource)
+		}
+	}
+	imageRequests = append(imageRequests, doc.DiscoverBackgroundImageResources(finalURL)...)
+	uniqueImageRequests := make([]ResourceRequest, 0, len(imageRequests))
+	seenImages := make(map[string]int, len(imageRequests))
+	for _, request := range imageRequests {
+		if request.URL == nil { continue }
+		key := stylesheetURLKey(request.URL)
+		if index, exists := seenImages[key]; exists {
+			uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.nodes...)
+			if request.node != nil { uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.node) }
+			continue
+		}
+		seenImages[key] = len(uniqueImageRequests)
+		if len(request.nodes) == 0 && request.node != nil { request.nodes = []*xhtml.Node{request.node} }
+		uniqueImageRequests = append(uniqueImageRequests, request)
+	}
+	imageFetchRequests := make([]ResourceRequest, 0, len(uniqueImageRequests))
+	for _, request := range uniqueImageRequests {
+		imageFetchRequests = append(imageFetchRequests, ResourceRequest{
+			URL: cloneURL(request.URL), Kind: ResourceKindImage,
+			Initiator: "child-frame-" + request.Initiator, Order: request.Order,
+			node: request.node, nodes: append([]*xhtml.Node(nil), request.nodes...),
+			Method: http.MethodGet,
+			Header: http.Header{"Accept": []string{"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"}},
+		})
+	}
+	if len(imageFetchRequests) > 0 {
+		imageLimit := page.pipeline.maxResourceBytes
+		if imageLimit <= 0 { imageLimit = defaultMaxResourceBytes }
+		imageResults := fetchResourceBatch(navigationCtx, page.pipeline.fetcher, imageFetchRequests, imageLimit, budget)
+		for index, result := range imageResults {
+			if err := navigationCtx.Err(); err != nil {
+				return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+			}
+			imageURL := imageFetchRequests[index].URL
+			if result.err != nil {
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: %w", imageURL.Redacted(), result.err))
+				continue
+			}
+			loaded := result.response
+			if loaded == nil {
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: resource loader returned an empty response", imageURL.Redacted()))
+				continue
+			}
+			childResources = append(childResources, loaded)
+			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
+				continue
+			}
+			decoded, decodeErr := DecodeRasterImage(loaded.Body)
+			if decodeErr != nil {
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: decode child frame image %s: %w", imageURL.Redacted(), decodeErr))
+				continue
+			}
+			for _, imageNode := range imageFetchRequests[index].nodes {
+				if imageFetchRequests[index].Initiator == "child-frame-css-background-image" {
+					doc.setBackgroundImageResource(imageNode, decoded)
+				} else {
+					doc.setImageResource(imageNode, decoded)
+				}
+			}
+		}
+	}
+	if err := navigationCtx.Err(); err != nil {
+		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+	}
+
 	if err := navigationCtx.Err(); err != nil {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
@@ -387,6 +486,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if attached {
 		f.document = doc
 		f.url = finalURL.String()
+		f.resources = append([]*ResourceResponse(nil), childResources...)
+		f.resourceErrors = append([]error(nil), childResourceErrors...)
 		retiredFrames = page.syncChildFramesLocked(f, doc)
 	}
 	page.frameMu.Unlock()
