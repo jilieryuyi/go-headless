@@ -5218,7 +5218,10 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 
 func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *testing.T) {
 	var executions []string
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			executions = append(executions, execution.Source)
