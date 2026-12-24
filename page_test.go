@@ -15844,6 +15844,73 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 
 // TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest verifies
 // that a Runtime-owner request cannot bypass a synchronous host-side notification.
+// TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops verifies that
+// queued notifications are not stranded when the Runtime owner used to schedule
+// their drain exits before the host drainer can start.
+func TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+
+	callbackCalled := make(chan struct{}, 1)
+	page.OnChange(func(*Document) { callbackCalled <- struct{}{} })
+
+	// Model a stale executing observation at the owner-shutdown boundary.
+	// The owner loop itself is idle, so close can finish and release done.
+	owner.executing.Store(true)
+	page.changeMu.Lock()
+	page.pendingChanges = append(page.pendingChanges, page.Document())
+	page.pendingChangeDispatch = true
+	page.changeMu.Unlock()
+
+	drainDone := make(chan struct{})
+	go func() {
+		page.flushPendingChangesAfterOwner(owner)
+		close(drainDone)
+	}()
+	owner.close()
+
+	select {
+	case <-drainDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("pending mutation drainer did not finish after Runtime owner shutdown")
+	}
+	select {
+	case <-callbackCalled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("queued mutation notification was stranded when its Runtime owner stopped")
+	}
+	page.changeMu.Lock()
+	pendingCount := len(page.pendingChanges)
+	pendingDispatch := page.pendingChangeDispatch
+	page.changeMu.Unlock()
+	if pendingCount != 0 || pendingDispatch {
+		t.Fatalf("notification queue after owner shutdown: pending=%d scheduled=%v, want empty and unscheduled", pendingCount, pendingDispatch)
+	}
+}
+
 func TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
