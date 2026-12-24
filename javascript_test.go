@@ -49,3 +49,41 @@ func BenchmarkJSDOMBridgeRealmInitialization(b *testing.B) {
 		}
 	}
 }
+
+
+// Stage 2812: closing a browser event loop discards pending work and makes
+// subsequent task or microtask checkpoints fail without invoking callbacks.
+func TestBrowserEventLoopCloseDiscardsPendingWork(t *testing.T) {
+	loop := &browserEventLoop{}
+	calls := 0
+	task := func(context.Context) error {
+		calls++
+		return nil
+	}
+	if err := loop.enqueueTask(task); err != nil {
+		t.Fatalf("enqueue task: %v", err)
+	}
+	if err := loop.enqueueMicrotask(task); err != nil {
+		t.Fatalf("enqueue microtask: %v", err)
+	}
+
+	loop.close()
+	if len(loop.tasks) != 0 || len(loop.microtasks) != 0 {
+		t.Fatalf("closed event loop retained queued work: tasks=%d microtasks=%d", len(loop.tasks), len(loop.microtasks))
+	}
+	if _, err := loop.runNextTask(context.Background()); err == nil {
+		t.Fatal("runNextTask after close succeeded")
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err == nil {
+		t.Fatal("performMicrotaskCheckpoint after close succeeded")
+	}
+	if err := loop.enqueueTask(task); err == nil {
+		t.Fatal("enqueueTask after close succeeded")
+	}
+	if err := loop.enqueueMicrotask(task); err == nil {
+		t.Fatal("enqueueMicrotask after close succeeded")
+	}
+	if calls != 0 {
+		t.Fatalf("closed event loop invoked %d queued callbacks, want 0", calls)
+	}
+}
