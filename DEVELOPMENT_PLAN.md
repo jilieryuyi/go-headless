@@ -1,3 +1,16 @@
+## Stage 2712 — Align nested :has() stylesheet fixture with unforgiving selector lists (2026-12-24)
+
+- [x] Inspect the new `TestCSSHasNestedHasRecoveryBoundaries` failure and distinguish forgiving selector parsing inside `:is()`/`:where()` from ordinary stylesheet style-rule selector lists.
+- [x] Preserve the valid-branch recovery assertion for the direct `parseSelectorList(combined)` API, which intentionally drops invalid top-level branches.
+- [x] Correct the stylesheet integration assertion: a style rule's ordinary comma-separated selector list is unforgiving, so one invalid selector branch discards that entire rule and leaves the earlier baseline rule intact.
+- [x] Confirm current `main` already contains the CSS escaped-dimension tokenizer correction and the Storage `Array.join()` expectation `::true`; the supplied excerpt still reports the previous expectations for those two tests.
+- [ ] Run `TestCSSHasNestedHasRecoveryBoundaries`, `TestCSSBorderWidthValueValidation`, and both Web Storage tests on a checkout of the latest main, then run `go test ./...`; ignore CI results.
+- [ ] Review the 11 omitted failures when their full names and diagnostics are available.
+
+**Implementation progress:** selector-list semantic reconciliation 100%; regression fixture correction 100%; latest-main source comparison 100%; executable verification 0%. Stage remains in progress pending local Go test execution.
+
+---
+
 ## Stage 2711 — CSS escaped dimension tokenization and Storage descriptor semantics (2026-12-24)
 
 - [x] Fix CSS whitespace splitting so the optional whitespace terminator of a hexadecimal escape remains part of the escaped identifier instead of incorrectly splitting a numeric dimension token such as `1\\70 x`.
