@@ -878,6 +878,14 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 		t.Fatalf("nested frame count = %d, want one owned nested iframe", len(nested))
 	}
 	innerFrame := nested[0]
+	if err := innerFrame.Navigate(context.Background(), server.URL+"/nested"); err != nil {
+		t.Fatalf("navigate nested child frame: %v", err)
+	}
+	nestedSession := innerFrame.parserSession
+	if nestedSession == nil || nestedSession.owner == nil {
+		t.Fatal("nested child frame did not retain its committed parser Runtime")
+	}
+	nestedOwnerDone := nestedSession.owner.done
 
 	wrapper, err := doc.CreateElement("div")
 	if err != nil { t.Fatal(err) }
@@ -890,6 +898,14 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	}
 	if !foundOuter || len(outerFrame.Children()) != 1 || outerFrame.Children()[0] != innerFrame {
 		t.Fatal("reparenting a connected iframe subtree did not preserve frame identities")
+	}
+	if innerFrame.parserSession != nestedSession {
+		t.Fatal("reparenting a connected iframe subtree replaced the nested committed parser Runtime")
+	}
+	select {
+	case <-nestedOwnerDone:
+		t.Fatal("reparenting a connected iframe subtree retired the nested Runtime owner")
+	default:
 	}
 
 	if err := wrapper.RemoveChild(outer); err != nil { t.Fatal(err) }
