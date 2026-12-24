@@ -5,6 +5,7 @@
 - [x] Verify both pipeline test fixtures initialize `navigationController.sequence` with their original values (1017 and 1); no `navSeq:` struct literal remains in `page_pipeline_test.go`.
 - [x] Confirm the Page type owns `navigation navigationController`.
 - [x] Confirm remote `main` is at `329757e9dcb15af196a123418b11931f062dc2c1` (latest commit: `docs: refine package-level test timeout isolation`); the prior source migration and package-diagnostic plan are present in this history.
+- [x] Re-verify the live `main` after the Stage 2631 plan commit (`fe6259d880aca768ac54cc5758f68328538710c9`): `storage.go` has two `p.navigation.mu` references and no `navMu`/`navSeq`; `page_pipeline_test.go` retains both controller fixtures (sequence 1017 and 1) and no obsolete field names; `page.go` owns `navigation navigationController`.
 - [ ] Reconcile the user's test checkout with remote `main`: fetch and fast-forward/pull the latest main commit, then rerun the reported command. Do not reapply an already-present source fix.
 - [ ] If the same diagnostics persist after updating, capture `git rev-parse HEAD`, `git status --short`, and the exact local source around the reported lines; this will distinguish a stale checkout, uncommitted overwrite, or a different worktree.
 - [x] Keep changes on `main`, avoid extra files, and ignore CI results.
