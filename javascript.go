@@ -2093,7 +2093,14 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			return ok
 		},
 		DeleteProperty: func(_ *headlessjs.Object, property string) bool {
-			if !headlessjs.IsUndefined(target.Get(property)) { return true }
+			// Deleting an own property created by shadowing an inherited Storage
+			// member must reveal the prototype member again. Only names that are
+			// not own target properties are backed by the Storage area.
+			for _, ownProperty := range target.GetOwnPropertyNames() {
+				if ownProperty == property {
+					return target.Delete(property) == nil
+				}
+			}
 			storage.RemoveItem(property)
 			return true
 		},
