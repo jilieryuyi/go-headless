@@ -990,7 +990,7 @@ func TestNavigateFailsAfterParserBlockingScriptException(t *testing.T) {
 	}))
 	defer server.Close()
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "script-failure-navigation-test")}
+	page := newInitializedPipelineTestPage(t, client, "script-failure-navigation-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil || !strings.Contains(err.Error(), "unexpected HTTP status 404") {
 		t.Fatalf("Navigate error = %v, want parser-blocking HTTP 404 failure", err)
 	}
