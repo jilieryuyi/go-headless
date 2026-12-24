@@ -1,3 +1,17 @@
+## Stage 2628 — Bind parsed iframe elements to Frame nodes (2026-12-24)
+
+- [x] Associate each parsed iframe element in the committed document with a child Frame owned by the stable main frame.
+- [x] Expose the owning iframe element through `Frame.Element()`; the main frame correctly has no owner element.
+- [x] Rebuild child-frame associations atomically with document commit so stale children from the previous document cannot leak into the new tree.
+- [x] Preserve the explicit limitation that iframe child documents, resource loading, script realms, and independent child navigation are not implemented.
+- [x] Add regressions for multiple iframe elements, owner-element identity, and replacement on subsequent navigation in the existing `page_test.go`.
+- [x] Update the architecture roadmap and stage ledger; commit directly to `main`; ignore CI results.
+- [ ] Await focused iframe/frame-tree tests and the full-suite result. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** committed-document iframe-to-Frame association and regression authored (100%); compile/runtime verification pending.
+
+---
+
 ## Stage 2627 — Establish Frame tree ownership and traversal (2026-12-24)
 
 - [x] Extend Frame with stable parent/child relationships under the Page-owned frame mutex.
