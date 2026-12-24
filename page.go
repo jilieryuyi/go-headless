@@ -2238,8 +2238,12 @@ func (p *Page) notifyFrameRequest(request *http.Request, response *http.Response
 		current := frame.navigation.sequence == frameSequence
 		frame.navigation.mu.Unlock()
 		if !current { return false }
+		p.navigation.mu.Lock()
+		closed := p.closed
+		p.navigation.mu.Unlock()
+		if closed { return false }
 		p.frameMu.Lock()
-		attached := !p.closed && !frame.detached && p.containsFrameLocked(p.mainFrame, frame)
+		attached := !frame.detached && p.containsFrameLocked(p.mainFrame, frame)
 		p.frameMu.Unlock()
 		return attached
 	})
