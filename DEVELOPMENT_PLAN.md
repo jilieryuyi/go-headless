@@ -4387,3 +4387,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] User verification: run `go test ./... -json -timeout=300s` on the updated `main`. Ignore CI results.
 
 **Progress:** Host-side same-origin gate remains implemented; regression expectation correction awaits user verification. JavaScript cross-frame Document bridge remains pending.
+
+## Stage 2755 — Diagnose package-level Go test timeout (2026-12-24)
+
+- [x] Confirm the reported command is `go test ./... -json -timeout=300s` and the package-level result is `FAIL github.com/jilieryuyi/go-headless 301.852s`.
+- [x] Confirm the current `main` head is `85f1e9b5579d79ea4df389daea792d754d03582b`; its parent `77bdc85d03e6940eda1e40f7590cf132874a33d5` contains only the latest iframe metadata/stale-facade test expansion, and the head itself only updates this plan.
+- [x] Inspect the latest production change: child Document metadata/root snapshots dispatch to the child Runtime owner and revalidate Frame attachment, origin, Document generation, and parser-session identity; no direct evidence from the supplied summary identifies this path as the timeout source.
+- [ ] Obtain the timeout panic stack or the last emitted `=== RUN` / test event from the exact runner checkout; the supplied summary has zero named failed tests and cannot localize the blocked goroutine or test.
+- [ ] Reproduce against the exact `main` SHA with a fresh test binary; first isolate the package with `go test -json -timeout=300s`, then use the timeout stack to select the smallest focused test or test group.
+- [ ] If the stack identifies a blocked goroutine, trace lock ownership and Runtime-owner dispatch before changing production code. Preserve existing assertions and group any regression in the existing module test file.
+- [ ] Run the focused regression, adjacent Frame/iframe tests, and then `go test ./... -json -timeout=300s`; record local results only. Ignore all CI results.
+
+**Progress:** 25% triage. Exact failing package, timeout duration, and current source head are confirmed; no test name or goroutine stack is present, so production changes would currently be speculative. Await exact runner timeout stack/last test event before narrowing or changing code.
