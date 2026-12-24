@@ -17107,6 +17107,7 @@ func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
 
 	page.changeMu.Lock()
 	running := page.changeDispatchRunning
+	scheduled := page.pendingChangeDispatch
 	pending := len(page.pendingChanges)
 	page.changeMu.Unlock()
 	if running {
@@ -17128,7 +17129,7 @@ func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
 	page.changeMu.Lock()
 	running = page.changeDispatchRunning
 	pending = len(page.pendingChanges)
-	scheduled := page.pendingChangeDispatch
+	scheduled = page.pendingChangeDispatch
 	page.changeMu.Unlock()
 	if running || scheduled || pending != 0 {
 		t.Fatalf("queue state after resumed drain: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
