@@ -5549,3 +5549,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the named test, adjacent form-state selector-list tests, and full local Go suite after the compile mismatch is resolved. Ignore CI results.
 
 **Progress:** 70%. The test fixture and independent selector-list branches have been audited against the current implementation. The reported process fails during package compilation, so it provides no runtime evidence of a selector-list assertion failure. No speculative CSS behavior change is justified.
+
+
+## Stage 2834 — Reconcile composed inherited enabled/disabled form-state pseudo-classes (2026-12-24)
+
+- [x] Locate `TestCSSFormStatePseudoClassesComposeAcrossInheritedStates` in existing `css_test.go`; keep related CSS state tests together.
+- [x] Audit disabled fieldset inheritance and the first-legend exception in `isCSSDisabledByFieldset`: controls in the first legend subtree are exempt; other descendant controls are disabled.
+- [x] Audit composed `:enabled:not(:disabled)` and `:disabled:not(:enabled)` matching through the pseudo-class dispatcher.
+- [x] Audit option inheritance: an option inherits disabled state from its containing disabled optgroup, but not merely from a disabled select.
+- [x] Check the positive fixture cases: first-legend input enabled; ordinary fieldset descendant disabled; optgroup descendant option disabled; ordinary option enabled; required input remains enabled.
+- [x] Recheck compiler diagnostic against current `main`: `javascript.go` blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` declares and checks `ownerErr`; the supplied `undefined: err` diagnostics are not present in the checked-in version.
+- [ ] Synchronize local checkout to latest `origin/main`, preserving local work, and verify the actual local `javascript.go` content.
+- [ ] Run the named test, adjacent fieldset/optgroup enabled-state tests, then the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. The inherited-state fixture and relevant implementation paths were inspected. The provided command terminates at package compilation, before this test runs; no CSS assertion failure is established, so no speculative source change was made.
