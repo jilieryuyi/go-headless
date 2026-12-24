@@ -4965,4 +4965,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused new test and existing child-frame script/navigation supersession tests locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after these latest commits. The user's passing result predates Stage 2786; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
-**Progress:** 80%. Production fix and regression are committed; local verification is pending.
+**Progress:** 100%. The user subsequently reported `go test ./... -json -timeout=300s` passed in full after the Stage 2786 commits. CI results are ignored.
+
+
+## Stage 2787 — Prefer navigation cancellation over empty parser results (2026-12-24)
+
+- [x] Audit parser return paths where a parser may return `nil, nil` after its navigation context has been canceled.
+- [x] Move the child HTML parser context check ahead of the empty-Document guard so supersession/caller cancellation is not hidden by an empty-result error.
+- [x] Add equivalent post-parse context checks before empty-model guards for root child stylesheets, expanded child stylesheets, and recursively imported CSS.
+- [x] Add `TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpty` to `page_test.go`. The parser re-enters child navigation, returns an empty result for the superseded attempt, and verifies that the replacement Document remains committed.
+- [x] Keep the regression alongside existing child navigation coverage; no new test file was added.
+- [ ] Run the focused new test and related child-frame parser/cancellation tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the Stage 2787 commits. The user's latest passing result predates these changes; do not mark this stage verified until a new result is supplied. Ignore CI results.
+
+**Progress:** 80%. Parser cancellation guards and regression are committed; local verification is pending.
