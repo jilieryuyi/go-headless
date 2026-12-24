@@ -16807,6 +16807,52 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 }
 
 
+// Stage 2779: detaching a child frame from an observer must stop the current callback batch.
+func TestChildFrameDetachFromOnRequestStopsDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body>child</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	first, second := 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL == nil || request.URL.Path != "/child" { return }
+		first++
+		if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+			t.Errorf("detach child frame from OnRequest callback: %v", err)
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil && request.URL.Path == "/child" { second++ }
+	})
+	err = child.Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation succeeded after its frame was detached from OnRequest")
+	}
+	if !child.IsDetached() {
+		t.Fatal("child frame was not marked detached")
+	}
+	if first != 1 || second != 0 {
+		t.Fatalf("child OnRequest callbacks = (%d, %d), want (1, 0)", first, second)
+	}
+}
+
 // Stage 2737: superseding a child navigation while a nested import is in
 // flight must suppress stale observer delivery and stop later sibling imports.
 func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T) {
