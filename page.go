@@ -114,9 +114,12 @@ func (f *Frame) Element() *Element {
 	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
-	if f.page.mainFrame == f || f.parent == nil {
+	if f.page.mainFrame == f {
 		return nil
 	}
+	// Keep exposing the owning iframe element after detachment. Callers may
+	// reinsert that same DOM node, at which point synchronization creates a
+	// fresh Frame while the old detached Frame remains detached.
 	return f.ownerElement
 }
 
