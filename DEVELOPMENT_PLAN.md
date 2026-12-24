@@ -1,13 +1,16 @@
 ## Stage 2736 — Child-frame navigation resource and redirect correctness (2026-12-24)
 
-- [x] Record the user-reported all-pass result for `go test ./... -json -timeout=300s` after the Stage 2735 synthetic Frame URL correction; CI results remain ignored.
+- [x] Record the user-reported all-pass result for `go test ./... -json -timeout=300s` after the child redirect regression test; CI results remain ignored.
 - [x] Audit the child navigation commit path: it commits `ResourceResponse.FinalURL` when present, but currently parses only the child document and intentionally skips its stylesheet, CSS import, image, and script resource graph.
 - [x] Add a regression test in the existing `page_test.go` proving that a redirected child navigation commits the final response URL and document body.
-- [ ] Run the new focused redirect test and the full Go test suite on the updated `main` revision.
-- [ ] Next implementation slice: add child-owned stylesheet loading (including `@import`) through the existing resource fetcher and navigation byte budget; preserve parent Page resources, callbacks, and stylesheets. Keep script execution disabled until a child-specific JavaScript realm and origin policy exist.
+- [x] User-reported `go test ./... -json -timeout=300s` passed with the child redirect regression test present.
+- [x] Load child-owned external stylesheets through the existing fetcher, per-response limit, and child navigation byte budget; parse and attach stylesheet rules to the child Document without mutating parent resources/stylesheets.
+- [x] Expand nested CSS `@import` rules with the existing depth/count limits, URL resolution, redirect handling, and shared child navigation budget.
+- [x] Add regression coverage in the existing `page_test.go` for child stylesheet fetch, imported stylesheet fetch, retained source/rules, and stylesheet base URL.
+- [ ] Run the new focused child stylesheet test and full `go test ./... -json -timeout=300s` on the updated `main` revision.
 - [ ] Follow with child image/background-image loading and per-frame resource/error snapshots; then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
 
-**Progress:** Stage 2735 user-reported full-suite verification 100%; child redirect regression authored 100% / executed 0%; child stylesheet/import loading 0%; child image loading 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
+**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100%; focused regression authored 100% / executed 0%; child image/background-image loading 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
 
 ---
 
