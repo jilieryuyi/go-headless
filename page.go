@@ -83,7 +83,11 @@ func (f *Frame) Page() *Page {
 
 // Parent returns this frame's parent, or nil for the main frame.
 func (f *Frame) Parent() *Frame {
-	if f == nil { return nil }
+	if f == nil || f.page == nil {
+		return nil
+	}
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
 	return f.parent
 }
 
@@ -98,7 +102,12 @@ func (f *Frame) Children() []*Frame {
 // Element returns the iframe element that owns this child frame.
 // The main frame has no owner element.
 func (f *Frame) Element() *Element {
-	if f == nil || f.page == nil || f.IsMainFrame() {
+	if f == nil || f.page == nil {
+		return nil
+	}
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	if f.page.mainFrame == f || f.parent == nil {
 		return nil
 	}
 	return f.ownerElement
