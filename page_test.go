@@ -15705,3 +15705,64 @@ func TestPageParserScriptSessionWrapperPreservesHostServices(t *testing.T) {
 	if session.notifyChange == nil { t.Fatal("Page wrapper did not inject mutation notifications") }
 	if session.eventLoop == nil { t.Fatal("Page wrapper did not initialize a browser event loop") }
 }
+
+
+// Stage 2738: classic-script response commit semantics are independent of
+// whether the navigation host belongs to the Page or a child Frame.
+func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
+	finalURL, err := url.Parse("https://scripts.example/app.js")
+	if err != nil { t.Fatal(err) }
+
+	t.Run("success notifies and records candidate resource", func(t *testing.T) {
+		resource := &ResourceResponse{FinalURL: finalURL, StatusCode: http.StatusOK, Body: []byte("window.ready = true;")}
+		fetched := &fetchedScriptResource{resource: resource, finalURL: finalURL}
+		candidate := &navigationCandidate{}
+		notified := 0
+		body, sourceURL, err := commitFetchedScriptResourceWithHost(context.Background(), fetched, candidate,
+			func(_ *http.Request, _ *http.Response, got []byte) {
+				notified++
+				if string(got) != "window.ready = true;" { t.Errorf("notified body = %q", got) }
+			},
+			func(_ *url.URL, cause error) error { return cause },
+		)
+		if err != nil { t.Fatalf("commit fetched script: %v", err) }
+		if body != "window.ready = true;" || sourceURL != finalURL.String() {
+			t.Fatalf("commit result = (%q, %q)", body, sourceURL)
+		}
+		if notified != 1 { t.Fatalf("notifications = %d, want 1", notified) }
+		if len(candidate.loadedResources) != 1 || candidate.loadedResources[0] != resource {
+			t.Fatalf("candidate resources = %#v, want fetched resource", candidate.loadedResources)
+		}
+	})
+
+	t.Run("HTTP failure is notified but not committed", func(t *testing.T) {
+		resource := &ResourceResponse{FinalURL: finalURL, StatusCode: http.StatusNotFound, Body: []byte("missing")}
+		candidate := &navigationCandidate{}
+		notified := 0
+		_, _, err := commitFetchedScriptResourceWithHost(context.Background(), &fetchedScriptResource{resource: resource, finalURL: finalURL}, candidate,
+			func(*http.Request, *http.Response, []byte) { notified++ },
+			func(_ *url.URL, cause error) error { return cause },
+		)
+		if !errors.Is(err, errScriptHTTPStatus) { t.Fatalf("error = %v, want script HTTP status", err) }
+		if notified != 1 { t.Fatalf("notifications = %d, want 1", notified) }
+		if len(candidate.loadedResources) != 0 { t.Fatalf("failed response was committed: %#v", candidate.loadedResources) }
+	})
+
+	t.Run("cancellation is classified by the injected host", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		classified := false
+		_, _, err := commitFetchedScriptResourceWithHost(ctx, &fetchedScriptResource{
+			resource: &ResourceResponse{FinalURL: finalURL, StatusCode: http.StatusOK},
+			finalURL: finalURL,
+		}, nil,
+			func(*http.Request, *http.Response, []byte) {},
+			func(gotURL *url.URL, cause error) error {
+				classified = gotURL == finalURL && errors.Is(cause, context.Canceled)
+				return fmt.Errorf("frame navigation canceled: %w", cause)
+			},
+		)
+		if !classified { t.Fatal("host cancellation classifier was not invoked with the final URL and context error") }
+		if !errors.Is(err, context.Canceled) { t.Fatalf("error = %v, want context cancellation", err) }
+	})
+}
