@@ -5673,3 +5673,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `TestCSSFunctionalEscapedIdentifierRoundTrip`, `TestCSSFunctionalEscapedIdentifierReplacementRoundTrip`, and adjacent selector serialization tests together after package compilation succeeds; then run the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. The fixture and identifier decoder have been reviewed. The supplied log contains no test assertion output, so no CSS change is justified; execution remains pending synchronization of the stale/different local checkout.
+
+
+## Stage 2842 — Reconcile nested namespace selector comment-boundary report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings` in the existing `css_test.go`; keep namespace/comment regression coverage grouped with the existing CSS selector tests.
+- [x] Review the fixture: it checks comments on both sides of the namespace separator in attribute selectors, nested `:is()`, `:where()`, `:not()`, `:nth-child(... of ...)`, and relative selectors under `:has()`; it also checks namespace-aware matching and computed styles.
+- [x] Trace selector tokenization: `tokenizeCSSSelector` skips CSS comments outside quoted strings while retaining the surrounding token stream, including inside bracket/function nesting.
+- [x] Trace attribute normalization: `normalizeCSSAttributeSelector` removes comments before parsing the qualified name, then `splitCSSAttributeNamespace` separates the unescaped namespace pipe and decodes prefix/local name. Namespace URI bindings are supplied to nested selector matching through the selector's namespace context.
+- [x] Classify the supplied run correctly: the Go compiler fails in `javascript.go` before this test starts; there is no namespace-selector assertion output to diagnose from this run.
+- [x] Verify remote `main` contains the already-correct `ownerErr` constructor scope fix at the reported JavaScript location; do not make an unrelated JavaScript or speculative CSS edit.
+- [ ] Synchronize the local test runner to the current remote `main` commit without discarding local work; capture HEAD, branch, status, and local `javascript.go` around lines 459 and 498.
+- [ ] Execute this namespace-boundary test and adjacent namespace/comment functional-selector tests together after the package compiles; then run the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. The relevant tokenizer, attribute normalization, and namespace matching paths are present in remote `main`; this report remains blocked before test execution by a stale/different local checkout. No production CSS change is justified without an actual assertion failure.
