@@ -7,7 +7,8 @@
 - [x] Extend the existing iframe JavaScript integration tests to retain a contentWindow proxy and verify its same-origin result changes after child cross-origin navigation.
 - [x] Verify the proxy reports the newly committed child URL while remaining open after successful child navigation.
 - [x] Verify parent-document navigation detaches the old child Frame and closes its host-side WindowProxy.
-- [ ] Re-run user-reported `go test ./... -json -timeout=300s` after correcting Eval's `any` result assertions (the prior attempt failed at compile time; no test cases ran).
+- [x] Fix `contentWindow` lookup to match iframe owner elements by their underlying DOM node rather than Go `*Element` wrapper identity; parser-session and JS bridge wrappers for the same node are distinct objects.
+- [ ] Re-run user-reported `go test ./... -json -timeout=300s` to verify both `contentWindow` runtime regressions; do not treat CI results as evidence.
 - [x] Audit iframe DOM removal/reinsertion synchronization: active-document mutation dispatch already reconciles the Frame tree; existing `TestPageFrameTreeTracksActiveDocumentMutations` covers Go DOM insertion/removal and retained Frame identity. Keep `contentDocument` deferred.
 - [ ] Verify JS-side iframe remove/reinsert and cross-owner navigation scheduling on a synchronized checkout before broadening the JS Window surface.
 
