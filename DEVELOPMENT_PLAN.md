@@ -1,3 +1,20 @@
+## Stage 2679 — Current-main DOM notification hook reconciliation (2026-12-24)
+
+- [x] Re-read the exact failing assertion in `TestPageReplaceChildAndInnerHTMLReferences`: the connected replacement and the subsequent `SetInnerHTML` each contribute one callback; detached replacement-node setup contributes none; expected total remains two.
+- [x] Correlate the 16:01:20 +08:00 report with the earlier 14:40:33 +08:00 report: both use the same pre-existing executable path `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`. Neither report is a fresh build of current `main`.
+- [x] Re-scan every current-main Page/Document hook assignment in `browser.go`, `javascript.go`, `page.go`, and `document.go`: initial Page creation assigns one `doc.onChange` hook; the parser execution session assigns one hook to its candidate Document; navigation retires the previous Document's optional mutation observer; Page close clears it.
+- [x] Confirm no current-main call site installs a non-nil `Document.mutationObserver`; `Document.notifyChange` invokes both hooks independently, but the optional observer is not active in the audited Page lifecycle.
+- [x] Reconfirm `Element.ReplaceChild` and `Element.SetInnerHTML` each call `Element.notifyChange` once after a successful connected-tree mutation; detached setup and identical markup do not notify.
+- [x] Keep all regression coverage in existing `page_test.go`; no new test file and no test assertion weakening.
+- [x] Avoid a speculative production change: the current-main hook audit does not reveal a second active Page dispatch path, and the supplied executable predates the latest source.
+- [ ] Sync the runner checkout to the exact latest `main` commit, rebuild the test binary, and rerun `TestPageReplaceChildAndInnerHTMLReferences`.
+- [ ] If a fresh build still reports four callbacks, capture the actual hook entry counts at `Document.notifyChange`, `Page.notifyChange`, queue insertion/drain, and `notifyChangeSync` before changing dispatch behavior.
+- [ ] Record exact fresh-build output and update this stage. Ignore all CI results.
+
+**Implementation progress:** exact test contract 100%; repeated-runner correlation 100%; current-main hook assignment audit 100%; mutation-method notification audit 100%; justified production fix 0% (no duplicate active hook found); fresh-build verification 0%.
+
+---
+
 ## Stage 2678 — DOM replacement notification path consistency (2026-12-24)
 
 - [x] Re-read the complete `TestPageReplaceChildAndInnerHTMLReferences` assertions in existing `page_test.go`: setup mutations occur on a detached replacement node and therefore must not notify; `ReplaceChild` contributes one connected-tree notification; `SetInnerHTML` contributes one, for two total.
