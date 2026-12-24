@@ -1,3 +1,15 @@
+## Stage 2719 — Recover valid selector branches and retain unambiguous border widths (2026-12-24)
+
+- [x] Reproduce the selector failure by tracing `findCSSMatch` to `parseCSSUnforgivingSelectorList`: the strict helper rejects the whole top-level list when any sibling branch is invalid or empty.
+- [x] Switch `findCSSMatch` to the existing branch-recovering `parseSelectorList`; keep strict parsing available for functional pseudo-class contexts that require unforgiving lists.
+- [x] Align stylesheet rule parsing with the existing `TestParseCSSRecoversValidTopLevelSelectorBranches` contract so a malformed top-level sibling does not discard valid branches.
+- [x] Fix variable-backed border shorthand classification: duplicate style/color-like components no longer abort width extraction when the width candidate is unambiguous; duplicate width candidates remain rejected by the existing ambiguity guard.
+- [ ] Run `TestFindCSSMatchRecoversValidTopLevelSelectorBranches`, `TestParseCSSRecoversValidTopLevelSelectorBranches`, border shorthand variable tests, and `go test ./...` locally. Ignore CI results.
+- [ ] Investigate `TestPageJavaScriptWebStorageContextAndPageIsolation`: current test sequence intentionally leaves three same-origin keys (`frozenClear`, `sealSnapshot`, `freezeSnapshot`) in shared context storage before asserting `length`; expected `1` conflicts with the test's own preceding successful shared-storage writes. Verify intended semantics and test fixture chronology before changing implementation or expectation.
+
+**Implementation progress:** selector recovery 100%; stylesheet branch recovery 100%; variable-backed border width recovery 100%; executable verification 0%; Storage failure diagnosis 50%. Stage remains in progress.
+
+---
 ## Stage 2718 — Validate the mantissa before treating escaped units as dimensions (2026-12-24)
 
 - [x] Review `cssEscapeEndsNumericDimension` and identify that a decimal point alone could satisfy its previous positional check despite there being no mantissa digits.
