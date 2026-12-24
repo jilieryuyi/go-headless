@@ -5058,3 +5058,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and update all dependent stage statuses from the actual result. Ignore all CI results.
 
 **Progress:** 80%. The recursive Runtime retirement assertion is committed to main; local execution and verification remain pending.
+
+
+## Stage 2795 — Verify Page.Close retires nested descendant Frame Runtimes (2026-12-24)
+
+- [x] Audit Page.Close: it recursively snapshots and detaches descendant Frames, then cancels each frame navigation and retires its Parser Runtime after releasing frameMu.
+- [x] Extend the existing TestPageCloseRetiresCommittedChildFrameRuntime in page_test.go to create a committed child and grandchild Runtime.
+- [x] Assert Page.Close clears parserSession/runtimeCancel for both levels and closes both Runtime owner done channels.
+- [x] Keep Page.Close lifecycle coverage in page_test.go; no new test file added.
+- [ ] Run focused Page.Close and nested Frame lifecycle tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and update dependent stage statuses from actual results. Ignore all CI results.
+
+**Progress:** 80%. The nested Page.Close Runtime-retirement regression is committed to main; local execution and verification remain pending.
