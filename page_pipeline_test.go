@@ -6023,9 +6023,12 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	}}
 	var mu sync.Mutex
 	var executed []string
-	page := &Page{pipeline: pagePipeline{
-		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: fetcher,
+			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 						mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
@@ -6086,9 +6089,12 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 }
 
 func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded(t *testing.T) {
-	page := &Page{pipeline: pagePipeline{
-		fetcher: &recordingScriptFetcher{},
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: &recordingScriptFetcher{},
+			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if execution.Record.External {
 				execution.Source = `order.push("async")`
 			}
