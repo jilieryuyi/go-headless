@@ -17,6 +17,7 @@ import (
 	"net/textproto"
 	"net/url"
 	"strings"
+	"strconv"
 	"sync"
 	"time"
 
@@ -102,16 +103,23 @@ func sameOriginURL(left, right *url.URL) bool {
 	if leftHost == "" || rightHost == "" || !strings.EqualFold(leftHost, rightHost) {
 		return false
 	}
-	port := func(u *url.URL) string {
-		if explicit := u.Port(); explicit != "" {
-			return explicit
+	port := func(u *url.URL) (int, bool) {
+		explicit := u.Port()
+		if explicit == "" {
+			if scheme == "https" {
+				return 443, true
+			}
+			return 80, true
 		}
-		if scheme == "https" {
-			return "443"
+		value, err := strconv.Atoi(explicit)
+		if err != nil || value < 0 || value > 65535 {
+			return 0, false
 		}
-		return "80"
+		return value, true
 	}
-	return port(left) == port(right)
+	leftPort, leftOK := port(left)
+	rightPort, rightOK := port(right)
+	return leftOK && rightOK && leftPort == rightPort
 }
 
 // Page returns the Page that owns this frame.
