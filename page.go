@@ -43,6 +43,7 @@ type Page struct {
 	evalActive   bool
 	pendingChanges []*Document
 	pendingChangeDispatch bool
+	changeDispatchRunning bool
 	ownerMu      sync.Mutex
 	frameMu      sync.Mutex
 	mainFrame    *Frame
@@ -2912,27 +2913,38 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		case <-time.After(time.Millisecond):
 		}
 	}
-	p.changeMu.Lock()
-	p.pendingChangeDispatch = false
-	p.changeMu.Unlock()
 	p.flushPendingChanges()
 }
 
-// flushPendingChanges drains the per-mutation queue in order. It deliberately
-// invokes observers without holding changeMu or jsMu so callbacks can re-enter
-// page APIs, including Eval and Navigate.
+// flushPendingChanges drains the per-mutation queue in order. A single host
+// drainer owns the queue across observer callbacks; re-entrant Eval calls may
+// enqueue more changes, but their nested drain attempt returns and the active
+// drainer picks those changes up after the callback returns. Queue-empty and
+// ownership release are performed atomically under changeMu so a concurrent
+// producer either joins this drain or schedules the next one.
 func (p *Page) flushPendingChanges() {
 	if p == nil {
 		return
 	}
+	p.changeMu.Lock()
+	if p.changeDispatchRunning {
+		p.changeMu.Unlock()
+		return
+	}
+	p.changeDispatchRunning = true
+	p.changeMu.Unlock()
+
 	for {
 		p.changeMu.Lock()
 		pending := p.pendingChanges
 		p.pendingChanges = nil
-		p.changeMu.Unlock()
 		if len(pending) == 0 {
+			p.changeDispatchRunning = false
+			p.pendingChangeDispatch = false
+			p.changeMu.Unlock()
 			return
 		}
+		p.changeMu.Unlock()
 		for _, document := range pending {
 			p.notifyChangeSync(document)
 		}
