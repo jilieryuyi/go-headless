@@ -247,6 +247,11 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	child := children[0]
 	if child.URL() != "about:blank" { t.Fatalf("initial child URL = %q, want about:blank", child.URL()) }
 	if !sameOriginFrame(page.MainFrame(), child) { t.Fatal("initial about:blank child did not inherit creator origin") }
+	mainProxy := page.MainFrame().WindowProxy()
+	childProxy := child.WindowProxy()
+	if mainProxy == nil || childProxy == nil { t.Fatal("attached Frame did not produce a WindowProxy") }
+	if child.WindowProxy() != childProxy { t.Fatal("Frame.WindowProxy did not preserve proxy identity") }
+	if !mainProxy.SameOrigin(childProxy) { t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state") }
 	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
 
 	childServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -257,6 +262,8 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 		t.Fatalf("navigate inherited child cross-origin: %v", err)
 	}
 	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("child retained inherited origin after cross-origin navigation commit") }
+	if mainProxy.SameOrigin(childProxy) { t.Fatal("WindowProxy retained same-origin state after child navigation") }
+	if childProxy.Closed() { t.Fatal("navigated child WindowProxy unexpectedly reports closed") }
 	if child.origin == nil || child.origin.Host != mustParseURL(t, childServer.URL).Host {
 		t.Fatalf("committed child origin = %v, want %s", child.origin, childServer.URL)
 	}
@@ -273,6 +280,11 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 		t.Fatalf("detach child iframe: %v", err)
 	}
 	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("detached child Frame remained eligible for same-origin access") }
+	if !childProxy.Closed() { t.Fatal("detached child WindowProxy did not report closed") }
+	if childProxy.URL() != "" { t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL()) }
+	if err := childProxy.Navigate(context.Background(), childServer.URL); err == nil {
+		t.Fatal("detached child WindowProxy unexpectedly navigated")
+	}
 	if err := otherPage.Close(); err != nil { t.Fatal(err) }
 }
 
