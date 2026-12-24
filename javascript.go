@@ -2141,7 +2141,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 				writable := current.Writable
 				if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
-				if err := target.DefineDataProperty(property, value, writable == headlessjs.FLAG_TRUE, current.Enumerable == headlessjs.FLAG_TRUE, false); err != nil { return false }
+				if err := target.DefineDataProperty(property, value, writable == headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE, current.Enumerable); err != nil { return false }
 				current.Value, current.Writable = value, writable
 				materializedDescriptors[property] = current
 				return true
@@ -2176,7 +2176,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_FALSE }
 			writableValue := writable == headlessjs.FLAG_TRUE
 			enumerableValue := enumerable == headlessjs.FLAG_TRUE
-			if err := target.DefineDataProperty(property, value, writableValue, enumerableValue, false); err != nil {
+			if err := target.DefineDataProperty(property, value, writableValue, headlessjs.FLAG_FALSE, enumerable); err != nil {
 				return false
 			}
 			storage.RemoveItem(property)
