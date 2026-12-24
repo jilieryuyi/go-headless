@@ -5969,3 +5969,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. The matcher’s descendant search and per-state memoization statically support the backtracking scenario, and no implementation defect is demonstrated by the compile-only report. Local checkout reconciliation and executable focused/full-suite validation remain outstanding.
+
+
+## Stage 2863 — :has() descendant matching must remain inside its anchor (2026-12-24)
+
+- [x] Locate `TestCSSHasDescendantCombinatorDoesNotEscapeAnchor` in the existing `css_test.go`, beside the related :has() descendant-backtracking regression.
+- [x] Verify the fixture places `.outer` outside `.card`, while `.target` is inside `.card`; `.card:has(.outer .target)` must not match merely by borrowing the external ancestor.
+- [x] Trace `matchesCSSRelativeSelector`: for a descendant combinator, ancestor traversal stops when it reaches `anchor`; the synthetic first selector part matches only `current == anchor`.
+- [x] Confirm the external `.outer` cannot satisfy the intermediate compound because traversal reaches `.card` (the anchor) before reaching `.outer`, and exits without searching above the anchor.
+- [x] Confirm the reported command fails at package compilation (`javascript.go:459:9` and `:498:5`) before the test body executes; no selector assertion result is available.
+- [x] Recheck remote `main` `javascript.go`: owner construction uses `ownerErr`; the later `err` is declared in its own `if` initializer. The supplied compile diagnostics remain inconsistent with this remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test alongside descendant backtracking, nested functional :has(), sibling boundary, and long relative-chain regressions.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Static inspection confirms the matcher has an explicit anchor boundary and the fixture exercises the intended escape-prevention case. The supplied report is still a pre-test compile failure, so it does not demonstrate a regression. Local checkout reconciliation and executable focused/full-suite validation remain pending.
