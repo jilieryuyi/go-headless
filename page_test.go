@@ -19500,8 +19500,11 @@ func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil {
-			t.Fatal("child navigation succeeded after its Runtime was closed during DOMContentLoaded")
+		// The candidate was already committed before lifecycle dispatch. Page
+		// shutdown may interrupt the post-commit event, but must not retroactively
+		// turn the successful navigation into a failed commit.
+		if err != nil {
+			t.Fatalf("committed child navigation returned an error after Page.Close interrupted DOMContentLoaded: %v", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("child navigation did not return after Page.Close interrupted DOMContentLoaded")
