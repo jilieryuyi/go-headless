@@ -5317,3 +5317,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete `go test ./... -json -timeout=300s` suite locally; capture test-level timeout diagnostics if it still exceeds the limit. Ignore CI results.
 
 **Progress:** 60%. The notifier/checkpoint ownership violation is corrected by removing the extra owner wake. The reported failures are not yet considered resolved until the focused tests and full local suite pass.
+
+
+## Stage 2816 — Fix parser Runtime constructor callback scope (2026-12-24)
+
+- [x] Resolve the reported build failure at the parser Runtime owner constructor.
+- [x] Declare the constructor error variable before creating callback literals and use assignment for the owner constructor result. This ensures the callback literals are not compiled against an `err` identifier whose short-declaration scope has not begun.
+- [ ] Run the exact reported CSS fieldset test locally.
+- [ ] Run the three parser-blocking-fetch async completion regressions and the full local test suite.
+- [ ] Ignore CI results; only local test execution determines verification status.
+
+**Progress:** 60%. The compile-time scope defect is corrected in source. Tests remain pending because no local Go execution environment is available in this session.
