@@ -1785,15 +1785,42 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 // commitFetchedScriptResource applies navigation-visible side effects on the
 // caller's goroutine after a fetch has completed.
 func (p *Page) commitFetchedScriptResource(ctx context.Context, fetched *fetchedScriptResource, navigationSeq uint64, candidate *navigationCandidate) (string, string, error) {
+	if p == nil {
+		return "", "", fmt.Errorf("%w: page script host is unavailable", errScriptCommitInfrastructure)
+	}
+	return commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
+		func(request *http.Request, response *http.Response, body []byte) {
+			p.notifyRequest(request, response, body, navigationSeq)
+		},
+		func(finalURL *url.URL, cause error) error {
+			return p.navigationCancellationError(navigationSeq, finalURL.Redacted(), cause)
+		},
+	)
+}
+
+// commitFetchedScriptResourceWithHost applies the navigation-independent
+// portion of a fetched classic-script response. The injected callbacks own
+// observer delivery and cancellation classification, allowing child Frames
+// to reuse the same status, candidate-resource, and source-return semantics.
+func commitFetchedScriptResourceWithHost(
+	ctx context.Context,
+	fetched *fetchedScriptResource,
+	candidate *navigationCandidate,
+	notify func(*http.Request, *http.Response, []byte),
+	classifyCancellation func(*url.URL, error) error,
+) (string, string, error) {
 	if ctx == nil {
 		return "", "", fmt.Errorf("%w: script commit context must not be nil", errScriptCommitInfrastructure)
 	}
 	if fetched == nil || fetched.resource == nil || fetched.finalURL == nil {
 		return "", "", fmt.Errorf("%w: fetched script resource is incomplete", errScriptCommitInfrastructure)
 	}
-	p.notifyRequest(fetched.request, fetched.response, fetched.resource.Body, navigationSeq)
+	if notify == nil || classifyCancellation == nil {
+		return "", "", fmt.Errorf("%w: script commit host is incomplete", errScriptCommitInfrastructure)
+	}
+	notify(fetched.request, fetched.response, fetched.resource.Body)
 	if err := ctx.Err(); err != nil {
-		return "", "", p.navigationCancellationError(navigationSeq, fetched.finalURL.Redacted(), err)
+		return "", "", classifyCancellation(fetched.finalURL, err)
 	}
 	if fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices {
 		return "", "", fmt.Errorf("%w: %d", errScriptHTTPStatus, fetched.resource.StatusCode)
