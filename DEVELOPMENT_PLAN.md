@@ -5848,3 +5848,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s`. Ignore CI results.
 
 **Progress:** 75%. Static review confirms the intended HTML-versus-foreign attribute-name comparison boundary. No production edit was made without runtime evidence; test execution remains blocked by the local/remote checkout mismatch.
+
+## Stage 2855 — HTML enumerated attribute operator case folding (2026-12-24)
+
+- [x] Locate `TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues` in existing `css_test.go`.
+- [x] Verify the HTML enumerated-attribute allowlist includes `dir`, `contenteditable`, `draggable`, `spellcheck`, `translate`, and `autocapitalize`.
+- [x] Verify the case-folding path uses ASCII-only lowering on both actual and expected values before applying equality, token, dash-prefix, prefix, suffix, and substring operators.
+- [x] Verify explicit `s` disables implicit HTML enumerated-value folding, while explicit `i` remains case-insensitive.
+- [x] Verify ordinary HTML attributes do not gain implicit case-insensitive value matching, and SVG attributes do not inherit HTML enumerated-value behavior.
+- [x] Verify the existing cascade fixture checks that the implicitly matching HTML rule wins when the explicit-sensitive rule does not match.
+- [x] Confirm the supplied command still stops at package compilation with `javascript.go:459` and `:498` (`undefined: err`); no test assertion has run.
+- [ ] Reconcile local checkout with remote `main`, preserving local changes; inspect branch, HEAD, worktree status, and local `javascript.go` around lines 440–510.
+- [ ] Run the focused enumerated-attribute operator test plus adjacent HTML/foreign attribute selector tests after compilation is restored.
+- [ ] Run `go test ./... -json -timeout=300s` after focused validation. Ignore CI results.
+
+**Progress:** 75%. Static inspection matches the test's intended ASCII-only and namespace-scoped behavior. No production change is justified until the test can execute; the same local compilation blocker remains unresolved.
