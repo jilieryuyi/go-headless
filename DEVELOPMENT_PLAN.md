@@ -1,6 +1,7 @@
 ## Stage 2602 — Keep materialized Storage descriptors coherent (2026-12-24)
 
 - [x] Keep the reported descriptor value synchronized when a writable, non-configurable materialized property is assigned.
+- [x] Pass descriptor flags in the runtime API's declared writable/configurable/enumerable order and retain the non-configurable target invariant.
 - [x] Accept compatible partial data-descriptor updates on materialized non-configurable properties.
 - [x] Reject attempts to make a materialized non-configurable property configurable or change a frozen value.
 - [x] Add focused regression coverage to existing `page_test.go`; no new test file.
