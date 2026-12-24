@@ -1780,7 +1780,7 @@ func fetchScriptResourceWithRequest(
 	if fetcher == nil {
 		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
 	}
-	if resourceRequest.URL == nil || (request.URL.Scheme != "http" && request.URL.Scheme != "https") || request.URL.Host == "" {
+	if resourceRequest.URL == nil || (resourceRequest.URL.Scheme != "http" && resourceRequest.URL.Scheme != "https") || resourceRequest.URL.Host == "" {
 		return nil, fmt.Errorf("unsupported script URL")
 	}
 	maxBytes := int64(maxScriptBytes)
@@ -1793,11 +1793,11 @@ func fetchScriptResourceWithRequest(
 	if remainingBytes < maxBytes {
 		maxBytes = remainingBytes
 	}
-	request.URL = cloneURL(request.URL)
-	if resourceRequest.Kind == "" { request.Kind = ResourceKindClassicScript }
-	if resourceRequest.Method == "" { request.Method = http.MethodGet }
-	if resourceRequest.Header == nil { request.Header = make(http.Header) }
-	if request.Header.Get("Accept") == "" { request.Header.Set("Accept", "*/*") }
+	resourceRequest.URL = cloneURL(resourceRequest.URL)
+	if resourceRequest.Kind == "" { resourceRequest.Kind = ResourceKindClassicScript }
+	if resourceRequest.Method == "" { resourceRequest.Method = http.MethodGet }
+	if resourceRequest.Header == nil { resourceRequest.Header = make(http.Header) }
+	if resourceRequest.Header.Get("Accept") == "" { resourceRequest.Header.Set("Accept", "*/*") }
 	resource, err := fetcher.Fetch(ctx, resourceRequest, maxBytes, budget)
 	if err != nil {
 		return nil, err
@@ -1818,7 +1818,7 @@ func fetchScriptResourceWithRequest(
 		}
 	}
 	// ResourceResponse's top-level fields are the canonical immutable snapshot.
-	request.URL = cloneURL(finalURL)
+	httpRequest.URL = cloneURL(finalURL)
 	response.StatusCode = resource.StatusCode
 	response.Header = resource.Header.Clone()
 	response.Request = resourceObserverRequest(httpRequest, response, resource.ResponseRequestMetadataComplete)
