@@ -4988,8 +4988,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Recheck the navigation context immediately after successful child parser-script scheduling and before commit; classify caller cancellation versus supersession and retire the uncommitted Runtime.
 - [x] Add `TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScript` to `page_test.go`. Its script executor cancels the caller context during the final inline parser-blocking script and verifies the previous about:blank Document remains active.
 - [x] Keep the regression with existing child-frame navigation tests; no new test file was added.
-- [ ] Run the focused regression and related child-frame parser/script cancellation tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the Stage 2788 commits. The latest passing result predates these changes; do not mark this stage verified until a new result is supplied. Ignore CI results.
+- [x] The user reported `go test ./... -json -timeout=300s` passed in full after the Stage 2788 commits; this validates the committed regression and related package tests. Ignore CI results.
 
 **Progress:** 100%. The user subsequently reported `go test ./... -json -timeout=300s` passed in full after the Stage 2788 commits. CI results are ignored.
 
