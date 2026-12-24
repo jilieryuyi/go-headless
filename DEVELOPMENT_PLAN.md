@@ -6869,7 +6869,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2917 — Capture first explicit Runtime-owner shutdown caller (2026-12-25)
 
-- [x] Add race-safe first-close provenance to pageRuntimeOwner. The first caller that wins stopOnce records its function, source file, and line while preserving idempotent shutdown.
+- [x] Add race-safe first-close provenance to pageRuntimeOwner. Capture the callsite at the close boundary (outside sync.Once's internal frames), then let the first caller that wins stopOnce publish its function, source file, and line while preserving idempotent shutdown.
 - [x] Add pageRuntimeOwner.closedError(), retaining errors.Is compatibility with errPageRuntimeOwnerClosed while appending first-close provenance.
 - [x] Surface the close origin from Runtime-owner request handoff failures and the async parser scheduler's owner-done branches, including the async completion drain and required-fetch pump.
 - [x] Keep the instrumentation on main and avoid new test files; no unrelated lifecycle behavior was changed.
@@ -6877,6 +6877,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Fix the specific close path identified by the runtime diagnostic, then add a regression in page_pipeline_test.go or the existing Runtime-owner test file.
 - [ ] Run relevant lifecycle regressions and go test ./... -json -timeout=300s locally. CI results remain ignored.
 
-**Progress:** 65%. The prior static audit could not prove which explicit owner.close() call won the shutdown race. This stage adds synchronized, first-writer-only provenance at the actual stop boundary and threads it into the exact errors emitted by the failing async parser paths. The instrumentation is diagnostic, not the final lifecycle fix; no close is suppressed and no event-loop error is converted into success.
+**Progress:** 65%. A follow-up review corrected callsite capture to occur before entering sync.Once, ensuring the recorded frame is the actual close caller rather than sync.Once internals. The prior static audit could not prove which explicit owner.close() call won the shutdown race. This stage adds synchronized, first-writer-only provenance at the actual stop boundary and threads it into the exact errors emitted by the failing async parser paths. The instrumentation is diagnostic, not the final lifecycle fix; no close is suppressed and no event-loop error is converted into success.
 
 **Current validation:** GitHub's file API was used to update main, but it cannot execute Go tests. The local test output supplied by the user predates these diagnostic commits, so the newly enriched error has not yet been observed. Do not mark the regression fixed until a local run confirms the caller and all targeted tests pass.
