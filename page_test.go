@@ -17654,6 +17654,7 @@ func TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting(t *testing.T) {
 	select {
 	case <-wakeEntered:
 	case <-time.After(2 * time.Second):
+		close(releaseWake)
 		owner.close()
 		t.Fatal("Runtime owner wake callback did not start")
 	}
