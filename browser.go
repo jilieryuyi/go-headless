@@ -2,10 +2,10 @@ package goheadless
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
-	"net/url"
 	"sync"
 	"time"
 )
