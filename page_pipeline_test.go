@@ -12580,10 +12580,14 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
 	}}
+	sibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/sibling.js"}, {Key: "async", Val: ""},
+	}}
 	inline := newScriptTextNode("globalThis.inlineScriptRan = true")
-	async.NextSibling, inline.PrevSibling = inline, async
+	async.NextSibling, sibling.PrevSibling = sibling, async
+	sibling.NextSibling, inline.PrevSibling = inline, sibling
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: async, LastChild: inline}
-	async.Parent, inline.Parent = body, body
+	async.Parent, sibling.Parent, inline.Parent = body, body, body
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
@@ -12613,9 +12617,14 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 }
 
 func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t *testing.T) {
+	firstFetchRelease := make(chan struct{})
+	siblingFetchRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
-		fetchRelease: make(chan struct{}),
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/async.js": firstFetchRelease,
+			"/sibling.js": siblingFetchRelease,
+		},
 		statusCodes: map[string]int{"/async.js": http.StatusNotFound},
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -12633,15 +12642,23 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 				case <-time.After(time.Second):
 					return errors.New("async HTTP-status fetch did not start")
 				}
-				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
-				for len(session.owner.completions) == 0 {
+				for {
+					fetcher.mu.Lock()
+					started := len(fetcher.fetchStartedPaths)
+					fetcher.mu.Unlock()
+					if started == 2 {
+						break
+					}
 					select {
 					case <-deadline:
-						return errors.New("async HTTP-status host completion was not queued")
+						return errors.New("async sibling fetch did not start")
 					case <-time.After(time.Millisecond):
 					}
 				}
+				// Let the HTTP-status response complete while the sibling remains
+				// blocked. The request observer below cancels the shared fetch pool.
+				close(firstFetchRelease)
 				return nil
 			}
 			return nil
@@ -12675,10 +12692,12 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	installScriptOnErrorHandler(t, session, async, func(headlessjs.FunctionCall) headlessjs.Value {
-		errorEvents.Add(1)
-		return headlessjs.Undefined()
-	})
+	for _, scriptNode := range []*xhtml.Node{async, sibling} {
+		installScriptOnErrorHandler(t, session, scriptNode, func(headlessjs.FunctionCall) headlessjs.Value {
+			errorEvents.Add(1)
+			return headlessjs.Undefined()
+		})
+	}
 
 	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 1, candidate, session)
 	if err == nil || !errors.Is(err, context.Canceled) {
@@ -12698,9 +12717,13 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
+	startedPaths := append([]string(nil), fetcher.fetchStartedPaths...)
 	fetcher.mu.Unlock()
 	if active != 0 {
 		t.Fatalf("async HTTP-status fetch workers still active after cancellation: %d", active)
+	}
+	if len(startedPaths) != 2 {
+		t.Fatalf("async fetches started = %v, want both HTTP-status and sibling fetches", startedPaths)
 	}
 }
 
