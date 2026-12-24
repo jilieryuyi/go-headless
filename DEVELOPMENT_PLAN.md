@@ -2340,3 +2340,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent script namespace/filtering and Runtime-backed document-script tests from the same fresh build. Ignore CI results.
 
 **本次状态：** 确认是当前 `main` 的真实测试夹具遗漏，已补齐 BrowserContext/localStorage/sessionStorage，修复提交为 `d1671ec`。尚未执行 Go 测试，等待从最新源码重建验证。
+
+## 2026-12-24 — Async observer-cancellation test reports missing localStorage context in stale binary
+
+- [x] Inspect `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` in current remote `main`.
+- [x] Confirm its `Page` fixture already initializes `BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)}` and `sessionStorage: NewStorage()` before calling `newParserScriptExecutionSession`.
+- [x] Compare the reported failure location (line 12372) with the current test location (line 12449); the 77-line offset, together with the already-complete fixture, indicates the report came from a different/older source snapshot.
+- [x] Avoid duplicating or changing the valid fixture; no production-code change is justified by this report.
+- [ ] Synchronize the checkout to latest `origin/main`, rebuild the test binary, and rerun `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels`.
+- [ ] If the fresh build still fails, capture its exact source revision and stack/output, then investigate the Runtime owner initialization path. Ignore CI results.
+
+**本次状态：** 当前 `main` 的目标测试已具备完整 BrowserContext 与 Storage 初始化；失败报告行号比当前源码早 77 行，判定为旧/不同源码快照的报告，暂不重复修改代码。需要 fresh checkout/rebuild 后复测。
