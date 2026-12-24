@@ -7059,3 +7059,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. The source trace now covers the entire async-fetch-to-navigation path, including owner-queue acknowledgement and the exact error-event microtask checkpoint. The implementation contains explicit terminal publication for both accepted and rejected owner handoffs, and the existing async regression already asserts the critical event/microtask ordering. No missing checkpoint or worker-side JavaScript execution was found in this pass. The remaining unknown is the concrete local failure boundary, which cannot be inferred from the test name or static source alone.
 
 **Validation status:** Static source audit only; no Go tests executed. Stages 2925–2928 remain runtime-unverified. CI results are intentionally ignored.
+
+## Stage 2929 — Audit Frame reconciliation and retirement convergence (2026-12-25)
+
+- [x] Trace the active main-frame reconciliation path: `syncFrameTreeLocked` publishes the rebuilt tree under `frameMu`, then callers retire returned frames after releasing the structural lock.
+- [x] Trace child-frame commit reconciliation: `syncChildFramesLocked` marks descendants detached while holding `frameMu`; `cancelDetachedFrameNavigations` then acquires `frame.navigation.mu` followed by `frameMu`, rechecks actual tree membership, invalidates the sequence only for still-detached Frames, and performs cancellation/Runtime retirement outside those locks.
+- [x] Trace Page shutdown: `Close` publishes `closed` and cancels main navigation before acquiring `jsMu`; it detaches child Frames under `frameMu`, then cancels their navigations and retires their Runtime owners outside `frameMu`.
+- [x] Identify `syncFrameChildren` as a legacy, currently unreferenced alternate reconciliation implementation. Unlike the active `cancelDetachedFrameNavigations` helper, its inline cleanup checks only `frame.detached` before taking `frame.navigation.mu`, so it does not provide the same atomic tree-membership recheck. Confirmed it has no call sites in the current `page.go` source.
+- [ ] Decide whether to remove the dead `syncFrameChildren` implementation or consolidate it onto the active retirement helper; first inspect all package references and historical callers so no test-only or indirect use is missed.
+- [ ] Review all `syncFrameTreeLocked` call sites and ensure every returned retired Frame list is passed to `cancelDetachedFrameNavigations` after `frameMu` is released.
+- [ ] Add/extend regression coverage in `page_test.go` for retained child Frame identity across parent DOM reconciliation, and for detached child Runtime retirement; run focused tests locally.
+- [ ] Keep the lock order `frame.navigation.mu -> page.frameMu` consistent. Never call cancellation hooks or close a Runtime owner while holding `frameMu`.
+
+**Progress:** 35%. The active child-commit and Page-close paths converge on post-lock retirement, and the retirement helper performs the stronger attachment recheck under the Frame navigation mutex. A legacy `syncFrameChildren` function remains unreferenced and contains a weaker duplicate cleanup sequence; this is a cleanup/convergence candidate, not yet established as the cause of the reported Runtime failures. No production changes or test claims were made in this pass.
+
+**Validation status:** Static GitHub source audit only; Go tests were not executed. Runtime verification remains pending, and CI results are intentionally ignored.
