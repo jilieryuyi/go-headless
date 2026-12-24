@@ -2127,7 +2127,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				// the shared backing area. Read that area on every access so other
 				// Page runtimes do not need to mutate this runtime's JS objects.
 				if materializedStorageKeys[property] {
-					if descriptor, ok := materializedDescriptors[property]; ok && descriptor.Configurable == headlessjs.FLAG_TRUE {
+					if descriptor, ok := materializedDescriptors[property]; ok && (descriptor.Configurable == headlessjs.FLAG_TRUE || descriptor.Writable == headlessjs.FLAG_TRUE) {
 						if value, exists := storage.GetItem(property); exists {
 							return b.runtime.ToValue(value)
 						}
@@ -2204,7 +2204,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					delete(materializedDescriptors, property)
 					return headlessjs.PropertyDescriptor{}
 				}
-				if materializedStorageKeys[property] && descriptor.Configurable == headlessjs.FLAG_TRUE {
+				if materializedStorageKeys[property] && (descriptor.Configurable == headlessjs.FLAG_TRUE || descriptor.Writable == headlessjs.FLAG_TRUE) {
 					// A non-extensible target must continue reporting its own key,
 					// even after the backing Storage entry is removed. Its value can
 					// still be reflected dynamically because the target property is
@@ -2263,12 +2263,11 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 				if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil { return false }
 				if materializedStorageKeys[property] {
-					if writable == headlessjs.FLAG_TRUE && enumerable == headlessjs.FLAG_TRUE && configurable == headlessjs.FLAG_TRUE {
-						storage.SetItem(property, value.String())
-					} else {
-						storage.RemoveItem(property)
-						delete(materializedStorageKeys, property)
-					}
+					// Keep the Storage entry alive even when seal/freeze makes
+					// the materialized JS property non-configurable. Storage API
+					// methods operate on the backing area independently of the
+					// property's descriptor attributes.
+					storage.SetItem(property, value.String())
 				}
 				current.Value, current.Writable = value, writable
 				current.Enumerable, current.Configurable = enumerable, configurable
