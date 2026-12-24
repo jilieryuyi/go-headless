@@ -5222,7 +5222,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Wait until both HTTP handlers are blocked before closing the Page.
 - [x] Verify both request contexts observe cancellation and the child navigation returns.
 - [x] Verify the previously committed child Document/URL remain unchanged and the Frame is detached.
+- [x] Audit `fetchResourceBatch`: concurrent workers share the navigation context, are bounded by `maxConcurrentSubresourceFetches`, preserve per-request result slots, and are joined before the batch returns.
+- [x] Confirm existing `TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending` in `page_pipeline_test.go` covers completed-result preservation, cancellation of in-flight/queued work, and worker drainage; no duplicate generic batch test or new file is needed.
+- [x] Trace child navigation after the image batch: cancellation is checked before each result is observed/decoded and again before Runtime creation/commit, preventing a canceled candidate from being published.
 - [ ] Run the focused Stage 2804–2808 cancellation regressions locally.
-- [ ] Run go test ./... -json -timeout=300s locally; capture complete stdout/stderr and identify the package/test holding the run when it exceeds the timeout. Ignore CI results.
+- [ ] Run `go test ./... -json -timeout=300s` locally; capture complete stdout/stderr and identify the package/test holding the run when it exceeds the timeout. Ignore CI results.
 
-**Progress:** 80%. Multi-request child image batch cancellation coverage is committed; local execution and timeout diagnosis remain pending.
+**Progress:** 90%. Multi-request child image cancellation coverage is committed. Static audit found the shared batch worker lifecycle and child-navigation cancellation checkpoints consistent with the intended shutdown contract; no production change is justified without a failing local regression. Focused and full local test validation remain pending.
