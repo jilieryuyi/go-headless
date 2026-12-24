@@ -6658,3 +6658,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. The timeout's lock cycle is identified and the commit-boundary order is corrected so Page.Close can publish its closed state before child-lock retirement. Static source inspection only; Go tests have not been executed in this environment.
 
 **Source snapshot:** fix commit `f95e005061a3caa416b28c94bc1161e11f2958ff`; `page.go` blob `6e25c258b705de1900b1410b5bf7dc13a3618016`.
+
+
+## Stage 2904 — Keep recoverable async script fetch failures off the Runtime completion queue (2026-12-25)
+
+- [x] Inspect `TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure`: the failed async fetch is a recoverable network error, but its result was being routed through a Runtime-owner host-completion handoff before the navigation goroutine could dispatch the script element's `error` event.
+- [x] Separate fetch-only failures from Runtime-affecting completions in `startAsyncScriptResourceFetches`. Recoverable failures are now published directly to the buffered async result stream; the navigation goroutine still reports the error event through the normal Runtime-owner request boundary.
+- [x] Keep successful fetches and fatal/infrastructure failures on the existing owner completion/discard path; retain worker cancellation and handoff accounting for accepted completions.
+- [x] Avoid adding a separate test file; the existing regression remains in `page_pipeline_test.go`.
+- [ ] Run `go test -count=20 -run='^TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run neighboring async/defer failure, async completion ordering, and owner shutdown tests.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 65%. Recoverable fetch failures no longer require a Runtime-owner completion handoff because they carry no Runtime mutation; script error-event dispatch remains serialized on the owner. Go tests have not been executed in this environment, so the reported failure is not yet confirmed resolved.
+
+**Source snapshot:** fix commit `a07c3ea86c741a978af7d1d5194bcbea2cf3c275`; `javascript.go` blob `d3d040e7dbdeca9bd0c76128a0904f19f4d3ef1e`.
