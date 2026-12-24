@@ -5700,3 +5700,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run this specificity test together with the namespace comment-boundary and nested-binding tests, then run the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. Static review finds the expected specificity rules represented in the current remote implementation. No speculative CSS change is warranted while the supplied runner fails during package compilation.
+
+
+## Stage 2844 — Reconcile functional namespaced-attribute round-trip cascade report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade` in the existing `css_test.go`; retain it with the established functional-selector and namespace regression tests.
+- [x] Review its four cases: `:is()` with a prefixed and an explicitly empty namespace, `:where()`, nested `:has()`, and `:nth-child(... of ...)`. Each case verifies initial matching, expected specificity, serialization/reparse, post-round-trip matching and specificity, and computed style before and after round-trip.
+- [x] Trace attribute namespace normalization and matching: `normalizeCSSAttributeSelector` removes comments and preserves qualified names; `splitCSSAttributeNamespace` decodes prefix/local name; `matchesCSSAttributeSelectorWithNamespaces` resolves the prefix URI and distinguishes no-namespace attributes from prefixed attributes.
+- [x] Trace selector serialization: `serializeCSSSelectorList` serializes each normalized compound, retaining functional pseudo-class source and the qualified attribute representation. The test intentionally prepends the same `@namespace` declaration to the reparsed stylesheet, so namespace bindings are available on both sides of the round trip.
+- [x] Classify the supplied invocation as package compilation failure, not a failed namespace/cascade assertion: the compiler exits on undefined `err` in `javascript.go` before this test begins.
+- [x] Verify remote `main` still has the owner constructor error variable correctly scoped as `ownerErr` at the reported source region; the supplied compile log therefore comes from a different or stale local checkout.
+- [ ] Synchronize the local test runner to current remote `main`, preserving uncommitted work; capture local HEAD/status and inspect local `javascript.go` lines 459 and 498.
+- [ ] Run this test alongside the namespace comment-boundary, namespace specificity, and nested-binding tests; then run the complete local Go suite. Ignore CI results.
+
+**Progress:** 70%. Static review confirms the expected namespace-aware round-trip and cascade paths are represented in remote `main`. Actual test execution is blocked by the runner's mismatched JavaScript source; no unsupported CSS change was made.
