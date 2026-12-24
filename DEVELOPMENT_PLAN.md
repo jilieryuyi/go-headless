@@ -6231,3 +6231,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. The target regression is present and static tracing confirms that top-level comma splitting, nested functional-selector tokenization, compound normalization, and relative-selector round-tripping preserve the intended structure. Runtime assertions remain unverified because the supplied report fails before test execution. No speculative production changes or extra test files were introduced.
+
+
+## Stage 2880 — :has() memo cache inline-capacity boundaries (2026-12-24)
+
+- [x] Locate `TestCSSHasMemoCacheInlineCapacityBoundaries` in the existing `css_test.go`; retain it beside the other `:has()` matcher/cache regressions.
+- [x] Confirm the supplied command fails at package compilation with stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics; the target test has not executed.
+- [x] Re-fetch current `main` matcher source and inspect the inline cache implementation: capacity is 8 distinct `(node,index)` states; the ninth insertion promotes to a map and copies all eight existing values before storing the new state.
+- [x] Verify both positive and negative memo values are retained during promotion (`2` means matched; `1` means not matched; `0` means absent).
+- [x] Trace the test's selector `.card:has(> .group ~ .item .middle > .target)`: the general-sibling backtracking explores preceding `.item` candidates and eventually either reaches the required `.group` or exhausts the candidates.
+- [x] Verify the fixture exercises both cache paths: the matching section contains the required `.group` followed by the configured number of filler `.item` siblings; the nonmatching section has one extra filler and no `.group`, forcing repeated negative states.
+- [x] Verify the chosen filler counts `0, 4, 6, 7, 8, 9, 16` cover below-capacity, exact-capacity, and promotion/multi-entry-map cases without requiring another test file.
+- [ ] Synchronize the external test runner to the exact current `main` commit and confirm the reported JavaScript compile errors disappear.
+- [ ] Run this focused cache-boundary test and neighboring general-sibling memoization/backtracking regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static tracing confirms the intended cache transition and fixture coverage, including preservation of cached positive and negative states across promotion. Runtime verification is blocked because the supplied runner fails before compiling the current remote source; no speculative matcher changes were made.
