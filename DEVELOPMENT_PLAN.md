@@ -1,3 +1,16 @@
+## Stage 2711 — CSS escaped dimension tokenization and Storage descriptor semantics (2026-12-24)
+
+- [x] Fix CSS whitespace splitting so the optional whitespace terminator of a hexadecimal escape remains part of the escaped identifier instead of incorrectly splitting a numeric dimension token such as `1\\70 x`.
+- [x] Move the Go LocalStorage backing-store assertions to immediately after the first JavaScript named/indexed writes, before later regression cases intentionally clear Storage; this makes the assertion test actual JS-to-Go synchronization rather than a restore sequence.
+- [x] Correct the frozen Storage removal assertion to expect `::true`, matching JavaScript `Array.prototype.join()` behavior for two `undefined` values and a true own-key check.
+- [ ] Run the focused CSS and Web Storage tests, then `go test ./...` locally; ignore CI results.
+- [ ] If the immediate Go LocalStorage assertion still fails, trace the page runtime's origin-to-storage-area binding and fix production synchronization rather than weakening the assertion.
+- [ ] Review the remaining 12 reported failures when their complete names and diagnostics are available.
+
+**Implementation progress:** CSS tokenizer correction 100%; Storage assertion placement 100%; descriptor expectation correction 100%; executable verification 0%. Stage remains in progress pending local Go test execution.
+
+---
+
 ## Stage 2710 — Place LocalStorage fixture restoration in the owning test (2026-12-24)
 
 - [x] Reinspect the named/indexed Storage test after its Go-side assertion continued to fail.
