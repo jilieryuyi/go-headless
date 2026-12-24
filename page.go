@@ -554,6 +554,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if attached {
 		sessionCommitted = true
 		retireFrameParserSession(previousSession, previousRuntimeCancel)
+		parserSession.commitChanges()
 	}
 	cancelDetachedFrameNavigations(retiredFrames)
 	f.navigation.mu.Unlock()
