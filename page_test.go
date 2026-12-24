@@ -14622,6 +14622,11 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('frozenShared', 'before'); localStorage.setItem('frozenClear', 'clear-me'); localStorage.setItem('frozenDelete', 'delete-me'); Object.preventExtensions(localStorage)`); err != nil {
 		t.Fatalf("prevent extensions on first page Storage: %v", err)
 	}
+	value, err := pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete, localStorage.length].join(':')`)
+	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
+	if got, want := fmt.Sprint(value), "before:clear-me:delete-me:3"; got != want {
+		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
+	}
 	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('frozenShared', 'updated-by-page-a2')`); err != nil {
 		t.Fatalf("update frozen Storage property from second page: %v", err)
 	}
@@ -14660,12 +14665,6 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	if err != nil { t.Fatalf("read cleared frozen Storage property: %v", err) }
 	if got, want := fmt.Sprint(value), "undefined:undefined:0"; got != want {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
-	}
-
-	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete].join(':')`)
-	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
-	if got, want := fmt.Sprint(value), "updated-directly-on-page-a1:undefined:undefined"; got != want {
-		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
 	}
 
 	if _, err := pageA1.Eval(context.Background(), `localStorage.sealSnapshot = 'before-seal'; Object.seal(localStorage)`); err != nil {
