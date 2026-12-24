@@ -892,6 +892,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	doc, err := parser.Parse(navigationCtx, strings.NewReader(string(resource.Body)))
 	if err != nil {
+		if navigationCtx.Err() != nil {
+			return frameNavigationCancellationError(navigationCtx.Err())
+		}
 		return fmt.Errorf("goheadless: parse frame document: %w", err)
 	}
 	if doc == nil {
@@ -948,6 +951,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		source := string(loaded.Body)
 		model, parseErr := processor.ParseStylesheet(navigationCtx, source, stylesheetURL)
 		if parseErr != nil {
+			if navigationCtx.Err() != nil {
+				return frameNavigationCancellationError(navigationCtx.Err())
+			}
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 		}
 		if model == nil {
@@ -977,6 +983,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		if expandedSource != source {
 			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, stylesheetURL)
 			if parseErr != nil {
+				if navigationCtx.Err() != nil {
+					return frameNavigationCancellationError(navigationCtx.Err())
+				}
 				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 			}
 			if model == nil {
@@ -2524,6 +2533,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		}
 		model, parseErr := processor.ParseStylesheet(ctx, string(loaded.Body), finalURL)
 		if parseErr != nil {
+			if ctx.Err() != nil {
+				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
+			}
 			return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr)
 		}
 		if model == nil {
