@@ -6215,3 +6215,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 62.5%. The regression is present and the current remote JavaScript source contains the corrected scoped error identifiers; static tracing agrees with the fixture's expected linear combinator behavior. The provided failure output is from a source snapshot that does not match current `main`, and executable verification remains outstanding. No unnecessary production or test-file changes were made.
+
+
+## Stage 2879 — :has() long relative chains preserve nested functional selector boundaries (2026-12-24)
+
+- [x] Locate `TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector` in existing `css_test.go`; keep the regression with the other `:has()` parser tests and do not create a new test file.
+- [x] Confirm the supplied run stops during package compilation with the same stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics; the target test body has not executed.
+- [x] Re-fetch current remote `main/javascript.go`; confirm the callback panic variable is scoped as `rejectionHandlerErr` and the notifier result is declared as `runtimeNotifierErr`, so neither reported undefined identifier exists in the fetched source.
+- [x] Trace relative-list splitting: `parseCSSRelativeSelectorList` uses `splitCSS(source, ',')`, whose nesting stack keeps commas inside functional pseudo-classes from becoming top-level branches.
+- [x] Trace compound tokenization: `tokenizeCSSSelector` tracks parentheses and brackets, so the whitespace-separated 1,024-compound chain is split without splitting the nested `:is(:is(.target, .alternate), .fallback)` argument.
+- [x] Trace normalization of the final compound: `normalizeCSSCompound` locates the matching function boundary, parses nested `:is()` selector lists, and serializes them back into the compound; the outer relative selector retains the nested commas as part of that one compound.
+- [x] Trace selector serialization and round-trip assertions: the synthetic anchor is retained as the first part, the expected part count is 1,025, and the final compound is compared after serialization/reparse.
+- [ ] Synchronize the external test-runner checkout to the exact current `main` commit; confirm the stale JavaScript compiler diagnostics disappear before attributing any failure to CSS.
+- [ ] Run this focused test plus adjacent long-chain, nested-functional-boundary, and mixed-functional-selector regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. The target regression is present and static tracing confirms that top-level comma splitting, nested functional-selector tokenization, compound normalization, and relative-selector round-tripping preserve the intended structure. Runtime assertions remain unverified because the supplied report fails before test execution. No speculative production changes or extra test files were introduced.
