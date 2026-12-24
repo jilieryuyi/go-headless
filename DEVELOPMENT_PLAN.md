@@ -1,6 +1,9 @@
 
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
+- [x] Record the latest user-reported local result after the Stage 2758 changes: `go test ./... -json -timeout=300s` exits 1 while building the root package `github.com/jilieryuyi/go-headless`; zero named failing tests were reported. The compiler diagnostic was not included, so this is tracked as an unresolved build failure rather than a test regression.
+- [ ] Obtain and inspect the complete compiler output from the exact latest `main` checkout before making another source change; confirm the checkout includes the current `main` HEAD and do not guess at a fix.
+
 - [x] Fix the test-build error reported on 2026-12-24: `Document` has no `Body()` method; update the re-entrant Eval assertion to obtain the body via the supported `Document.QuerySelector("body")` API and fail clearly if absent.
 
 - [x] Audit the Stage 2757 implementation on current `main`: `flushPendingChanges` protects its own queue with `changeDispatchRunning`, but the uncontended branch of `notifyChange` still calls `notifyChangeSync` directly without acquiring that ownership.
