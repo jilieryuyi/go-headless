@@ -5882,9 +5882,12 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 			"/defer.js": []byte("globalThis.deferBudgetWinner = true"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{
-		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: fetcher,
+			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
 			// This regression exercises fetch ordering and aggregate byte accounting,
 			// not JavaScript parsing of the multi-megabyte budget-filling payloads.
 			return nil
