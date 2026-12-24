@@ -1282,3 +1282,40 @@ func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 		t.Fatalf("parsed stylesheet rules = %d, want 1", len(parsed[node]))
 	}
 }
+
+
+func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
+	doc := newDocument()
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "style"}
+	imageNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "img"}
+	decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+
+	doc.setImageResource(imageNode, decoded)
+	doc.setBackgroundImageResource(imageNode, decoded)
+	doc.setParsedStylesheet(node, []cssRule{{}}, nil)
+	doc.setExternalStylesheet(node, "a { color: red }", []cssRule{{}}, nil)
+
+	sources, parsed, _ := doc.stylesheetResourcesSnapshot()
+	delete(sources, node)
+	parsed[node][0] = cssRule{}
+	parsed[node] = append(parsed[node], cssRule{})
+	images := doc.imageResourcesSnapshot()
+	delete(images, imageNode)
+	backgrounds := doc.backgroundImageResourcesSnapshot()
+	backgrounds[imageNode][0] = nil
+	backgrounds[imageNode] = append(backgrounds[imageNode], nil)
+
+	nextSources, nextParsed, _ := doc.stylesheetResourcesSnapshot()
+	if got := nextSources[node]; got != "a { color: red }" {
+		t.Fatalf("stored external stylesheet source changed through snapshot: %q", got)
+	}
+	if got := len(nextParsed[node]); got != 1 {
+		t.Fatalf("stored parsed stylesheet rules changed through snapshot: %d, want 1", got)
+	}
+	if got := len(doc.imageResourcesSnapshot()); got != 1 {
+		t.Fatalf("stored image resources changed through snapshot: %d, want 1", got)
+	}
+	if got := doc.backgroundImageResourcesSnapshot()[imageNode]; len(got) != 1 || got[0] != decoded {
+		t.Fatalf("stored background image layers changed through snapshot: %#v", got)
+	}
+}
