@@ -3,10 +3,10 @@
 - [x] Extend the existing iframe JavaScript integration tests to retain a contentWindow proxy and verify its same-origin result changes after child cross-origin navigation.
 - [x] Verify the proxy reports the newly committed child URL while remaining open after successful child navigation.
 - [x] Verify parent-document navigation detaches the old child Frame and closes its host-side WindowProxy.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for these lifecycle regressions.
+- [ ] Re-run user-reported `go test ./... -json -timeout=300s` after correcting Eval's `any` result assertions (the prior attempt failed at compile time; no test cases ran).
 - [ ] Investigate iframe DOM removal/reinsertion synchronization and cross-owner navigation scheduling before broadening the JS Window surface. Keep `contentDocument` deferred.
 
-**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented / pending verification.
+**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented; initial build failure from treating `Page.Eval`'s `any` result as a JS Value corrected in commit `ca12b0f`; pending rerun.
 
 ---
 
