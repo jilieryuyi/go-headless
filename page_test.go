@@ -15535,3 +15535,75 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 		})
 	}
 }
+
+
+// Stage 2737: superseding a child navigation while a nested import is in
+// flight must suppress stale observer delivery and stop later sibling imports.
+func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T) {
+	firstImportStarted := make(chan struct{})
+	var secondImportRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body>old</body></html>"))
+		case "/child.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("@import url('/first.css'); @import url('/second.css');"))
+		case "/first.css":
+			close(firstImportStarted)
+			<-r.Context().Done()
+		case "/second.css":
+			secondImportRequests.Add(1)
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("p { color: blue; }"))
+		case "/replacement":
+			_, _ = w.Write([]byte("<html><body><p>new</p></body></html>"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+
+	var observed []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil { observed = append(observed, request.URL.Path) }
+	})
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/child") }()
+	select {
+	case <-firstImportStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first nested stylesheet import did not start")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-firstResult:
+		if err == nil { t.Fatal("superseded child navigation unexpectedly succeeded") }
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement navigation did not cancel the in-flight import")
+	}
+	if got := secondImportRequests.Load(); got != 0 {
+		t.Fatalf("second sibling import requests = %d, want 0 after supersession", got)
+	}
+	for _, path := range observed {
+		if path == "/first.css" || path == "/second.css" {
+			t.Fatalf("stale import response reached OnRequest after supersession: %v", observed)
+		}
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+}
