@@ -16050,9 +16050,9 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the grandchild frame parser Runtime")
 	}
-	for name, owner := range map[string]*runtimeOwner{"child": childSession.owner, "grandchild": grandchildSession.owner} {
+	for name, done := range map[string]<-chan struct{}{"child": childSession.owner.done, "grandchild": grandchildSession.owner.done} {
 		select {
-		case <-owner.done:
+		case <-done:
 		default:
 			t.Fatalf("Page.Close did not stop the %s Runtime owner", name)
 		}
