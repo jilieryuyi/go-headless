@@ -12,7 +12,7 @@
 - [ ] Run the focused shutdown/notification regressions and the full local Go suite against the exact `main` checkout. This session cannot execute Go tests; do not mark runtime verification complete from source inspection or commits.
 - [ ] Reconcile Stage 2758/2759 verification only from local Go test output. Ignore all CI results.
 
-**Progress:** 85% implementation and regression authoring. Shutdown suppression, stale-Document filtering, and closing the Page from within an observer callback now have regression coverage in `page_test.go`; focused and full local Go execution remain pending. No new test file was created.
+**Progress:** 90% implementation and regression authoring. The stale-Document regression now exercises a genuinely queued notification across navigation replacement, and callback-triggered shutdown also asserts complete drainer cleanup. Focused and full local Go execution remain pending. No new test file was created.
 
 ---
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
