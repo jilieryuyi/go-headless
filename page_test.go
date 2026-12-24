@@ -262,6 +262,7 @@ func TestPageFrameTreeOwnershipAndSnapshots(t *testing.T) {
 	snapshot[0] = nil
 	if got := main.Children(); len(got) != 1 || got[0] != child { t.Fatal("mutating Children snapshot changed the frame tree") }
 	if got := child.URL(); got != "" { t.Fatalf("un-navigated child frame URL = %q, want empty", got) }
+	if child.Element() != nil { t.Fatal("synthetic child frame unexpectedly has an owning iframe element") }
 	if err := child.Navigate(context.Background(), "http://example.test/"); err == nil {
 		t.Fatal("child frame navigation unexpectedly succeeded before independent frame documents are supported")
 	}
