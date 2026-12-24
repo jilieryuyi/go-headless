@@ -2348,7 +2348,12 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 			}
 			for _, key := range keys {
-				storage.RemoveItem(key)
+				// Keep the backing entry after materializing it on the Proxy
+				// target. Storage API methods and other Page runtimes share this
+				// area; removing it here makes a just-materialized property read
+				// as undefined and can cause Object.seal/freeze to snapshot the
+				// wrong value. OwnKeys already suppresses duplicate virtual keys
+				// by checking hasOwnString.
 				materializedStorageKeys[key] = true
 			}
 			return target.PreventExtensions() == nil
