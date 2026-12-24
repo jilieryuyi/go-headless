@@ -7972,7 +7972,7 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8049,7 +8049,7 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8091,7 +8091,7 @@ func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8123,7 +8123,7 @@ func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.
 func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8163,7 +8163,7 @@ func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T
 func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8203,7 +8203,7 @@ func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8254,7 +8254,7 @@ func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8291,7 +8291,7 @@ func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 
 func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8343,7 +8343,7 @@ func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -8376,7 +8376,7 @@ func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 
 func TestSharedEventTargetPropertyHandler(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8403,7 +8403,7 @@ func TestSharedEventTargetPropertyHandler(t *testing.T) {
 
 func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8434,7 +8434,7 @@ func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 
 func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8485,7 +8485,7 @@ func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 
 func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8556,7 +8556,7 @@ func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 
 func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8646,7 +8646,7 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 
 func TestDOMEventCaptureTargetBubblePropagation(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8701,7 +8701,7 @@ globalThis.stoppedOrder = [];
 
 func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8804,7 +8804,7 @@ func TestPageRuntimeOwnerRunsCleanupAfterInitializationFailure(t *testing.T) {
 
 func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8843,7 +8843,7 @@ func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 
 func TestDOMEventComposedPathSnapshot(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8882,7 +8882,7 @@ func TestDOMEventComposedPathSnapshot(t *testing.T) {
 
 func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8927,7 +8927,7 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 		t.Fatalf("parse document: %v", err)
 	}
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, document)
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -8982,7 +8982,7 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 
 func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9016,7 +9016,7 @@ func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
 
 func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9056,7 +9056,7 @@ func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
 
 func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9080,7 +9080,7 @@ func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 
 func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9126,7 +9126,7 @@ func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *t
 
 func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9161,7 +9161,7 @@ func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
 
 func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9203,7 +9203,7 @@ func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
 
 func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9242,7 +9242,7 @@ func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
 
 func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9277,7 +9277,7 @@ func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
 
 func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -9320,7 +9320,7 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 
 func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -9351,7 +9351,7 @@ func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T)
 
 func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9388,7 +9388,7 @@ func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
 
 func TestDOMEventObjectListenerCanChangeHandleEventBetweenDispatches(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9416,7 +9416,7 @@ func TestDOMEventObjectListenerCanChangeHandleEventBetweenDispatches(t *testing.
 
 func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9442,7 +9442,7 @@ func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T
 
 func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -9475,7 +9475,7 @@ func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.
 
 func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9510,7 +9510,7 @@ func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
 
 func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9548,7 +9548,7 @@ func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
 
 func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
@@ -9585,7 +9585,7 @@ func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
 // listener clears the old slice slot as well as shortening the visible list.
 func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 	runtime := headlessjs.New()
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	target := runtime.NewObject()
 	if err := bridge.installEventTarget(target); err != nil {
 		t.Fatalf("install EventTarget: %v", err)
@@ -9646,7 +9646,7 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 func TestBrowserEventLoopReportsUnhandledRejectionOnlyWhenNotCanceled(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
-	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
