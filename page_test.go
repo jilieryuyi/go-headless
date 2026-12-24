@@ -253,7 +253,7 @@ func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 		]);
 	})()`)
 	if err != nil { t.Fatal(err) }
-	if got := value.String(); got != `[true,true,true,true]` { t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got) }
+	if got := fmt.Sprint(value); got != `[true,true,true,true]` { t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got) }
 }
 
 func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
@@ -276,7 +276,7 @@ func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
 		return JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin()]);
 	})()`)
 	if err != nil { t.Fatal(err) }
-	if got := value.String(); got != `[false,true]` { t.Fatalf("initial contentWindow state = %s, want [false,true]", got) }
+	if got := fmt.Sprint(value); got != `[false,true]` { t.Fatalf("initial contentWindow state = %s, want [false,true]", got) }
 
 	children := page.MainFrame().Children()
 	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
@@ -284,7 +284,7 @@ func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
 	if err := child.Navigate(context.Background(), childServer.URL+"/cross-origin"); err != nil { t.Fatalf("navigate child cross-origin: %v", err) }
 	value, err = page.Eval(context.Background(), `JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin(), savedChildWindow.url])`)
 	if err != nil { t.Fatal(err) }
-	if got, want := value.String(), fmt.Sprintf(`[false,false,%q]`, childServer.URL+"/cross-origin"); got != want {
+	if got, want := fmt.Sprint(value), fmt.Sprintf(`[false,false,%q]`, childServer.URL+"/cross-origin"); got != want {
 		t.Fatalf("contentWindow after cross-origin navigation = %s, want %s", got, want)
 	}
 
