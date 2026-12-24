@@ -2343,14 +2343,22 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		})
 	}
 
-	results := fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
-	// All sibling requests have already been issued as a batch. Notify every
-	// successful response in source order before returning an earlier sibling
-	// failure, so observers see the network work that actually completed.
-	for i, result := range results {
+	// Fetch independent imports in source order rather than dispatching the
+	// entire sibling set at once. A response observer may synchronously start a
+	// replacement navigation; completing its notification before issuing the
+	// next request lets the canceled candidate stop without leaking later
+	// sibling requests.
+	results := fetchResourceBatch(ctx, p.pipeline.fetcher, nil, limit, budget)
+	for i := range requests {
 		if err := ctx.Err(); err != nil {
 			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
+		batch := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[i:i+1], limit, budget)
+		if len(batch) == 0 {
+			return "", fmt.Errorf("goheadless: CSS import %s: resource loader returned no fetch result", requests[i].URL.Redacted())
+		}
+		result := batch[0]
+		results = append(results, result)
 		if result.err != nil || result.response == nil {
 			continue
 		}
