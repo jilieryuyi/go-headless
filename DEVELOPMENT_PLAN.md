@@ -2178,3 +2178,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent async/defer ordering, microtask-checkpoint, and fetch-cancellation tests. Ignore all CI results.
 
 **本次状态：** 已修复目标测试确实缺失的 Page 存储上下文，并推送到 `main`；Go 测试尚未在本轮执行，行为验证待本地同步后进行。
+
+
+## 2026-12-24 — Parser-blocking-fetch async-completion test fixture
+
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch` in current remote `main`.
+- [x] Identify the same concrete fixture omission: its Page was initialized with `pipeline` only, so candidate Runtime owner initialization failed at localStorage setup before the async/parser-blocking scheduling assertions.
+- [x] Add `BrowserContext` with browser and localStorage map, plus page `sessionStorage`, to the test Page fixture.
+- [x] Preserve the test's async-fetch delay, parser-blocking fetch, execution order, and DOMContentLoaded lifecycle assertions; do not change production scheduling code.
+- [x] Keep the change in the existing `page_pipeline_test.go`, with no new test file.
+- [ ] Run `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch` from a synchronized local checkout and verify the async task completes during the blocking fetch.
+- [ ] Run the deferred-fetch counterpart and adjacent parser-blocking/async lifecycle tests. Ignore all CI results.
+
+**本次状态：** 已修复目标测试缺少 Page 存储上下文的问题并提交到 `main`；尚未执行 Go 测试，运行验证待本地同步后进行。
