@@ -5609,6 +5609,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2838 — Consolidate CSS function-end comment/string regression reports (2026-12-24)
 
+- [x] Inspect `TestCSSFunctionEndRequiresMatchingDelimiterTypes` cases in existing `css_test.go` and compare expected indices against the typed-stack implementation: mixed nesting, mismatched closers, quoted delimiters, and escaped delimiters are handled consistently by the current code inspection.
+- [x] Classify the newly reported failure as the same pre-test package compilation blocker (`javascript.go:459`, `javascript.go:498`); no assertion from this test has executed in the supplied run.
+
 - [x] Reproduce the supplied diagnostic classification for `TestCSSFunctionEndPreservesCommentMarkersInsideStrings`: the Go package fails to compile at `javascript.go:459` and `javascript.go:498` before the CSS test can execute.
 - [x] Group this report with the preceding function-end regressions: `TestCSSFunctionEndAcceptsEscapedStringLineContinuations` and `TestCSSFunctionEndIgnoresCommentedDelimiters`; all share the same unrelated package-build blocker.
 - [x] Inspect current `main:javascript.go` around the reported region: blob `09d90a7e36feee1bf202ecfa89c40cd1562130f3` declares `ownerErr` and checks `ownerErr`; neither reported `undefined: err` reference exists in this checked-in source.
