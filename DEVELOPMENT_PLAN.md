@@ -2105,3 +2105,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If any test still reports missing BrowserContext after local synchronization, verify the exact compiled checkout and line mapping before changing fixtures again.
 
 **本次状态：** 已集中修复 13 个遗漏存储上下文的测试夹具，并完成 22 个直接 parser-session 调用点的静态覆盖检查。取消隔离、async/deferred 错误处理、parser-blocking checkpoint 及 promise handler 行为仍待本地 Go 测试验证。
+
+
+## 2026-12-24 — Stale failure snapshot: failed-script execution test
+
+- [x] Re-check `TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted` against current `main` after the reported local test failure.
+- [x] Confirm the current Page fixture at `page_pipeline_test.go:5302-5305` already initializes BrowserContext/localStorage and sessionStorage before `newParserScriptExecutionSession` at line 5319.
+- [x] Compare the reported failure location: the log points to `page_pipeline_test.go:5308`, which in current `main` is the `strings.Contains(execution.Source, "laterScriptRan")` check inside the script executor, not the Page construction or parser-session call. The reported executable/source line mapping therefore does not match current `main`.
+- [x] Avoid a duplicate fixture patch; no production or test code change is justified by this stale snapshot.
+- [ ] Synchronize the local checkout to the latest `main` commit `9dea3a73895037af0bc77d02efaab4be185331a7`, rebuild the test binary, and rerun `TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted`.
+- [ ] If the rebuilt test still fails, capture its new line number and full output; then investigate the actual failing assertion or setup path against the synchronized source.
+
+**本次状态：** 当前远程夹具已具备所需存储上下文；本次错误日志的行号映射与当前源码不一致，按旧测试二进制/源码快照处理。未重复修改已正确的夹具，行为验证仍待本地同步重建后执行。
