@@ -1,3 +1,16 @@
+## Stage 2709 — Reconcile CSS and Web Storage regression fixtures (2026-12-24)
+
+- [x] Trace the layout selector-list failure to a fixture that expected a valid branch to survive an invalid ordinary stylesheet selector-list member, contradicting CSS unforgiving-list behavior and the existing CSS parser regression contract.
+- [x] Correct the layout fixture to assert that the malformed ordinary selector list invalidates the entire rule.
+- [x] Trace the Go LocalStorage assertion to a later `localStorage.clear()` in the same test sequence; restore the two keys after the JS behavior checks and before checking the shared Go Storage area.
+- [x] Correct the cross-page preventExtensions expected length from 3 to 4 because the previously inserted `added` key remains alongside the three newly inserted keys.
+- [ ] Run the three focused tests and then `go test ./...` locally; CI results remain ignored.
+- [ ] Recheck all 15 reported failures from the complete test output, not only the three retained examples.
+
+**Implementation progress:** failure triage 100%; fixture corrections 100%; executable verification 0%. No production-code change was made in this stage because the three visible failures were explained by inconsistent test expectations/order. Stage remains in progress pending local Go test execution and the omitted failure list.
+
+---
+
 ## Stage 2708 — Border-width shorthand value grammar validation (2026-12-24)
 
 - [x] Audit adjacent shorthand validation after Stage 2707 and identify that `border-width` accepted arbitrary one-to-four tokens, including colors, styles, and unsupported units.
