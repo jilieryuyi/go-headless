@@ -1,3 +1,17 @@
+## Stage 2598 — Preserve ordinary own keys in Storage Proxy enumeration (2026-12-24)
+
+- [x] Detect that the Storage Proxy ownKeys trap returned virtual string keys only, omitting ordinary target-owned keys.
+- [x] Include target-owned string keys and enumerable symbol keys before appending virtual Storage keys.
+- [x] Use own-property name checks rather than testing values against `undefined`, so own properties whose value is undefined remain distinguishable.
+- [x] Add a regression case for an enumerable Symbol property and `Reflect.ownKeys` in existing `page_test.go`.
+- [ ] Await user-local focused test verification; tests have not been executed in this environment.
+- [ ] Follow up on non-enumerable symbol own-key handling and full Proxy invariant conformance.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% code and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2597 — Correct deletion of shadowed Storage members (2026-12-24)
 
 - [x] Identify that deleting an own property shadowing an inherited Storage member incorrectly left the own property on the Proxy target.
