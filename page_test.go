@@ -16724,8 +16724,25 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("child navigation request did not start")
 	}
+	child.navigation.mu.Lock()
+	sequenceBeforeDetach := child.navigation.sequence
+	cancelRegistered := child.navigation.cancel != nil
+	child.navigation.mu.Unlock()
+	if !cancelRegistered {
+		t.Fatal("in-flight child navigation has no registered cancellation function")
+	}
 	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 		t.Fatalf("remove iframe during navigation: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("removed iframe's child Frame was not marked detached")
+	}
+	child.navigation.mu.Lock()
+	sequenceAfterDetach := child.navigation.sequence
+	cancelStillRegistered := child.navigation.cancel != nil
+	child.navigation.mu.Unlock()
+	if sequenceAfterDetach <= sequenceBeforeDetach || cancelStillRegistered {
+		t.Fatalf("detachment did not invalidate the in-flight navigation: sequence %d -> %d, cancel still registered=%v", sequenceBeforeDetach, sequenceAfterDetach, cancelStillRegistered)
 	}
 	select {
 	case err := <-result:
