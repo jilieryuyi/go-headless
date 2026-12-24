@@ -1283,7 +1283,7 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 	client := server.Client()
 	pipeline := newPagePipeline(client, "css-import-budget-test")
 	pipeline.maxNavigationBytes = int64(len(html) + len(mainCSS) + len(importedCSS) - 1)
-	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page := newInitializedPipelineTestPage(t, client, "css-import-budget-test")
 	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 		t.Fatal("Navigate succeeded after imported CSS exceeded the aggregate navigation budget")
@@ -4498,7 +4498,7 @@ func TestNavigateUsesConfiguredHTMLDocumentParser(t *testing.T) {
 		if err := ctx.Err(); err != nil { return nil, err }
 		return parseDocument(reader)
 	})
-	page := newInitializedPipelineTestPage(t, client, pipeline.userAgent)
+	page := newInitializedPipelineTestPage(t, client, "document-parser-boundary-test")
 	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
