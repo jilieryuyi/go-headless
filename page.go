@@ -611,7 +611,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 		styleOrder++
 		candidate.stylesheets = append(candidate.stylesheets, model)
-		doc.setParsedStylesheet(node, model.rules, baseURL)
 		doc.setParsedStylesheet(node, model.rules, finalURL)
 	})
 	if embeddedStyleErr != nil { return embeddedStyleErr }
