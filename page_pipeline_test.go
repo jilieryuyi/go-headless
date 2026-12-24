@@ -6797,7 +6797,9 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	var runtimes []any
 	var documents []*Document
 	var sources []string
-	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 		runtimes = append(runtimes, execution.Runtime)
 		documents = append(documents, execution.Document)
 		sources = append(sources, execution.Source)
@@ -6832,7 +6834,9 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 func TestParserScriptExecutionSessionDoesNotRecordFailedScript(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
-	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
 		return errors.New("parser script execution failed")
 	})}}
 	session, err := page.newParserScriptExecutionSession(doc, nil, 1)
@@ -6851,7 +6855,9 @@ func TestParserScriptExecutionSessionDoesNotRecordFailedScript(t *testing.T) {
 func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
-	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
 	session, err := page.newParserScriptExecutionSession(doc, nil)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer session.owner.close()
@@ -6886,7 +6892,9 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 		t.Fatalf("unexpected checkpoints: %#v", checkpoints)
 	}
 	var executed ScriptExecution
-	page := &Page{renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}, pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}, pipeline: pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: server.Client()},
 		maxResourceBytes: 1 << 20,
 		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
@@ -6934,7 +6942,9 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	checkpoints := BuildScriptResourceCheckpoints(discovery)
 	if len(checkpoints) != 1 { t.Fatalf("checkpoints = %d", len(checkpoints)) }
 	executed := false
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),pipeline: pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: server.Client()},
 		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { executed = true; return nil }),
 	}}
@@ -9770,6 +9780,8 @@ func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *tes
 
 func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
 	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
 		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
 		unhandledPromiseRejectionHandler: func(any) {
 			panic("host rejection callback failure")
@@ -9810,6 +9822,8 @@ func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
 
 func TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics(t *testing.T) {
 	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
 		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
 		unhandledPromiseRejectionHandler: func(any) {
 			panic("repeated host rejection callback failure")
