@@ -2121,29 +2121,37 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	materializedStorageKeys := make(map[string]bool)
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
-			if hasOwnString(property) {
-				// Materialized Storage keys remain own target properties after
-				// preventExtensions, but their configurable values still represent
-				// the shared backing area. Read that area on every access so other
-				// Page runtimes do not need to mutate this runtime's JS objects.
-				if materializedStorageKeys[property] {
-					if descriptor, ok := materializedDescriptors[property]; ok && (descriptor.Configurable == headlessjs.FLAG_TRUE || descriptor.Writable == headlessjs.FLAG_TRUE) {
-						if value, exists := storage.GetItem(property); exists {
-							return b.runtime.ToValue(value)
-						}
-						return headlessjs.Undefined()
+			// Materialized Storage keys remain own target properties after
+			// preventExtensions, but their configurable values still represent
+			// the shared backing area. Read that area on every access so other
+			// Page runtimes do not need to mutate this runtime's JS objects.
+			if materializedStorageKeys[property] {
+				if descriptor, ok := materializedDescriptors[property]; ok && (descriptor.Configurable == headlessjs.FLAG_TRUE || descriptor.Writable == headlessjs.FLAG_TRUE) {
+					if value, exists := storage.GetItem(property); exists {
+						return b.runtime.ToValue(value)
 					}
+					return headlessjs.Undefined()
 				}
+			}
+			// Explicitly materialized target properties (for example a
+			// descriptor change or a shadow of an inherited member) retain
+			// ordinary object semantics. Virtual Storage keys, however, must
+			// consult the shared backing area before any incidental target
+			// property left by Proxy descriptor processing.
+			if _, materialized := materializedDescriptors[property]; materialized {
 				return target.Get(property)
 			}
 			if hasPrototypeString(property) {
 				return target.Get(property)
 			}
-			if value := target.Get(property); !headlessjs.IsUndefined(value) {
-				return value
-			}
 			if value, ok := storage.GetItem(property); ok {
 				return b.runtime.ToValue(value)
+			}
+			if hasOwnString(property) {
+				return target.Get(property)
+			}
+			if value := target.Get(property); !headlessjs.IsUndefined(value) {
+				return value
 			}
 			return headlessjs.Undefined()
 		},
