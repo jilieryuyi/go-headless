@@ -17599,3 +17599,34 @@ func TestPageMutationObserverStopsAfterCallbackClosesPage(t *testing.T) {
 		t.Fatalf("queue after callback closes Page: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
 	}
 }
+
+func TestPageRuntimeOwnerMarksCleanupCallbackExecuting(t *testing.T) {
+	cleanupExecuting := make(chan bool, 1)
+	var owner *pageRuntimeOwner
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		1,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupExecuting <- owner.executing.Load()
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.close()
+	select {
+	case executing := <-cleanupExecuting:
+		if !executing {
+			t.Fatal("Runtime owner was not marked executing during its cleanup callback")
+		}
+	default:
+		t.Fatal("Runtime owner cleanup callback was not invoked")
+	}
+	if owner.executing.Load() {
+		t.Fatal("Runtime owner remained marked executing after shutdown")
+	}
+}
