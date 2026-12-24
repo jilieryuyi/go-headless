@@ -128,8 +128,8 @@ func (f *Frame) IsMainFrame() bool {
 	return f.page.mainFrame == f && f.parent == nil
 }
 
-// URL returns this frame's committed URL. A child frame starts with its
-// own initial about:blank document until independent navigation is available.
+// URL returns this frame's committed URL. Child frames initially report
+// about:blank and update independently when Frame.Navigate commits.
 func (f *Frame) URL() string {
 	if f == nil || f.page == nil {
 		return ""
@@ -142,9 +142,8 @@ func (f *Frame) URL() string {
 	return f.url
 }
 
-// Document returns this frame's active Document. Child frames currently expose
-// their isolated initial about:blank Document; child navigation is not yet
-// implemented.
+// Document returns this frame's active Document. Child frames own an isolated
+// initial about:blank Document and replace it on successful Frame.Navigate.
 func (f *Frame) Document() *Document {
 	if f == nil || f.page == nil {
 		return nil
@@ -204,17 +203,29 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: frame resource loader is not initialized")
 	}
 	navigationCtx, cancel := context.WithCancel(ctx)
+	// Lock Page navigation before frame navigation. Frame-tree synchronization
+	// runs under Page navigation and retires child navigation only after
+	// releasing frameMu, so this order avoids a Page/frame lock cycle.
+	page.navigation.mu.Lock()
 	f.navigation.mu.Lock()
+	if page.closed {
+		f.navigation.mu.Unlock()
+		page.navigation.mu.Unlock()
+		cancel()
+		return errors.New("goheadless: page is closed")
+	}
 	if err := ctx.Err(); err != nil {
 		f.navigation.mu.Unlock()
+		page.navigation.mu.Unlock()
 		cancel()
 		return fmt.Errorf("goheadless: frame navigation context canceled: %w", err)
 	}
 	page.frameMu.Lock()
-	attached := !f.detached && page.containsFrameLocked(page.mainFrame, f) && !page.isClosed()
+	attached := !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	page.frameMu.Unlock()
 	if !attached {
 		f.navigation.mu.Unlock()
+		page.navigation.mu.Unlock()
 		cancel()
 		return errors.New("goheadless: frame is detached")
 	}
@@ -223,6 +234,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	sequence := f.navigation.sequence
 	f.navigation.cancel = cancel
 	f.navigation.mu.Unlock()
+	page.navigation.mu.Unlock()
 	if previousCancel != nil {
 		previousCancel()
 	}
@@ -278,19 +290,22 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
 
+	page.navigation.mu.Lock()
 	f.navigation.mu.Lock()
 	if f.navigation.sequence != sequence {
 		f.navigation.mu.Unlock()
+		page.navigation.mu.Unlock()
 		return errors.New("goheadless: frame navigation superseded by a newer navigation")
 	}
 	page.frameMu.Lock()
-	attached = !f.detached && page.containsFrameLocked(page.mainFrame, f) && !page.isClosed()
+	attached = !page.closed && !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	if attached {
 		f.document = doc
 		f.url = finalURL.String()
 	}
 	page.frameMu.Unlock()
 	f.navigation.mu.Unlock()
+	page.navigation.mu.Unlock()
 	if !attached {
 		return errors.New("goheadless: frame detached before navigation commit")
 	}
