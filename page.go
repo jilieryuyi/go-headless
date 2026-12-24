@@ -2939,20 +2939,33 @@ func (p *Page) flushPendingChanges() {
 	p.changeDispatchRunning = true
 	p.changeMu.Unlock()
 
+	// A user observer may panic. Preserve the historical panic propagation,
+	// but always release drainer ownership so a later flush can resume the
+	// still-queued notifications.
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			p.changeMu.Lock()
+			p.changeDispatchRunning = false
+			p.changeMu.Unlock()
+			panic(recovered)
+		}
+	}()
+
 	for {
 		p.changeMu.Lock()
-		pending := p.pendingChanges
-		p.pendingChanges = nil
-		if len(pending) == 0 {
+		if len(p.pendingChanges) == 0 {
 			p.changeDispatchRunning = false
 			p.pendingChangeDispatch = false
 			p.changeMu.Unlock()
 			return
 		}
+		// Pop one item at a time. If its callback panics, later notifications
+		// remain in the queue instead of being lost with a detached batch.
+		document := p.pendingChanges[0]
+		p.pendingChanges[0] = nil
+		p.pendingChanges = p.pendingChanges[1:]
 		p.changeMu.Unlock()
-		for _, document := range pending {
-			p.notifyChangeSync(document)
-		}
+		p.notifyChangeSync(document)
 	}
 }
 
