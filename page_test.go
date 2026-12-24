@@ -15350,6 +15350,10 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := page.MainFrame().Children()[0]
+	var observedRequests []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil { observedRequests = append(observedRequests, request.URL.Path) }
+	})
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
 	}
@@ -15424,6 +15428,13 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	}
 	if got := imageRequests.Load(); got != 3 {
 		t.Fatalf("child image requests = %d, want 3", got)
+	}
+	observed := make(map[string]int, len(observedRequests))
+	for _, path := range observedRequests { observed[path]++ }
+	for _, path := range []string{"/child", "/child.css", "/inline.png", "/broken.png", "/background.png"} {
+		if observed[path] != 1 {
+			t.Fatalf("OnRequest observed %q %d times; all child resource requests: %v", path, observed[path], observedRequests)
+		}
 	}
 	doc := child.Document()
 	img := doc.QuerySelector("img")
