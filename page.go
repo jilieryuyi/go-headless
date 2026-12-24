@@ -1116,6 +1116,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if err != nil {
 		runtimeCancel()
 		parserSession.owner.close()
+		if navigationCtx.Err() != nil {
+			return frameNavigationCancellationError(navigationCtx.Err())
+		}
 		return fmt.Errorf("goheadless: execute child frame scripts: %w", err)
 	}
 
