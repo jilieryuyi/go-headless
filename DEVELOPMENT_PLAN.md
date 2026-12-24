@@ -1,13 +1,13 @@
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
 
 - [x] Initial source trace: child Frame currently owns document/navigation/resources only; navigateChild parses and commits the child document without creating a parser-script session. Page.Close shuts down the single Page jsOwner and separately cancels each child Frame navigation. Child execution therefore needs an explicit per-Frame runtime owner rather than reusing Page.jsOwner. Remaining: trace parser session creation/retirement and runtime owner internals before implementation.
-- [ ] Specify child-frame script ordering and resource policy: parser-blocking classic scripts, inline scripts, external scripts, async/defer behavior, script byte/count limits, cancellation, redirect final URLs, and observer delivery.
+- [ ] Specify child-frame script ordering and resource policy: parser-blocking classic scripts, inline scripts, external scripts, async/defer behavior, script byte/count limits, cancellation, redirect final URLs, and observer delivery. Reuse existing scheduler/limits where compatible; explicitly decide whether async execution is frame-navigation-goroutine owned or dispatched through frame-owned event-loop tasks.
 - [ ] Design a per-Frame runtime owner/session with independent globals, document binding, timers/jobs, and deterministic shutdown on navigation replacement, frame detachment, parent document replacement, and Page.Close.
 - [ ] Add tests in existing page_test.go for parent/child global isolation, child inline and external classic scripts, navigation supersession, detach/close cleanup, and no parent DOM/Window leakage.
 - [ ] Implement child script loading and realm ownership only after the lifecycle design and tests establish explicit ownership boundaries.
 - [ ] Keep cross-frame Window/DOM exposure inaccessible until same-origin checks and origin inheritance for initial about:blank are implemented and tested.
 
-**Progress:** Frame/Page lifecycle source trace 35% (child navigation + Page.Close audited; parser session internals pending); script loading policy 0%; child runtime ownership design 0%; regression tests 0%; implementation 0%; same-origin access control 0%.
+**Progress:** Frame/Page/parser-runtime source trace 100%; classic-script scheduler and limit inventory 100%; child script policy 20%; Frame-scoped host/runtime abstraction 15%; regression tests 0%; implementation 0%; same-origin access control 0%.
 
 ---
 
@@ -22,7 +22,7 @@
 - [ ] Re-run focused child-frame stylesheet/import observer tests and full `go test ./... -json -timeout=300s` after the new supersession test commit; do not infer its result from the earlier pass.
 - [ ] After observer lifecycle coverage is verified, begin the next vertical slice: frame-scoped classic script fetch, isolated child JavaScript realm ownership, and explicit lifecycle/close behavior. Keep parent/child Window and DOM exposure blocked until same-origin checks are implemented.
 
-**Progress:** Stage 2736 child CSS import observer implementation 100%; frame-aware cancellation and callback suppression audit 100%; detach + Page.Close regression coverage 100% authored; same-Frame supersession + sibling-import short-circuit coverage 100% authored; user-reported full suite pass 100% for pre-supersession-test revision; latest supersession test verification pending; child-frame script loading and isolated JavaScript realm 0%.
+**Progress:** Stage 2736 child CSS import observer implementation 100%; frame-aware cancellation and callback suppression audit 100%; detach + Page.Close regression coverage 100% authored; same-Frame supersession + sibling-import short-circuit coverage 100% authored; user-reported full suite pass 100% for pre-supersession-test revision; latest supersession test included in user-reported full-suite pass; child-frame script loading and isolated JavaScript realm 0%.
 
 ---
 
