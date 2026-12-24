@@ -80,12 +80,73 @@ type Frame struct {
 	document     *Document
 	url          string
 	origin       *url.URL
+	windowProxy  *WindowProxy
 	detached     bool
 	resources    []*ResourceResponse
 	resourceErrors []error
 	parserSession *parserScriptExecutionSession
 	runtimeCancel context.CancelFunc
 	navigation   navigationController
+}
+
+// WindowProxy is a stable host-side handle to a Frame. It deliberately
+// contains no JavaScript Runtime or DOM wrapper values, so it can safely be
+// retained across Runtime-owner boundaries.
+type WindowProxy struct {
+	frame *Frame
+}
+
+// WindowProxy returns the stable proxy handle for this Frame. Repeated calls
+// for an attached Frame return the same handle.
+func (f *Frame) WindowProxy() *WindowProxy {
+	if f == nil || f.page == nil {
+		return nil
+	}
+	page := f.page
+	page.frameMu.Lock()
+	defer page.frameMu.Unlock()
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
+		return nil
+	}
+	if f.windowProxy == nil {
+		f.windowProxy = &WindowProxy{frame: f}
+	}
+	return f.windowProxy
+}
+
+// Closed reports whether the represented Frame is no longer attached.
+func (w *WindowProxy) Closed() bool {
+	if w == nil || w.frame == nil || w.frame.page == nil {
+		return true
+	}
+	return w.frame.IsDetached()
+}
+
+// URL returns the represented Frame's committed URL, or an empty string once
+// the Frame has been detached.
+func (w *WindowProxy) URL() string {
+	if w.Closed() {
+		return ""
+	}
+	return w.frame.URL()
+}
+
+// SameOrigin reports whether this proxy and another proxy currently represent
+// attached Frames with the same effective tuple origin.
+func (w *WindowProxy) SameOrigin(other *WindowProxy) bool {
+	if w == nil || other == nil {
+		return false
+	}
+	return sameOriginFrame(w.frame, other.frame)
+}
+
+// Navigate delegates navigation to the represented Frame. Detached proxies
+// cannot initiate new navigations.
+func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
+	if w.Closed() {
+		return errors.New("goheadless: WindowProxy target is detached")
+	}
+	return w.frame.Navigate(ctx, rawURL)
 }
 
 // sameOriginURL compares the tuple origins used by HTTP(S) documents.
