@@ -1,3 +1,20 @@
+## Stage 2691 — Consolidated local verification backlog and execution gate (2026-12-24)
+
+- [x] Reconcile the latest main history: Stages 2683–2690 are present; the newest completed work is a static Runtime-owner/Promise-job generation-boundary audit, not a fresh Go test run.
+- [x] Keep outstanding dynamic verification grouped by existing module test files rather than creating new test files:
+  - `page_test.go`: Storage Proxy semantics; Eval cancellation/re-entry and DOM notification ownership; Runtime-owner wake/completion/shutdown behavior; candidate Runtime ownership and failed-script lifecycle.
+  - `page_pipeline_test.go`: parser-blocking dependency ordering; async/defer lifecycle and cancellation; stylesheet rollback/callback suppression; concurrent resource batches, shared budgets, and CSS import ordering.
+- [x] Preserve the distinction between source audit and executable verification: static review does not mark tests as passing, and CI results remain excluded.
+- [ ] Obtain a fresh local checkout of the current `main` head and record its exact SHA before executing tests.
+- [ ] Run the grouped `page_test.go` regression selection in one focused command; record exact command, exit status, and output.
+- [ ] Run the grouped `page_pipeline_test.go` regression selection in one focused command; record exact command, exit status, and output.
+- [ ] If both focused groups pass, run `go test ./... -count=1 -timeout 300s` locally and record the result; do not use CI status as evidence.
+- [ ] If local checkout/network remains unavailable, keep verification pending and resume from this stage without making speculative production changes or duplicating already-covered tests.
+
+**Implementation progress:** verification backlog reconciliation 100%; module-level test grouping 100%; fresh local checkout 0%; focused page tests 0%; focused navigation pipeline tests 0%; full local suite 0%. The known checkout blocker from Stage 2683 remains unresolved; no claim of test success is made.
+ 
+---
+
 ## Stage 2690 — Runtime owner and Promise-job generation-boundary audit (2026-12-24)
 
 - [x] Trace Runtime ownership: initialization, requests, host completions, wake/checkpoint callbacks, and cleanup all execute on the owner goroutine; external goroutines only interrupt execution or publish Go-owned completion data.
