@@ -9,6 +9,8 @@
 
 **Progress:** 67% implementation. Cleanup callbacks now participate in the same `executing` lifecycle signal as other Runtime-owner callbacks. Source and regression test are committed; local verification remains pending.
 
+**Latest verification report:** `go test ./... -json -timeout=300s` exited 1 with zero captured failing test cases and no package/compiler diagnostics. The report does not establish whether Stage 2766 is responsible. Do not infer a passing test run or make a speculative rollback; obtain raw stdout/stderr and the final process status from the runner. CI remains intentionally ignored.
+
 ---
 ## Stage 2765 — Drain queued Page mutations after the scheduled Runtime owner stops (2026-12-24)
 
