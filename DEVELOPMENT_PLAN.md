@@ -1,3 +1,16 @@
+## Stage 2687 — Concurrent subresource fetch and navigation-budget audit (2026-12-24)
+
+- [x] Trace `fetchResourceBatch`: concurrent fetching is opt-in through `ConcurrentResourceFetcher`, worker count is bounded by `maxConcurrentSubresourceFetches`, results remain indexed by source position, and cancellation is checked before work and after workers join.
+- [x] Trace `ResourceBudget.Reserve`: each child enforces its own ceiling and reserves against its parent before publishing local usage; nested budgets therefore share the navigation-wide ceiling without reversing lock order.
+- [x] Trace `HTTPResourceLoader.Fetch`: per-resource byte limits and aggregate budget reservations are checked incrementally while reading; response body closure is deferred on all post-Do paths; HTTP status is intentionally returned as response metadata for the caller to classify by resource kind.
+- [x] Map existing regression coverage in `page_pipeline_test.go`: child/nested/concurrent budget tests, bounded concurrency/order tests, mixed-failure slot preservation, cancellation, empty-response rejection, and sequential fallback are already covered.
+- [x] Cross-check CSS integration: top-level stylesheet batches and recursive CSS-import batches use the candidate's shared navigation budget; response notification and parsing occur in deterministic source order after the concurrent fetch batch joins.
+- [x] No production defect was established by this static review. In particular, do not change budget lock ordering or batch cancellation semantics without a fresh local reproducer.
+- [ ] On a fresh local checkout, run the focused ResourceBudget and fetch-batch tests together with CSS sibling-import ordering/failure tests; record exact command/output and ignore CI.
+
+**Implementation progress:** fetch-batch concurrency/ordering audit 100%; nested budget accounting audit 100%; HTTP response/body lifecycle audit 100%; focused dynamic verification 0% (local checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
+
+---
 ## Stage 2686 — Stylesheet-failure navigation transaction audit (2026-12-24)
 
 - [x] Trace the `Page.Navigate` commit boundary: external stylesheets are fetched, status-checked, parsed, and expanded before `NavigationPhaseReadyToCommit`; the active Document, Runtime owner, URL, status, headers, and resource snapshot are replaced only in the later commit section.
