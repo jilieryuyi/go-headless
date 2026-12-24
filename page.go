@@ -2912,10 +2912,20 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 	for owner.executing.Load() {
 		select {
 		case <-owner.done:
-			// The owner may have retired during navigation while the Page's
-			// notification queue already contains changes for the replacement
-			// document. Clear the stale scheduling marker, then drain on this
-			// host goroutine instead of abandoning those queued notifications.
+			// Navigation may have installed a replacement owner before the
+			// retired owner finished shutting down. Transfer this waiter to
+			// the replacement if it is already executing; draining against
+			// that active Runtime could otherwise overtake its mutations.
+			p.ownerMu.Lock()
+			currentOwner := p.jsOwner
+			p.ownerMu.Unlock()
+			if currentOwner != nil && currentOwner != owner && currentOwner.executing.Load() {
+				owner = currentOwner
+				continue
+			}
+			// No replacement Runtime is currently executing. Release the
+			// scheduling marker and drain the notifications retained across
+			// the owner handoff.
 			p.changeMu.Lock()
 			p.pendingChangeDispatch = false
 			p.changeMu.Unlock()
