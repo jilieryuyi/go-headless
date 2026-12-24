@@ -2512,3 +2512,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After the focused test passes, run adjacent redirect alias cache, redirect-to-ancestor cycle, nested import, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
 
 **本次状态：** 当前 `main` 的 canonical import expansion 测试已使用共享完整初始化 helper；报告时间早于 fixture 标准化，且失败发生在重定向与缓存逻辑执行前。保留现有测试和生产实现，不新增测试文件。fresh build 与 Go 测试验证待执行。
+
+
+## 2026-12-24 — Imported stylesheet reuse across document stylesheets failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets` in current `main` (approximately line 3993; supplied runner reports line 3982).
+- [x] Confirm the test creates its Page with `newInitializedPipelineTestPage(t, client, "css-import-cache-test")` before calling Navigate.
+- [x] Reconfirm the helper initializes a real BrowserContext through `New(WithHTTPClient(client))` and `browser.NewPage()` before replacing the test pipeline, and registers Browser cleanup.
+- [x] Review coverage: the same imported stylesheet is referenced by two linked stylesheets and an embedded style block; it must be fetched once while preserving import cascade positions, with final color and background assertions.
+- [x] Compare the supplied 14:40:21 +08:00 report with the later initialized-fixture normalization. The current fixture is already corrected; the reported localStorage/BrowserContext initialization failure precedes stylesheet fetching and cache/cascade behavior.
+- [x] Leave test and production CSS import cache unchanged; do not duplicate the fixture change or create another test file.
+- [ ] Sync runner checkout to exact latest `main`, rebuild the test binary, and rerun `TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets`.
+- [ ] If a fresh build still fails during localStorage initialization, capture its exact commit and trace Page BrowserContext lifecycle into parser-session setup. If Navigate proceeds, verify shared request count and cascade assertions.
+- [ ] After the focused test passes, run adjacent cross-top-level import cache, fragment deduplication, redirect canonicalization, and stylesheet cascade tests in `page_pipeline_test.go`. Ignore CI results.
+
+**本次状态：** 当前 `main` 的跨文档样式表导入复用测试已采用共享初始化 helper；失败点仍是导航前的 BrowserContext 初始化，且报告早于 fixture 修复。保留测试和生产逻辑，fresh build 与 Go 测试待验证。
