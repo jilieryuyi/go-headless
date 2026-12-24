@@ -5141,3 +5141,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and update validation statuses only from actual local results. Ignore all CI results.
 
 **Progress:** 80%. The deterministic shutdown/observer race regression and plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2802 — Complete Page.Close while child request observers are blocked (2026-12-24)
+
+- [x] Add a deterministic regression that pauses a child navigation inside its OnRequest observer after the HTTP response arrives.
+- [x] Verify Page.Close completes without waiting for the observer callback to return.
+- [x] Verify releasing the observer cannot dispatch later callbacks or commit the candidate Document.
+- [x] Verify the prior Document/URL snapshot remains intact and the Frame is detached.
+- [x] Keep coverage in page_test.go beside the Page.Close child-navigation regressions.
+- [ ] Run the focused Stage 2802 test locally and capture any package-level failure output.
+- [ ] Run go test ./... -json -timeout=300s locally; investigate the reported exit 1 with complete stderr/stdout. Ignore all CI results.
+
+**Progress:** 80%. The blocked-observer shutdown regression and diagnostic plan entry are committed to main; local execution and failure diagnosis remain pending.

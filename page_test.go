@@ -19014,3 +19014,84 @@ func TestPageCloseFromChildNavigationRequestObserverPreventsCommit(t *testing.T)
 	}
 	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
 }
+
+
+// Stage 2802: Page.Close must complete while a child response observer is
+// blocked, and the observer must not resume dispatch against the closed Page.
+func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
+	observerEntered := make(chan struct{})
+	releaseObserver := make(chan struct{})
+	var observerOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body>candidate child</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	laterObservers := 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL == nil || request.URL.Path != "/candidate" { return }
+		observerOnce.Do(func() { close(observerEntered) })
+		<-releaseObserver
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil && request.URL.Path == "/candidate" { laterObservers++ }
+	})
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-observerEntered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("candidate child response observer did not start")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	select {
+	case err := <-closeResult:
+		if err != nil { t.Fatalf("Page.Close while request observer was blocked: %v", err) }
+	case <-time.After(2 * time.Second):
+		close(releaseObserver)
+		t.Fatal("Page.Close blocked behind a child request observer")
+	}
+	close(releaseObserver)
+
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("child navigation succeeded after Page.Close") }
+	case <-time.After(2 * time.Second):
+		t.Fatal("child navigation did not finish after its observer was released")
+	}
+	if laterObservers != 0 {
+		t.Fatalf("request observers dispatched after Page.Close = %d, want 0", laterObservers)
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("child navigation changed the last committed snapshot after Page.Close")
+	}
+	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
+}
