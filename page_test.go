@@ -17449,3 +17449,32 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 		t.Fatalf("queue after stale notification: running=%v pending=%d; want idle and empty", running, pending)
 	}
 }
+// TestPageMutationObserverStopsAfterCallbackClosesPage verifies that closing
+// a Page from one observer prevents later observers in the same dispatch batch.
+func TestPageMutationObserverStopsAfterCallbackClosesPage(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	document := page.Document()
+	var firstCallbacks atomic.Int32
+	var secondCallbacks atomic.Int32
+	page.OnChange(func(*Document) {
+		firstCallbacks.Add(1)
+		if err := page.Close(); err != nil { t.Errorf("close page from observer: %v", err) }
+	})
+	page.OnChange(func(*Document) { secondCallbacks.Add(1) })
+	page.notifyChange(document)
+	if got := firstCallbacks.Load(); got != 1 {
+		t.Fatalf("first observer callbacks = %d, want 1", got)
+	}
+	if got := secondCallbacks.Load(); got != 0 {
+		t.Fatalf("later observer callbacks after close = %d, want 0", got)
+	}
+}
