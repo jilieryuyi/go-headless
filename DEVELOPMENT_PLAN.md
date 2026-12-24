@@ -1,3 +1,16 @@
+## Stage 2616 — Descriptor updates after shared Storage removal (2026-12-24)
+
+- [x] Trace the materialized-property `DefineProperty` path when another Page has already removed the backing key with `removeItem` or `clear`.
+- [x] Fix stale materialized-key bookkeeping: when the backing entry is absent, a descriptor-only update uses the property's observable `undefined` value and detaches it from Storage instead of writing the string `"undefined"` back into the shared area.
+- [x] Add a regression to the existing `TestPageJavaScriptWebStorageContextAndPageIsolation`: clear a backing entry, change the surviving configurable target property's enumerability, recreate the Storage key from another Page, and verify the detached ordinary property remains `undefined` while `getItem` sees the recreated backing entry.
+- [ ] Await focused Storage test and package verification; no Go tests were executed through the GitHub editing interface.
+- [ ] Keep the reported ~150-second `go test ./...` runner cutoff unresolved until package-by-package output identifies a last test/package or supplies a Go timeout stack.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** edge-case fix and regression coverage authored (100%); runtime verification pending.
+
+---
+
 ## Stage 2615 — Preserve backing entries during Storage materialization (2026-12-24)
 
 - [x] Trace `Object.preventExtensions` and the subsequent `Object.seal`/`Object.freeze` descriptor transitions.
