@@ -4999,8 +4999,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the interval between the pre-commit context check and acquisition of Page/Frame navigation locks.
 - [x] Identify that caller cancellation while waiting for the commit locks could otherwise occur after the unlocked context check but before the Document replacement.
 - [x] Recheck the navigation context while holding both commit locks and before the sequence/attachment checks and Document replacement; release both locks before classifying cancellation.
-- [ ] Add a deterministic regression for cancellation while waiting at the commit-lock boundary, if the existing test seams permit it without introducing timing-based flakes.
+- [x] Add `TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommitLock` to `page_test.go`. The final parser-script executor acquires and holds the Page navigation lock, signals the test, and lets the test cancel the caller context before releasing the lock; the test verifies the old about:blank Document remains active.
 - [ ] Run focused child navigation cancellation tests locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after the Stage 2789 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
-**Progress:** 60%. The commit-lock cancellation guard is committed; regression coverage and local verification remain.
+**Progress:** 80%. The commit-lock cancellation guard and deterministic regression are committed; local verification remains.
