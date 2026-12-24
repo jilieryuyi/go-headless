@@ -14629,7 +14629,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('frozenShared', 'before'); localStorage.setItem('frozenClear', 'clear-me'); localStorage.setItem('frozenDelete', 'delete-me'); Object.preventExtensions(localStorage)`); err != nil {
 		t.Fatalf("prevent extensions on first page Storage: %v", err)
 	}
-	value, err := pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete, localStorage.length].join(':')`)
+	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete, localStorage.length].join(':')`)
 	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
 	if got, want := fmt.Sprint(value), "before:clear-me:delete-me:3"; got != want {
 		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
