@@ -16096,7 +16096,11 @@ func TestPageMutationNotificationDrainAllowsReentrantEval(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatalf("re-entrant Eval mutation was not dispatched; callback count=%d", callbackCount.Load())
 	}
-	if got, _ := page.Document().Body().GetAttribute("data-reentrant"); got != "yes" {
+	body := page.Document().QuerySelector("body")
+	if body == nil {
+		t.Fatal("document body not found after re-entrant Eval")
+	}
+	if got, _ := body.GetAttribute("data-reentrant"); got != "yes" {
 		t.Fatalf("re-entrant Eval attribute = %q, want yes", got)
 	}
 }
