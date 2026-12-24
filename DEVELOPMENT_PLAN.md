@@ -33,6 +33,9 @@
 ---
 
 ## Stage 2742 — Lock down request-aware script fetch contracts (2026-12-24)
+- [x] Isolate caller-owned request headers in `fetchScriptResourceWithRequest`: clone the `http.Header` map before applying default `Accept: */*`, avoiding mutation of caller state.
+- [x] Add a focused subtest to the existing `page_test.go` covering zero-value `ResourceKind` defaulting to `ResourceKindClassicScript`, default method/Accept behavior, preservation of custom headers, and no mutation of the caller's Header map.
+- [ ] Await user local `go test ./... -json -timeout=300s` verification for this additional regression and the prior compiler fixes. Ignore CI results.
 - [!] The same two compiler diagnostics were reported again after the fixes were committed. Checked the live `main` branch at `56ab19907b7474b010fc0f899855f78f2b807f9c`: `javascript.go` no longer contains `resourceRequest.Kind == ""` and instead compares against `ResourceKindDocument`; `page.go` no longer uses the shadowing `:=` and assigns to the outer `source`. The reported build therefore appears to have used a checkout/snapshot older than the current remote `main`; do not add duplicate source changes until the tested checkout is confirmed.
 - [ ] Re-run after syncing local `main` to the verified commit above; if the diagnostics persist at that exact HEAD, provide `git status --short` and the two source excerpts so the mismatch can be isolated.
 - [x] Fix compiler error in `fetchScriptResourceWithRequest`: `ResourceKind` is a typed enum (`uint8`), not a string; its zero value is `ResourceKindDocument`. The script-only helper now recognizes that zero value before applying `ResourceKindClassicScript`.
@@ -45,7 +48,7 @@
 - [ ] After verification, resume navigation-neutral parser-blocking scheduler extraction; keep async/defer out of scope until child event-loop scheduling is defined.
 - [ ] Then design same-origin WindowProxy/contentWindow and contentDocument access with inherited-origin handling for initial about:blank and strict cross-origin denial; do not expose direct Runtime objects across Frame owners.
 
-**Progress:** focused regression authored 100%; reported compile errors corrected in source; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
+**Progress:** request metadata regression 100% authored; caller Header isolation fix 100% implemented; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
 
 ---
 
