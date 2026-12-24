@@ -5255,16 +5255,14 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 
 func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *testing.T) {
 	var executions []string
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts")
+	page.pipeline = pagePipeline{
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			executions = append(executions, execution.Source)
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 33)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -5604,10 +5602,8 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	var mu sync.Mutex
 	var executed []string
 	asyncFirstExecuted, asyncLaterExecuted := false, false
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch")
+	page.pipeline = pagePipeline{
 			fetcher: fetcher,
 			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -5638,7 +5634,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 			}
 			return err
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1007)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -5794,10 +5790,8 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 		},
 	}
 	var externalExecutions atomic.Int32
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal")
+	page.pipeline = pagePipeline{
 			fetcher: fetcher,
 			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 				if execution.Record.External {
@@ -5805,8 +5799,7 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 				}
 				return nil
 			}),
-		},
-	}
+		}
 	candidate, err := newNavigationCandidate(context.Background(), 1018)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -5886,17 +5879,15 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 			"/defer.js": []byte("globalThis.deferBudgetWinner = true"),
 		},
 	}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins")
+	page.pipeline = pagePipeline{
 			fetcher: fetcher,
 			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
 			// This regression exercises fetch ordering and aggregate byte accounting,
 			// not JavaScript parsing of the multi-megabyte budget-filling payloads.
 			return nil
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1030)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -5980,14 +5971,11 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 			"/defer.js": []byte("x"),
 		},
 	}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch")
+	page.pipeline = pagePipeline{
 			fetcher: fetcher,
 			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
-		},
-	}
+		}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6030,10 +6018,8 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	}}
 	var mu sync.Mutex
 	var executed []string
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded")
+	page.pipeline = pagePipeline{
 			fetcher: fetcher,
 			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 						mu.Lock()
@@ -6047,7 +6033,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 32)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6096,10 +6082,8 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 }
 
 func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded(t *testing.T) {
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded")
+	page.pipeline = pagePipeline{
 			fetcher: &recordingScriptFetcher{},
 			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if execution.Record.External {
@@ -6107,7 +6091,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6209,11 +6193,8 @@ func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T)
 func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	var executions int
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget")
+	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 3)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6243,11 +6224,8 @@ func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testi
 
 func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted")
+	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 4)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6267,11 +6245,8 @@ func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(
 func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) {
 	fetchedURL, _ := url.Parse("https://cdn.example.test/assets/app.js")
 	fetcher := &recordingScriptFetcher{finalURL: fetchedURL}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRecordsRedirectedExternalScriptURL")
+	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 5); if err != nil { t.Fatal(err) }; defer candidate.close()
 	script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "https://origin.example.test/app.js"}}}
 	doc := scriptDocument(script)
@@ -6284,11 +6259,8 @@ func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) 
 
 func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing.T) {
 	fetcher := &recordingScriptFetcher{statusCode: http.StatusNotFound}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource")
+	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 6); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
@@ -6300,11 +6272,8 @@ func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing
 
 func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	fetcher := &recordingScriptFetcher{fetchErr: context.Canceled}
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPreservesFetchCancellation")
+	page.pipeline = pagePipeline{fetcher: fetcher}
 	candidate, err := newNavigationCandidate(context.Background(), 7); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/cancel.js"}}}), baseURL, 7, candidate)
@@ -6670,15 +6639,13 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><script>template()</script></template><svg><script>foreign()</script></svg><script>active()</script>`))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
 	var executed []string
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSkipsTemplateAndForeignScripts")
+	page.pipeline = pagePipeline{
 			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 				executed = append(executed, execution.Source)
 			return nil
 		}),
-	}}
+	}
 	candidate := &navigationCandidate{budget: NewResourceBudget(defaultMaxNavigationBytes)}
 	defer candidate.close()
 	base, _ := url.Parse("https://example.test/index.html")
@@ -10441,11 +10408,8 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling")
+	page.pipeline = pagePipeline{fetcher: fetcher}
 	candidate, err := newNavigationCandidate(context.Background(), 1011)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10533,11 +10497,8 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure")
+	page.pipeline = pagePipeline{fetcher: fetcher}
 	candidate, err := newNavigationCandidate(context.Background(), 1012)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10592,9 +10553,8 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
 	var badErrorEvents int
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -10603,7 +10563,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1013)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -10820,10 +10780,8 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	}}
 	var mu sync.Mutex
 	var executed []string
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -10838,7 +10796,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -10902,9 +10860,8 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
 	var badErrorEvents int
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -10913,7 +10870,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1014)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -10994,9 +10951,8 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	var executionOrder []string
 	var diagnosticPhase atomic.Value
 	diagnosticPhase.Store("test setup")
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
@@ -11039,7 +10995,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			}
 			return executeErr
 		}),
-	}}
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1015)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -11167,11 +11123,8 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	defer cancel()
 	var session *parserScriptExecutionSession
 	var asyncExecuted atomic.Bool
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		navigation: navigationController{sequence: 1017},
-		pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
@@ -11200,7 +11153,8 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 			}
 			return nil
 		}),
-	}}
+	}
+	page.navigation = navigationController{sequence: 1017}
 	candidate, err := newNavigationCandidate(context.Background(), 1016)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -12453,9 +12407,8 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	var session *parserScriptExecutionSession
 	var observerCalls atomic.Int32
 	var asyncExecuted atomic.Bool
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),navigation: navigationController{sequence: 1}, pipeline: pagePipeline{
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels")
+	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
@@ -12480,7 +12433,8 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 			}
 			return nil
 		}),
-	}}
+	}
+	page.navigation = navigationController{sequence: 1}
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, _ *http.Response) {
 		if request.URL.Path == "/async.js" {
 			observerCalls.Add(1)
