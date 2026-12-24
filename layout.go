@@ -71,6 +71,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		return nil, errors.New("goheadless: layout viewport exceeds the maximum pixel budget")
 	}
 	rules := collectCSSRules(d)
+	imageResources := d.imageResourcesSnapshot()
 	var boxes []*LayoutBox
 	cursor := 0.0
 	var previousMargins verticalMarginStrut
@@ -91,7 +92,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"], float64(viewportWidth))
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		}
-		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules, d.imageResources)
+		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules, imageResources)
 		if box != nil {
 			boxes = append(boxes, box)
 			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, true, float64(viewportHeight), rules)
