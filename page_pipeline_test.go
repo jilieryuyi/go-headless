@@ -13705,3 +13705,63 @@ func TestNavigateStylesheetFailurePreservesCommittedDocument(t *testing.T) {
 	}
 }
 
+
+
+// TestNavigateCSSImportFailurePreservesCommittedDocument verifies that a
+// nested @import HTTP failure rolls back the candidate navigation just like
+// a top-level stylesheet failure.
+func TestNavigateCSSImportFailurePreservesCommittedDocument(t *testing.T) {
+	var importedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = io.WriteString(w, "<html><body><p id='committed'>stable page</p></body></html>")
+		case "/candidate":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body><p id='candidate'>candidate page</p></body></html>")
+		case "/main.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, `@import "/nested/missing.css"; .candidate { color: red; }`)
+		case "/nested/missing.css":
+			importedHits.Add(1)
+			http.Error(w, "import unavailable", http.StatusServiceUnavailable)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatalf("New: %v", err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate navigation succeeded despite nested CSS import HTTP 503") }
+	if !strings.Contains(err.Error(), "unexpected HTTP status 503") {
+		t.Fatalf("candidate navigation error = %v, want nested import HTTP 503 diagnostic", err)
+	}
+	if got := importedHits.Load(); got != 1 {
+		t.Fatalf("nested import requests = %d, want exactly 1", got)
+	}
+	if got := page.Document(); got != committed {
+		t.Fatal("failed nested CSS import replaced the previously committed Document")
+	}
+	if got := page.StatusCode(); got != http.StatusOK {
+		t.Fatalf("StatusCode after failed import = %d, want previously committed %d", got, http.StatusOK)
+	}
+	if page.Document().QuerySelector("#committed") == nil {
+		t.Fatal("previously committed DOM is unavailable after nested import failure")
+	}
+	if page.Document().QuerySelector("#candidate") != nil {
+		t.Fatal("uncommitted candidate DOM leaked after nested import failure")
+	}
+}
