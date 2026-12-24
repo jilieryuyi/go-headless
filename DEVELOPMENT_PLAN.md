@@ -1,3 +1,17 @@
+## Stage 2597 — Correct deletion of shadowed Storage members (2026-12-24)
+
+- [x] Identify that deleting an own property shadowing an inherited Storage member incorrectly left the own property on the Proxy target.
+- [x] Delete actual own target properties before treating a name as a backing Storage key.
+- [x] Add regression coverage proving deletion of an own `setItem` shadow reveals the inherited method.
+- [x] Keep regression coverage in existing `page_test.go`; do not add a test file.
+- [ ] Await user-local focused test verification; tests have not been executed in this environment.
+- [ ] Continue Web IDL named-property visibility and descriptor conformance after verification.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% code and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2596 — Implement Web Storage named and indexed properties (2026-12-24)
 
 - [x] Confirm the embedded JavaScript runtime exposes native Proxy traps for dynamic property access, assignment, deletion, descriptors, membership, and own-key enumeration.
