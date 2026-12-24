@@ -17112,13 +17112,18 @@ func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
 	if running {
 		t.Fatal("notification drainer retained ownership after observer panic")
 	}
+	if scheduled {
+		t.Fatal("notification scheduler retained ownership after observer panic")
+	}
 	if pending != 1 {
 		t.Fatalf("queued notifications after observer panic = %d, want 1", pending)
 	}
 
-	page.flushPendingChanges()
-	if got := callbackCount.Load(); got != 2 {
-		t.Fatalf("observer callback count after resumed drain = %d, want 2", got)
+	// A subsequent ordinary notification must restart the shared drainer and
+	// deliver both the retained item and the new item.
+	page.notifyChange(document)
+	if got := callbackCount.Load(); got != 3 {
+		t.Fatalf("observer callback count after resumed drain = %d, want 3", got)
 	}
 	page.changeMu.Lock()
 	running = page.changeDispatchRunning
