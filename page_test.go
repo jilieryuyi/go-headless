@@ -17812,3 +17812,46 @@ func TestPageMutationObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 		t.Fatalf("late observer callbacks after second dispatch = %d, want 1", got)
 	}
 }
+
+
+// TestPageOnLoadObserverRegistrationAppliesToNextDispatch verifies that an
+// OnLoad callback registered reentrantly is not added to the active snapshot.
+func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	document := page.Document()
+	var firstCalls, lateCalls atomic.Int32
+	var registerOnce sync.Once
+	page.OnLoad(func(*Page) {
+		firstCalls.Add(1)
+		registerOnce.Do(func() {
+			page.OnLoad(func(*Page) { lateCalls.Add(1) })
+		})
+	})
+
+	page.notifyLoad(document)
+	if got := firstCalls.Load(); got != 1 {
+		t.Fatalf("original OnLoad callback calls after first dispatch = %d, want 1", got)
+	}
+	if got := lateCalls.Load(); got != 0 {
+		t.Fatalf("OnLoad callback registered during dispatch ran in the same batch: %d, want 0", got)
+	}
+
+	page.notifyLoad(document)
+	if got := firstCalls.Load(); got != 2 {
+		t.Fatalf("original OnLoad callback calls after second dispatch = %d, want 2", got)
+	}
+	if got := lateCalls.Load(); got != 1 {
+		t.Fatalf("late OnLoad callback calls after second dispatch = %d, want 1", got)
+	}
+}
