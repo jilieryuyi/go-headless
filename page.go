@@ -2910,15 +2910,17 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		return
 	}
 	for {
+		ownerStopped := false
 		if owner.executing.Load() {
 			select {
 			case <-owner.done:
-				// The owner may have been replaced more than once while this
-				// waiter was pending. Re-evaluate Page ownership below rather
-				// than assuming the first replacement is still current.
+				// A stopped owner can retain a stale executing flag if shutdown
+				// races a waiter. Re-evaluate Page ownership instead of polling
+				// the already-closed done channel forever.
+				ownerStopped = true
 			case <-time.After(time.Millisecond):
+				continue
 			}
-			continue
 		}
 
 		// Re-check the current owner whenever the observed owner becomes
@@ -2927,9 +2929,17 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		p.ownerMu.Lock()
 		currentOwner := p.jsOwner
 		p.ownerMu.Unlock()
-		if currentOwner != nil && currentOwner != owner && currentOwner.executing.Load() {
-			owner = currentOwner
-			continue
+		if currentOwner != nil && currentOwner != owner {
+			if currentOwner.executing.Load() {
+				owner = currentOwner
+				continue
+			}
+			// A replacement owner is already idle; the old owner's stopped
+			// state must not delay dispatch on the current Page generation.
+		}
+		if ownerStopped && currentOwner == owner {
+			// The observed owner has exited. Its executing bit is no longer
+			// authoritative, so queued host notifications can be drained.
 		}
 
 		// No current Runtime owner is executing. Release the scheduling
