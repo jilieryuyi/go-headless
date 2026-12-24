@@ -417,6 +417,13 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if currentDocument, currentErr := childProxy.DocumentForGeneration(mainProxy, committedGeneration); currentErr != nil || currentDocument != committedSnapshot {
 		t.Fatalf("current generation-checked Document = (%p, %v), want %p", currentDocument, currentErr, committedSnapshot)
 	}
+	elementSnapshots, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), mainProxy, committedGeneration, "#child")
+	if queryErr != nil {
+		t.Fatalf("same-origin child owner-thread selector snapshot: %v", queryErr)
+	}
+	if len(elementSnapshots) != 1 || elementSnapshots[0].TagName != "iframe" || elementSnapshots[0].ID != "child" {
+		t.Fatalf("child owner-thread selector snapshots = %#v, want one iframe#child", elementSnapshots)
+	}
 	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr != nil {
 		t.Fatalf("same-origin child navigation lost parent Document access: %v", accessErr)
 	}
@@ -432,6 +439,9 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if mainProxy.SameOrigin(childProxy) { t.Fatal("WindowProxy retained same-origin state after child navigation") }
 	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
 		t.Fatal("cross-origin parent unexpectedly accessed child Document")
+	}
+	if _, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), mainProxy, committedGeneration, "#child"); queryErr == nil {
+		t.Fatal("cross-origin parent unexpectedly queried child Document snapshot")
 	}
 	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr == nil {
 		t.Fatal("cross-origin child unexpectedly accessed parent Document")
