@@ -499,7 +499,7 @@ func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
 }
 
 
-func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
+func TestCSSSelectorEscapedTagNamesAndInvalidSelectorList(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="valid">one</div><dív id="unicode">two</dív><p id="comma,id">three</p></body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -514,8 +514,8 @@ func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
 	if got := findCSSMatch(doc.root, `#comma\,id, .valid`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("selector list with escaped comma matched %#v, want #target", got)
 	}
-	if got := findCSSMatch(doc.root, `#broken>+, #target`); got == nil || attribute(got, "id") != "target" {
-		t.Fatalf("malformed selector-list branch prevented valid match: %#v", got)
+	if got := findCSSMatch(doc.root, `#broken>+, #target`); got != nil {
+		t.Fatalf("invalid top-level selector-list branch returned partial match: %#v", got)
 	}
 	for _, selector := range []string{`d`, `#bad`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
