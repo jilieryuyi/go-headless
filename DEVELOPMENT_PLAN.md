@@ -2117,3 +2117,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the rebuilt test still fails, capture its new line number and full output; then investigate the actual failing assertion or setup path against the synchronized source.
 
 **本次状态：** 当前远程夹具已具备所需存储上下文；本次错误日志的行号映射与当前源码不一致，按旧测试二进制/源码快照处理。未重复修改已正确的夹具，行为验证仍待本地同步重建后执行。
+
+
+## 2026-12-24 — Stale failure snapshot: HTTP error resource tracking test
+
+- [x] Re-check `TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource` against current `main`.
+- [x] Confirm its Page fixture at `page_pipeline_test.go:6263-6267` already initializes BrowserContext/localStorage and sessionStorage before `executeDocumentScripts` at line 6270.
+- [x] Compare the reported line 6213 with the current source: the test now begins at line 6261 and its Page setup is at line 6263. The executable's source/line mapping is stale relative to current `main`; the reported initialization failure cannot be attributed to the current checked-in fixture.
+- [x] Avoid duplicate changes to the already-correct fixture; no production or test code change is warranted from this log alone.
+- [ ] Sync local checkout to latest `main` (`a8bde522a19fd895fa8f06afd138159f89144f75` at audit start), rebuild the test executable, and rerun this isolated test.
+- [ ] If the rebuilt test still fails, capture the new exact line and inspect the current execution path before modifying code.
+
+**本次状态：** 当前远程 HTTP 404 测试夹具已包含所需 BrowserContext 与 storage；日志行号落后当前源码 48 行，优先判定为旧测试快照。测试行为仍待同步重建后验证。
