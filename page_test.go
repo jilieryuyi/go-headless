@@ -17135,3 +17135,89 @@ func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
 		t.Fatalf("queue state after resumed drain: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
 	}
 }
+
+
+// TestPageAsyncMutationDrainerContainsObserverPanic verifies that a panic in
+// the detached Runtime-owner notification drainer is contained at its
+// goroutine boundary, while queued notifications remain resumable.
+func TestPageAsyncMutationDrainerContainsObserverPanic(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+	document := page.Document()
+	var callbackCount atomic.Int32
+	panicStarted := make(chan struct{})
+	page.OnChange(func(*Document) {
+		if callbackCount.Add(1) == 1 {
+			close(panicStarted)
+			panic("async observer panic")
+		}
+	})
+
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			page.notifyChange(document)
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime request did not finish")
+	}
+	select {
+	case <-panicStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("asynchronous observer callback did not start")
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		page.changeMu.Lock()
+		running := page.changeDispatchRunning
+		scheduled := page.pendingChangeDispatch
+		pending := len(page.pendingChanges)
+		page.changeMu.Unlock()
+		if !running && !scheduled && pending == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("async panic did not release drainer: running=%v scheduled=%v pending=%d", running, scheduled, pending)
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	// A later ordinary notification must still be dispatched after the
+	// asynchronous panic has been contained.
+	page.notifyChange(document)
+	if got := callbackCount.Load(); got != 2 {
+		t.Fatalf("observer callback count after async panic recovery = %d, want 2", got)
+	}
+}
