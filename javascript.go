@@ -1207,7 +1207,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				case <-parserSession.owner.done:
 					cancel()
 					if completionErr == nil {
-						completionErr = errPageRuntimeOwnerClosed
+						completionErr = parserSession.owner.closedError()
 					}
 				}
 				asyncFinished = true
@@ -1304,7 +1304,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			case <-execCtx.Done():
 				return false, fmt.Errorf("goheadless: async script loading interrupted: %w", execCtx.Err())
 			case <-parserSession.owner.done:
-				return false, errPageRuntimeOwnerClosed
+				return false, parserSession.owner.closedError()
 			}
 		} else {
 			select {
@@ -1405,7 +1405,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return "", "", nil, fmt.Errorf("goheadless: required script loading interrupted: %w", execCtx.Err())
 			case <-parserSession.owner.done:
 				stopRequiredFetch()
-				return "", "", nil, errPageRuntimeOwnerClosed
+				return "", "", nil, parserSession.owner.closedError()
 			}
 		}
 	}
