@@ -2422,3 +2422,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent external-stylesheet navigation tests from the existing `page_pipeline_test.go` group after the focused test passes. Ignore CI results.
 
 **本次状态：** 当前 `main` 的目标测试已使用完整 BrowserContext 初始化 helper；失败报告来自更早的测试快照（报告行 864，当前约 833，且报告时间早于夹具修复提交）。未重复修改测试夹具、未改生产代码、未新增测试文件。需要同步最新 `main` 并重新编译后验证；Go 测试尚未在远程 GitHub 编辑环境执行。
+
+
+## 2026-12-24 — Embedded-stylesheet import failure predates initialized-page fixture
+
+- [x] Locate `TestNavigateLoadsImportsFromEmbeddedStylesheets` in current `main` (approximately line 3798; the supplied report points to line 3782).
+- [x] Inspect the complete test fixture: it uses `newInitializedPipelineTestPage(t, client, "inline-css-import-test")` before calling `Navigate`.
+- [x] Confirm the test's intended assertions remain intact: the embedded `<style>` block imports `/theme.css`, the import is fetched once, and both imported and inline declarations participate in computed style.
+- [x] Cross-check the shared helper's established implementation: it creates a Browser through `New(WithHTTPClient(client))`, obtains the page from `browser.NewPage()`, then installs the page pipeline and registers Browser cleanup. The production BrowserContext page factory supplies the non-nil context, its HTTP client, and session storage.
+- [x] Compare report time (2026-12-24 14:40 +08:00) with the later fixture-normalization commits recorded above. This failure predates the current helper-based fixture; the current source line has also shifted.
+- [x] Keep this test in the existing `page_pipeline_test.go` module group; no new test file, duplicate fixture change, or production CSS-import change is justified by this stale initialization failure.
+- [ ] Sync the runner checkout to exact latest `main`, rebuild the test binary, and rerun `TestNavigateLoadsImportsFromEmbeddedStylesheets`.
+- [ ] If the fresh build still fails during localStorage initialization, record the exact commit and inspect the Page's BrowserContext lifecycle before parser-session creation. If navigation reaches assertions, verify import fetch count and computed cascade values.
+- [ ] Once the focused test passes, run the adjacent embedded stylesheet import/order tests in the same file. Ignore CI results.
+
+**本次状态：** 当前 `main` 的目标测试已经通过共享 helper 使用真实 BrowserContext 初始化；报告时间早于夹具修复，报告行 3782 与当前约 3798 行也存在源码偏移。判定为旧测试快照/二进制报告，不重复修改夹具或 CSS 生产逻辑。远程 GitHub 编辑环境无法执行 Go 测试，最新 main 的 fresh build 验证待完成。
