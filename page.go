@@ -187,7 +187,11 @@ func (w *WindowProxy) documentSnapshotFor(caller *WindowProxy, expected uint64, 
 	var generation uint64
 	if target.parent == nil && target.ownerElement == nil {
 		doc = page.document
-		generation = 1
+		generation = target.documentGeneration
+		if generation == 0 {
+			generation = 1
+			target.documentGeneration = generation
+		}
 	} else {
 		doc = target.document
 		if target.documentGeneration == 0 {
@@ -1036,6 +1040,11 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 	if p.mainFrame == nil {
 		p.mainFrame = &Frame{page: p}
 	}
+	if p.jsGeneration == 0 {
+		p.mainFrame.documentGeneration = 1
+	} else {
+		p.mainFrame.documentGeneration = p.jsGeneration
+	}
 	// Reuse child Frame handles for iframe nodes that remain in this same
 	// committed Document. A navigation commit supplies a different Document,
 	// so its iframe nodes naturally receive fresh Frame handles.
@@ -1681,8 +1690,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	p.mainFrame.origin = cloneURL(finalURL)
 	p.current = finalURL
-	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
+	p.syncFrameTreeLocked(doc)
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
