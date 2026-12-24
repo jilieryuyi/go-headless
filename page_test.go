@@ -19420,6 +19420,97 @@ func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
 }
 
 
+// Stage 2810: Page shutdown must interrupt a child Runtime while a
+// DOMContentLoaded handler is executing after the candidate has committed.
+func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><div id="marker"></div><script>
+				document.addEventListener('DOMContentLoaded', function() {
+					document.getElementById('marker').setAttribute('data-started', 'yes');
+					while (true) {}
+				});
+			</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+
+	deadline := time.After(3 * time.Second)
+	handlerStarted := false
+	for !handlerStarted {
+		select {
+		case <-deadline:
+			t.Fatal("child DOMContentLoaded handler did not start")
+		default:
+			doc := child.Document()
+			if doc != nil {
+				if marker := doc.GetElementByID("marker"); marker != nil {
+					if value, ok := marker.GetAttribute("data-started"); ok && value == "yes" {
+						handlerStarted = true
+						break
+					}
+				}
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+	closeDone := make(chan error, 1)
+	go func() { closeDone <- page.Close() }()
+	select {
+	case err := <-closeDone:
+		if err != nil {
+			t.Fatalf("Page.Close while child DOMContentLoaded handler was executing: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not interrupt the executing child DOMContentLoaded handler")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after its Runtime was closed during DOMContentLoaded")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after Page.Close interrupted DOMContentLoaded")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}
+
 // Stage 2809: Page shutdown must cancel a child navigation blocked fetching
 // a parser-blocking external script, before the candidate can be committed.
 func TestPageCloseCancelsChildFrameParserBlockingScriptRequest(t *testing.T) {
