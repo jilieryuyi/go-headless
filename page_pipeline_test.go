@@ -7042,11 +7042,8 @@ func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *
 	defer server.Close()
 
 	var executions []ScriptExecution
-	page := &Page{
-		client: server.Client(),
-		renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768},
-		pipeline: newPagePipeline(server.Client(), "resumable-navigation-test"),
-	}
+	page := newInitializedPipelineTestPage(t, server.Client(), "resumable-navigation-test")
+	page.renderConfig = RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 		if execution.Document.GetElementByID("later") != nil {
 			return errors.New("parser-blocking script ran after later body content was parsed")
