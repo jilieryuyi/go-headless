@@ -966,6 +966,11 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	}
 	committed := page.Document()
 	if committed == nil { t.Fatal("initial navigation did not commit a document") }
+
+	var changeCalls, loadCalls int
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
 	if err := page.Navigate(context.Background(), server.URL+"/bad.html"); err == nil {
 		t.Fatal("navigation with a missing stylesheet unexpectedly succeeded")
 	}
@@ -974,6 +979,9 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	}
 	if got := page.Document().Title(); got != "stable" {
 		t.Fatalf("committed title after failed navigation = %q, want stable", got)
+	}
+	if changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("failed stylesheet candidate dispatched lifecycle callbacks: OnChange=%d OnLoad=%d, want both 0", changeCalls, loadCalls)
 	}
 }
 
