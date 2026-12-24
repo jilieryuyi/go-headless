@@ -1,4 +1,16 @@
 
+## Stage 2658 — Correct external stylesheet load failure document assertion (2026-12-24)
+
+- [x] Trace the failure to the test's invalid nil-document expectation: initialized Pages already own an active initial document.
+- [x] Preserve the HTTP 404 stylesheet-load failure expectation and verify navigation leaves the pre-existing document pointer unchanged.
+- [x] Keep the correction in the existing `page_pipeline_test.go`; no production code changed.
+- [ ] Run `go test -count=1 -run '^TestNavigateFailsWhenExternalStylesheetCannotBeLoaded$' -parallel=1 -timeout=1m .` locally.
+- [ ] Run adjacent external stylesheet navigation tests; record exact local output and ignore CI.
+
+**Implementation progress:** failure triage 100%; Page lifecycle and failed-navigation transaction verification 100%; regression assertion correction 100%; local compile/runtime verification 0%. No CI result was used.
+
+---
+
 ## Stage 2657 — Correct external stylesheet budget failure document assertion (2026-12-24)
 
 - [x] Trace the failure to the test's invalid expectation: `newInitializedPipelineTestPage` starts with an active empty document, so `Page.Document()` is non-nil before navigation.
