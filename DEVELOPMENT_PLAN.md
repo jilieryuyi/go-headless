@@ -1,6 +1,6 @@
 ## Stage 2633 — Specify dynamic iframe / Frame Tree synchronization boundary (2026-12-24)
 
-- [x] Recheck current `main` and confirm the last commit is the Frame roadmap alignment; no new user-local package test output has been supplied, so Stage 2632's verification gate remains open.
+- [x] Recheck current `main` and confirm the last commit is the Frame roadmap alignment; subsequent user turns again reported the same aggregate `go test ./... -count=1 -v -timeout 300s` outer-runner cutoff, but still supplied no package-isolated output. Stage 2632's verification gate therefore remains open.
 - [x] Trace the current lifecycle seam: `Page.syncFrameTreeLocked` rebuilds iframe-backed children only during successful document commit; `Document.onChange` is temporarily captured during `Page.Eval` and mutation notifications are subsequently published after the runtime request.
 - [x] Correct the stale `Frame` type comment: parsed iframe elements are represented in the tree, while child documents, resource loading, separate realms, and child navigation remain unsupported.
 - [ ] After Stage 2632 package-level verification, add mutation-driven frame synchronization at a single Page-owned boundary. Reconcile against the active committed Document, not a candidate document; preserve the stable main-frame handle and retain existing child Frame identity for iframe elements that remain connected.
@@ -16,10 +16,10 @@
 
 ## Stage 2632 — Continue isolating the 150-second full-suite runner cutoff (2026-12-24)
 
-- [x] Record the latest user report: `go test ./... -count=1 -v -timeout 300s` was terminated by the outer runner after more than 2m30s; exit code 1, with no failing test name, final `=== RUN` line, Go timeout panic, or goroutine dump.
+- [x] Record the repeated user reports: `go test ./... -count=1 -v -timeout 300s` is terminated by the outer runner after more than 2m30s (exit code 1); no report includes a failing test name, final `=== RUN` line, Go timeout panic, or goroutine dump. Repeating the aggregate command has not narrowed the cause.
 - [x] Reconfirm the current remote `main` source already contains the Stage 2630 Navigation Controller migration: `storage.go` has no `navMu`/`navSeq`; `page_pipeline_test.go` retains the two fixtures with sequence values 1017 and 1; `page.go` owns `navigation navigationController`. Do not reapply these fixes.
 - [x] Classify this report as an outer execution cutoff, not evidence of a Go test failure or deadlock. The Go `-timeout 300s` setting cannot extend the caller's approximately 150-second wall-clock limit.
-- [ ] Do not retry the aggregate `./...` command yet. Run each package in a separate invocation so each receives a fresh outer execution window:
+- [ ] Keep the aggregate `./...` command paused; do not spend another run on the same uninformative cutoff. Run each package in a separate invocation so each receives a fresh outer execution window:
   1. `go list ./...`
   2. `go test . -count=1 -v -timeout 120s`
   3. `go test ./js -count=1 -v -timeout 120s`
