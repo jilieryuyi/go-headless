@@ -7251,3 +7251,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. Static source tracing confirms the intended cancellation chain is wired from the frame navigation context to the HTTP request. The new assertions distinguish missing cancellation registration, missed frame detachment/invalidation, and a failure after the cancel function has been extracted. No runtime validation has been performed.
 
 **Validation status:** Source inspection and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+
+
+## Stage 2942 — Restore JavaScript bridge calls to the active Frame reconciliation API (2026-12-25)
+
+- [x] Trace all three stale `Page.syncFrameChildren` references in `javascript.go` to their DOM mutation / iframe facade synchronization call sites.
+- [x] Confirm `Page.reconcileFrameTreeAfterDOMMutation(document)` is the current implementation and already performs document-generation guarding, iframe Frame reuse/rebuild, detach marking, and detached-navigation cancellation.
+- [x] Replace the three stale calls with `reconcileFrameTreeAfterDOMMutation(b.document)`; keep the fix in the existing `javascript.go` and avoid adding a duplicate compatibility method.
+- [x] Commit the source fix directly to `main`.
+- [ ] Run the focused child-frame DOM mutation, contentWindow/contentDocument facade, detach cancellation, and frame replacement tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 60%. The three compile-time references now target the existing reconciliation implementation and the source fix is committed. Runtime regression tests and the full local test suite have not yet been executed.
+
+**Validation status:** GitHub source inspection and commit verification only. No Go tests executed; CI results are intentionally ignored.
