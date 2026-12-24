@@ -408,7 +408,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	seenImages := make(map[string]int, len(imageRequests))
 	for _, request := range imageRequests {
 		if request.URL == nil { continue }
-		key := stylesheetURLKey(request.URL)
+		key := stylesheetURLKey(request.URL) + "|" + request.Initiator
 		if index, exists := seenImages[key]; exists {
 			uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.nodes...)
 			if request.node != nil { uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.node) }
