@@ -6767,3 +6767,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. The new test rules out malformed URL, HTTP status, and budget rejection as necessary conditions: a normal successful async script task can encounter the closed event loop. Owner context cancellation is not the obvious cause because the standalone parser session is created with `context.Background()`. The event loop is closed only by parser-owner cleanup, but the explicit close caller is still unproven. No production code or tests were changed; repository connector cannot execute Go tests.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded`; `script execution infrastructure failure: enqueue script task: goheadless: browser event loop is closed`.
+
+
+## Stage 2911 — Required-fetch-wins aggregate budget regression (2026-12-25)
+
+- [x] Add `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` to the common premature Parser Runtime shutdown investigation.
+- [x] Confirm this case uses four concurrent Async resources (each `maxScriptBytes`), a fast Deferred resource, and expects the Deferred resource plus only three Async resources to commit before the aggregate budget rejects the fourth.
+- [x] Confirm the expected budget rejection is computed in the async completion commit path after DOMContentLoaded; the current observed failure occurs earlier at `execute` while enqueueing a normal task and reports a closed browser event loop.
+- [x] Confirm the parser session owner is constructed with `context.Background()`, and its cleanup handler is the code that closes the event loop. The script execution timeout is five seconds, so the ~0.11s test duration does not support attributing this failure to the configured execution timeout.
+- [ ] Identify the actual owner stop/close initiator or a reentrant callback path that can retire this standalone parser session before the expected aggregate-budget checkpoint. Existing static call-path inspection does not prove the initiator.
+- [ ] Add deterministic lifecycle provenance coverage in the existing `page_pipeline_test.go`, then fix the shared premature shutdown cause without weakening reservation accounting or budget enforcement.
+- [ ] Run this regression alongside `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded`, `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`, invalid-URL and async HTTP recovery tests, plus the parser-blocking/deferred fetch cases. Ignore CI results.
+
+**Progress:** 55%. This is another budget-ordering variant, but the failure still occurs before the expected aggregate budget error and therefore cannot be fixed safely by changing the budget comparison. The owner uses a background parent context and the configured execution timeout is five seconds; neither explains a failure around 0.11 seconds. The explicit close caller remains unknown. No production code or test code was changed because the repository connector cannot run the reproducer and static evidence does not establish a safe root-cause patch.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins`; got `script execution infrastructure failure: enqueue script task: browser event loop is closed`, expected fatal aggregate resource-budget error.
