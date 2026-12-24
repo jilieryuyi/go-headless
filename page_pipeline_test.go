@@ -5973,10 +5973,14 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 			"/defer.js": []byte("x"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{
-		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
-	}}
+	page := &Page{
+		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
+		sessionStorage: NewStorage(),
+		pipeline: pagePipeline{
+			fetcher: fetcher,
+			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
+		},
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
