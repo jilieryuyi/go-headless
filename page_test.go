@@ -16438,7 +16438,13 @@ func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
 }
 
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	slowStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			close(slowStarted)
+			<-r.Context().Done()
+			return
+		}
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 	}))
 	defer server.Close()
@@ -16454,6 +16460,28 @@ func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) 
 	if err := child.Navigate(ctx, server.URL); !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled child navigation error = %v, want context.Canceled", err)
 	}
+
+	// Caller cancellation after the request starts must remain distinguishable
+	// from a newer navigation replacing this attempt.
+	inFlightCtx, cancelInFlight := context.WithCancel(context.Background())
+	inFlightResult := make(chan error, 1)
+	go func() { inFlightResult <- child.Navigate(inFlightCtx, server.URL+"/slow") }()
+	select {
+	case <-slowStarted:
+	case <-time.After(2 * time.Second):
+		cancelInFlight()
+		t.Fatal("in-flight child navigation did not start")
+	}
+	cancelInFlight()
+	select {
+	case err := <-inFlightResult:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("in-flight caller cancellation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("caller cancellation did not stop the in-flight child navigation")
+	}
+
 	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil { t.Fatal(err) }
 	if err := child.Navigate(context.Background(), server.URL); err == nil {
 		t.Fatal("detached child frame accepted navigation")
