@@ -41,6 +41,7 @@ type Page struct {
 	changeMu     sync.Mutex
 	evalActive   bool
 	pendingChanges []*Document
+	pendingChangeDispatch bool
 	ownerMu      sync.Mutex
 	frameMu      sync.Mutex
 	mainFrame    *Frame
@@ -1606,13 +1607,47 @@ func (p *Page) notifyChange(document *Document) {
 	p.changeMu.Lock()
 	if p.evalActive || (owner != nil && owner.executing.Load()) {
 		p.pendingChanges = append(p.pendingChanges, document)
+		scheduleDispatch := owner != nil && owner.executing.Load() && !p.pendingChangeDispatch
+		if scheduleDispatch {
+			p.pendingChangeDispatch = true
+		}
 		p.changeMu.Unlock()
+		if scheduleDispatch {
+			// Async Runtime-owner work (for example a host completion or an
+			// explicitly submitted owner request) has no Eval caller to drain
+			// this Page queue. Dispatch from a separate goroutine after the
+			// owner leaves its current callback, never from the owner itself.
+			go p.flushPendingChangesAfterOwner(owner)
+		}
 		return
 	}
 	// No Runtime execution or Eval request owns this mutation; dispatch
 	// synchronously after releasing changeMu.
 	p.changeMu.Unlock()
 	p.notifyChangeSync(document)
+}
+
+// flushPendingChangesAfterOwner waits until the Runtime owner has left its
+// current callback, then drains notifications on a host goroutine. This keeps
+// observer callbacks free to re-enter Page.Eval without deadlocking the owner.
+func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
+	if p == nil || owner == nil {
+		return
+	}
+	for owner.executing.Load() {
+		select {
+		case <-owner.done:
+			p.changeMu.Lock()
+			p.pendingChangeDispatch = false
+			p.changeMu.Unlock()
+			return
+		case <-time.After(time.Millisecond):
+		}
+	}
+	p.changeMu.Lock()
+	p.pendingChangeDispatch = false
+	p.changeMu.Unlock()
+	p.flushPendingChanges()
 }
 
 // flushPendingChanges drains the per-mutation queue in order. It deliberately
