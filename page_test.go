@@ -14390,3 +14390,36 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
 }
+
+
+func TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation(t *testing.T) {
+	newServer := func() *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+		}))
+	}
+	originA, originB := newServer(), newServer()
+	defer originA.Close()
+	defer originB.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), originA.URL); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'a'); sessionStorage.setItem('tab', 'kept')"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), originB.URL); err != nil { t.Fatal(err) }
+	for _, check := range []struct{ source, want string }{
+		{"localStorage.getItem('origin')", "null"},
+		{"sessionStorage.getItem('tab')", "kept"},
+	} {
+		value, err := page.Eval(context.Background(), check.source)
+		if err != nil { t.Fatalf("Eval(%q) at second origin: %v", check.source, err) }
+		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) at second origin = %q, want %q", check.source, got, check.want) }
+	}
+	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'b')"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), originA.URL); err != nil { t.Fatal(err) }
+	value, err := page.Eval(context.Background(), "localStorage.getItem('origin') + ':' + sessionStorage.getItem('tab')")
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "a:kept" { t.Fatalf("return navigation storage = %q, want a:kept", got) }
+}
