@@ -15200,7 +15200,7 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if child.parserSession == nil || child.parserSession == firstSession {
 		t.Fatal("successful replacement navigation did not replace the child parser Runtime")
 	}
-	if err := iframe.Remove(); err != nil {
+	if err := page.Document().QuerySelector("body").RemoveChild(iframe); err != nil {
 		t.Fatalf("remove iframe: %v", err)
 	}
 	if child.parserSession != nil || child.runtimeCancel != nil {
