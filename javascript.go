@@ -2239,11 +2239,17 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if descriptor.IsAccessor() { return false }
 			if current, materialized := materializedDescriptors[property]; materialized {
 				value := current.Value
-				if materializedStorageKeys[property] {
+				storageBacked := materializedStorageKeys[property]
+				if storageBacked {
 					if stored, exists := storage.GetItem(property); exists {
 						value = b.runtime.ToValue(stored)
 					} else {
+						// removeItem/clear may leave a configurable own target key
+						// behind after preventExtensions. A later descriptor update
+						// must operate on its observable undefined value, not
+						// recreate a Storage entry containing the string "undefined".
 						value = headlessjs.Undefined()
+						storageBacked = false
 					}
 				}
 				if descriptor.Value != nil { value = descriptor.Value }
@@ -2262,12 +2268,16 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					if current.Writable == headlessjs.FLAG_FALSE && !value.SameAs(current.Value) { return false }
 				}
 				if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil { return false }
-				if materializedStorageKeys[property] {
+				if storageBacked {
 					// Keep the Storage entry alive even when seal/freeze makes
 					// the materialized JS property non-configurable. Storage API
 					// methods operate on the backing area independently of the
 					// property's descriptor attributes.
 					storage.SetItem(property, value.String())
+				} else {
+					// The backing key was removed by another Storage operation;
+					// descriptor changes now harden an ordinary target property.
+					delete(materializedStorageKeys, property)
 				}
 				current.Value, current.Writable = value, writable
 				current.Enumerable, current.Configurable = enumerable, configurable
