@@ -10434,6 +10434,71 @@ func TestBrowserCloseFromOnRequestStopsNavigationDispatch(t *testing.T) {
 }
 
 
+// Stage 2778: closing a Page from either request observer suppresses the rest of the snapshot.
+func TestPageCloseFromRequestObserversStopsDispatch(t *testing.T) {
+	newPage := func(t *testing.T) (*Browser, *Page, *httptest.Server) {
+		t.Helper()
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = io.WriteString(w, "<html><body>ok</body></html>")
+		}))
+		browser, err := New()
+		if err != nil {
+			server.Close()
+			t.Fatal(err)
+		}
+		page, err := browser.NewPage()
+		if err != nil {
+			_ = browser.Close()
+			server.Close()
+			t.Fatal(err)
+		}
+		return browser, page, server
+	}
+
+	t.Run("OnRequest", func(t *testing.T) {
+		browser, page, server := newPage(t)
+		defer server.Close()
+		defer browser.Close()
+		first, second := 0, 0
+		page.OnRequest(func(*http.Request, *http.Response) {
+			first++
+			if err := page.Close(); err != nil {
+				t.Errorf("Page.Close in OnRequest callback: %v", err)
+			}
+		})
+		page.OnRequest(func(*http.Request, *http.Response) { second++ })
+		err := page.Navigate(context.Background(), server.URL+"/close")
+		if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("Navigate error = %v, want superseded navigation error", err)
+		}
+		if first != 1 || second != 0 {
+			t.Fatalf("OnRequest callbacks = (%d, %d), want (1, 0)", first, second)
+		}
+	})
+
+	t.Run("OnRequestError", func(t *testing.T) {
+		browser, page, server := newPage(t)
+		defer server.Close()
+		defer browser.Close()
+		first, second := 0, 0
+		page.OnRequest(func(*http.Request, *http.Response) { panic("observer failure") })
+		page.OnRequestError(func(*http.Request, error) {
+			first++
+			if err := page.Close(); err != nil {
+				t.Errorf("Page.Close in OnRequestError callback: %v", err)
+			}
+		})
+		page.OnRequestError(func(*http.Request, error) { second++ })
+		err := page.Navigate(context.Background(), server.URL+"/close-error")
+		if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("Navigate error = %v, want superseded navigation error", err)
+		}
+		if first != 1 || second != 0 {
+			t.Fatalf("OnRequestError callbacks = (%d, %d), want (1, 0)", first, second)
+		}
+	})
+}
+
 // TestPageRuntimeOwnerDiscardsCompletionsOutsideLock verifies shutdown
 // invokes host discard callbacks after releasing completionMu. The callback
 // re-enters the enqueue API; it must observe the closed owner without deadlock.
