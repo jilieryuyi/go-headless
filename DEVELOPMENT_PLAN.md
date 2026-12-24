@@ -7456,3 +7456,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports the full local suite passes on the current `main`. The regression now reports exact external script URLs if the invariant fails, while the successful run confirms no failure remains in the current test suite. This session did not independently execute Go tests; CI results are ignored.
 
 **Diagnostic commit:** `e90dd213a72dbbd16ed20c15568a05115233112f`.
+
+
+## Stage 2954 — Preserve nested child Runtime across connected subtree reparenting (2026-12-25)
+
+- [x] Extend the existing `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go` to navigate the nested iframe and capture its committed parser session and Runtime-owner completion channel.
+- [x] After moving the still-connected outer iframe subtree beneath a wrapper, assert the nested Frame identity remains unchanged and its committed parser session is not replaced.
+- [x] Assert the nested Runtime owner remains live after reparenting; keep the regression beside existing Frame-tree mutation coverage and do not add a test file.
+- [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` regression and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
+
+**Progress:** 75%. The nested-frame lifecycle assertion is committed. The user reported a full-suite pass on the preceding `main` revision `e3295110ae16cf43730f571688df0bca348942ad`; that report is recorded as baseline validation only and does not validate this newly added assertion. This session did not independently execute Go tests.
+
+**Test commit:** `68d1cc678f14eec2808cec8eb26d259cc1f431e2`.
+
