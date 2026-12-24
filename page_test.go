@@ -19433,6 +19433,10 @@ func TestChildFrameNavigationReplacesRuntimeDuringDOMContentLoaded(t *testing.T)
 			_, _ = io.WriteString(w, `<html><body><div id="marker"></div><script>
 				document.addEventListener('DOMContentLoaded', function() {
 					document.getElementById('marker').setAttribute('data-started', 'yes');
+					queueMicrotask(function() {
+						document.getElementById('marker').setAttribute('data-microtask-started', 'yes');
+						while (true) {}
+					});
 					while (true) {}
 				});
 			</script></body></html>`)
