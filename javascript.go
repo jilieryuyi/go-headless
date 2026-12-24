@@ -2076,10 +2076,24 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		}
 		return false
 	}
+	// Storage named properties are hidden by properties anywhere on the
+	// prototype chain. This also keeps inherited interface members visible
+	// to the Proxy's has/ownKeys/descriptor traps.
+	hasPrototypeString := func(property string) bool {
+		for prototype := target.Prototype(); prototype != nil; prototype = prototype.Prototype() {
+			for _, ownProperty := range prototype.GetOwnPropertyNames() {
+				if ownProperty == property { return true }
+			}
+		}
+		return false
+	}
 	materializedDescriptors := make(map[string]headlessjs.PropertyDescriptor)
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
 			if hasOwnString(property) {
+				return target.Get(property)
+			}
+ 			if hasPrototypeString(property) {
 				return target.Get(property)
 			}
 			if value := target.Get(property); !headlessjs.IsUndefined(value) {
@@ -2099,12 +2113,20 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				}
 				return true
 			}
+			if hasPrototypeString(property) {
+				if err := target.Set(property, value); err != nil { return false }
+				materializedDescriptors[property] = headlessjs.PropertyDescriptor{
+					Value: target.Get(property), Writable: headlessjs.FLAG_TRUE,
+					Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
+				}
+				return true
+			}
 			if !target.IsExtensible() { return false }
 			storage.SetItem(property, value.String())
 			return true
 		},
 		Has: func(_ *headlessjs.Object, property string) bool {
-			if hasOwnString(property) { return true }
+			if hasOwnString(property) || hasPrototypeString(property) { return true }
 			_, ok := storage.GetItem(property)
 			return ok
 		},
@@ -2123,6 +2145,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
 			if descriptor, ok := materializedDescriptors[property]; ok { return descriptor }
 			if hasOwnString(property) { return headlessjs.PropertyDescriptor{} }
+			if hasPrototypeString(property) { return headlessjs.PropertyDescriptor{} }
 			value, ok := storage.GetItem(property)
 			if !ok { return headlessjs.PropertyDescriptor{} }
 			return headlessjs.PropertyDescriptor{
@@ -2156,6 +2179,19 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				return true
 			}
 			if hasOwnString(property) { return false }
+			if hasPrototypeString(property) {
+				value := descriptor.Value
+				if value == nil { value = headlessjs.Undefined() }
+				writable, enumerable, configurable := descriptor.Writable, descriptor.Enumerable, descriptor.Configurable
+				if writable == headlessjs.FLAG_NOT_SET { writable = headlessjs.FLAG_FALSE }
+				if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_FALSE }
+				if configurable == headlessjs.FLAG_NOT_SET { configurable = headlessjs.FLAG_FALSE }
+				if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil { return false }
+				materializedDescriptors[property] = headlessjs.PropertyDescriptor{
+					Value: value, Writable: writable, Enumerable: enumerable, Configurable: configurable,
+				}
+				return true
+			}
 			if !target.IsExtensible() { return false }
 			if descriptor.Configurable == headlessjs.FLAG_TRUE {
 				if descriptor.Value == nil {
@@ -2207,7 +2243,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				if ok { keys = append(keys, key) }
 			}
 			for _, key := range keys {
-				if hasOwnString(key) { continue }
+				if hasOwnString(key) || hasPrototypeString(key) { continue }
 				value, ok := storage.GetItem(key)
 				if !ok { continue }
 				storedValue := b.runtime.ToValue(value)
@@ -2231,7 +2267,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			for _, symbol := range target.GetOwnPropertySymbols() { keys = append(keys, symbol) }
 			for index := 0; index < storage.Length(); index++ {
 				key, ok := storage.Key(index)
-				if !ok || hasOwnString(key) { continue }
+				if !ok || hasOwnString(key) || hasPrototypeString(key) { continue }
 				keys = append(keys, key)
 			}
 			return b.runtime.NewArray(keys...)
