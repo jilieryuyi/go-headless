@@ -1,12 +1,12 @@
 ## Stage 2774 — Audit Page observer registration and callback snapshot semantics (2026-12-24)
 
-- [ ] Trace `OnChange` registration against concurrent dispatch and Page.Close; identify the synchronization/ordering contract exposed by the public API.
-- [ ] Verify whether registrations made from an observer callback affect the current dispatch batch or only later notifications.
-- [ ] Check whether concurrent registration can race with callback snapshotting or cause callbacks to be invoked more than once.
-- [ ] Reuse existing observer tests in `page_test.go`; add coverage only for a concrete contract gap.
-- [ ] Run focused observer tests and the full local Go suite after any code/test change. Ignore CI results.
+- [x] Trace `OnChange` registration against concurrent dispatch and Page.Close; registration and callback snapshotting both use `jsMu`, so their ordering is serialized.
+- [x] Verify registrations made from an observer callback affect only later dispatch snapshots, not the current copied callback batch.
+- [x] Check concurrent registration against snapshotting; the shared `jsMu` prevents data races and establishes a deterministic before/after ordering.
+- [x] Add `TestPageMutationObserverRegistrationAppliesToNextDispatch` beside the existing observer tests in `page_test.go`; no new test file.
+- [ ] Run the focused observer registration test and `go test ./... -json -timeout=300s` locally after this test-only change. Ignore CI results.
 
-**Progress:** 0%. Stage 2773 confirmed the dispatch snapshot is copied under `jsMu` and callbacks execute without locks. Next inspect the public registration method and its documented semantics before deciding whether additional behavior or tests are warranted.
+**Progress:** 80%. The public contract is now covered by a regression test: an observer registered during a callback is excluded from the in-flight snapshot and begins receiving notifications on the next dispatch. The test is committed; local validation is pending. No production code change was needed because the existing `jsMu` snapshot/registration boundary already provides the intended behavior.
 
 ---
 
