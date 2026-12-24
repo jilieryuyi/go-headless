@@ -15169,3 +15169,45 @@ func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) 
 		t.Fatal("detached child frame accepted navigation")
 	}
 }
+
+
+func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
+	started := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			close(started)
+			<-r.Context().Done()
+			return
+		}
+		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	result := make(chan error, 1)
+	go func() { result <- child.Navigate(context.Background(), server.URL+"/slow") }()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("child navigation request did not start")
+	}
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("remove iframe during navigation: %v", err)
+	}
+	select {
+	case err := <-result:
+		if err == nil {
+			t.Fatal("navigation succeeded after its frame was detached")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("detaching the iframe did not cancel its in-flight navigation")
+	}
+	if !child.IsDetached() {
+		t.Fatal("child frame was not marked detached")
+	}
+}
