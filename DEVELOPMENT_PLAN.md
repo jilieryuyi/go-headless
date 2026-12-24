@@ -6247,3 +6247,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static tracing confirms the intended cache transition and fixture coverage, including preservation of cached positive and negative states across promotion. Runtime verification is blocked because the supplied runner fails before compiling the current remote source; no speculative matcher changes were made.
+
+
+## Stage 2881 — :has() memo cache promotion after inline capacity (2026-12-24)
+
+- [x] Locate `TestCSSHasMemoCachePromotesAfterInlineCapacity` in the existing `css_test.go`; keep the promotion regression with the neighboring memo-cache tests.
+- [x] Confirm the supplied test command is blocked at package compilation by stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics; no CSS assertion ran.
+- [x] Re-fetch current `main/javascript.go`; verify the relevant identifiers are `rejectionHandlerErr` and `runtimeNotifierErr`, not undefined `err`.
+- [x] Inspect `matchesCSSRelativeSelector`: the inline cache stores eight distinct states, then allocates a map, copies all inline entries, and inserts the ninth state.
+- [x] Trace the test's positive fixture: twelve preceding `.group` siblings and twelve `.item` candidates cause the general-sibling search for `.group` to traverse more than eight distinct failed `(node,index)` states before finding a valid predecessor.
+- [x] Trace the negative fixture: twelve `.item` candidates and no `.group` force the same search to exhaust more than eight distinct negative states, exercising promotion while preserving failure results.
+- [x] Confirm the regression is colocated in `css_test.go`; no extra test file or speculative production change is needed.
+- [ ] Synchronize the external test runner with the exact current `main` commit and verify the stale JavaScript compiler diagnostics are gone.
+- [ ] Run this promotion test together with `TestCSSHasMemoCacheInlineCapacityBoundaries` and mixed-combinator backtracking tests locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static tracing shows that both positive and negative fixtures force more than eight distinct memo states and therefore exercise map promotion. The supplied failure is still a stale-source compile failure before test execution; runtime behavior remains unverified.
