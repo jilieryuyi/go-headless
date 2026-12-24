@@ -4941,7 +4941,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Commit the focused regression in `page_test.go` without creating another test file.
 - [ ] Run the focused cancellation test and full Go suite locally. The user's previously reported full-suite pass predates this added regression; do not treat it as verification of this new test.
 
-**Progress:** 80%. Implementation and test are committed; local verification remains pending.
+**Progress:** 100%. The user subsequently reported `go test ./... -json -timeout=300s` passed in full; this validates the in-flight caller-cancellation regression. CI results are ignored.
 
 ## Stage 2785 — Normalize cancellation during child document and CSS parsing (2026-12-24)
 
@@ -4951,5 +4951,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing` beside existing Child Frame navigation tests in `page_test.go`. The test re-enters navigation from the CSS import parser and checks the old attempt reports supersession while the replacement document remains committed.
 - [x] Keep the regression in the existing test file; no new test file was added.
 - [ ] Run the new focused test, the existing child-frame cancellation and supersession tests, and `go test ./... -json -timeout=300s` locally. No local Go execution is available in this environment; ignore CI results.
+
+**Progress:** 100%. The user subsequently reported `go test ./... -json -timeout=300s` passed in full; this validates the document/CSS parsing cancellation regression. CI results are ignored.
+
+
+## Stage 2786 — Preserve child navigation sequence semantics during parser-blocking script preparation (2026-12-24)
+
+- [x] Audit the child-frame parser-blocking classic-script preparation boundary after the resource and CSS cancellation work.
+- [x] Identify that `executeChildFrameParserScripts` can return after its navigation context was canceled by a reentrant resource observer, but the caller previously wrapped that cancellation as a generic script-execution error without consulting the Frame navigation sequence.
+- [x] Classify cancellation at the caller boundary with `frameNavigationCancellationError` before returning the script preparation error, preserving the distinction between caller cancellation and supersession.
+- [x] Add `TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch` alongside existing Child Frame navigation observer tests in `page_test.go`. It supersedes an old navigation from the external parser-blocking script's request observer and checks the replacement remains committed.
+- [x] Keep related coverage in `page_test.go`; no new test file was added.
+- [ ] Run the focused new test and existing child-frame script/navigation supersession tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after these latest commits. The user's passing result predates Stage 2786; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
 **Progress:** 80%. Production fix and regression are committed; local verification is pending.
