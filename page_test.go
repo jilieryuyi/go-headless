@@ -14599,9 +14599,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	if _, err := pageA1.Eval(context.Background(), `localStorage.removeItem('getItem')`); err != nil { t.Fatalf("clean up colliding Storage key: %v", err) }
 	if _, err = pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
-	value, err = pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
+	sharedValue, sharedErr := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
+	if sharedErr != nil { t.Fatal(sharedErr) }
+	if got := fmt.Sprint(sharedValue); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
 
 	// Each page owns a distinct JS Proxy, but same-origin pages share the
 	// underlying Storage area. Verify named properties, own-key enumeration,
