@@ -382,8 +382,17 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 	var bridge *jsDOMBridge
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
-		localStorage, storageErr := p.browserContext.LocalStorage(baseURL.String())
-		if storageErr != nil { return fmt.Errorf("goheadless: initialize page localStorage: %w", storageErr) }
+		var localStorage *Storage
+		if baseURL == nil {
+			// Standalone parser sessions have no document origin to partition
+			// localStorage by. Give this in-memory realm an isolated area rather
+			// than dereferencing a nil URL or inventing a shared origin.
+			localStorage = NewStorage()
+		} else {
+			var storageErr error
+			localStorage, storageErr = p.browserContext.LocalStorage(baseURL.String())
+			if storageErr != nil { return fmt.Errorf("goheadless: initialize page localStorage: %w", storageErr) }
+		}
 		sessionStorage := p.SessionStorage()
 		if sessionStorage == nil { return fmt.Errorf("goheadless: initialize page sessionStorage: page is closed") }
 		bridge = newJSDOMBridge(runtime, doc, localStorage, sessionStorage)
