@@ -1,12 +1,14 @@
 ## Stage 2769 — Audit Runtime-owner cleanup and shutdown state transitions (2026-12-24)
 
-- [ ] Trace the complete `pageRuntimeOwner` shutdown path: close initiation, queued/in-flight request handling, cleanup callback execution, panic containment, and `done` publication.
-- [ ] Verify `executing` is set and cleared on every callback exit path, including panic and repeated/concurrent close calls; distinguish callback execution from owner termination.
-- [ ] Review interactions with the Page mutation drainer so a stopped owner cannot strand queued notifications or permit dispatch while a replacement owner is active.
-- [ ] Add only missing regression coverage beside the existing Runtime-owner and mutation-drainer tests in `page_test.go`; do not create a new test file.
-- [ ] Run focused owner shutdown/drainer tests and `go test ./... -timeout=300s` locally after any source change. Ignore CI results.
+- [x] Trace the complete `pageRuntimeOwner` shutdown path: stop publication, in-flight callback completion, cleanup, pending-completion discard, and `done` publication.
+- [x] Verify callback-state handling across request, wake, completion apply/discard, cleanup, and shutdown discard paths. Preserve a previously active state for nested discard callbacks and contain callback panics.
+- [x] Review the Page mutation-drainer interaction: pending completions are discarded before `done` closes, and shutdown does not reopen owner work; existing drainer ownership checks remain unchanged.
+- [x] Add `TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting` beside the existing Runtime-owner tests in `page_test.go`; no new test file.
+- [ ] Run focused cleanup/shutdown-discard/drainer tests and `go test ./... -timeout=300s` locally. This editing environment has no local Go test runner; do not use CI results as a substitute.
 
-**Progress:** 0%. Planned follow-up after the latest full local suite passed. Begin with source/test audit; do not make speculative synchronization changes without a concrete uncovered state transition.
+**Progress:** 80%. Source audit found that shutdown-time completion discard callbacks ran on the owner goroutine after cleanup but without setting `executing`. Added a state-preserving callback wrapper and a deterministic regression that blocks the wake handler, queues a completion, initiates shutdown, then verifies the discard callback observes `executing=true` and the owner resets it before termination. Runtime verification remains pending.
+
+**Implementation commits:** `1a48de6` (callback-state fix), `8e5b2d7` (regression test).
 
 ---
 
