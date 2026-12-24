@@ -6065,3 +6065,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after the focused CSS group passes. Ignore all CI results.
 
 **Progress:** 67%. The targeted test is confirmed to be present in the existing CSS test file, and the two reported error-variable sites have been made explicit and committed to `main`. The supplied command only establishes a compile failure in the test runner's checkout; no local execution environment is available through the repository editing connection, so focused and full-suite validation remain pending. Do not treat CI status as validation.
+
+## Stage 2869 — :has() escaped relative-selector matching across sibling combinators (2026-12-24)
+
+- [x] Locate `TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators` in the existing root `css_test.go`; retain adjacent sibling, general sibling, and child-plus-adjacent-sibling cases together. No new test file is needed.
+- [x] Confirm the supplied command stops at package compilation with the same stale-checkout diagnostics (`javascript.go:459:9`, `:498:5`); the CSS test body does not execute.
+- [x] Re-fetch `main/javascript.go` after Stage 2868 and verify both diagnostics' source sites now use explicit `rejectionHandlerErr` and `runtimeNotifierErr` identifiers. The reported source lines therefore do not describe the current remote `main` file.
+- [x] Trace escaped identifiers in the fixture: CSS hexadecimal escapes decode `\\2B ` to the literal plus sign in the class name and `\\3E ` to the literal greater-than sign in the ID; the HTML parser decodes the `&gt;` attribute entity.
+- [x] Trace the adjacent-sibling branch through `matchesCSSRelativeSelector`: the final candidate compound is matched first, then `previousElementSibling` resolves the escaped class compound, and the final predecessor must be the :has() anchor.
+- [x] Trace the general-sibling branch: the `~` combinator enumerates previous element siblings and uses memoized selector states; the anchor is still required at synthetic part zero.
+- [x] Trace the nested child/adjacent chain: the `>` and `+` combinators are processed in reverse order and the chain terminates at the anchor. The expected body match is consistent with the fixture's `body > div > .child+item + #a>b` structure.
+- [ ] Synchronize the test-runner checkout to the latest `main` commit before rerunning; verify its branch, HEAD, and local `javascript.go` around the formerly reported lines. Preserve unrelated local work.
+- [ ] Run this test and the neighboring escaped sibling, relative-selector, and :has() boundary regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. The target test and its sibling-combinator matcher paths are present and statically consistent with the fixture. The repeated compile diagnostics are stale relative to the already-updated remote `main`; they do not establish a CSS matching failure. No speculative CSS production change was made. Checkout synchronization and executable focused/full-suite validation remain pending.
