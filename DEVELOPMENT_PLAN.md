@@ -7071,7 +7071,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Identify `syncFrameChildren` as a legacy, currently unreferenced alternate reconciliation implementation. Unlike the active `cancelDetachedFrameNavigations` helper, its inline cleanup checks only `frame.detached` before taking `frame.navigation.mu`, so it does not provide the same atomic tree-membership recheck. Confirmed it has no call sites in the current `page.go` source.
 - [x] Remove the unreferenced legacy `syncFrameChildren` implementation (72 lines). Repository code search returned no references, and the current `page.go` production call sites use `syncFrameTreeLocked` plus `cancelDetachedFrameNavigations`.
 - [x] Review both production `syncFrameTreeLocked` call sites: navigation commit and DOM-mutation reconciliation each pass the returned retired list to `cancelDetachedFrameNavigations` after releasing `jsMu`/`frameMu`. The test-only direct call checks origin preservation and does not exercise retirement.
-- [ ] Add/extend regression coverage in `page_test.go` for retained child Frame identity across parent DOM reconciliation, and for detached child Runtime retirement; run focused tests locally.
+- [x] Extend the existing `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go` to commit a child parser Runtime before a parent sibling insertion, then assert both Frame/session identity and that the Runtime owner's `done` channel remains open after reconciliation. Existing detach regressions continue to cover Runtime retirement.
 - [ ] Keep the lock order `frame.navigation.mu -> page.frameMu` consistent. Never call cancellation hooks or close a Runtime owner while holding `frameMu`.
 
 **Progress:** 60%. The active child-commit and Page-close paths converge on post-lock retirement, and the retirement helper performs the stronger attachment recheck under the Frame navigation mutex. Both production main-frame reconciliation call sites use the same retirement helper. The unreferenced legacy `syncFrameChildren` duplicate implementation has been removed to prevent future divergence. This cleanup is not established as the cause of the reported Runtime failures.
@@ -7332,3 +7332,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The child-frame cancellation and raster regression status is reconciled with the latest user-reported full-suite pass. The additional server-handler assertion remains in the existing `page_test.go`; no new test file was added.
 
 **Validation status:** User-reported: `go test ./... -json -timeout=300s` passed all tests on tested code revision `6a262bd463539c292e19ae3aab050c2e4c17aecb` (before this plan-only commit). This session did not independently execute Go tests. CI results are intentionally ignored.
+
+## Stage 2948 — Preserve committed child Runtime across parent DOM reconciliation (2026-12-25)
+
+- [x] Audit `reconcileFrameTreeAfterDOMMutation` and `cancelDetachedFrameNavigations`: reconciliation temporarily marks existing child Frames detached, rebuilds the connected tree, then rechecks actual attachment under `frame.navigation.mu -> frameMu` before cancellation/Runtime retirement.
+- [x] Confirm `TestPageFrameTreeTracksActiveDocumentMutations` already checks Frame identity for a retained iframe across sibling insertion, connected subtree reparenting, removal, and reinsertion.
+- [x] Extend that existing `page_test.go` test to first commit a child parser Runtime and then assert unrelated parent sibling insertion preserves the same parser session and leaves its Runtime owner's `done` channel open.
+- [x] Keep the regression in the existing Frame lifecycle test; no new test file.
+- [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` and adjacent child-frame Runtime retirement tests.
+- [ ] Run `go test ./... -json -timeout=300s` against the new test commit; ignore all CI results.
+
+**Progress:** 75%. Static source review confirms the post-reconciliation attachment recheck; the existing identity test now also protects a committed child Runtime from accidental retirement during an unrelated parent mutation. The new assertion has not yet been executed.
+
+**Validation status:** The user reported the full suite passed on the preceding code revision `c6f6816b4cbdee5549109c6441b34fc2afeaf7b7`; that run predates this test-only commit. The current assertion remains unverified until a focused/full Go test run is reported. This session cannot execute Go tests because it has no repository checkout. CI results are intentionally ignored.
