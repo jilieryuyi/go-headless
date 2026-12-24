@@ -2140,3 +2140,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If the focused test now reaches the intended assertions but fails, investigate async batch error classification/cancellation and preserve navigation-fatal resource-budget errors. Ignore all CI results.
 
 **本次状态：** 已修复测试夹具的 BrowserContext/localStorage 与 sessionStorage 初始化，并提交到 `main`；尚未声称测试通过。
+
+
+## 2026-12-24 — Microtask checkpoint test reports missing BrowserContext
+
+- [x] Inspect `TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts` in current remote `main`.
+- [x] Confirm the current fixture already initializes `BrowserContext` with a localStorage map and initializes page `sessionStorage` before constructing the navigation candidate and calling `executeDocumentScripts`.
+- [x] Confirm the current test still asserts the intended ordering: the first script queues a microtask, and the second script must observe that microtask's effect before it runs. The final Runtime state also checks the exact execution order.
+- [x] Compare the reported failure (localStorage initialization error at the execute call) with the current fixture: this failure cannot be explained by the checked-in Page setup in current `main`. Treat the report as a likely stale/different local source or test-binary snapshot; do not add a redundant fixture patch or alter production microtask scheduling.
+- [ ] Synchronize the local checkout to the latest `origin/main`, preserving and reviewing local modifications before any reset/rebase; rebuild the focused test binary from that exact checkout.
+- [ ] Re-run `TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts`. If it still fails, compare the compiled source and exact Page fixture, then investigate the actual new failure.
+- [ ] After the isolated test passes, run adjacent parser-script microtask/runtime-owner tests. Ignore all CI results.
+
+**本次状态：** 已完成远程源码核对；当前测试夹具已包含所需存储上下文，本次不重复修改测试或生产代码。测试行为验证待本地同步并重建后执行。
