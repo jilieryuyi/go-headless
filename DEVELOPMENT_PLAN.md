@@ -1,3 +1,16 @@
+## Stage 2702 — CSS relative :scope rewrite compile and token-boundary hardening (2026-12-24)
+
+- [x] Re-review Stage 2701 production source and catch an incorrectly escaped Go rune literal in the generated backslash checks; correct both occurrences to the valid single-backslash rune literal.
+- [x] Harden pseudo-name boundary detection to decode the next UTF-8 rune and treat CSS escapes as identifier continuation, preventing partial rewrites of names such as `:scopeé` or escaped suffixes.
+- [x] Add focused tests to the existing `css_test.go` for ordinary scope, escaped colon, hyphenated and Unicode identifier continuations, quoted attribute text, comments, and non-anchor rewriting.
+- [x] Keep all regression coverage in the existing CSS selector test file; no new test file.
+- [ ] Run `go test ./... -run 'TestCSS(HasScopeInsideNestedFunctionalPseudoClasses|RelativeScopeRewritePreservesIdentifierBoundaries)'` and the full CSS-related suite locally. Local checkout/test execution is unavailable in this session; ignore CI and do not claim executable success.
+- [ ] After local execution, review nested functional pseudo handling against the parser's exact tokenization behavior and resolve any newly exposed regressions.
+
+**Implementation progress:** compile-risk correction 100%; UTF-8/escape boundary hardening 100%; regression test authoring 100%; executable verification 0%. Stage remains in progress pending local Go tests.
+
+---
+
 ## Stage 2701 — CSS :has() nested :scope context preservation (2026-12-24)
 
 - [x] Audit relative-selector candidate matching and identify a concrete context bug: the old anchor handling removed the first literal `:scope` substring from a compound, so `:is(:scope)`, `:where(:scope)`, and `:not(:scope)` were not evaluated with the `:has()` anchor as their scope.
