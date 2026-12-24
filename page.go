@@ -2909,40 +2909,39 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 	if p == nil || owner == nil {
 		return
 	}
-	for owner.executing.Load() {
-		select {
-		case <-owner.done:
-			// Navigation may have installed a replacement owner before the
-			// retired owner finished shutting down. Transfer this waiter to
-			// the replacement if it is already executing; draining against
-			// that active Runtime could otherwise overtake its mutations.
-			p.ownerMu.Lock()
-			currentOwner := p.jsOwner
-			p.ownerMu.Unlock()
-			if currentOwner != nil && currentOwner != owner && currentOwner.executing.Load() {
-				owner = currentOwner
-				continue
+	for {
+		if owner.executing.Load() {
+			select {
+			case <-owner.done:
+				// The owner may have been replaced more than once while this
+				// waiter was pending. Re-evaluate Page ownership below rather
+				// than assuming the first replacement is still current.
+			case <-time.After(time.Millisecond):
 			}
-			// No replacement Runtime is currently executing. Release the
-			// scheduling marker and drain the notifications retained across
-			// the owner handoff.
-			p.changeMu.Lock()
-			p.pendingChangeDispatch = false
-			p.changeMu.Unlock()
-			p.flushPendingChanges()
-			return
-		case <-time.After(time.Millisecond):
+			continue
 		}
+
+		// Re-check the current owner whenever the observed owner becomes
+		// idle. A second navigation can replace it while this waiter is
+		// attached to the first replacement.
+		p.ownerMu.Lock()
+		currentOwner := p.jsOwner
+		p.ownerMu.Unlock()
+		if currentOwner != nil && currentOwner != owner && currentOwner.executing.Load() {
+			owner = currentOwner
+			continue
+		}
+
+		// No current Runtime owner is executing. Release the scheduling
+		// marker and drain the notifications retained across owner handoffs.
+		p.changeMu.Lock()
+		p.pendingChangeDispatch = false
+		p.changeMu.Unlock()
+		p.flushPendingChanges()
+		return
 	}
-	p.flushPendingChanges()
 }
 
-// flushPendingChanges drains the per-mutation queue in order. A single host
-// drainer owns the queue across observer callbacks; re-entrant Eval calls may
-// enqueue more changes, but their nested drain attempt returns and the active
-// drainer picks those changes up after the callback returns. Queue-empty and
-// ownership release are performed atomically under changeMu so a concurrent
-// producer either joins this drain or schedules the next one.
 func (p *Page) flushPendingChanges() {
 	if p == nil {
 		return
