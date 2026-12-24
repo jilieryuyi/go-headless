@@ -2973,7 +2973,7 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 		// if a replacement owner appeared while the previous one became idle.
 		p.ownerMu.Lock()
 		latestOwner := p.jsOwner
-		if latestOwner != owner || (latestOwner != nil && latestOwner.executing.Load()) {
+		if latestOwner != nil && (latestOwner != owner || latestOwner.executing.Load()) {
 			if latestOwner != nil {
 				owner = latestOwner
 			}
