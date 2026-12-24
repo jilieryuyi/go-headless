@@ -15467,3 +15467,71 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		t.Fatalf("child resource errors = %v, want one HTTP 404 image error", resourceErrors)
 	}
 }
+
+
+// Stage 2737: canceled child CSS imports must not notify observers after their
+// owning Frame is detached or the Page is closed.
+func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *testing.T) {
+	for _, action := range []string{"detach", "close"} {
+		t.Run(action, func(t *testing.T) {
+			importStarted := make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/parent":
+					_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+				case "/child":
+					_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body>child</body></html>"))
+				case "/child.css":
+					w.Header().Set("Content-Type", "text/css")
+					_, _ = w.Write([]byte("@import url('/nested.css'); p { color: red; }"))
+				case "/nested.css":
+					close(importStarted)
+					<-r.Context().Done()
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+
+			browser, err := New()
+			if err != nil { t.Fatal(err) }
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil { t.Fatal(err) }
+			if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+			child := page.MainFrame().Children()[0]
+
+			var observed []string
+			page.OnRequest(func(request *http.Request, _ *http.Response) {
+				if request.URL != nil { observed = append(observed, request.URL.Path) }
+			})
+			navigationResult := make(chan error, 1)
+			go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/child") }()
+			select {
+			case <-importStarted:
+			case <-time.After(2 * time.Second):
+				t.Fatal("nested child stylesheet import did not start")
+			}
+
+			switch action {
+			case "detach":
+				if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+					t.Fatalf("detach child frame: %v", err)
+				}
+			case "close":
+				if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+			}
+			select {
+			case err := <-navigationResult:
+				if err == nil { t.Fatal("child navigation succeeded after its import was canceled") }
+			case <-time.After(2 * time.Second):
+				t.Fatal("canceling child import did not unblock navigation")
+			}
+			for _, path := range observed {
+				if path == "/nested.css" {
+					t.Fatalf("canceled nested import was delivered to OnRequest: %v", observed)
+				}
+			}
+		})
+	}
+}
