@@ -1051,7 +1051,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			if synchronous {
 				page.notifyChangeSync(document)
 			} else {
-				page.notifyChange(document)
+				// Child Runtime callbacks must not synchronously wait for the
+				// Page jsMu: frame-tree reconciliation can hold jsMu while
+				// retiring this very child Runtime owner.
+				go page.notifyChange(document)
 			}
 		},
 		rejectionHandler: page.unhandledPromiseRejectionHandler,

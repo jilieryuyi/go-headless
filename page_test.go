@@ -15815,6 +15815,85 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 }
 
+func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><p id="target">before</p></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child: %v", err)
+	}
+	session := child.parserSession
+	if session == nil || session.owner == nil {
+		t.Fatal("child frame has no committed Runtime owner")
+	}
+	target := child.Document().QuerySelector("#target")
+	if target == nil {
+		t.Fatal("child mutation target not found")
+	}
+
+	// Holding the Page lock models frame-tree reconciliation. A child Runtime
+	// mutation must return without waiting for that lock, otherwise reconciliation
+	// can wait forever while closing the child owner.
+	page.jsMu.Lock()
+	started := make(chan struct{})
+	result := make(chan error, 1)
+	go func() {
+		_, err := session.owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			close(started)
+			return nil, target.SetTextContent("after")
+		})
+		result <- err
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		page.jsMu.Unlock()
+		t.Fatal("child Runtime mutation did not start")
+	}
+
+	var mutationErr error
+	stalled := false
+	select {
+	case mutationErr = <-result:
+	case <-time.After(500 * time.Millisecond):
+		stalled = true
+	}
+	page.jsMu.Unlock()
+	if stalled {
+		select {
+		case mutationErr = <-result:
+		case <-time.After(2 * time.Second):
+			t.Fatal("child Runtime owner remained blocked after Page lock release")
+		}
+		t.Fatal("child Runtime mutation blocked waiting for Page jsMu")
+	}
+	if mutationErr != nil {
+		t.Fatalf("child Runtime mutation: %v", mutationErr)
+	}
+	if got := target.TextContent(); got != "after" {
+		t.Fatalf("child textContent = %q, want after", got)
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
