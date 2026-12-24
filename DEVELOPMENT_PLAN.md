@@ -1,3 +1,19 @@
+## Stage 2699 — CSS import cache, redirect canonicalization, and recursion-limit audit (2026-12-24)
+
+- [x] Trace `expandStylesheetImports` URL keys: fragment-free absolute URL keys deduplicate fragment variants while preserving the original import positions in the expanded cascade.
+- [x] Verify independent imports at each level are fetched as a bounded batch; successful responses are retained/notified in source order before an earlier sibling failure is returned.
+- [x] Verify recursive expansion uses a navigation-scoped cache shared across top-level, embedded, and parser-blocking stylesheets; duplicate imports reuse expansion but append cloned source segments at each cascade position.
+- [x] Verify redirect aliases must each be fetched to learn their final URL, after which canonical expansion and nested import traversal are reused; source URL segments remain cloned for correct relative URL resolution and rule provenance.
+- [x] Verify cycle detection checks both requested and redirected final URLs against the active ancestor set; redirect-to-ancestor cycles are skipped without recursive expansion.
+- [x] Verify applicable imports enforce nesting depth before cache reuse and count limits on unique uncached request keys; fragment aliases and duplicate siblings do not inflate network/import counts.
+- [x] Cross-check `page_pipeline_test.go` coverage for nested imports, shared navigation byte budget, max/over-max depth, max/over-max count, cached-import depth bypass, fragment deduplication, shared top-level cache, redirect canonical cache, and redirect-to-ancestor cycle.
+- [x] No concrete defect established by source and regression assertion review; retain existing grouped pipeline tests and avoid speculative changes.
+- [ ] Execute the CSS import/cache/budget regression group locally and then the complete navigation pipeline and package suites when a local checkout is available.
+
+**Implementation progress:** import expansion/cache audit 100%; redirect/cycle/depth/count audit 100%; existing regression cross-check 100%; executable verification 0% (local checkout/network blocker remains; CI ignored and no test pass is claimed).
+
+---
+
 ## Stage 2698 — Navigation intent, commit linearization, and observer supersession audit (2026-12-24)
 
 - [x] Trace valid-navigation intent linearization: reject invalid/already-canceled contexts before sequence changes; recheck cancellation under `navigation.mu`; increment sequence and publish the new cancel function atomically.
