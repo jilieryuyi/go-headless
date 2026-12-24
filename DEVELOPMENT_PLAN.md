@@ -6880,3 +6880,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. A follow-up review corrected callsite capture to occur before entering sync.Once, ensuring the recorded frame is the actual close caller rather than sync.Once internals. The prior static audit could not prove which explicit owner.close() call won the shutdown race. This stage adds synchronized, first-writer-only provenance at the actual stop boundary and threads it into the exact errors emitted by the failing async parser paths. The instrumentation is diagnostic, not the final lifecycle fix; no close is suppressed and no event-loop error is converted into success.
 
 **Current validation:** GitHub's file API was used to update main, but it cannot execute Go tests. The local test output supplied by the user predates these diagnostic commits, so the newly enriched error has not yet been observed. Do not mark the regression fixed until a local run confirms the caller and all targeted tests pass.
+
+
+## Stage 2918 — Investigate full-suite timeout after Runtime-owner diagnostics (2026-12-25)
+
+- [x] Re-read the latest main implementation of pageRuntimeOwner.run/close, parser-session initialization/cleanup, runtimeJobNotifier, and browserEventLoop.close.
+- [x] Confirm cleanup closes the parser event loop only from the Runtime owner's cleanup handler; the notifier close waits for any in-flight notifier callback by taking its mutex.
+- [x] Confirm browserEventLoop is navigation-goroutine-owned and intentionally has no internal worker goroutines/locks; task enqueue and close are expected to be serialized by the Runtime owner callback boundary.
+- [x] Confirm the reported 5m15s harness timeout is a distinct diagnostic state from the earlier three deterministic parser-script failures; the supplied output does not identify the package/test active at timeout or include Go's timeout goroutine dump.
+- [ ] Obtain the timed-out test name/package and the goroutine dump (or run the full command with -timeout=300s and preserve stderr) to identify the blocked wait edge. Do not infer a deadlock location from the timeout alone.
+- [ ] Run package-level tests serially to isolate the first hanging package, then bisect tests within that package; preserve the exact command and final running-test name.
+- [ ] If the hang is in Runtime-owner cleanup, inspect callback/notifier/owner close lock ordering and add a bounded regression in the existing test file for that subsystem. If elsewhere, update the plan with the actual wait graph before changing code.
+- [ ] Re-run targeted parser-blocking async tests, TestNavigateWaitsForAsyncScriptsBeforeWindowLoad, then go test ./... -json -timeout=300s locally. Ignore CI outcomes.
+
+**Progress:** 30%. Static audit confirms the event-loop close path is part of the owner cleanup callback and the notifier is quiesced before event-loop state is released. This does not establish that cleanup is the cause of the full-suite timeout. The timeout report has no package/test identity or goroutine stack, so a production change now would be speculative. The next required artifact is the Go timeout stack or the last test/package emitted before the harness killed the command.
+
+**Validation status:** No local Go runtime or checkout execution is available through the GitHub file interface used for main-branch edits. No test pass is claimed. The user's latest full-suite timeout is recorded as the current blocker; prior CI data remains intentionally ignored.
