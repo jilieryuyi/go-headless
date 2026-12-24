@@ -1,3 +1,16 @@
+## Stage 2763 — Follow repeated Runtime-owner replacements while draining Page mutations (2026-12-24)
+
+- [x] Inspect the existing regression in `page_test.go`: a queued notification must remain deferred while the first and second replacement Runtime owners are executing, then dispatch when the second owner becomes idle.
+- [x] Trace the handoff logic in `Page.flushPendingChangesAfterOwner`: it waited on the previously observed owner before refreshing the Page's current owner, leaving the drainer dependent on stale-owner wait behavior.
+- [x] Reorder the drainer to refresh `Page.jsOwner` before each wait, follow each replacement, and revalidate the owner identity/execution state while holding `ownerMu` before clearing the pending-dispatch marker.
+- [x] Preserve the existing single notification queue and `changeDispatchRunning` callback serialization; keep all related tests in `page_test.go`.
+- [ ] Run `TestPageMutationDrainerFollowsRepeatedReplacementOwners` locally with `-count=1`.
+- [ ] Run adjacent Page mutation drainer/observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
+- [ ] Inspect any remaining failure for lock-order or owner-publication races before expanding the change.
+
+**Progress:** 67% implementation. The drainer now follows the current owner at the beginning of every wait cycle and validates the latest published owner before draining. Changes are committed; focused and full local test verification remain pending.
+
+---
 ## Stage 2762 — Remove Runtime-safe iframe facade URL self-deadlock (2026-12-24)
 
 - [x] Analyze the supplied timeout stack: `Page.Eval` holds `jsMu`; the iframe `contentDocument` accessor calls `WindowProxy.URL`; the main-frame path reaches `Page.URL` and attempts to lock `jsMu` recursively.
