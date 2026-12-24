@@ -6,6 +6,7 @@ import (
 	"image"
 	"net/url"
 	"strings"
+	"sync"
 	"unicode"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
@@ -39,6 +40,8 @@ func (d *Document) setBackgroundImageResource(node *xhtml.Node, decoded image.Im
 type Document struct {
 	root *xhtml.Node
 	onChange func()
+	observerMu sync.RWMutex
+	mutationObserver func()
 	externalStyleSheets map[*xhtml.Node]string
 	parsedStyleSheets map[*xhtml.Node][]cssRule
 	stylesheetBaseURLs map[*xhtml.Node]*url.URL
@@ -1098,8 +1101,31 @@ func (e *Element) RemoveAttribute(name string) {
 	if len(attrs) != originalLength { e.notifyChange() }
 }
 
+func (d *Document) setMutationObserver(observer func()) {
+	if d == nil {
+		return
+	}
+	d.observerMu.Lock()
+	d.mutationObserver = observer
+	d.observerMu.Unlock()
+}
+
 func (d *Document) notifyChange() {
-	if d != nil && d.onChange != nil { d.onChange() }
+	if d == nil {
+		return
+	}
+	// onChange remains a document-local hook for parser/runtime internals.
+	// Page observers have independent synchronization and are never invoked
+	// while observerMu is held.
+	if d.onChange != nil {
+		d.onChange()
+	}
+	d.observerMu.RLock()
+	observer := d.mutationObserver
+	d.observerMu.RUnlock()
+	if observer != nil {
+		observer()
+	}
 }
 
 func (e *Element) notifyChange() {
