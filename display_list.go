@@ -82,8 +82,10 @@ func (d *Document) DisplayList(viewportWidth, viewportHeight int) (*DisplayList,
 	}
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
+	imageResources := d.imageResourcesSnapshot()
+	backgroundImageResources := d.backgroundImageResourcesSnapshot()
 	for _, box := range boxes {
-		appendLayoutPaintCommands(list, box, rules, d.imageResources, d.backgroundImageResources)
+		appendLayoutPaintCommands(list, box, rules, imageResources, backgroundImageResources)
 	}
 	return list, nil
 }
@@ -101,8 +103,10 @@ func (d *Document) DisplayListWithTextShaper(viewportWidth, viewportHeight int, 
 	}
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
+	imageResources := d.imageResourcesSnapshot()
+	backgroundImageResources := d.backgroundImageResourcesSnapshot()
 	for _, box := range boxes {
-		appendLayoutPaintCommandsWithText(list, box, rules, d.imageResources, d.backgroundImageResources)
+		appendLayoutPaintCommandsWithText(list, box, rules, imageResources, backgroundImageResources)
 	}
 	return list, nil
 }
