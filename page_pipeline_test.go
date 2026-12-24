@@ -9837,13 +9837,10 @@ func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *tes
 
 
 func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
-		unhandledPromiseRejectionHandler: func(any) {
-			panic("host rejection callback failure")
-		},
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-promise-isolation-test")
+	page.pipeline.fetcher = &recordingScriptFetcher{}
+	page.unhandledPromiseRejectionHandler = func(any) {
+		panic("host rejection callback failure")
 	}
 	baseURL, err := url.Parse("https://example.test/index.html")
 	if err != nil {
