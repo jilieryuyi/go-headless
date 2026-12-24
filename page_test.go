@@ -14828,6 +14828,12 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 			if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok) }
 		}
 	}
+	// The final preventExtensions regression case intentionally clears the
+	// shared area. Seed two keys specifically for the following delete/length
+	// assertions so they test deletion rather than the previous case's cleanup.
+	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
+		t.Fatalf("seed Storage keys for named-property deletion: %v", err)
+	}
 	if _, err := page.Eval(context.Background(), `delete localStorage.alpha; 'alpha' in localStorage`); err != nil {
 		t.Fatalf("delete Storage named property: %v", err)
 	}
@@ -14964,7 +14970,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenClear, Object.getOwnPropertyDescriptor(localStorage, 'frozenClear').value, localStorage.length].join(':')`)
 	if err != nil { t.Fatalf("read cleared frozen Storage property: %v", err) }
-	if got, want := fmt.Sprint(value), "undefined:undefined:0"; got != want {
+	if got, want := fmt.Sprint(value), "::0"; got != want {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
 	}
 
