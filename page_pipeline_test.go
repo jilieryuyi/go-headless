@@ -920,12 +920,16 @@ func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) 
 	pipeline := newPagePipeline(client, "pipeline-test")
 	pipeline.maxNavigationBytes = int64(len(html) + len(stylesheet) - 1)
 	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
+	previous := page.Document()
+	if previous == nil {
+		t.Fatal("new Page did not initialize its initial document")
+	}
 	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
 		t.Fatal("Navigate succeeded after aggregate HTML+stylesheet bytes exceeded the navigation budget")
 	}
-	if page.Document() != nil {
-		t.Fatal("over-budget stylesheet candidate unexpectedly committed")
+	if got := page.Document(); got != previous {
+		t.Fatal("over-budget stylesheet navigation replaced the previously active document")
 	}
 }
 
