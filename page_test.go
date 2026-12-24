@@ -14349,3 +14349,44 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 	if _, err := page.Eval(context.Background(), "sessionStorage.clear(); sessionStorage.length"); err != nil { t.Fatal(err) }
 	if page.SessionStorage().Length() != 0 { t.Fatal("JavaScript clear did not update Go SessionStorage") }
 }
+
+
+func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	contextA, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	defer contextA.Close()
+	contextB, err := browser.NewContext()
+	if err != nil { t.Fatal(err) }
+	defer contextB.Close()
+	pageA1, err := contextA.NewPage()
+	if err != nil { t.Fatal(err) }
+	pageA2, err := contextA.NewPage()
+	if err != nil { t.Fatal(err) }
+	pageB, err := contextB.NewPage()
+	if err != nil { t.Fatal(err) }
+	for _, page := range []*Page{pageA1, pageA2, pageB} {
+		if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	}
+	if _, err := pageA1.Eval(context.Background(), "localStorage.setItem('shared', 'context-a'); sessionStorage.setItem('private', 'page-a1')"); err != nil { t.Fatal(err) }
+	for _, check := range []struct{ page *Page; source, want string }{
+		{pageA2, "localStorage.getItem('shared')", "context-a"},
+		{pageA2, "sessionStorage.getItem('private')", "null"},
+		{pageB, "localStorage.getItem('shared')", "null"},
+		{pageB, "sessionStorage.getItem('private')", "null"},
+	} {
+		value, err := check.page.Eval(context.Background(), check.source)
+		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
+		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
+	}
+	if _, err := pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated')"); err != nil { t.Fatal(err) }
+	value, err := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
+}
