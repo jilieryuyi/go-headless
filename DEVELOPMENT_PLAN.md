@@ -2395,3 +2395,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the same BrowserContext fixture audit to adjacent early navigation tests: migrated the external-stylesheet cascade, stylesheet HTTP failure, shared navigation-byte budget, nested CSS import, CSS-import byte-budget, and non-fatal image-resource navigation tests to `newInitializedPipelineTestPage`. Custom pipeline settings/hooks are reassigned after page initialization; explicit user-agent strings are retained. Also fixed `TestNavigateFailsAfterParserBlockingScriptException` as recorded above. Production code unchanged. Go tests not run in this GitHub editing session; validation pending; CI results ignored.
 
 - [x] Triage `TestNavigateKeepsActiveDocumentWhenNextStylesheetFails`: current `main` already creates its page with `newInitializedPipelineTestPage(t, client, "css-failure-transaction-test")` before the initial navigation. The report points to line 4204 while the current test is around line 4220 and its initialized fixture around 4237, so this result is consistent with a stale runner checkout/test binary. No further source change is warranted; sync `main` and rebuild before rerunning. Go test validation pending; CI results ignored.
+
+
+## 2026-12-24 — Non-fatal image navigation report predates initialized-page fixture
+
+- [x] Inspect the supplied `TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors` failure and locate the exact test in current `main`.
+- [x] Verify current test fixture: it calls `newInitializedPipelineTestPage(t, client, "image-pipeline-test")`, not a manually constructed `Page`.
+- [x] Verify the shared helper creates a real Browser with `New(WithHTTPClient(client))`, obtains the Page through `browser.NewPage()`, installs the custom pipeline only after Page initialization, and registers `browser.Close()` with `t.Cleanup`.
+- [x] Verify the production construction path: `New` creates and stores a default `BrowserContext`; `Browser.NewPage` delegates to that context; `BrowserContext.NewPage` assigns `browserContext`, context-owned HTTP client, and session storage to the Page.
+- [x] Compare timestamps: the supplied failing run started at 2026-12-24 14:40 +08:00, while the current fixture normalization and latest plan-triage commits landed around 15:14 +08:00. The report therefore predates the current initialized fixture and is not evidence that the current helper still omits BrowserContext.
+- [ ] Rebuild from the exact latest `main` revision and rerun this test. If it still fails, inspect the fresh binary's source revision and trace why `Page.browserContext` becomes nil before parser-session localStorage initialization; do not change image-resource behavior unless the test reaches those assertions.
+- [ ] After the focused test passes, run adjacent image-resource and navigation non-fatal-resource tests from the same `page_pipeline_test.go` module batch. Ignore CI results.
+
+**本次状态：** 已确认当前 `main` 的目标测试已使用完整 Browser/BrowserContext 初始化 helper，且 helper 的生产构造路径会为 Page 设置非空 `browserContext`。失败报告时间早于这次夹具修复，因此归类为旧测试快照/二进制报告；没有重复修改夹具或生产图片加载逻辑。远程 GitHub 编辑环境无法执行 Go 测试，fresh checkout/build 后验证仍未完成。
