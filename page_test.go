@@ -14969,7 +14969,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenClear'); return [localStorage.frozenClear, d.value, d.enumerable, localStorage.getItem('frozenClear')].join(':'); })()`)
 	if err != nil { t.Fatalf("inspect detached Storage property after backing recreation: %v", err) }
-	if got, want := fmt.Sprint(value), "undefined:undefined:false:recreated-after-descriptor-change"; got != want {
+	if got, want := fmt.Sprint(value), "::false:recreated-after-descriptor-change"; got != want {
 		t.Fatalf("removed Storage property after descriptor change = %q, want %q", got, want)
 	}
 
