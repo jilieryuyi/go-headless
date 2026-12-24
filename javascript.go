@@ -2092,7 +2092,12 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		},
 		Set: func(_ *headlessjs.Object, property string, value headlessjs.Value, _ headlessjs.Value) bool {
 			if hasOwnString(property) {
-				return target.Set(property, value) == nil
+				if err := target.Set(property, value); err != nil { return false }
+				if descriptor, ok := materializedDescriptors[property]; ok && descriptor.Writable == headlessjs.FLAG_TRUE {
+					descriptor.Value = value
+					materializedDescriptors[property] = descriptor
+				}
+				return true
 			}
 			storage.SetItem(property, value.String())
 			return true
@@ -2121,7 +2126,27 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			}
 		},
 		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
-			if hasOwnString(property) || descriptor.IsAccessor() { return false }
+			if descriptor.IsAccessor() { return false }
+			if current, materialized := materializedDescriptors[property]; materialized {
+				// Non-configurable target properties may still receive compatible
+				// partial data-descriptor updates. Keep the descriptor cache in
+				// sync with the target value and reject invariant-breaking changes.
+				if descriptor.Configurable == headlessjs.FLAG_TRUE { return false }
+				if descriptor.Enumerable != headlessjs.FLAG_NOT_SET && descriptor.Enumerable != current.Enumerable { return false }
+				if current.Writable == headlessjs.FLAG_FALSE && descriptor.Writable == headlessjs.FLAG_TRUE { return false }
+				value := current.Value
+				if descriptor.Value != nil {
+					if current.Writable == headlessjs.FLAG_FALSE && !descriptor.Value.SameAs(current.Value) { return false }
+					value = descriptor.Value
+				}
+				writable := current.Writable
+				if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
+				if err := target.DefineDataProperty(property, value, writable == headlessjs.FLAG_TRUE, current.Enumerable == headlessjs.FLAG_TRUE, false); err != nil { return false }
+				current.Value, current.Writable = value, writable
+				materializedDescriptors[property] = current
+				return true
+			}
+			if hasOwnString(property) { return false }
 			if descriptor.Configurable == headlessjs.FLAG_TRUE {
 				if descriptor.Value == nil {
 					_, exists := storage.GetItem(property)
