@@ -15854,6 +15854,37 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	default:
 		t.Fatal("replaced child parser Runtime owner is still running")
 	}
+
+	// An unrelated parent-document mutation rebuilds the Frame tree. The
+	// retained iframe must keep its committed Runtime and active browsing
+	// context rather than being retired with the temporarily detached nodes.
+	secondSession := child.parserSession
+	if secondSession == nil || secondSession.owner == nil {
+		t.Fatal("replacement child parser Runtime is missing its owner")
+	}
+	secondOwnerDone := secondSession.owner.done
+	sibling, err := page.Document().CreateElement("div")
+	if err != nil {
+		t.Fatalf("create unrelated parent sibling: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(sibling); err != nil {
+		t.Fatalf("append unrelated parent sibling: %v", err)
+	}
+	if children := page.MainFrame().Children(); len(children) != 1 || children[0] != child {
+		t.Fatalf("retained child Frame identity changed after sibling mutation: children=%d same=%v", len(children), len(children) == 1 && children[0] == child)
+	}
+	if child.IsDetached() {
+		t.Fatal("retained child Frame was marked detached after unrelated parent mutation")
+	}
+	if child.parserSession != secondSession || child.runtimeCancel == nil {
+		t.Fatal("unrelated parent mutation replaced or retired the retained child parser Runtime")
+	}
+	select {
+	case <-secondOwnerDone:
+		t.Fatal("unrelated parent mutation closed the retained child Runtime owner")
+	default:
+	}
+
 	if err := page.Document().QuerySelector("body").RemoveChild(iframe); err != nil {
 		t.Fatalf("remove iframe: %v", err)
 	}
