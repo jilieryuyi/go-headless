@@ -2198,40 +2198,36 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				return true
 			}
 			if !target.IsExtensible() { return false }
-			if descriptor.Configurable == headlessjs.FLAG_TRUE {
-				if descriptor.Value == nil {
-					_, exists := storage.GetItem(property)
-					return exists
-				}
-				storage.SetItem(property, descriptor.Value.String())
+
+			// A virtual Storage property begins as a configurable, writable,
+			// enumerable data property. Apply partial descriptors against that
+			// current shape instead of treating omitted flags as false.
+			existingValue, exists := storage.GetItem(property)
+			value := headlessjs.Value(headlessjs.Undefined())
+			writable, enumerable, configurable := headlessjs.FLAG_FALSE, headlessjs.FLAG_FALSE, headlessjs.FLAG_FALSE
+			if exists {
+				value = b.runtime.ToValue(existingValue)
+				writable, enumerable, configurable = headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE
+			}
+			if descriptor.Value != nil { value = descriptor.Value }
+			if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
+			if descriptor.Enumerable != headlessjs.FLAG_NOT_SET { enumerable = descriptor.Enumerable }
+			if descriptor.Configurable != headlessjs.FLAG_NOT_SET { configurable = descriptor.Configurable }
+
+			// Keep ordinary Storage data properties virtual. Any descriptor
+			// that changes their default attributes is materialized on target,
+			// where the engine can enforce the resulting descriptor exactly.
+			if writable == headlessjs.FLAG_TRUE && enumerable == headlessjs.FLAG_TRUE && configurable == headlessjs.FLAG_TRUE {
+				storage.SetItem(property, value.String())
 				return true
 			}
-
-			// Non-configurable properties must exist on the ordinary Proxy
-			// target. Materialize them there and retain the completed data
-			// descriptor so getOwnPropertyDescriptor reports the same shape.
-			value := descriptor.Value
-			writable := descriptor.Writable
-			enumerable := descriptor.Enumerable
-			if existing, exists := storage.GetItem(property); exists {
-				// A Storage-backed named property starts as a writable,
-				// enumerable, configurable data property. Preserve omitted
-				// descriptor fields when converting it to a target-owned property.
-				if value == nil { value = b.runtime.ToValue(existing) }
-				if writable == headlessjs.FLAG_NOT_SET { writable = headlessjs.FLAG_TRUE }
-				if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_TRUE }
-			} else if value == nil {
-				value = headlessjs.Undefined()
-			}
-			if writable == headlessjs.FLAG_NOT_SET { writable = headlessjs.FLAG_FALSE }
-			if enumerable == headlessjs.FLAG_NOT_SET { enumerable = headlessjs.FLAG_FALSE }
-			if err := target.DefineDataProperty(property, value, writable, headlessjs.FLAG_FALSE, enumerable); err != nil {
+			if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil {
 				return false
 			}
 			storage.RemoveItem(property)
 			materializedDescriptors[property] = headlessjs.PropertyDescriptor{
 				Value: value, Writable: writable,
-				Enumerable: enumerable, Configurable: headlessjs.FLAG_FALSE,
+				Enumerable: enumerable, Configurable: configurable,
 			}
 			return true
 		},
