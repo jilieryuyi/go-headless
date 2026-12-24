@@ -735,10 +735,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Install the Page observer afterwards: OnChange observes mutations made
 	// against the active document, not the initial HTML parser's construction.
 	parserExecution.commitChanges()
-	// Keep one Page-owned observer on the active Document. DOM mutations
-	// notify Page.OnChange through notifyChange, which queues Runtime-time
-	// changes for deterministic dispatch after Eval releases jsMu.
-	doc.setMutationObserver(func() { p.notifyChange(doc) })
+	// The parser session already wires Document.onChange to Page.notifyChange.
+	// Installing a second mutation observer here would dispatch every active
+	// document mutation twice.
 	// OnChange callbacks, Page.Close, or a newer navigation may retire this
 	// committed realm while the previous Runtime owner is shutting down. The
 	// commit remains successful, but retired realms must not receive load work.
