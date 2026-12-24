@@ -14590,10 +14590,31 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
-	if _, err := pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated')"); err != nil { t.Fatal(err) }
+	if _, err := pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
 	value, err := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
+
+	// Each page owns a distinct JS Proxy, but same-origin pages share the
+	// underlying Storage area. Verify named properties, own-key enumeration,
+	// and descriptors observe mutations made through another page's proxy.
+	value, err = pageA1.Eval(context.Background(), `(() => {
+		const d = Object.getOwnPropertyDescriptor(localStorage, 'added');
+		return [localStorage.shared, localStorage.added,
+			Object.keys(localStorage).includes('added'), d && d.value,
+			localStorage.length].join(':');
+	})()`)
+	if err != nil { t.Fatalf("read cross-page Storage properties: %v", err) }
+	if got, want := fmt.Sprint(value), "updated:from-page-a2:true:from-page-a2:2"; got != want {
+		t.Fatalf("cross-page Storage properties = %q, want %q", got, want)
+	}
+
+	if _, err := pageA2.Eval(context.Background(), "localStorage.removeItem('shared')"); err != nil { t.Fatal(err) }
+	value, err = pageA1.Eval(context.Background(), `[localStorage.shared, 'shared' in localStorage, Object.keys(localStorage).includes('shared'), localStorage.length].join(':')`)
+	if err != nil { t.Fatalf("observe cross-page Storage removal: %v", err) }
+	if got, want := fmt.Sprint(value), "undefined:false:false:1"; got != want {
+		t.Fatalf("cross-page Storage removal = %q, want %q", got, want)
+	}
 }
 
 
