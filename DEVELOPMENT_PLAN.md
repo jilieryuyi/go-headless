@@ -1,3 +1,17 @@
+## Stage 2727 — Re-audit the reported CSS selector failure against the latest main sources (2026-12-24)
+
+- [x] Refresh the plan from `main`; the latest repository commit visible in the commit history is `39c804692d86a238a85140407e93111becd0a48b` (the immediately preceding source/test commits are `114b6cb727dc59d278e44720b23b8c7ea97ad2fd` and `cc8ea9fa817e710bb0660ac57e936e2b885d1865`).
+- [x] Fetch the current `css_test.go` and confirm its blob is `3d091cf46dc50a7833ac82e3e559dc69ea8960ef`; it contains `TestParseCSSRejectsInvalidTopLevelSelectorBranches` and does not contain the reported legacy `TestParseCSSRecoversValidTopLevelSelectorBranches`.
+- [x] Fetch the current `css.go` and confirm its blob is `0db6deb82d9de64e1a616494f7ba0368613970ae`; both `parseCSS` and `findCSSMatch` use `parseCSSUnforgivingSelectorList`, while `:is()`/`:where()` retain their separate forgiving parsing path.
+- [x] Reconcile the latest supplied failure signature naming `TestParseCSSRecoversValidTopLevelSelectorBranches/empty_trailing_branch`: that test name cannot originate from the current fetched `css_test.go`. This is evidence of a stale checkout or cached test binary, not evidence that the current strict parser regressed.
+- [ ] Request a fresh local test build from the exact current `main` revision and capture the complete output for all failures. Do not infer the other five failure names from the truncated report.
+- [ ] If the fresh run still reports a selector recovery test, capture its checkout SHA and the actual test source before changing production code. If it uses the current source, investigate the real assertion and add/update coverage in `css_test.go` only.
+- [ ] Continue with the next non-stale failure from the complete fresh run; keep module tests grouped in existing files and ignore all CI results.
+
+**Progress:** current CSS source/test audit 100%; reported legacy test/source mismatch established 100%; fresh local Go execution 0%; remaining five failure cases untriaged. No production-code change is justified by the stale test name alone.
+
+---
+
 ## Stage 2726 — Verify repeated stale stylesheet-selector test report (2026-12-24)
 
 - [x] Re-read the current `main` HEAD: `114b6cb727dc59d278e44720b23b8c7ea97ad2fd`.
@@ -3845,14 +3859,3 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Follow up on `TestPageEvalRuntimeRecoversAfterContextCancellation`: an active Eval persists the DOM mutation before interruption, but the Page observer queue was not guaranteed to classify that mutation as belonging to the active Eval solely through the Runtime owner's `executing` flag. Add a Page-level `evalActive` marker under `changeMu`; `notifyChange` queues each mutation whenever Eval is active, and Eval clears the marker only after the owner request has fully returned, then unlocks `jsMu` and drains the queue. This also covers cancellation/error exits without changing pre-canceled Eval behavior. Production commits: `2d724fa68e9a63f7c7fbd4bfa66a40959879b838` and `3e0d22f94e3f247b0fedd1232e0f7f5ebd7acd97`. Local tests were not run; keep this item unverified until cancellation, pre-canceled, partial-mutation exception, reentrant navigation, and recovery tests are run. CI results ignored.
 
 ---
-## Stage 2727 — Re-audit the reported CSS selector failure against the latest main sources (2026-12-24)
-
-- [x] Refresh the plan from `main`; the latest repository commit visible in the commit history is `39c804692d86a238a85140407e93111becd0a48b` (the immediately preceding source/test commits are `114b6cb727dc59d278e44720b23b8c7ea97ad2fd` and `cc8ea9fa817e710bb0660ac57e936e2b885d1865`).
-- [x] Fetch the current `css_test.go` and confirm its blob is `3d091cf46dc50a7833ac82e3e559dc69ea8960ef`; it contains `TestParseCSSRejectsInvalidTopLevelSelectorBranches` and does not contain the reported legacy `TestParseCSSRecoversValidTopLevelSelectorBranches`.
-- [x] Fetch the current `css.go` and confirm its blob is `0db6deb82d9de64e1a616494f7ba0368613970ae`; both `parseCSS` and `findCSSMatch` use `parseCSSUnforgivingSelectorList`, while `:is()`/`:where()` retain their separate forgiving parsing path.
-- [x] Reconcile the latest supplied failure signature naming `TestParseCSSRecoversValidTopLevelSelectorBranches/empty_trailing_branch`: that test name cannot originate from the current fetched `css_test.go`. This is evidence of a stale checkout or cached test binary, not evidence that the current strict parser regressed.
-- [ ] Request a fresh local test build from the exact current `main` revision and capture the complete output for all failures. Do not infer the other five failure names from the truncated report.
-- [ ] If the fresh run still reports a selector recovery test, capture its checkout SHA and the actual test source before changing production code. If it uses the current source, investigate the real assertion and add/update coverage in `css_test.go` only.
-- [ ] Continue with the next non-stale failure from the complete fresh run; keep module tests grouped in existing files and ignore all CI results.
-
-**Progress:** current CSS source/test audit 100%; reported legacy test/source mismatch established 100%; fresh local Go execution 0%; remaining five failure cases untriaged. No production-code change is justified by the stale test name alone.
