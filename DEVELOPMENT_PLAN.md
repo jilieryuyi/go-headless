@@ -1,3 +1,17 @@
+## Stage 2762 — Remove Runtime-safe iframe facade URL self-deadlock (2026-12-24)
+
+- [x] Analyze the supplied timeout stack: `Page.Eval` holds `jsMu`; the iframe `contentDocument` accessor calls `WindowProxy.URL`; the main-frame path reaches `Page.URL` and attempts to lock `jsMu` recursively.
+- [x] Add an internal Runtime-callback URL snapshot accessor on `Frame`: read the main-frame committed URL under the caller's existing `jsMu` ownership, and read child-frame URL under `frameMu`.
+- [x] Route the iframe `contentWindow.url` and `contentDocument` same-origin URL checks through the Runtime-safe accessor rather than the public locking `WindowProxy.URL` API.
+- [x] Reuse the existing `TestIframeContentDocumentExposesRuntimeSafeFacade` in `page_test.go`; do not create another test file.
+- [ ] Run the focused iframe facade test locally with a timeout above the previous 60 seconds.
+- [ ] Run related iframe/contentDocument/WindowProxy tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
+- [ ] Inspect any remaining timeout stack before modifying unrelated Runtime owner synchronization.
+
+**Progress:** 67% implementation. The lock re-entry path shown by the timeout stack has been removed from both iframe URL-facing facade accessors. Production changes are committed; focused and full local test verification remain pending.
+
+---
+
 ## Stage 2761 — Stop superseded child-frame CSS imports before sibling dispatch (2026-12-24)
 
 - [x] Reproduce the supplied failure against the committed regression in the existing `page_test.go`: the first child stylesheet import blocks; a replacement navigation supersedes the candidate; the second sibling import must never be requested.
