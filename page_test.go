@@ -17122,6 +17122,12 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 			case <-time.After(2 * time.Second):
 				t.Fatal("nested child stylesheet import did not start")
 			}
+			child.navigation.mu.Lock()
+			navigationCancelRegistered := child.navigation.cancel != nil
+			child.navigation.mu.Unlock()
+			if !navigationCancelRegistered {
+				t.Fatal("in-flight child navigation has no registered cancellation function")
+			}
 
 			switch action {
 			case "detach":
