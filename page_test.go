@@ -14811,6 +14811,8 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 
 
 	}
+	local, err := page.browserContext.LocalStorage(server.URL)
+	if err != nil { t.Fatal(err) }
 	for _, check := range checks {
 		value, evalErr := page.Eval(context.Background(), check.source)
 		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
@@ -14826,8 +14828,6 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 			if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok) }
 		}
 	}
-	local, err := page.browserContext.LocalStorage(server.URL)
-	if err != nil { t.Fatal(err) }
 	if _, err := page.Eval(context.Background(), `delete localStorage.alpha; 'alpha' in localStorage`); err != nil {
 		t.Fatalf("delete Storage named property: %v", err)
 	}
@@ -14956,7 +14956,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenShared'); return [localStorage.frozenShared, d.value, Reflect.ownKeys(localStorage).includes('frozenShared')].join(':'); })()`)
 	if err != nil { t.Fatalf("read removed frozen Storage property: %v", err) }
-	if got, want := fmt.Sprint(value), "undefined:undefined:true"; got != want {
+	if got, want := fmt.Sprint(value), "::true"; got != want {
 		t.Fatalf("cross-page frozen Storage removal = %q, want %q", got, want)
 	}
 	if _, err := pageA2.Eval(context.Background(), `localStorage.clear()`); err != nil {
