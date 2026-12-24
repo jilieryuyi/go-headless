@@ -14313,3 +14313,39 @@ func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
 		t.Fatal("Fill accepted nil context")
 	}
 }
+
+
+func TestPageJavaScriptWebStorageBindings(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	checks := []struct{ source, want string }{
+		{"localStorage.setItem('alpha', 'one'); localStorage.setItem('beta', 'two'); localStorage.length", "2"},
+		{"localStorage.key(1)", "beta"},
+		{"localStorage.getItem('alpha')", "one"},
+		{"sessionStorage.setItem('tab', 'first'); sessionStorage.getItem('tab')", "first"},
+		{"sessionStorage.length", "1"},
+	}
+	for _, check := range checks {
+		value, evalErr := page.Eval(context.Background(), check.source)
+		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
+		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
+	}
+	local, err := page.browserContext.LocalStorage(server.URL)
+	if err != nil { t.Fatal(err) }
+	if got, ok := local.GetItem("beta"); !ok || got != "two" { t.Fatalf("Go LocalStorage beta = %q, %v; want two, true", got, ok) }
+	if got, ok := page.SessionStorage().GetItem("tab"); !ok || got != "first" { t.Fatalf("Go SessionStorage tab = %q, %v; want first, true", got, ok) }
+
+	if _, err := page.Eval(context.Background(), "localStorage.removeItem('alpha'); localStorage.getItem('alpha')"); err != nil { t.Fatal(err) }
+	if _, ok := local.GetItem("alpha"); ok { t.Fatal("JavaScript removeItem did not update Go LocalStorage") }
+	if _, err := page.Eval(context.Background(), "sessionStorage.clear(); sessionStorage.length"); err != nil { t.Fatal(err) }
+	if page.SessionStorage().Length() != 0 { t.Fatal("JavaScript clear did not update Go SessionStorage") }
+}
