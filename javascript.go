@@ -1755,22 +1755,50 @@ func fetchScriptResourceWithHost(
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
 		return nil, fmt.Errorf("unsupported script URL")
 	}
+	requestHeaders := make(http.Header)
+	requestHeaders.Set("Accept", "*/*")
+	return fetchScriptResourceWithRequest(ctx, fetcher, maxResourceBytes, ResourceRequest{
+		URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript,
+		Initiator: "script", Method: http.MethodGet, Header: requestHeaders,
+	}, budget, remainingBytes)
+}
+
+// fetchScriptResourceWithRequest shares bounded fetch and response-snapshot
+// construction across Page and child Frame navigations while preserving the
+// caller's frame-specific request metadata (initiator and source node).
+func fetchScriptResourceWithRequest(
+	ctx context.Context,
+	fetcher ResourceFetcher,
+	maxResourceBytes int64,
+	request ResourceRequest,
+	budget *ResourceBudget,
+	remainingBytes int64,
+) (*fetchedScriptResource, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("%w: script fetch context must not be nil", errScriptCommitInfrastructure)
+	}
+	if fetcher == nil {
+		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
+	}
+	if request.URL == nil || (request.URL.Scheme != "http" && request.URL.Scheme != "https") || request.URL.Host == "" {
+		return nil, fmt.Errorf("unsupported script URL")
+	}
 	maxBytes := int64(maxScriptBytes)
 	if remainingBytes <= 0 {
 		return nil, fmt.Errorf("%w: no remaining script source budget", errScriptSourceBudgetExceeded)
 	}
-	if remainingBytes < maxBytes {
-		maxBytes = remainingBytes
-	}
 	if maxResourceBytes > 0 && maxResourceBytes < maxBytes {
 		maxBytes = maxResourceBytes
 	}
-	requestHeaders := make(http.Header)
-	requestHeaders.Set("Accept", "*/*")
-	resource, err := fetcher.Fetch(ctx, ResourceRequest{
-		URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript,
-		Initiator: "script", Method: http.MethodGet, Header: requestHeaders,
-	}, maxBytes, budget)
+	if remainingBytes < maxBytes {
+		maxBytes = remainingBytes
+	}
+	request.URL = cloneURL(request.URL)
+	if request.Kind == "" { request.Kind = ResourceKindClassicScript }
+	if request.Method == "" { request.Method = http.MethodGet }
+	if request.Header == nil { request.Header = make(http.Header) }
+	if request.Header.Get("Accept") == "" { request.Header.Set("Accept", "*/*") }
+	resource, err := fetcher.Fetch(ctx, request, maxBytes, budget)
 	if err != nil {
 		return nil, err
 	}
