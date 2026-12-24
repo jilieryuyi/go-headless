@@ -1,3 +1,16 @@
+## Stage 2668 — Eval textContent/innerHTML notification report (2026-12-24)
+
+- [x] Inspect `TestPageEvalElementTextContentAndInnerHTML`: one effective `textContent` write and one effective `innerHTML` write should emit two notifications total; repeating identical values is a no-op.
+- [x] Correlate the `4, want 2` report with the same pre-fix `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` used by Stages 2659–2667.
+- [x] Recheck current `page.go`: no active-document duplicate MutationObserver registration; remaining calls only clear observers.
+- [x] Recheck current `javascript.go`: exactly one parser-session `doc.onChange =` notification hook remains.
+- [ ] Rebuild from current `main` and rerun this test and the full focused DOM notification group; this stale executable cannot verify the fix.
+- [ ] Record exact local fresh-build output; ignore CI.
+
+**Implementation progress:** accessor contract inspection 100%; stale-runner correlation 100%; observer and parser-hook audits 100%; fresh-build runtime verification 0%. No production patch is justified by this pre-fix executable. Keep tests in `page_test.go`; no new test file.
+
+---
+
 ## Stage 2667 — Eval single-remove notification report (2026-12-24)
 
 - [x] Inspect `TestPageEvalElementRemoveNotifiesOnce`: one successful `Element.remove()` must detach the element and invoke the Page.OnChange callback exactly once.
