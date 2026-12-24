@@ -6186,3 +6186,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Static control-flow inspection confirms the candidate-tree walk is iterative and correctly ignores non-element leaf nodes. The supplied report never reaches the test, so stack-safety at runtime remains unverified; no speculative production change was made.
+
+## Stage 2877 — :has() leading sibling combinators remain in their relative region (2026-12-24)
+
+- [x] Locate `TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion` in existing `css_test.go`; no new test file is needed.
+- [x] Confirm the reported run is blocked at package compilation by the same stale external-runner diagnostics in `javascript.go`; the test body did not execute.
+- [x] Trace `matchesCSSHas` region partitioning: descendant-leading selectors are evaluated only in the anchor's descendant subtree, while `+` and `~` selectors are evaluated only in following-sibling subtrees.
+- [x] Trace adjacent-sibling matching through `matchesCSSRelativeSelector`: the `+` combinator moves to `previousElementSibling` and the synthetic first part succeeds only when that predecessor is the exact anchor.
+- [x] Trace general-sibling matching: `~` walks previous element siblings and terminates successfully only when the chain reaches the anchor; preceding siblings and unrelated later regions cannot satisfy the relative selector.
+- [x] Check the fixture's expected outcomes: the immediately following `.next` satisfies the adjacent case; the later `.later` satisfies the general-sibling case; the negative anchor has neither a matching following `.next` nor `.later`, so its base red declarations remain.
+- [x] Inspect the `adjacentSiblingRegion` flag: it is currently passed into `matchInRegion` but not used for filtering. This is redundant rather than a demonstrated correctness defect because the relative matcher independently enforces the `+` predecessor identity; avoid an unnecessary production edit.
+- [ ] Synchronize the external runner checkout to current remote `main`; confirm the JavaScript package compilation succeeds.
+- [ ] Run this focused test plus `TestCSSHasMixedAdjacentAndGeneralSiblingBranches` and the other leading-sibling tests.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Static matching-path inspection supports the fixture's adjacency and general-sibling expectations and found no proven implementation defect. Runtime assertions remain unverified because the supplied command fails before test execution.
