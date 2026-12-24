@@ -6797,3 +6797,23 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. The new failure provides a concrete secondary defect: a lifecycle callback panic masks the expected cancellation. The callback has no cancellation recheck after the owner request handoff and assumes the DOM bridge's target remains available. However, the exact nil dereference and why the callback runs after cancellation are not yet proven from the available static trace. No production or test changes were made because the GitHub connector cannot execute the reproducer and a speculative guard could hide an owner-lifecycle race.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels`; got `transition document to interactive: page Runtime owner callback panic: runtime error: invalid memory address or nil pointer dereference`, expected `context.Canceled`.
+
+
+## Stage 2913 — Async completion during parser-blocking fetch: owner retirement investigation (2026-12-25)
+
+- [x] Record the three newly reported full-suite failures: `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch`, `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`, and `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- [x] Confirm all three fail before the expected parser-blocking/async lifecycle assertions: the blocking script cannot enqueue because the browser event loop is closed, or an async HTTP failure cannot be committed because the Runtime owner is closed.
+- [x] Reconfirm the standalone parser session constructor uses `context.Background()`; its owner run loop exits only on its stop channel or owner parent context cancellation. Thus the configured parser execution timeout is not itself evidence for this early shutdown.
+- [x] Re-audit the production close paths: candidate retirement (`navigationCandidate.close`), Page navigation replacement/commit retirement, Page.Close, and child-frame session retirement. The parser session owner is attached to the candidate; no static call path found in the supplied direct-execution regressions proves which close caller runs before the failure.
+- [x] Inspect async completion processing: fetch workers publish Runtime-owner completions; navigation-goroutine processing performs observer notification and resource commit; a fatal commit error is intended to stop parser progression. This makes the early owner shutdown a lifecycle problem, not a reason to weaken async ordering or source-budget checks.
+- [ ] Add close provenance instrumentation or a deterministic test hook that records the first explicit owner.close caller and owner generation, without depending on timing or logging-only assertions.
+- [ ] Reproduce the three parser-blocking failures and observer-cancellation lifecycle panic together; establish the first close caller and the exact ordering between candidate cleanup, observer notification, and lifecycle dispatch.
+- [ ] Apply the narrow lifecycle fix and keep the regression tests grouped in the existing `page_pipeline_test.go`; run focused tests and `go test ./...` locally when an executable checkout is available. Ignore CI results.
+
+**Progress:** 60%. The new three-test batch strengthens the shared failure signature: the parser Runtime owner/event loop is retired before parser-blocking execution or async failure commit completes. Static inspection confirms the owner has no independent timer-based shutdown and the standalone session parent context is a background context. The remaining unknown is the explicit close initiator; candidate cleanup and Page/Frame retirement are known close paths, but the available GitHub-only workflow cannot execute the tests or prove a concurrent caller. No speculative production change was made.
+
+**Failure snapshots:**
+- `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch`: parser-blocking `/blocking.js` fails to enqueue because the browser event loop is closed.
+- `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`: async `/bad-async.js` commit reports Page Runtime owner closed while `/slow-blocking.js` is pending.
+- `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`: parser-blocking `/slow-blocking.js` fails to enqueue because the browser event loop is closed.
+- Retain Stage 2912 observer-cancellation panic as a related lifecycle symptom, not yet a proven identical trigger.
