@@ -15208,6 +15208,42 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	}
 }
 
+func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/child":
+			_, _ = w.Write([]byte(`<html><body><script>document.body.setAttribute("data-inline", "ran")</script><script src="/child.js"></script></body></html>`))
+		case "/child.js":
+			_, _ = w.Write([]byte(`document.body.setAttribute("data-external", "ran")`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation: %v", err)
+	}
+	body := child.Document().QuerySelector("body")
+	if got, _ := body.GetAttribute("data-inline"); got != "ran" {
+		t.Fatalf("inline child script attribute = %q, want ran", got)
+	}
+	if got, _ := body.GetAttribute("data-external"); got != "ran" {
+		t.Fatalf("external child script attribute = %q, want ran", got)
+	}
+	if child.parserSession == nil || len(child.parserSession.executedNodes) != 2 {
+		t.Fatalf("child parser session executed %d scripts, want 2", len(child.parserSession.executedNodes))
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
