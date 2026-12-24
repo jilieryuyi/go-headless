@@ -14,6 +14,909 @@
   Run any additional package from `go list ./...` separately; do not assume the package inventory is unchanged.
 - [ ] For the first invocation that reaches the outer cutoff, capture its package and last emitted `=== RUN` line. If Go's own 120-second timeout fires first, preserve the complete timeout panic and goroutine dump. If every package passes independently, compare a serial full run (`go test ./... -p 1 -count=1 -v -timeout 120s`) only if the runner can accommodate it; otherwise treat aggregate wall time as the remaining constraint.
 - [ ] Do not skip tests, weaken assertions, raise timeouts to mask the cutoff, or make speculative production changes without a failing test trace.
+- [x] Inventory the current root and `js` test directories from the GitHub tree: root has 27 test files and `js` has 47; the largest root test sources are `css_test.go` (~1.15 MB), `raster_test.go` (~893 KB), `layout_test.go` (~867 KB), `page_pipeline_test.go` (~616 KB), and `page_test.go` (~565 KB). The largest `js` test sources include `compiler_test.go` (~103 KB) and `builtin_typedarrays_test.go` (~97 KB). File size is only a prioritization clue, not proof of slow execution.
+- [ ] If the root package alone exceeds the outer limit, run `go test . -list .` first to enumerate top-level test names, then split the root tests into bounded groups by subsystem using `-run`; preserve all tests and assertions. Use `go test . -run '^
+
+**Implementation progress:** latest report triaged and remote source rechecked (100%); root cause remains unlocalized until package-level output is available. No Go tests were executed through the GitHub editing interface, which cannot run commands in the user's checkout.
+---
+
+## Stage 2631 — Reconcile stale local build diagnostics with main (2026-12-24)
+
+- [x] Re-fetch the current `main` versions of `storage.go`, `page_pipeline_test.go`, and `page.go`.
+- [x] Verify `SessionStorage` uses `p.navigation.mu` for both lock and unlock; no `p.navMu` references remain in `storage.go`.
+- [x] Verify both pipeline test fixtures initialize `navigationController.sequence` with their original values (1017 and 1); no `navSeq:` struct literal remains in `page_pipeline_test.go`.
+- [x] Confirm the Page type owns `navigation navigationController`.
+- [x] Confirm remote `main` is at `329757e9dcb15af196a123418b11931f062dc2c1` (latest commit: `docs: refine package-level test timeout isolation`); the prior source migration and package-diagnostic plan are present in this history.
+- [x] Re-verify the live `main` after the Stage 2631 plan commit (`fe6259d880aca768ac54cc5758f68328538710c9`): `storage.go` has two `p.navigation.mu` references and no `navMu`/`navSeq`; `page_pipeline_test.go` retains both controller fixtures (sequence 1017 and 1) and no obsolete field names; `page.go` owns `navigation navigationController`.
+- [ ] Reconcile the user's test checkout with remote `main`: fetch and fast-forward/pull the latest main commit, then rerun the reported command. Do not reapply an already-present source fix.
+- [ ] If the same diagnostics persist after updating, capture `git rev-parse HEAD`, `git status --short`, and the exact local source around the reported lines; this will distinguish a stale checkout, uncommitted overwrite, or a different worktree.
+- [x] Keep changes on `main`, avoid extra files, and ignore CI results.
+
+**Implementation progress:** remote-source verification 100%; local checkout reconciliation and test verification pending. The GitHub editing interface cannot inspect or fast-forward the user's local checkout, and no Go tests were executed here.
+---
+
+## Stage 2630 — Complete navigation-controller field migration (2026-12-24)
+
+- [x] Trace the reported build failures to an incomplete Stage 2626 migration: `Page.navMu` and `Page.navSeq` no longer exist because synchronization and sequence state are owned by `Page.navigation`.
+- [x] Update `Page.SessionStorage` to use the controller mutex, preserving the existing atomic read of `Page.closed` and `sessionStorage`.
+- [x] Migrate the two direct `Page` test fixtures in the existing `page_pipeline_test.go` to initialize `navigationController.sequence`; retain their deterministic sequence values and behavior.
+- [x] Keep all changes within the existing Storage implementation and pipeline test files; add no files and do not alter assertions.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await the user's fresh `go test ./... -count=1 -v -timeout 300s` result. If the external runner again cuts off, continue with the package-level diagnostics from Stage 2629.
+
+**Implementation progress:** all three reported obsolete-field references migrated (100%); compile/runtime verification pending user test output.
+
+---
+
+## Stage 2629 — Isolate the recurring full-suite runner cutoff (2026-12-24)
+
+- [x] Confirm the report is an outer execution cutoff: the runner terminates after approximately 150 seconds although the requested Go test timeout is 300 seconds; no failing test name, Go timeout panic, or goroutine dump was supplied.
+- [x] Recheck the current branch and plan: work remains on `main`; Stage 2628 iframe/frame integration and its focused regressions are committed, but focused and full-suite runtime verification remain pending.
+- [x] Preserve the rule that a timeout without test output is not evidence of a deadlock or a code-level regression; do not skip tests, weaken assertions, or increase timeouts to hide it.
+- [ ] Run bounded diagnostics one package per process (do not combine `./js/...`, because its subpackages can collectively exceed the outer runner budget):
+  1. `go list ./...` to record the complete package list.
+  2. `go test . -count=1 -v -timeout 120s` (root browser/layout/page pipeline tests).
+  3. `go test ./js -count=1 -v -timeout 120s` (JS runtime and conformance tests).
+  4. `go test ./js/file -count=1 -v -timeout 120s`.
+  5. `go test ./js/ftoa -count=1 -v -timeout 120s`.
+  6. `go test ./js/parser -count=1 -v -timeout 120s`.
+  7. `go test ./js/unistring -count=1 -v -timeout 120s`.
+  8. Test any additional package printed by `go list ./...` individually. Run `go test ./internal/html5/...` only if that package is listed; its tracked source tree may not contain test files.
+- [ ] The tracked repository currently has 83 Go test files across six test-package directories: root (27), `js` (47), `js/file` (1), `js/ftoa` (2), `js/parser` (5), and `js/unistring` (1). This inventory narrows the test commands but does not identify a slow test or prove that the package list is unchanged at the user's checkout.
+- [ ] For any package that reaches the outer cutoff, return its final `=== RUN` line and package name. If Go's own timeout fires, return the complete panic and goroutine dump. If every package passes separately, the issue is aggregate suite duration or parallel resource contention; then test bounded batches or compare serial execution with `-p 1` rather than changing test semantics.
+- [ ] Do not start additional browser feature stages until Stage 2628's focused frame-tree/iframe tests and the package-level diagnosis have results.
+- [x] Keep same-module tests in existing test files, commit plan changes directly to `main`, and ignore CI results.
+
+**Implementation progress:** diagnosis and next commands recorded (100%); root cause remains unverified because the supplied report contains only the outer 150-second cutoff. No Go tests can be executed through the GitHub repository editing interface.
+
+---
+
+## Stage 2628 — Bind parsed iframe elements to Frame nodes (2026-12-24)
+
+- [x] Associate each parsed iframe element in the committed document with a child Frame owned by the stable main frame.
+- [x] Expose the owning iframe element through `Frame.Element()`; the main frame correctly has no owner element.
+- [x] Rebuild child-frame associations atomically with document commit so stale children from the previous document cannot leak into the new tree.
+- [x] Preserve the explicit limitation that iframe child documents, resource loading, script realms, and independent child navigation are not implemented.
+- [x] Add regressions for multiple iframe elements, owner-element identity, and replacement on subsequent navigation in the existing `page_test.go`.
+- [x] Update the architecture roadmap and stage ledger; commit directly to `main`; ignore CI results.
+- [ ] Await focused iframe/frame-tree tests and the full-suite result. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** committed-document iframe-to-Frame association and regression authored (100%); compile/runtime verification pending.
+
+---
+
+## Stage 2627 — Establish Frame tree ownership and traversal (2026-12-24)
+
+- [x] Extend Frame with stable parent/child relationships under the Page-owned frame mutex.
+- [x] Add Parent and Children snapshot accessors; ensure callers cannot mutate internal child slices.
+- [x] Add an internal child-frame attachment boundary that rejects foreign, detached, and closed-Page parents.
+- [x] Correct IsMainFrame to identify only the Page's actual root frame; explicitly reject child navigation until independent child documents exist.
+- [x] Add focused tree ownership, traversal, snapshot isolation, and lifecycle regression coverage in existing `page_test.go`.
+- [x] Update the browser architecture roadmap and stage ledger; commit directly to `main`; ignore CI results.
+- [ ] Await focused test `go test . -run 'TestPage(MainFrame|FrameTree)' -count=1 -v -timeout 30s` and full-suite results. The reported 150-second command timeout has no failing-test trace and is not attributed to this frame-tree change. No tests were run through the GitHub editing interface.
+
+**Implementation progress:** Frame tree ownership model and focused regression authored (100%); compile/runtime verification pending.
+
+---
+
+## Stage 2626 — Extract per-Page navigation transaction state (2026-12-24)
+
+- [x] Move the navigation mutex, monotonic transaction sequence, and active cancellation function into an internal `navigationController` owned by each Page.
+- [x] Keep the same mutex as the linearization point for navigation intent, commit eligibility, supersession checks, and Page.Close state; preserve lock ordering and cancellation outside the lock.
+- [x] Migrate existing tests that intentionally inspect internal synchronization/sequence state to the controller-owned fields in the existing `page_test.go`.
+- [x] Preserve public `Page.Navigate` and `Frame.Navigate` behavior; no second navigation pipeline and no new test files.
+- [x] Update the architecture roadmap and chronological stage ledger; commit directly to `main` and ignore CI results.
+- [ ] Await user-local focused and full-suite Go test results. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** navigation state ownership extracted and existing internal test references migrated (100%); compile/runtime verification pending.
+
+---
+
+## Stage 2625 — Establish the main-frame API boundary (2026-12-24)
+
+- [x] Audit the existing BrowserContext/Page lifecycle and confirm that Pages have navigation transactions but no first-class frame handle.
+- [x] Add a stable `Page.MainFrame()` handle with an explicit owner reference; repeated calls return the same handle.
+- [x] Expose the supported frame-level surface (`Frame.Page`, `Frame.IsMainFrame`, `Frame.URL`, and `Frame.Navigate`) and delegate navigation to the existing Page transaction.
+- [x] Preserve `Page.Navigate` as the compatibility API; do not duplicate or fork navigation state.
+- [x] Add an end-to-end regression in the existing `page_test.go` covering stable identity, redirect/final-URL visibility, and rejection after Page close.
+- [x] Update the product architecture roadmap and identify the next controller extraction stage.
+- [x] Commit directly to `main`; ignore all CI results.
+- [ ] Await user-local focused and full-suite Go test results. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** main-frame API boundary and regression authored (100%); runtime/compile verification pending.
+
+---
+
+## Stage 2624 — Isolate same-context Storage read variables (2026-12-24)
+
+- [x] Re-fetch the current `main` source and inspect the exact reported neighborhood; the source already contained an assignment at the previously reported location, indicating the recurring diagnostic may be tied to stale/local line state.
+- [x] Remove any dependency on the function-scoped `value`/`err` pair for the same-context Storage read by introducing dedicated `sharedValue` and `sharedErr` variables.
+- [x] Keep the change local to the existing Storage regression test and preserve its assertion.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await fresh user-local `go test ./... -count=1 -v -timeout 300s` output. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** isolated read-result variables committed (100%); full compile/test verification pending.
+
+---
+
+## Stage 2623 — Reuse Storage test result variables after declaration (2026-12-24)
+
+- [x] Trace the line 14602 compiler diagnostic: `value` and `err` are already declared in the function scope, so the later `value, err :=` has no new non-blank variable.
+- [x] Change the same-context localStorage read to `value, err = pageA1.Eval(...)`.
+- [x] Preserve the Storage test behavior and assertions in the existing `page_test.go`; add no files.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local `go test ./... -count=1 -v -timeout 300s`. No Go tests were executed through the GitHub editing interface.
+
+**Implementation progress:** reported declaration error corrected (100%); full compile/test verification pending.
+
+---
+
+## Stage 2622 — Reuse the existing error variable in the Storage regression test (2026-12-24)
+
+- [x] Trace the reported line 14601 diagnostic: the short declaration `if _, err := ...` introduced no new non-blank variable because `err` was already declared in the enclosing function scope.
+- [x] Change the Storage setup statement to assignment in the if initializer: `if _, err = ...`.
+- [x] Preserve the operation and all existing assertions in `page_test.go`; add no test files.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local `go test ./... -count=1 -v -timeout 300s`. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** reported declaration error corrected (100%); full compile/test verification pending.
+
+---
+
+## Stage 2621 — Make Storage test result variable explicitly function-scoped (2026-12-24)
+
+- [x] Recheck current `main` source and confirm the repeated compiler location is the first use of `value` after a loop whose short-declared variable is block-scoped.
+- [x] Declare `var value any` before the Storage cross-page check loop.
+- [x] Assign to that function-scoped variable inside and after the loop; avoid relying on a short declaration whose scope can be mistaken or accidentally changed.
+- [x] Keep the test in the existing `page_test.go` Storage group; preserve assertions and avoid new files.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local `go test ./... -count=1 -v -timeout 300s` output. No tests were executed via the GitHub editing interface.
+
+**Implementation progress:** explicit scope correction committed (100%); compile/test verification pending.
+
+---
+
+## Stage 2620 — Correct Storage regression test variable scope (2026-12-24)
+
+- [x] Re-evaluate the follow-up compiler diagnostics against the actual Go lexical scopes: the preceding `value, err` inside the `for` body is scoped to that body and is not available after the loop.
+- [x] Declare `value, err` with `:=` at the first use after the loop (the inherited Storage method collision regression).
+- [x] Reuse those function-scope variables with `=` for subsequent Storage evaluations, including the post-`preventExtensions` read.
+- [x] Keep all coverage in the existing `page_test.go`; no test files or assertions added/removed.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`. No Go tests were executed through the GitHub editing interface.
+
+**Implementation progress:** both reported scope/declaration errors corrected in source (100%); compilation and test verification pending.
+
+---
+
+## Stage 2619 — Fix Storage isolation test short-declaration build error (2026-12-24)
+
+- [x] Trace the reported `page_test.go:14625:13: no new variables on left side of :=` to the Storage context/page-isolation regression test.
+- [x] Reuse the `value` and `err` variables already declared earlier in the same test scope; change the later frozen-Storage evaluation from `value, err :=` to `value, err =`.
+- [x] Keep the regression in the existing `page_test.go` Storage test group; do not add a test file or change assertions.
+- [x] Commit the correction directly to `main`; ignore CI results.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`. No Go tests were executed through the GitHub editing interface.
+
+**Implementation progress:** reported compile error corrected (100%); build/test verification pending user feedback.
+
+---
+
+## Stage 2618 — Diagnose the external full-suite timeout without masking failures (2026-12-24)
+
+- [x] Reconcile the reported command settings: Go's `-timeout 300s` is 300 seconds, while the supplied runner report says the outer execution limit is 150 seconds. The observed failure is therefore an external process cutoff unless Go emits its own timeout panic first.
+- [x] Inspect the tracked Go package layout: 11 package directories contain Go source; 83 tracked Go test files are distributed across the root package (27), `js` (47), `js/file` (1), `js/ftoa` (2), `js/parser` (5), and `js/unistring` (1). This is inventory only and does not identify a slow test.
+- [x] Define bounded diagnostic runs so the runner can identify a package and last test instead of repeatedly losing the entire suite:
+  - `go test . -count=1 -v -timeout 120s`
+  - `go test ./js -count=1 -v -timeout 120s`
+  - `go test ./js/file ./js/ftoa ./js/parser ./js/unistring -count=1 -v -timeout 120s`
+  - `go test ./internal/html5/... -count=1 -v -timeout 120s`
+  - `go list ./...` to confirm the package list before running any remaining leaf packages individually.
+- [ ] Await the first diagnostic output. If a command reaches the outer 150-second cutoff, capture its final `=== RUN` line and package; if Go's own timeout fires, preserve the complete panic and goroutine dump. Do not infer deadlock from an outer cutoff.
+- [ ] Do not change test assertions, skip tests, increase timeouts, or claim a code-level fix without identifying evidence.
+- [x] Ignore CI results and keep all repository changes on `main`.
+
+**Implementation progress:** timeout classification and actionable package-level diagnosis documented (100%); root cause remains unverified pending command output. No tests were run through the GitHub editing interface.
+
+---
+
+## Stage 2617 — Deleting inherited Storage members without deleting hidden keys (2026-12-24)
+
+- [x] Audit `DeleteProperty` for names that collide with inherited `Storage.prototype` members.
+- [x] Fix deletion semantics: when a property is inherited and there is no own target property, deleting it succeeds as an ordinary inherited-property deletion and must not remove a same-named, hidden backing Storage entry.
+- [x] Add regression coverage to the existing `TestPageJavaScriptWebStorageContextAndPageIsolation`: store a value under `getItem`, delete `localStorage.getItem`, verify the inherited method remains callable and the hidden backing entry survives; clean up the test key to avoid affecting later length assertions.
+- [ ] Await focused Storage test and package verification; no Go tests were executed through the GitHub editing interface.
+- [ ] Keep the reported ~150-second `go test ./...` runner cutoff unresolved until package-by-package output identifies a last test/package or supplies a Go timeout stack.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** inherited-member deletion fix and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Stage 2616 — Descriptor updates after shared Storage removal (2026-12-24)
+
+- [x] Trace the materialized-property `DefineProperty` path when another Page has already removed the backing key with `removeItem` or `clear`.
+- [x] Fix stale materialized-key bookkeeping: when the backing entry is absent, a descriptor-only update uses the property's observable `undefined` value and detaches it from Storage instead of writing the string `"undefined"` back into the shared area.
+- [x] Add a regression to the existing `TestPageJavaScriptWebStorageContextAndPageIsolation`: clear a backing entry, change the surviving configurable target property's enumerability, recreate the Storage key from another Page, and verify the detached ordinary property remains `undefined` while `getItem` sees the recreated backing entry.
+- [ ] Await focused Storage test and package verification; no Go tests were executed through the GitHub editing interface.
+- [ ] Keep the reported ~150-second `go test ./...` runner cutoff unresolved until package-by-package output identifies a last test/package or supplies a Go timeout stack.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** edge-case fix and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Stage 2615 — Preserve backing entries during Storage materialization (2026-12-24)
+
+- [x] Trace `Object.preventExtensions` and the subsequent `Object.seal`/`Object.freeze` descriptor transitions.
+- [x] Fix the root cause: materializing virtual Storage keys onto the Proxy target must not remove their shared backing entries. Keep the backing area authoritative for Storage API methods and other Page runtimes; `ownKeys` already avoids duplicates by checking target own properties.
+- [x] Add a regression assertion that all named values and `length` remain intact immediately after `Object.preventExtensions`, before any other Page mutates Storage.
+- [x] Add a sealed-Storage regression: a second Page updates the shared backing entry through `setItem`, and the sealed-but-writable named property and Storage API read agree.
+- [x] Retain the freeze regression from Stage 2614: the frozen named property remains a stable snapshot while `getItem` and `length` continue to reflect shared backing state.
+- [ ] Await focused Storage test and package verification; no Go tests were executed through the GitHub editing interface.
+- [ ] Keep the reported ~150-second `go test ./...` runner cutoff unresolved until package-by-package output identifies a last test/package or supplies a Go timeout stack. Do not weaken tests or alter timeout settings to conceal it.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** root-cause fix and focused regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Stage 2614 — Storage seal/freeze backing-area semantics (2026-12-24)
+
+- [x] Audit the `Object.seal`/`Object.freeze` path: both invoke `preventExtensions` and then tighten materialized own-property descriptors.
+- [x] Preserve the underlying Storage entry when a materialized named property becomes non-default/non-configurable; descriptor hardening must not silently remove data from `getItem`, `key`, or `length`.
+- [x] Keep configurable or writable materialized properties dynamically readable from the shared backing area; retain the target value for non-configurable, non-writable properties to satisfy the Proxy `get` invariant.
+- [x] Keep own-property descriptors aligned with the backing value when the target descriptor remains configurable or writable; a frozen non-configurable/non-writable property remains a stable snapshot.
+- [x] Extend the existing Storage context/isolation test in `page_test.go` to freeze one Page's Storage, mutate its backing entry through another Page's Storage API, and verify the frozen property snapshot remains stable while `getItem` and `length` reflect the backing area.
+- [ ] Await focused Storage test and package verification; code editing did not execute Go tests.
+- [ ] Continue isolating the reported ~150-second full-suite runner cutoff; no last test/package or goroutine dump has been supplied, so its cause remains unresolved.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** seal/freeze backing semantics and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Stage 2613 — Frozen Storage direct mutation coherence (2026-12-24)
+
+- [x] Audit all mutator paths after Stage 2612 and find a follow-up gap: direct named-property assignment updated only the materialized JS target, while direct `delete` removed only the target property.
+- [x] Keep direct assignment to a materialized Storage-backed key synchronized with the shared backing Storage area.
+- [x] Remove the backing Storage entry when deleting a configurable materialized Storage-backed key.
+- [x] When `Object.defineProperty` changes a materialized Storage key away from the default writable/enumerable/configurable data-property shape, detach it from Storage and retain it as an ordinary own JS property.
+- [x] When a partial descriptor is applied to a still-Storage-backed materialized property, base its value on the latest shared backing value.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` to cover direct assignment and deletion after `Object.preventExtensions`, including visibility from a second Page.
+- [ ] Await focused Storage test and package verification; code editing did not execute Go tests.
+- [ ] Keep the full-suite 150-second runner cutoff diagnosis open. The report still lacks a last test/package or goroutine dump, so no specific test can responsibly be blamed.
+- [ ] Continue package-by-package isolation using the commands recorded below; do not alter test semantics or increase the Go timeout to mask the runner cutoff.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** mutator paths and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Stage 2612 — Runtime-safe reads for materialized Storage properties (2026-12-24)
+
+- [x] Reject bridge-local cross-Page synchronization: each Page owns a distinct JavaScript Runtime, so another Page's JS target must never be mutated from this bridge.
+- [x] Make reads of configurable Storage properties materialized by `Object.preventExtensions` consult the shared `*Storage` backing area on every access.
+- [x] Make own-property descriptors report the current backing value (or `undefined` after removal/clear) while retaining the target's required own-key/descriptor shape for Proxy invariants.
+- [x] Keep non-configurable materialized properties on the ordinary target-value path; do not return a value that would violate a non-configurable, non-writable property invariant.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go` for cross-Page `setItem`, `removeItem`, and `clear` after one Page prevents extensions.
+- [ ] Await focused Storage test and package-level verification; no Go test was run through the GitHub editing interface.
+- [ ] Continue the full-suite timeout isolation described below; do not claim that a code change fixes an external runner cutoff.
+- [x] Commit directly to `main`; ignore CI results.
+
+**Implementation progress:** production path and regression coverage authored (100%); runtime verification pending.
+
+---
+
+## Full-suite timeout isolation — 2026-12-24
+
+- [x] Preserve the exact reported command: `go test ./... -count=1 -v -timeout 300s`; reported process cutoff remains approximately 150 seconds, earlier than Go's configured timeout.
+- [x] Confirm the repository contains 83 Go test files across multiple packages; large root-package test sources include `css_test.go` (~1.15 MB), `raster_test.go` (~893 KB), `layout_test.go` (~867 KB), `page_pipeline_test.go` (~616 KB), and `page_test.go` (~554 KB). These are workload indicators, not proof of a specific slow test.
+- [x] Confirm the pinned Test262 fixture test executes a small, fixed set of 9 fixtures; the separate legacy `TestTC39` suite skips unless `js/testdata/test262` exists locally. The repository tree does not track that external checkout.
+- [ ] Do not infer a deadlock or blame a package without the final test name/package or a Go timeout stack.
+- [ ] Isolate with separate invocations, each below the runner cap: `go test . -count=1 -v -timeout 120s`; `go test ./js -count=1 -v -timeout 120s`; then the remaining leaf packages individually (for example `./internal/html5`, `./internal/html5/atom`, `./js/ast`, `./js/file`, `./js/ftoa`, `./js/ftoa/internal/fast`, `./js/parser`, `./js/test262`, `./js/token`, `./js/unistring`), skipping any path not returned by `go list ./...`.
+- [ ] For any single package that still stalls, rerun only that package with `-timeout 90s` and capture the emitted last test plus Go goroutine dump. If each package passes separately but `./...` exceeds 150 seconds, this is aggregate suite duration versus runner cap, not a single stuck test.
+- [x] Ignore all CI status/results as requested.
+
+**Diagnosis status:** unresolved. The repository structure supports package-by-package isolation; no execution trace currently identifies the package or test responsible.
+
+---
+
+## Stage 2611 — Cross-page frozen Storage consistency investigation (2026-12-24)
+
+- [x] Inspect the Storage Proxy materialization and synchronization paths.
+- [x] Identify that each Page owns a separate JavaScript runtime and `jsDOMBridge`; a bridge-local map cannot enumerate or safely mutate another Page's Proxy target.
+- [x] Revert the attempted bridge-local cross-page synchronization change because it could not provide the claimed cross-runtime behavior.
+- [x] Remove the regression expectation that incorrectly assumed bridge-local synchronization could update another runtime.
+- [ ] Design a runtime-safe shared Storage notification/refresh mechanism, or make materialized Proxy traps consult shared backing state while preserving ECMAScript Proxy invariants.
+- [ ] Add cross-page tests only after the mechanism is implemented; keep them in the existing Storage test group in `page_test.go`.
+- [ ] Run focused Storage tests and package verification; execution remains pending.
+- [ ] Continue diagnosing the external approximately 150-second full-suite cutoff independently.
+- [x] Keep changes on `main`; ignore CI results.
+
+**Progress:** investigation and unsafe-attempt rollback complete; implementation deferred pending a runtime-safe design. No cross-page frozen-Proxy fix is claimed.
+
+---
+
+## Stage 2610 — Verify same-context cross-page Storage property coherence (2026-12-24)
+
+- [x] Audit the Storage Proxy read/has/descriptor/ownKeys paths: unmaterialized named properties read from the shared Storage backing area on each operation.
+- [x] Confirm each page has its own JavaScript Proxy while pages in one BrowserContext share the same origin-scoped LocalStorage area.
+- [x] Extend the existing `TestPageJavaScriptWebStorageContextAndPageIsolation` in `page_test.go`; do not create another test file.
+- [x] Cover cross-page `setItem` visibility through named-property reads, `Object.keys`, own descriptors, and `length`.
+- [x] Cover cross-page `removeItem` visibility through named-property reads, `in`, `Object.keys`, and `length`.
+- [ ] Await user-local focused Storage and package/full-suite verification; tests were not executed through the GitHub editing interface.
+- [ ] Keep the full-suite external ~150-second cutoff diagnosis open; capture the last test/package and goroutine dump before attributing it to a code path.
+- [ ] Next: audit cross-page mutations after one page materializes Storage properties with `Object.preventExtensions`; define the expected behavior for materialized descriptors before changing synchronization.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% regression-test authoring and code-path audit; runtime verification pending. No production behavior was changed because the inspected virtual-property paths already consult the shared Storage area dynamically.
+
+---
+
+## Full-suite timeout incident — 2026-12-24 (after Stage 2609)
+
+- [x] Confirm the active development target is `main`; latest recorded implementation stage is Stage 2609.
+- [x] Record the exact user-reported command: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Record the observed runner result: process terminated after approximately 150 seconds, before the configured Go test timeout of 300 seconds.
+- [x] Confirm the report contains no final `=== RUN`/`--- PASS` test name, package name, Go timeout panic, or goroutine dump.
+- [ ] Do not change test semantics, remove tests, increase Go's timeout, or label this as a Go test failure without identifying the package/test that stalls.
+- [ ] Next diagnostic: run focused Storage tests, then run package tests one package at a time with verbose output; capture the last emitted test name/package when the 150-second cutoff occurs. If one package stalls, rerun that package with `-timeout 120s` and capture the Go timeout goroutine dump.
+- [ ] If the command runner itself still cuts off at 150 seconds, split the package set into multiple commands below that limit and report each package's result; this distinguishes a single blocked test from aggregate suite duration.
+- [x] Ignore all CI status/results as requested.
+
+**Diagnosis status:** unresolved; the available evidence proves only an external approximately 150-second execution cap, not that Go's 300-second test timeout fired. Runtime verification was not performed through the GitHub file-editing interface.
+
+---
+
+## Stage 2609 — Storage mutations after preventExtensions (2026-12-24)
+
+- [x] Track the ordinary target and Storage-backed keys materialized during `Object.preventExtensions` for each Storage Proxy.
+- [x] Synchronize `Storage.setItem` with writable materialized target properties so property reads and own descriptors do not remain stale.
+- [x] Synchronize `Storage.removeItem` and `Storage.clear` by deleting configurable materialized Storage properties from the non-extensible target; preserve non-configurable ordinary properties when deletion is forbidden.
+- [x] Prevent newly added backing-area keys after target non-extensibility from appearing in `ownKeys` or virtual own-property descriptors, avoiding Proxy invariant violations while keeping Storage API access available.
+- [x] Remove stale cached descriptors when Storage API mutation deletes a configurable target property; read writable cached descriptor values from the target.
+- [x] Add regression coverage to the existing `page_test.go` Storage test group for API updates/removals/clear after `preventExtensions`, including post-freeze backing keys and descriptor/ownKeys consistency.
+- [ ] Await user-local focused Storage and full-suite verification; no tests were executed in this environment.
+- [ ] Continue timeout diagnosis: the reported runner termination at approximately 150 seconds is external to Go's configured 300-second timeout and still lacks a last-running test name or goroutine dump. Do not claim the timeout is fixed or attribute it to this stage.
+- [ ] Next: audit re-entrant Storage mutation, non-configurable materialized descriptors, and cross-context Storage area changes against Proxy invariants.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification and external timeout diagnosis pending.
+
+---
+
+## Stage 2608 — Storage descriptor edge cases and timeout diagnosis (2026-12-24)
+
+- [x] Verify explicit JavaScript `undefined` is represented by a non-nil runtime Value and is distinct from an omitted descriptor `value` field; preserve the existing distinction in the Storage trap.
+- [x] Add regression coverage for explicit `undefined` on a virtual Storage property and verify the resulting Storage DOMString value and descriptor attributes.
+- [x] Add regression coverage confirming accessor descriptors are rejected for virtual Storage named properties, including both `Reflect.defineProperty` and `Object.defineProperty` behavior.
+- [x] Add a prototype-collision regression for defining an own configurable `toString` shadow and revealing the inherited method after deletion.
+- [ ] Await user-local execution of the focused Storage test group and full suite.
+- [ ] Diagnose the reported full-suite cutoff: the only supplied evidence is external termination after approximately 150 seconds, despite Go's 300-second timeout; no final test name, goroutine dump, or Go timeout panic was supplied. Do not attribute this to a specific test or alter coverage without evidence.
+- [ ] For localization, run focused Storage tests separately from package-wide tests and capture the final verbose test name if the external runner still terminates the process.
+- [ ] Next: audit Storage API behavior after `Object.preventExtensions` and target materialization, especially `clear`, `removeItem`, and descriptor-preserving writes.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% regression-test authoring and descriptor-boundary audit; runtime verification and timeout diagnosis pending.
+
+---
+
+## Stage 2607 — Storage insertion order and descriptor synchronization (2026-12-24)
+
+- [x] Audit insertion ordering shared by Storage API writes and named-property assignment; both use the same ordered backing store.
+- [x] Preserve insertion position when replacing an existing virtual key, and append a removed-then-reinserted key at the end.
+- [x] Fix partial `Object.defineProperty` updates on virtual Storage properties: omitted attributes now retain the current writable/enumerable/configurable values.
+- [x] Keep default configurable/writable/enumerable data properties virtual, preserving Storage key order and updating backing values.
+- [x] Materialize properties when a descriptor changes attributes, retaining the completed descriptor (including configurable=true) on the Proxy target.
+- [x] Apply ordinary new-property descriptor defaults when defining a previously absent property.
+- [x] Add regression coverage in the existing `page_test.go` Storage group for mixed API/property insertion order, replacement, deletion/reinsertion, partial value updates, writable/enumerable changes, and new configurable descriptors.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Next: review descriptor behavior for explicit `undefined` values, accessor descriptors, and Proxy target property collisions.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2606 — Storage prototype shadowing and named-property visibility (2026-12-24)
+
+- [x] Add prototype-chain property detection for Storage named properties.
+- [x] Keep inherited Storage/Object prototype members visible to `in` and prevent same-named backing entries from leaking through property access.
+- [x] Exclude prototype-colliding backing keys from own descriptors, `Reflect.ownKeys`, and `Object.keys` results.
+- [x] Preserve prototype-colliding backing entries in the Storage area during `Object.preventExtensions`, rather than incorrectly materializing/removing hidden names.
+- [x] Route assignment and `Object.defineProperty` for inherited writable members to ordinary target-owned shadows; deleting the shadow reveals the inherited member again.
+- [x] Avoid caching a fake own descriptor when an inherited accessor (such as `__proto__`) handles assignment without creating an own property.
+- [x] Add regression cases to the existing `page_test.go` Storage property test group for `getItem` name collisions, inherited lookup, descriptors, ownKeys visibility, assignment shadowing, defineProperty shadowing, and deletion.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue investigating the full-suite 150-second runner cutoff when the last-running test name or goroutine stack is available; current timeout feedback does not identify a blocking test.
+- [ ] Next: audit Storage key ordering and descriptor synchronization after mixed API/property operations.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2605 — Audit numeric-index Storage Proxy routing (2026-12-24)
+
+- [x] Verify the runtime classifies canonical integer-like property keys separately and routes them through integer traps when available.
+- [x] Verify the Proxy runtime falls back to the corresponding string trap when an integer-specific trap is not configured; Storage's string handlers therefore remain the single source of named-property behavior.
+- [x] Add regression cases for canonical numeric access, non-canonical keys (`01`, `-0`), large integer-like keys, `Reflect.has`, `Reflect.defineProperty`, and deletion in the existing Storage test group.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Investigate the reported full-suite 150-second runner cutoff when a specific last-running test or goroutine stack is available; the timeout report contains no failing test name or stack, so no particular test can yet be identified as the cause.
+- [ ] Next: continue Storage Proxy invariant review for prototype shadowing and descriptor edge cases.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% routing audit and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2604 — Verify Symbol-keyed Storage Proxy invariants (2026-12-24)
+
+- [x] Confirm the runtime exposes dedicated Symbol traps for get/set/has/define/delete and own-property descriptors.
+- [x] Confirm Storage Proxy leaves Symbol operations on the ordinary target rather than coercing Symbols into Storage string keys.
+- [x] Preserve target Symbol keys in `ownKeys` alongside virtual Storage string keys.
+- [x] Add regression coverage for non-configurable Symbol descriptors, `Reflect.ownKeys`, `Object.getOwnPropertySymbols`, assignment rejection, and deletion rejection in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Next: audit numeric-index traps and Proxy invariant behavior for canonical integer-like Storage keys.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% audit and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2603 — Enforce Storage Proxy extensibility invariants (2026-12-24)
+
+- [x] Expose `Object.IsExtensible()` and `Object.PreventExtensions()` through the Go runtime wrapper.
+- [x] Report the ordinary target's extensibility through the Storage Proxy `isExtensible` trap.
+- [x] Materialize every virtual Storage key onto the ordinary target before preventing extensions, then remove the backing duplicates.
+- [x] Reject new virtual Storage assignments and definitions after the target becomes non-extensible.
+- [x] Preserve completed descriptors for keys materialized during `preventExtensions`, including later compatible updates and deletion.
+- [x] Add regression coverage in existing `page_test.go` for `Object.preventExtensions`, `Object.isExtensible`, exact own-key visibility, rejected additions, descriptor fidelity, and deletion.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue Stage 2604: audit Symbol-keyed descriptors and ownKeys invariants across all Proxy traps.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2602 — Keep materialized Storage descriptors coherent (2026-12-24)
+
+- [x] Keep the reported descriptor value synchronized when a writable, non-configurable materialized property is assigned.
+- [x] Pass descriptor flags in the runtime API's declared writable/configurable/enumerable order and retain the non-configurable target invariant.
+- [x] Accept compatible partial data-descriptor updates on materialized non-configurable properties.
+- [x] Reject attempts to make a materialized non-configurable property configurable or change a frozen value.
+- [x] Add focused regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue the Proxy extensibility audit, including `preventExtensions`, `isExtensible`, and ownKeys behavior for non-extensible targets.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2601 — Materialize non-configurable Storage Proxy properties (2026-12-24)
+
+- [x] Replace blanket rejection of non-configurable data properties with materialization on the ordinary Proxy target.
+- [x] Preserve completed value/writable/enumerable/configurable attributes for subsequent own-property descriptor queries.
+- [x] Preserve omitted descriptor fields when promoting an existing Storage-backed key, then remove it from the backing area to avoid duplicate own keys.
+- [x] Keep materialized properties visible to own-key enumeration and ordinary target-backed get/set/delete behavior.
+- [x] Add regression coverage for descriptor fidelity, own-key visibility, rejected deletion, read-only assignment, and separation from the Storage backing area in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue the extensibility audit: preventExtensions/isExtensible and ownKeys invariants for non-extensible targets; review partial descriptor updates and accessor descriptors.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2600 — Reject invariant-breaking non-configurable Storage Proxy definitions (2026-12-24)
+
+- [x] Identify that the Storage Proxy `defineProperty` trap could report success for a non-configurable virtual key that does not exist on the ordinary target, violating Proxy invariants.
+- [x] Reject non-configurable virtual named-property definitions until the implementation can materialize their complete descriptors on the target.
+- [x] Preserve configurable data-property behavior and existing Storage named/indexed access.
+- [x] Add focused regression checks for TypeError rejection and absence of the rejected virtual key in existing `page_test.go`.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Follow up by materializing non-configurable properties on the target and reflecting their descriptors, then audit `preventExtensions`/non-extensible target behavior.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2599 — Include non-enumerable symbols in Storage Proxy ownKeys (2026-12-24)
+
+- [x] Confirm the existing `Object.Symbols()` helper returns enumerable symbols only and is insufficient for Proxy `ownKeys` invariants.
+- [x] Add `Object.GetOwnPropertySymbols()` to expose every own symbol, including non-enumerable symbols.
+- [x] Update Storage Proxy own-key enumeration to preserve all target-owned symbols.
+- [x] Add a regression case using a non-enumerable Symbol property and `Reflect.ownKeys` in existing `page_test.go`.
+- [ ] Await user-local focused test verification; tests have not been executed in this environment.
+- [ ] Continue auditing Proxy invariants for non-extensible targets and non-configurable own properties.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% code and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2598 — Preserve ordinary own keys in Storage Proxy enumeration (2026-12-24)
+
+- [x] Detect that the Storage Proxy ownKeys trap returned virtual string keys only, omitting ordinary target-owned keys.
+- [x] Include target-owned string keys and enumerable symbol keys before appending virtual Storage keys.
+- [x] Use own-property name checks rather than testing values against `undefined`, so own properties whose value is undefined remain distinguishable.
+- [x] Add a regression case for an enumerable Symbol property and `Reflect.ownKeys` in existing `page_test.go`.
+- [ ] Await user-local focused test verification; tests have not been executed in this environment.
+- [ ] Follow up on non-enumerable symbol own-key handling and full Proxy invariant conformance.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% code and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2597 — Correct deletion of shadowed Storage members (2026-12-24)
+
+- [x] Identify that deleting an own property shadowing an inherited Storage member incorrectly left the own property on the Proxy target.
+- [x] Delete actual own target properties before treating a name as a backing Storage key.
+- [x] Add regression coverage proving deletion of an own `setItem` shadow reveals the inherited method.
+- [x] Keep regression coverage in existing `page_test.go`; do not add a test file.
+- [ ] Await user-local focused test verification; tests have not been executed in this environment.
+- [ ] Continue Web IDL named-property visibility and descriptor conformance after verification.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% code and regression-test authoring; runtime verification pending.
+
+---
+
+## Stage 2596 — Implement Web Storage named and indexed properties (2026-12-24)
+
+- [x] Confirm the embedded JavaScript runtime exposes native Proxy traps for dynamic property access, assignment, deletion, descriptors, membership, and own-key enumeration.
+- [x] Wrap each LocalStorage/SessionStorage instance in a native Proxy while retaining the shared `Storage.prototype` and receiver brand checks.
+- [x] Route named and indexed property reads/writes to the same ordered Go Storage backing area as `getItem`/`setItem`.
+- [x] Implement deletion, `in`, own-property descriptors, and enumerable key listing for stored properties.
+- [x] Keep inherited Storage members (including `length` and methods) ahead of dynamic named properties.
+- [x] Add focused named/indexed property regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local focused test verification; implementation and tests have not been executed in this environment.
+- [ ] After focused validation, resume split-package diagnosis for the external 150-second full-suite command limit.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending. Current behavior covers dynamic string/numeric property access and enumeration, with full Web IDL named-property edge cases still subject to further conformance work.
+
+---
+
+## Stage 2595 — Implement the shared Web Storage interface prototype (2026-12-24)
+
+- [x] Install a realm-level `Storage` interface with a shared `Storage.prototype`.
+- [x] Move `getItem`, `setItem`, `removeItem`, `clear`, `key`, and the `length` accessor onto the shared prototype.
+- [x] Keep Storage brand checks tied to the actual LocalStorage/SessionStorage instances, rejecting forged receivers.
+- [x] Verify prototype identity, `instanceof Storage`, inherited descriptors, and non-enumerability in existing `page_test.go`.
+- [x] Make direct Storage construction fail with an Illegal constructor TypeError.
+- [x] Keep tests in existing files; no new test file.
+- [ ] Await user-local verification. Since the full suite exceeded the external 150-second command limit, first run the focused Storage tests, then split the package suite to identify the slow package.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% shared prototype implementation and focused regression-test authoring; runtime test execution remains pending.
+
+## Stage 2594 — Enforce Web Storage length accessor receiver checks (2026-12-24)
+
+- [x] Apply the Storage receiver brand check to the `length` getter, matching the five Storage methods.
+- [x] Cover extracted getter invocation with incompatible object and null receivers for both LocalStorage and SessionStorage.
+- [x] Verify normal `length` reads continue to reflect the underlying Storage area.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% accessor receiver validation and focused regression-test authoring. A shared Storage constructor/prototype chain is deferred to a separate stage pending confirmation of the embedded JavaScript runtime's prototype APIs.
+
+## Stage 2593 — Enforce Web Storage method receiver brand checks (2026-12-24)
+
+- [x] Reject calls to `getItem`, `setItem`, `removeItem`, `clear`, and `key` when `this` is not the Storage object that owns the method.
+- [x] Preserve ordinary method calls on `localStorage` and `sessionStorage`.
+- [x] Add detached-call and `Function.prototype.call` regression coverage in existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% receiver validation and regression-test authoring. Storage prototype inheritance, indexed/named property behavior, quota accounting, persistence, and storage events remain subsequent work.
+
+## Stage 2592 — Align JavaScript Web Storage property descriptors (2026-12-24)
+
+- [x] Define Storage methods as writable/configurable but non-enumerable properties instead of enumerable assignments.
+- [x] Expose the `length` accessor as configurable and non-enumerable.
+- [x] Add regression coverage for Object.keys, method descriptors, length descriptor, and own-property visibility in existing `page_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% descriptor correction and focused regression-test authoring. Full Storage.prototype inheritance and Web IDL receiver semantics remain future work.
+
+## Build-failure correction — update page pipeline DOM bridge test constructors (2026-12-24)
+
+- [x] Root cause: an additional 39 direct test/benchmark bridge constructions in the large existing `page_pipeline_test.go` retained the pre-Stage-2589 two-argument constructor signature.
+- [x] Update all 39 call sites to supply fresh independent `NewStorage()` values for LocalStorage and SessionStorage.
+- [x] Keep coverage and fixtures in the existing test file; do not create new test files or weaken the production constructor.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+## Stage 2591 — Make Web Storage JavaScript bridge installation fail-fast (2026-12-24)
+
+- [x] Change Storage object construction to return setup errors instead of silently discarding JavaScript property-definition failures.
+- [x] Check every method property installation (`getItem`, `setItem`, `removeItem`, `clear`, `key`).
+- [x] Check the `length` accessor definition and propagate contextual errors for LocalStorage/SessionStorage installation.
+- [x] Preserve current Storage method behavior and public API.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% fail-fast property-installation error handling. Full Storage prototype and Web IDL property semantics remain follow-up work.
+
+---
+
+## Build-failure correction — update direct DOM bridge test constructors (2026-12-24)
+
+- [x] Root cause: the JavaScript bridge constructor gained explicit LocalStorage and SessionStorage parameters in Stage 2589, but five direct test call sites in `document_test.go` and `javascript_test.go` retained the old two-argument signature.
+- [x] Update those isolated bridge tests to pass fresh independent `NewStorage()` instances, preserving their test isolation and avoiding any production API rollback.
+- [x] Keep changes in the existing test files; no additional test files.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+## Stage 2590 — Verify cross-page, cross-context, and navigation Web Storage isolation (2026-12-24)
+
+- [x] Verify pages in one BrowserContext share origin-scoped LocalStorage through their JavaScript realms.
+- [x] Verify SessionStorage remains page-scoped even when pages share a BrowserContext.
+- [x] Verify a separate BrowserContext cannot read another context's LocalStorage or SessionStorage.
+- [x] Verify a JavaScript write in one page is immediately visible to another page in the same context.
+- [x] Verify LocalStorage is origin-scoped when one Page navigates between two origins and returns to the first.
+- [x] Verify SessionStorage survives same-page navigation while remaining isolated from other pages.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% cross-page, cross-context, and navigation scope regression-test authoring. Next work: improve Storage object Web IDL/property semantics, then storage events and persistence.
+
+---
+
+## Stage 2589 — Expose Web Storage APIs to the page JavaScript realm (2026-12-24)
+
+- [x] Bind `window.localStorage` to the current document origin's BrowserContext-owned Storage.
+- [x] Bind `window.sessionStorage` to the Page-owned Storage instance.
+- [x] Expose `getItem`, `setItem`, `removeItem`, `clear`, `length`, and `key(index)`.
+- [x] Keep JavaScript and Go reads/writes on the same concurrency-safe Storage objects.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [x] User-reported local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% initial JavaScript Web Storage binding and focused regression-test authoring. Remaining Web Storage specification work includes Storage prototype/own-property semantics, quota limits, persistence, and cross-document storage events.
+
+---
+
+## Test-failure correction — initialize Page SessionStorage (2026-12-24)
+
+- [x] Root cause: `BrowserContext.NewPage` constructed each Page without initializing its `sessionStorage` field, so the accessor returned nil on every newly created page.
+- [x] Initialize an independent `NewStorage()` instance in the Page constructor; pages in the same context remain isolated.
+- [x] Keep regression coverage in the existing `page_test.go` test `TestPageSessionStorageIsIndependentAndReleasedOnClose`.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+---
+
+## Build-failure correction — BrowserContext LocalStorage fmt import (2026-12-24)
+
+- [x] Confirmed the reported undefined `fmt` reference in `browser.go` was caused by a missing import in the earlier snapshot.
+- [x] Added the `fmt` import to `browser.go`; current `main` contains the import and the `fmt.Errorf` use.
+- [ ] Await user-local rerun of `go test ./... -count=1 -v -timeout 300s`; this correction is not yet reported as validated.
+- [x] No CI result used.
+
+---
+
+## Stage 2588 — Add origin-scoped LocalStorage and page-scoped SessionStorage foundations (2026-12-24)
+
+- [x] Add a concurrency-safe Storage implementation with ordered keys and Web Storage-style operations.
+- [x] Canonicalize HTTP(S) origins and reject invalid/non-origin URLs.
+- [x] Share LocalStorage among pages in the same BrowserContext and origin.
+- [x] Isolate LocalStorage across BrowserContexts and across origins.
+- [x] Give every Page an independent SessionStorage instance.
+- [x] Release context LocalStorage maps and page SessionStorage references during lifecycle shutdown.
+- [x] Add focused tests to existing page_test.go; do not add a dedicated test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% Go storage foundation and regression-test authoring; JavaScript window.localStorage/window.sessionStorage integration, persistence, quota accounting, and storage events remain future stages.
+
+---
+
+## Stage 2587 — Isolate HTTP cookie state per BrowserContext (2026-12-24)
+
+- [x] Give every BrowserContext its own standard-library cookie jar.
+- [x] Reuse the browser's configured HTTP client settings and transport through a context-local client copy.
+- [x] Route every page and resource pipeline in a context through that context's client.
+- [x] Expose the context-owned jar through BrowserContext.CookieJar().
+- [x] Verify cookie sharing among pages in one context and isolation across contexts.
+- [x] Verify closing one context releases its jar reference without affecting another context.
+- [x] Add regression coverage to existing page_test.go; do not create a new test file.
+- [x] User-local full-suite verification passed: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; full-suite validation passed per user feedback. Cookie isolation covers HTTP client cookie state only; localStorage/sessionStorage, permissions, cache partitioning, and broader browser security isolation remain separate roadmap items.
+
+---
+
+## Stage 2586 — Add BrowserContext lifecycle foundation (2026-12-24)
+
+- [x] Add BrowserContext as the owner of a page group.
+- [x] Add Browser.NewContext and BrowserContext.NewPage.
+- [x] Preserve Browser.NewPage as a compatibility shortcut through the default context.
+- [x] Track context-owned pages and expose PageCount.
+- [x] Close all pages when a context closes; make close idempotent.
+- [x] Ensure Browser.Close closes pages across all contexts and rejects later page creation.
+- [x] Add context isolation/lifecycle regression tests in existing page_test.go; no extra test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% API and lifecycle implementation; verification pending user feedback. This stage establishes ownership boundaries only. Per-context cookie jars, storage, permissions, and network policy are explicitly deferred to later P0/P1 stages; no full security-isolation claim is made.
+
+---
+
+## Stage 2585 — Establish complete browser architecture roadmap (2026-12-24)
+
+- [x] Audit current repository modules, public APIs, and documented implementation boundaries.
+- [x] Define the complete browser target architecture and subsystem ownership boundaries.
+- [x] Inventory implemented foundations and major gaps without overstating standards compatibility.
+- [x] Define product milestones P0–P10 with acceptance gates and delivery order.
+- [x] Record framework-first priorities and test-file consolidation rules.
+- [x] Add the roadmap under docs and keep the chronological stage ledger synchronized.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% roadmap and repository inventory. Product implementation progress is intentionally not represented by a misleading aggregate percentage; each subsystem has an explicit qualitative status. No production code changed in this planning stage.
+
+---
+
+## Stage 2584 — Add positive 167/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add focused regression samples on the exact shared edge y=167x/3.
+- [x] Preserve all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations for both adjacent triangles.
+- [x] Assert exactly one triangle owns each exact shared-edge sample.
+- [x] Reuse raster_test.go; avoid extra test files and unnecessary production changes.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% test implementation. Adds 360 ownership decisions (10 exact subnormal/zero samples × 36 triangle-permutation pairs). Validation pending user feedback.
+
+---
+
+## Stage 2583 — Add positive 166/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add focused regression samples on the exact shared edge y=166x/3.
+- [x] Preserve all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations for both adjacent triangles.
+- [x] Assert exactly one triangle owns each exact shared-edge sample.
+- [x] Reuse `raster_test.go`; avoid extra test files and unnecessary production changes.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% test implementation. Adds 360 ownership decisions (10 exact subnormal/zero samples × 36 triangle-permutation pairs). Validation pending user feedback.
+
+---
+
+## Stage 2582 — Add positive 165/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add focused regression samples on the exact shared edge y=165x/3.
+- [x] Preserve all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations for both adjacent triangles.
+- [x] Assert exactly one triangle owns each exact shared-edge sample.
+- [x] Reuse `raster_test.go`; avoid extra test files and unnecessary production changes.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (reported 2026-12-24).
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% test implementation. Adds 360 ownership decisions (10 exact subnormal/zero samples × 36 triangle-permutation pairs). Validation pending user feedback.
+
+---
+
+## Stage 2581 — Add positive 164/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add focused regression samples on the exact shared edge y=164x/3.
+- [x] Preserve all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations for both adjacent triangles.
+- [x] Assert exactly one triangle owns each exact shared-edge sample.
+- [x] Reuse `raster_test.go`; avoid extra test files and unnecessary production changes.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% test implementation. Adds 360 ownership decisions (10 exact subnormal/zero samples × 36 triangle-permutation pairs). Validation pending user feedback.
+
+---
+
+## Stage 2580 — Add positive 163/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=163x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (reported 2026-12-24).
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
+## Build-failure correction — raster shared-edge test identifiers (2026-12-24)
+
+- [x] Corrected stage-specific test identifiers for Stages 2575–2579 to match their fixtures: 158/3 through 162/3.
+- [x] Confirmed all exact-subnormal shared-edge regression test declarations in the fetched `raster_test.go` are unique.
+- [ ] Await user-local verification with `go test ./... -count=1 -v -timeout 300s`.
+- Note: the reported build failure is not a passing test result; Stage 2579 remains unverified until the corrected suite passes.
+
+---
+
+## Stage 2579 — Add positive 162/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=162x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (reported 2026-12-24).
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
+## Stage 2578 — Add positive 161/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=161x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed: user reported `go test ./... -count=1 -v -timeout 300s` completed successfully.
+
+---
+
+## Stage 2577 — Add positive 160/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Mark Stage 2576 verified from the user's full-suite feedback; no test rerun performed.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=160x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
+## Stage 2576 — Add positive 159/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Mark Stage 2575 verified from the user's full-suite feedback; no test rerun performed.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=159x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed; no test rerun performed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation and validation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
+
+---
+
+## Stage 2575 — Add positive 158/3 exact-subnormal shared-edge coverage (2026-12-24)
+
+- [x] Continue the positive-slope exact-subnormal shared-edge regression series.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=158x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed; no test rerun performed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation and validation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed from the user's reported full-suite run; no rerun performed.
+ -count=1` only as a compile/link baseline, not as a runtime pass.
+- [ ] If the `js` package alone exceeds the limit, similarly enumerate with `go test ./js -list .` and isolate the expensive top-level suites; do not assume the small local conformance smoke subset represents the full JS runtime test cost.
 - [x] Keep work directly on `main`, keep tests grouped in existing module test files, and ignore CI results.
 
 **Implementation progress:** latest report triaged and remote source rechecked (100%); root cause remains unlocalized until package-level output is available. No Go tests were executed through the GitHub editing interface, which cannot run commands in the user's checkout.
