@@ -1,3 +1,17 @@
+## Stage 2660 — Revalidate detached-document lifecycle after duplicate observer fix (2026-12-24)
+
+- [x] Inspect `TestPageDetachedDocumentDoesNotAffectActiveLifecycle`: the failing assertion is the active document's single `SetTextContent` mutation producing two Page.OnChange callbacks instead of one.
+- [x] Verify the current `main` implementation assigns the active parser document's `Document.onChange` hook once in `javascript.go`.
+- [x] Verify navigation commit in `page.go` no longer installs a second `Document.mutationObserver`; the only remaining Page-side calls to `setMutationObserver(nil)` detach retired documents and clean up closed Pages.
+- [x] Verify detached-document mutations are filtered by `notifyChangeSync` through the active-document identity check (`p.document != document`).
+- [x] Correlate this report with the preceding failure: both test processes use the same pre-fix runner build directory and start at 16:01:12/16:01:13, before the duplicate-observer fix commit `1dccc3f`. The reported count of 2 is consistent with that stale binary retaining the second observer.
+- [ ] Rebuild from the updated `main` source and rerun `TestPageDetachedDocumentDoesNotAffectActiveLifecycle`; do not use the old `testrunner-build-...` executable.
+- [ ] Rerun `TestPageAppendAndPrependMoveChildrenOnce` from the same rebuilt source, then the related Page mutation tests. Record exact local output; ignore CI.
+
+**Implementation progress:** failure classification 100%; current-source hook-path inspection 100%; detached-document lifecycle guard inspection 100%; source fix already committed in Stage 2659; fresh-build runtime verification 0%. No additional production change is justified by this report because its test binary predates the fix. Test remains in the existing `page_test.go`; no new file added.
+
+---
+
 ## Stage 2659 — Diagnose duplicate Page.OnChange dispatch for direct child moves (2026-12-24)
 
 - [x] Reproduce and classify the reported assertion: `TestPageAppendAndPrependMoveChildrenOnce` observed four Page.OnChange callbacks for two direct Go API child moves, while the contract expects one callback per move.
