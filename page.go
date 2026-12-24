@@ -195,8 +195,9 @@ func (f *Frame) IsDetached() bool {
 
 // Navigate commits an independently fetched and parsed document in this frame.
 // Main-frame navigation remains delegated to Page.Navigate. Child frames use
-// their own sequence and cancellation state; scripts and subresources are not
-// executed or loaded by this initial implementation.
+// their own sequence and cancellation state. Document, stylesheet, import,
+// inline image, and CSS background-image requests are reported through the
+// Page's request observers using the child navigation's lifetime.
 func (f *Frame) Navigate(ctx context.Context, rawURL string) error {
 	if f == nil || f.page == nil {
 		return errors.New("goheadless: frame is not initialized")
@@ -298,6 +299,12 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if resource.FinalURL != nil {
 		finalURL = resource.FinalURL
 	}
+	docHeaders := make(http.Header)
+	docHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+	page.notifyLoadedFrameResource(resource, parsed, docHeaders, f, sequence)
+	if err := navigationCtx.Err(); err != nil {
+		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+	}
 	parser := page.pipeline.documentParser
 	if parser == nil {
 		parser = html5DocumentParser{}
@@ -366,6 +373,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
 		}
 		childResources = append(childResources, loaded)
+		page.notifyLoadedFrameResource(loaded, stylesheet.URL, request.Header, f, sequence)
+		if err := navigationCtx.Err(); err != nil {
+			return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		}
 		page.navigation.mu.Lock()
 		pageNavigationSequence := page.navigation.sequence
 		page.navigation.mu.Unlock()
@@ -449,6 +460,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 				continue
 			}
 			childResources = append(childResources, loaded)
+			page.notifyLoadedFrameResource(loaded, imageURL, imageFetchRequests[index].Header, f, sequence)
+			if err := navigationCtx.Err(); err != nil {
+				return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 				continue
@@ -2227,6 +2242,15 @@ func (p *Page) notifyFrameRequest(request *http.Request, response *http.Response
 		p.frameMu.Unlock()
 		return attached
 	})
+}
+
+func (p *Page) notifyLoadedFrameResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, frame *Frame, frameSequence uint64) {
+	if p == nil || loaded == nil { return }
+	fallback := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
+	response := resourceHTTPResponseSnapshot(loaded)
+	request := resourceObserverRequest(fallback, response, loaded.ResponseRequestMetadataComplete)
+	response.Request = request
+	p.notifyFrameRequest(request, response, loaded.Body, frame, frameSequence)
 }
 
 func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Response, body []byte, isCurrent func() bool) {
