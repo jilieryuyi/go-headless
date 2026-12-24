@@ -2064,8 +2064,70 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	if b.storagePrototype == nil || b.storageAreas == nil {
 		return nil, fmt.Errorf("goheadless: Storage interface is not initialized")
 	}
-	object := b.runtime.NewObject()
-	if err := object.SetPrototype(b.storagePrototype); err != nil { return nil, err }
+	target := b.runtime.NewObject()
+	if err := target.SetPrototype(b.storagePrototype); err != nil { return nil, err }
+	// Keep the ordinary target empty: the native Proxy supplies the dynamic
+	// Storage named/indexed properties while inherited interface members remain
+	// ordinary prototype properties.
+	b.storageAreas[target] = storage
+	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
+		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
+			if value := target.Get(property); !headlessjs.IsUndefined(value) {
+				return value
+			}
+			if value, ok := storage.GetItem(property); ok {
+				return b.runtime.ToValue(value)
+			}
+			return headlessjs.Undefined()
+		},
+		Set: func(_ *headlessjs.Object, property string, value headlessjs.Value, _ headlessjs.Value) bool {
+			if !headlessjs.IsUndefined(target.Get(property)) {
+				return target.Set(property, value) == nil
+			}
+			storage.SetItem(property, value.String())
+			return true
+		},
+		Has: func(_ *headlessjs.Object, property string) bool {
+			if !headlessjs.IsUndefined(target.Get(property)) { return true }
+			_, ok := storage.GetItem(property)
+			return ok
+		},
+		DeleteProperty: func(_ *headlessjs.Object, property string) bool {
+			if !headlessjs.IsUndefined(target.Get(property)) { return true }
+			storage.RemoveItem(property)
+			return true
+		},
+		GetOwnPropertyDescriptor: func(_ *headlessjs.Object, property string) headlessjs.PropertyDescriptor {
+			if !headlessjs.IsUndefined(target.Get(property)) { return headlessjs.PropertyDescriptor{} }
+			value, ok := storage.GetItem(property)
+			if !ok { return headlessjs.PropertyDescriptor{} }
+			return headlessjs.PropertyDescriptor{
+				Value: b.runtime.ToValue(value), Writable: headlessjs.FLAG_TRUE,
+				Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
+			}
+		},
+		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
+			if !headlessjs.IsUndefined(target.Get(property)) || descriptor.IsAccessor() { return false }
+			if descriptor.Value == nil {
+				_, exists := storage.GetItem(property)
+				return exists
+			}
+			storage.SetItem(property, descriptor.Value.String())
+			return true
+		},
+		OwnKeys: func(_ *headlessjs.Object) *headlessjs.Object {
+			keys := make([]interface{}, 0, storage.Length())
+			for index := 0; index < storage.Length(); index++ {
+				key, ok := storage.Key(index)
+				if !ok { continue }
+				if !headlessjs.IsUndefined(target.Get(key)) { continue }
+				keys = append(keys, key)
+			}
+			return b.runtime.NewArray(keys...)
+		},
+	})
+	object, ok := b.runtime.ToValue(proxy).(*headlessjs.Object)
+	if !ok || object == nil { return nil, fmt.Errorf("goheadless: failed to create Storage proxy") }
 	b.storageAreas[object] = storage
 	return object, nil
 }
