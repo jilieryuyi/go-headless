@@ -1,3 +1,20 @@
+## Stage 2607 — Storage insertion order and descriptor synchronization (2026-12-24)
+
+- [x] Audit insertion ordering shared by Storage API writes and named-property assignment; both use the same ordered backing store.
+- [x] Preserve insertion position when replacing an existing virtual key, and append a removed-then-reinserted key at the end.
+- [x] Fix partial `Object.defineProperty` updates on virtual Storage properties: omitted attributes now retain the current writable/enumerable/configurable values.
+- [x] Keep default configurable/writable/enumerable data properties virtual, preserving Storage key order and updating backing values.
+- [x] Materialize properties when a descriptor changes attributes, retaining the completed descriptor (including configurable=true) on the Proxy target.
+- [x] Apply ordinary new-property descriptor defaults when defining a previously absent property.
+- [x] Add regression coverage in the existing `page_test.go` Storage group for mixed API/property insertion order, replacement, deletion/reinsertion, partial value updates, writable/enumerable changes, and new configurable descriptors.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Next: review descriptor behavior for explicit `undefined` values, accessor descriptors, and Proxy target property collisions.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2606 — Storage prototype shadowing and named-property visibility (2026-12-24)
 
 - [x] Add prototype-chain property detection for Storage named properties.
