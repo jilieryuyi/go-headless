@@ -312,6 +312,15 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	if child.WindowProxy().SameOrigin(page.MainFrame().WindowProxy()) {
 		t.Fatal("parent Frame-tree sync restored the child's inherited origin after cross-origin navigation")
 	}
+	// The full main-Document reconciliation path must preserve an existing
+	// child browsing context's committed origin as well.
+	mainDocument := page.Document()
+	page.jsMu.Lock()
+	page.syncFrameTreeLocked(mainDocument)
+	page.jsMu.Unlock()
+	if child.WindowProxy().SameOrigin(page.MainFrame().WindowProxy()) {
+		t.Fatal("full Frame-tree sync restored the child's inherited origin after cross-origin navigation")
+	}
 
 	if _, err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil { t.Fatal(err) }
 	value, err = page.Eval(context.Background(), `savedFrame.contentDocument === null`)
