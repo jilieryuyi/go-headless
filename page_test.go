@@ -15269,3 +15269,42 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 		t.Fatalf("committed child content = %q, want fast", got)
 	}
 }
+
+func TestChildFrameNavigateCommitsRedirectFinalURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirect" {
+			http.Redirect(w, r, "/final", http.StatusFound)
+			return
+		}
+		if r.URL.Path != "/final" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte("<html><body><p>redirected child</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/redirect"); err != nil {
+		t.Fatalf("navigate redirected child: %v", err)
+	}
+	wantURL := server.URL + "/final"
+	if got := child.URL(); got != wantURL {
+		t.Fatalf("redirected child URL = %q, want final URL %q", got, wantURL)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "redirected child" {
+		t.Fatalf("redirected child document text = %q, want redirected child", got)
+	}
+}
