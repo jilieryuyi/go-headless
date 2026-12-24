@@ -553,12 +553,16 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	page.frameMu.Unlock()
 	if attached {
 		sessionCommitted = true
+	}
+	f.navigation.mu.Unlock()
+	page.navigation.mu.Unlock()
+	// Runtime shutdown and mutation callbacks may re-enter Page APIs. Perform
+	// both only after releasing the navigation and frame-tree locks.
+	if attached {
 		retireFrameParserSession(previousSession, previousRuntimeCancel)
 		parserSession.commitChanges()
 	}
 	cancelDetachedFrameNavigations(retiredFrames)
-	f.navigation.mu.Unlock()
-	page.navigation.mu.Unlock()
 	if !attached {
 		return errors.New("goheadless: frame detached before navigation commit")
 	}
