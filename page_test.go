@@ -813,6 +813,14 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	children := main.Children()
 	if len(children) != 1 { t.Fatalf("initial child count = %d, want 1", len(children)) }
 	stable := children[0]
+	if err := stable.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate stable child frame: %v", err)
+	}
+	stableSession := stable.parserSession
+	if stableSession == nil || stableSession.owner == nil {
+		t.Fatal("stable child frame did not retain its committed parser Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
 	doc := page.Document()
 	body := doc.QuerySelector("body")
 	if body == nil { t.Fatal("document body not found") }
@@ -829,6 +837,14 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	children = main.Children()
 	if len(children) != 2 { t.Fatalf("after insertion child count = %d, want 2", len(children)) }
 	if children[0] != stable { t.Fatal("unmodified iframe lost its Frame identity after sibling insertion") }
+	if stable.parserSession != stableSession {
+		t.Fatal("unmodified iframe lost its committed parser Runtime after sibling insertion")
+	}
+	select {
+	case <-stableOwnerDone:
+		t.Fatal("unmodified iframe Runtime owner was retired after sibling insertion")
+	default:
+	}
 	if children[1].Element() == nil {
 		t.Fatal("inserted iframe has no owner element")
 	}
