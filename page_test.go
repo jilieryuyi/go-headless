@@ -15360,6 +15360,13 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 	if got := stylesheetRequests.Load(); got != 2 {
 		t.Fatalf("child stylesheet and @import requests = %d, want 2", got)
 	}
+	observed := make(map[string]int, len(observedRequests))
+	for _, path := range observedRequests { observed[path]++ }
+	for _, path := range []string{"/child", "/child.css", "/nested.css"} {
+		if observed[path] != 1 {
+			t.Fatalf("OnRequest observed %q %d times; all child stylesheet requests: %v", path, observed[path], observedRequests)
+		}
+	}
 	sources, rules, bases := child.Document().stylesheetResourcesSnapshot()
 	var found bool
 	for node, source := range sources {
