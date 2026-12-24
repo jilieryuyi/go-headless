@@ -1,3 +1,17 @@
+## Stage 2698 — Navigation intent, commit linearization, and observer supersession audit (2026-12-24)
+
+- [x] Trace valid-navigation intent linearization: reject invalid/already-canceled contexts before sequence changes; recheck cancellation under `navigation.mu`; increment sequence and publish the new cancel function atomically.
+- [x] Verify previous-candidate cancellation runs outside `navigation.mu`, avoiding transport/runtime cancellation hooks under the state lock; candidate cleanup clears the active cancel slot only when its sequence still owns it.
+- [x] Trace the commit critical section: reject stale sequence/canceled context, then atomically install Runtime owner, Document, frame tree, generation, URL/status/headers/resources and resource errors under navigation/JS/owner locks.
+- [x] Verify post-commit semantics: candidate becomes authoritative before mutation/load callbacks; reentrant OnChange/OnLoad navigation does not retroactively fail a committed navigation; retired owners/documents do not receive stale load work.
+- [x] Cross-check existing `page_test.go` regressions for pre-canceled navigation, concurrent and reentrant replacement, paused redirect supersession, stale OnRequest/OnChange/OnLoad callback-batch suppression, committed-state visibility, and candidate rollback.
+- [x] Confirm no concrete defect from this source/test audit; no speculative code or test-file changes.
+- [ ] Execute the navigation intent/commit and callback-supersession regression group locally, then the broader navigation and full package suites when checkout is available.
+
+**Implementation progress:** navigation intent and cancellation audit 100%; commit linearization audit 100%; callback supersession regression cross-check 100%; executable verification 0% (local checkout/network blocker remains; CI ignored and no test pass is claimed).
+
+---
+
 ## Stage 2697 — Request/response observer snapshot isolation audit (2026-12-24)
 
 - [x] Trace `Page.notifyRequest` callback snapshot creation, navigation-generation checks, response-body ownership, panic recovery, and error-observer dispatch.
