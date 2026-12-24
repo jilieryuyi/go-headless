@@ -5863,3 +5863,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` after focused validation. Ignore CI results.
 
 **Progress:** 75%. Static inspection matches the test's intended ASCII-only and namespace-scoped behavior. No production change is justified until the test can execute; the same local compilation blocker remains unresolved.
+
+### Stage 2855 follow-up — companion value-matching fixture
+
+- [x] Locate `TestCSSHTMLEnumeratedAttributeValueCaseMatching` in the same existing `css_test.go`; keep it grouped with the enumerated-attribute operator coverage rather than creating another test file or plan stage.
+- [x] Check its exact-value, explicit `s`, explicit `i`, ordinary-attribute, and SVG cases against the shared matcher and allowlist.
+- [x] Confirm the expected results follow from ASCII-folding both operands only for the six HTML enumerated attributes (or when `i` is explicitly requested).
+- [x] Confirm the supplied run is still a compile failure at `javascript.go:459` and `:498`, so this fixture has not executed.
+- [ ] Restore a reproducible local checkout before attempting further CSS behavior changes.
+
+**Updated progress:** 75%. This companion test adds overlapping coverage to Stage 2855; it does not justify a separate implementation change. The blocker remains the local compile error, not an observed CSS assertion failure.
