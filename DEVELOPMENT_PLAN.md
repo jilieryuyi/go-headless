@@ -2092,3 +2092,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Continue checking other tests that directly construct parser sessions, including the async HTTP/deferred-fetch completion tests, for equivalent missing storage context.
 
 **本次状态：** 目标测试的初始化阻塞已在远程源码中修复；取消后不提交资源、async 脚本不执行、worker 退出等断言尚待本地运行验证。
+
+
+## 2026-12-24 — Complete parser-session BrowserContext fixture audit
+
+- [x] Fix `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation` with BrowserContext/localStorage and sessionStorage; retain the existing navigation sequence and deterministic cancellation setup.
+- [x] Extend the audit beyond the reported test and repair five adjacent parser-session tests that also constructed Pages without storage context: `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch`, `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`, `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`, `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal`, and `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels`.
+- [x] Audit all direct `newParserScriptExecutionSession` call sites in `page_pipeline_test.go`; repair the remaining seven manually constructed Page fixtures: `TestParserScriptExecutionSessionReusesRuntimeAndDocument`, `TestParserScriptExecutionSessionDoesNotRecordFailedScript`, `TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts`, `TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting`, `TestHandleParserBlockingCheckpointStopsOnStylesheetFailure`, `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic`, and `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics`.
+- [x] Re-scan all direct parser-session construction sites: all 22 call sites in the current file now have BrowserContext/localStorage and sessionStorage in their test Page fixture.
+- [x] Keep changes in the existing `page_pipeline_test.go`; no production code or new test files changed.
+- [ ] Run the 13 newly repaired tests plus the previously repaired async/deferred fetch cases locally; then run the package suite. Test execution is not available through the remote edit workflow, so runtime validation remains pending.
+- [ ] If any test still reports missing BrowserContext after local synchronization, verify the exact compiled checkout and line mapping before changing fixtures again.
+
+**本次状态：** 已集中修复 13 个遗漏存储上下文的测试夹具，并完成 22 个直接 parser-session 调用点的静态覆盖检查。取消隔离、async/deferred 错误处理、parser-blocking checkpoint 及 promise handler 行为仍待本地 Go 测试验证。
