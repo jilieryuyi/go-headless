@@ -6263,3 +6263,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static tracing shows that both positive and negative fixtures force more than eight distinct memo states and therefore exercise map promotion. The supplied failure is still a stale-source compile failure before test execution; runtime behavior remains unverified.
+
+
+## Stage 2882 — :has() memoized backtracking across mixed combinators (2026-12-24)
+
+- [x] Locate `TestCSSHasMemoizedBacktrackingAcrossMixedCombinators` in the existing `css_test.go`; retain it with neighboring `:has()` matcher regressions.
+- [x] Confirm the supplied run fails during package compilation with the same stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics, before the CSS test executes.
+- [x] Re-fetch current `main/javascript.go` and verify the reported identifiers are not present as undefined names; current declarations use `rejectionHandlerErr` and `runtimeNotifierErr`.
+- [x] Trace the selector `.card:has(> .group ~ .item .middle > .target)` into the relative matcher: its `>`, `~`, descendant, and `>` transitions exercise deterministic parent traversal plus general-sibling and ancestor backtracking.
+- [x] Verify the positive fixture has valid `.group` predecessors and nested `.item .middle .target` chains, while the negative fixture substitutes `.not-group`; expected computed colors are blue and red respectively.
+- [x] Confirm the matcher memo key is the node/index pair and both successful and unsuccessful states are cached; the test also validates the complete stylesheet matching/computed-style pipeline rather than calling the matcher in isolation.
+- [ ] Synchronize the external runner with the exact current `main` commit and confirm the stale JavaScript compile diagnostics disappear.
+- [ ] Run this focused test and adjacent memo-cache promotion, inline-capacity, and mixed-combinator regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static inspection confirms the mixed-combinator fixture distinguishes a valid general-sibling predecessor from a same-position nonmatching sibling and reaches the memoized backtracking path. Runtime assertions remain unverified because the provided run stops at stale JavaScript compile diagnostics; no speculative production edits were made.
