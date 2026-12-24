@@ -2131,9 +2131,9 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// Proxy ownKeys must retain every own target key, including symbols,
 			// before adding virtual Storage keys. Otherwise symbol properties
 			// created on the ordinary target violate Proxy invariants.
-			keys := make([]interface{}, 0, len(target.GetOwnPropertyNames())+len(target.Symbols())+storage.Length())
+			keys := make([]interface{}, 0, len(target.GetOwnPropertyNames())+len(target.GetOwnPropertySymbols())+storage.Length())
 			for _, key := range target.GetOwnPropertyNames() { keys = append(keys, key) }
-			for _, symbol := range target.Symbols() { keys = append(keys, symbol) }
+			for _, symbol := range target.GetOwnPropertySymbols() { keys = append(keys, symbol) }
 			for index := 0; index < storage.Length(); index++ {
 				key, ok := storage.Key(index)
 				if !ok || hasOwnString(key) { continue }
