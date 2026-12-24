@@ -689,6 +689,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	previousOwner := p.jsOwner
 	p.jsOwner = owner
 	p.ownerMu.Unlock()
+	doc.setMutationObserver(func() { p.notifyChange(doc) })
 	p.document = doc
 	p.syncFrameTreeLocked(doc)
 	p.jsGeneration = navigationSeq
@@ -1247,16 +1248,13 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		return nil, errors.New("goheadless: page has no active JavaScript context")
 	}
 	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
-	pendingChanges := 0
 	// Apply the same per-script execution limit used by navigation scripts.
-	// The owner request watcher is responsible for interrupting the Runtime.
+	// The Document's persistent observer handles both JS and Go DOM mutations.
+	// The observer defers dispatch while the Runtime owner is executing, so it
+	// never attempts to reacquire jsMu from inside this request.
 	evalCtx, cancelEval := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancelEval()
 	value, err := owner.doForGeneration(evalCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
-		previousHook := doc.onChange
-		doc.onChange = func() { pendingChanges++ }
-		defer func() { doc.onChange = previousHook }()
-
 		value, err := runPageJavaScriptValue(evalCtx, runtime, source)
 		if value == nil {
 			return nil, err
@@ -1265,10 +1263,6 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		return value.Export(), err
 	})
 	p.jsMu.Unlock()
-
-	for range pendingChanges {
-		p.notifyChangeSync(doc)
-	}
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
 	}
@@ -1544,9 +1538,11 @@ func (p *Page) notifyChange(document *Document) {
 	if p == nil || document == nil {
 		return
 	}
-	p.jsMu.Lock()
+	// ownerMu is independent of jsMu, which Eval holds while the Runtime is
+	// executing. Never block a Runtime mutation waiting for jsMu.
+	p.ownerMu.Lock()
 	owner := p.jsOwner
-	p.jsMu.Unlock()
+	p.ownerMu.Unlock()
 	if owner != nil && owner.executing.Load() {
 		go p.notifyChangeSync(document)
 		return
@@ -1567,16 +1563,27 @@ func (p *Page) isClosed() bool {
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
-	if p == nil || document == nil || p.isClosed() {
+	if p == nil || document == nil {
+		return
+	}
+	// Navigation commit and Frame Tree reconciliation share navigation.mu.
+	// Take locks in navigation -> js -> frame order, then release all of them
+	// before dispatching observer callbacks.
+	p.navigation.mu.Lock()
+	if p.closed {
+		p.navigation.mu.Unlock()
 		return
 	}
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
 		return
 	}
 	callbacks := append([]func(*Document){}, p.onChange...)
 	p.jsMu.Unlock()
+	p.syncFrameTreeLocked(document)
+	p.navigation.mu.Unlock()
 	for _, callback := range callbacks {
 		// A callback may replace the active document or close the Page.
 		p.jsMu.Lock()
