@@ -4663,7 +4663,12 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 		}
 		if selector[i] == ':' && strings.HasPrefix(selector[i+1:], "scope") {
 			end := i + 6
-			if end == len(selector) || !isCSSNameChar(rune(selector[end])) && selector[end] != '-' {
+			boundary := end == len(selector)
+			if !boundary {
+				nextRune, _ := utf8.DecodeRuneInString(selector[end:])
+				boundary = selector[end] != '\\' && !isCSSNameChar(nextRune)
+			}
+			if boundary {
 				if isAnchor { out.WriteByte('*') } else { out.WriteString(":not(*)") }
 				i = end
 				continue
