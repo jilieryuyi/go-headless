@@ -1,3 +1,19 @@
+## Stage 2633 — Specify dynamic iframe / Frame Tree synchronization boundary (2026-12-24)
+
+- [x] Recheck current `main` and confirm the last commit is the Frame roadmap alignment; no new user-local package test output has been supplied, so Stage 2632's verification gate remains open.
+- [x] Trace the current lifecycle seam: `Page.syncFrameTreeLocked` rebuilds iframe-backed children only during successful document commit; `Document.onChange` is temporarily captured during `Page.Eval` and mutation notifications are subsequently published after the runtime request.
+- [x] Correct the stale `Frame` type comment: parsed iframe elements are represented in the tree, while child documents, resource loading, separate realms, and child navigation remain unsupported.
+- [ ] After Stage 2632 package-level verification, add mutation-driven frame synchronization at a single Page-owned boundary. Reconcile against the active committed Document, not a candidate document; preserve the stable main-frame handle and retain existing child Frame identity for iframe elements that remain connected.
+- [ ] Define and test removal semantics: detached iframe frames leave the reachable tree; re-inserting the same iframe element reconnects it without duplicate children. Define reparenting semantics for nested iframe elements and preserve correct parent pointers.
+- [ ] Ensure synchronization is safe for both JS-driven mutations during `Eval` and Go DOM API mutations; do not invoke Page callbacks while holding frame/navigation locks. Audit lock order against `navigation.mu`, `jsMu`, and `frameMu`.
+- [ ] On Page.Close, make the frame tree observably detached/empty beneath the stable main-frame handle, and reject further frame creation. Preserve owner-element identity only while the child remains attached.
+- [ ] Add focused regressions to the existing `page_test.go`; cover insert, remove, same-element reinsert, nested insertion, reparenting, stable identity, and close. Do not add a new test file.
+- [ ] Keep this feature blocked until the package-level test diagnosis is supplied; no production mutation-hook changes are made in this stage.
+
+**Implementation progress:** source/lifecycle audit and stale API comment correction 100%; dynamic synchronization implementation intentionally not started pending Stage 2632 test verification.
+
+---
+
 ## Stage 2632 — Continue isolating the 150-second full-suite runner cutoff (2026-12-24)
 
 - [x] Record the latest user report: `go test ./... -count=1 -v -timeout 300s` was terminated by the outer runner after more than 2m30s; exit code 1, with no failing test name, final `=== RUN` line, Go timeout panic, or goroutine dump.
