@@ -2343,22 +2343,27 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		})
 	}
 
-	// Fetch independent imports in source order rather than dispatching the
-	// entire sibling set at once. A response observer may synchronously start a
-	// replacement navigation; completing its notification before issuing the
-	// next request lets the canceled candidate stop without leaking later
-	// sibling requests.
-	results := fetchResourceBatch(ctx, p.pipeline.fetcher, nil, limit, budget)
+	// Child-frame observers can synchronously supersede their navigation.
+	// Fetch those imports one at a time so cancellation is observed before a
+	// later sibling is issued. Main-frame navigation retains parallel sibling
+	// fetching, since it does not have the child-frame observer sequence gate.
+	results := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[:0], limit, budget)
+	serialChildImports := candidate != nil && candidate.observerFrame != nil
+	if !serialChildImports {
+		results = fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
+	}
 	for i := range requests {
-		if err := ctx.Err(); err != nil {
-			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
+		if serialChildImports {
+			if err := ctx.Err(); err != nil {
+				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
+			}
+			batch := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[i:i+1], limit, budget)
+			if len(batch) == 0 {
+				return "", fmt.Errorf("goheadless: CSS import %s: resource loader returned no fetch result", requests[i].URL.Redacted())
+			}
+			results = append(results, batch[0])
 		}
-		batch := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[i:i+1], limit, budget)
-		if len(batch) == 0 {
-			return "", fmt.Errorf("goheadless: CSS import %s: resource loader returned no fetch result", requests[i].URL.Redacted())
-		}
-		result := batch[0]
-		results = append(results, result)
+		result := results[i]
 		if result.err != nil || result.response == nil {
 			continue
 		}
