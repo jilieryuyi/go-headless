@@ -1,12 +1,16 @@
 ## Stage 2749 — Verify contentWindow navigation and Frame retirement (2026-12-24)
 
+- [x] Triage the repeated compile report at `page_test.go:256`, `:279`, and `:287`: it is the pre-fix `value.String()` diagnostic. Current `main` already contains `fmt.Sprint(value)` at all three locations (blob `820830a`, commit `ca12b0f`), and a fresh fetch confirms no `value.String()` calls remain. The runner is compiling an older checkout; do not reapply the same edit or mark Stage 2749 verified until it builds commit `f0d1aad` or later.
+
+
 - [x] Extend the existing iframe JavaScript integration tests to retain a contentWindow proxy and verify its same-origin result changes after child cross-origin navigation.
 - [x] Verify the proxy reports the newly committed child URL while remaining open after successful child navigation.
 - [x] Verify parent-document navigation detaches the old child Frame and closes its host-side WindowProxy.
 - [ ] Re-run user-reported `go test ./... -json -timeout=300s` after correcting Eval's `any` result assertions (the prior attempt failed at compile time; no test cases ran).
-- [ ] Investigate iframe DOM removal/reinsertion synchronization and cross-owner navigation scheduling before broadening the JS Window surface. Keep `contentDocument` deferred.
+- [x] Audit iframe DOM removal/reinsertion synchronization: active-document mutation dispatch already reconciles the Frame tree; existing `TestPageFrameTreeTracksActiveDocumentMutations` covers Go DOM insertion/removal and retained Frame identity. Keep `contentDocument` deferred.
+- [ ] Verify JS-side iframe remove/reinsert and cross-owner navigation scheduling on a synchronized checkout before broadening the JS Window surface.
 
-**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented; initial build failure from treating `Page.Eval`'s `any` result as a JS Value corrected in commit `ca12b0f`; pending rerun.
+**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented; all three `Page.Eval` result assertions corrected in commit `ca12b0f`. The latest runner report still compiles the pre-fix source, so Stage 2749 remains unverified pending a run against current `main`.
 
 ---
 
