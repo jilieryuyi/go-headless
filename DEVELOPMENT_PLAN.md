@@ -19,12 +19,25 @@
 - [x] Verify initialization's notification boundary: the document callback buffers parser-time changes until commit, and no script execution is started by the initialization closure. Still mark initialization as active owner work to preserve the invariant for any reentrant host binding behavior.
 - [x] Review cancellation and panic paths: the initialization watcher is joined before clearing the Runtime interrupt; initialization errors trigger owner-goroutine cleanup before the constructor returns; callback panic is contained.
 - [x] Mark initialization and cleanup callbacks through the state-preserving `invokeCallbackWhileExecuting` wrapper, so nested callback execution restores the previous state.
-- [ ] Add or adjust a regression for initialization callback state if a deterministic externally observable assertion is available; otherwise document why construction-time state cannot be observed through the public constructor.
-- [ ] Run focused initialization/cancellation/cleanup tests and `go test ./... -json -timeout=300s` after the latest code change. The user's passing report predates commit `fc8d768`; it does not verify this change. Ignore CI results.
+- [x] Evaluate regression-test reachability: the constructor does not publish the owner until initialization succeeds, so the initialization closure cannot observe the owner instance through the public constructor. Avoid adding a test-only hook solely to expose this internal state.
+- [x] Run focused initialization/cancellation/cleanup coverage as part of the user's reported full-suite run.
+- [x] Run `go test ./... -json -timeout=300s` after commit `fc8d768`; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 70%. The initialization call site and lifecycle were traced, and initialization/cleanup now share the same state-preserving active-work wrapper as other owner callbacks. A constructor callback cannot directly observe the not-yet-returned owner, so a useful regression needs a reachable observable assertion rather than a test-only hook. Post-change local verification remains pending.
+**Progress:** 100%. Initialization and cleanup callbacks now use the state-preserving active-work wrapper. The initialization closure is intentionally not externally observable before construction returns, so no test-only owner exposure was added. The user confirmed that the complete local suite passed after the change.
 
 **Implementation commit:** `fc8d768` (mark initialization and cleanup callbacks as executing work).
+
+---
+
+## Stage 2771 — Audit parser-session commit notification handoff (2026-12-24)
+
+- [ ] Trace the `Document.onChange` pre-commit buffer and `commitChanges` handoff, including concurrent mutation immediately before and after `committed.Store(true)`.
+- [ ] Verify that each buffered mutation is delivered exactly once, and determine whether the `pendingChanges.Add/Swap` loop can duplicate, lose, or misclassify notifications at the commit boundary.
+- [ ] Check how commit-time notifications interact with the Page's single mutation drainer and the active Runtime owner's `executing` state.
+- [ ] Reuse or extend existing parser-session/navigation notification tests in their current test file; avoid a new test file unless the module has no suitable home.
+- [ ] Run focused parser commit/notification tests and `go test ./... -json -timeout=300s` locally. Ignore CI results.
+
+**Progress:** 0%. Static inspection identified a double-checking atomic handoff between parser-time buffered notifications and commit-time publication. Audit the race semantics before changing it.
 
 ---
 
