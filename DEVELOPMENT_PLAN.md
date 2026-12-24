@@ -5018,9 +5018,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit the child commit path against parent-document replacement and frame-tree reconciliation.
 - [x] Confirm child commit revalidates attachment under `frameMu`, while parent navigation removes the old child subtree at its own commit boundary.
-- [ ] Add a deterministic regression that pauses a child at its final commit boundary, commits a parent replacement without the iframe, then releases the child and verifies it cannot commit.
-- [ ] Verify parent navigation and child navigation both finish without deadlock.
+- [x] Add `TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument` to `page_test.go`. It holds the child's navigation lock during final parser-script execution, waits until the parent replacement Document commits without an iframe, then releases the child and verifies the old Frame cannot commit.
 - [ ] Run focused parent/child navigation-detachment tests locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after Stage 2791 changes. The latest passing result predates this change; do not mark this stage verified until a new result is supplied. Ignore CI results.
 
-**Progress:** 40%. The parent replacement/child commit ordering is audited; regression coverage and local verification remain.
+**Progress:** 80%. The parent replacement/child commit regression is committed; local verification remains.
