@@ -1,4 +1,17 @@
 
+## Stage 2654 — Drain DOM notifications produced by asynchronous Runtime-owner work (2026-12-24)
+
+- [x] Reproduce the reported failure from the current source path: a direct `pageRuntimeOwner.doForGeneration` mutation sets `owner.executing`, so `Page.notifyChange` queues the document, but no enclosing `Page.Eval` exists to call `flushPendingChanges` afterward.
+- [x] Add a single scheduled host-side drain for queued notifications created while the Runtime owner is executing; wait for the owner callback to finish and never invoke observers on the owner goroutine.
+- [x] Preserve Eval's existing explicit post-request drain and the re-entrant observer behavior; keep queue state protected by `changeMu`.
+- [x] Reuse the existing `TestAsyncOwnerDOMNotificationCanReenterPageEval` regression test; no new test file or fixture is needed.
+- [ ] Run `go test -count=1 -run '^TestAsyncOwnerDOMNotificationCanReenterPageEval$' .` locally and verify the callback re-enters Eval without deadlock.
+- [ ] Run adjacent Page Eval notification/re-entrancy tests locally, including queued-change suppression after re-entrant navigation; record exact output and ignore CI results.
+
+**Implementation progress:** failure-path/source review 100%; host-side asynchronous queue drain 100%; local compile/runtime verification 0%. The fix is committed but is not claimed passing until exercised with the local Go toolchain. No CI result was used.
+
+---
+
 ## Stage 2653 — Make Page Eval cancellation recovery test deterministic (2026-12-24)
 
 - [x] Inspect `TestPageEvalRuntimeRecoversAfterContextCancellation` and identify its fixed 50 ms sleep as a scheduler-dependent assumption that the DOM mutation has already occurred.
