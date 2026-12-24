@@ -1,3 +1,16 @@
+## Stage 2626 — Extract per-Page navigation transaction state (2026-12-24)
+
+- [x] Move the navigation mutex, monotonic transaction sequence, and active cancellation function into an internal `navigationController` owned by each Page.
+- [x] Keep the same mutex as the linearization point for navigation intent, commit eligibility, supersession checks, and Page.Close state; preserve lock ordering and cancellation outside the lock.
+- [x] Migrate existing tests that intentionally inspect internal synchronization/sequence state to the controller-owned fields in the existing `page_test.go`.
+- [x] Preserve public `Page.Navigate` and `Frame.Navigate` behavior; no second navigation pipeline and no new test files.
+- [x] Update the architecture roadmap and chronological stage ledger; commit directly to `main` and ignore CI results.
+- [ ] Await user-local focused and full-suite Go test results. No Go tests were run through the GitHub editing interface.
+
+**Implementation progress:** navigation state ownership extracted and existing internal test references migrated (100%); compile/runtime verification pending.
+
+---
+
 ## Stage 2625 — Establish the main-frame API boundary (2026-12-24)
 
 - [x] Audit the existing BrowserContext/Page lifecycle and confirm that Pages have navigation transactions but no first-class frame handle.
