@@ -2281,3 +2281,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent async fetch budget, async/defer ordering, and resource-commit regression tests from the same fresh build. Ignore all CI results.
 
 **本次状态：** 已确认这是当前源码中真实缺失的测试夹具，并已在 `main` 补齐 BrowserContext/localStorage/sessionStorage；修复提交为 `ee6ec69`。目标测试及相邻回归尚未在本轮本地执行，行为验证待同步源码后完成。
+
+## 2026-12-24 — Async scripts must not block DOMContentLoaded test missing Runtime storage fixture
+
+- [x] Inspect `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` on current `main`.
+- [x] Confirm its Page fixture only supplied the script pipeline while the test invokes the Runtime-backed `headlessJSScriptExecutor`; Runtime owner creation therefore failed on absent BrowserContext/localStorage before script lifecycle assertions ran.
+- [x] Add the same minimal BrowserContext (Browser plus initialized localStorage map) and page sessionStorage setup used by neighboring Runtime-backed tests.
+- [x] Apply the matching fixture initialization to adjacent `TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded`, which had the same omission and would otherwise fail at the same Runtime initialization boundary.
+- [x] Keep both lifecycle tests in `page_pipeline_test.go`; preserve all async ordering and DOMContentLoaded assertions, and add no test files.
+- [ ] Run both async lifecycle tests from a freshly synchronized checkout and verify their execution-order and DOMContentLoaded assertions.
+- [ ] Re-run `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` and the focused async/defer/resource-commit regression group. Ignore CI results.
+
+**本次状态：** 已补齐两个 Runtime-backed async 生命周期测试的 BrowserContext/localStorage/sessionStorage 夹具，修复提交为 `4b8cb37`。本轮未执行 Go 测试；需从最新 `main` 重新构建后验证。
