@@ -25753,19 +25753,18 @@ func TestRasterTopLeftPositiveOneHundredSixtyFiveThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
-// Stage 2583: cover the positive 166/3 diagonal at exact subnormal coordinates,
+// Stage 2584: cover the positive 167/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
-func TestRasterTopLeftPositiveOneHundredSixtySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
+func TestRasterTopLeftPositiveOneHundredSixtySevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
 	}
 	first := [3]PaintPoint{
-		{X: -3, Y: -166}, {X: 3, Y: 166}, {X: 3, Y: -166},
+		{X: -3, Y: -167}, {X: 3, Y: 167}, {X: 3, Y: -167},
 	}
 	second := [3]PaintPoint{
-		{X: 3, Y: 166}, {X: -3, Y: -166}, {X: -3, Y: 166},
+		{X: 3, Y: 167}, {X: -3, Y: -167}, {X: -3, Y: 167},
 	}
 	tiny := math.SmallestNonzeroFloat64
 	samples := make([]PaintPoint, 0, 10)
@@ -25785,11 +25784,11 @@ func TestRasterTopLeftPositiveOneHundredSixtySixThirdsDiagonalSharedEdgeOwnsExac
 		}
 		samples = append(samples, PaintPoint{
 			X: float64(3*step) * tiny,
-			Y: float64(166*step) * tiny,
+			Y: float64(167*step) * tiny,
 		})
 	}
 	for sampleIndex, sample := range samples {
-		t.Run(fmt.Sprintf("positive-one-hundred-sixty-six-thirds-exact-subnormal-sample-%02d", sampleIndex), func(t *testing.T) {
+		t.Run(fmt.Sprintf("positive-one-hundred-sixty-seven-thirds-exact-subnormal-sample-%02d", sampleIndex), func(t *testing.T) {
 			for firstPermutation, firstOrder := range permutations {
 				for secondPermutation, secondOrder := range permutations {
 					triangles := [2][3]PaintPoint{first, second}
@@ -25801,7 +25800,7 @@ func TestRasterTopLeftPositiveOneHundredSixtySixThirdsDiagonalSharedEdgeOwnsExac
 						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
 						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
 						if orientation == 0 || math.IsNaN(orientation) {
-							t.Fatalf("degenerate positive-one-hundred-sixty-six-thirds fixture: %+v", triangle)
+							t.Fatalf("degenerate positive-one-hundred-sixty-seven-thirds fixture: %+v", triangle)
 						}
 						if orientation < 0 {
 							b, c = c, b
