@@ -8,7 +8,8 @@
 - [x] Retire the candidate session on every failed/canceled navigation; owner-context cancellation and owner close retire the Runtime bridge/event loop, and committed mutation notifications are released at the commit boundary.
 - [ ] Add parent/child document, storage-origin, script failure, navigation supersession, detach, Page.Close, and repeated-navigation regression cases to the existing `page_test.go`; do not create a new test file. Focused Runtime lifecycle and inline/external script tests now assert parent/child global isolation; execution is pending.
 - [ ] Keep cross-frame Window/DOM references blocked; same-origin enforcement and initial about:blank origin inheritance remain a separate follow-up stage.
-- [ ] Run focused Frame parser-script tests and record the user's full-suite result; ignore CI status/checks.
+- [x] Fix child external-script request classification to use the declared `ResourceKindClassicScript` enum (the previous `ResourceKindScript` identifier caused the reported build failure).
+- [ ] Re-run `go test ./... -json -timeout=300s` after the compile fix and record the result; ignore CI status/checks.
 
 **Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle implementation 100% (user reports full-suite pass on the pre-script implementation); child inline/external parser-blocking classic-script execution implementation 100% (new focused tests pending); navigation-neutral scheduler extraction 0%; failure/cancellation cleanup implementation 100% (new script-path verification pending); parent/child isolation regression coverage 30% (lifecycle, inline/external execution, and global isolation assertions authored, not yet run); same-origin cross-frame access 0%.
 
