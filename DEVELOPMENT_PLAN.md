@@ -6000,3 +6000,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Static inspection supports both intended false-positive exclusions and the downstream relative-selector parsing path. The supplied test run stops at package compilation, so runtime behavior remains unverified; local checkout reconciliation and executable focused/full-suite validation are pending.
+
+
+## Stage 2865 — :has() detection ignores CSS comment contents (2026-12-24)
+
+- [x] Locate `TestCSSHasDetectionIgnoresCommentContents` in the existing `css_test.go`, grouped with the other :has() detection and attribute-comment boundary regressions.
+- [x] Inspect both cases: a comment between an attribute name and its matcher, and a comment after a relative compound. Both comments contain fake `:has(...)`, commas, and closing delimiters that must remain inert.
+- [x] Trace `containsCSSHasPseudo`: `skipCSSComment` consumes complete comments before colon/name detection, so pseudo-like comment text is not considered a nested :has().
+- [x] Trace `findCSSFunctionEnd`: it also skips CSS comments while tracking typed block delimiters, preventing `)` and other delimiters inside comments from prematurely ending the outer :has() function.
+- [x] Verify the downstream compound normalization removes comments before attribute/compound parsing, allowing comments to separate otherwise valid tokens without changing the intended selector.
+- [x] Confirm `skipCSSComment` treats an unterminated comment as consuming the remainder of input; malformed comment content cannot leak fake selector tokens into later parsing.
+- [x] Confirm the supplied test run fails during package compilation at `javascript.go:459:9` and `:498:5`; neither subtest executes and no selector assertion result is available.
+- [x] Recheck remote `main` `javascript.go`: owner creation uses `ownerErr`, and the later `err` is locally scoped in an `if` initializer. The local compiler diagnostic remains inconsistent with the fetched source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test with the related attribute comment boundary, escaped comment delimiter, nested-:has() detection, and malformed comment recovery regressions.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Static inspection confirms comments are skipped consistently by nested-:has() detection, function-boundary scanning, and compound normalization. The supplied report stops at package compilation, so runtime validation remains outstanding along with local checkout reconciliation and focused/full-suite execution.
