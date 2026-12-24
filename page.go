@@ -292,6 +292,64 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
 	}
 
+	// Prepare the child document's external stylesheets before commit. This
+	// uses the same bounded fetcher and transaction budget as the document,
+	// while keeping the parent Page's active stylesheet collection untouched.
+	doc.ensureStylesheetResources()
+	processor := page.pipeline.stylesheetProcessor
+	if processor == nil {
+		processor = cssStylesheetProcessor{}
+	}
+	discovered := doc.DiscoverResourcesForViewport(finalURL, page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight)
+	stylesheetLimit := page.pipeline.maxResourceBytes
+	if stylesheetLimit <= 0 {
+		stylesheetLimit = defaultMaxResourceBytes
+	}
+	for _, stylesheet := range discovered.Resources {
+		if stylesheet.Kind != ResourceKindStylesheet {
+			continue
+		}
+		if err := navigationCtx.Err(); err != nil {
+			return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		}
+		request := ResourceRequest{
+			URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
+			Initiator: "child-frame-" + stylesheet.Initiator, Order: stylesheet.Order,
+			Method: http.MethodGet, Header: http.Header{"Accept": []string{"text/css,*/*;q=0.1"}},
+		}
+		loaded, fetchErr := page.pipeline.fetcher.Fetch(navigationCtx, request, stylesheetLimit, budget)
+		if fetchErr != nil {
+			if navigationCtx.Err() != nil {
+				return fmt.Errorf("goheadless: frame navigation canceled: %w", navigationCtx.Err())
+			}
+			return fmt.Errorf("goheadless: load child frame stylesheet %s: %w", stylesheet.URL.Redacted(), fetchErr)
+		}
+		if loaded == nil {
+			return fmt.Errorf("goheadless: load child frame stylesheet %s: %w", stylesheet.URL.Redacted(), errResourceFetcherEmptyResponse)
+		}
+		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+			return fmt.Errorf("goheadless: load child frame stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
+		}
+		stylesheetURL := loaded.FinalURL
+		if stylesheetURL == nil {
+			stylesheetURL = stylesheet.URL
+		}
+		model, parseErr := processor.ParseStylesheet(navigationCtx, string(loaded.Body), stylesheetURL)
+		if parseErr != nil {
+			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
+		}
+		if model == nil {
+			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
+		}
+		model.Href = cloneURL(stylesheetURL)
+		model.Order = stylesheet.Order
+		model.Source = string(loaded.Body)
+		doc.setExternalStylesheet(stylesheet.node, model.Source, model.rules, stylesheetURL)
+	}
+	if err := navigationCtx.Err(); err != nil {
+		return fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+	}
+
 	page.navigation.mu.Lock()
 	f.navigation.mu.Lock()
 	if f.navigation.sequence != sequence {
