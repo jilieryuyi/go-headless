@@ -2269,3 +2269,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the adjacent invalid URL recovery, async sibling, parser-session creation, and recoverable external-script failure tests from the same fresh build. Ignore all CI results.
 
 **本次状态：** 已检查当前 `main` 的测试夹具和失败位置；当前源码已提供完整 BrowserContext/storage 初始化，且目标测试行号与失败二进制报告不一致。判定为旧/不同源码快照的高概率问题，当前没有足够证据修改生产代码或测试夹具。下一步以同步源码重建后的隔离测试作为行为验证门槛。
+
+## 2026-12-24 — Concurrent async fetch aggregate-budget test missing storage fixture
+
+- [x] Inspect `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` in current `main` `page_pipeline_test.go`.
+- [x] Identify a real fixture omission: the test constructed `Page` with only `pipeline`, unlike the Runtime-backed script tests; `executeDocumentScripts` therefore failed while creating the candidate JavaScript Runtime owner, before concurrent fetches or aggregate budget revalidation ran.
+- [x] Initialize the fixture's `BrowserContext` (non-nil browser and localStorage map) and page `sessionStorage`, matching adjacent Runtime-backed page-pipeline fixtures.
+- [x] Preserve the concurrent async fetch delays, aggregate source-budget rejection assertion, and the assertion that the deferred resource is not committed after the async sources exhaust the budget.
+- [x] Keep the regression in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` from a freshly synchronized checkout and confirm it reaches and passes the aggregate budget assertions.
+- [ ] Run adjacent async fetch budget, async/defer ordering, and resource-commit regression tests from the same fresh build. Ignore all CI results.
+
+**本次状态：** 已确认这是当前源码中真实缺失的测试夹具，并已在 `main` 补齐 BrowserContext/localStorage/sessionStorage；修复提交为 `ee6ec69`。目标测试及相邻回归尚未在本轮本地执行，行为验证待同步源码后完成。
