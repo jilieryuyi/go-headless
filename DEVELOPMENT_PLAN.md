@@ -1975,3 +1975,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 - [x] 同一 CSS `:default` / form-owner 编译阻塞批次追加 `TestCSSDefaultSubmitterIsFirstPerFormOwner`：用户提供的隔离测试命令在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。重新读取当前远程 `main` 的 `page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），对应位置为 `owner, generation := p.jsOwner, p.jsGeneration`，不存在未使用的 `doc`。因此该报告仍属于本地工作区未同步/源码漂移批次，不是 default submitter 选择或 form-owner 规则的断言失败；不修改 CSS 表单逻辑、不新增测试文件。待检查本地 `git status --short`、`git rev-parse HEAD`、`git diff -- page.go` 并安全同步到最新 `origin/main` 后，与现有 `:default` / form-owner 测试组集中运行。验证状态保持待执行；忽略 CI 结果。
+
+
+- [x] 同一 CSS `:default` / form-owner 编译阻塞批次追加 `TestCSSDefaultSubmitterMixedCaseButtonTypesRespectExplicitFormOwners`：用户报告的隔离测试在 package build 阶段因本地 `page.go:1280:2: declared and not used: doc` 失败，测试体未执行。已确认该测试已存在于现有 `css_default_state_test.go`，覆盖混合大小写的 button `type=submit` 与显式 `form` owner，验证各 form owner 的首个 submitter 被识别为 `:default`，后续 submitter 不匹配。重新核对当前远程 `main` 的 `page.go`（blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`），第 1280 行附近使用 `owner, generation := p.jsOwner, p.jsGeneration`，不存在未使用的 `doc`。因此该测试未运行，不能判定 CSS 行为失败；归并到既有本地工作区源码漂移批次，不修改 CSS 实现、不新增测试文件。待本地检查 `git status --short`、`git rev-parse HEAD`、`git diff -- page.go` 并安全同步最新 `origin/main` 后，与现有 default/form-owner 回归组集中运行。验证状态保持待执行；忽略 CI 结果。
