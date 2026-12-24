@@ -1,3 +1,18 @@
+## Stage 2694 — Commit boundary and host OnLoad callback regression audit (2026-12-24)
+
+- [x] Trace the successful-navigation commit boundary in `Page.Navigate`: the candidate document, URL/status/headers/resources, frame tree, runtime owner, and generation are installed under the navigation/JS locks before parser mutation notifications and the window `load` event.
+- [x] Confirm the public contract comment explicitly defines commit as the success boundary: a reentrant navigation from post-commit OnChange/OnLoad does not retroactively fail the already committed call; a replacement from OnRequest still supersedes an uncommitted candidate.
+- [x] Re-read existing `page_test.go` coverage for lifecycle callback ordering, callback visibility of the committed document and script mutations, and stale OnLoad suppression after reentrant navigation.
+- [x] Re-read `notifyLoad`: callback list is snapshotted under `jsMu`; before each callback it rechecks that the same Document remains active and the Page is not closed, preventing stale callback batches after reentrant navigation/close.
+- [x] Keep lifecycle tests in the existing `page_test.go`; current coverage already exercises multiple callbacks, committed-state visibility, script mutation ordering, reentrant replacement, and suppression of stale callbacks. No new file or speculative test added.
+- [x] No specific defect was established by this static audit; do not alter lifecycle semantics without a failing local reproduction.
+- [ ] Run the consolidated lifecycle selection locally (including `TestPageLifecycleAndRequestHooks`, `TestPageExecutesInlineScriptsBeforeOnLoad`, `TestPageLifecycleEventOrder`, `TestPageOnChangeNavigationSuppressesStaleOnLoad`, `TestPageOnLoadNavigationStopsStaleCallbackBatch`) against the exact current `main` SHA.
+- [ ] Run remaining Stage 2691 Storage/Runtime-owner/Pipeline selections and the full Go suite when a fresh local checkout is available.
+
+**Implementation progress:** commit-boundary source audit 100%; host OnLoad stale-batch audit 100%; test-file consolidation audit 100%; executable verification 0% (checkout/network blocker remains unresolved; no test pass is claimed).
+
+---
+
 ## Stage 2693 — Stylesheet-failure and parser-checkpoint regression audit (2026-12-24)
 
 - [x] Re-read the existing stylesheet-failure regressions in `page_pipeline_test.go` and compare their distinct assertions:
