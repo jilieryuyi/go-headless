@@ -1,3 +1,11 @@
+## Build-failure correction — update direct DOM bridge test constructors (2026-12-24)
+
+- [x] Root cause: the JavaScript bridge constructor gained explicit LocalStorage and SessionStorage parameters in Stage 2589, but five direct test call sites in `document_test.go` and `javascript_test.go` retained the old two-argument signature.
+- [x] Update those isolated bridge tests to pass fresh independent `NewStorage()` instances, preserving their test isolation and avoiding any production API rollback.
+- [x] Keep changes in the existing test files; no additional test files.
+- [ ] Await user-local full-suite rerun: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
 ## Stage 2590 — Verify cross-page, cross-context, and navigation Web Storage isolation (2026-12-24)
 
 - [x] Verify pages in one BrowserContext share origin-scoped LocalStorage through their JavaScript realms.
