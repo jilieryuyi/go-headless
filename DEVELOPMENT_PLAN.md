@@ -6017,3 +6017,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Static inspection confirms comments are skipped consistently by nested-:has() detection, function-boundary scanning, and compound normalization. The supplied report stops at package compilation, so runtime validation remains outstanding along with local checkout reconciliation and focused/full-suite execution.
+
+
+## Stage 2866 — :has() escaped identifiers and attribute-value commas (2026-12-24)
+
+- [x] Locate `TestCSSHasEscapedIdentifiersAndAttributeCommas` in the existing `css_test.go`, grouped with adjacent escaped-parenthesis and quoted-delimiter relative-selector regressions.
+- [x] Inspect the valid input: comma inside a quoted attribute value and escaped comma inside an identifier must not split the top-level relative-selector list; the nested `:is()` comma must remain nested.
+- [x] Inspect round-trip coverage: serialize and reparse the resulting relative selector list, requiring one preserved branch.
+- [x] Inspect malformed inputs: an unclosed attribute block and an unclosed functional pseudo must be rejected rather than silently accepted.
+- [x] Trace `splitCSSInternal`: quoted strings, CSS escapes, and nested `()` / `[]` block depth prevent inner commas from being treated as top-level separators.
+- [x] Trace `tokenizeCSSSelector`: `consumeCSSEscape` copies escaped identifier sequences as opaque tokens, while nested block depth protects whitespace/combinators inside attribute and functional arguments.
+- [x] Trace `parseCSSRelativeSelectorList` and `normalizeCSSAttributeSelector`: branches are validated as an unforgiving list, compounds/attribute values are normalized, and malformed block boundaries fail parsing.
+- [x] Confirm the supplied test run fails at package compilation (`javascript.go:459:9`, `:498:5`) before the target test executes; this is not evidence of a selector assertion failure.
+- [x] Recheck remote `main` `javascript.go`: owner initialization uses `ownerErr`, and the later `err` is declared within its `if` initializer. The reported local compiler errors remain inconsistent with fetched remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test with the adjacent escaped-parenthesis, escaped-quote, nested-functional-list, and malformed-boundary regressions.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Static inspection supports correct delimiter handling across strings, escapes, and nested selector blocks, including malformed-boundary rejection. The reported command stops at package compilation; local checkout reconciliation and executable focused/full-suite validation remain pending.
