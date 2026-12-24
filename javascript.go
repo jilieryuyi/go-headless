@@ -2112,7 +2112,11 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// Deleting an own property created by shadowing an inherited Storage
 			// member must reveal the prototype member again. Only names that are
 			// not own target properties are backed by the Storage area.
-			if hasOwnString(property) { return target.Delete(property) == nil }
+			if hasOwnString(property) {
+				if err := target.Delete(property); err != nil { return false }
+				delete(materializedDescriptors, property)
+				return true
+			}
 			storage.RemoveItem(property)
 			return true
 		},
@@ -2129,21 +2133,25 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
 			if descriptor.IsAccessor() { return false }
 			if current, materialized := materializedDescriptors[property]; materialized {
-				// Non-configurable target properties may still receive compatible
-				// partial data-descriptor updates. Keep the descriptor cache in
-				// sync with the target value and reject invariant-breaking changes.
-				if descriptor.Configurable == headlessjs.FLAG_TRUE { return false }
-				if descriptor.Enumerable != headlessjs.FLAG_NOT_SET && descriptor.Enumerable != current.Enumerable { return false }
-				if current.Writable == headlessjs.FLAG_FALSE && descriptor.Writable == headlessjs.FLAG_TRUE { return false }
 				value := current.Value
-				if descriptor.Value != nil {
-					if current.Writable == headlessjs.FLAG_FALSE && !descriptor.Value.SameAs(current.Value) { return false }
-					value = descriptor.Value
-				}
+				if descriptor.Value != nil { value = descriptor.Value }
 				writable := current.Writable
-				if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
-				if err := target.DefineDataProperty(property, value, writable, headlessjs.FLAG_FALSE, current.Enumerable); err != nil { return false }
+			if descriptor.Writable != headlessjs.FLAG_NOT_SET { writable = descriptor.Writable }
+				enumerable := current.Enumerable
+				if descriptor.Enumerable != headlessjs.FLAG_NOT_SET { enumerable = descriptor.Enumerable }
+				configurable := current.Configurable
+				if descriptor.Configurable != headlessjs.FLAG_NOT_SET { configurable = descriptor.Configurable }
+
+				if current.Configurable != headlessjs.FLAG_TRUE {
+					// Non-configurable target properties may still receive compatible
+					// partial data-descriptor updates.
+					if configurable == headlessjs.FLAG_TRUE || enumerable != current.Enumerable { return false }
+					if current.Writable == headlessjs.FLAG_FALSE && writable == headlessjs.FLAG_TRUE { return false }
+					if current.Writable == headlessjs.FLAG_FALSE && !value.SameAs(current.Value) { return false }
+				}
+				if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil { return false }
 				current.Value, current.Writable = value, writable
+				current.Enumerable, current.Configurable = enumerable, configurable
 				materializedDescriptors[property] = current
 				return true
 			}
@@ -2202,8 +2210,13 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				if hasOwnString(key) { continue }
 				value, ok := storage.GetItem(key)
 				if !ok { continue }
-				if err := target.DefineDataProperty(key, b.runtime.ToValue(value), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil {
+				storedValue := b.runtime.ToValue(value)
+				if err := target.DefineDataProperty(key, storedValue, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil {
 					return false
+				}
+				materializedDescriptors[key] = headlessjs.PropertyDescriptor{
+					Value: storedValue, Writable: headlessjs.FLAG_TRUE,
+					Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
 				}
 			}
 			for _, key := range keys { storage.RemoveItem(key) }
