@@ -16,24 +16,20 @@ import (
 // Document is the parsed HTML document for a Page.
 // setImageResource associates a decoded image with its owning DOM element.
 func (d *Document) setImageResource(node *xhtml.Node, decoded image.Image) {
-	if d == nil || node == nil || decoded == nil {
-		return
-	}
-	if d.imageResources == nil {
-		d.imageResources = make(map[*xhtml.Node]image.Image)
-	}
+	if d == nil || node == nil || decoded == nil { return }
+	d.resourceMu.Lock()
+	defer d.resourceMu.Unlock()
+	if d.imageResources == nil { d.imageResources = make(map[*xhtml.Node]image.Image) }
 	d.imageResources[node] = decoded
 }
 
 // setBackgroundImageResource appends one decoded CSS background layer to its
 // consuming element. Layers are retained in CSS source order.
 func (d *Document) setBackgroundImageResource(node *xhtml.Node, decoded image.Image) {
-	if d == nil || node == nil || decoded == nil {
-		return
-	}
-	if d.backgroundImageResources == nil {
-		d.backgroundImageResources = make(map[*xhtml.Node][]image.Image)
-	}
+	if d == nil || node == nil || decoded == nil { return }
+	d.resourceMu.Lock()
+	defer d.resourceMu.Unlock()
+	if d.backgroundImageResources == nil { d.backgroundImageResources = make(map[*xhtml.Node][]image.Image) }
 	d.backgroundImageResources[node] = append(d.backgroundImageResources[node], decoded)
 }
 
@@ -41,12 +37,87 @@ type Document struct {
 	root *xhtml.Node
 	onChange func()
 	observerMu sync.RWMutex
+	resourceMu sync.RWMutex
 	mutationObserver func()
 	externalStyleSheets map[*xhtml.Node]string
 	parsedStyleSheets map[*xhtml.Node][]cssRule
 	stylesheetBaseURLs map[*xhtml.Node]*url.URL
 	imageResources map[*xhtml.Node]image.Image
 	backgroundImageResources map[*xhtml.Node][]image.Image
+}
+
+
+func (d *Document) ensureStylesheetResources() {
+	if d == nil { return }
+	d.resourceMu.Lock()
+	defer d.resourceMu.Unlock()
+	if d.parsedStyleSheets == nil { d.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
+	if d.externalStyleSheets == nil { d.externalStyleSheets = make(map[*xhtml.Node]string) }
+}
+
+func (d *Document) hasParsedStylesheet(node *xhtml.Node) bool {
+	if d == nil || node == nil { return false }
+	d.resourceMu.RLock()
+	_, ok := d.parsedStyleSheets[node]
+	d.resourceMu.RUnlock()
+	return ok
+}
+
+func (d *Document) setParsedStylesheet(node *xhtml.Node, rules []cssRule, baseURL *url.URL) {
+	if d == nil || node == nil { return }
+	d.resourceMu.Lock()
+	defer d.resourceMu.Unlock()
+	if d.parsedStyleSheets == nil { d.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
+	d.parsedStyleSheets[node] = append([]cssRule(nil), rules...)
+	if baseURL != nil {
+		if d.stylesheetBaseURLs == nil { d.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
+		d.stylesheetBaseURLs[node] = cloneURL(baseURL)
+	}
+}
+
+func (d *Document) setExternalStylesheet(node *xhtml.Node, source string, rules []cssRule, baseURL *url.URL) {
+	if d == nil || node == nil { return }
+	d.resourceMu.Lock()
+	defer d.resourceMu.Unlock()
+	if d.externalStyleSheets == nil { d.externalStyleSheets = make(map[*xhtml.Node]string) }
+	if d.parsedStyleSheets == nil { d.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
+	d.externalStyleSheets[node] = source
+	d.parsedStyleSheets[node] = append([]cssRule(nil), rules...)
+	if baseURL != nil {
+		if d.stylesheetBaseURLs == nil { d.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
+		d.stylesheetBaseURLs[node] = cloneURL(baseURL)
+	}
+}
+
+func (d *Document) stylesheetResourcesSnapshot() (map[*xhtml.Node]string, map[*xhtml.Node][]cssRule, map[*xhtml.Node]*url.URL) {
+	sources := make(map[*xhtml.Node]string)
+	parsed := make(map[*xhtml.Node][]cssRule)
+	bases := make(map[*xhtml.Node]*url.URL)
+	if d == nil { return sources, parsed, bases }
+	d.resourceMu.RLock()
+	for node, source := range d.externalStyleSheets { sources[node] = source }
+	for node, rules := range d.parsedStyleSheets { parsed[node] = append([]cssRule(nil), rules...) }
+	for node, base := range d.stylesheetBaseURLs { bases[node] = cloneURL(base) }
+	d.resourceMu.RUnlock()
+	return sources, parsed, bases
+}
+
+func (d *Document) imageResourcesSnapshot() map[*xhtml.Node]image.Image {
+	result := make(map[*xhtml.Node]image.Image)
+	if d == nil { return result }
+	d.resourceMu.RLock()
+	for node, decoded := range d.imageResources { result[node] = decoded }
+	d.resourceMu.RUnlock()
+	return result
+}
+
+func (d *Document) backgroundImageResourcesSnapshot() map[*xhtml.Node][]image.Image {
+	result := make(map[*xhtml.Node][]image.Image)
+	if d == nil { return result }
+	d.resourceMu.RLock()
+	for node, decoded := range d.backgroundImageResources { result[node] = append([]image.Image(nil), decoded...) }
+	d.resourceMu.RUnlock()
+	return result
 }
 
 func newDocument() *Document {
