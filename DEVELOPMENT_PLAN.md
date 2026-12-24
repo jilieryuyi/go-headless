@@ -16,10 +16,13 @@
 - [x] Refactor request observer dispatch to validate either the main Page navigation or the owning child Frame navigation sequence, suppressing callbacks after child navigation supersession or detachment.
 - [x] Notify Page `OnRequest` observers for child document, external stylesheet, inline image, and CSS background-image responses; preserve callback request/response snapshot isolation.
 - [x] Add regression assertions that all child resource response categories, including HTTP 404 image responses, reach `OnRequest` exactly once.
-- [ ] Run focused child resource/observer tests and full `go test ./... -json -timeout=300s` on the updated `main` revision.
-- [ ] Next: route nested CSS `@import` observer events through the child Frame lifetime (the existing import expander still uses Page navigation ownership), then add frame-scoped script runtime, lifecycle events, and same-origin enforcement.
+- [x] User-reported full `go test ./... -json -timeout=300s` passed after child document/stylesheet/image observer notifications.
+- [x] Route nested CSS `@import` response notifications through the child Frame's own navigation sequence and attachment checks; use frame-scoped cancellation classification while expanding child imports.
+- [x] Add regression assertions that the child document, linked stylesheet, and nested imported stylesheet each reach `OnRequest` exactly once.
+- [ ] Run focused child stylesheet/import observer tests and full `go test ./... -json -timeout=300s` on the updated `main` revision.
+- [ ] Next: add deterministic cancellation/detachment observer tests, then implement frame-scoped script loading and an isolated child JavaScript realm, lifecycle events, and same-origin enforcement.
 
-**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100% and user-verified; child image/background-image implementation 100%; per-frame resource/error snapshots 100%; image regression user-verified 100%; child observer regression authored 100% / executed 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
+**Progress:** Stage 2735 and redirect regression user-verified 100%; child external stylesheet and recursive `@import` implementation 100% and user-verified; child image/background-image implementation 100%; per-frame resource/error snapshots 100%; image regression user-verified 100%; child document/stylesheet/image observer regression user-verified 100%; nested import observer regression authored 100% / executed 0%; independent child JS realm 0%; origin-aware cross-frame access 0%.
 
 ---
 
