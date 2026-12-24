@@ -1,3 +1,20 @@
+## Stage 2675 — Public DOM OnChange duplicate-dispatch report (2026-12-24)
+
+- [x] Inspect `TestPageOnChangeObservesDOMMutations` in existing `page_test.go`: after navigation, two public DOM mutations (`SetAttribute`, `SetTextContent`) must produce exactly two callbacks; report says four.
+- [x] Correlate with Stages 2669–2674: this report uses the same old executable path `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe`, so it does not establish a regression in current `main`.
+- [x] Audit `Element.notifyChange`: connected-node mutations call `Document.notifyChange` once; detached-node mutations are ignored.
+- [x] Audit `Document.notifyChange`: it invokes both the document-local `onChange` hook and the optional `mutationObserver`. If both are wired to the same Page dispatcher, each DOM mutation would be delivered twice. The active navigation commit currently documents that it intentionally does not install a second Page observer because the parser session already wires `Document.onChange` to `Page.notifyChange`.
+- [x] Audit current `Page.notifyChange` queueing and drain: one callback per queued document entry is dispatched by `notifyChangeSync`; no independent second callback loop was found in the inspected path.
+- [x] Keep this regression in existing `page_test.go`; no new test file.
+- [ ] Rebuild latest `main` and run `go test -count=1 -run '^TestPageOnChangeObservesDOMMutations$' -parallel=1 -timeout=1m .`.
+- [ ] Run related public DOM mutation, Eval notification, and parser-session observer tests with the same fresh build.
+- [ ] If reproduced, trace the parser-session `Document.onChange` installation and every `setMutationObserver` installation site; ensure exactly one Page dispatch path is active per committed Document.
+- [ ] Record exact fresh local test output. Ignore all CI results.
+
+**Implementation progress:** test-contract review 100%; stale-runner correlation 100%; Element/Document/Page notification-path audit 100%; fresh-build verification 0%. No production patch is justified by the supplied old executable alone.
+
+---
+
 ## Stage 2674 — Web Storage named/indexed property regression report (2026-12-24)
 
 - [x] Inspect `TestPageJavaScriptWebStorageNamedAndIndexedProperties` in existing `page_test.go`; the report covers explicit-undefined descriptors, partial descriptors, readonly data properties, missing-key `getItem`, and Storage keys materialized by `preventExtensions`.
