@@ -34,6 +34,7 @@
 - [x] Define stale-wrapper behavior after navigation, detach, parent navigation, and Page close; stale wrappers must not regain access if the iframe node is reinserted.
 - [x] Define the initial API boundary: start with a small read-only Document facade; defer mutation methods, live collections, events, layout state, and arbitrary child Runtime objects until their owner-thread marshalling semantics are designed.
 - [x] Add focused `page_test.go` coverage for atomic same-origin Document snapshots, non-zero generations, generation advancement after child navigation, and rejection of stale generations.
+- [ ] Run focused Frame/WindowProxy tests and the full `go test ./... -json -timeout=300s` after these changes; ignore all CI results.
 - [ ] Run focused and full Go tests; ignore all CI results.
 
 **Progress:** lifecycle/owner audit and facade identity/staleness/API-boundary contract 70%; owner-thread request marshalling, generation token plumbing, implementation, and tests pending. No cross-Runtime JS values are exposed.
