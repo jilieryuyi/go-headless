@@ -5939,3 +5939,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Both intended recovery cases are present in the existing CSS test file. Static tracing shows comment contents are skipped before selector-list delimiters and malformed comments consume the remainder, while the enclosing functional block remains unclosed and is rejected. No CSS production change is justified by the supplied output because compilation stops before the test. Local checkout reconciliation and executable focused/full-suite validation remain pending.
+
+
+## Stage 2861 — :has() deeply nested functional selector boundaries (2026-12-24)
+
+- [x] Locate `TestCSSHasDeeplyNestedFunctionalSelectorBoundaries` in the existing `css_test.go`; it is grouped with neighboring :has() nested-functional selector regressions.
+- [x] Verify the fixture builds 64 alternating `:is()`/`:where()` levels around `.target`, then checks successful parse, expected implicit-anchor shape, serialization round-trip, and rejection after removing a closing parenthesis.
+- [x] Trace top-level branch splitting through `splitCSSInternal`, nested token balancing through `tokenizeCSSSelector`, function-end discovery through `findCSSFunctionEnd`, and relative-list validation through `parseCSSRelativeSelectorList`.
+- [x] Static inspection found typed delimiter stacks and no explicit nesting-depth cutoff in these paths; the supplied balanced depth-64 input has no evident parser-level fixed-depth rejection. The truncated input is rejected when the tokenizer sees an unclosed functional block.
+- [x] Confirm the reported command fails at package compilation (`javascript.go:459:9` and `:498:5`) before this test can execute; this report does not establish a deep-nesting parser regression.
+- [x] Recheck remote `main` `javascript.go`: `ownerErr` is declared for owner construction and the later `err` is locally scoped in the `if` initializer; reported undefined identifiers remain inconsistent with remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test with the adjacent mixed-functional nesting, long valid relative-chain, comment-boundary, and malformed nesting tests.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Existing test coverage and parser control flow have been audited; no production edit or duplicate test file is warranted from a compile-only failure. Checkout reconciliation and actual focused/full-suite test execution remain outstanding.
