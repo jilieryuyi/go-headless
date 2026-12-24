@@ -1862,6 +1862,8 @@ type jsDOMBridge struct {
 	runtime  *headlessjs.Runtime
 	localStorage *Storage
 	sessionStorage *Storage
+	storagePrototype *headlessjs.Object
+	storageAreas map[*headlessjs.Object]*Storage
 	timeOrigin time.Time
 	readyState string
 	document *Document
@@ -1970,6 +1972,7 @@ func (b *jsDOMBridge) install() error {
 	if err := window.Set("self", window); err != nil { return err }
 	if err := document.Set("defaultView", window); err != nil { return err }
 	if b.localStorage == nil || b.sessionStorage == nil { return fmt.Errorf("goheadless: page storage is not initialized") }
+	if err := b.installStorageInterface(); err != nil { return err }
 	localStorageObject, err := b.storageObject(b.localStorage)
 	if err != nil { return fmt.Errorf("goheadless: install localStorage object: %w", err) }
 	if err := window.Set("localStorage", localStorageObject); err != nil { return err }
@@ -1988,57 +1991,86 @@ func (b *jsDOMBridge) install() error {
 
 
 // storageObject exposes one Go-owned Storage area to the page JavaScript realm.
-func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
+// installStorageInterface installs the shared Web IDL Storage interface prototype.
+func (b *jsDOMBridge) installStorageInterface() error {
 	rt := b.runtime
-	object := rt.NewObject()
-	defineMethod := func(name string, method func(headlessjs.FunctionCall) headlessjs.Value) error {
-		return object.DefineDataProperty(name, rt.ToValue(method), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE)
+	if b.storageAreas == nil { b.storageAreas = make(map[*headlessjs.Object]*Storage) }
+	constructor := func(headlessjs.ConstructorCall) *headlessjs.Object {
+		panic(rt.NewTypeError("Illegal constructor"))
 	}
-	requireStorageReceiver := func(call headlessjs.FunctionCall, method string) {
-		if call.This == nil || headlessjs.IsNull(call.This) || headlessjs.IsUndefined(call.This) || call.This.ToObject(rt) != object {
+	if err := rt.Set("Storage", constructor); err != nil { return err }
+	storageConstructor := rt.Get("Storage").ToObject(rt)
+	prototypeValue := storageConstructor.Get("prototype")
+	prototype, ok := prototypeValue.(*headlessjs.Object)
+	if !ok || prototype == nil { return fmt.Errorf("goheadless: Storage constructor has no object prototype") }
+	b.storagePrototype = prototype
+
+	storageForReceiver := func(call headlessjs.FunctionCall, method string) *Storage {
+		receiver, ok := call.This.(*headlessjs.Object)
+		if !ok || receiver == nil {
 			panic(rt.NewTypeError("Illegal invocation: Storage."+method+" called on an incompatible receiver"))
 		}
+		storage := b.storageAreas[receiver]
+		if storage == nil {
+			panic(rt.NewTypeError("Illegal invocation: Storage."+method+" called on an incompatible receiver"))
+		}
+		return storage
+	}
+	defineMethod := func(name string, method func(headlessjs.FunctionCall) headlessjs.Value) error {
+		return prototype.DefineDataProperty(name, rt.ToValue(method), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE)
 	}
 	if err := defineMethod("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "getItem")
+		storage := storageForReceiver(call, "getItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.getItem requires an argument")) }
 		value, ok := storage.GetItem(call.Argument(0).String())
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
-	}); err != nil { return nil, err }
+	}); err != nil { return err }
 	if err := defineMethod("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "setItem")
+		storage := storageForReceiver(call, "setItem")
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
 		storage.SetItem(call.Argument(0).String(), call.Argument(1).String())
 		return headlessjs.Undefined()
-	}); err != nil { return nil, err }
+	}); err != nil { return err }
 	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "removeItem")
+		storage := storageForReceiver(call, "removeItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
 		storage.RemoveItem(call.Argument(0).String())
 		return headlessjs.Undefined()
-	}); err != nil { return nil, err }
+	}); err != nil { return err }
 	if err := defineMethod("clear", func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "clear")
-		storage.Clear()
+		storageForReceiver(call, "clear").Clear()
 		return headlessjs.Undefined()
-	}); err != nil { return nil, err }
+	}); err != nil { return err }
 	if err := defineMethod("key", func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "key")
+		storage := storageForReceiver(call, "key")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.key requires an argument")) }
 		key, ok := storage.Key(int(call.Argument(0).ToInteger()))
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(key)
-	}); err != nil { return nil, err }
+	}); err != nil { return err }
 	lengthGetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		requireStorageReceiver(call, "length")
-		return rt.ToValue(storage.Length())
+		return rt.ToValue(storageForReceiver(call, "length").Length())
 	})
-	if err := object.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE); err != nil {
-		return nil, err
+	if err := prototype.DefineAccessorProperty("length", lengthGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_FALSE); err != nil {
+		return err
 	}
+	return nil
+}
+
+// storageObject creates an instance whose methods and length accessor are inherited
+// from the realm's shared Storage.prototype.
+func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
+	if storage == nil { return nil, fmt.Errorf("goheadless: cannot create Storage object without a storage area") }
+	if b.storagePrototype == nil || b.storageAreas == nil {
+		return nil, fmt.Errorf("goheadless: Storage interface is not initialized")
+	}
+	object := b.runtime.NewObject()
+	if err := object.SetPrototype(b.storagePrototype); err != nil { return nil, err }
+	b.storageAreas[object] = storage
 	return object, nil
 }
+
 // installEventConstructor installs a small Event implementation with readonly
 // observable state. Dispatch mutates the private state record, never JS properties.
 func (b *jsDOMBridge) installEventConstructor() error {

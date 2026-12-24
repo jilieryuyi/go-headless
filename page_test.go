@@ -14330,11 +14330,17 @@ func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
 	checks := []struct{ source, want string }{
 		{"Object.keys(localStorage).length", "0"},
 		{"Object.keys(sessionStorage).length", "0"},
-		{"Object.getOwnPropertyDescriptor(localStorage, 'getItem').enumerable", "false"},
-		{"Object.getOwnPropertyDescriptor(localStorage, 'setItem').writable", "true"},
-		{"Object.getOwnPropertyDescriptor(localStorage, 'length').enumerable", "false"},
-		{"Object.getOwnPropertyDescriptor(localStorage, 'length').configurable", "true"},
-		{"Object.prototype.hasOwnProperty.call(localStorage, 'getItem')", "true"},
+		{"Object.getOwnPropertyDescriptor(Storage.prototype, 'getItem').enumerable", "false"},
+		{"Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem').writable", "true"},
+		{"Object.getOwnPropertyDescriptor(Storage.prototype, 'length').enumerable", "false"},
+		{"Object.getOwnPropertyDescriptor(Storage.prototype, 'length').configurable", "true"},
+		{"Object.prototype.hasOwnProperty.call(localStorage, 'getItem')", "false"},
+		{"Object.getPrototypeOf(localStorage) === Storage.prototype", "true"},
+		{"Object.getPrototypeOf(sessionStorage) === Storage.prototype", "true"},
+		{"localStorage instanceof Storage", "true"},
+		{"sessionStorage instanceof Storage", "true"},
+		{"Object.getPrototypeOf(localStorage) === Object.getPrototypeOf(sessionStorage)", "true"},
+		{"Object.keys(Storage.prototype).length", "0"},
 	}
 	for _, check := range checks {
 		value, evalErr := page.Eval(context.Background(), check.source)
@@ -14342,6 +14348,22 @@ func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
 		if got := fmt.Sprint(value); got != check.want {
 			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
 		}
+	}
+}
+
+func TestPageJavaScriptStorageConstructorIsIllegal(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), "new Storage()"); err == nil || !strings.Contains(err.Error(), "Illegal constructor") {
+		t.Fatalf("new Storage() error = %v, want Illegal constructor", err)
 	}
 }
 
