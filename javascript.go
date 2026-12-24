@@ -3272,6 +3272,26 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 				if err := node.Set("textContent", snapshot.TextContent); err != nil { panic(err) }
 				return node
 			}
+			documentSnapshot := func() FrameDocumentSnapshot {
+				snapshot, err := target.DocumentSnapshot(context.Background(), caller, generation)
+				if err != nil { panic(rt.NewGoError(err)) }
+				return snapshot
+			}
+			for _, property := range []struct {
+				name string
+				value func(FrameDocumentSnapshot) headlessjs.Value
+			}{
+				{name: "title", value: func(s FrameDocumentSnapshot) headlessjs.Value { return rt.ToValue(s.Title) }},
+				{name: "URL", value: func(s FrameDocumentSnapshot) headlessjs.Value { return rt.ToValue(s.URL) }},
+				{name: "readyState", value: func(s FrameDocumentSnapshot) headlessjs.Value { return rt.ToValue(s.ReadyState) }},
+				{name: "documentElement", value: func(s FrameDocumentSnapshot) headlessjs.Value { if s.DocumentElement == nil { return headlessjs.Null() }; return elementValue(*s.DocumentElement) }},
+				{name: "body", value: func(s FrameDocumentSnapshot) headlessjs.Value { if s.Body == nil { return headlessjs.Null() }; return elementValue(*s.Body) }},
+			} {
+				getter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
+					return property.value(documentSnapshot())
+				})
+				if err := facade.DefineAccessorProperty(property.name, getter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+			}
 			if err := facade.Set("getElementById", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.getElementById")
 				snapshot, found, err := target.GetElementByIDSnapshot(context.Background(), caller, generation, call.Argument(0).String())
