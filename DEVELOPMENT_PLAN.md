@@ -52,9 +52,28 @@
 - [x] Add `TestChildFrameDetachFromOnRequestStopsDispatch` in existing `page_test.go`, verifying detaching the child from the first `OnRequest` callback prevents the second callback and aborts the child navigation.
 - [x] Run focused child-frame observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after the Frame detach regression commit. Ignore CI results.
 
-**Progress:** 100%. Frame request dispatch rechecks the frame navigation sequence, Page closed state, and attachment before each observer callback. The new regression directly verifies reentrant detach suppresses the remaining callback batch and aborts navigation. The user confirms the complete local test suite passed after the test commit.
+**Progress:** 100%. Frame request dispatch rechecks the frame navigation sequence, Page closed state, and attachment before each observer callback. The regression directly verifies reentrant detach suppresses the remaining callback batch and aborts navigation.
 
 ---
+
+## Stage 2780 — Audit reentrant child-frame navigation from request observers (2026-12-24)
+
+- [x] Trace how a child Frame navigation sequence changes when another navigation is started synchronously from an `OnRequest` callback.
+- [x] Add `TestChildFrameNavigationFromOnRequestSupersedesDispatch` in existing `page_test.go`, asserting the old dispatch stops, the replacement request is observed, and the replacement document remains committed.
+- [x] Run focused child-frame observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after the reentrant navigation test commit. Ignore CI results.
+
+**Progress:** 100%. Reentrant child navigation invalidates the old frame navigation sequence. The shared request dispatcher suppresses the remaining callbacks for the superseded request while allowing the replacement request's observer batch.
+
+---
+
+## Stage 2781 — Audit child-frame navigation from OnRequestError callbacks (2026-12-24)
+
+- [x] Trace the shared request dispatcher's currentness checks across panic reporting and error-observer callbacks.
+- [x] Add `TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch` in existing `page_test.go`, asserting an error observer can replace the child navigation and that remaining stale error handlers are skipped.
+- [ ] Run focused child-frame observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+
+**Progress:** 80%. The dispatcher rechecks frame currentness before every error callback, matching its per-request observer behavior. The new child-frame regression has been committed; validation of this latest test remains outstanding.
+
 
 ## Stage 2780 — Audit reentrant child-frame navigation from request observers (2026-12-24)
 
