@@ -1277,7 +1277,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		p.jsMu.Unlock()
 		return nil, errors.New("goheadless: page has no active JavaScript context")
 	}
-	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
+	owner, generation := p.jsOwner, p.jsGeneration
 	// Apply the same per-script execution limit used by navigation scripts.
 	// The Document's persistent observer handles both JS and Go DOM mutations.
 	// The observer defers dispatch while the Runtime owner is executing, so it
