@@ -1,3 +1,19 @@
+## Stage 2695 — Runtime-owner completion and shutdown invariant audit (2026-12-24)
+
+- [x] Trace `pageRuntimeOwner.run` initialization, request dispatch, wake handling, completion application, interruption watchers, and deferred shutdown cleanup in `runtime_owner.go`.
+- [x] Verify initialization cleanup is owner-goroutine-only and exactly-once: the cleanup handler is nilled before invocation, including explicit initialization failure/cancellation paths and the deferred exit path.
+- [x] Verify completion publication serializes validation, explicit/generated ID allocation, queue insertion, and shutdown drain under `completionMu`; IDs advance only after successful queue publication, and the bounded queue returns immediately when full.
+- [x] Verify owner-side completion handling checks generation, shutdown/cancellation, the bounded deduplication window, and duplicate IDs before apply; apply and discard callbacks are panic-contained.
+- [x] Verify cancellation/close watchers are joined before clearing Runtime interrupts and before the owner can accept the next Runtime operation; queued completions are drained after the event loop exits, with discard callbacks invoked outside `completionMu`.
+- [x] Cross-check the existing grouped regressions in `page_test.go`: queue-full and shutdown drain; concurrent publish/close; duplicate/expired IDs; explicit/generated sequence; callback panic containment; in-flight apply/wake/cleanup shutdown; request cancellation precedence; and owner cleanup exactly once. Keep these tests in the existing `page_test.go`.
+- [x] No concrete defect was established by static review; no production change or additional test file is justified without executable reproduction.
+- [ ] Execute the Runtime-owner regression group locally against the exact current `main` SHA, followed by the broader Page and full package suites.
+- [ ] Resolve the fresh-checkout/network blocker and complete all pending executable verification from Stages 2691–2694.
+
+**Implementation progress:** Runtime-owner lifecycle/source audit 100%; regression coverage cross-check 100%; executable verification 0% (no local checkout available; CI intentionally ignored and no test pass is claimed).
+
+---
+
 ## Stage 2694 — Commit boundary and host OnLoad callback regression audit (2026-12-24)
 
 - [x] Trace the successful-navigation commit boundary in `Page.Navigate`: the candidate document, URL/status/headers/resources, frame tree, runtime owner, and generation are installed under the navigation/JS locks before parser mutation notifications and the window `load` event.
