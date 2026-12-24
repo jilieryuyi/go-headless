@@ -14667,6 +14667,18 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
 	}
 
+	if _, err := pageA1.Eval(context.Background(), `Object.defineProperty(localStorage, 'frozenClear', { enumerable: false })`); err != nil {
+		t.Fatalf("change descriptor of removed materialized Storage property: %v", err)
+	}
+	if _, err := pageA2.Eval(context.Background(), `localStorage.setItem('frozenClear', 'recreated-after-descriptor-change')`); err != nil {
+		t.Fatalf("recreate removed Storage key from second page: %v", err)
+	}
+	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenClear'); return [localStorage.frozenClear, d.value, d.enumerable, localStorage.getItem('frozenClear')].join(':'); })()`)
+	if err != nil { t.Fatalf("inspect detached Storage property after backing recreation: %v", err) }
+	if got, want := fmt.Sprint(value), "undefined:undefined:false:recreated-after-descriptor-change"; got != want {
+		t.Fatalf("removed Storage property after descriptor change = %q, want %q", got, want)
+	}
+
 	if _, err := pageA1.Eval(context.Background(), `localStorage.sealSnapshot = 'before-seal'; Object.seal(localStorage)`); err != nil {
 		t.Fatalf("seal first page Storage: %v", err)
 	}
