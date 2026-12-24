@@ -6923,16 +6923,20 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 		t.Fatalf("unexpected checkpoints: %#v", checkpoints)
 	}
 	var executed ScriptExecution
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}, pipeline: pagePipeline{
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil { t.Fatalf("New: %v", err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+	page.renderConfig = RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}
+	page.pipeline = pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: server.Client()},
 		maxResourceBytes: 1 << 20,
 		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 			executed = execution
 			return nil
 		}),
-	}}
+	}
 	scriptSession, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer scriptSession.owner.close()
@@ -6973,12 +6977,15 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	checkpoints := BuildScriptResourceCheckpoints(discovery)
 	if len(checkpoints) != 1 { t.Fatalf("checkpoints = %d", len(checkpoints)) }
 	executed := false
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil { t.Fatalf("New: %v", err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+	page.pipeline = pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: server.Client()},
 		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { executed = true; return nil }),
-	}}
+	}
 	session, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer session.owner.close()
