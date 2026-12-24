@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
+	"net/url"
 	"sync"
 	"time"
 )
@@ -205,6 +206,7 @@ type BrowserContext struct {
 	browser   *Browser
 	client    *http.Client
 	cookieJar http.CookieJar
+	localStorage map[string]*Storage
 	mu        sync.Mutex
 	pages     map[*Page]struct{}
 	closed    bool
@@ -227,6 +229,7 @@ func newBrowserContext(browser *Browser) (*BrowserContext, error) {
 		browser: browser,
 		client: &client,
 		cookieJar: jar,
+		localStorage: make(map[string]*Storage),
 		pages: make(map[*Page]struct{}),
 	}, nil
 }
@@ -321,6 +324,7 @@ func (c *BrowserContext) Close() error {
 	c.pages = nil
 	c.client = nil
 	c.cookieJar = nil
+	c.localStorage = nil
 	c.mu.Unlock()
 	for _, p := range pages {
 		_ = p.Close()
@@ -372,6 +376,7 @@ func (b *Browser) Close() error {
 		ctx.pages = nil
 		ctx.client = nil
 		ctx.cookieJar = nil
+		ctx.localStorage = nil
 		ctx.mu.Unlock()
 	}
 	b.contexts = nil
