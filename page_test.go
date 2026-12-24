@@ -17128,6 +17128,9 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 				if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 					t.Fatalf("detach child frame: %v", err)
 				}
+				if !child.IsDetached() {
+					t.Fatal("child frame remained attached after its iframe element was removed")
+				}
 			case "close":
 				if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
 			}
