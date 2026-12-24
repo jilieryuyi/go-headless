@@ -1,6 +1,10 @@
 
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
+- [x] Harden the shared drainer against observer panics: retain panic propagation, release `changeDispatchRunning` during panic unwinding, and pop one notification at a time so unprocessed queue entries remain available for a later drain.
+- [x] Add `TestPageMutationDrainerReleasesOwnershipAfterObserverPanic` to the existing `page_test.go`; it verifies queued work survives the panic and a subsequent drain empties the queue. No new test file was added.
+- [ ] Run the focused Stage 2758 notification tests and `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Local execution remains unavailable in this session; ignore CI results.
+
 - [x] Record the latest user-reported local result after the Stage 2758 changes: `go test ./... -json -timeout=300s` exits 1 while building the root package `github.com/jilieryuyi/go-headless`; zero named failing tests were reported. The compiler diagnostic was not included, so this is tracked as an unresolved build failure rather than a test regression.
 - [ ] Obtain and inspect the complete compiler output from the exact latest `main` checkout before making another source change; confirm the checkout includes the current `main` HEAD and do not guess at a fix.
 
@@ -23,7 +27,7 @@
 - [ ] Run the focused notification regressions on the exact updated `main` checkout, then run `go test ./... -json -timeout=300s` locally. Capture the complete timeout stack if the package still stalls.
 - [ ] Reconcile Stage 2757 and Stage 2758 verification status only from local Go test output. Ignore all CI results.
 
-**Progress:** 98% implementation and regression authoring; parser-commit mutation notifications now also use the shared drainer, with regression coverage for navigation commit while an earlier callback is blocked. The owner-shutdown handoff remains repaired and covered. A fresh local checkout/build and focused/full Go test execution remain pending.
+**Progress:** 99% implementation and regression authoring; parser-commit mutations use the shared drainer, owner-shutdown handoff is covered, and observer-panic unwinding now releases drainer ownership without dropping queued entries. A fresh local checkout/build and focused/full Go test execution remain pending.
 
 ---
 
