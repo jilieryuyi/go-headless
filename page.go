@@ -1584,7 +1584,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	// failure, so observers see the network work that actually completed.
 	for i, result := range results {
 		if err := ctx.Err(); err != nil {
-			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
 		if result.err != nil || result.response == nil {
 			continue
@@ -1603,7 +1603,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 		}
 		if err := ctx.Err(); err != nil {
-			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
 	}
 	var expanded strings.Builder
@@ -1613,7 +1613,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			continue
 		}
 		if err := ctx.Err(); err != nil {
-			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
 		// A preceding duplicate import may already have populated the cache.
 		if cached, ok := cache[plan.key]; ok {
@@ -1639,7 +1639,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		// Successful responses were retained and reported in the ordered
 		// observer pass above. Stop parsing if that pass canceled navigation.
 		if err := ctx.Err(); err != nil {
-			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", plan.resolved.Redacted(), loaded.StatusCode)
