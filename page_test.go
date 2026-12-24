@@ -2479,17 +2479,38 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 
+	page.jsMu.Lock()
+	owner := page.jsOwner
+	generation := page.jsGeneration
+	page.jsMu.Unlock()
+	if owner == nil || generation == 0 {
+		t.Fatal("navigation did not install a Runtime owner")
+	}
+	mutationReached := make(chan struct{})
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
+		var once sync.Once
+		return nil, runtime.Set("signalMutationReached", func() {
+			once.Do(func() { close(mutationReached) })
+		})
+	}); err != nil {
+		t.Fatalf("install mutation signal: %v", err)
+	}
+
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	result := make(chan error, 1)
 	go func() {
-		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-interrupt", "kept"); while (true) {}`)
+		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-interrupt", "kept"); signalMutationReached(); while (true) {}`)
 		result <- evalErr
 	}()
-	// The mutation precedes the loop. Keep the delay short, but never let a
-	// failed interrupt consume the package-wide test deadline.
-	time.Sleep(50 * time.Millisecond)
+	// Cancel only after the script confirms its mutation has completed.
+	select {
+	case <-mutationReached:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("Eval did not complete its DOM mutation before the deadline\\n goroutines:\\n%s", pageTestGoroutineDump())
+	}
 	cancel()
 	select {
 	case evalErr := <-result:
