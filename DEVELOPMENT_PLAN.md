@@ -5154,3 +5154,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally; investigate the reported exit 1 with complete stderr/stdout. Ignore all CI results.
 
 **Progress:** 80%. The blocked-observer shutdown regression and diagnostic plan entry are committed to main; local execution and failure diagnosis remain pending.
+
+
+## Stage 2803 — Verify concurrent idempotent Page.Close during blocked child observation (2026-12-24)
+
+- [x] Strengthen the blocked-observer shutdown regression to issue two concurrent Page.Close calls.
+- [x] Verify both Close callers return while the child OnRequest observer is still blocked.
+- [x] Verify the observer can resume only after shutdown and cannot dispatch subsequent callbacks or commit its candidate.
+- [x] Reuse the Stage 2802 test in page_test.go rather than adding another test file.
+- [ ] Run the focused Stage 2802/2803 regression locally.
+- [ ] Run go test ./... -json -timeout=300s locally and capture complete package-level output if it exits without test events. Ignore all CI results.
+
+**Progress:** 80%. Concurrent Close coverage is committed to main; local execution and diagnosis of the reported exit-1 result remain pending.

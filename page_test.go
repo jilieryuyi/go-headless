@@ -19070,14 +19070,24 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 		t.Fatal("candidate child response observer did not start")
 	}
 
-	closeResult := make(chan error, 1)
-	go func() { closeResult <- page.Close() }()
-	select {
-	case err := <-closeResult:
-		if err != nil { t.Fatalf("Page.Close while request observer was blocked: %v", err) }
-	case <-time.After(2 * time.Second):
-		close(releaseObserver)
-		t.Fatal("Page.Close blocked behind a child request observer")
+	closeResults := make(chan error, 2)
+	var closeStart sync.WaitGroup
+	closeStart.Add(2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			closeStart.Done()
+			closeResults <- page.Close()
+		}()
+	}
+	closeStart.Wait()
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-closeResults:
+			if err != nil { t.Fatalf("concurrent Page.Close while request observer was blocked: %v", err) }
+		case <-time.After(2 * time.Second):
+			close(releaseObserver)
+			t.Fatal("concurrent Page.Close calls did not both complete while a child request observer was blocked")
+		}
 	}
 	close(releaseObserver)
 
