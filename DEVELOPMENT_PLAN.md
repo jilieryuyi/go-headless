@@ -33,6 +33,9 @@
 ---
 
 ## Stage 2742 — Lock down request-aware script fetch contracts (2026-12-24)
+- [x] Fix compiler error in `fetchScriptResourceWithRequest`: `ResourceKind` is a typed enum (`uint8`), not a string; its zero value is `ResourceKindDocument`. The script-only helper now recognizes that zero value before applying `ResourceKindClassicScript`.
+- [x] Fix child Frame source shadowing: assign the fetched body into the outer `source` variable so it remains available to the parser-blocking `session.Execute` call after the external-fetch branch.
+- [ ] Await user local `go test ./... -json -timeout=300s` verification for both compile fixes and the Stage 2742 request metadata regression. Ignore CI results.
 
 - [x] Add focused coverage in the existing `page_test.go` for the shared request-aware fetch primitive rather than creating a new test file.
 - [x] Assert preservation of Frame-specific initiator and request order, classic-script kind, HTTP method, custom headers, tight remaining-source byte limit, redirect final URL, and fetched response body.
@@ -40,7 +43,7 @@
 - [ ] After verification, resume navigation-neutral parser-blocking scheduler extraction; keep async/defer out of scope until child event-loop scheduling is defined.
 - [ ] Then design same-origin WindowProxy/contentWindow and contentDocument access with inherited-origin handling for initial about:blank and strict cross-origin denial; do not expose direct Runtime objects across Frame owners.
 
-**Progress:** focused regression authored 100%; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
+**Progress:** focused regression authored 100%; reported compile errors corrected in source; local verification pending; scheduler extraction and same-origin WindowProxy work not yet started in this stage.
 
 ---
 
