@@ -6139,3 +6139,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 75%. Static specificity and candidate-region tracing agree with the assertions in the existing regression. The supplied output still does not execute the test, and no CSS defect is established. No speculative production edit was made; runner synchronization and executable validation remain outstanding.
+
+## Stage 2874 — :has() hexadecimal escapes in attribute names and values (2026-12-24)
+
+- [x] Locate `TestCSSHasHexEscapesInAttributeNamesAndValues` in the existing `css_test.go`; no new test file is needed.
+- [x] Confirm the supplied test report stops at Go compilation with stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics; the CSS test body was not executed.
+- [x] Re-fetch current remote `main/javascript.go`; verify `rejectionHandlerErr` and `runtimeNotifierErr` are present, so the report does not describe the currently fetched source snapshot.
+- [x] Trace hexadecimal attribute-name escapes: `consumeCSSEscape` consumes up to six hex digits and the optional whitespace terminator; `decodeCSSIdentifier` decodes the escaped closing/opening bracket; `encodeCSSAttributeName` re-escapes structural punctuation for the normalized selector.
+- [x] Trace quoted attribute-value escapes: `findCSSAttributeSelectorEnd`, `findCSSFunctionEnd`, and `tokenizeCSSSelector` skip escaped delimiters; `decodeCSSString` decodes `\\000029` and `\\000028` as ordinary value characters rather than structural parentheses.
+- [x] Trace malformed inputs: unterminated quoted attribute values fail attribute-boundary discovery; a trailing escape that consumes the apparent closing bracket leaves the quote/function unclosed and is rejected by tokenization/normalization.
+- [x] Confirm `parseCSSRelativeSelectorList` validates each forgiving-function compound through `normalizeCSSCompound` and `normalizeCSSAttributeSelector`, and rejects a malformed branch rather than accepting a partial selector list.
+- [ ] Synchronize the external test-runner checkout with current remote `main` and confirm the stale JavaScript compile diagnostics disappear.
+- [ ] Run this focused test and neighboring hexadecimal/quoted-attribute escape tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 75%. Static tracing supports the valid escape and malformed-input expectations, but execution remains blocked before the test starts. No speculative production change was made.
