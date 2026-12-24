@@ -3233,6 +3233,10 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			target := child.WindowProxy()
 			caller := b.frame.WindowProxy()
 			if target == nil || caller == nil { return headlessjs.Null() }
+			// Enforce the browser-facing same-origin boundary before asking the
+			// child owner for a Document snapshot. The snapshot API also validates
+			// origin and lifecycle, but the JS getter must fail closed itself.
+			if !target.SameOrigin(caller) { return headlessjs.Null() }
 			_, generation, snapshotErr := target.DocumentSnapshotFor(caller)
 			if snapshotErr != nil || generation == 0 { return headlessjs.Null() }
 			if existing := b.documentFacades[element.node]; existing != nil &&
