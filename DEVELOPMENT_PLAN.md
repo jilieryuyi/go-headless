@@ -1,3 +1,14 @@
+## Stage 2648 — Complete repository-wide test fixture scope review (2026-12-24)
+
+- [x] Enumerate all tracked Go test files from the latest `main` tree: 83 test files total, comprising 27 root-package tests and 56 nested JavaScript/runtime/parser tests.
+- [x] Complete the root-package scan for direct `Page` literals, partial `BrowserContext` construction, and parser-session creation patterns across all 27 root test files.
+- [x] Confirm the remaining root-package Page literals are confined to the previously classified isolated pipeline, request-observer, screenshot, and nil-baseURL parser-session tests.
+- [x] Keep nested `js/` package tests outside the BrowserContext/Page migration scope: they test the standalone JavaScript runtime, parser, built-ins, and test262 harness rather than browser Page initialization.
+- [ ] Run the focused local Go tests against the latest `main`; no test execution is available through the GitHub repository connection, and CI results remain intentionally ignored.
+
+**Implementation progress:** repository-wide test-file inventory and root-package Page fixture scope review are complete. No further fixture migration or production change is indicated by static inspection; fresh local test verification is pending.
+
+---
 ## Stage 2647 — Audit direct Page literals in adjacent pipeline and rendering tests (2026-12-24)
 
 - [x] Re-audit all direct `&Page{...}` constructions in `page_pipeline_test.go`. The remaining literals belong to narrow unit tests for nil-context/source-budget rejection, async fetch coordination, and deferred request-observer side effects; they invoke those isolated methods without requiring BrowserContext or Storage initialization.
