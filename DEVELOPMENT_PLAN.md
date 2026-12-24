@@ -1,3 +1,16 @@
+## Stage 2621 — Make Storage test result variable explicitly function-scoped (2026-12-24)
+
+- [x] Recheck current `main` source and confirm the repeated compiler location is the first use of `value` after a loop whose short-declared variable is block-scoped.
+- [x] Declare `var value any` before the Storage cross-page check loop.
+- [x] Assign to that function-scoped variable inside and after the loop; avoid relying on a short declaration whose scope can be mistaken or accidentally changed.
+- [x] Keep the test in the existing `page_test.go` Storage group; preserve assertions and avoid new files.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await user-local `go test ./... -count=1 -v -timeout 300s` output. No tests were executed via the GitHub editing interface.
+
+**Implementation progress:** explicit scope correction committed (100%); compile/test verification pending.
+
+---
+
 ## Stage 2620 — Correct Storage regression test variable scope (2026-12-24)
 
 - [x] Re-evaluate the follow-up compiler diagnostics against the actual Go lexical scopes: the preceding `value, err` inside the `for` body is scoped to that body and is not available after the loop.
