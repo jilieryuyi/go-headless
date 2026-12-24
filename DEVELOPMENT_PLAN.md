@@ -2081,3 +2081,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Ignore CI results as requested.
 
 **本次状态：** 远程目标测试夹具已包含完整存储上下文；本次不重复修改测试或生产代码。实际测试验证待本地同步后执行。
+
+
+## 2026-12-24 — Async cancellation test parser-session fixture
+
+- [x] Fix `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation`: the manually constructed Page had navigation/pipeline state but no BrowserContext or session storage. Parser-session creation therefore failed before the cancellation boundary, queued-completion, worker-join, or resource-commit assertions ran.
+- [x] Add the same minimal BrowserContext/localStorage and sessionStorage fixture used by the neighboring parser-session tests; preserve its navigation sequence and deterministic fetch/cancellation coordination.
+- [x] Keep the change in existing `page_pipeline_test.go`; no production behavior or new test files changed.
+- [ ] Run this isolated cancellation test and adjacent async completion/cancellation tests locally. The remote GitHub edit workflow cannot execute Go tests, so behavioral validation remains pending.
+- [ ] Continue checking other tests that directly construct parser sessions, including the async HTTP/deferred-fetch completion tests, for equivalent missing storage context.
+
+**本次状态：** 目标测试的初始化阻塞已在远程源码中修复；取消后不提交资源、async 脚本不执行、worker 退出等断言尚待本地运行验证。
