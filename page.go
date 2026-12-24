@@ -165,7 +165,10 @@ func (w *WindowProxy) DocumentFor(caller *WindowProxy) (*Document, error) {
 	if !sameOriginURL(source.origin, target.origin) {
 		return nil, errors.New("goheadless: cross-origin WindowProxy document access denied")
 	}
-	if target == page.mainFrame {
+	// The attached root Frame is the Page's browsing context. Use its tree
+	// position rather than pointer equality so a root proxy cannot accidentally
+	// fall through to the child-Frame Document slot.
+	if target.parent == nil && target.ownerElement == nil {
 		if page.document == nil {
 			return nil, errors.New("goheadless: target Frame has no active Document")
 		}
