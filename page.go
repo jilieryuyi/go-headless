@@ -3149,29 +3149,67 @@ func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
 	if p == nil || document == nil {
 		return
 	}
-	// DOM mutations can originate inside Page.Eval, which holds jsMu for the
-	// duration of the Runtime request. Defer rather than self-deadlock there;
-	// ordinary host-side DOM mutations take the synchronous fast path.
-	if p.jsMu.TryLock() {
-		if p.document != document {
-			p.jsMu.Unlock()
-			return
-		}
-		retiredFrames := p.syncFrameTreeLocked(document)
-		p.jsMu.Unlock()
-		cancelDetachedFrameNavigations(retiredFrames)
+	// Structural reconciliation only needs frameMu. Avoid jsMu here: a child
+	// parser Runtime may be executing while host code removes its iframe, and
+	// detach must synchronously cancel that navigation before RemoveChild
+	// returns. The main Frame's Document pointer is the commit-generation
+	// guard, so an observer from a superseded Document cannot rebuild the tree.
+	p.frameMu.Lock()
+	if p.mainFrame == nil || p.mainFrame.document != document {
+		p.frameMu.Unlock()
 		return
 	}
-	go func() {
-		p.jsMu.Lock()
-		if p.document != document {
-			p.jsMu.Unlock()
+	var retiredFrames []*Frame
+	existing := make(map[*xhtml.Node]*Frame)
+	var collect func(*Frame)
+	collect = func(frame *Frame) {
+		if frame == nil {
 			return
 		}
-		retiredFrames := p.syncFrameTreeLocked(document)
-		p.jsMu.Unlock()
-		cancelDetachedFrameNavigations(retiredFrames)
-	}()
+		if frame.ownerElement != nil && frame.ownerElement.node != nil {
+			existing[frame.ownerElement.node] = frame
+		}
+		for _, child := range frame.children {
+			collect(child)
+		}
+	}
+	collect(p.mainFrame)
+	for _, frame := range existing {
+		frame.parent = nil
+		frame.children = nil
+		frame.detached = true
+		retiredFrames = append(retiredFrames, frame)
+	}
+	p.mainFrame.children = nil
+	created := make(map[*xhtml.Node]*Frame, len(existing))
+	for _, element := range document.GetElementsByTagName("iframe") {
+		parent := p.mainFrame
+		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+			if ancestor.node == nil || ancestor.node.Data != "iframe" {
+				continue
+			}
+			if candidate := created[ancestor.node]; candidate != nil {
+				parent = candidate
+			}
+			break
+		}
+		child := existing[element.node]
+		if child == nil {
+			child = &Frame{page: p, document: newDocument(), url: "about:blank"}
+		}
+		child.page = p
+		child.parent = parent
+		if child.url == "" || child.url == "about:blank" {
+			child.origin = cloneURL(parent.origin)
+		}
+		child.ownerElement = element
+		child.children = nil
+		child.detached = false
+		parent.children = append(parent.children, child)
+		created[element.node] = child
+	}
+	p.frameMu.Unlock()
+	cancelDetachedFrameNavigations(retiredFrames)
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
