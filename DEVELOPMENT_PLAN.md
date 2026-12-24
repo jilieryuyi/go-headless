@@ -5461,3 +5461,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
 
 **Progress:** 70%. Static source inspection supports the expected owner-isolated radio-group behavior. The supplied test report still stops at package compilation due to stale local `javascript.go` references to undefined `err`; no radio-group assertion has executed. No CSS implementation change is justified by this compile-only report.
+
+
+
+## Stage 2828 — Reconcile distinct form/fieldset ownership validity report (2026-12-24)
+
+- [x] Confirm the latest inspected `main` source in `javascript.go` binds the parser Runtime constructor result as `owner, ownerErr := ...` and checks `ownerErr`; the reported `undefined: err` diagnostics at lines 459/498 do not match this source revision.
+- [x] Confirm `TestCSSFormAndFieldsetAggregateValidityUseDistinctOwnership` already exists in `css_validity_container_test.go`, alongside the related CSS aggregate-validity tests; do not create another test file.
+- [x] Review the regression fixture: a required control nested in a fieldset but explicitly reassigned to another form must invalidate its explicit form owner and its ancestor fieldset, but not the ancestor form; external required radio ownership is also checked independently for the form and fieldset aggregates.
+- [x] Classify the supplied run correctly: package compilation failed before the CSS test executed, so it is not evidence of a CSS aggregate-validity assertion failure.
+- [ ] Update the local checkout to the current `main` head and verify the checked-out `javascript.go` contains the `ownerErr` binding before rerunning the test.
+- [ ] Run `go test -count=1 -run='^TestCSSFormAndFieldsetAggregateValidityUseDistinctOwnership$' -v -parallel=1 -timeout=1m .`, then the neighboring aggregate-validity tests in `css_validity_container_test.go`.
+- [ ] Run the full local `go test ./... -json -timeout=300s` suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Current `main` source has the constructor scope fix and the requested CSS regression is already colocated with its module tests. The supplied build log is stale relative to the inspected source and never reached the CSS assertions. No speculative CSS change was made. Local checkout synchronization and Go test execution remain pending.
