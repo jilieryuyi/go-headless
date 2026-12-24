@@ -5522,11 +5522,12 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 			fetcher: &recordingScriptFetcher{},
 			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 				if execution.Record.Scheduling == ScriptSchedulingDefer {
-				execution.Source = `if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition"); lifecycle.push("defer:" + document.readyState);`
-			}
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
-		}),
-	}}
+					execution.Source = `if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition"); lifecycle.push("defer:" + document.readyState);`
+				}
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}),
+		},
+	}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 34)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
