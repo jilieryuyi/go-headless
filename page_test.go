@@ -14910,7 +14910,7 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}
 
 	if _, err := pageA2.Eval(context.Background(), "localStorage.removeItem('shared')"); err != nil { t.Fatal(err) }
-	value, err = pageA1.Eval(context.Background(), `[localStorage.shared, 'shared' in localStorage, Object.keys(localStorage).includes('shared'), localStorage.length].join(':')`)
+	value, err = pageA1.Eval(context.Background(), `[typeof localStorage.shared, 'shared' in localStorage, Object.keys(localStorage).includes('shared'), localStorage.length].join(':')`)
 	if err != nil { t.Fatalf("observe cross-page Storage removal: %v", err) }
 	if got, want := fmt.Sprint(value), "undefined:false:false:1"; got != want {
 		t.Fatalf("cross-page Storage removal = %q, want %q", got, want)
