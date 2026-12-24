@@ -6,9 +6,9 @@
 - [x] User reports `go test ./... -json -timeout=300s` passed on the updated `main` checkout, including the JavaScript iframe removal/reinsertion regression. Ignore all CI results.
 - [x] Audit existing nested-frame coverage: `TestPageFrameTreeTracksActiveDocumentMutations` already checks nested ownership, connected-subtree reparenting, detachment, and fresh Frame identity on reinsertion; `TestFrameInitialAboutBlankInheritsCreatorOrigin` checks nested initial-origin inheritance. Avoid duplicating those Go-level cases.
 - [x] Extend the JavaScript proxy regression to run three consecutive remove/reinsert cycles, asserting each detached generation closes and each reinserted generation receives a distinct live proxy.
-- [ ] Run `go test ./... -json -timeout=300s` after the repeated-cycle extension; user verification pending.
+- [ ] Run `go test ./... -json -timeout=300s` after the repeated-cycle extension; user verification pending. The first run failed because a retained WindowProxy did not become closed immediately after JS removal.
 
-**Progress:** Stage 2749 and the initial Stage 2750 remove/reinsert regression are user-verified. Existing Go tests already cover nested Frame ownership and origin inheritance. Three-cycle JavaScript proxy regression is authored; its updated full-suite verification is pending.
+**Progress:** Stage 2749 and the initial Stage 2750 remove/reinsert regression are user-verified. The expanded three-cycle test exposed a real lifecycle gap: mutation observer synchronization can be deferred during an active Runtime, and detached owner nodes could be lazily rematerialized. Added synchronous per-owner Frame reconciliation before `contentWindow` access and blocked lazy Frame creation for disconnected nodes. Updated full-suite verification is pending.
 
 ---
 
@@ -4259,3 +4259,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Follow up on `TestPageEvalRuntimeRecoversAfterContextCancellation`: an active Eval persists the DOM mutation before interruption, but the Page observer queue was not guaranteed to classify that mutation as belonging to the active Eval solely through the Runtime owner's `executing` flag. Add a Page-level `evalActive` marker under `changeMu`; `notifyChange` queues each mutation whenever Eval is active, and Eval clears the marker only after the owner request has fully returned, then unlocks `jsMu` and drains the queue. This also covers cancellation/error exits without changing pre-canceled Eval behavior. Production commits: `2d724fa68e9a63f7c7fbd4bfa66a40959879b838` and `3e0d22f94e3f247b0fedd1232e0f7f5ebd7acd97`. Local tests were not run; keep this item unverified until cancellation, pre-canceled, partial-mutation exception, reentrant navigation, and recovery tests are run. CI results ignored.
 
 ---
+
+- [x] Fix reported immediate-close failure by synchronously reconciling the owning Frame's iframe descendants when `contentWindow` is accessed, preserving Frame handles for connected owner nodes.
+- [x] Prevent `frameForOwnerElement` from creating a child Frame for an iframe node that is no longer connected to its owning Document.
