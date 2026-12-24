@@ -5464,11 +5464,8 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-script-error-event-test")
+	page.pipeline.fetcher = &recordingScriptFetcher{}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 36)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
@@ -5515,11 +5512,8 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{
-		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),
-		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
-	}
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-script-error-listener-test")
+	page.pipeline.fetcher = &recordingScriptFetcher{}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 37)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
