@@ -1,3 +1,19 @@
+## Stage 2588 — Add origin-scoped LocalStorage and page-scoped SessionStorage foundations (2026-12-24)
+
+- [x] Add a concurrency-safe Storage implementation with ordered keys and Web Storage-style operations.
+- [x] Canonicalize HTTP(S) origins and reject invalid/non-origin URLs.
+- [x] Share LocalStorage among pages in the same BrowserContext and origin.
+- [x] Isolate LocalStorage across BrowserContexts and across origins.
+- [x] Give every Page an independent SessionStorage instance.
+- [x] Release context LocalStorage maps and page SessionStorage references during lifecycle shutdown.
+- [x] Add focused tests to existing page_test.go; do not add a dedicated test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Commit directly to main; ignore CI results.
+
+Implementation progress: 100% Go storage foundation and regression-test authoring; JavaScript window.localStorage/window.sessionStorage integration, persistence, quota accounting, and storage events remain future stages.
+
+---
+
 ## Stage 2587 — Isolate HTTP cookie state per BrowserContext (2026-12-24)
 
 - [x] Give every BrowserContext its own standard-library cookie jar.
@@ -7,10 +23,10 @@
 - [x] Verify cookie sharing among pages in one context and isolation across contexts.
 - [x] Verify closing one context releases its jar reference without affecting another context.
 - [x] Add regression coverage to existing page_test.go; do not create a new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User-local full-suite verification passed: go test ./... -count=1 -v -timeout 300s.
 - [x] Commit directly to main; ignore CI results.
 
-Implementation progress: 100% implementation and regression-test authoring; validation pending user feedback. Cookie isolation covers HTTP client cookie state only; localStorage/sessionStorage, permissions, cache partitioning, and broader browser security isolation remain separate roadmap items.
+Implementation progress: 100% implementation and regression-test authoring; full-suite validation passed per user feedback. Cookie isolation covers HTTP client cookie state only; localStorage/sessionStorage, permissions, cache partitioning, and broader browser security isolation remain separate roadmap items.
 
 ---
 
