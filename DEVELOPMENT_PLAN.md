@@ -7352,11 +7352,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review the async completion branches for successful async responses, recoverable fetch failures, and HTTP-status responses.
 - [x] Confirm HTTP-status responses are committed on the navigation goroutine so request observers receive the response before the script error event is dispatched.
 - [x] Confirm observer-triggered navigation cancellation is intended to remain fatal and must suppress the later recoverable script-error path.
-- [x] Extend the async observer-cancellation coverage in the existing page_pipeline_test.go with an HTTP 404 response subcase that cancels from OnRequest; the shared test fetcher now supports per-path status codes.
-- [x] Assert the observer sees the HTTP status, navigation returns the observer's cancellation, the script error handler is not dispatched afterward, no resource/script is committed, and fetch workers are joined.
-- [ ] Run focused TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels and related HTTP-status/error-event regressions.
-- [ ] Run go test ./... -json -timeout=300s against the test commit; ignore all CI results.
+- [x] Extend the existing async observer-cancellation regression in `page_pipeline_test.go` with an HTTP-status response subcase that cancels from `OnRequest`.
+- [x] Assert the navigation returns the observer's cancellation, the script error handler is not dispatched afterward, no async resource or script is committed, and fetch workers are joined.
+- [x] Record the user's reported `go test ./... -json -timeout=300s` pass covering this regression. Ignore all CI results.
 
-**Progress:** 75%. The new deterministic regression exercises the HTTP-status branch at the exact request-observer cancellation boundary, reusing the existing async test fetcher and page_pipeline_test.go. No production-code change was needed: commitFetchedScriptResourceWithHost already checks the context immediately after observer delivery, and the async completion path propagates that cancellation instead of dispatching a recoverable script error.
+**Progress:** 100%. `TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels` now exercises an HTTP 404 async script response. Its request observer cancels navigation; the regression verifies the response reaches the observer, cancellation remains fatal, no script error event or resource/script commit follows, and the fetch worker has exited. The test remains beside related script-pipeline coverage in the existing `page_pipeline_test.go`; no new test file was added.
 
-**Validation status:** The user reported go test ./... -json -timeout=300s passed on main HEAD 9a83a0c0e8d41cc9e6743e5e2b37a322bf1cd670 before this test-only change. The new regression has not yet been executed. This session cannot independently run Go tests because no repository checkout is mounted. CI results are intentionally ignored.
+**Validation status:** The user reports `go test ./... -json -timeout=300s` passed on `main`, covering the committed regression. This session reviewed the current remote source and test but did not independently execute Go tests. CI results are intentionally ignored.
+
+## Stage 2950 — Verify async HTTP-status cancellation joins concurrent sibling fetches (2026-12-25)
+
+- [ ] Extend the existing HTTP-status observer-cancellation regression in `page_pipeline_test.go` with a second async script whose fetch remains blocked while the first script's HTTP 404 response is delivered.
+- [ ] Make the first script's `OnRequest` observer cancel navigation, then assert the sibling fetch receives cancellation and the worker pool is fully joined before `executeDocumentScripts` returns.
+- [ ] Assert neither async script is executed or committed, no script error event is dispatched after observer cancellation, and no worker remains active.
+- [ ] Keep the test beside the existing async script scheduling/cancellation cases in `page_pipeline_test.go`; do not create a new test file.
+- [ ] Run focused async cancellation and HTTP-status recovery tests, then record the user's `go test ./... -json -timeout=300s` result. Ignore all CI results.
+
+**Progress:** 0%. Stage 2949 covers one async worker. This follow-up targets the distinct multi-worker shutdown boundary: cancellation while one completed HTTP-status response is being observed and another sibling fetch is still in flight. No implementation change is assumed; first pin the join/cancellation contract with a deterministic regression.
+
+**Validation status:** Planned; no code or test change yet. CI results are intentionally ignored.
