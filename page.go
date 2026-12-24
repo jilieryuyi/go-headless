@@ -73,10 +73,13 @@ type navigationController struct {
 // child-frame documents, resource loading, script realms, and navigation are
 // not implemented yet.
 type Frame struct {
-	page     *Page
-	parent   *Frame
+	page         *Page
+	parent       *Frame
 	children     []*Frame
 	ownerElement *Element
+	document     *Document
+	url          string
+	detached     bool
 }
 
 // Page returns the Page that owns this frame.
@@ -125,11 +128,47 @@ func (f *Frame) IsMainFrame() bool {
 	return f.page.mainFrame == f && f.parent == nil
 }
 
-// URL returns this frame's committed URL. Child-frame navigation is not
-// implemented yet, so only the main frame currently has a committed URL.
+// URL returns this frame's committed URL. A child frame starts with its
+// own initial about:blank document until independent navigation is available.
 func (f *Frame) URL() string {
-	if f == nil || f.page == nil || !f.IsMainFrame() { return "" }
-	return f.page.URL()
+	if f == nil || f.page == nil {
+		return ""
+	}
+	if f.IsMainFrame() {
+		return f.page.URL()
+	}
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return f.url
+}
+
+// Document returns this frame's active Document. Child frames currently expose
+// their isolated initial about:blank Document; child navigation is not yet
+// implemented.
+func (f *Frame) Document() *Document {
+	if f == nil || f.page == nil {
+		return nil
+	}
+	if f.IsMainFrame() {
+		return f.page.Document()
+	}
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return f.document
+}
+
+// IsDetached reports whether a child frame has been removed from its parent
+// document or its owning Page has closed. The main frame is never detached.
+func (f *Frame) IsDetached() bool {
+	if f == nil || f.page == nil {
+		return true
+	}
+	if f.IsMainFrame() {
+		return f.page.isClosed()
+	}
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
+	return f.detached
 }
 
 // Navigate delegates main-frame navigation to the owning Page. Child-frame
@@ -186,6 +225,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 	for _, frame := range existing {
 		frame.parent = nil
 		frame.children = nil
+		frame.detached = true
 	}
 	p.mainFrame.children = nil
 	created := make(map[*xhtml.Node]*Frame, len(existing))
@@ -202,12 +242,13 @@ func (p *Page) syncFrameTreeLocked(doc *Document) {
 		}
 		child := existing[element.node]
 		if child == nil {
-			child = &Frame{page: p}
+			child = &Frame{page: p, document: newDocument(), url: "about:blank"}
 		}
 		child.page = p
 		child.parent = parent
 		child.ownerElement = element
 		child.children = nil
+		child.detached = false
 		parent.children = append(parent.children, child)
 		created[element.node] = child
 	}
@@ -1366,6 +1407,9 @@ func (p *Page) Close() error {
 			}
 			frame.parent = nil
 			frame.children = nil
+			if frame != p.mainFrame {
+				frame.detached = true
+			}
 		}
 		detach(p.mainFrame)
 	}
