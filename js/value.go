@@ -951,6 +951,18 @@ func (o *Object) SetPrototype(proto *Object) error {
 	})
 }
 
+// IsExtensible reports whether new own properties may be added to the object.
+func (o *Object) IsExtensible() bool {
+	return o.self.isExtensible()
+}
+
+// PreventExtensions prevents new own properties from being added to the object.
+func (o *Object) PreventExtensions() error {
+	return o.runtime.try(func() {
+		o.self.preventExtensions(true)
+	})
+}
+
 // MarshalJSON returns JSON representation of the Object. It is equivalent to JSON.stringify(o).
 // Note, this implements json.Marshaler so that json.Marshal() can be used without the need to Export().
 func (o *Object) MarshalJSON() ([]byte, error) {
