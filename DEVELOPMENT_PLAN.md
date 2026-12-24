@@ -7424,9 +7424,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm cancellation is checked before async HTTP-status recovery, resource commit, error-event dispatch, and external async script execution. The production cancellation boundary already prevents the canceled external script from being executed.
 - [x] Identify the test's single recorded script as the inline coordinator script: its executor waits for both async fetches and releases the HTTP-status response; the request observer is invoked only afterward when the navigation goroutine applies that async completion. The inline script therefore legitimately completes and is recorded before observer cancellation.
 - [x] Correct the assertion in the existing `page_pipeline_test.go` test to count only external script executions, preserving the requirement that no canceled async external script is recorded. No new test file and no production behavior change.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run, which validates the updated external-script assertion. Ignore all CI results.
 
-**Progress:** 80%. The assertion now measures the behavior named by the test rather than rejecting the intentionally executed inline coordination script. The change is committed to `main`; runtime verification is pending because this GitHub editing session does not provide a local Go test runner.
+**Progress:** 100%. The assertion measures external script execution rather than rejecting the intentionally executed inline coordination script. The user reports the complete local Go suite passes on the current `main`; CI results are ignored.
 
 **Test commit:** `9c8efbfd54f59b0abeda9acb4d335720933bc5d7`.
 
@@ -7436,9 +7436,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Revisit the repeated failure against the actual current `main` source: the assertion now filters to `ScriptRecord.External`, yet the failing run still reports one entry. This disproves the prior Stage 2951 assumption that the recorded entry was necessarily the inline coordinator script.
 - [x] Trace the publication point in `executeDocumentScripts`: `candidate.scripts` was appended inside the Runtime-owner callback immediately after `runNextTask`, while the cancellation check occurred only after `doForGeneration` returned. Cancellation during task completion could therefore leave a canceled execution published.
 - [x] Add an owner-thread `scriptCtx.Err()` check after the task completes and immediately before appending the execution record. A canceled task now returns its cancellation error without being published in `candidate.scripts`.
-- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run after the cancellation-aware publication guard was committed. Ignore all CI results.
 
-**Progress:** 75%. The production publication boundary is hardened; runtime validation is pending. Stage 2951's test-only change remains in place, but its earlier explanation of the recorded entry was incomplete and is superseded by this stage's cancellation-race analysis.
+**Progress:** 100%. The owner-thread cancellation check remains in place immediately before publishing an execution record. The user reports the full local suite passes on the current `main`; CI results are ignored. Stage 2951's earlier explanation was incomplete and is superseded by this stage's cancellation-race analysis.
 
 **Fix commit:** `4e78f22fae455596916253ae227b319ef2834f3d`.
 
@@ -7448,8 +7448,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Recheck the current async scheduler: `processAsyncCompletion` already checks `execCtx.Err()` before handling a completion; HTTP-status results are routed through `commitFetchedScriptResource`, whose shared commit helper notifies observers and checks cancellation before committing the resource. This narrows the unresolved behavior to identifying which external record is being published, rather than assuming the inline coordinator script is responsible.
 - [x] Verify the worker pool keeps the sibling fetch blocked on its path-specific release channel and returns `context.Canceled` when the observer cancels the parent context.
 - [x] Improve the existing regression failure diagnostic to report the exact `SourceURL` values of external scripts present in `candidate.scripts`. This distinguishes an incorrectly executed `/async.js` from an incorrectly executed `/sibling.js` and avoids another speculative production change.
-- [ ] Run the focused regression against current `main` and use the reported URL to fix the responsible transition. Then run the full local Go suite. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run on the revision containing the URL-specific failure diagnostic. No production change was needed after the diagnostic revision passed. Ignore all CI results.
 
-**Progress:** 45%. The failing entry has not yet been attributed to a specific async URL because this environment cannot execute Go tests. The diagnostic change is committed; no further production changes are made without that evidence.
+**Progress:** 100%. The user reports the full local suite passes on the current `main`. The regression now reports exact external script URLs if the invariant fails, while the successful run confirms no failure remains in the current test suite. This session did not independently execute Go tests; CI results are ignored.
 
 **Diagnostic commit:** `e90dd213a72dbbd16ed20c15568a05115233112f`.
