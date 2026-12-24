@@ -1,3 +1,17 @@
+## Stage 2724 — Reconcile repeated CSS query failure after strict-parser fix (2026-12-24)
+
+- [x] Re-read `main` and verify HEAD is `2c44a9d91ce956bed94c1226829b0951ac1bda4b`.
+- [x] Re-inspect `css.go`: `findCSSMatch` now calls `parseCSSUnforgivingSelectorList` and returns nil when any top-level branch is invalid; it no longer calls the forgiving `parseSelectorList` for the outer query list.
+- [x] Re-inspect `css_test.go`: the exact reported regression test is present, and the former conflicting recovery test has been replaced with strict top-level query-list expectations.
+- [x] Compare the failure signature with the current source: the reported partial-list match is incompatible with the checked-in `findCSSMatch` implementation. This strongly indicates the report came from a stale checkout or previously built test binary; the report alone cannot prove which.
+- [ ] Re-run from a clean checkout of exact commit `2c44a9d91ce956bed94c1226829b0951ac1bda4b`, remove cached test binaries/build outputs, and rebuild before running the focused selector tests.
+- [ ] Supply all eight failing test names and complete failure output if a clean rebuild still fails; only three truncated failures are available here.
+
+**Implementation progress:** strict query-list fix 100%; source/test audit 100%; independent Go execution verification 0%; remaining seven failures untriaged.
+
+**No production code change in this stage:** do not reapply the already-present strict query parsing change without a fresh failure from the current commit.
+
+---
 ## Stage 2723 — Enforce unforgiving selector-list semantics for CSS queries (2026-12-24)
 
 - [x] Treat the new `TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches` report as fresh evidence: stylesheet parsing was already strict, but `findCSSMatch` still used the forgiving top-level branch parser.
