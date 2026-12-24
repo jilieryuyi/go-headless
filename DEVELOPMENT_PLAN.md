@@ -39,9 +39,20 @@
 - [x] Trace Page.Close from inside an `OnRequest` callback and from inside an `OnRequestError` callback. Both paths invalidate the active navigation sequence, which makes the request dispatch's currentness check fail before the next callback.
 - [x] Verify existing response/request snapshot cleanup on panic and early-return paths; retain the established ownership behavior and avoid changing production code without a demonstrated leak.
 - [x] Add `TestPageCloseFromRequestObserversStopsDispatch` in existing `page_test.go`, covering both `OnRequest` and `OnRequestError` reentrant close paths.
-- [ ] Run focused request-observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+- [x] Run focused request-observer tests and `go test ./... -json -timeout=300s`; the user reports all tests passed after the Page.Close regression commit. Ignore CI results.
 
-**Progress:** 80%. Inspection confirms Page.Close increments the navigation sequence before cleanup, and the `isCurrent` checks in request and error-observer loops stop subsequent callbacks. Existing tests already exercise observer-owned response-body cleanup, replayable request-body cleanup after panic, and non-replayable source-body ownership. The new regression covers the missing direct Page.Close cases; validation of this latest test remains outstanding.
+**Progress:** 100%. Page.Close invalidates the active navigation sequence before cleanup, suppressing subsequent request and error-observer callbacks. Existing tests cover response-body cleanup, replayable request-body cleanup after panic, and non-replayable source-body ownership. The user confirms the complete local test suite passed after the direct Page.Close regression was committed.
+
+---
+
+## Stage 2779 — Audit child-frame detach during request observer dispatch (2026-12-24)
+
+- [x] Trace `notifyFrameRequest` currentness checks for frame navigation sequence, Page closed state, and frame-tree attachment.
+- [x] Review existing child-frame tests for canceled, detached, closed, and superseded resource loads; existing CSS import tests cover stale asynchronous subresource suppression.
+- [x] Add `TestChildFrameDetachFromOnRequestStopsDispatch` in existing `page_test.go`, verifying detaching the child from the first `OnRequest` callback prevents the second callback and aborts the child navigation.
+- [ ] Run focused child-frame observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+
+**Progress:** 80%. `notifyFrameRequest` checks the child navigation sequence, Page closed state, and current attachment before every observer callback through the shared request dispatcher. Existing tests cover canceled CSS imports after detach/close and supersession; the new test directly exercises reentrant detach from an observer. Validation of the latest regression remains outstanding.
 
 ---
 
