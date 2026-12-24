@@ -17133,3 +17133,13 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Continue P5 by checking CSS import failure rollback and resource observer/callback ordering on failed candidates.
 - [ ] Compare representative screenshot output with a reference browser and document supported tolerances.
 - [x] Direct `main`; CI results ignored.
+
+
+### Build feedback — unused local in page.go (2026-12-24)
+
+- [x] Investigate the reported `go test -run=TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers` build failure: `page.go:1280:2: declared and not used: doc`.
+- [x] Inspect the current `main` version of `page.go` (blob `34768bf2967f7a61d399dafb928d4e91fbcba1ca`): the reported line is within the JavaScript evaluation path and contains no `doc` declaration; the current file has no unused local named `doc`.
+- [x] Do not delete unrelated variables or introduce a speculative source change; the supplied failure is not reproducible against the current remote `main` snapshot and likely came from a stale or divergent local checkout.
+- [ ] Sync the local checkout to the latest `main` and rerun the focused test. If the error persists, provide the current local lines around 1280 and the local commit SHA for an exact correction.
+- [ ] Continue P5 compatibility hardening with CSS import failure rollback and resource observer/callback ordering; keep coverage in `page_pipeline_test.go`.
+- [x] Direct `main`; CI results ignored.
