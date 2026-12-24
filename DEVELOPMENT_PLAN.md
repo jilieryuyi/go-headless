@@ -5728,3 +5728,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Execute this cascade test and the specificity-vector boundary test locally, followed by the full Go suite. Ignore CI results.
 
 **Progress:** 70%. The current remote CSS implementation contains the maximum-argument specificity and cascade paths exercised by this regression. No speculative CSS change was made because the supplied invocation never compiled the package.
+
+
+## Stage 2846 — Reconcile functional pseudo-class comment-only member report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalPseudoClassesHandleCommentOnlyMembers` and its five cases in the existing `css_test.go`: middle/trailing empty members in forgiving `:is()`/`:where()` lists, nested forgiving lists, and comments acting only as separators in unforgiving `:not()`.
+- [x] Trace comma splitting and tokenization: `splitCSS` ignores commas inside comments and preserves branch boundaries; `tokenizeCSSSelector` consumes comments without producing selector tokens.
+- [x] Verify forgiving behavior: `parseSelectorList` skips branches with no tokens, allowing comment-only members to be discarded while retaining valid branches; nested functional arguments pass through `normalizeCSSCompound` recursively and serialize the surviving branches.
+- [x] Verify unforgiving behavior: `parseCSSUnforgivingSelectorList` requires every comma-separated member to produce exactly one parsed selector. A comment-only member therefore rejects `:not()`, while an ordinary comment between two tokens is removed by tokenization and does not invalidate the selector.
+- [x] Classify the supplied test invocation as a package build failure: the reported undefined `err` identifiers in `javascript.go` prevent this CSS test from starting, so no comment-list assertion was evaluated.
+- [x] Recheck remote `main` JavaScript constructor setup; it uses `ownerErr` for owner creation and a separately scoped `err` for the subsequent owner call, unlike the source described by the local compiler output.
+- [ ] Synchronize the local runner to remote `main` without losing local changes; capture local HEAD/status and the exact source at the two reported JavaScript lines.
+- [ ] Run this test together with `TestCSSNotRejectsCommentOnlyMembers`, `TestCSSHasRejectsCommentOnlyRelativeBranches`, and the functional comment pipeline test; then run the complete local Go suite. Ignore CI results.
+
+**Progress:** 70%. Static inspection confirms the current remote parser distinguishes comment-only empty members from comments used as separators in both forgiving and unforgiving functional pseudo-class lists. No speculative CSS change was made while the local package fails before test execution.
