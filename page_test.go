@@ -19435,6 +19435,9 @@ func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
 					document.getElementById('marker').setAttribute('data-started', 'yes');
 					while (true) {}
 				});
+				window.addEventListener('load', function() {
+					document.getElementById('marker').setAttribute('data-load', 'yes');
+				});
 			</script></body></html>`)
 		default:
 			http.NotFound(w, r)
@@ -19511,6 +19514,11 @@ func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
 	}
 	if !child.IsDetached() {
 		t.Fatal("Page.Close did not detach the child Frame")
+	}
+	if marker := child.Document().GetElementByID("marker"); marker != nil {
+		if _, ok := marker.GetAttribute("data-load"); ok {
+			t.Fatal("window load handler ran after Page.Close interrupted DOMContentLoaded")
+		}
 	}
 }
 
