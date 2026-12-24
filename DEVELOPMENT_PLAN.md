@@ -6627,3 +6627,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 **Stage 2900 resolution:** The root cause and production correction are completed in Stage 2901. Only focused/repeated and full-suite local test execution remain pending.
+
+
+## Stage 2902 — Allow parent document commit while detached child navigation lock is held (2026-12-25)
+
+- [x] Inspect `TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument`: the child navigation deliberately holds `child.navigation.mu` after parser execution while the parent navigation is expected to publish its replacement Document.
+- [x] Trace the lock path: parent `Navigate` holds `p.navigation.mu` while calling `syncFrameTreeLocked`; that helper's deferred cleanup released `frameMu` but then synchronously acquired each detached child's `navigation.mu` to cancel it. This made parent commit wait behind the test-held child lock.
+- [x] Change `syncFrameTreeLocked` to perform only frame-tree mutation under `frameMu` and return the detached Frame list; it no longer waits for per-Frame navigation locks while the caller holds Page navigation / JS locks.
+- [x] After publishing the parent Document and releasing `p.jsMu` and `p.navigation.mu`, call `cancelDetachedFrameNavigations(retiredFrames)`. This preserves the cancellation/sequence invalidation and Runtime retirement while moving the potentially blocking work after the parent commit boundary.
+- [x] Confirm the updated helper has a single call site and the caller now owns post-commit retirement ordering. Existing regression remains in `page_test.go`; no new test file added.
+- [ ] Run `go test -count=20 -run='^TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent child-frame navigation, Page.Close, detach, and parent replacement tests in `page_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore all CI results.
+
+**Progress:** 70%. The lock inversion that blocked the parent commit is identified and corrected in production code. Static source verification confirms child cancellation now occurs only after Page navigation and JS locks are released. Go tests have not been executed in this environment.
+
+**Source snapshot:** fix commit `380ac85955fe250b24e33730b7c43b6906423ed6`; `page.go` blob `b770be392f9235e9eea668996265e7b6eb0a872e`.
