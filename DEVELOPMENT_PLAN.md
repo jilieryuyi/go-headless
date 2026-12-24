@@ -1,3 +1,24 @@
+## Stage 2632 — Continue isolating the 150-second full-suite runner cutoff (2026-12-24)
+
+- [x] Record the latest user report: `go test ./... -count=1 -v -timeout 300s` was terminated by the outer runner after more than 2m30s; exit code 1, with no failing test name, final `=== RUN` line, Go timeout panic, or goroutine dump.
+- [x] Reconfirm the current remote `main` source already contains the Stage 2630 Navigation Controller migration: `storage.go` has no `navMu`/`navSeq`; `page_pipeline_test.go` retains the two fixtures with sequence values 1017 and 1; `page.go` owns `navigation navigationController`. Do not reapply these fixes.
+- [x] Classify this report as an outer execution cutoff, not evidence of a Go test failure or deadlock. The Go `-timeout 300s` setting cannot extend the caller's approximately 150-second wall-clock limit.
+- [ ] Do not retry the aggregate `./...` command yet. Run each package in a separate invocation so each receives a fresh outer execution window:
+  1. `go list ./...`
+  2. `go test . -count=1 -v -timeout 120s`
+  3. `go test ./js -count=1 -v -timeout 120s`
+  4. `go test ./js/file -count=1 -v -timeout 120s`
+  5. `go test ./js/ftoa -count=1 -v -timeout 120s`
+  6. `go test ./js/parser -count=1 -v -timeout 120s`
+  7. `go test ./js/unistring -count=1 -v -timeout 120s`
+  Run any additional package from `go list ./...` separately; do not assume the package inventory is unchanged.
+- [ ] For the first invocation that reaches the outer cutoff, capture its package and last emitted `=== RUN` line. If Go's own 120-second timeout fires first, preserve the complete timeout panic and goroutine dump. If every package passes independently, compare a serial full run (`go test ./... -p 1 -count=1 -v -timeout 120s`) only if the runner can accommodate it; otherwise treat aggregate wall time as the remaining constraint.
+- [ ] Do not skip tests, weaken assertions, raise timeouts to mask the cutoff, or make speculative production changes without a failing test trace.
+- [x] Keep work directly on `main`, keep tests grouped in existing module test files, and ignore CI results.
+
+**Implementation progress:** latest report triaged and remote source rechecked (100%); root cause remains unlocalized until package-level output is available. No Go tests were executed through the GitHub editing interface, which cannot run commands in the user's checkout.
+---
+
 ## Stage 2631 — Reconcile stale local build diagnostics with main (2026-12-24)
 
 - [x] Re-fetch the current `main` versions of `storage.go`, `page_pipeline_test.go`, and `page.go`.
