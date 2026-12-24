@@ -6,8 +6,9 @@
 - [x] Confirm queued notifications are consumed by the shared drainer but `notifyChangeSync` suppresses callbacks after close and rejects notifications whose Document is no longer active.
 - [x] Confirm observer callbacks already entered before `Close` are not forcibly interrupted; subsequent callbacks are revalidated against both active Document identity and Page closed state.
 - [x] Add `TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose` to the existing `page_test.go`; it queues a notification, closes the Page, drains, and asserts callbacks are suppressed and all drainer state is released.
-- [x] Add `TestPageMutationDrainerDiscardsReplacedDocument` to the existing `page_test.go`; it navigates to a replacement Document and verifies a notification for the retired Document is discarded.
+- [x] Add `TestPageMutationDrainerDiscardsReplacedDocument` to the existing `page_test.go`; it queues the old Document while dispatch is deferred, navigates to a replacement Document, then drains and verifies the retired Document is discarded.
 - [x] Add `TestPageMutationObserverStopsAfterCallbackClosesPage` to `page_test.go`; verify a callback that closes the Page prevents later callbacks in the same observer snapshot.
+- [x] Strengthen `TestPageMutationObserverStopsAfterCallbackClosesPage` to assert the queue, active drainer, and deferred-scheduling marker are all clear after callback-triggered shutdown.
 - [ ] Run the focused shutdown/notification regressions and the full local Go suite against the exact `main` checkout. This session cannot execute Go tests; do not mark runtime verification complete from source inspection or commits.
 - [ ] Reconcile Stage 2758/2759 verification only from local Go test output. Ignore all CI results.
 
