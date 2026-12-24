@@ -1619,6 +1619,16 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					}
 					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
 					publish := func(result completedScriptFetch) { results <- result }
+					// A recoverable fetch failure has no Runtime-side state to
+					// apply. Publish it directly instead of routing a no-op
+					// completion through the owner queue; the navigation
+					// goroutine will dispatch the element error event on the
+					// owner at its normal scheduler boundary. This also keeps a
+					// transient network failure independent of owner handoff.
+					if err != nil && isRecoverableClassicScriptFailure(err) {
+						publish(completed)
+						continue
+					}
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, kind: "async-script-resource",
 						apply: func(_ *headlessjs.Runtime, _ any, completionErr error) {
