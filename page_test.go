@@ -17449,10 +17449,11 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	}
 	page.changeMu.Lock()
 	running := page.changeDispatchRunning
+	scheduled := page.pendingChangeDispatch
 	pending := len(page.pendingChanges)
 	page.changeMu.Unlock()
-	if running || pending != 0 {
-		t.Fatalf("queue after stale notification: running=%v pending=%d; want idle and empty", running, pending)
+	if running || scheduled || pending != 0 {
+		t.Fatalf("queue after stale notification: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
 	}
 }
 // TestPageMutationObserverStopsAfterCallbackClosesPage verifies that closing
