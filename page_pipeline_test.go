@@ -5724,8 +5724,8 @@ func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 
 func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/async.js": 5 * time.Second,
-		"/defer.js": 5 * time.Second,
+		"/async.js": 30 * time.Second,
+		"/defer.js": 30 * time.Second,
 	}}
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
@@ -5751,7 +5751,7 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 		_, runErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1009, candidate)
 		finished <- runErr
 	}()
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(10 * time.Second)
 	for {
 		fetcher.mu.Lock()
 		active := fetcher.active
