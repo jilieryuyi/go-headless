@@ -799,20 +799,21 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: frame resource loader is not initialized")
 	}
 	navigationCtx, cancel := context.WithCancel(ctx)
-	// Lock Page navigation before frame navigation. Frame-tree synchronization
-	// runs under Page navigation and retires child navigation only after
-	// releasing frameMu, so this order avoids a Page/frame lock cycle.
-	page.navigation.mu.Lock()
+	// Use the same frame.navigation.mu -> page.navigation.mu order as the
+	// commit path below. Taking these locks in the opposite order here would
+	// deadlock if a replacement navigation starts while an earlier candidate
+	// owns the Frame lock and is waiting to commit under the Page lock.
 	f.navigation.mu.Lock()
+	page.navigation.mu.Lock()
 	if page.closed {
-		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
+		f.navigation.mu.Unlock()
 		cancel()
 		return errors.New("goheadless: page is closed")
 	}
 	if err := ctx.Err(); err != nil {
-		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
+		f.navigation.mu.Unlock()
 		cancel()
 		return fmt.Errorf("goheadless: frame navigation context canceled: %w", err)
 	}
@@ -820,8 +821,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	attached := !f.detached && page.containsFrameLocked(page.mainFrame, f)
 	page.frameMu.Unlock()
 	if !attached {
-		f.navigation.mu.Unlock()
 		page.navigation.mu.Unlock()
+		f.navigation.mu.Unlock()
 		cancel()
 		return errors.New("goheadless: frame is detached")
 	}
@@ -829,8 +830,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	f.navigation.sequence++
 	sequence := f.navigation.sequence
 	f.navigation.cancel = cancel
-	f.navigation.mu.Unlock()
 	page.navigation.mu.Unlock()
+	f.navigation.mu.Unlock()
 	if previousCancel != nil {
 		previousCancel()
 	}
