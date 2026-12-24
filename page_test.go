@@ -19255,3 +19255,83 @@ func TestPageCloseCancelsInFlightChildStylesheetImport(t *testing.T) {
 		t.Fatal("Page.Close did not detach the child Frame")
 	}
 }
+
+
+// Stage 2806: Page shutdown must cancel image fetches owned by an uncommitted
+// child-frame navigation, just as it cancels document and stylesheet loads.
+func TestPageCloseCancelsInFlightChildImageNavigation(t *testing.T) {
+	imageStarted := make(chan struct{})
+	imageCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/blocked-image.png'></body></html>")
+		case "/blocked-image.png":
+			close(imageStarted)
+			<-r.Context().Done()
+			close(imageCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("child image request did not start")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child image fetch: %v", err)
+	}
+	select {
+	case <-imageCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the child image request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its image request")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after image request cancellation")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled image navigation replaced the last committed child snapshot")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}

@@ -5190,3 +5190,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
 
 **Progress:** 80%. Nested CSS import cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2806 — Cancel child image loading during Page shutdown (2026-12-24)
+
+- [x] Add coverage for Page.Close while an uncommitted child navigation is blocked fetching an image discovered from its candidate Document.
+- [x] Verify the image HTTP request is canceled by Page.Close.
+- [x] Verify navigation returns an error and the previously committed child Document/URL remain unchanged.
+- [x] Verify the child Frame is detached and keep the regression with the Page.Close tests in page_test.go.
+- [ ] Run the focused Stage 2804–2806 cancellation regressions locally.
+- [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
+
+**Progress:** 80%. Child image-fetch cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
