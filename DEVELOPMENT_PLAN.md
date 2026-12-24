@@ -1,3 +1,18 @@
+## Stage 2739 — Implement Frame-owned parser-script lifecycle and isolated child realms (2026-12-24)
+
+- [ ] Extend child Frame navigation candidates with an owned parser-script session whose owner context is canceled on supersession, detachment, and Page.Close; do not reuse Page.jsOwner.
+- [ ] Extract the remaining Page-bound parser-blocking script scheduling/preparation path behind a host that supplies frame-aware fetch, response notification, cancellation classification, candidate validity, storage, mutation notifications, and rejection handling.
+- [ ] Execute child inline classic scripts in document order after preceding blocking stylesheets/imports; execute external classic scripts using the child final response URL, shared child ResourceBudget, per-script/aggregate byte limits, redirect snapshots, and the existing timeout.
+- [ ] Preserve recoverable script fetch/execution semantics (`error` event) and navigation-fatal cancellation, resource-budget, and Runtime infrastructure errors.
+- [ ] Commit the child Document and its Runtime session atomically only while the Frame remains attached and its navigation sequence is current; retire the previous session on successful replacement.
+- [ ] Retire the candidate session on every failed/canceled navigation without leaking Runtime owner goroutines, DOM bridges, event-loop tasks, or stale mutation callbacks.
+- [ ] Add parent/child global, document, storage-origin, inline/external script, script failure, navigation supersession, detach, Page.Close, and repeated-navigation regression cases to the existing `page_test.go`; do not create a new test file.
+- [ ] Keep cross-frame Window/DOM references blocked; same-origin enforcement and initial about:blank origin inheritance remain a separate follow-up stage.
+- [ ] Run focused Frame parser-script tests and record the user's full-suite result; ignore CI status/checks.
+
+**Progress:** host-driven script fetch/commit primitives 100%; parser-session dependency injection 100%; Frame-owned Runtime lifecycle 0%; child parser-blocking script pipeline 0%; failure/cancellation cleanup 0%; parent/child isolation regression coverage 0%; same-origin cross-frame access 0%.
+
+---
 ## Stage 2738 — Define frame-scoped classic-script execution and isolated child realms (2026-12-24)
 
 - [x] Initial source trace: child Frame currently owns document/navigation/resources only; navigateChild parses and commits the child document without creating a parser-script session. Page.Close shuts down the single Page jsOwner and separately cancels each child Frame navigation. Child execution therefore needs an explicit per-Frame runtime owner rather than reusing Page.jsOwner. Remaining: trace parser session creation/retirement and runtime owner internals before implementation.
@@ -7,7 +22,7 @@
 - [x] Confirm extraction cannot simply call the existing Page method for child frames: it dispatches resource notifications through main-navigation sequence validation and its CSS/script fetch helpers are Page-navigation scoped. The child path needs an explicit navigation host that routes notifications through `(Frame, sequence)` and shares the child candidate budget.
 - [ ] Extract navigation-neutral classic-script preparation/execution operations with an injected resource notifier + navigation validity callback; retain the Page wrapper behavior unchanged before enabling Frame calls.
 - [x] Extract classic-script fetching and response snapshot construction into `fetchScriptResourceWithHost`; inject the resource fetcher and resource-size limit while preserving URL validation, remaining script-byte limits, redirect metadata, and observer request snapshots. Keep `Page.fetchScriptResource` as the compatibility adapter.
-- [x] Add `page_test.go` coverage for host-driven fetch limits, request metadata, redirect final URL snapshots, response body/status, and invalid host/budget rejection. These newest tests are committed but not yet included in a user-reported test run.
+- [x] Add `page_test.go` coverage for host-driven fetch limits, request metadata, redirect final URL snapshots, response body/status, and invalid host/budget rejection. Included in the user's latest reported full-suite pass.
 - [x] Extract fetched classic-script response commit semantics into `commitFetchedScriptResourceWithHost`, injecting observer delivery and cancellation classification while keeping Page's existing commit method as a compatibility adapter. The new helper preserves HTTP-status handling, candidate resource accounting, and final-URL return semantics.
 - [x] Add `page_test.go` coverage for successful host commit, observer notification on HTTP failure without candidate commit, and host-specific cancellation classification. User-reported `go test ./... -json -timeout=300s` passed on the resulting `main` revision `4a3600fc58c1fbac26ac4774a8915c14faea07f6`.
 - [x] Introduce `parserScriptExecutionHost` and `newParserScriptExecutionSessionWithHost` in `javascript.go`; move storage resolution, sessionStorage lookup, mutation notification, rejection handling, executor selection, and Runtime-owner context behind injected dependencies. Keep `Page.newParserScriptExecutionSession` as a compatibility wrapper with the existing Page services and background owner context.
@@ -19,7 +34,7 @@
 - [ ] Implement child script loading and realm ownership only after the lifecycle design and tests establish explicit ownership boundaries.
 - [ ] Keep cross-frame Window/DOM exposure inaccessible until same-origin checks and origin inheritance for initial about:blank are implemented and tested.
 
-**Progress:** Frame/Page/parser-runtime source trace 100%; parser-session limits and execution boundary 100%; child policy and compatibility constraints 90%; Frame runtime ownership contract 60%; external-script fetch/scheduler audit 100%; navigation-neutral script pipeline extraction 30%; host/context abstraction 95%; regression tests 75%; implementation 25%; same-origin access control 0%.
+**Progress:** Frame/Page/parser-runtime source trace 100%; parser-session limits and execution boundary 100%; child policy and compatibility constraints 90%; Frame runtime ownership contract 60%; external-script fetch/scheduler audit 100%; navigation-neutral script pipeline extraction 30%; host/context abstraction 100%; regression tests 100% authored and user-verified; implementation 30%; same-origin access control 0%. Latest user-reported `go test ./... -json -timeout=300s` passed on `main`; CI results are ignored.
 
 ---
 
