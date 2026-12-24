@@ -5714,3 +5714,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run this test alongside the namespace comment-boundary, namespace specificity, and nested-binding tests; then run the complete local Go suite. Ignore CI results.
 
 **Progress:** 70%. Static review confirms the expected namespace-aware round-trip and cascade paths are represented in remote `main`. Actual test execution is blocked by the runner's mismatched JavaScript source; no unsupported CSS change was made.
+
+
+## Stage 2845 — Reconcile functional pseudo-class maximum-specificity cascade report (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument` in `css_test.go`; confirm the fixture checks cascade outcomes for `:where()`, `:is()`, `:not()`, `:has()`, `:nth-child(... of ...)`, and `:nth-last-child(... of ...)`.
+- [x] Cross-check the direct specificity-vector regression coverage in `TestCSSSelectorSpecificityVectorBoundaries`, including lexicographic ID/class/type ordering and maximum-argument selection.
+- [x] Trace `cssCompoundSpecificity`: `:is()` and `:not()` add the maximum selector-list specificity; `:where()` adds none; `:has()` adds the maximum relative-selector specificity without its synthetic anchor; both nth-child variants add their own pseudo-class component plus the maximum `of` selector specificity.
+- [x] Verify `cssSpecificity.compare` compares the specificity tuple in inline/ID/class/type order, and `maxCSSSelectorListSpecificity` selects the lexicographic maximum rather than summing arguments.
+- [x] Classify the reported command as failing package compilation before test execution because the compiler reports undefined `err` in `javascript.go`; no assertion from this test ran.
+- [x] Recheck remote `main` JavaScript source: constructor failure is assigned to `ownerErr`, checked in its own scope, and the subsequent call uses a scoped `if _, err := ...`; this source does not reproduce the reported undefined identifier.
+- [ ] Align the local runner checkout with remote `main` without discarding local changes; record local HEAD/status and inspect the exact reported JavaScript lines.
+- [ ] Execute this cascade test and the specificity-vector boundary test locally, followed by the full Go suite. Ignore CI results.
+
+**Progress:** 70%. The current remote CSS implementation contains the maximum-argument specificity and cascade paths exercised by this regression. No speculative CSS change was made because the supplied invocation never compiled the package.
