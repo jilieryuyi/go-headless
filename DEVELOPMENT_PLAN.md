@@ -1,3 +1,16 @@
+## Stage 2768 — Preserve authority-only child Frame URL spelling (2026-12-24)
+
+- [x] Analyze the follow-up `TestIframeContentDocumentExposesRuntimeSafeFacade` failure: a child navigated to an authority-only URL (for example, `http://127.0.0.1:port`) reported a trailing slash, while `Frame.URL()` was expected to preserve the input URL.
+- [x] Trace the value to `navigateChild` committing `resource.FinalURL`; the HTTP transport can normalize an empty URL path to `/`.
+- [x] Preserve the originally parsed URL only when the final URL differs solely by that implicit root path, with matching origin and query. Keep explicit paths and meaningful redirect destinations unchanged.
+- [x] Reuse the existing cross-origin URL assertion in `TestIframeContentDocumentExposesRuntimeSafeFacade`; no new test file was added.
+- [ ] Run the focused iframe facade test and child-frame URL/navigation tests with `-count=1`.
+- [ ] Run `go test ./... -timeout=300s` on the updated `main` checkout and report the exact output. Ignore CI results.
+
+**Progress:** 67% implementation. Child Frame URL commits now avoid exposing a transport-added slash for authority-only URLs without discarding explicit response paths or redirect destinations. Local verification remains pending.
+
+---
+
 ## Stage 2767 — Complete child-frame Document lifecycle after commit (2026-12-24)
 
 - [x] Analyze `TestIframeContentDocumentExposesRuntimeSafeFacade`: all facade fields matched except `readyState`, which remained `loading` after `Frame.Navigate` returned.
