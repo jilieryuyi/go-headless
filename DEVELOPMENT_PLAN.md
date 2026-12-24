@@ -5448,3 +5448,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
 
 **Progress:** 70%. Source inspection agrees with the expected outcomes: the form containing only disabled controls is valid; the form containing the first-legend required empty control is invalid; that exempt control is not disabled. The supplied log still fails during package compilation at stale local `javascript.go` undefined-`err` references, so this test has not run. No CSS change is justified by a compile-only report.
+
+
+## Stage 2827 — Verify required radio groups respect external form owners (2026-12-24)
+
+- [x] Inspect `TestCSSFormAggregateValidityRespectsExternalRadioFormOwners` in the existing `css_validity_container_test.go`.
+- [x] Confirm the fixture places all radio controls outside their forms and associates them with explicit `form` IDs.
+- [x] Verify the first form owns a required and a checked radio with the same non-empty name; the checked member satisfies the required group, so that form and both controls should be valid.
+- [x] Verify the second form owns a required radio of the same name but has no checked member in its own group; the second form and its required radio should be invalid.
+- [x] Trace `cssRadioFormOwner` and `isCSSRadioGroupMissingValue`: explicit form ownership is resolved per radio, and group aggregation requires both matching name and identical resolved owner. The form aggregate uses the same control-validity predicate.
+- [ ] Synchronize local checkout to latest `origin/main`, verify `javascript.go` uses `ownerErr`, and run this target plus adjacent radio ownership tests.
+- [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
+
+**Progress:** 70%. Static source inspection supports the expected owner-isolated radio-group behavior. The supplied test report still stops at package compilation due to stale local `javascript.go` references to undefined `err`; no radio-group assertion has executed. No CSS implementation change is justified by this compile-only report.
