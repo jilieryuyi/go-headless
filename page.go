@@ -389,7 +389,13 @@ func (p *Page) syncFrameChildren(parent *Frame, doc *Document) {
 		if child == nil { child = &Frame{page:p, document:newDocument(), url:"about:blank"} }
 		child.page = p
 		child.parent = frameParent
-		child.origin = cloneURL(frameParent.origin)
+		// A newly-created or still-initial about:blank browsing context inherits
+		// its creator's effective origin. Once this Frame has committed a
+		// navigation, however, reconciling the parent's iframe tree must not
+		// overwrite the child's independently committed origin.
+		if child.url == "" || child.url == "about:blank" {
+			child.origin = cloneURL(frameParent.origin)
+		}
 		child.ownerElement = element
 		child.children = nil
 		child.detached = false
