@@ -5294,4 +5294,4 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run focused Runtime ownership, child-frame replacement, and Page.Close tests locally.
 - [ ] Rerun `go test ./... -json -timeout=300s`; if it still times out, capture package/test-level output and isolate the remaining blocking test. Ignore CI results.
 
-**Progress:** 55%. Cleanup now detaches asynchronous host notifications and Promise rejection tracking before retiring the DOM bridge. The notifier-detachment unit regression is added, but the reported timeout and integration behavior remain unverified until local tests run.
+**Progress:** 70%. Cleanup detaches asynchronous host notifications and Promise rejection tracking. A further race audit found that delayed host completions could call `notifyRuntimeJobs` concurrently with Event Loop shutdown; wake signaling and the closed-state transition now share a mutex, and `TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose` covers concurrent notification/close. The reported full-suite timeout and integration behavior remain unverified until local tests run.
