@@ -12,7 +12,7 @@ A usable browser framework must own the full lifecycle from browser creation thr
 
 | Subsystem | Existing implementation | Main architectural gaps | Status |
 |---|---|---|---|
-| Browser runtime | `Browser`, options, shared HTTP client, page registry, shutdown | BrowserContext ownership/isolation, service registry, explicit lifecycle model | Partial foundation |
+| Browser runtime | `Browser`, options, shared HTTP client, page registry, `BrowserContext` page ownership and context shutdown | Per-context cookie/storage/permission/network isolation, service registry | Framework foundation in progress |
 | Page / navigation | Page lifecycle, HTTP(S), cancellation/supersession, candidate commit, callbacks | Frame tree, history, navigation policy and richer lifecycle events | Partial foundation |
 | Network / resources | bounded shared resource loader, redirects, byte budgets, CSS imports, scripts and image discovery | cache, cookie jar policy, fetch priorities, full resource types, service workers | Partial |
 | HTML / DOM | HTML5 parser, Document/Element, traversal, mutations, selectors | engine-owned Node contract, broad DOM APIs, ranges, observers, forms and shadow DOM | Partial |
