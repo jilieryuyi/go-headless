@@ -7204,3 +7204,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. The apply/shutdown race now uses explicit fetch synchronization rather than a millisecond delay, and the queued-cancellation test's cleanup declaration order is corrected. Runtime execution and full-suite validation remain outstanding.
 
 **Validation status:** Static source review and GitHub commit verification only; no Go tests executed. CI results are intentionally ignored.
+ 
+## Stage 2939 — Diagnose child-frame CSS import cancellation on detach (2026-12-25)
+
+- [x] Trace the child navigation cancellation path from `Frame.Navigate` through `frame.navigation.cancel`, DOM mutation reconciliation, and nested CSS import fetch context.
+- [x] Confirm the Page.Close subcase uses the page-level shutdown path and is distinct from detached-frame retirement.
+- [x] Strengthen the existing `TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads` test to assert the removed child is marked detached and that an in-flight navigation has a registered cancellation function before detachment.
+- [x] Keep the regression in the existing `page_test.go`; no new test file.
+- [ ] Execute the focused regression and inspect whether the new attachment/cancel-registration assertions pass before changing cancellation implementation.
+- [ ] Fix any confirmed gap in detached-frame cancellation/context propagation and verify the nested import request is canceled and navigation returns promptly.
+- [ ] Run adjacent child-frame detach, supersession, CSS import observer, and Page.Close tests.
+- [ ] Run `go test ./... -json -timeout=300s` locally; ignore CI results.
+
+**Progress:** 45%. The failing path is isolated to child-frame detachment during a blocked nested CSS import; the Page.Close subcase passes. Added assertions now distinguish failed frame-tree detachment from a missing in-flight cancellation registration. Runtime validation is still required before claiming the cancellation defect is fixed.
+
+**Validation status:** Static source review and GitHub commit verification only. No Go tests executed; CI results are intentionally ignored.
