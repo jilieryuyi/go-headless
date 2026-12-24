@@ -112,11 +112,12 @@ func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 func collectCSSRules(document *Document) []cssRule {
 	if document == nil || document.root == nil { return nil }
 	var rules []cssRule
+	externalSources, parsedStylesheets, stylesheetBaseURLs := document.stylesheetResourcesSnapshot()
 	walk(document.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) { return }
 		switch node.Data {
 		case "style":
-			if parsed, ok := document.parsedStyleSheets[node]; ok {
+			if parsed, ok := parsedStylesheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
 					rules = append(rules, rule)
@@ -129,8 +130,8 @@ func collectCSSRules(document *Document) []cssRule {
 				rules = append(rules, parseCSS(source.String(), len(rules))...)
 			}
 		case "link":
-			baseURL := document.stylesheetBaseURLs[node]
-			if parsed, ok := document.parsedStyleSheets[node]; ok {
+			baseURL := stylesheetBaseURLs[node]
+			if parsed, ok := parsedStylesheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
 					if rule.sourceURL == nil {
@@ -138,7 +139,7 @@ func collectCSSRules(document *Document) []cssRule {
 					}
 					rules = append(rules, rule)
 				}
-			} else if source, ok := document.externalStyleSheets[node]; ok {
+			} else if source, ok := externalSources[node]; ok {
 				parsedRules := parseCSS(source, len(rules))
 				for index := range parsedRules { parsedRules[index].sourceURL = cloneURL(baseURL) }
 				rules = append(rules, parsedRules...)
