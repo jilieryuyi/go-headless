@@ -16704,6 +16704,16 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
 	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial child navigation: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+	stableSession := child.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("child frame did not retain its committed Document and Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
+
 	result := make(chan error, 1)
 	go func() { result <- child.Navigate(context.Background(), server.URL+"/slow") }()
 	select {
@@ -16722,17 +16732,22 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("detaching the iframe did not cancel its in-flight navigation")
 	}
+	select {
+	case <-stableOwnerDone:
+	default:
+		t.Fatal("detaching the child Frame did not stop its previously committed Runtime owner")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("detached child Frame retained its previously committed Runtime")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("detaching the child Frame changed its last committed Document or URL snapshot")
+	}
 	if !child.IsDetached() {
 		t.Fatal("child frame was not marked detached")
 	}
 }
 
-
-// TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock verifies that
-// structural iframe retirement itself can run while the Page Runtime lock is
-// held. The public RemoveChild path is covered by
-// TestChildFrameRemovalCancelsInFlightNavigation; this isolates the structural
-// observer from the separate Page.OnChange notification queue.
 func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
 	started := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
