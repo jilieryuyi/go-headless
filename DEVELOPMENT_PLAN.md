@@ -1,3 +1,17 @@
+## Stage 2590 — Verify cross-page Web Storage scope and isolation (2026-12-24)
+
+- [x] Verify pages in one BrowserContext share origin-scoped LocalStorage through their JavaScript realms.
+- [x] Verify SessionStorage remains page-scoped even when pages share a BrowserContext.
+- [x] Verify a separate BrowserContext cannot read another context's LocalStorage or SessionStorage.
+- [x] Verify a JavaScript write in one page is immediately visible to another page in the same context.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% cross-page scope regression-test authoring. Next work: improve Storage object Web IDL/property semantics, then storage events and persistence.
+
+---
+
 ## Stage 2589 — Expose Web Storage APIs to the page JavaScript realm (2026-12-24)
 
 - [x] Bind `window.localStorage` to the current document origin's BrowserContext-owned Storage.
@@ -5,7 +19,7 @@
 - [x] Expose `getItem`, `setItem`, `removeItem`, `clear`, `length`, and `key(index)`.
 - [x] Keep JavaScript and Go reads/writes on the same concurrency-safe Storage objects.
 - [x] Add regression coverage to existing `page_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore CI results.
 
 Implementation progress: 100% initial JavaScript Web Storage binding and focused regression-test authoring. Remaining Web Storage specification work includes Storage prototype/own-property semantics, quota limits, persistence, and cross-document storage events.
