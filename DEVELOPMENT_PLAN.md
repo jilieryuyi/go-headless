@@ -1,3 +1,16 @@
+## Stage 2630 — Complete navigation-controller field migration (2026-12-24)
+
+- [x] Trace the reported build failures to an incomplete Stage 2626 migration: `Page.navMu` and `Page.navSeq` no longer exist because synchronization and sequence state are owned by `Page.navigation`.
+- [x] Update `Page.SessionStorage` to use the controller mutex, preserving the existing atomic read of `Page.closed` and `sessionStorage`.
+- [x] Migrate the two direct `Page` test fixtures in the existing `page_pipeline_test.go` to initialize `navigationController.sequence`; retain their deterministic sequence values and behavior.
+- [x] Keep all changes within the existing Storage implementation and pipeline test files; add no files and do not alter assertions.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Await the user's fresh `go test ./... -count=1 -v -timeout 300s` result. If the external runner again cuts off, continue with the package-level diagnostics from Stage 2629.
+
+**Implementation progress:** all three reported obsolete-field references migrated (100%); compile/runtime verification pending user test output.
+
+---
+
 ## Stage 2629 — Isolate the recurring full-suite runner cutoff (2026-12-24)
 
 - [x] Confirm the report is an outer execution cutoff: the runner terminates after approximately 150 seconds although the requested Go test timeout is 300 seconds; no failing test name, Go timeout panic, or goroutine dump was supplied.
