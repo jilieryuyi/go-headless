@@ -1,3 +1,17 @@
+## Stage 2589 — Expose Web Storage APIs to the page JavaScript realm (2026-12-24)
+
+- [x] Bind `window.localStorage` to the current document origin's BrowserContext-owned Storage.
+- [x] Bind `window.sessionStorage` to the Page-owned Storage instance.
+- [x] Expose `getItem`, `setItem`, `removeItem`, `clear`, `length`, and `key(index)`.
+- [x] Keep JavaScript and Go reads/writes on the same concurrency-safe Storage objects.
+- [x] Add regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% initial JavaScript Web Storage binding and focused regression-test authoring. Remaining Web Storage specification work includes Storage prototype/own-property semantics, quota limits, persistence, and cross-document storage events.
+
+---
+
 ## Test-failure correction — initialize Page SessionStorage (2026-12-24)
 
 - [x] Root cause: `BrowserContext.NewPage` constructed each Page without initializing its `sessionStorage` field, so the accessor returned nil on every newly created page.
