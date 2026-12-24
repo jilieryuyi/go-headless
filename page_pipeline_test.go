@@ -4795,6 +4795,7 @@ type concurrentScriptTestFetcher struct {
 	delays map[string]time.Duration
 	bodies map[string][]byte
 	failures map[string]error
+	statusCodes map[string]int
 	fetchStarted chan struct{}
 	fetchStartedOnce sync.Once
 	fetchRelease chan struct{}
@@ -4865,7 +4866,11 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 		default:
 		}
 	}
-	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
+	statusCode := f.statusCodes[request.URL.Path]
+	if statusCode == 0 {
+		statusCode = http.StatusOK
+	}
+	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: statusCode, Header: make(http.Header), Body: body}, nil
 }
 
 
@@ -12605,6 +12610,98 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	active := fetcher.active
 	fetcher.mu.Unlock()
 	if active != 0 { t.Fatalf("async fetch workers still active after cancellation: %d", active) }
+}
+
+func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
+		statusCodes: map[string]int{"/async.js": http.StatusNotFound},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var session *parserScriptExecutionSession
+	var observerCalls atomic.Int32
+	var errorEvents atomic.Int32
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-async-http-status-observer-cancel")
+	page.pipeline = pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External {
+				select {
+				case <-fetcher.fetchStarted:
+				case <-time.After(time.Second):
+					return errors.New("async HTTP-status fetch did not start")
+				}
+				close(fetcher.fetchRelease)
+				deadline := time.After(time.Second)
+				for len(session.owner.completions) == 0 {
+					select {
+					case <-deadline:
+						return errors.New("async HTTP-status host completion was not queued")
+					case <-time.After(time.Millisecond):
+					}
+				}
+				return nil
+			}
+			return nil
+		}),
+	}
+	page.navigation = navigationController{sequence: 1}
+	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/async.js" {
+			observerCalls.Add(1)
+			if response == nil || response.StatusCode != http.StatusNotFound {
+				t.Errorf("async response status = %v, want %d", response, http.StatusNotFound)
+			}
+			cancel()
+		}
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
+	}}
+	inline := newScriptTextNode("globalThis.inlineScriptRan = true")
+	async.NextSibling, inline.PrevSibling = inline, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: async, LastChild: inline}
+	async.Parent, inline.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	installScriptOnErrorHandler(t, session, async, func(headlessjs.FunctionCall) headlessjs.Value {
+		errorEvents.Add(1)
+		return headlessjs.Undefined()
+	})
+
+	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 1, candidate, session)
+	if err == nil || !errors.Is(err, context.Canceled) {
+		t.Fatalf("execution error = %v, want observer-triggered context cancellation", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("async HTTP-status request observer calls = %d, want 1", got)
+	}
+	if got := errorEvents.Load(); got != 0 {
+		t.Fatalf("async HTTP-status script error events = %d, want 0 after observer cancellation", got)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("canceled async HTTP-status resource was committed %d times", len(candidate.loadedResources))
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("canceled async HTTP-status scripts recorded as executed: %d", len(candidate.scripts))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("async HTTP-status fetch workers still active after cancellation: %d", active)
+	}
 }
 
 func TestCSSViewportGridMediaFeature(t *testing.T) {
