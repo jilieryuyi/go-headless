@@ -2119,7 +2119,16 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			}
 		},
 		DefineProperty: func(_ *headlessjs.Object, property string, descriptor headlessjs.PropertyDescriptor) bool {
-			if hasOwnString(property) || descriptor.IsAccessor() { return false }
+			// Virtual Storage entries are always reported as configurable own
+			// properties. Claiming success for a non-configurable descriptor
+			// would violate the Proxy invariant because the corresponding
+			// property does not exist on the ordinary target. Until such entries
+			// can be materialized on the target with their full descriptor,
+			// reject non-configurable definitions rather than lying to the
+			// JavaScript engine.
+			if hasOwnString(property) || descriptor.IsAccessor() || descriptor.Configurable != headlessjs.FLAG_TRUE {
+				return false
+			}
 			if descriptor.Value == nil {
 				_, exists := storage.GetItem(property)
 				return exists
