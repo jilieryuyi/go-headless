@@ -1120,9 +1120,9 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	pipeline := newPagePipeline(client, "pipeline-test")
+	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	calls := 0
-	pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		calls++
 		if execution.Source != source { t.Errorf("executor source = %q, want %q", execution.Source, source) }
 		if execution.Record.Kind != ScriptKindClassic || execution.Record.External {
@@ -1142,8 +1142,6 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 		}
 		return ctx.Err()
 	})
-	page := newInitializedPipelineTestPage(t, client, "document-parser-boundary-test")
-	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
