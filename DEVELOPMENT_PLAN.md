@@ -5794,3 +5794,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If focused tests pass, run the full local `go test ./... -json -timeout=300s` suite. Ignore CI results.
 
 **Progress:** 75%. The existing regression is grouped with related CSS tests, and the source paths implementing the forgiving/unforgiving distinction have been traced. No CSS production change is justified by a test that never compiled. Local focused and full-suite verification remain blocked on reconciling the runner checkout.
+
+## Stage 2851 — Functional selector specificity with comments (2026-12-24)
+
+- [x] Locate `TestCSSFunctionalSelectorSpecificityWithComments` in existing `css_test.go`; retain the shared CSS regression-test organization.
+- [x] Verify the three expected specificity cases: nested `:is()` and `:not()` inherit the maximum valid argument specificity (ID + type in these fixtures), while `:where()` contributes zero and leaves only the outer `section` type specificity.
+- [x] Trace comment removal before functional pseudo parsing in `normalizeCSSCompound`; comment payload commas and fake selectors are removed before list splitting.
+- [x] Trace specificity calculation through `cssCompoundSpecificity` and `maxCSSSelectorListSpecificity`, including the special zero-specificity `:where()` branch and relative-list specificity for `:has()`.
+- [x] Verify that the supplied test invocation fails at package compilation in `javascript.go` before this CSS test executes; remote `main` source uses `ownerErr` for constructor failure and scopes the later `err` in the if-initializer.
+- [ ] Reconcile the actual local test checkout with remote `main`, preserving local modifications; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run `TestCSSFunctionalSelectorSpecificityWithComments` together with the related functional selector-list comment and UTF-8 recovery tests on the reconciled checkout.
+- [ ] Run the complete local `go test ./... -json -timeout=300s` suite after focused tests pass. Ignore CI results.
+
+**Progress:** 75%. The test expectations and current remote parser/specificity paths have been statically reconciled. No production change was made without executable regression evidence. Focused and full-suite execution remain blocked by the local/remote checkout mismatch.
