@@ -1,3 +1,15 @@
+## Stage 2749 — Verify contentWindow navigation and Frame retirement (2026-12-24)
+
+- [x] Extend the existing iframe JavaScript integration tests to retain a contentWindow proxy and verify its same-origin result changes after child cross-origin navigation.
+- [x] Verify the proxy reports the newly committed child URL while remaining open after successful child navigation.
+- [x] Verify parent-document navigation detaches the old child Frame and closes its host-side WindowProxy.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for these lifecycle regressions.
+- [ ] Investigate iframe DOM removal/reinsertion synchronization and cross-owner navigation scheduling before broadening the JS Window surface. Keep `contentDocument` deferred.
+
+**Progress:** Cross-origin navigation and parent-navigation retirement regressions implemented / pending verification.
+
+---
+
 ## Stage 2748 — Expose a restricted iframe contentWindow proxy (2026-12-24)
 
 - [x] Associate parser-script DOM bridges with their owning Frame, including independently navigated child Frames.
@@ -5,7 +17,7 @@
 - [x] Expose a stable, parent-Runtime-local `iframe.contentWindow` object with only `closed`, `url`, `navigate()`, and a dynamic `sameOrigin()` check.
 - [x] Keep the JS proxy cached per iframe node and construct it only inside the owning Runtime.
 - [x] Add an integration regression in the existing `page_test.go` for stable identity, inherited origin, URL and lifecycle state.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for the new `contentWindow` bridge.
+- [x] User reports `go test ./... -json -timeout=300s` passed for the initial restricted `contentWindow` bridge. Ignore all CI results.
 - [ ] Extend coverage for detach/reinsert, cross-origin navigation, and cross-owner navigation scheduling before considering any additional Window properties. Do not expose `contentDocument` until an owner-safe document API exists.
 
 **Progress:** Restricted `contentWindow` proxy bridge 100% authored / pending verification; `contentDocument` 0%.
