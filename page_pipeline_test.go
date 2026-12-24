@@ -4491,15 +4491,13 @@ func TestNavigateUsesConfiguredHTMLDocumentParser(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	pipeline := newPagePipeline(client, "document-parser-boundary-test")
+	page := newInitializedPipelineTestPage(t, client, "document-parser-boundary-test")
 	calls := 0
-	pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
 		calls++
 		if err := ctx.Err(); err != nil { return nil, err }
 		return parseDocument(reader)
 	})
-	page := newInitializedPipelineTestPage(t, client, "document-parser-boundary-test")
-	page.pipeline = pipeline
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
