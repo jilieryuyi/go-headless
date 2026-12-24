@@ -7027,3 +7027,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 30%. The current source confirms that event-loop cleanup is owned by the parser Runtime owner and that child-frame cancellation occurs after structural locks are released. This narrows the audit boundary but does not yet prove why an async script observes a closed loop or why the child Runtime retirement assertion fails. No speculative production change has been made. Runtime validation remains pending because this repository-editing path can inspect and commit GitHub files but cannot execute the Go test suite.
 
 **Validation status:** The latest user-reported local failures remain open. No test pass is claimed, and CI results are intentionally excluded.
+
+## Stage 2927 — Trace async completion execution against Runtime-owner shutdown (2026-12-25)
+
+- [x] Read the current `browserEventLoop` implementation: task and microtask queues are navigation-owner-thread state; `close` clears them and rejects future enqueue operations.
+- [x] Trace parser script execution: `execute` enqueues a task and calls `runNextTask` inside `pageRuntimeOwner.doForGeneration`; JavaScript is not run by fetch workers.
+- [x] Trace async completion flow: fetch workers publish `completedScriptFetch` values; the navigation goroutine commits each resource and invokes `execute` at parser/defer checkpoints or while settling async scripts after DOMContentLoaded.
+- [x] Trace Runtime-owner shutdown: owner stop/context cancellation exits its request loop; the deferred cleanup handler closes the parser event loop on the owner goroutine before `done` is published. `doForGeneration` rejects requests after generation mismatch, context cancellation, or owner shutdown.
+- [x] Confirm there is no safe basis for changing event-loop close semantics: `close` is cleanup, not an independently scheduled timer; a post-close task enqueue is evidence that the owner/session is already retired or cancellation has won.
+- [ ] Obtain the exact failing local output for `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch` and `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad`, including the first wrapped error and whether the parser owner `done` channel closed before the async completion was consumed.
+- [ ] Correlate the first owner-close diagnostic with navigation sequence, parser-session identity, and the async result's script URL; determine whether the failure is stale-generation dispatch, context cancellation, or an unexpected early owner close.
+- [ ] Add deterministic assertions to the existing `page_pipeline_test.go` for the proven ordering boundary; keep Frame lifecycle assertions in `page_test.go`. Do not add new test files.
+- [ ] Apply a production change only after the failing wait/ownership edge is demonstrated. Then run the two focused tests, neighboring async/parser lifecycle tests, and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Progress:** 45%. The source-level trace establishes that fetch workers never execute JavaScript and that event-loop closure is coupled to parser Runtime-owner cleanup. Async completion processing remains on the navigation goroutine and re-enters the owner through the generation-checked request channel. This rules out a direct worker-versus-event-loop data race, but it does not establish why the failing navigation observes a retired owner. The decisive missing evidence is the exact local wrapped error and owner/session identity at the first failed completion. No speculative production change or test pass is claimed.
+
+**Validation status:** Static source audit only. Go tests were not executable through the GitHub repository interface in this session. CI results are intentionally ignored.
