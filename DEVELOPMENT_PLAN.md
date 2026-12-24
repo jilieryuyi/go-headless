@@ -6553,3 +6553,22 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Static inspection of both sibling combinator paths and their expected matching/specificity/cascade behavior is complete. Execution remains blocked by repeated compiler errors inconsistent with the checked-in source snapshot. No production code changed.
 
 **Source snapshot:** `main` HEAD `16109b160a647dd480995bd72b03d31fad1c48b8`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2898 — Triage nested :has() parser rejection and literal false positives (2026-12-25)
+
+- [x] Locate `TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives` in `css_test.go` (around line 15181).
+- [x] Inspect rejection cases where nested `:has()` occurs under `:is()`, `:where()`, and `:not()`; each must make `normalizeCSSCompound` reject the compound.
+- [x] Inspect literal false-positive guards: `:has(.literal)` inside a quoted attribute value and escaped `:has` identifier content must remain valid.
+- [x] Confirm test is specifically about parser lexical boundaries and nested functional pseudo detection, not the specificity cases from prior stages.
+- [x] Confirm current `main` HEAD is `ab7530850170f0844bf033ffb7a25752a9bbc2c3`.
+- [x] Re-check `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: reported line 459 is a comment; line 498 is the bridge close guard. Neither contains undefined-`err`.
+- [x] Classify supplied output as a package compile failure; the named parser test did not execute.
+- [x] Avoid speculative parser or production changes; retain tests in `css_test.go`.
+- [ ] Synchronize external runner to exact `main` commit `ab7530850170f0844bf033ffb7a25752a9bbc2c3`, confirm `git rev-parse HEAD`, and inspect `javascript.go` lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives$ -v -parallel=1 -timeout=1m0s .` on that checkout.
+- [ ] If the focused test executes, run neighboring nested-`:has()` parser rejection and escaped/quoted literal tokenizer regressions.
+- [ ] Run the full local Go suite after focused regressions pass. Ignore all CI results.
+
+**Progress:** 60%. Parser test intent and its negative/false-positive boundaries have been statically inspected. Runtime validation remains blocked by compiler diagnostics that do not correspond to the checked-in `javascript.go`. No production code changed.
+
+**Source snapshot:** `main` HEAD `ab7530850170f0844bf033ffb7a25752a9bbc2c3`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
