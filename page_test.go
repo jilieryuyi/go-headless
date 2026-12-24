@@ -15987,6 +15987,9 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 	if child.Document() != initialDocument || child.URL() != initialURL {
 		t.Fatal("child candidate changed the active Frame document or URL after Page.Close")
 	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after Page.Close")
+	}
 }
 
 func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.T) {
