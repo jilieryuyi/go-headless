@@ -943,7 +943,15 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	browser, err := New(WithHTTPClient(client))
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/good.html"); err != nil {
 		t.Fatalf("initial navigation: %v", err)
 	}
