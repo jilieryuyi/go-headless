@@ -1,3 +1,19 @@
+## Stage 2596 — Implement Web Storage named and indexed properties (2026-12-24)
+
+- [x] Confirm the embedded JavaScript runtime exposes native Proxy traps for dynamic property access, assignment, deletion, descriptors, membership, and own-key enumeration.
+- [x] Wrap each LocalStorage/SessionStorage instance in a native Proxy while retaining the shared `Storage.prototype` and receiver brand checks.
+- [x] Route named and indexed property reads/writes to the same ordered Go Storage backing area as `getItem`/`setItem`.
+- [x] Implement deletion, `in`, own-property descriptors, and enumerable key listing for stored properties.
+- [x] Keep inherited Storage members (including `length` and methods) ahead of dynamic named properties.
+- [x] Add focused named/indexed property regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local focused test verification; implementation and tests have not been executed in this environment.
+- [ ] After focused validation, resume split-package diagnosis for the external 150-second full-suite command limit.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending. Current behavior covers dynamic string/numeric property access and enumeration, with full Web IDL named-property edge cases still subject to further conformance work.
+
+---
+
 ## Stage 2595 — Implement the shared Web Storage interface prototype (2026-12-24)
 
 - [x] Install a realm-level `Storage` interface with a shared `Storage.prototype`.
