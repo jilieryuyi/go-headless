@@ -6496,3 +6496,21 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Static verification of the test's matching, specificity, cascade, and round-trip expectations is complete. Runtime validation remains blocked by compiler diagnostics inconsistent with current `javascript.go`. No production code changed.
 
 **Source snapshot:** `main` HEAD `023a7725a6003607c44f582425976530912cc70d`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2895 — Triage nested :has() specificity composition report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedSpecificityComposition` exists in `css_test.go` (around line 17021); preserve related coverage in the existing CSS test file.
+- [x] Inspect four specificity cases: maximum across `:has()` relative branches; maximum argument specificity from nested `:is()`; zero contribution from nested `:where()`; and `:nth-child(... of ...)` pseudo-class plus selector-list specificity.
+- [x] Confirm the test checks both selector parsing and exact `cssSpecificity` values for each case.
+- [x] Confirm current `main` HEAD is `23e4d362abb155bf084729c365d3965a251cfcd2`.
+- [x] Re-check `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: line 459 is a comment and line 498 is the bridge close guard, not undefined-`err` references.
+- [x] Classify the supplied log as package compilation failure before the target test executes; no specificity assertion has run in the supplied output.
+- [x] Make no speculative production-code changes; no additional test file is required.
+- [ ] Synchronize the external runner to exact current `main` commit `23e4d362abb155bf084729c365d3965a251cfcd2`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedSpecificityComposition$ -v -parallel=1 -timeout=1m0s .` against that checkout.
+- [ ] If the focused test executes, run adjacent nested-`:has()` specificity propagation through `:is()`, `:not()`, `:where()`, and nth-child selector-list cases.
+- [ ] Run the full local Go test suite after focused regressions pass. Ignore all CI results.
+
+**Progress:** 60%. Existing test intent and expected specificity composition have been inspected. Runtime validation remains blocked by the recurring compiler diagnostics, which do not match the current `javascript.go` source. No production code changed.
+
+**Source snapshot:** `main` HEAD `23e4d362abb155bf084729c365d3965a251cfcd2`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
