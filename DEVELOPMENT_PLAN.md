@@ -1,3 +1,15 @@
+## Stage 2636 — Reconcile Storage named/indexed-property regression expectations (2026-12-24)
+
+- [x] Triage `TestPageJavaScriptWebStorageNamedAndIndexedProperties`. The supplied executable was built at 14:40:30, before the later Stage 2635 Proxy `Get` trap update on `main`; its named-property read failures therefore do not verify the current source. Re-run against a fresh checkout/build before attributing those reads to the current implementation.
+- [x] Correct the existing test's internally inconsistent accumulated-key expectations: before the `length` and `Object.keys` checks, the test has inserted `alpha`, `0`, `01`, `-0`, `4294967295`, and `2`, and has deleted the temporary `3` property. The expected count is therefore six, not two.
+- [x] Align this test's missing-item assertions with the established `Page.Eval("null") == nil` Go API contract, and correct the `Array.prototype.join` expectations for `undefined`/null values (empty fields) in the explicit-undefined and accessor-property cases. No production behavior or new test file was added in this increment.
+- [ ] Validate `TestPageJavaScriptWebStorageNamedAndIndexedProperties` against a fresh build of latest `main`. Confirm ordinary named and numeric-index access, property descriptors, Storage API values, insertion order, and freeze/clear behavior. Any remaining production failure must be diagnosed from the fresh output rather than this stale executable.
+- [ ] Run adjacent Web Storage context/page isolation and origin/session storage lifecycle regressions after the focused test passes. Ignore CI results.
+
+**Implementation progress:** regression expectations corrected in the existing `page_test.go`; production Proxy read-order change remains in Stage 2635. Test-source update 100%, fresh-build verification pending (0%).
+
+---
+
 ## Stage 2635 — Correct cross-Page Web Storage named-property reads (2026-12-24)
 
 - [x] Triage `TestPageJavaScriptWebStorageContextAndPageIsolation`: same-origin `localStorage.getItem` sharing already works, but named property reads on the first Page's distinct Storage Proxy returned empty values after another Page updated the shared backing area. The Proxy `Get` trap checked incidental own properties on its Runtime-local target before consulting the shared Storage area, allowing a stale/undefined target value to mask the current shared entry.
