@@ -1317,10 +1317,16 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		defer server.Close()
 		client := server.Client()
 		page := newTestPage(t, client, "css-import-failure")
+		previous := page.Document()
+		if previous == nil {
+			t.Fatal("new Page did not initialize its initial document")
+		}
 		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
 			t.Fatal("Navigate succeeded despite imported stylesheet HTTP 404")
 		}
-		if page.Document() != nil { t.Fatal("failed import navigation committed a document") }
+		if got := page.Document(); got != previous {
+			t.Fatal("failed import navigation replaced the previously active document")
+		}
 	})
 
 	t.Run("caller cancellation", func(t *testing.T) {
@@ -1340,13 +1346,19 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		defer server.Close()
 		client := server.Client()
 		page := newTestPage(t, client, "css-import-cancel")
+		previous := page.Document()
+		if previous == nil {
+			t.Fatal("new Page did not initialize its initial document")
+		}
 		ctx, cancel := context.WithCancel(context.Background())
 		done := make(chan error, 1)
 		go func() { done <- page.Navigate(ctx, server.URL+"/") }()
 		<-started
 		cancel()
 		if err := <-done; err == nil { t.Fatal("Navigate succeeded after caller canceled an imported CSS request") }
-		if page.Document() != nil { t.Fatal("canceled import navigation committed a document") }
+		if got := page.Document(); got != previous {
+			t.Fatal("canceled import navigation replaced the previously active document")
+		}
 	})
 
 	t.Run("nesting limit", func(t *testing.T) {
