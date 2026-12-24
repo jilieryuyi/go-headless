@@ -7230,19 +7230,22 @@ func TestParseCSSRecoversValidTopLevelSelectorBranches(t *testing.T) {
 	}
 }
 
-func TestFindCSSMatchRecoversValidTopLevelSelectorBranches(t *testing.T) {
+func TestFindCSSMatchRejectsInvalidTopLevelSelectorBranches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="valid" class="valid"></p><p id="also-valid" class="also-valid"></p></body></html>`))
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	for _, selector := range []string{
 		".valid, :unsupported",
 		".valid,",
 		".valid,,.also-valid",
 		".valid, >",
 	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = %#v, want no match for invalid selector list", selector, got)
+		}
+	}
+	for _, selector := range []string{".valid", ".valid, .also-valid"} {
 		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "valid" {
-			t.Errorf("findCSSMatch(%q) = %#v, want recovered #valid branch", selector, got)
+			t.Errorf("findCSSMatch(%q) = %#v, want first matching valid branch", selector, got)
 		}
 	}
 }
