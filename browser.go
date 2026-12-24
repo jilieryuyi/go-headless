@@ -44,6 +44,8 @@ type Browser struct {
 	unhandledPromiseRejectionHandler func(reason any)
 	mu           sync.Mutex
 	pages        map[*Page]struct{}
+	contexts     map[*BrowserContext]struct{}
+	defaultContext *BrowserContext
 	closed       bool
 	closeDone    chan struct{}
 }
@@ -169,15 +171,41 @@ func New(options ...Option) (*Browser, error) {
 		}
 	}
 
-	return &Browser{
+	b := &Browser{
 		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
 		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
-		pages: make(map[*Page]struct{}),
-	}, nil
+		pages: make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
+	}
+	defaultContext := &BrowserContext{browser:b, pages:make(map[*Page]struct{})}
+	b.defaultContext = defaultContext
+	b.contexts[defaultContext] = struct{}{}
+	return b, nil
 }
 
-// NewPage creates a fresh page with an empty document and inherited render defaults.
+// NewPage creates a page in the browser's default context.
+// Use NewContext when pages need an independently closable lifecycle group.
 func (b *Browser) NewPage() (*Page, error) {
+	if b == nil { return nil, errors.New("goheadless: browser is not initialized") }
+	b.mu.Lock()
+	ctx := b.defaultContext
+	b.mu.Unlock()
+	if ctx == nil { return nil, errors.New("goheadless: browser is not initialized") }
+	return ctx.NewPage()
+}
+
+// BrowserContext owns a group of pages with a shared lifecycle boundary.
+// Context-local cookies, storage, permissions, and network policy are added
+// by later browser-framework stages; this initial contract owns page creation
+// and deterministic context shutdown.
+type BrowserContext struct {
+	browser *Browser
+	mu sync.Mutex
+	pages map[*Page]struct{}
+	closed bool
+}
+
+// NewContext creates an independently closable browsing context.
+func (b *Browser) NewContext() (*BrowserContext, error) {
 	if b == nil || b.client == nil {
 		return nil, errors.New("goheadless: browser is not initialized")
 	}
@@ -186,19 +214,68 @@ func (b *Browser) NewPage() (*Page, error) {
 	if b.closed {
 		return nil, errors.New("goheadless: browser is closed")
 	}
-	if b.pages == nil {
-		b.pages = make(map[*Page]struct{})
+	ctx := &BrowserContext{browser:b, pages:make(map[*Page]struct{})}
+	if b.contexts == nil { b.contexts = make(map[*BrowserContext]struct{}) }
+	b.contexts[ctx] = struct{}{}
+	return ctx, nil
+}
+
+// NewPage creates a page owned by this context.
+func (c *BrowserContext) NewPage() (*Page, error) {
+	if c == nil || c.browser == nil {
+		return nil, errors.New("goheadless: browser context is not initialized")
+	}
+	b := c.browser
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return nil, errors.New("goheadless: browser is closed")
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return nil, errors.New("goheadless: browser context is closed")
 	}
 	doc := newDocument()
 	page := &Page{
-		browser: b,
-		client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc,
-		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
-		pipeline: newPagePipeline(b.client, b.userAgent),
+		browser:b, browserContext:c,
+		client:b.client, userAgent:b.userAgent, renderConfig:b.renderConfig, document:doc,
+		unhandledPromiseRejectionHandler:b.unhandledPromiseRejectionHandler,
+		pipeline:newPagePipeline(b.client,b.userAgent),
 	}
 	doc.onChange = func() { page.notifyChange(doc) }
+	if b.pages == nil { b.pages = make(map[*Page]struct{}) }
 	b.pages[page] = struct{}{}
-	return page, nil
+	if c.pages == nil { c.pages = make(map[*Page]struct{}) }
+	c.pages[page] = struct{}{}
+	return page,nil
+}
+
+// Close closes every page owned by the context. It is safe to call repeatedly.
+func (c *BrowserContext) Close() error {
+	if c == nil { return nil }
+	c.mu.Lock()
+	if c.closed { c.mu.Unlock(); return nil }
+	c.closed = true
+	pages := make([]*Page,0,len(c.pages))
+	for p := range c.pages { pages=append(pages,p) }
+	c.pages = nil
+	c.mu.Unlock()
+	for _,p := range pages { _ = p.Close() }
+	if c.browser != nil {
+		c.browser.mu.Lock()
+		delete(c.browser.contexts,c)
+		c.browser.mu.Unlock()
+	}
+	return nil
+}
+
+// PageCount returns the number of pages currently owned by the context.
+func (c *BrowserContext) PageCount() int {
+	if c == nil { return 0 }
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.pages)
 }
 
 // Close shuts down all pages and releases idle connections owned by the browser's HTTP transport.
@@ -224,6 +301,8 @@ func (b *Browser) Close() error {
 		pages = append(pages, page)
 	}
 	b.pages = nil
+	for ctx := range b.contexts { ctx.mu.Lock(); ctx.closed = true; ctx.pages = nil; ctx.mu.Unlock() }
+	b.contexts = nil
 	b.mu.Unlock()
 
 	for _, page := range pages {
