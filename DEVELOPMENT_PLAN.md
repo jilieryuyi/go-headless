@@ -1,3 +1,17 @@
+## Stage 2661 — Reentrant Eval OnChange notification regression report (2026-12-24)
+
+- [x] Inspect the reported assertion in the existing `page_test.go`: the test expects one callback for the outer mutation and one for the nested Eval mutation (2 total), but the supplied executable reports 4.
+- [x] Verify current `main` has a single active-document notification hook: parser-session initialization assigns `doc.onChange` to `p.notifyChange(doc)`; the navigation commit no longer installs a second Page mutation observer (Stage 2659 fix).
+- [x] Verify the reentrant dispatch path: `notifyChange` queues mutations while Eval/Runtime owns execution, and `flushPendingChanges` dispatches each queued mutation outside `jsMu`, allowing callbacks to re-enter `Page.Eval`.
+- [x] Identify the reported runner as the same pre-fix build directory `testrunner-build-870334853\\github.com_jilieryuyi_go-headless_37788e0c34ce.test.exe` used by the two immediately preceding duplicate-notification failures at 16:01:12–16:01:13. This binary predates commit `1dccc3f`, which removed the second notification hook.
+- [ ] Rebuild tests from the updated `main` source and rerun `TestPageEvalCanReenterFromOnChangeCallback`; do not reuse the supplied executable.
+- [ ] In the same fresh build, rerun `TestPageAppendAndPrependMoveChildrenOnce` and `TestPageDetachedDocumentDoesNotAffectActiveLifecycle` to validate the shared duplicate-notification fix.
+- [ ] Record exact local test output. Ignore all CI results.
+
+**Implementation progress:** report triage 100%; source notification-path inspection 100%; reentrant queue/dispatch inspection 100%; stale-build correlation 100%; fresh-build runtime verification 0%. No additional code change is warranted from this pre-fix binary's output. Regression test remains grouped in `page_test.go`; no new test file created.
+
+---
+
 ## Stage 2660 — Revalidate detached-document lifecycle after duplicate observer fix (2026-12-24)
 
 - [x] Inspect `TestPageDetachedDocumentDoesNotAffectActiveLifecycle`: the failing assertion is the active document's single `SetTextContent` mutation producing two Page.OnChange callbacks instead of one.
