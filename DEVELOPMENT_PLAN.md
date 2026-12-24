@@ -5,10 +5,10 @@
 - [x] Map existing coverage in `page_pipeline_test.go`: `TestNavigateFailsWhenExternalStylesheetCannotBeLoaded`, `TestNavigateExternalStylesheetConsumesSharedNavigationBudget`, and `TestNavigateKeepsActiveDocumentWhenNextStylesheetFails` cover the failure and committed-Document preservation cases.
 - [x] Map adjacent lifecycle/ownership coverage in `page_test.go`: `TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner`, `TestNavigationCandidateClosePreservesCommittedRuntimeOwner`, and `TestPageFailedScriptNavigationPreservesCommittedLifecycleState` cover candidate-owner cleanup, ownership transfer at commit, and suppression of failed-candidate OnChange/OnLoad callbacks for script failures.
 - [x] Confirm `TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure` preserves deterministic OnRequest observation order when concurrent sibling imports complete and one fails; this is request observation, not candidate Document commit.
-- [ ] Add a focused assertion to the existing stylesheet-failure navigation test in `page_pipeline_test.go` that a failed stylesheet candidate emits neither `OnChange` nor `OnLoad`, while preserving the existing active-Document assertion. Keep the test in the existing module test file.
+- [x] Extend `TestFailedStylesheetNavigationPreservesCommittedDocument` in the existing `page_pipeline_test.go`: register `OnChange` and `OnLoad` after the initial commit, trigger the missing-stylesheet navigation, and assert both callback counts remain zero while the committed Document/title remain active.
 - [ ] Run the stylesheet-failure, candidate cleanup, failed-script lifecycle, and sibling-import ordering tests together on a fresh local checkout. Record exact command/output; do not consult CI.
 
-**Implementation progress:** navigation commit-boundary audit 100%; stylesheet failure-path mapping 100%; candidate Runtime ownership coverage mapping 100%; dedicated stylesheet-failure lifecycle assertion 0%; fresh local verification 0% (checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
+**Implementation progress:** navigation commit-boundary audit 100%; stylesheet failure-path mapping 100%; candidate Runtime ownership coverage mapping 100%; dedicated stylesheet-failure lifecycle assertion 100%; fresh local verification 0% (checkout/network blocker recorded in Stage 2683). No production code change is justified by this audit.
 
 ---
 ## Stage 2685 — Runtime-owner notification handoff audit (2026-12-24)
