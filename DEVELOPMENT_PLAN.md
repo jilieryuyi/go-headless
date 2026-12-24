@@ -6989,3 +6989,9 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 70%. The test review exposed an invalid contention setup rather than a confirmed product defect: holding `jsMu` while invoking the full public mutation path also causes the independent synchronous Page.OnChange queue to wait for that same lock. The revised coverage isolates the structural observer's lock independence and keeps the public API cancellation test realistic. Runtime validation remains outstanding.
 
 **Validation status:** Test correction committed to main. Go tests have not been run in this environment; no pass is claimed.
+
+
+### Stage 2924 follow-up
+
+- [x] Extend the isolated lock-independence regression to start a real blocked child-frame HTTP navigation, detach the iframe under `jsMu`, and assert the fetch returns a cancellation error before the timeout.
+- [ ] Execute the regression locally; source-level review is not a substitute for the Go race/deadlock checks.
