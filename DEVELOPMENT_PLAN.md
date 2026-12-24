@@ -9,7 +9,11 @@
 - [ ] Run focused tests and capture full verbose output/timeout stacks on the exact current `main` checkout. Do not claim this candidate caused the package timeout without reproduction.
 - [ ] Re-run the full local Go suite after any demonstrated fix; ignore all CI results.
 
-**Progress:** 40% audit. A concrete handoff window is identified for deterministic testing; no production code changed and no timeout root cause is claimed.
+- [x] Add `TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests` to existing `page_test.go`. It holds the first observer callback, issues a second Runtime-owner request that queues another mutation, and asserts the second observer callback is not dispatched concurrently.
+- [ ] Run the focused regression on the exact current `main` checkout. The test is committed but remains unverified because no Go test runner is available in this session.
+- [ ] If the regression fails, serialize host-side pending-change draining without holding Runtime ownership across observer callbacks (callbacks may re-enter `Eval`); add a deterministic passing test before changing production synchronization.
+
+**Progress:** 55% audit. A deterministic regression for overlapping notification drainers is now present in the existing test file; execution and any production fix remain pending. The package timeout root cause is still unproven.
 
 ---
 
