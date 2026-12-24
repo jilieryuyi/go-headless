@@ -2906,9 +2906,14 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 	for owner.executing.Load() {
 		select {
 		case <-owner.done:
+			// The owner may have retired during navigation while the Page's
+			// notification queue already contains changes for the replacement
+			// document. Clear the stale scheduling marker, then drain on this
+			// host goroutine instead of abandoning those queued notifications.
 			p.changeMu.Lock()
 			p.pendingChangeDispatch = false
 			p.changeMu.Unlock()
+			p.flushPendingChanges()
 			return
 		case <-time.After(time.Millisecond):
 		}
