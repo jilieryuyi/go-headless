@@ -2,6 +2,7 @@
 ## Stage 2758 — Serialize synchronous and Runtime-originated mutation notifications (2026-12-24)
 
 - [x] Clear both drainer and deferred-scheduling ownership when an observer panic unwinds, so the next ordinary mutation can restart delivery after either synchronous or Runtime-deferred dispatch.
+- [x] Isolate observer panics at the detached Runtime-owner drainer goroutine boundary; synchronous dispatch still propagates panics, while asynchronous dispatch cannot crash the process. Add `TestPageAsyncMutationDrainerContainsObserverPanic` to the existing `page_test.go` and verify the next ordinary notification can drain normally.
 - [x] Preserve panic propagation even for a nil panic value (`GODEBUG=panicnil=1`) by tracking normal completion separately from the value returned by `recover`.
 - [x] Harden the shared drainer against observer panics: retain panic propagation, release `changeDispatchRunning` during panic unwinding, and pop one notification at a time so unprocessed queue entries remain available for a later drain.
 - [x] Add `TestPageMutationDrainerReleasesOwnershipAfterObserverPanic` to the existing `page_test.go`; it verifies queued work survives the panic and a subsequent drain empties the queue. No new test file was added.
