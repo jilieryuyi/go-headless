@@ -5398,3 +5398,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test -count=1 -run='^TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls$' -v -parallel=1 -timeout=1m .`, adjacent disabled/range aggregate tests, and the full local Go suite. Ignore CI results.
 
 **Progress:** 70%. The source and test fixture agree on the disabled-control exclusion rule. This report again stops at compilation and reproduces the same stale-checkout `undefined: err` diagnostics, so it supplies no evidence of a CSS regression. No implementation change was made; local checkout synchronization and all Go test execution remain pending.
+
+
+## Stage 2823 — Verify form aggregate validity includes numeric range constraints (2026-12-24)
+
+- [x] Inspect `TestCSSFormAggregateValidityIncludesNumericRangeConstraints` in the existing `css_validity_container_test.go`; it covers one number input above max and one input inside min/max.
+- [x] Trace form aggregation through `isCSSAggregateValidityContainerInvalid` → `isCSSControlStaticallyInvalid` → `isCSSInputInRange`.
+- [x] Confirm a number input with a valid numeric value below min or above max is classified as range-invalid, and the form aggregate uses the same static validity predicate for its associated controls.
+- [x] Confirm disabled controls are filtered at the constraint-validation-candidate boundary, so the preceding disabled/out-of-range case is intentionally distinct from this enabled range-constraint case.
+- [ ] Synchronize the local checkout to the current `origin/main` and verify the local parser constructor uses `ownerErr`; then run this test and the adjacent disabled/range tests.
+- [ ] Run the full local Go suite after targeted tests pass. Ignore CI results.
+
+**Progress:** 70%. Static source inspection matches the test's expected behavior: the out-of-range form should be `:invalid`, while the in-range form should be `:valid`. The supplied execution report still fails during package compilation at stale local `javascript.go` references to undefined `err`, before this test can execute. No CSS implementation change is justified by that report; local synchronization and actual test execution remain pending.
