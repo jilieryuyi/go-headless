@@ -490,7 +490,7 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	if !p.containsFrameLocked(p.mainFrame, parent) {
 		return nil, errors.New("goheadless: parent frame is not attached to this page")
 	}
-	child := &Frame{page: p, parent: parent, document: newDocument(), url: "about:blank"}
+	child := &Frame{page: p, parent: parent, document: newDocument()}
 	parent.children = append(parent.children, child)
 	return child, nil
 }
