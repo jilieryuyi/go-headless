@@ -1,3 +1,15 @@
+## Stage 2720 — Reconcile repeated regression report with current main (2026-12-24)
+
+- [x] Compare the reported Storage assertion with current `main`: the report says `want ...:1`, while `page_test.go` at line 15002 now explicitly expects `want ...:3` and documents the three same-origin keys. The supplied test output therefore comes from a checkout/test binary older than commit `a3fe06f277cb94fdf89d79139960a792d384460b`.
+- [x] Verify current `css.go` contains the selector recovery change from `7d7a5b89eedb1846443d7ce9618c2ce96f25b8a4`: `findCSSMatch` now calls `parseSelectorList`, and stylesheet rule parsing uses the same forgiving top-level branch parser.
+- [x] Verify current `css.go` contains the border shorthand classifier change from `7d7a5b89eedb1846443d7ce9618c2ce96f25b8a4`: repeated style/color components no longer cause immediate rejection of an otherwise unambiguous width candidate.
+- [x] Verify `main` HEAD is `a0043d19ebfeded153201296b7653b79729bd431`; it includes all three changes above. Do not add duplicate fixes or weaken current assertions based on this stale report.
+- [ ] Refresh the test runner checkout to exact commit `a0043d19ebfeded153201296b7653b79729bd431`, rebuild the test binary, and rerun the three focused tests before interpreting further diagnostics.
+- [ ] If selector or border failures persist on that exact commit, capture complete `go test -run` output and inspect actual CSS selector parse results / expanded declaration map before changing implementation. Continue ignoring CI results.
+
+**Implementation progress:** stale-runner mismatch established 100%; current-source change audit 100%; exact-commit executable verification 0%. Stage remains in progress pending a fresh local run.
+
+---
 ## Stage 2719 — Recover valid selector branches and retain unambiguous border widths (2026-12-24)
 
 - [x] Reproduce the selector failure by tracing `findCSSMatch` to `parseCSSUnforgivingSelectorList`: the strict helper rejects the whole top-level list when any sibling branch is invalid or empty.
