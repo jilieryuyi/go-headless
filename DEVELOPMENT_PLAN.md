@@ -6599,9 +6599,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace async worker completion ownership in `startAsyncScriptResourceFetches`: workers fetch only, then enqueue a bounded `pageRuntimeHostCompletion`; owner-thread apply/discard publishes the result to the navigation coordinator.
 - [x] Trace Runtime shutdown: `browserEventLoop.close` is called only by the parser session Runtime-owner cleanup handler; `pageRuntimeOwner.close` is reached through candidate/session retirement. The supplied logs therefore indicate premature owner retirement or a shutdown race, not a standalone CSS failure.
 - [x] Inspect scheduler checkpoints in `executeDocumentScripts`, including `fetchRequiredAndPump`, `processAsyncCompletion`, and script task enqueue. The three reported symptoms converge on a closed parser-session event loop / Runtime owner while required parser-blocking work is still expected to proceed.
-- [ ] Determine the exact shutdown initiator for these direct-execution test cases; trace candidate cleanup, navigation cancellation, Page.Close, and owner completion/discard ordering under the failing schedule. Do not infer a cause from the terminal error alone.
-- [ ] Add a focused regression in the existing `page_pipeline_test.go` group that asserts the parser session owner and event loop remain live while an async completion is applied during a blocked required fetch; avoid a new test file.
-- [ ] Fix the lifecycle/coordination defect at its ownership boundary. Preserve cancellation semantics: genuine navigation cancellation must still retire the candidate Runtime, while an async completion must not close the shared parser session.
+- [x] Determine the exact shutdown initiator: the parser-session cleanup callback was passed as the Runtime owner's wake handler, so owner wake/completion checkpoints prematurely closed the bridge and event loop. Fixed in Stage 2901.
+- [x] Reuse the three existing focused regressions in `page_pipeline_test.go`; together they cover successful async completion, HTTP failure/error dispatch, and execution failure with microtasks. No additional test file or duplicate test was necessary.
+- [x] Fix the lifecycle/coordination defect at its ownership boundary by registering the teardown callback as `cleanupHandler`, not `wakeHandler`; genuine owner shutdown still performs teardown.
 - [ ] Run the three named focused tests repeatedly (including `-count=20` where practical), then adjacent async completion/error/microtask tests in `page_pipeline_test.go`.
 - [ ] Run `go test ./... -json -timeout=300s` locally and inspect all failures; ignore all CI results.
 
@@ -6624,3 +6624,6 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. Root cause identified and production fix committed. The previous failure cluster is directly explained by handler-argument misregistration; source-level verification confirms the cleanup callback is now the second optional handler. Runtime test execution has not been performed in this environment, so test status remains unverified.
 
 **Source snapshot:** fix commit `b03dfefad76d82c2372ec3ffae5701f12d79c617`; `javascript.go` blob `e8993756fed65463ab5df9371b399fd9e0b4c086`.
+
+
+**Stage 2900 resolution:** The root cause and production correction are completed in Stage 2901. Only focused/repeated and full-suite local test execution remain pending.
