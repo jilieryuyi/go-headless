@@ -1,3 +1,15 @@
+## Stage 2774 — Audit Page observer registration and callback snapshot semantics (2026-12-24)
+
+- [ ] Trace `OnChange` registration against concurrent dispatch and Page.Close; identify the synchronization/ordering contract exposed by the public API.
+- [ ] Verify whether registrations made from an observer callback affect the current dispatch batch or only later notifications.
+- [ ] Check whether concurrent registration can race with callback snapshotting or cause callbacks to be invoked more than once.
+- [ ] Reuse existing observer tests in `page_test.go`; add coverage only for a concrete contract gap.
+- [ ] Run focused observer tests and the full local Go suite after any code/test change. Ignore CI results.
+
+**Progress:** 0%. Stage 2773 confirmed the dispatch snapshot is copied under `jsMu` and callbacks execute without locks. Next inspect the public registration method and its documented semantics before deciding whether additional behavior or tests are warranted.
+
+---
+
 ## Stage 2769 — Audit Runtime-owner cleanup and shutdown state transitions (2026-12-24)
 
 - [x] Trace the complete `pageRuntimeOwner` shutdown path: stop publication, in-flight callback completion, cleanup, pending-completion discard, and `done` publication.
@@ -59,14 +71,14 @@
 
 ## Stage 2773 — Audit Page mutation observer lifecycle against navigation and close (2026-12-24)
 
-- [ ] Trace the complete observer dispatch path from queue pop through Document validation, frame-tree synchronization, and each user callback.
-- [ ] Verify the behavior when navigation commits between callback snapshot and callback invocation, including a callback that starts a newer navigation.
-- [ ] Verify Page.Close racing with dispatch, including the interval between the closed-state check and user callback invocation.
-- [ ] Inspect reentrant observer behavior when callbacks navigate, close the Page, or enqueue additional mutations; confirm remaining queued notifications are either safely drained or intentionally discarded.
-- [ ] Extend existing tests in `page_test.go` only for a concrete uncovered interleaving.
-- [ ] Run focused mutation-observer tests and `go test ./... -json -timeout=300s` locally after code/test changes. Ignore CI results.
+- [x] Trace the complete observer dispatch path from queue pop through Document validation, frame-tree synchronization, and each user callback.
+- [x] Verify the behavior when navigation commits between callback snapshot and callback invocation, including a callback that starts a newer navigation.
+- [x] Verify Page.Close racing with dispatch, including the interval between the closed-state check and user callback invocation.
+- [x] Inspect reentrant observer behavior when callbacks navigate, close the Page, or enqueue additional mutations; confirm remaining queued notifications are either safely drained or intentionally discarded.
+- [x] Extend existing tests in `page_test.go` only for a concrete uncovered interleaving; no additional test seam or production synchronization change was justified.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run for this updated main baseline. Ignore CI results.
 
-**Progress:** 0%. Initial inspection shows `notifyChangeSync` snapshots callbacks while holding `jsMu`, releases it before invoking user code, and revalidates the active Document and closed state before each callback. Audit the check-to-callback window and navigation/close linearization before changing behavior.
+**Progress:** 100%. The drainer pops one notification at a time and serializes observer delivery. Each dispatch validates the active Document, synchronizes the frame tree under `jsMu`, then revalidates the Document and Page closed state before each callback. These checks provide the dispatch linearization points: a navigation/close that wins before the corresponding check suppresses the callback; one that occurs after the check races with a callback already admitted for dispatch. Observer callbacks run without Page locks, preserving reentrant `Eval`, navigation, and `Close`. Existing tests cover stale-Document suppression, callback-triggered close (including suppression of later callbacks), queue draining, panic recovery, and serialized parser-commit delivery. No concrete lost notification or invalid post-transition dispatch was demonstrated, so no timing-sensitive test seam or speculative lock was added. The user reports the complete local suite passed; CI status is ignored.
 ---
 
 ## Stage 2773 — Make Page mutation-drainer handoff deterministic and race-safe (2026-12-24)
