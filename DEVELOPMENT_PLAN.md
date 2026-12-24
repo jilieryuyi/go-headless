@@ -1,3 +1,16 @@
+## Stage 2704 — Forgiving selector-list branch isolation and specificity audit (2026-12-24)
+
+- [x] Re-audit `:is()` and `:where()` normalization: invalid branches are discarded independently through the recursive selector-list parser; an all-invalid list remains invalid.
+- [x] Verify `:not()` remains unforgiving while nested forgiving functions can still discard their own invalid branches.
+- [x] Add regression coverage in the existing `css_test.go` for pseudo-element/unsupported nested branches being discarded, valid branches continuing to match, valid-but-unmatched ID branches still contributing to `:is()` maximum specificity, and `:where()` retaining zero specificity.
+- [x] Keep related selector tests together in the existing CSS test file; no new files.
+- [ ] Execute the focused forgiving-list/specificity tests and full CSS test group locally. Local checkout is unavailable in this session; CI results are intentionally ignored.
+- [ ] Continue reviewing comment/escape-delimited functional arguments and invalid nested-list propagation after executable verification.
+
+**Implementation progress:** parser audit 100%; regression coverage 100%; production changes 0% (no production defect confirmed in this pass); executable verification 0%. Stage remains in progress pending local Go tests and further boundary review.
+
+---
+
 ## Stage 2703 — Nested :not() selector support and specificity consistency (2026-12-24)
 
 - [x] Trace functional-pseudo normalization and identify an explicit nested-`:not()` rejection that contradicted Selectors Level 4 behavior, even though the recursive selector-list parser and specificity calculator already support nested functional arguments.
