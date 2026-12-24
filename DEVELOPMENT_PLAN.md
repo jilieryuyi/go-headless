@@ -5214,3 +5214,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run go test ./... -json -timeout=300s locally and capture complete output for package-level failures. Ignore all CI results.
 
 **Progress:** 80%. CSS background-image cancellation coverage and the plan entry are committed to main; local execution and validation remain pending.
+
+
+## Stage 2808 — Cancel every in-flight child image request on Page shutdown (2026-12-24)
+
+- [x] Add a child candidate with two distinct image URLs to exercise concurrent image batch work.
+- [x] Wait until both HTTP handlers are blocked before closing the Page.
+- [x] Verify both request contexts observe cancellation and the child navigation returns.
+- [x] Verify the previously committed child Document/URL remain unchanged and the Frame is detached.
+- [ ] Run the focused Stage 2804–2808 cancellation regressions locally.
+- [ ] Run go test ./... -json -timeout=300s locally; capture complete stdout/stderr and identify the package/test holding the run when it exceeds the timeout. Ignore CI results.
+
+**Progress:** 80%. Multi-request child image batch cancellation coverage is committed; local execution and timeout diagnosis remain pending.

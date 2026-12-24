@@ -19418,3 +19418,87 @@ func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
 		t.Fatal("Page.Close did not detach the child Frame")
 	}
 }
+
+
+// Stage 2808: every in-flight child image request in a resource batch must
+// observe Page shutdown cancellation, not merely the first blocked request.
+func TestPageCloseCancelsAllInFlightChildImageRequests(t *testing.T) {
+	imageStarted := make(chan struct{}, 2)
+	imageCanceled := make(chan struct{}, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/blocked-one.png'><img src='/blocked-two.png'></body></html>")
+		case "/blocked-one.png", "/blocked-two.png":
+			imageStarted <- struct{}{}
+			<-r.Context().Done()
+			imageCanceled <- struct{}{}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	for i := 0; i < 2; i++ {
+		select {
+		case <-imageStarted:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("only %d of 2 child image requests started", i)
+		}
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child image batch: %v", err)
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case <-imageCanceled:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("only %d of 2 child image requests observed cancellation", i)
+		}
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its image batch")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after all image requests were canceled")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled image batch replaced the committed child snapshot")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}
