@@ -1,3 +1,19 @@
+## Stage 2677 — Active Document notification wiring audit (2026-12-24)
+
+- [x] Trace all Go-source assignments to `Document.onChange`: initial Page creation in `browser.go` wires the initial empty Document once; `newParserScriptExecutionSession` in `javascript.go` installs the hook once on the candidate Document and gates parser-time changes with `committed`.
+- [x] Trace parser commit: `parserScriptExecutionSession.commitChanges()` flips `committed` and drains the buffered parser mutation count through `Page.notifyChangeSync`; later mutations use the single installed `Document.onChange` hook and `Page.notifyChange`.
+- [x] Trace all `setMutationObserver` call sites in tracked Go source: the only Page call sites found clear observers on retired Documents and Page close; no non-nil Page observer installation exists in the current source.
+- [x] Confirm `Document.notifyChange()` invokes `onChange` and optional observer independently; with the current audited Page wiring, the optional observer is nil, so this dual-hook implementation alone does not explain duplicate callbacks.
+- [x] Confirm `Page.notifyChange` queues a single Document entry per invocation when Eval/Runtime owner is active; `flushPendingChanges` drains each queued entry once, and `notifyChangeSync` filters retired Documents.
+- [x] Reconcile the reported ReplaceChild/SetInnerHTML four-callback result with the same old test executable used by all recent reports. It is not a fresh-build reproduction and cannot establish that current `main` still has the behavior.
+- [ ] Obtain a clean local checkout/build of current `main` and run the exact test plus related notification tests; this environment currently has no confirmed local checkout or Go test execution path.
+- [ ] If a fresh build reproduces the duplicate, instrument/trace actual callback entry counts across `Document.notifyChange`, `Page.notifyChange`, queue insertion/drain, and `notifyChangeSync` before changing dispatch semantics.
+- [ ] Record fresh test output and update implementation progress. Ignore all CI results.
+
+**Implementation progress:** source-wide active Document wiring audit 100%; duplicate cause confirmed 0%; fresh-build verification 0%. No production patch: the current source audit does not support adding/removing another observer or changing ReplaceChild/SetInnerHTML notification semantics.
+
+---
+
 ## Stage 2676 — ReplaceChild/SetInnerHTML duplicate notification report (2026-12-24)
 
 - [x] Inspect `TestPageReplaceChildAndInnerHTMLReferences` in existing `page_test.go`: one connected-tree replacement and one `SetInnerHTML` call must produce two callbacks; report says four.
