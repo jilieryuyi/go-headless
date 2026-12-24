@@ -2328,3 +2328,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] If a fresh build still fails, inspect the Page/context passed to candidate Runtime initialization; otherwise verify the aggregate-budget error and zero external-fetch assertion. Ignore CI results.
 
 **本次状态：** 当前远程 `main` 的目标测试已具备完整 BrowserContext/storage 夹具，失败二进制报告行号比当前测试起始行早 52 行，判定为旧/不同源码快照。没有重复改动代码；本轮仅更新计划，待同步源码并重建后验证。
+
+## 2026-12-24 — Template and foreign-namespace script filtering test missing Runtime storage fixture
+
+- [x] Inspect `TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts` in current remote `main`.
+- [x] Confirm the Page fixture only configured the script executor and omitted BrowserContext/browser/localStorage and page sessionStorage.
+- [x] Trace the failure: candidate JavaScript Runtime owner initialization stops at localStorage setup before script traversal can prove that template-content and foreign-namespace scripts are skipped.
+- [x] Add the standard minimal BrowserContext and Storage initialization to the Page fixture.
+- [x] Preserve the parsed template/SVG/active-script document and the assertion that only `active()` executes; keep the test in `page_pipeline_test.go`.
+- [ ] Run `TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts` from a freshly synchronized checkout.
+- [ ] Run adjacent script namespace/filtering and Runtime-backed document-script tests from the same fresh build. Ignore CI results.
+
+**本次状态：** 确认是当前 `main` 的真实测试夹具遗漏，已补齐 BrowserContext/localStorage/sessionStorage，修复提交为 `d1671ec`。尚未执行 Go 测试，等待从最新源码重建验证。
