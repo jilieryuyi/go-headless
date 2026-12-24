@@ -6930,3 +6930,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Stage 2919 fixed the dropped retired-frame list in the normal notification drain, but the unchanged failures show that notification delivery may be deferred while a Runtime owner is executing. Stage 2920 adds an independent DOM-mutation reconciliation hook, with a nonblocking lock fast path for host-side mutations. This is a second, more direct lifecycle boundary; it remains unverified until the targeted tests are run.
 
 **Validation status:** Main-branch commits contain the observer hook and deferred fallback. Tests have not been executed in this environment. No pass is claimed.
+
+
+## Stage 2921 — Prioritize structural mutation observers (2026-12-25)
+
+- [x] Reconfirm the unchanged regressions after the dedicated mutation observer was installed.
+- [x] Inspect `Document.notifyChange`: the document-local `onChange` hook was dispatched before the structural mutation observer.
+- [x] Reverse dispatch order so frame-tree reconciliation/cancellation runs before Runtime-owner notification queuing or Page callbacks.
+- [ ] Re-run the three reported child-frame detach/retirement tests.
+- [ ] Run neighboring DOM mutation, iframe retention/reinsertion, and child navigation supersession tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Progress:** 40%. This ordering change removes a known source of observer delay, but the unchanged failures still need targeted validation before the lifecycle issue can be considered resolved.
+
+**Validation status:** Code committed to main; Go tests have not been executed in this environment.
