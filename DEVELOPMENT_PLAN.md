@@ -1,7 +1,20 @@
 
+## Stage 2651 — Expand invalid JavaScript child-node argument coverage (2026-12-24)
+
+- [x] Review the existing `TestPageEvalElementChildMethodsValidateArguments` in `page_test.go` and the bridge's `elementFromValue` validation path in `javascript.go`.
+- [x] Extend the existing test's invalid argument matrix for both `appendChild` and `removeChild` to include boolean primitives, Symbols, and functions, in addition to null, undefined, strings, numbers, and plain objects.
+- [x] Keep the added cases in the existing Page Eval test; do not create another test file or duplicate browser/page fixture setup.
+- [x] Preserve the existing no-mutation/no-notification assertions for rejected arguments and the successful append/remove identity checks.
+- [ ] Run `go test ./... -run '^TestPageEvalElementChildMethodsValidateArguments$' -count=1` locally against the updated `main` worktree and record its output.
+- [ ] Run the adjacent Page Eval argument-validation tests to detect bridge regressions; do not use CI results.
+
+**Implementation progress:** focused test coverage expansion 100%; local test execution 0%. Production behavior was not changed: static inspection shows `elementFromValue` only accepts objects registered in the current bridge's node map, and the expanded test checks that additional non-Element JavaScript values are rejected without DOM mutation. Runtime verification remains pending because this GitHub connection does not expose a local Go execution environment.
+
+---
+
 ## Stage 2650 — Confirm the exact main head and isolate remaining verification blockers (2026-12-24)
 
-- [x] Re-query recent repository commits and confirm `main` currently points to `9545c90f46998dd5a8b7fd6427ca8225d217009d`, the Stage 2649 plan-only commit.
+- [x] At the start of this audit, re-query recent repository commits and confirm `main` pointed to `9545c90f46998dd5a8b7fd6427ca8225d`, the Stage 2649 plan-only commit (the branch subsequently advanced through Stage 2650 and Stage 2651 commits).
 - [x] Confirm the immediately preceding source head is `aae61dfca7a506223de2d1861e648a40d178ed8c`; no newer production-source commit has appeared since the stale-runner triage.
 - [x] Re-open the current plan and verify Stage 2649 remains the active top item and its pending runtime tasks have not been accidentally marked complete.
 - [ ] Run `git fetch origin main`, reset/synchronize the local worktree to the exact branch head, and rebuild with the project's Go toolchain.
