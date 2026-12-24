@@ -3234,9 +3234,24 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			caller := b.frame.WindowProxy()
 			if target == nil || caller == nil { return headlessjs.Null() }
 			// Enforce the browser-facing same-origin boundary before asking the
-			// child owner for a Document snapshot. The snapshot API also validates
-			// origin and lifecycle, but the JS getter must fail closed itself.
-			if !target.SameOrigin(caller) { return headlessjs.Null() }
+			// child owner for a Document snapshot. For committed network documents,
+			// derive the tuple from the committed URLs as well as the cached Frame
+			// origin: navigation must never leave a stale inherited origin capable
+			// of authorizing a cross-origin contentDocument read.
+			targetURL, callerURL := target.URL(), caller.URL()
+			if targetURL != "" && callerURL != "" &&
+				!strings.HasPrefix(targetURL, "about:") &&
+				!strings.HasPrefix(callerURL, "about:") {
+				targetOrigin, targetErr := url.Parse(targetURL)
+				callerOrigin, callerErr := url.Parse(callerURL)
+				if targetErr != nil || callerErr != nil || !sameOriginURL(targetOrigin, callerOrigin) {
+					return headlessjs.Null()
+				}
+			} else if !target.SameOrigin(caller) {
+				// about:blank inherits its creator's origin; retain the explicit
+				// Frame-origin check for inherited and non-network documents.
+				return headlessjs.Null()
+			}
 			_, generation, snapshotErr := target.DocumentSnapshotFor(caller)
 			if snapshotErr != nil || generation == 0 { return headlessjs.Null() }
 			if existing := b.documentFacades[element.node]; existing != nil &&
