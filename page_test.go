@@ -330,21 +330,24 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	}
 
 	value, err = page.Eval(context.Background(), `(() => {
-		document.body.appendChild(savedFrameElement);
-		const next = savedFrameElement.contentWindow;
-		return JSON.stringify([
-			next !== savedFrameWindow,
-			next.closed === false,
-			next.url === "about:blank",
-			savedFrameWindow.closed === true
-		]);
+		const generations = [];
+		let previous = savedFrameWindow;
+		for (let i = 0; i < 3; i++) {
+			document.body.appendChild(savedFrameElement);
+			const next = savedFrameElement.contentWindow;
+			generations.push(next !== previous, next.closed === false, next.url === "about:blank", previous.closed === true);
+			document.body.removeChild(savedFrameElement);
+			generations.push(next.closed === true);
+			previous = next;
+		}
+		return JSON.stringify(generations);
 	})()`)
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[true,true,true,true]` {
-		t.Fatalf("reinserted iframe proxy state = %s, want [true,true,true,true]", got)
+	if got := fmt.Sprint(value); got != `[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]` {
+		t.Fatalf("repeated iframe proxy generations = %s, want fifteen true values", got)
 	}
-	if children := page.MainFrame().Children(); len(children) != 1 {
-		t.Fatalf("reinserted iframe child count = %d, want 1", len(children))
+	if children := page.MainFrame().Children(); len(children) != 0 {
+		t.Fatalf("iframe child count after repeated detach = %d, want 0", len(children))
 	}
 }
 
