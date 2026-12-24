@@ -15423,6 +15423,10 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := page.MainFrame().Children()[0]
+	var observedRequests []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL != nil { observedRequests = append(observedRequests, request.URL.Path) }
+	})
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
 	}
