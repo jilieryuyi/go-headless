@@ -12532,7 +12532,12 @@ func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T
 func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
-		fetchRelease: make(chan struct{}),
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			// Keep the sibling fetch in flight until the observed /async.js
+			// response cancels navigation. Otherwise the sibling may win the
+			// concurrent completion race and be committed before cancellation.
+			"/sibling.js": make(chan struct{}),
+		},
 		bodies: map[string][]byte{"/async.js": []byte("globalThis.asyncObserverCanceledScriptRan = true")},
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -12552,10 +12557,16 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 				}
 				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
-				for len(session.owner.completions) == 0 {
+				for {
+					fetcher.mu.Lock()
+					started := len(fetcher.fetchStartedPaths)
+					fetcher.mu.Unlock()
+					if started == 2 && len(session.owner.completions) > 0 {
+						break
+					}
 					select {
 					case <-deadline:
-						return errors.New("async host completion was not queued")
+						return errors.New("async and sibling fetches did not reach the expected in-flight/completion state")
 					case <-time.After(time.Millisecond):
 					}
 				}
