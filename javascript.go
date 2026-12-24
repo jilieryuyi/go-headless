@@ -2057,11 +2057,6 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	return nil
 }
 
-func flagForStorageDescriptor(value bool) headlessjs.Flag {
-	if value { return headlessjs.FLAG_TRUE }
-	return headlessjs.FLAG_FALSE
-}
-
 // storageObject creates an instance whose methods and length accessor are inherited
 // from the realm's shared Storage.prototype.
 func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error) {
