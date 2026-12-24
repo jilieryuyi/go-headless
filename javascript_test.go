@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"sync"
 	"strings"
 	"testing"
 
@@ -89,5 +90,46 @@ func TestBrowserEventLoopCloseDiscardsPendingWork(t *testing.T) {
 	}
 	if calls != 0 {
 		t.Fatalf("closed event loop invoked %d queued callbacks, want 0", calls)
+	}
+}
+
+
+// Stage 2813: async Runtime notifications may race with owner shutdown.
+// A retired event loop must not accept any further wake signals.
+func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
+	loop := &browserEventLoop{}
+	const workers = 16
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 100; j++ {
+				loop.notifyRuntimeJobs()
+			}
+		}()
+	}
+	loop.close()
+	wg.Wait()
+
+	// Drain notifications that won the race before close acquired wakeMu.
+	if loop.wake != nil {
+		for {
+			select {
+			case <-loop.wake:
+			default:
+				goto drained
+			}
+		}
+	}
+
+drained:
+	loop.notifyRuntimeJobs()
+	if loop.wake != nil {
+		select {
+		case <-loop.wake:
+			t.Fatal("closed event loop accepted a Runtime wake notification")
+		default:
+		}
 	}
 }
