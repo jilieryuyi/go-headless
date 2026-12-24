@@ -1,3 +1,17 @@
+## Stage 2602 — Keep materialized Storage descriptors coherent (2026-12-24)
+
+- [x] Keep the reported descriptor value synchronized when a writable, non-configurable materialized property is assigned.
+- [x] Accept compatible partial data-descriptor updates on materialized non-configurable properties.
+- [x] Reject attempts to make a materialized non-configurable property configurable or change a frozen value.
+- [x] Add focused regression coverage to existing `page_test.go`; no new test file.
+- [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
+- [ ] Continue the Proxy extensibility audit, including `preventExtensions`, `isExtensible`, and ownKeys behavior for non-extensible targets.
+- [x] Commit directly to `main`; ignore CI results.
+
+Implementation progress: 100% implementation and regression-test authoring; runtime verification pending.
+
+---
+
 ## Stage 2601 — Materialize non-configurable Storage Proxy properties (2026-12-24)
 
 - [x] Replace blanket rejection of non-configurable data properties with materialization on the ordinary Proxy target.
