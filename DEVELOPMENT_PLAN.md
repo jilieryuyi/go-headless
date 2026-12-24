@@ -1,3 +1,17 @@
+## Stage 2729 — Reconcile repeated CSS failures against the committed test revision (2026-12-24)
+
+- [x] Read the latest supplied failure report and compare its test names with current `main`.
+- [x] Confirm current `main` HEAD is `95cd1ad04d79a1bccfb47254fb9a1fd6c08a21bd`; the test-fix commit is `3770f293dc14999f4e57812788b8e17d495121c3`.
+- [x] Fetch current `css_test.go` (blob `592d59c21c14975f764e9e09716f930be4edab51`): the reported `TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover` and `TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches` no longer exist; their replacements assert whole-list rejection.
+- [x] Inspect current `TestCSSSelectorListQuotedAndEscapedCommas`: the `text-decoration` rule is now a valid single-branch `[data-value="a,b"]` rule; the invalid `:unsupported` sibling from the reported failure has been removed.
+- [x] Establish that the supplied run was built from a pre-`3770f293` checkout or stale test binary; it cannot represent the current committed test source. Do not make further source changes based on this output.
+- [ ] Obtain a fresh clean-checkout test run pinned to `95cd1ad04d79a1bccfb47254fb9a1fd6c08a21bd` (or later), ensuring no cached `.test.exe` is reused. Include complete output for all four failures, including the omitted fourth test.
+- [ ] Triage any failures that remain on that exact revision, then run the full Go suite. Ignore CI results.
+
+**Progress:** report-to-source reconciliation 100%; stale-build diagnosis 100%; current source/test edits 100%; fresh local execution 0%; fourth reported failure details unavailable. No additional code change in this stage.
+
+---
+
 ## Stage 2728 — Align legacy CSS selector-list recovery tests with strict top-level semantics (2026-12-24)
 
 - [x] Re-read the supplied four-failure report against current `main`; all three named failing test functions exist in the fetched current `css_test.go`, so this report is not the same stale test-name mismatch as Stage 2727.
