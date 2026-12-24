@@ -45,13 +45,14 @@
 
 ## Stage 2772 — Audit Page mutation-drainer owner handoff linearization (2026-12-24)
 
-- [ ] Trace the complete handoff from `notifyChange` scheduling through `flushPendingChangesAfterOwner`, including owner replacement and shutdown while the waiter is polling.
-- [ ] Verify whether the idle-owner observation remains valid until observer callbacks begin, especially across releasing `ownerMu` and entering `flushPendingChanges`.
-- [ ] Check lock ordering among `ownerMu`, `changeMu`, `navigation.mu`, and Runtime-owner execution state; identify any lost wakeup, stale-owner dispatch, or callback-under-owner race.
-- [ ] Extend existing owner-replacement/drainer tests in `page_test.go` only if a concrete untested interleaving is found; avoid redundant coverage.
+- [x] Trace notification scheduling, deferred dispatch, owner replacement, and owner shutdown paths.
+- [x] Verify existing replacement-owner tests cover a single replacement and repeated replacements while the waiter is polling; shutdown and panic paths also have dedicated coverage.
+- [x] Trace lock order: navigation commit takes `navigation.mu` then `jsMu`, and briefly publishes `jsOwner` under `ownerMu`; the deferred drainer takes `ownerMu` then `changeMu`; Eval takes `jsMu` then `changeMu`. No inverse nested acquisition was found in the inspected paths.
+- [ ] Establish whether the check-to-dispatch window can overlap a newly started Runtime request in a user-visible harmful way. `executing` transitions are atomic stores performed without `ownerMu`, so the waiter's idle observation is not a lock-protected reservation. However, observers intentionally may re-enter Eval; a blanket lock or wait could deadlock. Do not change synchronization until a deterministic reproducer establishes the required invariant.
+- [ ] If a concrete harmful interleaving is established, add a focused regression in the existing `page_test.go`; otherwise document the accepted ordering and close the audit without unnecessary code changes.
 - [ ] Run focused mutation-drainer tests and `go test ./... -json -timeout=300s` locally after any code/test changes. Ignore CI results.
 
-**Progress:** 0%. Initial inspection shows the waiter validates the currently published owner under `ownerMu`, clears the scheduling marker under `changeMu`, then releases `ownerMu` before starting the drainer. Audit whether this gap is safe under owner publication and execution transitions before modifying synchronization.
+**Progress:** 55%. The waiter follows replacement owners while waiting and checks the currently published owner rather than its original trigger. Existing tests cover replacement while waiting, repeated replacement, owner shutdown, and panic recovery, but not a new request starting in the check-to-dispatch interval. Static inspection found a theoretical window, not yet a demonstrated behavioral defect. No production synchronization change has been made.
 
 ---
 
