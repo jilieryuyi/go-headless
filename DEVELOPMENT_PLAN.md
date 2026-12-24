@@ -4909,3 +4909,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run focused tests and the full Go test suite locally when a Go execution environment is available.
 
 **Progress:** Eval and asynchronous wake/completion callback paths have been traced; none of the inspected callbacks synchronously wait for Page `jsMu`. The specific package timeout remains unexplained without a stalled test or goroutine dump. No production change was justified by this audit.
+
+
+## Latest status reconciliation — child-frame navigation cancellation (2026-12-24)
+
+- [x] Stage 2781: reentrant navigation from `OnRequestError` suppresses stale error observers and preserves the replacement document.
+- [x] Stage 2782: child parser Runtime ownership transfers on commit and the replaced owner is retired.
+- [x] Stage 2783: every in-flight child navigation cancellation checkpoint classifies supersession by the captured navigation sequence while preserving caller cancellation causes.
+- [x] Record the user's local result: `go test ./... -json -timeout=300s` passed in full after the Stage 2781–2783 implementation and regression changes. Ignore CI results.
+- [x] Extend the existing `TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext` in `page_test.go` to cover caller cancellation after the HTTP request has started, including prompt termination and `errors.Is(err, context.Canceled)`. Keep related cases together; do not add another test file.
+- [ ] Run the extended focused cancellation test and the full Go test suite locally; this latest test-only change has not yet been covered by the user's passing run.
+
+**Progress:** Stages 2781–2783 are 100% complete and locally verified by the user's full-suite result. The additional in-flight caller-cancellation regression is implemented; its verification is pending.
+
+## Stage 2784 — Verify in-flight child navigation caller cancellation (2026-12-24)
+
+- [x] Confirm existing coverage tested only a context canceled before `Frame.navigateChild` started; it did not prove cancellation after the fetch had begun.
+- [x] Extend the existing child-frame cancellation test in `page_test.go` with a request-start synchronization channel and cancellation of the active request.
+- [x] Assert the active navigation returns promptly and preserves `context.Canceled` via `errors.Is`, rather than misclassifying caller cancellation as supersession.
+- [ ] Run `go test -run '^TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext$' -count=1` locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and record the result. Ignore CI results.
+
+**Progress:** 75%. Regression implementation is committed; local focused and full-suite verification are pending.
