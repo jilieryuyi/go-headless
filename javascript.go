@@ -3216,7 +3216,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			if existing := b.windowProxies[element.node]; existing != nil && b.windowProxyTargets[element.node] == windowProxy { return existing }
 			proxy := rt.NewObject()
 			if err := proxy.DefineAccessorProperty("closed", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.Closed()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
-			if err := proxy.DefineAccessorProperty("url", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.URL()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+			if err := proxy.DefineAccessorProperty("url", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.frame.runtimeURL()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 			if err := proxy.Set("navigate", func(call headlessjs.FunctionCall) headlessjs.Value {
 				if len(call.Arguments) < 1 { panic(rt.NewTypeError("WindowProxy.navigate requires a URL")) }
 				if err := windowProxy.Navigate(context.Background(), call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
@@ -3240,7 +3240,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			// derive the tuple from the committed URLs as well as the cached Frame
 			// origin: navigation must never leave a stale inherited origin capable
 			// of authorizing a cross-origin contentDocument read.
-			targetURL, callerURL := target.URL(), caller.URL()
+			targetURL, callerURL := target.frame.runtimeURL(), caller.frame.runtimeURL()
 			if targetURL != "" && callerURL != "" &&
 				!strings.HasPrefix(targetURL, "about:") &&
 				!strings.HasPrefix(callerURL, "about:") {
