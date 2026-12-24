@@ -1,3 +1,15 @@
+## Stage 2769 — Audit Runtime-owner cleanup and shutdown state transitions (2026-12-24)
+
+- [ ] Trace the complete `pageRuntimeOwner` shutdown path: close initiation, queued/in-flight request handling, cleanup callback execution, panic containment, and `done` publication.
+- [ ] Verify `executing` is set and cleared on every callback exit path, including panic and repeated/concurrent close calls; distinguish callback execution from owner termination.
+- [ ] Review interactions with the Page mutation drainer so a stopped owner cannot strand queued notifications or permit dispatch while a replacement owner is active.
+- [ ] Add only missing regression coverage beside the existing Runtime-owner and mutation-drainer tests in `page_test.go`; do not create a new test file.
+- [ ] Run focused owner shutdown/drainer tests and `go test ./... -timeout=300s` locally after any source change. Ignore CI results.
+
+**Progress:** 0%. Planned follow-up after the latest full local suite passed. Begin with source/test audit; do not make speculative synchronization changes without a concrete uncovered state transition.
+
+---
+
 ## Latest verified main status (2026-12-24)
 
 - [x] Reconcile Stages 2761, 2762, 2764, 2765, and 2766 against the later user-reported local full-suite result. The run occurred after the relevant production/test commits and passed with `go test ./... -timeout=300s`; the root package completed in 18.517s and the other tested packages passed or were cached.
