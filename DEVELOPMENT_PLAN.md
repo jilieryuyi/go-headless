@@ -7366,11 +7366,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the first script's `OnRequest` observer cancel navigation while the sibling fetch is still blocked; the fetcher exposes per-path release gates so the ordering is deterministic.
 - [x] Assert neither async script is executed or committed, no script error event is dispatched after observer cancellation, both fetches started, and no worker remains active when execution returns.
 - [x] Keep the test beside the existing async script scheduling/cancellation cases in `page_pipeline_test.go`; do not create a new test file.
-- [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` after correcting the test's sibling DOM setup. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run on the current `main`, after the sibling DOM fixture, cancellation-aware publication guard, and URL-specific diagnostic were committed. Ignore all CI results.
 - [x] Reconcile the user's failing report with the current remote test body: the sibling fetch was configured and asserted, but the sibling script node was not attached to the test document, so only one async fetch could be discovered.
 - [x] Attach the sibling async script between the HTTP-status script and inline parser script; preserve the existing test file and deterministic per-path fetch gates.
 
-**Progress:** 90%. The regression configures two independent fetch gates and waits for both workers, but the original DOM fixture omitted the sibling script node. The test now inserts and parents that sibling node, matching the configured `/sibling.js` fetch gate and the existing two-worker assertions. No production-code change or new test file was needed.
+**Progress:** 100%. The regression configures two independent fetch gates and waits for both workers, but the original DOM fixture omitted the sibling script node. The test now inserts and parents that sibling node, matching the configured `/sibling.js` fetch gate and the existing two-worker assertions. No production-code change or new test file was needed.
 
 **Validation status:** The user reported a failing full-suite run for this test, with an error message referring to an HTTP-status host completion not being queued. The current remote test body did not contain that error string; inspection found the missing sibling DOM node and corrected it in the latest `page_pipeline_test.go` commit. Focused and full-suite reruns on the corrected revision remain pending; this session did not execute Go tests. CI results are intentionally ignored.
 
@@ -7417,6 +7417,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - Additional repeated report (2026-12-25, selector attribute mutation): `TestPageEvalAttributeMutationUpdatesSelectors` is blocked before execution by the same package-level compiler diagnostic, `page_pipeline_test.go:12695:50: undefined: sibling`. This does not establish a selector/attribute-mutation regression. Rechecked remote `main` lines 12675–12705: `sibling` is declared before use in the same enclosing test function; remote file blob SHA remains `43e1de00cfcb403f4dfc2d6e61a0d997cd901b16`. The compiler report therefore remains inconsistent with the fetched remote source. No speculative code changes. Consolidate this with the existing checkout/source discrepancy; Stage 2950 remains 90% and validation is blocked pending the failing checkout's HEAD, working-tree status, and actual source lines 12675–12704. Ignore CI results.
 
+
+
+**Final validation update (2026-12-25):** The user reports `go test ./... -json -timeout=300s` passes on the current `main` after the latest async-cancellation diagnostic update. This resolves the outstanding local-validation item for Stage 2950 and supersedes the earlier repeated local compile-block reports, which did not match the fetched remote source. No CI result was used. This session did not independently execute Go tests.
 
 ## Stage 2951 — Distinguish inline coordinator execution from canceled async HTTP-status scripts (2026-12-25)
 
