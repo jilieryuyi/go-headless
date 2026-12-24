@@ -6459,3 +6459,21 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. The test and its intended recovery-boundary assertions are verified statically in the current repository. Runtime validation remains blocked because the reported compiler errors do not match the current `javascript.go` snapshot. No production code changed.
 
 **Source snapshot:** `main` HEAD `85f9c017006b4b3e1a274e54321cace014fb2e5c`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2893 — Triage nested :is() branch-order cascade regression report (2026-12-25)
+
+- [x] Verify `TestCSSHasNestedIsBranchOrderPreservesCascade` exists in `css_test.go` (around line 24275); retain coverage in the existing CSS test file.
+- [x] Inspect both branch orders: `:is(:has(> span:is(.item, #never)), .fallback)` and `:is(.fallback, :has(> span:is(#never, .item)))`.
+- [x] Confirm the test checks identical specificity across branch order, serialization and round-trip parsing, positive matching for two targets, negative matching for a non-target, and computed cascade values for color and background-color.
+- [x] Confirm current `main` HEAD is `c076eb8c8181f959f9dda90914d91c926daf717e`.
+- [x] Re-check `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: line 459 is a comment and line 498 is the bridge close guard; neither contains an undefined `err` reference.
+- [x] Classify the provided log as a package compilation failure before the target test starts. It provides no evidence of a branch-order, specificity, matching, serialization, or cascade assertion failure.
+- [x] Make no speculative production changes; no additional test file is needed.
+- [ ] Synchronize the external runner to exact current `main` commit `c076eb8c8181f959f9dda90914d91c926daf717e`; verify `git rev-parse HEAD` and inspect `javascript.go` around lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNestedIsBranchOrderPreservesCascade$ -v -parallel=1 -timeout=1m0s .` on that checkout.
+- [ ] If it executes, run adjacent nested-`:is()`/`:has()` forgiving-list, specificity, branch-order, serialization, and cascade regressions.
+- [ ] Run the complete local Go test suite after focused regressions pass. Ignore all CI results.
+
+**Progress:** 60%. Static inspection of the existing test and current source is complete. Runtime validation remains blocked by the recurring compiler diagnostics that do not match current `javascript.go`. No production code changed.
+
+**Source snapshot:** `main` HEAD `c076eb8c8181f959f9dda90914d91c926daf717e`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
