@@ -6720,3 +6720,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 45%. Both parser-blocking and deferred overlap cases now share a traced scheduler path, and the ordinary candidate cleanup and owner-parent context have been ruled out for the standalone test setup. The actual owner stop trigger is not yet proven; no speculative production-code change has been made. Go test execution is unavailable through the GitHub repository connector.
 
 **Failure snapshot:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`; `load script "/slow-blocking.js": commit async script "/bad-async.js": goheadless: page Runtime owner is closed`.
+
+
+## Stage 2908 — Invalid async URL recovery with a concurrent valid sibling (2026-12-25)
+
+- [x] Reproduce the newly reported failure from `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling` and keep the regression in the existing `page_pipeline_test.go`.
+- [x] Trace malformed URL handling in `startAsyncScriptResourceFetches`: URL parsing occurs before network I/O; the parse error is stored on the fetch job, and recoverable job errors are published directly to `asyncResults` without entering the Runtime-owner completion queue.
+- [x] Trace the navigation-side error path: `processAsyncCompletion` calls `reportRecoverableScriptFailure`, which dispatches the script element `error` event and checkpoints microtasks on the parser Runtime owner.
+- [x] Confirm this case differs from HTTP-status failures: malformed URL completions have no fetched response and must not call `commitFetchedScriptResource` or request observers.
+- [x] Confirm the test's required postconditions already cover sibling success and continued owner usability: one error event, successful sibling execution, and a subsequent owner request.
+- [ ] Prove why the parser Runtime owner is already closed at the error-dispatch boundary despite its `context.Background()` parent and caller-owned cleanup being deferred until return; correlate owner stop, done, and bridge-close state with the concurrent valid sibling completion.
+- [ ] Add a narrow regression assertion or focused owner lifecycle test to identify the exact stop trigger, then fix the shared cause for malformed URL, async HTTP, deferred-fetch, and parser-blocking-fetch cases.
+- [ ] Run the four focused regressions and neighboring async URL/fetch/owner-shutdown tests locally; run the full Go suite if available. Ignore all CI results.
+
+**Progress:** 50%. The invalid URL is proven to be a preflight recoverable fetch-job error, not a fetched/committed resource; its error event must be dispatched directly on the still-live parser owner. The owner shutdown trigger remains unresolved, so no speculative production change has been made. Go tests cannot be executed by the repository connector.
+
+**Failure snapshot:** `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling`; `load async script "http://[::1": goheadless: commit async script "/bad-async.js": goheadless: page Runtime owner is closed`.
