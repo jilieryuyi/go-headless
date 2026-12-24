@@ -1,3 +1,15 @@
+## Stage 2746 — Tighten Frame-origin access eligibility (2026-12-24)
+
+- [x] Extend the existing Frame-origin regression to verify that matching tuple origins do not authorize access across different Page instances.
+- [x] Verify that detaching an iframe immediately removes its Frame from same-origin access eligibility.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for the cross-Page and detach cases.
+- [ ] Design a WindowProxy facade that contains no direct child Runtime/DOM object references; cross-owner operations must be marshalled through the owning Runtime's command channel, with origin and attachment checks performed at each operation.
+- [ ] Implement and test only the explicitly supported WindowProxy surface first; then expose iframe `contentWindow` and same-origin `contentDocument`, retaining a restricted cross-origin surface.
+
+**Progress:** Frame-origin access eligibility tests 100% authored / pending verification; WindowProxy facade and JS iframe properties 0%.
+
+---
+
 ## Stage 2745 — Track effective origins across Frame creation and navigation commits (2026-12-24)
 
 - [x] Mark Stage 2744's effective-port normalization regression cases verified by the user's reported `go test ./... -json -timeout=300s` pass. Ignore all CI results.
@@ -5,10 +17,10 @@
 - [x] Replace a child Frame's inherited origin only when its navigation successfully commits; update the main Frame origin at the Page navigation commit boundary.
 - [x] Add an internal same-origin Frame predicate that requires both Frames to belong to the same Page and remain attached to its live Frame tree.
 - [x] Add focused coverage in the existing `page_test.go` for initial-about:blank inheritance, origin replacement after cross-origin child navigation commits, and nested initial-about:blank inheritance; keep Frame tests together.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for the new effective-origin implementation.
+- [x] User reports `go test ./... -json -timeout=300s` passed for the effective-origin implementation and initial inheritance/navigation regression cases. Ignore all CI results.
 - [ ] Extend tests for cross-origin child navigation, redirects, nested inheritance, and detach; then design WindowProxy's restricted cross-origin surface without sharing Runtime objects across owner goroutines.
 
-**Progress:** effective-origin storage and commit lifecycle 100% implemented; initial inherited-origin regression 100% authored / pending local verification; WindowProxy/contentWindow/contentDocument exposure 0%.
+**Progress:** effective-origin storage, initial inheritance, child navigation replacement, and nested inheritance 100% implemented and user-verified; WindowProxy/contentWindow/contentDocument exposure 0%.
 
 ---
 
