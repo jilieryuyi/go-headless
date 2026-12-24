@@ -142,6 +142,41 @@ func (w *WindowProxy) SameOrigin(other *WindowProxy) bool {
 
 // Navigate delegates navigation to the represented Frame. Detached proxies
 // cannot initiate new navigations.
+// DocumentFor returns the target Frame's active Document only when the
+// caller and target are attached to the same Page and have the same effective
+// origin. It returns no Runtime-owned JavaScript values; callers that bridge
+// this Document into another Runtime must still serialize access appropriately.
+func (w *WindowProxy) DocumentFor(caller *WindowProxy) (*Document, error) {
+	if w == nil || caller == nil || w.frame == nil || caller.frame == nil {
+		return nil, errors.New("goheadless: WindowProxy document access requires caller and target")
+	}
+	target, source := w.frame, caller.frame
+	page := target.page
+	if page == nil || source.page != page {
+		return nil, errors.New("goheadless: WindowProxy document access denied for unrelated browsing contexts")
+	}
+	page.frameMu.Lock()
+	defer page.frameMu.Unlock()
+	if target.detached || source.detached ||
+		!page.containsFrameLocked(page.mainFrame, target) ||
+		!page.containsFrameLocked(page.mainFrame, source) {
+		return nil, errors.New("goheadless: WindowProxy document access denied for detached frame")
+	}
+	if !sameOriginURL(source.origin, target.origin) {
+		return nil, errors.New("goheadless: cross-origin WindowProxy document access denied")
+	}
+	if target == page.mainFrame {
+		if page.document == nil {
+			return nil, errors.New("goheadless: target Frame has no active Document")
+		}
+		return page.document, nil
+	}
+	if target.document == nil {
+		return nil, errors.New("goheadless: target Frame has no active Document")
+	}
+	return target.document, nil
+}
+
 func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
 	if w.Closed() {
 		return errors.New("goheadless: WindowProxy target is detached")
