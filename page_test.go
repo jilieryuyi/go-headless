@@ -14734,11 +14734,6 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
 		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
 	}
-	// The final preventExtensions regression above clears Storage. Restore
-	// the two entries whose Go-side backing-store visibility is asserted below.
-	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
-		t.Fatalf("restore LocalStorage entries for Go-side verification: %v", err)
-	}
 	local, err := page.browserContext.LocalStorage(server.URL)
 	if err != nil { t.Fatal(err) }
 	if got, ok := local.GetItem("beta"); !ok || got != "two" { t.Fatalf("Go LocalStorage beta = %q, %v; want two, true", got, ok) }
@@ -14826,6 +14821,11 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		if got := fmt.Sprint(value); got != check.want {
 			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
 		}
+	}
+	// The final preventExtensions case clears Storage; restore the entries
+	// before verifying that JavaScript writes are visible through the Go API.
+	if _, err := page.Eval(context.Background(), `localStorage.setItem('alpha', 'one'); localStorage.setItem('0', 'zero')`); err != nil {
+		t.Fatalf("restore LocalStorage entries for Go-side verification: %v", err)
 	}
 	local, err := page.browserContext.LocalStorage(server.URL)
 	if err != nil { t.Fatal(err) }
