@@ -6278,3 +6278,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static inspection confirms the mixed-combinator fixture distinguishes a valid general-sibling predecessor from a same-position nonmatching sibling and reaches the memoized backtracking path. Runtime assertions remain unverified because the provided run stops at stale JavaScript compile diagnostics; no speculative production edits were made.
+
+
+## Stage 2883 — :has() mixed adjacent/general-sibling selector-list branches (2026-12-24)
+
+- [x] Locate `TestCSSHasMixedAdjacentAndGeneralSiblingBranches` in the existing `css_test.go`; retain it beside the other relative-region classification tests.
+- [x] Confirm the supplied run is blocked during package compilation by the recurring stale `javascript.go:459:9` and `:498:5` undefined-`err` diagnostics, before the target test executes.
+- [x] Re-fetch current `main/javascript.go`; the inspected source declares `rejectionHandlerErr` and `runtimeNotifierErr` at the corresponding code paths, confirming the supplied compiler locations do not match this source snapshot.
+- [x] Trace selector-list branches `+ .next > .target` and `~ .later > .target` through `matchesCSSHas` classification: both set sibling traversal, while the general-sibling branch enables scanning beyond the first following sibling.
+- [x] Trace candidate filtering: the adjacent branch is eligible only in the first following sibling's subtree; the general-sibling branch remains eligible in each later sibling subtree; each candidate is checked against its complete relative selector.
+- [x] Verify fixture expectations: `adjacent` matches through the immediate `.next` sibling, `general` matches through a later `.later` sibling, and `negative` has neither matching branch.
+- [x] Confirm no production defect is demonstrated by static inspection and no additional test file is warranted.
+- [ ] Synchronize the external runner to the exact current `main` commit and confirm the stale JavaScript compiler diagnostics disappear.
+- [ ] Run this focused mixed-branch test with `TestCSSHasPreclassifiedDescendantAndSiblingRegions`, `TestCSSHasSkipsIrrelevantCandidateRegions`, and leading-sibling regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static tracing confirms the adjacent and general-sibling branches are independently classified and remain eligible in their respective candidate regions. The supplied report does not execute the CSS assertions; runtime verification remains outstanding.
