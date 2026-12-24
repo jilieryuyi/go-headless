@@ -1,3 +1,15 @@
+## Stage 2723 — Enforce unforgiving selector-list semantics for CSS queries (2026-12-24)
+
+- [x] Treat the new `TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches` report as fresh evidence: stylesheet parsing was already strict, but `findCSSMatch` still used the forgiving top-level branch parser.
+- [x] Change `findCSSMatch` to call `parseCSSUnforgivingSelectorList`; any invalid or empty top-level branch now rejects the complete query selector list.
+- [x] Preserve forgiving behavior inside supported functional pseudo-classes such as `:is()` and `:where()`; strictness applies to the outer selector list, not nested forgiving functions.
+- [x] Update the contradictory legacy `TestFindCSSMatchRecoversValidTopLevelSelectorBranches` in the existing `css_test.go` to assert strict query behavior and valid-list matching. No new test file added.
+- [ ] Run focused selector tests, including `TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches`, `TestFindCSSMatchRejectsInvalidTopLevelSelectorBranches`, `TestCSSForgivingListsDiscardInvalidBranchesWithoutLosingSpecificityRules`, `TestCSSIsAndWhereKeepForgivingSelectorLists`, and the broader CSS query tests.
+- [ ] Reconcile the other seven failures from the reported total of eight; only three recent failures were supplied.
+
+**Implementation progress:** query selector-list strictness 100%; legacy conflicting test updated 100%; focused and full Go test verification 0%; remaining failure triage pending complete output.
+
+---
 ## Stage 2722 — Reconcile repeated pre-fix CSS failure report (2026-12-24)
 
 - [x] Re-read `main` HEAD and verify it is `6a9c42722c21ecbaffc63ca85a20bee3457a58a0`.
