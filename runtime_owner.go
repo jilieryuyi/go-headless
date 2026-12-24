@@ -145,11 +145,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		}
 		o.cleanupHandler = nil
 		// Cleanup executes on the Runtime owner goroutine just like request,
-		// wake, and completion callbacks. Keep the owner marked busy so DOM
-		// notifications produced during teardown are deferred to the host.
-		o.executing.Store(true)
-		_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
-		o.executing.Store(false)
+		// wake, and completion callbacks. Preserve the previous state so
+		// cleanup remains correct when invoked from another active callback.
+		_ = o.invokeCallbackWhileExecuting(func() { handler(runtime) })
 	}
 	defer cleanup()
 	if err := ctx.Err(); err != nil {
@@ -171,7 +169,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			}
 		}()
 		var initializeErr error
-		if callbackErr := invokePageRuntimeOwnerCallback(func() { initializeErr = initialize(runtime) }); callbackErr != nil {
+		// Initialization owns the Runtime just as ordinary requests do.
+		// Mark it active before installing host bindings so any reentrant
+		// Page notification is deferred until the owner is fully initialized.
+		if callbackErr := o.invokeCallbackWhileExecuting(func() { initializeErr = initialize(runtime) }); callbackErr != nil {
 			initializeErr = callbackErr
 		}
 		close(initializationFinished)
