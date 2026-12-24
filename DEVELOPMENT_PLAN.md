@@ -5436,3 +5436,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
 
 **Progress:** 70%. Static inspection matches the fixture's expected behavior: the first form and both of its radio members should be invalid; the independent form with a checked radio should be valid. The supplied log still fails before test execution due to stale local `javascript.go` references to undefined `err`. No CSS implementation change is justified by this compile-only report; local synchronization and runtime verification remain pending.
+
+
+## Stage 2826 — Verify disabled fieldset aggregate validity and first-legend exception (2026-12-24)
+
+- [x] Inspect `TestCSSFormAggregateValidityRespectsDisabledFieldsetAndLegendException` in the existing `css_validity_container_test.go`.
+- [x] Confirm the fixture covers a disabled fieldset's ordinary required descendant, a nested disabled fieldset's first-legend descendant still disabled by the outer fieldset, and a first-legend control exempt from its own disabled fieldset.
+- [x] Trace `isCSSDisabledByFieldset`: each disabled fieldset ancestor is evaluated independently; only a control within that fieldset's first direct legend is exempt from that ancestor. A further disabled ancestor can still disable it.
+- [x] Trace `isCSSConstraintValidationCandidate` and form aggregate evaluation: controls disabled by fieldset are excluded from constraint validation, while the first-legend exception remains a candidate and its empty required value invalidates its owning form.
+- [ ] Synchronize local checkout to latest `origin/main`, verify the parser constructor in `javascript.go` uses `ownerErr`, then run this target and neighboring disabled-fieldset validity tests.
+- [ ] Run the complete local Go test suite after targeted tests pass. Ignore CI results.
+
+**Progress:** 70%. Source inspection agrees with the expected outcomes: the form containing only disabled controls is valid; the form containing the first-legend required empty control is invalid; that exempt control is not disabled. The supplied log still fails during package compilation at stale local `javascript.go` undefined-`err` references, so this test has not run. No CSS change is justified by a compile-only report.
