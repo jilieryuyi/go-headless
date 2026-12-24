@@ -7431,10 +7431,28 @@ func TestPageEvalElementPrependAndReplaceChild(t *testing.T) {
 			try { fn(); return false; }
 			catch (error) { return error instanceof TypeError; }
 		};
-		if (!expectTypeError(() => root.prependChild()) ||
-			!expectTypeError(() => root.prependChild(null)) ||
-			!expectTypeError(() => root.replaceChild(document.createElement("i"))) ||
-			!expectTypeError(() => root.replaceChild({}, root.firstElementChild))) return false;
+		const invalid = [
+			() => root.prependChild(),
+			() => root.prependChild(null),
+			() => root.prependChild(undefined),
+			() => root.prependChild(true),
+			() => root.prependChild(Symbol("child")),
+			() => root.prependChild(() => {}),
+			() => root.replaceChild(document.createElement("i")),
+			() => root.replaceChild({}, root.firstElementChild),
+			() => root.replaceChild(null, root.firstElementChild),
+			() => root.replaceChild(Symbol("child"), root.firstElementChild),
+			() => root.replaceChild(() => {}, root.firstElementChild),
+			() => root.replaceChild(document.createElement("i"), null),
+			() => root.replaceChild(document.createElement("i"), undefined),
+			() => root.replaceChild(document.createElement("i"), "child"),
+			() => root.replaceChild(document.createElement("i"), true),
+			() => root.replaceChild(document.createElement("i"), Symbol("child")),
+			() => root.replaceChild(document.createElement("i"), () => {}),
+		];
+		if (!invalid.every(expectTypeError) ||
+			root.childElementCount !== 1 ||
+			root.firstElementChild.id !== "existing") return false;
 		const first = document.createElement("section");
 		first.id = "first";
 		const prepended = root.prependChild(first);
