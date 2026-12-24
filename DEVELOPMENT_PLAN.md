@@ -5354,7 +5354,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2819 — Verify aggregate form validity with a checked radio-group member (2026-12-24)
 
-- [x] Confirm current `main` is `05264b88c74101056f0d44441434a5a475f50884`; `javascript.go` lines 460 and 499 use the scoped `ownerErr` binding, so the reported undefined-`err` diagnostics do not describe this revision.
+- [x] Confirm the inspected `main` revision (`05264b88c74101056f0d44441434a5a475f50884`, subsequently advanced by this plan update) uses the scoped `ownerErr` binding in `javascript.go`; the reported undefined-`err` diagnostics do not describe that source.
 - [x] Locate the exact regression test in the existing `css_validity_container_test.go` file (not `css_test.go`); keep related aggregate-validity tests together without adding a file.
 - [x] Trace form aggregate validity through `isCSSAggregateValidityContainerInvalid`, `cssRadioFormOwner`, `isCSSRadioGroupMissingValue`, and `isCSSStaticallyValidControl`: an enabled required radio member is satisfied when any same-name radio with the same form owner is checked.
 - [x] Confirm the test fixture includes required, checked, and peer radios in one form and asserts the form and all group members are valid.
@@ -5362,3 +5362,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent aggregate-validity and radio-group tests, then the full local Go suite. Ignore CI results.
 
 **Progress:** 65%. The reported failure is still a compile-stage result from a checkout that does not include the already-committed `ownerErr` correction; the target test and the checked-radio aggregate logic are present on current `main`. No speculative implementation change was made. Local Go execution remains pending.
+
+
+## Stage 2820 — Verify form validity follows an explicit form owner over DOM ancestry (2026-12-24)
+
+- [x] Reconcile the reported failure with the current `main` head `42fd202963743835955fa80b9b97720620ccf5f5`; `javascript.go` uses `ownerErr` at the reported constructor site, so the local build log is from a stale checkout and does not reach the CSS test.
+- [x] Locate `TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor` in the existing `css_validity_container_test.go` file; keep this regression with the aggregate form-validity tests.
+- [x] Audit the fixture: a required control nested under `ancestor-form` explicitly names `explicit-owner`, while another required control is externally associated with that same owner. The ancestor form must remain valid, the explicit owner invalid, and the unrelated form valid.
+- [x] Trace `cssRadioFormOwner` and `isCSSAggregateValidityContainerInvalid`: an explicit `form` attribute takes precedence over ancestor lookup, and form aggregation scans the tree root while including only controls whose resolved owner is the form being evaluated.
+- [ ] Sync local checkout to current `main` and rerun `go test -count=1 -run='^TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent form aggregate-validity and explicit-owner tests, then the full local Go suite. Ignore CI results.
+
+**Progress:** 70%. Source inspection confirms that the existing ownership resolution and form aggregation paths implement the explicit-owner-over-ancestor rule, and the regression is already colocated with related tests. No speculative CSS change was made because the supplied process failed during compilation before reaching the test. Local synchronization and Go test execution remain pending.
