@@ -6294,3 +6294,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static tracing confirms the adjacent and general-sibling branches are independently classified and remain eligible in their respective candidate regions. The supplied report does not execute the CSS assertions; runtime verification remains outstanding.
+
+
+## Stage 2884 — :has() mixed descendant/general-sibling :scope branches (2026-12-24)
+
+- [x] Locate `TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches` in the existing `css_test.go`; keep it with the adjacent mixed-region selector-list regressions.
+- [x] Confirm the supplied command fails before test execution with the recurring stale `javascript.go:459:9` and `:498:5` undefined-`err` compile diagnostics.
+- [x] Re-fetch current `main/javascript.go`; inspect the corresponding owner initialization and confirm the declared identifiers are `ownerErr`, `storageErr`, and scoped `err`, not the reported undefined references.
+- [x] Trace `:has(:scope .deep, :scope ~ .later)`: descendant and general-sibling branches are classified into separate candidate regions; the descendant branch is evaluated within the anchor subtree, and the general-sibling branch scans following sibling subtrees.
+- [x] Verify explicit `:scope` remains bound to the anchor through `matchesCSSRelativeCompound` / `rewriteCSSRelativeScope`, including nested matching of the relative selector parts.
+- [x] Verify the four fixtures cover both branches matching, descendant-only, general-sibling-only, and neither; verify serialization/reparse preserves matching for all positive fixtures.
+- [x] Verify computed-style assertions check declarations from the mixed selector against each matching fixture.
+- [ ] Synchronize the external runner to the exact current `main` commit and confirm the stale JavaScript compile diagnostics disappear.
+- [ ] Run this focused test with adjacent mixed descendant/sibling, mixed adjacent/general-sibling, and relative-scope regressions locally.
+- [ ] Run the complete local Go test suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static inspection confirms branch-region classification, explicit `:scope` anchoring, selector serialization round-trip, and fixture coverage. The supplied report never executes the CSS assertions because compilation stops on stale JavaScript diagnostics; runtime verification remains outstanding and no speculative production change was made.
