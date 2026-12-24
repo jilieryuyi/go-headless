@@ -43,7 +43,8 @@
 - [x] Add `page_test.go` coverage for successful same-origin owner-thread selector snapshots and cross-origin rejection.
 - [x] Verify that selector snapshots reject prior Document generations after child navigation and reject detached child Frames.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout; ignore all CI results.
-- [ ] Run focused and full Go tests after child owner-thread snapshot API changes; ignore all CI results.
+- [x] Correct the closed-Page regression assertion to receive all three values returned by `DocumentSnapshotFor`, after the user's full-suite build reported an assignment-arity compile error.
+- [ ] Re-run focused and full Go tests after the compile fix; ignore all CI results.
 
 **Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with navigation, cross-origin, stale-generation, and detach regression coverage 95%; parent-Runtime `contentDocument` wrapper integration, post-change test verification remains pending. No cross-Runtime JS values are exposed.
 
