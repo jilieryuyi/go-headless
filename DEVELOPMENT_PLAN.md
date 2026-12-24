@@ -2,6 +2,7 @@
 
 - [x] Replace blanket rejection of non-configurable data properties with materialization on the ordinary Proxy target.
 - [x] Preserve completed value/writable/enumerable/configurable attributes for subsequent own-property descriptor queries.
+- [x] Preserve omitted descriptor fields when promoting an existing Storage-backed key, then remove it from the backing area to avoid duplicate own keys.
 - [x] Keep materialized properties visible to own-key enumeration and ordinary target-backed get/set/delete behavior.
 - [x] Add regression coverage for descriptor fidelity, own-key visibility, rejected deletion, read-only assignment, and separation from the Storage backing area in existing `page_test.go`.
 - [ ] Await user-local focused Storage test verification; tests have not been executed in this environment.
