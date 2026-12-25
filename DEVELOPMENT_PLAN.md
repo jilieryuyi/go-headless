@@ -7735,6 +7735,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; no new test file.
 - [x] Commit a fresh great-grandchild Document and Runtime while an ancestor candidate is pending, then force that ancestor candidate's HTTP transport to fail.
 - [x] Start and cancel a subsequent ancestor replacement; assert both failure/cancellation paths leave all four Frames attached, committed ancestor snapshots and parent links unchanged, and the great-grandchild's exact Document/URL, parser session, Runtime owner, and cancellation handle intact.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the updated `main`; ignore all CI results.
+
+**Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including the ancestor transport-failure-then-replacement-cancellation regression. This validation status is based on the user's explicit test result; CI results are ignored.
+
+**Test commit:** `d0b6293297c7bc1b3d0e219fa0c4b98a745ef63a`.
+
+
+## Stage 2979 — Preserve committed great-grandchild Runtime when a superseded replacement candidate fails at transport (2026-12-25)
+
+- [ ] Add `TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the related superseded ancestor navigation regressions in `page_test.go`; do not create a new test file.
+- [ ] Start an ancestor candidate, supersede it with a replacement, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
+- [ ] Fail the replacement candidate's HTTP transport and assert the original candidate's cancellation and replacement failure leave all four Frames attached, committed snapshots and parent links unchanged, and the great-grandchild's Document/URL, parser session, Runtime owner, and cancellation handle intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; validation of this newly added test is pending. The user's reported full-suite success preceded this code change and is not counted as validation.
+**Progress:** 0%. Planned; implementation and validation have not started.
