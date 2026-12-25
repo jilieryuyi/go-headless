@@ -18322,7 +18322,7 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		case "/parent":
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 		case "/child":
-			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><img src=\"/inline.png\"><img src=\"/broken.png\"><p>background</p></body></html>"))
+			_, _ = w.Write([]byte("<html><head><link rel=\"stylesheet\" href=\"/child.css\"></head><body><img src=\"/inline.png\"><img src=\"/broken.png\"><img src=\"/invalid.png\"><p>background</p></body></html>"))
 		case "/child.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = w.Write([]byte("p { background-image: url('/background.png'); }"))
@@ -18333,6 +18333,10 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		case "/broken.png":
 			imageRequests.Add(1)
 			http.Error(w, "missing image", http.StatusNotFound)
+		case "/invalid.png":
+			imageRequests.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte("not a valid PNG"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -18359,12 +18363,12 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
 	}
-	if got := imageRequests.Load(); got != 3 {
-		t.Fatalf("child image requests = %d, want 3", got)
+	if got := imageRequests.Load(); got != 4 {
+		t.Fatalf("child image requests = %d, want 4", got)
 	}
 	observed := make(map[string]int, len(observedRequests))
 	for _, path := range observedRequests { observed[path]++ }
-	for _, path := range []string{"/child", "/child.css", "/inline.png", "/broken.png", "/background.png"} {
+	for _, path := range []string{"/child", "/child.css", "/inline.png", "/broken.png", "/invalid.png", "/background.png"} {
 		if observed[path] != 1 {
 			t.Fatalf("OnRequest observed %q %d times; all child resource requests: %v", path, observed[path], observedRequests)
 		}
@@ -18381,12 +18385,23 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	if decoded := doc.backgroundImageResourcesSnapshot()[paragraph.node]; len(decoded) != 1 {
 		t.Fatalf("child background image layers = %d, want 1", len(decoded))
 	}
-	if got := len(child.Resources()); got != 5 {
-		t.Fatalf("child loaded resource snapshots = %d, want document + stylesheet + 3 image responses (5)", got)
+	if got := len(child.Resources()); got != 6 {
+		t.Fatalf("child loaded resource snapshots = %d, want document + stylesheet + 4 image responses (6)", got)
 	}
 	resourceErrors := child.ResourceErrors()
-	if len(resourceErrors) != 1 || !strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 404") {
-		t.Fatalf("child resource errors = %v, want one HTTP 404 image error", resourceErrors)
+	if len(resourceErrors) != 2 {
+		t.Fatalf("child resource errors = %v, want HTTP and decode failures", resourceErrors)
+	}
+	var sawHTTPFailure, sawDecodeFailure bool
+	for _, resourceErr := range resourceErrors {
+		sawHTTPFailure = sawHTTPFailure || strings.Contains(resourceErr.Error(), "unexpected HTTP status 404")
+		sawDecodeFailure = sawDecodeFailure || strings.Contains(resourceErr.Error(), "decode child frame image")
+	}
+	if !sawHTTPFailure || !sawDecodeFailure {
+		t.Fatalf("child resource errors = %v, want HTTP 404 and image decode failures", resourceErrors)
+	}
+	if got := doc.QuerySelector("p"); got == nil || got.TextContent() != "background" {
+		t.Fatal("recoverable image failures prevented unaffected child document content from committing")
 	}
 }
 
