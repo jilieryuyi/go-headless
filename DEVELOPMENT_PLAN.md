@@ -24541,3 +24541,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 65%. Commit `14feb1b6cc9ef7d92280ac1a9570a133f75df4fd` adds a deterministic overlapping-shutdown regression. It verifies neither owner returns while Page cleanup is blocked, then releases the Page lock and checks both close operations complete and the context completion signal is closed. The Stage 3578 full-suite pass is recorded separately and does not validate this new test. No local test execution is claimed; CI results are excluded.
 
 **Acceptance:** Browser.Close and BrowserContext.Close may overlap on the same owned Page without deadlock, premature completion, or an unclosed BrowserContext completion signal.
+
+
+## Stage 3580 — Cover Browser-first overlapping shutdown
+
+- [x] Inspect Browser.Close and BrowserContext.Close coordination and identify the untested reverse start order.
+- [x] Add `TestBrowserContextCloseWaitsForConcurrentBrowserClose` to the existing `page_test.go`; hold Page cleanup, start Browser.Close first, then call BrowserContext.Close and assert both wait for cleanup completion.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run focused Browser/BrowserContext/Page shutdown tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** 70%. The regression covers the complementary ordering to Stage 3579: Browser.Close first publishes the Browser and context closing signals while Page.Close is held at its JavaScript lock; a subsequent BrowserContext.Close must wait for the Browser-owned context completion signal. After releasing Page cleanup, both calls must return, both completion channels must be closed, and the Page must be closed. The test is added to the existing module test file; no new test file is introduced. Local Go execution is unavailable in the current environment and is not claimed. CI results are excluded.
+
+**Acceptance:** Browser-first and context-first overlapping shutdown both complete without premature return, deadlock, or an unclosed completion signal.

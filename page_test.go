@@ -41194,3 +41194,96 @@ func TestBrowserCloseWaitsForConcurrentBrowserContextClose(t *testing.T) {
 		t.Fatal("overlapping close operations returned before Page shutdown completed")
 	}
 }
+
+
+// Stage 3580: Browser.Close starts first; BrowserContext.Close joins its
+// in-flight cleanup and must wait for the Browser-owned completion signal.
+func TestBrowserContextCloseWaitsForConcurrentBrowserClose(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Page.Close cannot finish while this lock is held, giving the test a
+	// deterministic window in which the context close signal is still open.
+	page.jsMu.Lock()
+	var unlockOnce sync.Once
+	unlockPage := func() { unlockOnce.Do(page.jsMu.Unlock) }
+	defer unlockPage()
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	var browserCloseDone, contextCloseDone <-chan struct{}
+	for {
+		browser.mu.Lock()
+		browserClosed := browser.closed
+		browserCloseDone = browser.closeDone
+		browser.mu.Unlock()
+
+		browserContext.mu.Lock()
+		contextClosed := browserContext.closed
+		contextCloseDone = browserContext.closeDone
+		browserContext.mu.Unlock()
+
+		if browserClosed && browserCloseDone != nil && contextClosed && contextCloseDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Browser.Close did not publish Browser and BrowserContext closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	contextClose := make(chan error, 1)
+	go func() { contextClose <- browserContext.Close() }()
+
+	select {
+	case err := <-contextClose:
+		t.Fatalf("BrowserContext.Close returned before Browser-owned Page cleanup: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	select {
+	case err := <-browserClose:
+		t.Fatalf("Browser.Close returned before its Page cleanup was released: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	unlockPage()
+	for name, done := range map[string]<-chan error{
+		"Browser.Close":        browserClose,
+		"BrowserContext.Close": contextClose,
+	} {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("%s did not finish after Page cleanup was released", name)
+		}
+	}
+
+	for name, done := range map[string]<-chan struct{}{
+		"Browser":        browserCloseDone,
+		"BrowserContext": contextCloseDone,
+	} {
+		select {
+		case <-done:
+		default:
+			t.Errorf("%s close returned before its completion signal was closed", name)
+		}
+	}
+	if !page.isClosed() {
+		t.Fatal("Browser.Close returned before Page shutdown completed")
+	}
+}
