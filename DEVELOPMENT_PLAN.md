@@ -19742,8 +19742,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit the ordering of response Body detachment and custom `io.ReadCloser.Close` execution.
 - [x] Add a reentrant Close regression test that checks the Body is already nil and attempts cleanup again from inside Close.
-- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The existing cleanup helper detaches the Body before invoking custom Close code. A regression test now verifies this ordering and proves a reentrant cleanup cannot trigger a second Close. Local validation is pending.
+**Status:** COMPLETED (100%). The existing cleanup helper detaches the Body before invoking custom Close code. The regression test verifies this ordering and proves a reentrant cleanup cannot trigger a second Close. The user confirms the full local test suite passes.
 
 **Acceptance:** During a custom Body.Close callback, the owning response no longer exposes that Body, and reentrant cleanup does not close it again.
+
+## Stage 3233 — Preserve exactly-once cleanup when Body.Close returns an error
+
+- [x] Audit the cleanup helper's handling of `io.ReadCloser.Close` errors.
+- [x] Add regression coverage proving the Body is detached and a failed Close is not retried by subsequent cleanup.
+- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (75%). Cleanup intentionally ignores Close errors because it is a best-effort release path with no error return channel. The new test ensures an error does not leave the Body attached or cause a second Close attempt. Local validation is pending.
+
+**Acceptance:** A Body whose Close returns an error is still detached, and repeated cleanup never retries the same Close operation.
