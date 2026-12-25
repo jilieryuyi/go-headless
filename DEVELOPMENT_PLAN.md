@@ -7983,6 +7983,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review child-frame parser-script execution error paths and existing script-failure tests; a script executor error aborts the candidate and closes its uncommitted Runtime.
 - [x] Add a focused regression beside the existing child-frame external-script tests in `page_test.go`; no new test file.
 - [x] Verify a candidate script execution failure leaves the committed Document, parser session/Runtime owner, URL, and DOM state unchanged.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; the user reports that the full suite passed. Ignore all CI results.
+
+**Progress:** 100%. The user reports that the full local `go test ./... -json -timeout=300s` suite passed with the injected script-executor failure regression included.
+
+
+## Stage 3003 — Cancel a superseded child candidate during parser-script execution (2026-12-25)
+
+- [ ] Review child navigation sequence cancellation and parser-script executor lifecycle.
+- [ ] Add a regression beside existing child navigation supersession tests in `page_test.go`; do not create a new test file.
+- [ ] Block the first candidate inside parser-script execution, start a replacement navigation, and verify the first candidate exits while only the replacement Document/Runtime/URL/DOM commits.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 75%. The injected script-executor failure regression is committed. Local focused and full-suite verification is pending.
+**Progress:** 0%. Scope selected to cover supersession after resource preparation has completed and parser-script execution is in flight; implementation and runtime verification are pending.
