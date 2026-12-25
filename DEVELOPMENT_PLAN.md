@@ -22111,11 +22111,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3417 — Preserve notifier replacement across stale callback completion
 
-- [ ] Add a regression that blocks a callback captured from the old notifier, replaces the notifier, and triggers the replacement while async work is pending.
-- [ ] Verify the old callback's later panic does not clear or overwrite the replacement notifier.
-- [ ] Verify later enqueues continue to invoke the replacement notifier and all queued jobs execute exactly once.
+- [x] Add a regression that blocks a callback captured from the old notifier, replaces the notifier, and triggers the replacement while async work is pending.
+- [x] Verify the old callback's later panic does not clear or overwrite the replacement notifier.
+- [x] Verify later enqueues continue to invoke the replacement notifier and all queued jobs execute exactly once.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. Enqueue snapshots the currently registered callback under `asyncJobsMu` and invokes that snapshot after unlocking. A callback already in flight must not interfere with a notifier installed afterward, even if the old callback panics.
+**Progress:** 75%. Commit `f0103ea` adds `TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic`. The test holds an old callback in flight, installs a replacement (including the immediate pending-work notification), enqueues additional work, then releases the old callback to panic. It verifies the replacement still receives a later notification and all three jobs drain exactly once. Validation of this new regression is pending.
 
 **Acceptance:** Completion or panic of an old in-flight callback does not mutate the current notifier registration; the replacement continues receiving future notifications.
