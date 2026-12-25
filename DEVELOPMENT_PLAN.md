@@ -19330,10 +19330,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the non-empty `Certificate.Raw` fast path and its parse-failure fallback.
 - [x] Add `TestCloneCertificateSnapshotFallsBackForInvalidRawDER` to verify malformed DER does not discard synthetic metadata.
 - [x] Verify raw bytes, serial number, DNS names, and distinguished-name slices are detached from the source.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Added a regression test for malformed non-empty DER, confirming the clone falls back to field-wise snapshotting and independently copies mutable values. Test commit: `4653f0b`. Local validation is pending.
+**Status:** COMPLETED (100%). Added a regression test for malformed non-empty DER, confirming the clone falls back to field-wise snapshotting and independently copies mutable values. Test commit: `4653f0b`. The user confirms the full local test suite passes.
 
 **Acceptance:** Invalid DER does not cause synthetic certificate metadata to be lost or retain mutable aliases; the fallback preserves values and snapshot isolation.
+
+
+## Stage 3197 — Verify valid DER certificate snapshot parsing and detachment
+
+- [x] Add `TestCloneCertificateSnapshotParsesAndDetachesValidRawDER` using a generated self-signed ECDSA certificate.
+- [x] Verify parsed certificate metadata remains intact and cloned Raw DER storage is independent.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Added a valid-DER regression test to the existing `page_pipeline_test.go` file. It verifies the parse-based path retains certificate values and detaches the DER byte slice. Test commit: `8c5a2ea`. Local validation is pending.
+
+**Acceptance:** Valid DER snapshots preserve parsed certificate metadata and never share the source DER backing array.
 
 
