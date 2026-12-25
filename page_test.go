@@ -34257,3 +34257,33 @@ func TestPageRuntimeOwnerConcurrentParentCancellationRetainsExplicitCloseCaller(
 		t.Fatalf("closed error after repeated close = %q, want %q", got, closeErr)
 	}
 }
+
+
+func closePageRuntimeOwnerFromLocationTestHelper(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerCloseAttributionIncludesSourceLocation(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 352, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closePageRuntimeOwnerFromLocationTestHelper(owner)
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	message := closeErr.Error()
+	if !strings.Contains(message, "closePageRuntimeOwnerFromLocationTestHelper") {
+		t.Fatalf("closed error = %q, want first close caller function", message)
+	}
+	if !strings.Contains(message, "page_test.go:") {
+		t.Fatalf("closed error = %q, want first close caller source file and line", message)
+	}
+
+	owner.close()
+	if got := owner.closedError().Error(); got != message {
+		t.Fatalf("closed error after repeated close = %q, want stable source attribution %q", got, message)
+	}
+}
