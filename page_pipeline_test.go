@@ -16596,6 +16596,47 @@ func TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey(t *testing
 }
 
 
+func TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys(t *testing.T) {
+	tests := []struct {
+		name string
+		key  any
+		want string
+	}{
+		{name: "RSA", key: (*rsa.PublicKey)(nil), want: "*rsa.PublicKey"},
+		{name: "ECDSA", key: (*ecdsa.PublicKey)(nil), want: "*ecdsa.PublicKey"},
+		{name: "Ed25519", key: ed25519.PublicKey(nil), want: "ed25519.PublicKey"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: tt.key})
+			if cloned == nil {
+				t.Fatal("cloneCertificateSnapshot returned nil")
+			}
+			if cloned.PublicKey == nil {
+				t.Fatal("typed nil public key lost its dynamic type")
+			}
+			if got := fmt.Sprintf("%T", cloned.PublicKey); got != tt.want {
+				t.Fatalf("public key dynamic type = %q, want %q", got, tt.want)
+			}
+			switch key := cloned.PublicKey.(type) {
+			case *rsa.PublicKey:
+				if key != nil {
+					t.Fatal("RSA public key should remain typed nil")
+				}
+			case *ecdsa.PublicKey:
+				if key != nil {
+					t.Fatal("ECDSA public key should remain typed nil")
+				}
+			case ed25519.PublicKey:
+				if key != nil {
+					t.Fatal("Ed25519 public key should remain nil")
+				}
+			}
+		})
+	}
+}
+
+
 func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
