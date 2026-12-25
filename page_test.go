@@ -1080,6 +1080,54 @@ func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
 	}
 }
 
+func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="left"><iframe id="moving"></iframe><iframe id="staying"></iframe></div><div id="right"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	value, err := page.Eval(context.Background(), `(() => {
+		globalThis.movingElement = document.getElementById("moving");
+		globalThis.stayingElement = document.getElementById("staying");
+		globalThis.movingWindow = movingElement.contentWindow;
+		globalThis.stayingWindow = stayingElement.contentWindow;
+		return JSON.stringify([movingWindow.closed, stayingWindow.closed]);
+	})()`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[false,false]` { t.Fatalf("initial WindowProxy state = %s, want [false,false]", got) }
+	initial := page.MainFrame().Children()
+	if len(initial) != 2 { t.Fatalf("initial Frame tree has %d children, want two", len(initial)) }
+	movingFrame, stayingFrame := initial[0], initial[1]
+	movingElement, stayingElement := movingFrame.Element(), stayingFrame.Element()
+	if movingElement == nil || stayingElement == nil { t.Fatal("initial iframe Frame has no owner Element") }
+	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(movingElement); true`); err != nil {
+		t.Fatalf("move first iframe to other container: %v", err)
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify([
+		movingElement.contentWindow === movingWindow, movingWindow.closed,
+		stayingElement.contentWindow === stayingWindow, stayingWindow.closed,
+		movingElement.parentElement.id, stayingElement.parentElement.id
+	])`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != `[true,false,true,false,"right","left"]` {
+		t.Fatalf("WindowProxy state after sibling-preserving move = %s, want [true,false,true,false,\"right\",\"left\"]", got)
+	}
+	moved := page.MainFrame().Children()
+	if len(moved) != 2 || moved[0] != stayingFrame || moved[1] != movingFrame {
+		t.Fatalf("move changed Frame generations or order: got %d children, staying retained=%t, moving retained=%t", len(moved), len(moved) == 2 && moved[0] == stayingFrame, len(moved) == 2 && moved[1] == movingFrame)
+	}
+	if stayingFrame.IsDetached() || stayingFrame.Parent() != page.MainFrame() || stayingFrame.Element() != stayingElement {
+		t.Fatal("unmoved sibling Frame lost attachment or canonical Element identity")
+	}
+	if movingFrame.IsDetached() || movingFrame.Parent() != page.MainFrame() || movingFrame.Element() != movingElement {
+		t.Fatal("moved Frame lost attachment or canonical Element identity")
+	}
+}
 func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<html><body><iframe id="first"></iframe><iframe id="second"></iframe></body></html>`)
