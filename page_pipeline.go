@@ -377,9 +377,14 @@ func cloneTLSConnectionState(source *tls.ConnectionState) *tls.ConnectionState {
 
 // closeResourceResponseBody releases the reader owned by a ResourceResponse.
 func closeResourceResponseBody(response *ResourceResponse) {
-	if response != nil && response.Response != nil && response.Response.Body != nil {
-		_ = response.Response.Body.Close()
+	if response == nil || response.Response == nil || response.Response.Body == nil {
+		return
 	}
+	// Detach before closing so repeated cleanup (including duplicate
+	// references to the same response) cannot close the reader twice.
+	body := response.Response.Body
+	response.Response.Body = nil
+	_ = body.Close()
 }
 
 // closeResourceResponses releases resources retained by an abandoned candidate.
