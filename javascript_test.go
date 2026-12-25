@@ -4444,6 +4444,37 @@ func TestQueueMicrotaskExceptionDoesNotStopFollowingJobs(t *testing.T) {
 	}
 }
 
+
+// Stage 3594: Window error listeners may enqueue microtasks without
+// disturbing the FIFO order of jobs already queued at the checkpoint.
+func TestQueueMicrotaskErrorListenerEnqueuesMicrotaskAfterExistingJobs(t *testing.T) {
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+
+	if _, err := runtime.RunString(`
+		globalThis.microtaskOrder = [];
+		window.addEventListener("error", () => {
+			microtaskOrder.push("error");
+			queueMicrotask(() => microtaskOrder.push("queued-by-error-listener"));
+		});
+		queueMicrotask(() => { throw new Error("checkpoint ordering failure") });
+		queueMicrotask(() => microtaskOrder.push("already-queued"));
+	`); err != nil { t.Fatalf("schedule microtasks: %v", err) }
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	if got := runtime.Get("microtaskOrder").String(); got != "error,already-queued,queued-by-error-listener" {
+		t.Fatalf("microtask order = %q, want error,already-queued,queued-by-error-listener", got)
+	}
+}
+
 // Stage 3589: ordinary queueMicrotask exceptions dispatch cancelable Window
 // ErrorEvents and support both addEventListener and the onerror handler.
 func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
