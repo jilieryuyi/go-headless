@@ -21958,12 +21958,3 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** Concurrent signal and close operations complete without deadlock or panic; once close returns, no subsequent signal invokes the detached callback. Focused and full local Go test suites pass.
 
-- [x] Add `TestBrowserEventLoopCoalescesBurstRuntimeNotifications` to the existing `javascript_test.go` module test file.
-- [x] Send a burst of 32 notifications before waiting and verify it yields one successful wake.
-- [x] Verify a subsequent wait times out rather than consuming a stale duplicate wake.
-- [x] Verify a fresh notification wakes the next wait successfully across 64 iterations.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the commit containing this test.
-
-**Progress:** 75%. Commit `7dce57f` adds a regression for the capacity-one wake channel's coalescing contract. The test distinguishes a pending-work signal from a notification counter: a pre-wait burst must leave exactly one consumable wake, with no stale duplicate after it is consumed. Local verification is pending.
-
-**Acceptance:** A burst of Runtime notifications coalesces to one wake; consuming it leaves no duplicate signal, and a later independent notification remains deliverable. The focused and full local Go test suites pass.
