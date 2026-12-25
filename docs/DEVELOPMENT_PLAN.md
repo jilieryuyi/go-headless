@@ -233,3 +233,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Narrowed recoverable exception conversion to the built-in `headlessJSScriptExecutor`. Errors returned by injected/custom ScriptExecutor implementations remain fatal, preserving host-side failure and navigation-cancellation contracts.
 - Candidate script diagnostics now append only after successful JavaScript execution; a script that threw is still marked as attempted in the parser session to prevent accidental re-execution.
 - Validation remains pending for the current Stage 3591 head.
+
+## Stage 3591 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the checkout containing Stage 3591 classic-script error reporting.
+- The report predates Stage 3592's external-script regression additions; it is not a test result for the current head.
+
+## Stage 3592 — External classic-script exception and listener isolation regressions
+
+- [x] Add a real HTTP-served external classic script that throws a JavaScript exception.
+- [x] Verify the exception dispatches a Window `error` event with the external script diagnostic.
+- [x] Verify the failed external script does not abort navigation or prevent the following parser script from executing.
+- [x] Verify the error listener's queued Microtask executes at the failed script task checkpoint.
+- [x] Verify a throwing error-event listener is isolated, does not recursively dispatch another global error event, and does not block other listeners/parser progress.
+- [x] Verify the parser session marks the external script node attempted.
+- [ ] Run the focused external-script regression and full Go test suite against the Stage 3592 commits.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** The external classic-script path is now covered with an HTTP integration test. The test exercises fetch, parser-blocking execution, Window error dispatch, cancellation, error-listener Microtask ordering, listener exception isolation, and subsequent parser progress. It asserts that the global error event is dispatched exactly once even when another error listener throws. The latest user-reported full-suite PASS applies to Stage 3591 and predates this Stage 3592 test addition. No local Go test or CI result is claimed.
+
+## Next execution slice
+
+- Preserve JavaScript exception source metadata through the script execution boundary so `ErrorEvent.filename`, `lineno`, `colno`, and `error` can carry structured source information instead of placeholders/stringified errors.
+- Add tests for external-script source URLs and inline-script source locations, including syntax errors and runtime exceptions.
+- Review script exception classification for Goja compile/runtime errors versus owner cancellation, execution timeout, and resource-budget failures.
+- Then inspect Promise rejection lifecycle and ordinary callback exceptions for consistent error reporting and bounded diagnostics.
