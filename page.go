@@ -1233,10 +1233,11 @@ func executeChildFrameParserScripts(
 				if ctx.Err() != nil {
 					return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
 				}
-				if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, fetchErr); reportErr != nil {
-					return resources, reportErr
-				}
-				continue
+				// A parser-blocking external script is part of this child
+				// navigation's ordered parse transaction. A transport failure
+				// must abort the candidate before it can replace the committed
+				// Document and retire descendant Frames.
+				return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", record.SourceURL.Redacted(), fetchErr)
 			}
 			resources = append(resources, fetched.resource)
 			var sourceURL string
