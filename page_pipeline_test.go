@@ -177,6 +177,54 @@ func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest,
 	return f(ctx, request, maxBytes, budget)
 }
 
+type closeTrackingResourceBody struct {
+	*bytes.Reader
+	closeCalls int
+}
+
+func (body *closeTrackingResourceBody) Close() error {
+	body.closeCalls++
+	return nil
+}
+
+func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		fetchErr error
+	}{
+		{name: "snapshot success"},
+		{name: "response returned with error", fetchErr: errors.New("fetch failed")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			const payload = "snapshot response body"
+			body := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(payload))}
+			response := &ResourceResponse{
+				Body: []byte(payload),
+				Response: &http.Response{Body: body},
+			}
+			fetcher := resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+				return response, test.fetchErr
+			})
+			got, err := fetchResource(context.Background(), fetcher, ResourceRequest{}, 128, NewResourceBudget(128))
+			if test.fetchErr != nil {
+				if !errors.Is(err, test.fetchErr) { t.Fatalf("fetch error = %v, want %v", err, test.fetchErr) }
+				if got != nil { t.Fatalf("fetch result = %#v, want nil on error", got) }
+			} else {
+				if err != nil { t.Fatalf("fetchResource: %v", err) }
+				if got == nil || got.Response == nil || got.Response.Body == nil {
+					t.Fatal("successful fetch did not retain an independent response body")
+				}
+				retained, readErr := io.ReadAll(got.Response.Body)
+				if readErr != nil { t.Fatalf("read retained response body: %v", readErr) }
+				if string(retained) != payload { t.Fatalf("retained body = %q, want %q", retained, payload) }
+			}
+			if body.closeCalls != 1 {
+				t.Errorf("fetcher-owned response body Close calls = %d, want 1", body.closeCalls)
+			}
+		})
+	}
+}
+
 func TestFetchResourceIsolatesMutableRequestMetadata(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original")
 	if err != nil { t.Fatal(err) }
