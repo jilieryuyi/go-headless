@@ -1186,3 +1186,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO — INTEGRATION RACE COVERAGE NOT YET IMPLEMENTED
 
 **Rationale:** Stages 3646 and 3647 now have user-reported full-suite validation. They cover queued completion draining and ordered owner retirement under controlled scheduling. The next useful lifecycle gate is the boundary between concurrent completion publication and Page.Close's per-owner completion fence, so that accepted/rejected publication semantics are verified at the Page integration level rather than only by Runtime Owner unit tests. CI is excluded.
+## Stage 3649 — Stabilize Runtime Owner close-caller attribution
+
+- [x] Replace function-name stack filtering with an exact runtime.Callers skip depth.
+- [x] Prevent the caller-capture helper and Runtime Owner close entry points from being inlined so the stack depth remains stable.
+- [x] Preserve the external caller frame for both direct helper calls and concurrent goroutine Close calls in an independent Go probe.
+- [ ] Run the three reported close-attribution regressions repeatedly on the exact updated main head.
+- [ ] Run go test ./... -json -timeout=300s and inspect all failures, including those omitted from the retained tail.
+
+**Status:** IMPLEMENTATION COMMITTED — PROJECT VALIDATION PENDING
+
+**Progress:** The latest user-reported full-suite run regressed with nine failures. The three visible failures all concern close-caller attribution: a direct helper call was attributed to the enclosing test function, while concurrent Close tests recorded runtime.goexit. The previous frame-name filtering depended on compiler/inlining behavior. Commit b303fa0 changes capture to runtime.Callers(3) and adds //go:noinline to the capture helper, requestClose, and close; commit 5a177e9 removes the now-unused strings import. An independent Go 1.23.2 probe verified that a helper call records the helper and concurrent Close records the goroutine call frame. This probe is not a go-headless project test. The other six failures in the user's report were not included, so their causes remain unknown. CI is excluded.
