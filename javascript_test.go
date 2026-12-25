@@ -2371,7 +2371,7 @@ func TestBrowserEventLoopRuntimeJobsPanicPreservesPendingMicrotasks(t *testing.T
 	if len(loop.microtasks) != 0 {
 		t.Fatalf("microtasks after recovery = %d, want 0", len(loop.microtasks))
 	}
-	if len(order) != 2 || order[0] != "runtime-jobs" || order[1] != "microtask" {
-		t.Fatalf("callback order after recovery = %v, want [runtime-jobs microtask]", order)
+	if len(order) != 3 || order[0] != "runtime-jobs" || order[1] != "microtask" || order[2] != "runtime-jobs" {
+		t.Fatalf("callback order after recovery = %v, want [runtime-jobs microtask runtime-jobs]", order)
 	}
 }
