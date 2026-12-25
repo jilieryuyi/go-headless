@@ -21729,6 +21729,50 @@ func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
 
 // Stage 2811: replacing a child Document must retire its previous
 // Runtime even when that Runtime is still executing a lifecycle handler.
+func TestPageReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><script>
+			document.addEventListener("readystatechange", function() {
+				document.body.setAttribute("document-state-" + document.readyState, "yes");
+			});
+			window.addEventListener("readystatechange", function() {
+				document.body.setAttribute("window-state-" + document.readyState, "yes");
+			});
+			document.addEventListener("DOMContentLoaded", function() {
+				document.body.setAttribute("dom-content-loaded-state", document.readyState);
+			});
+			window.addEventListener("load", function() {
+				document.body.setAttribute("load-state", document.readyState);
+			});
+		</script></body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Page.Navigate: %v", err)
+	}
+	body := page.Document().QuerySelector("body")
+	if body == nil { t.Fatal("page body is missing") }
+	for name, want := range map[string]string{
+		"document-state-interactive": "yes",
+		"document-state-complete": "yes",
+		"dom-content-loaded-state": "interactive",
+		"load-state": "complete",
+	} {
+		if got, ok := body.GetAttribute(name); !ok || got != want {
+			t.Errorf("body attribute %q = %q, %v; want %q", name, got, ok, want)
+		}
+	}
+	if _, ok := body.GetAttribute("window-state-complete"); ok {
+		t.Error("readystatechange for Document.readyState=complete was dispatched on Window")
+	}
+}
+
 func TestChildFrameReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
