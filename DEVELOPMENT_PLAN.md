@@ -7901,3 +7901,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the three focused regressions and go test ./... -json -timeout=300s locally. Runtime validation is pending; ignore all CI results.
 
 **Progress:** 80%. The two missing committed-runtime preconditions are now explicit, and the external-script fixture's channel notifications are idempotent. The transport-failure behavior and all three regressions still require local execution; no test pass is claimed.
+
+
+## Stage 2995 — Reconcile repeated great-grandchild regression report with the committed main source (2026-12-25)
+
+- [x] Re-fetch the current `main` versions of `page_test.go`, `page.go`, and this plan after the repeated failure report.
+- [x] Verify the two reported Runtime-precondition tests both navigate the great-grandchild to `/great-grandchild-stable` before capturing the committed Document and parser Runtime.
+- [x] Verify the external-script transport-failure fixture uses `sync.Once` for all six handler notification channels; the reported `close of closed channel` stack corresponds to the pre-hardening fixture, not the current `main` source.
+- [x] Review the child-frame navigation commit path and detached-frame retirement path. The current production path creates and commits the parser session before publishing the child Document/Runtime; no production defect is established by this stale-source report.
+- [ ] Re-run the three focused tests and `go test ./... -json -timeout=300s` from a checkout synchronized to the latest `main` commit. Record `git rev-parse HEAD` alongside the result. Ignore all CI results.
+
+**Progress:** 80%. Source reconciliation is complete: the supplied failure signatures match the pre-fix test fixture, while the current remote `main` contains the two baseline navigations and idempotent channel notifications. Local runtime validation is still required; no test pass is claimed and no speculative production change was made.
