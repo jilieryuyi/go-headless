@@ -18747,6 +18747,49 @@ func TestPageWaitForSelectorHonorsContextAndValidatesArguments(t *testing.T) {
 
 // TestPageClickDispatchesSyntheticBubblingEvent verifies click listeners and
 // documents that the API dispatches an event rather than native pointer input.
+func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><div id="parent"><button id="target"></button></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `
+		const parent = document.getElementById("parent");
+		const target = document.getElementById("target");
+		const log = [];
+		for (const [name, object] of [
+			["window", window], ["document", document], ["parent", parent], ["target", target]
+		]) {
+			object.addEventListener("probe", () => log.push(name + ":capture"), true);
+			object.addEventListener("probe", () => log.push(name + ":bubble"));
+		}
+		const event = new Event("probe", { bubbles: true, cancelable: true });
+		const accepted = target.dispatchEvent(event);
+		log.push("accepted:" + accepted);
+		const halt = [];
+		window.addEventListener("halt", () => halt.push("window:capture"), true);
+		document.addEventListener("halt", () => halt.push("document:capture"), true);
+		parent.addEventListener("halt", event => { halt.push("parent:capture"); event.stopPropagation(); }, true);
+		target.addEventListener("halt", () => halt.push("target"));
+		parent.addEventListener("halt", () => halt.push("parent:bubble"));
+		const halted = target.dispatchEvent(new Event("halt", { bubbles: true }));
+		halt.push("accepted:" + halted);
+		JSON.stringify({ log, halt });
+	`)
+	if err != nil { t.Fatalf("dispatch propagation events: %v", err) }
+	got := fmt.Sprint(value)
+	want := `{"log":["window:capture","document:capture","parent:capture","target:capture","target:bubble","parent:bubble","document:bubble","window:bubble","accepted:true"],"halt":["window:capture","document:capture","parent:capture","accepted:true"]}`
+	if got != want {
+		t.Fatalf("event propagation result = %s, want %s", got, want)
+	}
+}
+
 func TestPageClickDispatchesSyntheticBubblingEvent(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><div id="parent"><button id="target">go</button></div><output id="result">0</output>
