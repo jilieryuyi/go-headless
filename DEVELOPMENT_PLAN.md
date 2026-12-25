@@ -9031,9 +9031,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3098 — Review Page.Close idempotence while deep Frame navigation cancellation is in progress (2026-12-25)
 
-- [ ] Inspect existing tests for concurrent/repeated Page.Close calls while a deep descendant navigation is active and another descendant has failed.
-- [ ] Add focused coverage to `page_test.go` only if the close-completion barrier and all deep Runtime retirements are not already exercised together.
-- [ ] Verify all callers return, requests are canceled, snapshots remain stable, and every Frame Runtime owner exits.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result after any test change. Ignore all CI results.
+- [x] Audited existing coverage: concurrent Page.Close completion and nested Runtime retirement were already tested independently, but not alongside a deep redirect failure and a still-active ancestor navigation.
+- [x] Extended `TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure` in `page_test.go` to issue two concurrent Page.Close calls while the child request is active and after the great-grandchild redirect failure.
+- [x] The combined regression asserts both Close calls finish, the active request is canceled and returns, committed snapshots remain stable, and all four Runtime owners exit with child Frames detached.
+- [x] Reused the existing lifecycle test file; no additional file or production-code change.
+- [ ] Run the updated focused regression repeatedly and run `go test ./... -json -timeout=300s`. The user's last passing report predates the Stage 3097/3098 additions. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 75%. The audit and combined regression are implemented; local validation remains pending.
