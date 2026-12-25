@@ -2679,8 +2679,13 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if err := ctx.Err(); err != nil {
 		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
 	}
-	if handled, fragmentErr := p.navigateSameDocumentFragment(ctx, parsed, rawURL, historyMode, targetIndex, expectedIndex); handled {
-		return fragmentErr
+	// The fragment fast path takes jsMu to inspect the committed document.
+	// Do not serialize ordinary absolute navigations behind an in-flight Eval:
+	// only fragment-bearing references and history traversals can use this path.
+	if strings.Contains(rawURL, "#") || historyMode == navigationHistoryTraverse {
+		if handled, fragmentErr := p.navigateSameDocumentFragment(ctx, parsed, rawURL, historyMode, targetIndex, expectedIndex); handled {
+			return fragmentErr
+		}
 	}
 
 	// A newer valid navigation intent actively cancels the previous candidate.
