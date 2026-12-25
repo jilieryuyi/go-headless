@@ -23304,6 +23304,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID` to the existing `page_test.go`. It verifies that an ID is considered consumed before invoking its apply callback: if that callback panics, a queued duplicate is still rejected, its discard reports the invalid-completion error, and a later distinct completion is processed normally. The test is committed to `main` as `f9bf85c` after adding an explicit synchronization point for the follow-up apply assertion. New-test local execution has not yet been performed; no CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID` to the existing `page_test.go`. It verifies that an ID is considered consumed before invoking its apply callback: if that callback panics, a queued duplicate is still rejected, its discard reports the invalid-completion error, and a later distinct completion is processed normally. The test is committed to `main` as `0240ff0`, then synchronized its follow-up assertion and removed an accidentally misplaced assertion in `4c397ba`. New-test local execution has not yet been performed; no CI result is used.
 
 **Acceptance:** A panicking apply callback cannot make its completion ID reusable, duplicates are discarded exactly once, and callback failure does not prevent later valid completions from being applied. Focused 100-run repetition and the full local Go suite pass. CI results are excluded.
