@@ -4893,6 +4893,10 @@ func (c *evalStartSignalContext) cancel() {
 // persistent Runtime. Once Eval exits, navigation must commit a consistent
 // Document/Runtime pair and later Eval calls must use that replacement.
 func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
+	// Keep an OS scheduler slot available for the HTTP server while the
+	// Runtime owner is deliberately executing a non-yielding JavaScript loop.
+	previousProcs := runtime.GOMAXPROCS(2)
+	defer runtime.GOMAXPROCS(previousProcs)
 	var phaseMu sync.Mutex
 	phase := "test setup"
 	setPhase := func(value string) { phaseMu.Lock(); phase = value; phaseMu.Unlock() }
