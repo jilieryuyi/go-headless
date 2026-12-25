@@ -20865,8 +20865,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reproduce the reported failure and trace it to an unsupported JavaScript API assumption: the current WindowProxy facade does not expose `document`, and cross-frame `contentDocument` is a snapshot facade rather than a live nested browsing context.
 - [x] Replace unsupported JS property traversal with supported assertions: retain the outer and descendant Go `WindowProxy` and committed `Document` pointers, then compare their identities across the initial and repeated ancestor moves.
 - [x] Remove JavaScript `contentWindow`/WindowProxy facade evaluation from this regression; verify outer and descendant WindowProxy and Document identity through their supported Go accessors, alongside Frame and owner Element attachment.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the corrected test. Ignore CI.
-- [ ] Confirm the test runner is using the current `main` revision: the reported failure text (`capture outer and descendant WindowProxy identities`) is absent from the current test source.
-- [ ] Run `gofmt` on `page_test.go` if required by the local checkout.
+- [x] Run `go test ./... -json -timeout=300s` against the corrected test; the user reports that the complete suite passes. Ignore CI.
+- [x] Confirm the stale failure text (`capture outer and descendant WindowProxy identities`) is absent from the current `main` test source.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** IN_PROGRESS; TEST CORRECTION COMMITTED. Commits `f71e84a`, `8aecde4`, `c0bfa98`, and `668d330` replace unsupported JS facade access with Go API identity checks and remove JS WindowProxy evaluation entirely. The user's latest failure log refers to source text no longer present on `main`, so verify checkout synchronization before interpreting another run. No production code or new test file was added. Validation is pending.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. Commits `f71e84a`, `8aecde4`, `c0bfa98`, and `668d330` replace unsupported JS facade access with Go API identity checks and remove JS WindowProxy evaluation entirely. The reported full-suite pass applies after these corrections. No production code or new test file was added; focused repetition remains pending.
+
+## Stage 3316 — Preserve three-level Frame generations during ancestor iframe moves
+
+- [x] Extend the existing nested iframe move regression with a third browsing-context level.
+- [x] Navigate the middle Frame independently and retain its committed Document identity.
+- [x] Capture the deepest Frame, owner Element, WindowProxy, and committed Document identities.
+- [x] Assert the outer, middle, and deepest Frame generations remain attached with unchanged parentage and identities across the initial and repeated ancestor moves.
+- [ ] Run the focused three-level regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `4c8ce96` extends the existing `page_test.go` regression to a three-level iframe tree. No production code or additional test file was added.
+
+**Acceptance:** Moving the outer iframe within its owning Document preserves every browsing context, owner Element wrapper, WindowProxy, and committed Document in the nested subtree, including the deepest descendant.
