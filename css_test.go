@@ -45,7 +45,11 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 		@media print {
 			#target { color: orange; }
 		}
-	</style></head><body><div id="target">target</div></body></html>`))
+		#layout-target { display: none; }
+		@media (min-width: 700px) {
+			#layout-target { display: block; }
+		}
+	</style></head><body><div id="target">target</div><div id="layout-target">layout</div></body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,6 +74,36 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 				t.Errorf("computed color at %dx%d = %q, want %q", tt.width, tt.height, got, tt.want)
 			}
 		})
+	}
+
+	containsLayoutTarget := func(boxes []*LayoutBox) bool {
+		var contains func([]*LayoutBox) bool
+		contains = func(items []*LayoutBox) bool {
+			for _, box := range items {
+				if box != nil && box.sourceNode != nil && attribute(box.sourceNode, "id") == "layout-target" {
+					return true
+				}
+				if box != nil && contains(box.Children) {
+					return true
+				}
+			}
+			return false
+		}
+		return contains(boxes)
+	}
+	narrowBoxes, err := doc.Layout(500, 800)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if containsLayoutTarget(narrowBoxes) {
+		t.Fatal("display:none media base rule produced a layout box below the media threshold")
+	}
+	wideBoxes, err := doc.Layout(800, 800)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsLayoutTarget(wideBoxes) {
+		t.Fatal("matching @media rule did not restore the layout box")
 	}
 }
 
