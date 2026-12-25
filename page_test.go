@@ -42638,9 +42638,12 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		owner      *pageRuntimeOwner
 		started    chan struct{}
 		release    chan struct{}
-		busyResult chan error
-		discard    chan error
-		applied    chan struct{}
+		busyResult  chan error
+		discard     chan error
+		applied     chan struct{}
+		published   chan struct{}
+		publishDone chan struct{}
+		publishErr  chan error
 	}
 	if child.parserSession == nil || child.parserSession.owner == nil {
 		t.Fatal("child Frame has no committed Runtime owner")
@@ -42652,9 +42655,9 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		t.Fatal("sibling Frame has no committed Runtime owner")
 	}
 	pending := []queuedCompletion{
-		{name: "child", owner: child.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
-		{name: "grandchild", owner: grandchild.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
-		{name: "sibling", owner: sibling.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+		{name: "child", owner: child.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 64), applied: make(chan struct{}, 64), published: make(chan struct{}, 64), publishDone: make(chan struct{}), publishErr: make(chan error, 1)},
+		{name: "grandchild", owner: grandchild.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 64), applied: make(chan struct{}, 64), published: make(chan struct{}, 64), publishDone: make(chan struct{}), publishErr: make(chan error, 1)},
+		{name: "sibling", owner: sibling.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 64), applied: make(chan struct{}, 64), published: make(chan struct{}, 64), publishDone: make(chan struct{}), publishErr: make(chan error, 1)},
 	}
 	var releaseOnce sync.Once
 	releaseOwners := func() {
@@ -42683,19 +42686,43 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 			t.Fatalf("%s Runtime owner did not enter its blocking request", item.name)
 		}
 	}
+	// Race sustained completion publishers against the Page-wide closing
+	// barrier. Each owner is held above, so accepted completions remain queued
+	// until Page.Close fences publication and the test releases the owner.
 	for _, item := range pending {
 		item := item
-		if err := item.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
-			generation: item.owner.generation,
-			kind:       "nested-page-close-" + item.name,
-			apply: func(_ *headlessjs.Runtime, _ any, _ error) {
-				item.applied <- struct{}{}
-			},
-			discard: func(err error) {
-				item.discard <- err
-			},
-		}); err != nil {
-			t.Fatalf("enqueue %s Runtime completion: %v", item.name, err)
+		go func() {
+			defer close(item.publishDone)
+			for {
+				err := item.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+					generation: item.owner.generation,
+					kind:       "nested-page-close-race-" + item.name,
+					apply: func(_ *headlessjs.Runtime, _ any, _ error) {
+						item.applied <- struct{}{}
+					},
+					discard: func(err error) {
+						item.discard <- err
+					},
+				})
+				switch {
+				case err == nil:
+					item.published <- struct{}{}
+				case errors.Is(err, errPageRuntimeOwnerClosed):
+					return
+				case errors.Is(err, errPageRuntimeOwnerCompletionQueueFull):
+					runtime.Gosched()
+				default:
+					item.publishErr <- err
+					return
+				}
+			}
+		}()
+		select {
+		case <-item.published:
+		case err := <-item.publishErr:
+			t.Fatalf("%s concurrent completion publication: %v", item.name, err)
+		case <-time.After(3 * time.Second):
+			t.Fatalf("%s Runtime owner did not accept a concurrent completion", item.name)
 		}
 	}
 
@@ -42716,6 +42743,24 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 			time.Sleep(time.Millisecond)
 		}
 	}
+	// Reading Page.closed under navigation.mu observes the close path after it
+	// has installed every child-owner completion fence.
+	for _, item := range pending {
+		select {
+		case <-item.publishDone:
+		case err := <-item.publishErr:
+			t.Errorf("%s concurrent completion publication: %v", item.name, err)
+		case <-time.After(3 * time.Second):
+			t.Errorf("%s publisher did not stop at the Page.Close barrier", item.name)
+		}
+		if err := item.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: item.owner.generation,
+			kind:       "nested-page-close-after-barrier-" + item.name,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+		}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Errorf("%s post-barrier completion error = %v, want owner closed", item.name, err)
+		}
+	}
 	releaseOwners()
 	if err := <-closeStarted; err != nil {
 		t.Fatalf("Page.Close: %v", err)
@@ -42726,18 +42771,18 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		}
 	}
 	for _, item := range pending {
-		select {
-		case err := <-item.discard:
-			if !errors.Is(err, errPageRuntimeOwnerClosed) {
+		publishedCount := len(item.published) + 1 // Include the publication consumed before Page.Close.
+		discardedCount := len(item.discard)
+		if discardedCount != publishedCount {
+			t.Errorf("%s accepted completion count = %d, discarded count = %d", item.name, publishedCount, discardedCount)
+		}
+		for i := 0; i < discardedCount; i++ {
+			if err := <-item.discard; !errors.Is(err, errPageRuntimeOwnerClosed) {
 				t.Errorf("%s completion discard error = %v, want owner closed", item.name, err)
 			}
-		case <-time.After(3 * time.Second):
-			t.Errorf("Page.Close did not discard %s Runtime completion", item.name)
 		}
-		select {
-		case <-item.applied:
-			t.Errorf("Page.Close applied %s Runtime completion instead of discarding it", item.name)
-		default:
+		if len(item.applied) != 0 {
+			t.Errorf("Page.Close applied %d %s Runtime completions instead of discarding them", len(item.applied), item.name)
 		}
 		select {
 		case <-item.owner.done:
