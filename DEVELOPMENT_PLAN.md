@@ -8901,10 +8901,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3085 — Audit Page.Close cancellation coverage for async/defer classic scripts (2026-12-25)
 
-- [ ] Trace whether external classic scripts marked `async` or `defer` are fetched by main-frame and child-frame navigation pipelines.
-- [ ] Identify whether any supported async/defer classic-script fetch can remain in flight independently when Page.Close is called.
-- [ ] Compare actual fetch behavior with existing Page.Close parser-blocking script cancellation tests.
-- [ ] Add a focused regression beside related tests in the existing `page_test.go` only if an actual uncovered request lifecycle exists; do not create a new test file.
+- [x] Trace discovery and scheduling: external classic scripts are classified as async/defer, but `BuildScriptResourceCheckpoints` explicitly selects only classic parser-blocking scripts.
+- [x] Confirm the current child-frame script executor also skips every script that is not classic parser-blocking; no async/defer classic-script fetch is started by the inspected navigation paths.
+- [x] Existing Page.Close coverage exercises the supported parser-blocking script request path; async/defer fetch cancellation is not currently an exercisable lifecycle.
+- [x] No async/defer fetch regression added because the current implementation does not fetch these scripts; avoid speculative tests and unrelated changes.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete. Async/defer classic scripts are discovered but not fetched by the current navigation schedulers; no speculative test or production change was added.
+
+
+## Stage 3086 — Audit Page.Close cancellation coverage for parser-blocking classic scripts in the main Frame (2026-12-25)
+
+- [ ] Review the main-Frame parser-blocking classic-script fetch path and its navigation context ownership.
+- [ ] Compare existing child-frame and main-frame Page.Close parser-blocking script cancellation regressions, including redirect handling.
+- [ ] Add or refine a main-Frame regression in the existing `page_test.go` only if a meaningful uncovered cancellation boundary remains.
+- [ ] Verify navigation termination and committed snapshot/Runtime ownership invariants for the selected boundary.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
