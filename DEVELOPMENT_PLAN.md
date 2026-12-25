@@ -18638,11 +18638,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3142 — Audit child-Document observer teardown and callback ownership
 
-- [ ] Trace how child-Document mutation observers are installed, replaced, and disconnected when a Frame navigates, detaches, or its Page closes.
-- [ ] Verify observer callbacks cannot retain obsolete Frame/Page references or perform redundant reconciliation after observer disconnection.
-- [ ] Audit synchronization between Document observer registration/removal and mutation notification snapshots; document the required lock ordering and callback invocation rules.
-- [ ] Add focused deterministic regression coverage in existing page_test.go for any concrete lifecycle gap found; avoid sleeps and new test files.
-- [ ] Implement the smallest lifecycle-safe fix only if the audit identifies a reproducible gap.
-- [ ] Validate focused observer lifecycle tests and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+- [x] Trace child-Document observer installation and replacement. Confirmed previous Documents are disconnected on navigation and the main Document is disconnected on Page.Close, but retired child Documents were not disconnected when their Frames detached.
+- [x] Confirmed detached child Documents remained reachable through stable Frame handles with their structural observer closure still retaining Page/Frame references; their callbacks were harmless due to attachment checks but caused avoidable retention and callback work.
+- [x] Audited observerMu semantics: notifyChange snapshots the callback under RLock and invokes it after unlocking. Clearing the observer outside Page navigation/frame locks avoids lock inversion; already-captured callbacks remain guarded by reconciliation's identity/attachment checks.
+- [x] Added TestDetachedChildFrameDisconnectsDocumentMutationObserver in existing page_test.go. It verifies installation before detach, disconnection after detach, and harmless subsequent mutation of the retained Document.
+- [x] Updated cancelDetachedFrameNavigations to clear the detached Frame's committed Document observer after rechecking that the Frame is still detached, and before retiring its Runtime.
+- [ ] Run focused observer lifecycle tests and `go test ./... -json -timeout=300s` after this observer teardown fix; record user-reported results and ignore CI.
 
-**Progress:** 0%. Stage 3141 is complete; this stage begins a fresh audit of observer ownership and teardown after Page-close reconciliation was serialized.
+**Progress:** 80%. The audit found and fixed observer retention on detached child Documents; a deterministic regression is committed. Validation after this change is pending.
