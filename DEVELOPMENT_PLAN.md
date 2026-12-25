@@ -20017,12 +20017,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3253 — Audit resource-error value ownership and diagnostic stability
 
-- [ ] Inventory the concrete error values stored in Page and Frame resource-error snapshots, including wrappers and errors produced by request, response, parser, and resource-budget paths.
-- [ ] Determine which values are immutable, caller-owned, or backed by mutable request/response state; document the supported ownership contract without promising arbitrary deep copies.
-- [ ] Add focused regression coverage for any concrete mutable error value whose retained diagnostic can change after publication; avoid changing public error identity or wrapping semantics without evidence.
-- [ ] Keep tests in existing Page/resource pipeline test modules and use deterministic setup.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s`; record the actual result. Ignore CI.
+- [x] Audit the resource-error producers and ownership boundary: fetch failures are wrapped with `fmt.Errorf("%w")`, HTTP status failures use immutable formatted strings, and decode failures wrap decoder errors; custom fetchers may supply arbitrary error implementations.
+- [x] Document that Page/Frame accessors detach slice storage but intentionally share error values and wrapped causes, which must remain immutable after publication.
+- [x] Add a focused custom-fetcher regression proving repeated snapshots preserve the same published wrapper, `errors.Is`, and original unwrap-cause identity, while caller replacement of a slice element cannot alter Page state.
+- [x] Keep the regression in existing `page_pipeline_test.go`; no new test module.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` after the new regression; record the actual result. Ignore CI.
 
-**Status:** IN PROGRESS (35%). Stage 3252 is complete. Producer audit shows the current retained diagnostics are assembled on the image-resource path: fetch failures are wrapped with `fmt.Errorf("%w")`, non-success HTTP statuses use immutable formatted strings, and decode failures wrap the decoder's returned error. A custom `ResourceFetcher` can supply an arbitrary error implementation, so generic deep-copying is not possible without flattening diagnostics and breaking `errors.Is`/identity semantics. Updated both Page and Frame accessor docs to state the precise contract: slice storage is detached, while wrapped error values and custom fetcher causes remain shared and must be immutable after publication. Next: add a focused regression that confirms wrapping/identity semantics remain intact across snapshot reads, then record test confirmation.
+**Status:** IN PROGRESS (75%). Producer inventory and accessor ownership documentation are complete. Added `TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity` to exercise the actual Page navigation/resource-fetch path with a custom fetcher error. It checks stable wrapper identity across repeated accessor calls, `errors.Is` compatibility, the exact wrapped cause via `errors.Unwrap`, and isolation from caller edits to the returned slice. The user reported the full suite passing before this latest regression was committed; post-change verification remains open in this environment.
 
 **Acceptance:** The documented resource-error snapshot contract matches the concrete error values actually retained by Page and Frame; any demonstrated mutable diagnostic state has regression coverage and a justified ownership policy.
