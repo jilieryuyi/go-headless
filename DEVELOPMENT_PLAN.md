@@ -24339,11 +24339,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert recursive Frame detachment and preservation of the deepest Frame's committed Document and URL.
 - [x] Release the stylesheet processor and assert its late success cannot commit the detached candidate or retain candidate Runtime state.
 - [ ] Run `go test ./... -run '^TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression; no CI result is used.
 - [ ] Run focused nested Frame teardown/navigation commit-boundary tests with the race detector where practical.
+
+**Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
+
+**Progress:** 85%. Commit `24745005447d7f74dd1e6197fdf163be19e354f2` adds `TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation` to the existing `page_test.go`. It complements Stage 3566's cancellation-insensitive parser-executor case with the stylesheet-preparation boundary at the deepest Frame depth. The user reports the complete local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** Replacing the main Document invalidates an in-flight stylesheet candidate at any depth in the old Frame subtree. A stylesheet processor that ignores cancellation and later reports success cannot replace the detached descendant's last committed snapshot. The focused repeated run and complete local test suite must pass.
+
+## Stage 3568 — Keep detached Frame resource snapshots stable after late async completion
+
+- [x] Identify the post-commit child-navigation path that publishes resource completions after parser scheduling.
+- [x] Make resource publication atomic with Page-open, Frame-tree membership, owner-chain, Document, and parser-session checks.
+- [x] Preserve the last committed resource snapshot when a detached Frame receives a late publication attempt.
+- [x] Add a focused regression proving active Frames can publish resources while detached Frames cannot mutate their retained snapshot.
+- [ ] Run `go test ./... -run '^TestDetachedFrameRejectsLateResourceSnapshotPublication$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the production guard and regression.
+- [ ] Run focused Frame detachment/resource publication tests with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 70%. Commit `24745005447d7f74dd1e6197fdf163be19e354f2` adds `TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation` to the existing `page_test.go`. It complements Stage 3566's cancellation-insensitive parser-executor case with the stylesheet-preparation boundary at the deepest Frame depth. The user reports the full local test suite passed before this new regression was added; no local execution is claimed for the new test. CI results are excluded.
+**Progress:** 75%. Commit `458920a4fa9635cd8e06ff10bb43eae73bc46816` adds an atomic active-Frame publication guard in `page.go`; commit `0a2bb6437bb96f18293103d3d106af463d236ea7` adds `TestDetachedFrameRejectsLateResourceSnapshotPublication` to the existing `page_test.go`. Previously, the post-scheduler resource update checked only Document and parser-session pointer identity under frameMu. A detached Frame could still satisfy those identity checks before teardown cleanup completed. The new guard serializes publication with Page.Close and Frame-tree lifecycle transitions and verifies the complete owner chain. No local test execution is claimed. CI results are excluded.
 
-**Acceptance:** Replacing the main Document invalidates an in-flight stylesheet candidate at any depth in the old Frame subtree. A stylesheet processor that ignores cancellation and later reports success cannot replace the detached descendant's last committed snapshot. The focused repeated run and complete local test suite must pass.
+**Acceptance:** A child Frame may publish post-commit resource completions only while it remains attached to the active Page tree and still owns the same committed Document and parser session. Late completion after detachment must leave the retained resource snapshot unchanged.
