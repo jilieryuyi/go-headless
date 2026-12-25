@@ -588,6 +588,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	childResourcesSnapshot := child.Resources()
 	childResourceErrorsSnapshot := child.ResourceErrors()
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
+	if main.IsDetached() {
+		t.Fatal("stable main Frame handle was reported detached after Page.Close")
+	}
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
 	if got := proxy.URL(); got != "" {
 		t.Fatalf("closed Page WindowProxy URL = %q, want empty", got)
