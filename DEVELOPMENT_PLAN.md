@@ -20836,3 +20836,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression repeatedly (`-count=20`) to strengthen confidence. Ignore CI.
 
 **Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `0d37c83` adds sibling-preservation coverage without production code changes or new test files. The user reports the full suite passes; focused repeated validation remains pending.
+
+## Stage 3313 — Preserve descendant Frame generations when moving an ancestor iframe
+
+- [x] Add `TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration` to existing `page_test.go`.
+- [x] Build a nested iframe tree, navigate the outer Frame, then move its owner iframe within the main Document.
+- [x] Assert the outer Frame and its canonical owner Element remain unchanged and attached.
+- [x] Assert the nested descendant Frame remains attached to the same outer Frame with the same canonical owner Element.
+- [ ] Run the focused regression repeatedly and the full suite against the exact test commit. Ignore CI.
+
+**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `9cebc20` adds descendant-generation coverage without production code changes or new test files. Validation is pending.
