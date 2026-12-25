@@ -2656,6 +2656,18 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if err != nil {
 		return fmt.Errorf("goheadless: invalid navigation URL: %w", err)
 	}
+	// Page.Navigate accepts relative references, including fragment-only
+	// references. Resolve them against the last committed URL before applying
+	// the absolute HTTP(S) navigation policy and same-document fast path.
+	if parsed.Scheme == "" {
+		p.jsMu.Lock()
+		base := cloneURL(p.current)
+		p.jsMu.Unlock()
+		if base == nil {
+			return errors.New("goheadless: relative navigation URL requires a committed document")
+		}
+		parsed = base.ResolveReference(parsed)
+	}
 	if parsed.Scheme != "http" && parsed.Scheme != "https" {
 		return fmt.Errorf("goheadless: unsupported URL scheme %q", parsed.Scheme)
 	}
