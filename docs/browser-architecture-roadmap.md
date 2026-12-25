@@ -145,8 +145,9 @@ Keep module boundaries explicit and dependency direction one-way: orchestration 
 - [x] Stage 2626: extract per-Page navigation sequencing/cancellation into the navigation-controller boundary.
 - [x] Stage 2627: establish Frame parent/child ownership and snapshot traversal.
 - [x] Stage 2628: associate parsed iframe elements with child Frame nodes on document commit.
-- [ ] Stage 2629–2632 verification gate: resolve the recurring outer test-runner cutoff using one-package-per-process diagnostics. Do not begin another browser feature slice until the focused Frame tests and package-level test results are available; the supplied cutoff contains no failing test trace and does not establish a product-code defect.
+- [x] Stage 2629–2632 verification gate: superseded by subsequent user-reported successful full-suite runs; no CI result is used as evidence.
 - [x] Stage 2733: define child browsing-context ownership, commit/retirement, isolation, and test invariants before implementation.
-- [x] Stage 2734: give each child Frame an isolated initial about:blank Document/URL; expose detached state; retire detached frames and recursively detach on Page.Close. Coverage is in page_test.go; local Go execution remains pending.
-- [x] Stage 2735: add independent child Frame HTTP(S) document navigation using the bounded document fetcher/parser, per-frame navigation sequence/cancellation, attached-frame commit guards, and detach/Page-close cancellation. Subresources and child script execution remain intentionally disabled.
-- [ ] Next P0 vertical slice: load child-frame subresources through the bounded pipeline, then introduce independent child JavaScript realms and frame-aware lifecycle events. Cross-frame access remains blocked on origin/security isolation.
+- [x] Stage 2734: give each child Frame an isolated initial about:blank Document/URL; expose detached state; retire detached frames and recursively detach on Page.Close. Coverage is in page_test.go; subsequent full-suite success was reported by the user.
+- [x] Stage 2735: add independent child Frame HTTP(S) document navigation using the bounded document fetcher/parser, per-frame navigation sequence/cancellation, attached-frame commit guards, and detach/Page-close cancellation.
+- [x] Follow-on child-frame increments: bounded stylesheet/import/image loading, independent parser-script Runtime realms, parser-blocking classic script execution, and frame-local DOMContentLoaded/load lifecycle dispatch are now present in page.go.
+- [ ] Next P0/P3 vertical slice: add frame-local async/defer classic-script scheduling with deterministic ordering, resource-budget enforcement, cancellation, and lifecycle-event regressions. Cross-frame access remains blocked on origin/security isolation.
