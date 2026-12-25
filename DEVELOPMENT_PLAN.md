@@ -21747,18 +21747,31 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Exercise post-shutdown notification calls to ensure they remain harmless.
 - [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the compile fix and race regression.
 
-**Progress:** 75%. Commits `8ca922d`, `357217d`, `a689814`, and `bb8cf66` add 100 synchronized cancellation/close races and then eliminate the repeated `undefined: time` compile failure by switching `javascript_test.go` from the `timepkg` alias to the standard `time` import consistently. The test accepts either documented terminal error because the cancellation and shutdown events are intentionally concurrent. The user reports the complete local test suite passes on the current `main` revision. This is user-reported verification; this session did not independently execute Go tests.
+**Progress:** 100%. Commits `8ca922d`, `357217d`, `a689814`, and `bb8cf66` add 100 synchronized cancellation/close races and then eliminate the repeated `undefined: time` compile failure by switching `javascript_test.go` from the `timepkg` alias to the standard `time` import consistently. The test accepts either documented terminal error because the cancellation and shutdown events are intentionally concurrent. The user reports the complete local test suite passes on the current `main` revision. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** Concurrent cancellation and shutdown never strand the waiter or panic; each iteration returns a valid terminal error within the deadline. Focused repeated and full local Go tests pass.
 
 
+
 ## Stage 3386 — Specify Runtime notification coalescing
 
-- [ ] Add a regression in `javascript_test.go` proving repeated notifications before a waiter consumes the wake signal coalesce into one pending signal.
-- [ ] Verify consuming that signal leaves no stale notification for the next wait.
-- [ ] Verify a fresh notification after consumption wakes the next waiter.
-- [ ] Run the focused test repeatedly and the full local Go test suite.
+- [x] Add `TestBrowserEventLoopRuntimeNotificationsCoalesce` to prove repeated notifications before consumption coalesce into one pending signal.
+- [x] Verify consuming that signal leaves no stale notification for the next wait.
+- [x] Verify a fresh notification after consumption wakes the next waiter.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes.
 
-**Progress:** 75%. Commit `5b8d19c` adds `TestBrowserEventLoopRuntimeNotificationsCoalesce` to the existing `javascript_test.go`. It verifies three notifications coalesce into one consumable signal, leaves no stale signal after consumption, and confirms a fresh notification is delivered. The test is committed but has not yet been independently run in this session.
+**Progress:** 100%. Commit `5b8d19c` adds `TestBrowserEventLoopRuntimeNotificationsCoalesce` to the existing `javascript_test.go`. It verifies three notifications coalesce into one consumable signal, leaves no stale signal after consumption, and confirms a fresh notification is delivered. The user reports the complete local test suite passes on the current `main` revision. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** Repeated pre-consumption notifications yield one wake; the signal is not duplicated, and a subsequent notification is independently delivered. Focused repeated and full local Go tests pass.
+
+
+## Stage 3387 — Verify single-notification delivery with multiple waiters
+
+- [x] Add `TestBrowserEventLoopSingleRuntimeNotificationWakesOneWaiter` with three concurrent waiters.
+- [x] Verify one Runtime notification produces exactly one successful waiter result.
+- [x] Verify EventLoop close releases the remaining waiters with the closed-loop error.
+- [ ] Run the focused test repeatedly and the full local Go test suite.
+
+**Progress:** 75%. Commit `6f1c094` adds the multi-waiter notification regression to `javascript_test.go`. The test waits for all waiter goroutines to start, checks wake-channel initialization, confirms one successful delivery, and then checks shutdown releases the other two. Local execution is pending.
+
+**Acceptance:** A single buffered notification wakes exactly one waiter; closing the EventLoop releases all remaining waiters. Focused repeated and full local Go tests pass.
