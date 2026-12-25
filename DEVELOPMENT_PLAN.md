@@ -23174,3 +23174,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` to verify that a queued discard callback panic during explicit Close does not prevent the next queued completion from being discarded. Both concurrent Close callers remain required to wait for the complete drain. Test change committed to `main` as `0b8f59a`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** In-flight and queued discard callback panics are contained during explicit Close; every queued completion is discarded once; concurrent Close callers return only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3493 — Continue explicit-close drain after repeated queued discard panics
+
+- [x] Extend the explicit-close completion panic regression to cover three queued completions.
+- [x] Make the first two queued discard callbacks panic independently.
+- [x] Verify the final queued completion is still discarded before both concurrent Close callers return.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` so two consecutive queued discard callbacks panic during explicit shutdown, while a third queued completion must still be discarded. Both concurrent Close callers remain required to wait for the final drain. Test change committed to `main` as `5ef4e9a`. The latest change has not yet been run locally; no CI result is used.
+
+**Acceptance:** Multiple consecutive queued discard callback panics do not abort explicit-close draining; subsequent completions are discarded exactly once; all concurrent Close callers wait for the complete drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
