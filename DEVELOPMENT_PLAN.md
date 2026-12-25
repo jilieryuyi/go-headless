@@ -21838,8 +21838,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopConcurrentRuntimeNotificationsAfterClose` to the existing `javascript_test.go` module test file.
 - [x] Race eight concurrent notifier workers against EventLoop close for 64 iterations.
 - [x] Verify the wake channel is closed, notification calls after close do not reopen it, and new waiters receive the closed-loop error.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with this regression.
+
+**Progress:** 100%. Commit `e69716b` adds concurrent notifier/close coverage without creating another test file. The user reports that the complete local Go test suite passes with this regression present. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** Concurrent notification and close do not panic, reopen the wake channel, or allow new waiters to attach to a closed EventLoop. The user-reported full local Go test suite passes.
+
+## Stage 3394 — Ensure EventLoop close releases every Runtime waiter
+
+- [x] Add `TestBrowserEventLoopCloseReleasesAllRuntimeWaiters` to the existing `javascript_test.go` module test file.
+- [x] Start 16 concurrent Runtime waiters and close the EventLoop across 64 iterations.
+- [x] Verify every waiter exits with the closed-loop error within a bounded timeout.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commit `e69716b` adds concurrent notifier/close coverage without creating another test file. The regression checks the buffered wake channel's terminal state and confirms the closed EventLoop rejects subsequent wait attempts. Local execution is pending.
+**Progress:** 75%. Commit `be22403` adds multi-waiter shutdown coverage to the existing JavaScript module test file. The regression checks that closing the shared wake channel releases all waiters, including waiters that reach the wait method while shutdown is underway. Local execution is pending.
 
-**Acceptance:** Concurrent notification and close do not panic, reopen the wake channel, or allow new waiters to attach to a closed EventLoop. Focused repeated and full local Go test suites pass.
+**Acceptance:** Every Runtime waiter exits promptly and consistently when the EventLoop closes. Focused repeated and full local Go test suites pass.
