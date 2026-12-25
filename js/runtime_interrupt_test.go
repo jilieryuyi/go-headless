@@ -2,6 +2,7 @@ package headlessjs
 
 import (
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -175,5 +176,78 @@ func TestRuntimeConcurrentInterruptsReportLatestReason(t *testing.T) {
 	}
 	if got := value.Export(); got != int64(42) && got != 42 {
 		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
+
+
+func TestRuntimeInterruptedTurnDiscardsPromiseJobsButKeepsAsyncCompletions(t *testing.T) {
+	runtime := New()
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var asyncRuns atomic.Int32
+	var promiseRuns atomic.Int32
+
+	if err := runtime.Set("blockAndQueueCompletion", func() {
+		runtime.enqueueAsyncJob(func() {
+			asyncRuns.Add(1)
+			runtime.enqueuePromiseJob(func() {
+				promiseRuns.Add(1)
+			})
+		})
+		close(started)
+		<-release
+	}); err != nil {
+		t.Fatalf("set blocking callback: %v", err)
+	}
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := runtime.RunString(`
+			globalThis.stalePromiseRan = false;
+			Promise.resolve().then(() => { stalePromiseRan = true; });
+			blockAndQueueCompletion();
+			for (;;) {}
+		`)
+		result <- err
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		close(release)
+		t.Fatal("JavaScript did not enter the blocking host callback")
+	}
+
+	runtime.Interrupt("stop current turn")
+	close(release)
+
+	select {
+	case err := <-result:
+		if _, ok := err.(*InterruptedError); !ok {
+			t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("RunString did not return after interruption")
+	}
+
+	if got := asyncRuns.Load(); got != 0 {
+		t.Fatalf("async completion ran during interrupted turn: %d", got)
+	}
+	if got := promiseRuns.Load(); got != 0 {
+		t.Fatalf("Promise reaction from async completion ran too early: %d", got)
+	}
+
+	if _, err := runtime.RunString("0"); err != nil {
+		t.Fatalf("next Runtime turn failed: %v", err)
+	}
+
+	if runtime.Get("stalePromiseRan").ToBoolean() {
+		t.Fatal("Promise reaction from interrupted turn leaked into the next turn")
+	}
+	if got := asyncRuns.Load(); got != 1 {
+		t.Fatalf("surviving async completions executed = %d, want 1", got)
+	}
+	if got := promiseRuns.Load(); got != 1 {
+		t.Fatalf("Promise reactions from surviving async completion executed = %d, want 1", got)
 	}
 }
