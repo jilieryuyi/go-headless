@@ -23134,6 +23134,8 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/ancestor-first":
 			close(firstStarted)
 			<-r.Context().Done()
@@ -23171,6 +23173,9 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("initial great-grandchild navigation: %v", err)
+	}
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
@@ -23259,6 +23264,8 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/ancestor-first":
 			close(firstStarted)
 			<-r.Context().Done()
@@ -23297,6 +23304,9 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("initial great-grandchild navigation: %v", err)
+	}
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
@@ -23728,6 +23738,9 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	greatGrandchildResponse := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
 	greatGrandchildRequestCompleted := make(chan struct{})
+	var firstStartedOnce, firstCanceledOnce, replacementStartedOnce sync.Once
+	var externalScriptRequestedOnce, greatGrandchildStartedOnce, greatGrandchildRequestCompletedOnce sync.Once
+	signal := func(once *sync.Once, ch chan struct{}) { once.Do(func() { close(ch) }) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -23739,14 +23752,14 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-first":
-			close(firstStarted)
+			signal(&firstStartedOnce, firstStarted)
 			<-r.Context().Done()
-			close(firstCanceled)
+			signal(&firstCanceledOnce, firstCanceled)
 		case "/ancestor-replacement":
-			close(replacementStarted)
+			signal(&replacementStartedOnce, replacementStarted)
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
-			close(externalScriptRequested)
+			signal(&externalScriptRequestedOnce, externalScriptRequested)
 			select {
 			case <-releaseExternalScript:
 			case <-r.Context().Done():
@@ -23759,14 +23772,14 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
-			close(greatGrandchildStarted)
+			signal(&greatGrandchildStartedOnce, greatGrandchildStarted)
 			select {
 			case <-greatGrandchildResponse:
 			case <-r.Context().Done():
 				return
 			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived external script transport failure</p></body></html>")
-			close(greatGrandchildRequestCompleted)
+			signal(&greatGrandchildRequestCompletedOnce, greatGrandchildRequestCompleted)
 		default:
 			http.NotFound(w, r)
 		}
