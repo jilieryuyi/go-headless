@@ -18974,10 +18974,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3166 — Audit Page.Close and in-flight resource loading concurrency
 
-- [ ] Trace Page.Close, navigation cancellation, fetch worker completion, and candidate cleanup for races and double-close.
-- [ ] Verify that late successful fetches after cancellation are closed exactly once and cannot publish into a closed Page.
-- [ ] Verify committed resource snapshots remain readable and stable while Page.Close retires runtimes and frame state.
-- [ ] Add focused concurrency/lifecycle regressions to existing page and pipeline test files.
+- [x] Trace Page.Close, navigation cancellation, fetch worker completion, and candidate cleanup for races and double-close.
+- [x] Verify late successful document and subresource fetches are rejected after cancellation; fetcher-owned bodies close at the fetch boundary and detached batch responses are discarded on cancellation.
+- [x] Verify Page.Close linearizes against main/child Frame commits under navigation locks and preserves committed Document/URL/resource snapshots while retiring Runtime owners.
+- [x] Add a focused `page_test.go` regression for four concurrent Page.Close callers racing a late successful document response; assert one fetcher-body close and no post-close commit.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Progress:** Existing batch cancellation regressions already cover late successful single and concurrent fetch results, and the Page.Close descendant-frame regressions cover late image completions and commit-boundary rejection. Added a main-document late-response regression with concurrent idempotent Close callers and exactly-once closure of the fetcher-owned body. Local validation is pending. CI is ignored.
 
 **Acceptance:** Page.Close safely cancels in-flight work; late results are released exactly once; no candidate or callback can mutate committed state after close. CI is ignored.
