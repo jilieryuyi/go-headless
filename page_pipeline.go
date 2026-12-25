@@ -359,6 +359,13 @@ func closeResourceResponseBody(response *ResourceResponse) {
 	}
 }
 
+// closeResourceResponses releases resources retained by an abandoned candidate.
+func closeResourceResponses(resources []*ResourceResponse) {
+	for _, response := range resources {
+		closeResourceResponseBody(response)
+	}
+}
+
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
@@ -3340,8 +3347,12 @@ func (c *navigationCandidate) close() {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	if c.progress.current() != NavigationPhaseCommitted && c.runtimeOwner != nil {
-		c.runtimeOwner.close()
-		c.runtimeOwner = nil
+	if c.progress.current() != NavigationPhaseCommitted {
+		closeResourceResponses(c.loadedResources)
+		c.loadedResources = nil
+		if c.runtimeOwner != nil {
+			c.runtimeOwner.close()
+			c.runtimeOwner = nil
+		}
 	}
 }
