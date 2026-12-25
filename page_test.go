@@ -35409,7 +35409,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	case <-time.After(time.Second):
 		t.Fatal("concurrent Close callers did not publish the stop signal")
 	}
-	if closeErr := owner.closedError(); !strings.Contains(closeErr.Error(), name) {
+	if closeErr := owner.closedError(); !strings.Contains(closeErr.Error(), "TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain") {
 		t.Fatalf("closed error does not retain explicit Close caller: %v", closeErr)
 	}
 
