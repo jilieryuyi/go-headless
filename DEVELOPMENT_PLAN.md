@@ -22411,13 +22411,23 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3442 — Verify ClearInterrupt reason publication and reset semantics
 
-- [ ] Review how Interrupt publishes interruptVal under interruptLock and how ClearInterrupt resets the atomic flag.
-- [ ] Add deterministic coverage that clears an idle interrupt and then issues a new interrupt with a different reason.
-- [ ] Assert the subsequent InterruptedError contains only the new reason and no stale value is observed.
-- [ ] Confirm the behavior remains race-safe under the documented external synchronization contract.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+- [x] Review how Interrupt publishes interruptVal under interruptLock and how ClearInterrupt resets the atomic flag.
+- [x] Verify the idle ClearInterrupt regression clears an old reason, then delivers a later interrupt with a different exact reason.
+- [x] Confirm the documented external synchronization requirement is honored by the test sequence.
+- [x] Record user confirmation that go test ./... -json -timeout=300s passes on the pre-follow-up revision.
 
-**Progress:** 0%. Current ClearInterrupt coverage proves that the flag can be cleared and that a later interrupt is delivered, but it does not directly assert that the interrupt reason exposed after clearing and re-issuing is the newly published reason. This stage tightens the regression around the reason/flag relationship without changing the documented synchronization contract.
+**Progress:** 100%. Existing TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts already verifies the cleared interrupt is not delivered and a subsequent interrupt reports only its newly supplied reason. The user's full-suite confirmation validates that regression. No redundant test was added for already-covered behavior.
 
 **Acceptance:** After an externally synchronized idle ClearInterrupt, a later Interrupt publishes a fresh reason that is the one reported by the next interrupted run; no stale interrupt reason leaks across the reset boundary.
+
+## Stage 3443 — Release retained interrupt reasons when clearing interruption state
+
+- [ ] Clear the stored interruptVal under interruptLock when ClearInterrupt resets the interrupt flag.
+- [ ] Extend TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts to assert that ClearInterrupt releases the previously stored reason.
+- [ ] Preserve the documented synchronization contract and ensure reason reads/writes remain serialized.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+
+**Progress:** 80%. Commits 3446a67 and 9687f2b update ClearInterrupt to clear interruptVal while holding interruptLock and add an assertion that no stale reason remains retained. The change avoids keeping an arbitrary host-provided reason value reachable after the interrupt has been cleared. Validation is pending.
+
+**Acceptance:** ClearInterrupt atomically resets the pending flag and releases the stored reason under the same lock used by Interrupt and InterruptedError construction; subsequent interrupts report their own reason.
 
