@@ -22635,13 +22635,13 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3459 — Preserve async panic(nil) concurrent enqueue and Promise phase ordering
 
 - [x] Add a deterministic regression mirroring the existing async panic/concurrent-enqueue/Promise-phase test, with the active completion using `panic(nil)`.
-- [ ] Verify panic(nil) propagates before any detached or concurrently enqueued completion or Promise job runs.
-- [ ] Verify the detached async tail remains ahead of concurrent async work after recovery.
-- [ ] Verify all async completions drain before existing and reentrant Promise jobs, preserving FIFO order.
-- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
+- [x] Verify panic(nil) propagates before any detached or concurrently enqueued completion or Promise job runs.
+- [x] Verify the detached async tail remains ahead of concurrent async work after recovery.
+- [x] Verify all async completions drain before existing and reentrant Promise jobs, preserving FIFO order.
+- [x] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 20%. Commit 4cc28d9 adds `TestRuntimeAsyncPanicNilPreservesConcurrentEnqueueAndPromisePhaseOrder` to `js/runtime_ownership_test.go`. It mirrors the existing non-nil panic regression and verifies the nil-panic path preserves the detached async tail, concurrent async enqueue ordering, and async-before-Promise phase semantics. The new regression has not yet been independently executed. Validation will use the user's local Go test report; no CI result is used.
+**Progress:** 100%. Commit 4cc28d9 adds `TestRuntimeAsyncPanicNilPreservesConcurrentEnqueueAndPromisePhaseOrder` to `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. It mirrors the existing non-nil panic regression and verifies the nil-panic path preserves the detached async tail, concurrent async enqueue ordering, and async-before-Promise phase semantics. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** An async completion that panics with nil propagates the panic, restores its detached tail ahead of concurrently enqueued async work, and allows a subsequent drain to finish all async completions before Promise jobs in FIFO order.
