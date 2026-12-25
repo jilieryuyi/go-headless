@@ -1057,18 +1057,6 @@ func (e *Element) SetInnerHTML(markup string) error {
 	if err != nil {
 		return err
 	}
-	var current bytes.Buffer
-	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
-		if err := xhtml.Render(&current, child); err != nil {
-			return err
-		}
-	}
-	var replacement bytes.Buffer
-	for _, child := range fragment {
-		if err := xhtml.Render(&replacement, child); err != nil {
-			return err
-		}
-	}
 	for e.node.FirstChild != nil {
 		e.node.RemoveChild(e.node.FirstChild)
 	}
