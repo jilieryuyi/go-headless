@@ -19039,8 +19039,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `page_pipeline_test.go` TLS snapshot coverage without creating a new test file.
 - [x] Verify TLS scalar negotiation metadata survives snapshotting.
 - [x] Mutate synthetic certificate Subject organization, IP address bytes, URI values, permitted DNS domains, OCSP URLs, and CRL distribution URLs after cloning; assert the retained certificate remains unchanged.
-- [ ] Run the focused certificate snapshot tests and `go test ./... -json -timeout=300s` on the local main checkout; resolve any failures before marking this stage complete.
+- [x] User reports `go test ./... -json -timeout=300s` passes for the complete local test suite.
 
-**Progress:** The regression is committed in `page_pipeline_test.go` (commits `d0f3816`, `08ea148`, `a920bd3`). The test specifically exercises the synthetic-certificate fallback path, complementing the existing parsed-DER and TLS byte-slice coverage. Local verification is pending; no test result is claimed from the GitHub editing environment. CI is ignored.
+**Progress:** 100%. The synthetic-certificate fallback regression is committed in `page_pipeline_test.go` (commits `d0f3816`, `08ea148`, `a920bd3`). It complements parsed-DER and TLS byte-slice coverage. The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Mutable nested fields of synthetic X.509 certificates and the scalar TLS handshake metadata are preserved/detached correctly by `cloneResourceResponse`.
+
+## Stage 3172 — Cover remaining synthetic X.509 certificate deep-copy fields
+
+- [ ] Add focused coverage in the existing `page_pipeline_test.go` for raw DER-related byte slices, extension OIDs and values, distinguished-name attribute values, certificate policy OIDs, unknown key usages, and permitted/excluded IP ranges.
+- [ ] Mutate the original nested values after cloning and verify the retained certificate remains unchanged, including nil entries where supported.
+- [ ] Run focused certificate regressions and the full `go test ./... -json -timeout=300s`; fix failures before completion.
+
+**Progress:** Newly prioritized after Stage 3171 passed. The production fallback clone already contains dedicated copying logic for these nested fields; this stage adds regression protection for that broad surface without creating another test file. Local verification pending. CI is ignored.
+
+**Acceptance:** Every mutable nested field handled by the synthetic X.509 fallback is covered by regression assertions or explicitly documented as immutable/scalar; no accidental aliases remain.
