@@ -19967,3 +19967,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes with the synchronized Page/main Frame/child Frame resource-error shutdown regression test; no CI result was used.
 
 **Acceptance:** Concurrent resource-error reads do not lose committed Page or Frame snapshots during shutdown; the child is detached and both retained error collections remain accessible afterward.
+
+---
+
+## Stage 3250 — Preserve nil-versus-empty shape in resource-error snapshots
+
+- [x] Add a shared resource-error slice clone that preserves nil and non-nil empty collections.
+- [x] Route Page, main Frame, and child Frame ResourceErrors accessors through the shape-preserving clone.
+- [x] Document that the returned slice is caller-owned while error interface values remain shared and read-only.
+- [x] Add regression coverage for nil and non-nil empty snapshots across all three accessor paths.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commits: `6aaf6ec`, `78f555f`. The previous append-to-nil copy collapsed a non-nil empty error slice to nil. The new helper preserves the collection shape while still detaching the caller-owned slice; it intentionally does not clone arbitrary error implementations. No local Go test execution was available in this turn.
+
+**Acceptance:** Page, main Frame, and child Frame resource-error accessors preserve nil versus non-nil empty collection shape and return independent slice storage.
