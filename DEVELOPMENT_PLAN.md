@@ -22165,13 +22165,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** A Promise job panic preserves its detached Promise tail and any async work it queued; the next drain executes async work before the remaining Promise reactions without loss or duplication.
 
-## Stage 3422 — Preserve Promise FIFO order when concurrent owner-side enqueue races with a Promise panic
+## Stage 3422 — Preserve Promise FIFO order when reentrant enqueue precedes a Promise panic
 
-- [ ] Add a regression where a Promise job blocks, a later Promise job remains in the detached batch, and the owner goroutine enqueues another Promise job before the first job panics.
-- [ ] Verify the detached Promise tail is restored before the newly enqueued Promise job.
-- [ ] Verify panic propagation and exactly-once FIFO execution on the next owner-side drain.
+- [x] Add a regression where a Promise job enqueues another Promise job and then panics while a later Promise job remains in the detached batch.
+- [x] Verify the detached Promise tail is restored before the newly enqueued Promise job.
+- [x] Verify panic propagation and exactly-once FIFO execution on the next owner-side drain.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. Promise queue operations are owner-goroutine-only, so this stage targets a reentrant owner-side enqueue during a running Promise job rather than introducing unsupported cross-goroutine access.
+**Progress:** 75%. Commit `943f872` adds `TestRuntimePromisePanicRestoresDetachedTailBeforeReentrantEnqueue`. The test verifies that the panic propagates, the detached batch tail is restored before the Promise job enqueued by the panicking callback, and both execute exactly once in FIFO order on the next drain. The new regression still requires local validation.
 
 **Acceptance:** When a Promise job panics after enqueuing more Promise work, the detached batch tail remains ahead of newly enqueued work and all remaining jobs execute exactly once.
