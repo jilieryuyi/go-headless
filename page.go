@@ -718,15 +718,10 @@ func (f *Frame) URL() string {
 	if f.IsMainFrame() {
 		return f.page.URL()
 	}
-	page := f.page
-	unlock, open := page.lockOpenFrameTree()
-	if !open {
-		return ""
-	}
-	defer unlock()
-	if f.detached || !page.containsFrameLocked(page.mainFrame, f) || f.ownerElement == nil {
-		return ""
-	}
+	// A retained Frame handle keeps its last committed URL after detachment.
+	// Liveness is reported separately by IsDetached.
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
 	return f.url
 }
 
@@ -736,15 +731,13 @@ func (f *Frame) Document() *Document {
 	if f == nil || f.page == nil {
 		return nil
 	}
-	page := f.page
-	unlock, open := page.lockOpenFrameTree()
-	if !open {
-		return nil
+	if f.IsMainFrame() {
+		return f.page.Document()
 	}
-	defer unlock()
-	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
-		return nil
-	}
+	// Detached child Frames remain useful as immutable handles to their last
+	// committed snapshot. Callers can use IsDetached to distinguish liveness.
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
 	return f.document
 }
 
@@ -753,11 +746,8 @@ func (f *Frame) Document() *Document {
 func (f *Frame) Resources() []*ResourceResponse {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.Resources() }
-	page := f.page
-	unlock, open := page.lockOpenFrameTree()
-	if !open { return nil }
-	defer unlock()
-	if f.detached || !page.containsFrameLocked(page.mainFrame, f) { return nil }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
 	return append([]*ResourceResponse(nil), f.resources...)
 }
 
@@ -766,11 +756,8 @@ func (f *Frame) Resources() []*ResourceResponse {
 func (f *Frame) ResourceErrors() []error {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.ResourceErrors() }
-	page := f.page
-	unlock, open := page.lockOpenFrameTree()
-	if !open { return nil }
-	defer unlock()
-	if f.detached || !page.containsFrameLocked(page.mainFrame, f) { return nil }
+	f.page.frameMu.Lock()
+	defer f.page.frameMu.Unlock()
 	return append([]error(nil), f.resourceErrors...)
 }
 
