@@ -590,3 +590,56 @@ func TestBrowserEventLoopCancelsPendingRejectionWhenHandledSetIsFull(t *testing.
 		t.Fatalf("dispatched Promise order = %#v, want first and third Promises in FIFO order", dispatched)
 	}
 }
+
+
+// Stage 3343: repeated handled tracker callbacks for one reported Promise
+// must not duplicate its diagnostic history or queued notification.
+func TestBrowserEventLoopDeduplicatesHandledPromiseRejection(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			promise: runtime.ToValue("rejected"),
+		},
+	}
+
+	for i := 0; i < 3; i++ {
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	}
+
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.handledPromiseSet) != 1 {
+		t.Fatalf("handled Promise set size = %d, want 1", len(loop.handledPromiseSet))
+	}
+	if len(loop.handledPromiseRejections) != 1 {
+		t.Fatalf("handled rejection history size = %d, want 1", len(loop.handledPromiseRejections))
+	}
+	if len(loop.pendingHandledPromiseRejections) != 1 {
+		t.Fatalf("pending handled notification count = %d, want 1", len(loop.pendingHandledPromiseRejections))
+	}
+	if loop.droppedPromiseRejectionEvents != 0 {
+		t.Fatalf("dropped rejection events = %d, want 0", loop.droppedPromiseRejectionEvents)
+	}
+
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		if rejection.Promise != promise {
+			t.Fatal("rejectionhandled dispatched for a different Promise")
+		}
+		dispatches++
+		return false
+	}
+	loop.flushPromiseRejections()
+	loop.flushPromiseRejections()
+	if dispatches != 1 {
+		t.Fatalf("rejectionhandled dispatches = %d, want 1", dispatches)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("flush retained handled notifications")
+	}
+}
