@@ -19025,9 +19025,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3170 — Resource snapshot API contract audit
 
-- [ ] Audit exported resource snapshot APIs and comments for ownership, mutability, and reader lifecycle consistency.
-- [ ] Review clone/accessor boundaries for nested mutable metadata (URL, headers, trailers, request metadata, and body readers).
-- [ ] Add focused regression coverage only for concrete contract gaps found; avoid redundant tests.
+- [x] Audit exported resource snapshot APIs and comments; confirm Page/Frame resource accessors return defensive slices while documenting shared read-only response pointers.
+- [x] Review clone/accessor boundaries for URLs, headers, trailers, request metadata, body readers, and TLS connection/certificate metadata.
+- [x] Add `TestCloneResourceResponseDetachesTLSMetadata` to verify TLS byte slices, peer certificates, verified-chain certificates, and nested certificate fields are detached.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Progress:** Existing clone boundaries already detached the reviewed HTTP metadata; added explicit TLS metadata isolation coverage for nested certificate and connection-state data. Local validation is pending. CI is ignored.
 
 **Acceptance:** Exported resource APIs state and uphold consistent ownership and mutability contracts; retained snapshots cannot be mutated through accidental aliases at documented copy boundaries. CI is ignored.
