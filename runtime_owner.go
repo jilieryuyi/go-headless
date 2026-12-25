@@ -644,27 +644,25 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 // goroutine. Page shutdown uses this to signal every child owner before it
 // waits for any one of them, so a blocked sibling cannot keep another owner
 // alive long enough to apply a queued host completion.
+//go:noinline
 func pageRuntimeOwnerCloseCaller() string {
+	// This helper is called only by requestClose and close. Keep both methods
+	// non-inlined and skip the exact Callers/helper/method frames rather than
+	// guessing from function names: optimized and concurrent call sites must
+	// retain their real external caller.
 	pcs := make([]uintptr, 16)
-	n := runtime.Callers(0, pcs)
-	frames := runtime.CallersFrames(pcs[:n])
-	for {
-		frame, more := frames.Next()
-		name := frame.Function
-		if name != "" &&
-			name != "runtime.Callers" &&
-			!strings.HasSuffix(name, ".pageRuntimeOwnerCloseCaller") &&
-			!strings.HasSuffix(name, ".(*pageRuntimeOwner).requestClose") &&
-			!strings.HasSuffix(name, ".(*pageRuntimeOwner).close") {
-			return fmt.Sprintf("%s (%s:%d)", name, frame.File, frame.Line)
-		}
-		if !more {
-			break
-		}
+	n := runtime.Callers(3, pcs)
+	if n == 0 {
+		return "unknown"
 	}
-	return "unknown"
+	frame, _ := runtime.CallersFrames(pcs[:n]).Next()
+	if frame.Function == "" {
+		return "unknown"
+	}
+	return fmt.Sprintf("%s (%s:%d)", frame.Function, frame.File, frame.Line)
 }
 
+//go:noinline
 func (o *pageRuntimeOwner) requestClose() {
 	if o != nil {
 		o.requestCloseFrom(pageRuntimeOwnerCloseCaller())
@@ -684,6 +682,7 @@ func (o *pageRuntimeOwner) requestCloseFrom(caller string) {
 }
 
 // close stops the owner and waits until its Runtime can no longer be accessed.
+//go:noinline
 func (o *pageRuntimeOwner) close() {
 	if o == nil {
 		return
