@@ -23944,7 +23944,6 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a success regression where body length exactly equals the response limit, child budget limit, and navigation budget limit.
 - [x] Assert the complete response is returned, the body is closed, and both budgets are charged exactly to their limits.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
-- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
 
 **Status:** VALIDATION PARTIAL
@@ -23959,10 +23958,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert cancellation takes precedence over EOF and no response is published.
 - [x] Assert the body is closed and bytes already consumed remain charged exactly once to both child and navigation budgets.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `78da827` adds coverage for the cancellation/data/EOF boundary, complementing the existing cancellation-plus-read-error regression. The user reports the complete Go suite passes after Stage 3543. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A body returning seven bytes and io.EOF while canceling the request must return context.Canceled, publish no response, close the body, and retain exactly seven bytes of usage in both child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3544 — Prefer cancellation over a no-progress response-body read
+
+- [x] Add a deterministic body reader that cancels the request context while returning zero bytes and no read error.
+- [x] Assert Fetch returns context.Canceled rather than io.ErrNoProgress.
+- [x] Assert no response is published, the body is closed, and no budget bytes are charged.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `78da827` adds coverage for the cancellation/data/EOF boundary, complementing the existing cancellation-plus-read-error regression. The user reports the complete Go suite passes after Stage 3542; this new regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `493e137` adds coverage for the cancellation/no-progress boundary. This verifies that the post-Read context checkpoint wins over the zero-progress guard and prevents a canceled fetch from being misreported as a broken reader. The user reports the complete Go suite passes after Stage 3543; this new regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A body returning seven bytes and io.EOF while canceling the request must return context.Canceled, publish no response, close the body, and retain exactly seven bytes of usage in both child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A response body that cancels the request and returns (0, nil) must yield context.Canceled, no response, a closed body, and zero budget usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
