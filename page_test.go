@@ -35336,6 +35336,11 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	var releaseDiscardOnce sync.Once
 	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
 	defer unblockDiscard()
+	secondDiscardStarted := make(chan struct{})
+	releaseSecondDiscard := make(chan struct{})
+	var releaseSecondDiscardOnce sync.Once
+	unblockSecondDiscard := func() { releaseSecondDiscardOnce.Do(func() { close(releaseSecondDiscard) }) }
+	defer unblockSecondDiscard()
 	type discardResult struct {
 		kind string
 		err error
@@ -35359,7 +35364,9 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 					close(discardStarted)
 					<-releaseDiscard
 					panic("first discard panic during concurrent Close")
-				}
+					}
+				close(secondDiscardStarted)
+				<-releaseSecondDiscard
 			},
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
@@ -35448,6 +35455,17 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	case <-time.After(time.Second):
 		t.Fatal("second discard callback was skipped after first discard panic")
 	}
+	select {
+	case <-secondDiscardStarted:
+	case <-time.After(time.Second):
+		t.Fatal("second discard callback did not enter after first discard panic")
+	}
+	select {
+	case <-closeResults:
+		t.Fatal("Close returned while the second discard callback was blocked")
+	case <-time.After(20 * time.Millisecond):
+	}
+	unblockSecondDiscard()
 	select {
 	case <-owner.done:
 	case <-time.After(time.Second):
