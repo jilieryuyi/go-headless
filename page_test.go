@@ -10605,6 +10605,31 @@ func TestPageEvalEventConstructorUsesDOMStringConversion(t *testing.T) {
 	if value != true { t.Fatalf("Event DOMString conversion result = %#v, want true", value) }
 }
 
+// Stage 823g: named Storage properties use the same DOMString conversion as Storage methods.
+func TestPageEvalStorageNamedPropertiesUseDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body>storage</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		localStorage.namedValue = { toString() { return "converted"; } };
+		const converted = localStorage.namedValue === "converted" && localStorage.getItem("namedValue") === "converted";
+		let symbolRejected = false;
+		try { localStorage.symbolValue = Symbol("value"); }
+		catch (error) { symbolRejected = error instanceof TypeError; }
+		return converted && symbolRejected && localStorage.getItem("symbolValue") === null;
+	})()`)
+	if err != nil { t.Fatalf("Eval Storage named-property DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("Storage named-property DOMString conversion result = %#v, want true", value) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
