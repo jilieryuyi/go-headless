@@ -265,3 +265,50 @@ func TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch(t *testin
 		t.Fatal("EventLoop retained Promise lifecycle state after reentrant close")
 	}
 }
+
+
+// Stage 3337: an unhandledrejection listener may synchronously retire its
+// EventLoop; shutdown must suppress the host fallback reporter as well.
+func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchStopsFallback(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	reason := runtime.ToValue("unhandled")
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			promise: reason,
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackCalls++
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, _ browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatches++
+		loop.close()
+		return false
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("unhandledrejection dispatches = %d, want 1", dispatches)
+	}
+	if fallbackCalls != 0 {
+		t.Fatalf("host fallback reporter calls = %d, want 0 after close", fallbackCalls)
+	}
+	if !loop.closed {
+		t.Fatal("dispatch callback did not close the EventLoop")
+	}
+	if len(loop.pendingPromiseRejections) != 0 ||
+		len(loop.pendingPromiseRejectionOrder) != 0 ||
+		len(loop.reportedPromiseRejections) != 0 ||
+		len(loop.unhandledPromiseRejections) != 0 ||
+		len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("EventLoop retained Promise lifecycle state after reentrant close")
+	}
+}
