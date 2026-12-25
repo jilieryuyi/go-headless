@@ -1252,16 +1252,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Scope:** Resource discovery only; no media decoding or playback.
 
 
-## Stage 3654 — Clarify the media discovery versus navigation fetch boundary
+## Stage 3654 — Fetch selected media resources during navigation
 
-- [x] Correct the poster navigation regression to assert image fetching independently of media fetching.
-- [x] Remove navigation tests that incorrectly assume audio/video source candidates are downloaded.
-- [x] Keep source-candidate precedence and single-candidate behavior covered at the resource-discovery layer.
-- [x] Document that media request discovery is not media transport or playback support.
+- [x] Fetch only the selected audio/video resource requests produced by discovery.
+- [x] Fetch text-track resources as opaque responses without claiming WebVTT parsing.
+- [x] Share navigation cancellation and the configured resource-byte budget with these requests.
+- [x] Retain successful responses in the committed page resource list and notify request observers.
+- [x] Keep HTTP failures and fetch failures in the non-fatal resource error collection.
+- [x] Add navigation regressions for poster plus video source, selected direct source precedence, and valid/malformed text-track response retention.
+- [ ] Run focused navigation tests and `go test ./... -json -timeout=300s` against the updated main head.
 
-**Status:** COMPLETED — TEST EXPECTATIONS ALIGNED WITH IMPLEMENTED SCOPE
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
 
-**Progress:** A user-reported failure showed that `TestNavigateLoadsVideoPosterAsImageResource` expected a video media request even though the navigation pipeline currently fetches stylesheets and images, not audio/video resources. The poster image request was successful; the media request count of zero was the expected current behavior. The regression now verifies exactly that boundary. Two subsequently added navigation tests that assumed media and text-track downloads were removed; their discovery semantics remain covered by focused discovery tests. Commit `18df00b3` contains the correction. This stage does not implement media fetching.
+**Progress:** Navigation now batches discovered `ResourceKindMedia` and `ResourceKindTextTrack` requests through the configured fetcher, under the navigation context and shared resource budget. Successful payloads are retained as opaque `ResourceResponse` values and request observers are notified in discovery order. Failures remain non-fatal and are recorded as resource errors, consistent with image loading. This does not decode audio/video, implement playback, parse WebVTT, or create text cues. Commit `9be88002` adds the fetch path; commit `a89393a8` restores navigation-level regressions for the reported failures. The latest user-reported test failures are from a prior test snapshot; these changes still require a fresh local run. CI is excluded.
 
 
 ## Stage 3655 — Text track resource semantics
