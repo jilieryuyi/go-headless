@@ -466,3 +466,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Recounted the source in UTF-16 code units: the leading tab is one column, the BMP character is one column, and the second tab is one column; the `@` token is therefore at column 19. Tabs are not expanded to visual tab stops.
 - Corrected the existing `javascript_test.go` expectation from 20 to 19. No production code change was needed; the observed value was consistent with the documented source-column contract.
 - [ ] Rerun the focused ErrorEvent regression and full Go test suite on this exact main head.
+
+
+## Follow-up validation triage — repeated stale expectation report
+
+- The repeated user-provided failure still says `want 20` for `tab after BMP character`.
+- Verified commit `e22be09bae98c9dc12af245157845bfec9ddd064` changes exactly this assertion from 20 to 19; the current `main` version of javascript_test.go contains `column: 19` for this case.
+- The source string `\tvar label = '界';\t@;` places `@` at UTF-16 column 19: each tab occupies one source column, `界` occupies one UTF-16 code unit, and columns are 1-based.
+- A test log that still says `want 20` was produced from a checkout/test source that predates this commit or contains an unreconciled local edit. Do not change the expected value back to 20.
+- [ ] Sync the executing checkout to main at or after `e22be09bae98c9dc12af245157845bfec9ddd064`, verify the test literal is `column: 19`, then rerun the focused subtest and full suite.
