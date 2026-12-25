@@ -19088,7 +19088,7 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 }
 
 
-func TestChildFrameNavigationExecutesParserBlockingAndDeferredClassicScripts(t *testing.T) {
+func TestChildFrameNavigationSchedulesAsyncBeforeDeferredClassicScripts(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
