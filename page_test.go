@@ -40729,3 +40729,107 @@ func TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation(t *testing.T
 		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
 	}
 }
+
+
+// TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution
+// verifies that an already-started candidate is rejected at its commit boundary
+// when the iframe owner disappears before deferred Frame-tree reconciliation.
+func TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	var enterOnce sync.Once
+	var candidateRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p id='state'>stable</p></body></html>")
+		case "/candidate":
+			candidateRequests.Add(1)
+			_, _ = io.WriteString(w, "<html><body><script>globalThis.candidateRan = true</script><p id='state'>candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial stable child navigation: %v", err)
+	}
+	stableDocument := child.Document()
+	stableURL := child.URL()
+	stableSession := child.parserSession
+	if stableDocument == nil || stableSession == nil {
+		t.Fatal("initial child navigation did not commit a Document and parser session")
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		enterOnce.Do(func() { close(scriptEntered) })
+		<-releaseScript // Deliberately ignore cancellation until the test releases execution.
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate child script did not start")
+	}
+	if got := candidateRequests.Load(); got != 1 {
+		t.Fatalf("candidate request count = %d, want 1", got)
+	}
+
+	parentDocument := page.Document()
+	owner := child.Element()
+	body := parentDocument.QuerySelector("body")
+	if owner == nil || body == nil {
+		t.Fatal("parent body or iframe owner is missing")
+	}
+	page.jsMu.Lock()
+	parentDocument.setMutationObserver(nil)
+	body.node.RemoveChild(owner.node)
+	page.jsMu.Unlock()
+
+	page.frameMu.Lock()
+	stillCached := page.containsFrameLocked(page.mainFrame, child) && !child.detached
+	page.frameMu.Unlock()
+	if !stillCached {
+		t.Fatal("owner removal unexpectedly reconciled the cached Frame tree before candidate release")
+	}
+	close(releaseScript)
+	select {
+	case navigateErr := <-navigationResult:
+		if navigateErr == nil {
+			t.Fatal("candidate child navigation committed after its iframe owner was removed")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate child navigation did not finish after script execution was released")
+	}
+
+	if child.Document() != stableDocument || child.URL() != stableURL || child.parserSession != stableSession {
+		t.Fatal("ownerless candidate replaced the last committed child Document, URL, or parser session")
+	}
+	if got := stableDocument.QuerySelector("#state").TextContent(); got != "stable" {
+		t.Fatalf("retained child Document content = %q, want stable", got)
+	}
+	page.jsMu.Lock()
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !child.IsDetached() {
+		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
+	}
+}
