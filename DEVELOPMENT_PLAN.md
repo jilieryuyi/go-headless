@@ -22982,14 +22982,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3481 — Contain cleanup callback panic during live parent cancellation
 
-- [ ] Start a Runtime owner with a cleanup handler that records entry and then panics.
-- [ ] Cancel the owner parent context after successful construction.
-- [ ] Assert cleanup runs exactly once, the owner reaches `done`, and the panic does not strand shutdown.
-- [ ] Call explicit `close()` after cancellation and verify it returns without rerunning cleanup.
+- [x] Start a Runtime owner with a cleanup handler that records entry and then panics.
+- [x] Cancel the owner parent context after successful construction.
+- [x] Assert cleanup runs exactly once, the owner reaches `done`, and the panic does not strand shutdown.
+- [x] Call explicit `close()` after cancellation and verify it returns without rerunning cleanup.
 - [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 0%. Existing coverage verifies cleanup panic containment on explicit close and when the parent context is already canceled before construction. This stage covers the distinct live-owner parent-cancellation exit path, ensuring deferred cleanup panic containment and exactly-once cleanup remain intact after normal startup.
+**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. It checks cleanup entry, owner termination after the contained panic, and exactly-once cleanup after a subsequent explicit close. The focused regression and full local suite still require user-side execution.
 
 **Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, and the focused and full local Go suites pass. CI results are excluded.
