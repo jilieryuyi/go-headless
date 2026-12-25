@@ -1015,12 +1015,10 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 		} else if !ran {
 			return nil, fmt.Errorf("%w: parser script task was not scheduled", errScriptExecutionInfrastructure)
 		}
-		if candidate != nil && executionSucceeded {
-			if scriptExecutionSucceeded {
-				recorded := execution
-				recorded.Runtime = nil
-				candidate.scripts = append(candidate.scripts, recorded)
-			}
+		if executionSucceeded {
+			recorded := execution
+			recorded.Runtime = nil
+			candidate.scripts = append(candidate.scripts, recorded)
 		}
 		return nil, nil
 	})
@@ -1516,9 +1514,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			// Only successfully completed classic scripts are published as
 			// executed candidate scripts. A thrown exception must not make a
 			// failed script look like a successful execution in diagnostics.
-			recorded := execution
-			recorded.Runtime = nil
-			candidate.scripts = append(candidate.scripts, recorded)
+			if scriptExecutionSucceeded {
+				recorded := execution
+				recorded.Runtime = nil
+				candidate.scripts = append(candidate.scripts, recorded)
+			}
 			return nil, nil
 		})
 		if err == nil {
