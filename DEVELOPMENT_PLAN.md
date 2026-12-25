@@ -7491,7 +7491,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Synchronize the inline executor on both fetches having started and the async Runtime-owner completion being queued, avoiding a scheduler-dependent early return.
 - [ ] Run `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` repeatedly and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
 
-**Progress:** 100%. The latest test fixture waits for the fetcher's explicit `fetchCompleted` notification and worker exit rather than observing the Runtime owner's private completion queue. The user reports `go test ./... -json -timeout=300s` passes on the current `main`, validating both async cancellation regressions after the synchronization changes. CI results are ignored.
+**Progress:** 90%. The latest test fixture waits for the fetcher's explicit `fetchCompleted` notification and worker exit rather than observing the Runtime owner's private completion queue. The user reports `go test ./... -json -timeout=300s` passes on the current `main`, validating the async cancellation regressions. Repeated focused stress runs are not yet recorded. CI results are ignored.
 
 **Test commits:** `44d48291e98f31f93954177f736956a18621b47e`, `a794ea7f30d9f64791dc0fbcb0cedd00cadc7224`, `5f33af3afad6be0998b91a725372ef8a65826b4a`, `887b13a9da09fca8e1d9f2c7a3709b761c031b04`, `679c2baec91544b7e999c75ae66b1e19cb9d486a` (the ready-result test synchronizes on fetch completion and worker exit rather than Runtime-owner queue length).
 
