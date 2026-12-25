@@ -3662,6 +3662,15 @@ func cloneHTTPResponseMetadataGraph(response *http.Response, requests map[*http.
 	}
 	snapshot.TLS = cloneTLSConnectionState(response.TLS)
 	snapshot.Request = cloneRequestMetadataSnapshotGraph(response.Request, requests, responses)
+	// A response's associated request may still carry a live upload Body.
+	// Replay it when GetBody is available so the response snapshot does not
+	// share a consumable request stream with the source graph.
+	if response.Request != nil && snapshot.Request != nil &&
+		response.Request.Body != nil && response.Request.GetBody != nil {
+		if body, err := response.Request.GetBody(); err == nil && body != nil {
+			snapshot.Request.Body = body
+		}
+	}
 	return snapshot
 }
 
