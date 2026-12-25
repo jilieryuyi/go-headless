@@ -1238,15 +1238,39 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3653 — Select a single direct media source candidate
 
-- [ ] Define and document a conservative candidate-selection policy that does not require media decoding or claim codec support.
-- [ ] Prefer an explicit `audio[src]` / `video[src]` over child `source[src]` candidates.
-- [ ] When no parent `src` exists, discover at most one eligible direct-child HTML `source[src]` candidate per media element; never fetch every alternative.
-- [ ] Ignore nested, orphaned, SVG, template-inert, empty, and invalid-scheme source candidates.
-- [ ] Add page-pipeline regression coverage for candidate precedence, candidate order, and namespace/ownership boundaries.
-- [ ] Run focused source-candidate tests and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Define and document a conservative candidate-selection policy that does not require media decoding or claim codec support.
+- [x] Prefer an explicit `audio[src]` / `video[src]` over child `source[src]` candidates.
+- [x] When no parent `src` exists, discover at most one eligible direct-child HTML `source[src]` candidate per media element; never fetch every alternative.
+- [x] Ignore nested, orphaned, SVG, template-inert, empty, and invalid-scheme source candidates.
+- [x] Add page-pipeline regression coverage for candidate precedence, candidate order, and namespace/ownership boundaries.
+- [x] Run focused source-candidate tests and `go test ./... -json -timeout=300s` against the updated main head (user-reported full-suite pass).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Discovery prefers an explicit parent `audio[src]` / `video[src]` and otherwise selects at most one direct HTML `source[src]` child: the first candidate whose URL resolves to HTTP(S). An explicit parent `src` suppresses child candidates even when its URL is invalid. Orphaned, nested, SVG, template-inert, empty, and invalid-scheme candidates are ignored. Since this engine has no decoder capability table, `type` is not treated as codec support and this is explicitly not a browser-equivalent MIME/codec negotiation algorithm. The user reports `go test ./... -json -timeout=300s` passes on this implementation and its discovery regressions. Commits `c8c1c78f` and `90487a17` contain the implementation and discovery test. A subsequent navigation-level selected-candidate regression is recorded in Stage 3654. CI is excluded.
+
+**Scope:** Resource discovery only; no media decoding or playback.
+
+
+## Stage 3654 — Verify selected media candidates through navigation
+
+- [x] Verify that navigation fetches the first eligible direct source candidate exactly once.
+- [x] Verify that alternative source candidates are not fetched speculatively.
+- [x] Verify that explicit media `src` suppresses child source requests at the network boundary.
+- [ ] Run the focused navigation regression and `go test ./... -json -timeout=300s` against the updated main head.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
 
-**Progress:** Discovery now prefers an explicit parent `audio[src]` / `video[src]` and otherwise selects at most one direct HTML `source[src]` child: the first candidate whose URL resolves to HTTP(S). An explicit parent `src` suppresses child candidates even when its URL is invalid. Orphaned, nested, SVG, template-inert, empty, and invalid-scheme candidates are ignored. Since this engine has no decoder capability table, `type` is not treated as codec support and this is explicitly not a browser-equivalent MIME/codec negotiation algorithm. The regression is added to the existing `page_pipeline_test.go`. Commits `c8c1c78f` and `90487a17` contain the implementation and test. The user-reported full-suite pass validates the preceding Stage 3652 head; Stage 3653 still requires a fresh local test run. CI is excluded.
+**Progress:** Added `TestNavigateFetchesOnlySelectedMediaSourceCandidates` to the existing page-pipeline test module. The HTTP test server records requests for the selected direct child, its alternative, the explicit video source, and the suppressed child source. The test asserts only the selected source and explicit media URL are fetched. Commit `17750c8c` contains this navigation-level regression. The user-reported full-suite pass applies to the preceding Stage 3653 implementation; this newly added integration test still requires a fresh local run. CI is excluded.
 
-**Scope:** Resource discovery only; no media decoding or playback.
+## Stage 3655 — Text track resource semantics
+
+- [ ] Decide whether text tracks need a distinct resource kind without breaking existing public enum values or downstream switches.
+- [ ] Document the current boundary between fetching a track resource and parsing WebVTT.
+- [ ] Add focused coverage for track resource classification, fetch retention, and malformed track responses.
+- [ ] Preserve direct HTML media ownership and namespace filtering.
+- [ ] Run focused track tests and `go test ./... -json -timeout=300s` against the updated main head.
+
+**Status:** PLANNED
+
+**Scope:** Do not claim WebVTT parsing or cue-timing support unless implemented and tested.
