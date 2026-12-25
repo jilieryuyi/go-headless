@@ -7948,6 +7948,15 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	if loadCalls != 1 { t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls) }
+	committedResources := page.Resources()
+	if len(committedResources) == 0 || committedResources[0] == nil {
+		t.Fatal("initial navigation did not publish a resource snapshot")
+	}
+	committedResource := committedResources[0]
+	if committedResource.Response == nil || committedResource.Response.Body == nil {
+		t.Fatal("initial resource has no response-body snapshot")
+	}
+	committedResourceBytes := string(committedResource.Body)
 
 	err = page.Navigate(context.Background(), server.URL)
 	if err == nil || !strings.Contains(err.Error(), "load script") || !strings.Contains(err.Error(), "unexpected HTTP status 404") {
@@ -7962,6 +7971,23 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 		t.Fatalf("previous document target = %q, want stable", got)
 	}
 	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
+	resourcesAfterFailure := page.Resources()
+	if len(resourcesAfterFailure) != len(committedResources) || resourcesAfterFailure[0] != committedResource {
+		t.Fatalf("resources after failed navigation = %#v, want original committed resource %p", resourcesAfterFailure, committedResource)
+	}
+	if committedResource.Response.Body == nil {
+		t.Fatal("failed navigation detached the committed response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(committedResource.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response body after failed navigation: %v", readErr)
+	}
+	if string(retainedBody) != committedResourceBytes {
+		t.Errorf("committed response body after failed navigation = %q, want %q", retainedBody, committedResourceBytes)
+	}
+	if string(committedResource.Body) != committedResourceBytes {
+		t.Errorf("committed resource byte snapshot changed after failed navigation: got %q, want %q", committedResource.Body, committedResourceBytes)
+	}
 }
 // Stage 816: failed candidate scripts do not leak buffered DOM change notifications.
 func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *testing.T) {
