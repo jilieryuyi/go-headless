@@ -1457,6 +1457,9 @@ func executeChildFrameParserScripts(
 			return err
 		}
 		if completed.err != nil {
+			if completed.fetched != nil {
+				closeResourceResponseBody(completed.fetched.resource)
+			}
 			if errors.Is(completed.err, context.Canceled) && execCtx.Err() == nil {
 				// A sibling's fatal fetch may cancel this worker. Preserve the
 				// original fatal completion rather than surfacing pool cancellation.
@@ -1479,9 +1482,11 @@ func executeChildFrameParserScripts(
 			pending = 0
 		}
 		if int64(session.totalBytes)+pending > int64(maxTotalScriptBytes) {
+			closeResourceResponseBody(completed.fetched.resource)
 			return fmt.Errorf("%w: aggregate child-frame script source budget exceeded", errResourceBudgetExceeded)
 		}
 		if !candidate.budget.Reserve(int64(bodyBytes)) {
+			closeResourceResponseBody(completed.fetched.resource)
 			return fmt.Errorf("%w: child-frame navigation resource budget exhausted while committing async script", errResourceBudgetExceeded)
 		}
 		source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(execCtx, completed.fetched, candidate,
@@ -1493,6 +1498,7 @@ func executeChildFrameParserScripts(
 			},
 		)
 		if commitErr != nil {
+			closeResourceResponseBody(completed.fetched.resource)
 			if execCtx.Err() != nil {
 				return execCtx.Err()
 			}
