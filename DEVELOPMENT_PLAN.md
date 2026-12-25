@@ -19412,10 +19412,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `cloneNameAttributes` handling for mutable dynamic values: byte slices, `net.IP`, ASN.1 OIDs, BitString, RawValue (value and pointer), and `big.Int` (value and pointer).
 - [x] Add `TestCloneNameAttributesDetachesSupportedMutableValues` covering independent backing storage, source mutation, and typed-nil pointer preservation; retain existing unsupported-custom-value coverage.
-- [ ] Run focused certificate/name-attribute tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate/name-attribute tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `c3a408e`. Existing tests covered only a subset of mutable attribute forms; this test directly exercises every supported mutable representation and verifies the snapshot remains unchanged after mutating each source value. Validation is pending; the user's preceding passing run predates this test.
+**Status:** COMPLETED (100%). Regression commit: `c3a408e`. The new regression exercises every supported mutable attribute representation and verifies the snapshot remains unchanged after mutating each source value. The user confirms the full local suite passed on the updated `main` checkout.
 
 **Acceptance:** Every supported mutable distinguished-name attribute value is independently cloned, typed-nil pointers retain their nil state, and no supported source mutation changes the snapshot.
+
+
+## Stage 3204 — Preserve nil and empty TLS connection-state snapshot collections
+
+- [x] Audit `tls.ConnectionState` snapshot handling for peer certificates, verified chains, signed certificate timestamps, OCSP response, and TLSUnique.
+- [x] Add `TestCloneResourceResponsePreservesTLSNilAndEmptyCollections` covering nil TLS state, nil versus non-nil empty top-level collections, nil and empty nested chains/timestamps, and post-clone source-field replacement.
+- [ ] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; this stage verifies that nil/empty shape and nested nil entries remain stable, preventing accidental future changes to snapshot semantics. Validation is pending; the user's preceding passing run predates this test.
+
+**Acceptance:** TLS snapshots preserve nil-versus-empty distinctions and nested collection shape while remaining independent from subsequent source-field replacement.
 
 
