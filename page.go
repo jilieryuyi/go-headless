@@ -1264,9 +1264,15 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// transition to complete and dispatch window load. Without these steps
 	// the child DOM facade remains permanently at readyState="loading".
 	frameIsActive := func() bool {
-		page.frameMu.Lock()
-		defer page.frameMu.Unlock()
-		return !page.closed && !f.detached &&
+		// Page.closed is owned by navigation.mu. Use the shared lock helper
+		// so lifecycle checks linearize with Close before inspecting Frame
+		// state under frameMu.
+		unlock, open := page.lockOpenFrameTree()
+		if !open {
+			return false
+		}
+		defer unlock()
+		return !f.detached &&
 			page.containsFrameLocked(page.mainFrame, f) &&
 			f.document == doc && f.documentGeneration == committedGeneration &&
 			f.parserSession == parserSession
