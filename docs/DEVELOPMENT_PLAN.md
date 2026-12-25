@@ -1145,3 +1145,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commits b478eaa, 3baf8c7, 5f388fb, and 88772b2 add and harden `TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime` in the existing `page_test.go` module. The test creates child and grandchild Frames with committed Runtime owners, holds both owner loops in controlled host requests so their queued completions cannot race ahead and apply, queues one completion on each owner, starts Page.Close, then releases both owners after shutdown is published. It verifies both queues drain through discard callbacks, neither apply callback runs, both owner goroutines have exited before Close returns, and both Frames are detached. Release cleanup is guarded so a failed assertion cannot strand the test's owner goroutines. The user has now reported that the full `go test ./... -json -timeout=300s` suite passes after this exact change. Production shutdown code was not changed; this stage extends regression coverage for the existing recursive teardown path. CI is excluded.
 
 **Acceptance:** Page.Close drains pending host completions from every nested child Runtime owner before returning, without applying stale completions.
+
+## Stage 3646 — Drain pending completions across sibling child Runtime owners
+
+- [x] Extend the nested child completion-drain regression to create two sibling child Frames alongside a nested grandchild Frame.
+- [x] Queue independent completions on the first child, its grandchild, and the sibling child Runtime owners.
+- [x] Hold each owner at a deterministic request boundary until Page.Close publishes shutdown, preventing queued completions from applying before teardown.
+- [ ] Run the focused regression and full local Go test suite against the exact change.
+
+**Status:** IN_PROGRESS — SIBLING-FRAME COVERAGE ADDED, LOCAL VALIDATION PENDING
+
+**Progress:** Commit 23dd3d7 extends `TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime` in `page_test.go`. The test now creates a root with two child Frames, navigates one child to create a grandchild, and queues separate host completions on the first child, grandchild, and sibling child Runtime owners. All three owner loops are held at controlled host-request boundaries until Page.Close publishes its closing state. The test then releases them and asserts that each completion is discarded with the owner-closed error, no apply callback runs, all owners exit before Page.Close returns, and every child Frame is detached. This broadens coverage from a single nested branch to sibling and nested branches without changing production shutdown behavior. The exact regression and full suite still require local execution. CI is excluded.
+
+**Acceptance:** Page.Close drains queued host completions from all sibling and nested child Runtime owners before returning, without applying stale completions.
