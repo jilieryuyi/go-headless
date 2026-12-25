@@ -1571,11 +1571,10 @@ func cancelDetachedFrameNavigations(frames []*Frame) {
 		if frame == nil || frame.page == nil {
 			continue
 		}
-		// Frame-tree reconciliation temporarily marks every existing child as
-		// detached before reattaching the nodes that remain in the Document.
-		// Only retire frames that are still outside the published tree after
-		// reconciliation; otherwise an ordinary DOM mutation would cancel a
-		// retained iframe's navigation and Runtime.
+		// Reconciliation returns only Frames absent from the final tree.
+		// Recheck attachment while holding navigation.mu so a concurrent
+		// reattachment cannot race with sequence invalidation and Runtime
+		// retirement.
 		// Match navigateChild's navigation.mu -> frameMu lock order so a
 		// navigation cannot pass its commit check between the attachment test
 		// and sequence invalidation.
