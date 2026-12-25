@@ -18865,6 +18865,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Route all direct and batched fetcher calls through the isolated-request boundary so custom fetcher mutations cannot rewrite caller-owned URL/header/slice state.
 - [x] Add a focused regression to the existing `page_pipeline_test.go` proving fetcher-side URL, Header, and node-slice mutations do not leak back to the caller, while parser node identity is preserved.
 - [x] Document the ResourceFetcher input ownership guarantee.
-- [ ] Run `go test ./... -json -timeout=300s` after these code changes and resolve any failures. The user-reported passing run predates this stage's edits. A local checkout is not available in this execution environment, and attempting to clone GitHub failed because the host could not be resolved; no CI results were consulted.
+- [x] The user subsequently reported `go test ./... -json -timeout=300s` passing after this stage's changes. This report is recorded as user-provided verification; it was not independently rerun here. No CI results were consulted.
 
-**Progress:** Implementation and regression coverage are committed; local post-change verification remains pending. This is an ownership-boundary hardening change, not a change to network semantics or resource budgeting.
+**Progress:** Implementation and regression coverage are committed, and the user reports the full Go test suite passing. This is an ownership-boundary hardening change, not a change to network semantics or resource budgeting.
+
+ 
+## Stage 3162 — Snapshot custom ResourceFetcher responses at the fetch boundary
+
+- [x] Trace response ownership from custom ResourceFetcher implementations through navigation, subresource retention, and request-observer snapshot construction.
+- [x] Add a single response snapshot operation at the shared fetch boundary so both sequential and concurrent fetch paths detach custom fetcher-owned response data before retaining it.
+- [x] Copy ResourceResponse request metadata, final URL, header map and values, body bytes, and nested HTTP response header/trailer/transfer-encoding/request metadata.
+- [x] Rebuild the retained HTTP response body reader from the copied canonical body bytes and detach mutable TLS certificate/chain and byte-slice metadata.
+- [x] Add a regression to the existing `page_pipeline_test.go` that mutates the fetcher-owned response after return and verifies the retained response remains unchanged.
+- [x] Document the custom-fetcher response snapshot boundary and retained ResourceResponse read-only contract.
+- [ ] Run `go test ./... -json -timeout=300s` after these changes and resolve any failures. The user's passing report preceded Stage 3162 edits; this environment has no local checkout and cannot independently run Go tests. CI is not used.
+
+**Progress:** Response ownership isolation and regression coverage are committed. Post-change local test verification remains pending.
