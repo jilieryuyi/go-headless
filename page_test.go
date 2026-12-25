@@ -1157,8 +1157,12 @@ func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
 	if reinserted[0] != second || reinserted[1] == first || reinserted[1] == second {
 		t.Fatal("reinsertion did not preserve the second Frame and create a fresh first Frame")
 	}
-	if reinserted[0].Element() != secondElement || reinserted[1].Element() != firstElement {
-		t.Fatal("sibling Frame reconciliation changed canonical iframe Element identity")
+	gotSecondElement := reinserted[0].Element()
+	gotFirstElement := reinserted[1].Element()
+	if gotSecondElement != secondElement || gotFirstElement != firstElement {
+		t.Fatalf("sibling Frame reconciliation changed canonical iframe Element identity: second retained=%t (got=%p want=%p node=%p), first retained=%t (got=%p want=%p node=%p)",
+			gotSecondElement == secondElement, gotSecondElement, secondElement, gotSecondElement.node,
+			gotFirstElement == firstElement, gotFirstElement, firstElement, gotFirstElement.node)
 	}
 	if reinserted[0].IsDetached() || reinserted[0].Parent() != page.MainFrame() || second.IsDetached() {
 		t.Fatal("sibling Frame attachment state is inconsistent after reinsertion")
