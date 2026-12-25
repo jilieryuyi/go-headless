@@ -23703,3 +23703,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. Commit `42c76dd` changes the existing regression in `page_pipeline_test.go` to use explicit fetch-release channels and wait for all four async fetches to complete before allowing the defer response to complete. This removes the prior 5–120 ms scheduling assumption and makes the intended aggregate-budget boundary deterministic. The user reports the full Go suite passes on the revised Stage 3525 revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The test must consistently commit exactly the four async resources, reject the defer resource with `errResourceBudgetExceeded`, and identify committed paths in any failure. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+## Stage 3526 — Assert exact async resource identity at the budget boundary
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the Stage 3525 deterministic synchronization change.
+- [x] Extend the existing concurrent budget regression to compare the exact completed async fetch set with the committed resource set.
+- [x] Reject duplicate, missing, unexpected, or URL-less committed resources with explicit diagnostics.
+- [ ] Run the focused concurrent budget regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after the exact-set assertion change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `a35c88a` strengthens `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: it now proves that every async fetch observed before releasing the defer response is committed exactly once, and that no unrelated resource is committed. The user reports the full suite passed on the immediately preceding Stage 3525 revision; the new assertion itself has not yet been executed. CI results are excluded.
+
+**Acceptance:** The regression must prove one-to-one identity between all four completed async fetches and the four committed candidate resources, while the defer resource is rejected by the aggregate source budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
