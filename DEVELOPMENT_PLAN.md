@@ -19049,9 +19049,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add focused coverage in the existing `page_pipeline_test.go` for raw DER-related byte slices, extension OIDs and values, distinguished-name attribute values, certificate policy OIDs, unknown key usages, and permitted/excluded IP ranges.
 - [x] Mutate the original nested values after cloning and verify the retained certificate remains unchanged, including nil peer-certificate and IP-range entries.
-- [ ] Run focused certificate regressions and the full `go test ./... -json -timeout=300s`; fix failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commits `0a37b1a`, `60672d4`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. Local verification pending. CI is ignored.
+**Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commits `0a37b1a`, `60672d4`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Every mutable nested field handled by the synthetic X.509 fallback is covered by regression assertions or explicitly documented as immutable/scalar; no accidental aliases remain.
 
@@ -19060,8 +19060,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the synthetic-certificate fallback for mutable interface-backed `PublicKey` implementations.
 - [x] Clone supported PKIX public keys through the standard x509 marshal/parse boundary.
 - [x] Add a regression proving a synthetic RSA public key and its modulus do not alias the source.
-- [ ] Run focused certificate tests and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate tests and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** The audit found that the synthetic fallback copied the certificate struct but retained `PublicKey` as an interface alias. Supported PKIX keys are now detached through `x509.MarshalPKIXPublicKey` / `x509.ParsePKIXPublicKey`; a regression covers RSA modulus mutation. Changes are committed in `page.go` and `page_pipeline_test.go` (commits `d40b4ba`, `dc064a0`, `1d495da`). Local verification pending. CI is ignored.
+**Progress:** The audit found that the synthetic fallback copied the certificate struct but retained `PublicKey` as an interface alias. Supported PKIX keys are now detached through `x509.MarshalPKIXPublicKey` / `x509.ParsePKIXPublicKey`; a regression covers RSA modulus mutation. Changes are committed in `page.go` and `page_pipeline_test.go` (commits `d40b4ba`, `dc064a0`, `1d495da`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Standard x509-supported public keys in synthetic certificate snapshots are detached from source key objects and mutable key material.
+
+
+## Stage 3174 — Define fallback behavior for non-PKIX synthetic public keys
+
+- [ ] Inspect all certificate clone helper branches for interface values that cannot be detached by standard x509 PKIX encoding.
+- [ ] Decide and implement an explicit safe behavior for unsupported custom `PublicKey` implementations rather than silently retaining a mutable alias.
+- [ ] Add focused tests in the existing `page_pipeline_test.go` for unsupported-key behavior and nil public keys.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** Stage 3173 detached standard x509-supported key types, but the current best-effort marshal/parse branch leaves the original interface value in place if encoding fails. This is a potential snapshot alias and needs an explicit contract. Local verification pending. CI is ignored.
+
+**Acceptance:** The synthetic certificate clone never silently claims to detach an unsupported mutable public-key implementation; unsupported behavior is explicit, tested, and consistent with snapshot API guarantees.
