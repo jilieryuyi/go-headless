@@ -28322,3 +28322,82 @@ func TestPageCloseCancelsRedirectedMainFrameImageRequestAndPreservesSnapshot(t *
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
+
+
+// Stage 3080: Page.Close must cancel a redirected stylesheet request
+// during main Frame navigation without replacing its committed snapshot.
+func TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapshot(t *testing.T) {
+	stylesheetStarted := make(chan struct{})
+	stylesheetCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title><script>window.stableMain = true;</script></head><body>stable</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/redirect-main.css'></head><body>candidate</body></html>")
+		case "/redirect-main.css":
+			http.Redirect(w, r, "/blocked-main.css", http.StatusFound)
+		case "/blocked-main.css":
+			close(stylesheetStarted)
+			<-r.Context().Done()
+			close(stylesheetCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	mainFrame := page.MainFrame()
+	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable main Frame Navigate: %v", err)
+	}
+	stableDocument, stableURL := page.Document(), page.URL()
+	page.ownerMu.Lock()
+	stableOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if stableDocument == nil || stableOwner == nil {
+		t.Fatal("Page did not retain its committed Document and Runtime owner")
+	}
+	ownerDone := stableOwner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-stylesheetStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not reach the redirected stylesheet request")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected main Frame stylesheet request: %v", err)
+	}
+	select {
+	case <-stylesheetCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected main Frame stylesheet request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected stylesheet") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not return after redirected stylesheet cancellation")
+	}
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Fatal("canceled redirected stylesheet navigation replaced the committed Page snapshot")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
+	}
+	page.ownerMu.Lock()
+	remainingOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingOwner != nil {
+		t.Fatal("closed Page retained its previous Runtime owner")
+	}
+}
