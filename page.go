@@ -2488,6 +2488,21 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		cancelNavigation()
 		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
 	}
+	// A traversal whose history snapshot became stale is not a navigation
+	// intent. Reject it before it can cancel a newer, otherwise valid candidate.
+	// Keep the lock order (navigation.mu -> jsMu) consistent with commit.
+	if historyMode == navigationHistoryTraverse {
+		p.jsMu.Lock()
+		validTarget := p.historyIndex == expectedIndex &&
+			targetIndex >= 0 && targetIndex < len(p.history) &&
+			p.history[targetIndex].url == rawURL
+		p.jsMu.Unlock()
+		if !validTarget {
+			p.navigation.mu.Unlock()
+			cancelNavigation()
+			return errors.New("goheadless: session history changed during traversal")
+		}
+	}
 	previousCancel := p.navigation.cancel
 	p.navigation.sequence++
 	navigationSeq := p.navigation.sequence
