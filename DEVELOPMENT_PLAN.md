@@ -19249,9 +19249,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit PKIX round-trip cloning for standard RSA, ECDSA, and Ed25519 public keys.
 - [x] Add `TestCloneCertificateSnapshotDetachesStandardPublicKeys` with mutation-isolation checks for each supported key representation.
-- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
+- [ ] Re-run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` after correcting the Ed25519 fixture; resolve any failures before completion. CI is ignored.
 
-**Status:** COMPLETED (100%). The synthetic-certificate path uses PKIX marshal/parse to detach standard public keys. `TestCloneCertificateSnapshotDetachesStandardPublicKeys` checks RSA modulus, ECDSA coordinates, and Ed25519 key bytes independently, using a valid P-256 point fixture. Test changes: `a58e3e4`, `95999ad`. The user confirms successful full local validation.
+**Status:** IN_PROGRESS (85%). The first full validation exposed an invalid Ed25519 fixture: five arbitrary bytes are not a valid Ed25519 public key, so PKIX marshaling correctly rejected it. The test now derives a valid 32-byte public key from a deterministic seed and verifies its complete length and mutation isolation. Corrective test change: `2b05d8c`. Awaiting fresh local validation; CI ignored.
 
 **Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive snapshot cloning with their values preserved and mutable backing data detached from the source.
 
