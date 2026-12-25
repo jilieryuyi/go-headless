@@ -20748,10 +20748,12 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 			t.Errorf("%s did not finish after nested Runtime teardown was unblocked", name)
 		}
 	}
-	select {
-	case <-ownerDone["grandchild"]:
-	default:
-		t.Fatal("concurrent Page.Close callers returned before all nested and sibling Runtime owners exited")
+	for _, name := range []string{"child", "grandchild", "sibling"} {
+		select {
+		case <-ownerDone[name]:
+		default:
+			t.Errorf("concurrent Page.Close callers returned before the %s Runtime owner exited", name)
+		}
 	}
 	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild, "sibling": sibling} {
 		if frame.parserSession != nil || frame.runtimeCancel != nil {
