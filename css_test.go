@@ -2143,6 +2143,42 @@ func TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements(t *test
 	}
 }
 
+
+func TestCSSImportantCustomPropertyCascadeAcrossConditionalRules(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { --tone: red !important; color: var(--tone); }
+		@media (min-width: 600px) {
+			@supports (display: grid) {
+				#target { --tone: blue !important; }
+			}
+		}
+		#target { --tone: green; }
+	</style></head><body><p id="target"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	for _, tt := range []struct {
+		name  string
+		width int
+		want  string
+	}{
+		{name: "inactive nested condition keeps important custom property", width: 500, want: "red"},
+		{name: "active nested important custom property wins", width: 800, want: "blue"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, 800))
+			if got := style["color"]; got != tt.want {
+				t.Errorf("computed color = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSCascadePreservesOrderAcrossStyleElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head>
 		<style>#target { color: red; }</style>
