@@ -20287,9 +20287,11 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3272 — Stress resource-error snapshot readers during navigation commits
 
 - [x] Extend the existing bounded concurrent Page/child Frame navigation regression to call `Page.ResourceErrors()` and child `Frame.ResourceErrors()` alongside `Resources()`.
-- [x] Validate every published error entry is non-nil and caller mutation of a non-empty returned error slice cannot corrupt a fresh snapshot.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this extension; run `go test -race` where practical and record only actual results. Ignore CI.
+- [x] Establish a reader-ready barrier before releasing concurrent readers and navigation writers.
+- [x] Make every navigation fixture load a deliberately missing 1×1 image, ensuring each committed Page and child Frame has a non-empty resource-error snapshot.
+- [x] Assert error snapshots are non-empty, contain no nil entries, and remain intact after caller mutation of the returned slice.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after the stronger fixture/assertions; run `go test -race` where practical and record only actual results. Ignore CI.
 
-**Status:** IN_PROGRESS (67%). The accessor coverage is committed in `9978408`. The user's second test run still observed the child handle detached before its first stress commit, despite running child navigation first. Commit `f89ab8b` changes the fixture to create and append the iframe through the active Document mutation API, ensuring the owner element is attached through normal frame-tree reconciliation. Validation of this revised fixture remains pending; race-detector status remains unreported.
+**Status:** IN_PROGRESS (80%). The user reported that `go test ./... -json -timeout=300s` passed on the DOM-attached iframe fixture committed as `f89ab8b`. Follow-up commit `95e52a0` strengthens the same regression: it now guarantees non-empty resource-error snapshots via a missing 1×1 image and synchronizes reader readiness before navigation commits. The user's passing result predates this latest strengthening, so the revised test still requires validation. No `go test -race` result was supplied.
 
-**Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and always receive well-formed, caller-isolated error slices.
+**Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and always receive non-empty, well-formed, caller-isolated error slices.
