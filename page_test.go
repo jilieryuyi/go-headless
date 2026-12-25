@@ -38936,3 +38936,88 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 		t.Fatalf("Document body after failed Reload = %q, want preserved %q", got, bodyBefore)
 	}
 }
+
+
+func TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+		case "/slow":
+			close(slowStarted)
+			select {
+			case <-releaseSlow:
+				_, _ = io.WriteString(w, "<html><body>slow committed</body></html>")
+			case <-r.Context().Done():
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("Navigate(initial): %v", err)
+	}
+
+	slowResult := make(chan error, 1)
+	go func() {
+		slowResult <- page.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-slowStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("active navigation did not start")
+	}
+
+	page.navigation.mu.Lock()
+	activeSequence := page.navigation.sequence
+	page.navigation.mu.Unlock()
+
+	if err := page.Back(context.Background()); err == nil || !strings.Contains(err.Error(), "no previous session history entry") {
+		close(releaseSlow)
+		t.Fatalf("Back at first history entry = %v, want no-previous-entry error", err)
+	}
+	if err := page.Forward(context.Background()); err == nil || !strings.Contains(err.Error(), "no next session history entry") {
+		close(releaseSlow)
+		t.Fatalf("Forward at last committed history entry = %v, want no-next-entry error", err)
+	}
+
+	page.navigation.mu.Lock()
+	gotSequence := page.navigation.sequence
+	page.navigation.mu.Unlock()
+	if gotSequence != activeSequence {
+		close(releaseSlow)
+		t.Fatalf("navigation sequence after boundary traversals = %d, want unchanged %d", gotSequence, activeSequence)
+	}
+
+	close(releaseSlow)
+	select {
+	case err := <-slowResult:
+		if err != nil {
+			t.Fatalf("valid active navigation was canceled by boundary traversal: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("active navigation did not finish")
+	}
+	if got, want := page.URL(), server.URL+"/slow"; got != want {
+		t.Fatalf("committed URL = %q, want %q", got, want)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "slow committed" {
+		t.Fatalf("committed body = %q, want slow committed", got)
+	}
+	if page.historyIndex != 1 || len(page.history) != 2 {
+		t.Fatalf("committed history = %#v index %d, want two entries at index 1", page.history, page.historyIndex)
+	}
+}
