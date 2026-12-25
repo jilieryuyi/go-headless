@@ -22035,8 +22035,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimePromiseJobsRemainQueuedAfterCompletionPanic` to `js/runtime_ownership_test.go`.
 - [x] Restore unexecuted Promise jobs ahead of Promise jobs enqueued during the panicking callback.
 - [x] Preserve panic propagation without swallowing the original panic.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the fix commit.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the fix revision.
 
-**Progress:** 75%. Commit `ac8d8c4` adds the regression and commit `61f2216` restores the unexecuted tail of the detached Promise job batch ahead of newly queued Promise jobs before re-panicking. The user's latest full-suite success applies to the previous revision; validation of these new commits is pending.
+**Progress:** 100%. Commit `ac8d8c4` adds the regression and commit `61f2216` restores the unexecuted tail of the detached Promise job batch ahead of newly queued Promise jobs before re-panicking. The user confirms the full local Go test suite passes on the revision containing this fix. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** A panicking Promise job still propagates its panic, while all not-yet-run Promise jobs remain queued in FIFO order and execute exactly once on a later `RunJobs()` call.
+
+## Stage 3411 — Verify ordering across async completions and Promise jobs
+
+- [ ] Add a regression to `js/runtime_ownership_test.go` that enqueues Promise jobs from async completions and async completions from Promise jobs.
+- [ ] Verify a detached async batch completes before Promise jobs are drained.
+- [ ] Verify Promise jobs queued during async completion preserve FIFO order with already-pending Promise jobs.
+- [ ] Verify async work queued during Promise execution is picked up on the next RunJobs cycle.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. The current `RunJobs()` loop drains the async completion batch before detaching and executing the Promise job batch, then loops back to pick up async work queued by Promise callbacks. This stage will lock that cross-queue ordering down with a regression test before considering any production changes.
+
+**Acceptance:** Cross-queue reentrant submissions execute deterministically: the current async batch finishes first, Promise jobs execute FIFO, and async work submitted by Promise jobs runs on the next drain cycle without loss or duplication.
