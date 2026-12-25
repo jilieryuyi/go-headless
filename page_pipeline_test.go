@@ -12554,7 +12554,6 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 				case <-time.After(time.Second):
 					return errors.New("async fetch did not start")
 				}
-				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
 				for {
 					fetcher.mu.Lock()
