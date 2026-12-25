@@ -20053,12 +20053,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3256 — Verify child-Frame resource-error value identity
 
-- [ ] Extend an existing child-frame resource-error lifecycle test in `page_test.go` or `page_pipeline_test.go` to obtain a non-fatal child subresource fetch error from a custom fetcher.
-- [ ] Assert repeated `Frame.ResourceErrors()` snapshots preserve the same published error interface value and original wrapped cause (`errors.Is` and `errors.Unwrap`).
-- [ ] Assert replacing an element in a caller-owned child-frame snapshot does not alter the child's retained error collection; compare against the parent Page snapshot to confirm child errors remain frame-local.
-- [ ] Keep the test in an existing module test file; do not add a new test file.
-- [ ] Run focused child-frame resource-error tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+- [x] Extend the existing `page_pipeline_test.go` module test file with a custom-fetcher integration regression that commits a child-frame document and produces a non-fatal child image-fetch error.
+- [x] Assert repeated `Frame.ResourceErrors()` snapshots preserve the same published error interface value and original wrapped cause (`errors.Is` and `errors.Unwrap`).
+- [x] Assert replacing an element in a caller-owned child-frame snapshot does not alter the child's retained error collection; compare against the parent Page and main Frame snapshots to confirm child errors remain frame-local.
+- [x] Keep the test in an existing module test file; no new test file.
+- [ ] Run the focused child-frame resource-error test and `go test ./... -json -timeout=300s` against this commit; record the actual local result. Ignore CI.
 
-**Status:** TODO (0%). The main-frame identity contract is now covered; the next gap is verifying the same value-ownership contract for independently committed child-frame diagnostics.
+**Status:** IN_PROGRESS (80%). Regression coverage is committed in `page_pipeline_test.go` as `TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity`. The user reports that `go test ./... -json -timeout=300s` passed before this test addition; the new regression still requires execution on the updated checkout before the stage can be marked complete.
+
+**Commit:** `f40443a` (child-frame resource-error snapshot identity regression).
 
 **Acceptance:** A child Frame exposes stable, frame-local error values through detached caller-owned slices, and child diagnostics do not leak into the parent Page's main-frame error snapshot.
