@@ -31563,3 +31563,46 @@ func TestReinsertedStylesheetSubtreeUsesCurrentInlineContent(t *testing.T) {
 		t.Fatalf("reinserted stylesheet color = %q, want blue", got)
 	}
 }
+
+
+func TestReinsertedExternalStylesheetSubtreeDoesNotReuseDetachedResources(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="container"><link id="external" rel="stylesheet" href="theme.css"></div><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	container := doc.GetElementByID("container")
+	external := doc.GetElementByID("external")
+	target := doc.GetElementByID("target")
+	if container == nil || external == nil || target == nil {
+		t.Fatal("external stylesheet subtree or target was not parsed")
+	}
+	doc.setExternalStylesheet(external.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), nil)
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "green" {
+		t.Fatalf("cached external stylesheet color = %q, want green", got)
+	}
+	if err := container.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	parent := target.node.Parent
+	if parent == nil {
+		t.Fatal("target has no body parent")
+	}
+	body := doc.elementForNode(parent)
+	if body == nil {
+		t.Fatal("body element wrapper is unavailable")
+	}
+	if err := body.AppendChild(container); err != nil {
+		t.Fatal(err)
+	}
+	style, err = doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "black" {
+		t.Fatalf("reinserted external stylesheet color = %q, want default black after detached resources were cleared", got)
+	}
+}
