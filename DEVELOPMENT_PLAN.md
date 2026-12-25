@@ -19273,10 +19273,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit nil component handling for RSA and ECDSA keys and nil-versus-empty handling for Ed25519 key slices.
 - [x] Add `TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues` to the existing `page_pipeline_test.go` module test file.
-- [ ] Run the focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed.
 
-**Status:** IN_PROGRESS. Added coverage for an RSA key with a nil modulus, an ECDSA key with nil coordinates, and nil versus non-nil empty Ed25519 public-key slices. The test is colocated with existing certificate snapshot tests; no new test file was created. Test commit: `3a941c3`. Local validation of this new regression test is pending.
+**Status:** COMPLETED (100%). Coverage preserves nil RSA modulus, nil ECDSA coordinates, and the distinction between nil and non-nil empty Ed25519 public-key slices. The user reports the full local test suite passes. Test commit: `3a941c3`.
 
 **Acceptance:** Standard public-key snapshots preserve nil component values and distinguish nil from non-nil empty Ed25519 key slices without introducing aliases or panics.
+
+
+## Stage 3192 — Preserve non-canonical synthetic Ed25519 public-key payloads
+
+- [x] Identify the compatibility edge case left by replacing PKIX round-tripping: synthetic Ed25519 values that are not exactly the standard public-key length.
+- [x] Add `TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey` to the existing `page_pipeline_test.go` file, verifying byte-for-byte retention and independent storage.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Direct byte-slice cloning should preserve synthetic callback metadata without imposing key validation during snapshotting. The regression test covers a short non-canonical Ed25519 payload and mutation isolation. Test commit: `38901cd`. Local validation is pending.
+
+**Acceptance:** Snapshotting preserves the exact Ed25519 public-key payload supplied by a synthetic certificate, including non-canonical lengths, while ensuring the cloned bytes do not alias the source.
 
 
