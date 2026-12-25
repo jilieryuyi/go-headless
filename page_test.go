@@ -83,6 +83,94 @@ func (c *observedErrContext) Err() error {
 
 
 
+func TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections(t *testing.T) {
+	page := &Page{}
+	main := &Frame{page: page}
+	page.mainFrame = main
+	child := &Frame{page: page}
+	resourceA := &ResourceResponse{}
+	resourceB := &ResourceResponse{}
+	errorA := errors.New("resource A failed")
+	errorB := errors.New("resource B failed")
+
+	page.resources = []*ResourceResponse{resourceA, resourceB}
+	page.resourceErrors = []error{errorA, errorB}
+	child.resources = []*ResourceResponse{resourceA, resourceB}
+	child.resourceErrors = []error{errorA, errorB}
+
+	assertResourceSnapshot := func(name string, got []*ResourceResponse) {
+		t.Helper()
+		if len(got) != 2 || got[0] != resourceA || got[1] != resourceB {
+			t.Fatalf("%s = %#v, want the two committed resource pointers", name, got)
+		}
+		got[0] = nil
+	}
+	assertErrorSnapshot := func(name string, got []error) {
+		t.Helper()
+		if len(got) != 2 || got[0] != errorA || got[1] != errorB {
+			t.Fatalf("%s = %#v, want the two committed error values", name, got)
+		}
+		got[0] = nil
+	}
+
+	assertResourceSnapshot("Page.Resources()", page.Resources())
+	assertResourceSnapshot("Frame.Resources()", main.Resources())
+	assertResourceSnapshot("child Frame.Resources()", child.Resources())
+	assertErrorSnapshot("Page.ResourceErrors()", page.ResourceErrors())
+	assertErrorSnapshot("main Frame.ResourceErrors()", main.ResourceErrors())
+	assertErrorSnapshot("child Frame.ResourceErrors()", child.ResourceErrors())
+
+	if got := page.Resources(); got[0] != resourceA {
+		t.Fatal("mutating Page.Resources() snapshot changed the committed slice")
+	}
+	if got := main.Resources(); got[0] != resourceA {
+		t.Fatal("mutating main Frame.Resources() snapshot changed the committed slice")
+	}
+	if got := child.Resources(); got[0] != resourceA {
+		t.Fatal("mutating child Frame.Resources() snapshot changed the committed slice")
+	}
+	if got := page.ResourceErrors(); got[0] != errorA {
+		t.Fatal("mutating Page.ResourceErrors() snapshot changed the committed slice")
+	}
+	if got := main.ResourceErrors(); got[0] != errorA {
+		t.Fatal("mutating main Frame.ResourceErrors() snapshot changed the committed slice")
+	}
+	if got := child.ResourceErrors(); got[0] != errorA {
+		t.Fatal("mutating child Frame.ResourceErrors() snapshot changed the committed slice")
+	}
+
+	// A nil source remains nil, while an explicitly empty source remains non-nil.
+	page.resources, page.resourceErrors = nil, nil
+	child.resources, child.resourceErrors = nil, nil
+	if page.Resources() != nil || main.Resources() != nil || child.Resources() != nil {
+		t.Fatal("nil resource collections did not remain nil")
+	}
+	if page.ResourceErrors() != nil || main.ResourceErrors() != nil || child.ResourceErrors() != nil {
+		t.Fatal("nil resource-error collections did not remain nil")
+	}
+
+	page.resources, page.resourceErrors = []*ResourceResponse{}, []error{}
+	child.resources, child.resourceErrors = []*ResourceResponse{}, []error{}
+	if got := page.Resources(); got == nil || len(got) != 0 {
+		t.Fatalf("Page.Resources() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+	if got := main.Resources(); got == nil || len(got) != 0 {
+		t.Fatalf("main Frame.Resources() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+	if got := child.Resources(); got == nil || len(got) != 0 {
+		t.Fatalf("child Frame.Resources() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+	if got := page.ResourceErrors(); got == nil || len(got) != 0 {
+		t.Fatalf("Page.ResourceErrors() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+	if got := main.ResourceErrors(); got == nil || len(got) != 0 {
+		t.Fatalf("main Frame.ResourceErrors() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+	if got := child.ResourceErrors(); got == nil || len(got) != 0 {
+		t.Fatalf("child Frame.ResourceErrors() for non-nil empty source = %#v, want non-nil empty", got)
+	}
+}
+
 func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
