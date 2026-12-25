@@ -25125,3 +25125,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `b2a8d320` adds `TestChangingStylesheetLinkRelInvalidatesCachedResources`. It verifies that changing `rel="stylesheet"` to `rel="alternate"` removes the previously cached CSS effect and clears all associated cache maps. Existing `SetAttribute` mutation notification already invalidates the link's stylesheet resources, so no production change was justified. The user's full-suite pass was reported before this new regression and does not validate it. No local Go execution was available in this GitHub editing session; CI is excluded.
 
 **Acceptance:** Changing a connected link's relation away from stylesheet cannot leave cached CSS rules or associated resource metadata active.
+
+
+## Stage 3620 — Make stylesheet base-URL invalidation assertions non-vacuous
+
+- [x] Audit the external stylesheet cache fixtures in the recent link-attribute mutation regressions.
+- [x] Populate a real stylesheet base URL in the `href`/ `rel` removal and `rel` change fixtures.
+- [x] Assert the base-URL entry exists before mutation, then assert all stylesheet cache entries are absent afterward.
+- [x] Keep the correction in the existing `css_test.go` module test file.
+- [ ] Run the focused regressions and full `go test ./... -json -timeout=300s` after these fixture changes.
+
+**Status:** IN_PROGRESS — ASSERTIONS STRENGTHENED; POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `5470f233` corrects a vacuous part of the earlier cache assertions: the fixtures previously passed a nil base URL to `setExternalStylesheet`, so checking that the base-URL map was empty did not prove invalidation. The affected tests now seed a concrete HTTPS stylesheet URL, verify its cache entry exists before mutation, and then verify it is removed along with parsed rules and source text. This is test-quality hardening only; no production behavior was changed. No post-change Go test execution is available in this GitHub editing session, and CI is excluded.
+
+**Acceptance:** The cache invalidation regressions demonstrate that each of the parsed-rule, source, and base-URL entries is genuinely populated before mutation and cleared afterward.
