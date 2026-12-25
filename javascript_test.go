@@ -3586,3 +3586,80 @@ func TestBrowserEventLoopConcurrentNotifyAndCloseFromZeroValue(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserEventLoopWaitersRaceWithNotifyAndCloseFromZeroValue(t *testing.T) {
+	const waiterCount = 8
+	const notifierCount = 8
+
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		start := make(chan struct{})
+		waiterStarted := make(chan struct{}, waiterCount)
+		waiterResults := make(chan error, waiterCount)
+		workersDone := make(chan struct{}, notifierCount+1)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			go func() {
+				waiterStarted <- struct{}{}
+				<-start
+				waiterResults <- loop.waitForRuntimeJobs(context.Background())
+			}()
+		}
+		for notifier := 0; notifier < notifierCount; notifier++ {
+			go func() {
+				<-start
+				for notification := 0; notification < 16; notification++ {
+					loop.notifyRuntimeJobs()
+				}
+				workersDone <- struct{}{}
+			}()
+		}
+		go func() {
+			<-start
+			loop.close()
+			workersDone <- struct{}{}
+		}()
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case <-waiterStarted:
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: waiter %d did not reach the start barrier", iteration, waiter)
+			}
+		}
+		close(start)
+
+		for worker := 0; worker < notifierCount+1; worker++ {
+			select {
+			case <-workersDone:
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: notifier/closer %d did not finish", iteration, worker)
+			}
+		}
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case err := <-waiterResults:
+				if err != nil && !strings.Contains(err.Error(), "event loop is closed") {
+					t.Fatalf("iteration %d: waiter %d returned unexpected error %v", iteration, waiter, err)
+				}
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: waiter %d remained blocked after close", iteration, waiter)
+			}
+		}
+
+		loop.wakeMu.Lock()
+		closed, wake := loop.closed, loop.wake
+		loop.wakeMu.Unlock()
+		if !closed || wake == nil {
+			t.Fatalf("iteration %d: final state closed=%v wakeInitialized=%v, want closed and initialized", iteration, closed, wake != nil)
+		}
+		select {
+		case _, open := <-wake:
+			if open {
+				t.Fatalf("iteration %d: wake channel remained open after close", iteration)
+			}
+		default:
+			t.Fatalf("iteration %d: closed wake channel was not readable", iteration)
+		}
+	}
+}
