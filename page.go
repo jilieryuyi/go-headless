@@ -2633,13 +2633,8 @@ func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL
 	p.current = cloneURL(target)
 	if historyMode == navigationHistoryTraverse {
 		p.historyIndex = targetIndex
-	} else if historyMode == navigationHistoryAppend {
-		p.commitFragmentHistoryEntry(target.String())
 	} else {
-		// Reload uses replacement semantics and must fetch a fresh document.
-		p.jsMu.Unlock()
-		p.navigation.mu.Unlock()
-		return false, nil
+		p.commitFragmentHistoryEntry(target.String())
 	}
 	p.jsMu.Unlock()
 	p.navigation.mu.Unlock()
