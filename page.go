@@ -3509,10 +3509,17 @@ func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Re
 			}
 			tlsSnapshot.VerifiedChains = append(response.TLS.VerifiedChains[:0:0], response.TLS.VerifiedChains...)
 			for i, chain := range tlsSnapshot.VerifiedChains {
-				tlsSnapshot.VerifiedChains[i] = append(chain[:0:0], chain...)
-				for j, certificate := range tlsSnapshot.VerifiedChains[i] {
-					if certificate != nil { tlsSnapshot.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate) }
+				if chain == nil {
+					tlsSnapshot.VerifiedChains[i] = nil
+					continue
 				}
+				clonedChain := make([]*x509.Certificate, len(chain))
+				for j, certificate := range chain {
+					if certificate != nil {
+						clonedChain[j] = cloneCertificateSnapshot(certificate)
+					}
+				}
+				tlsSnapshot.VerifiedChains[i] = clonedChain
 			}
 			tlsSnapshot.SignedCertificateTimestamps = append(response.TLS.SignedCertificateTimestamps[:0:0], response.TLS.SignedCertificateTimestamps...)
 			for i, timestamp := range tlsSnapshot.SignedCertificateTimestamps {
