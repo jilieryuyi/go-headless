@@ -3653,14 +3653,20 @@ func TestBrowserEventLoopWaitersRaceWithNotifyAndCloseFromZeroValue(t *testing.T
 		if !closed || wake == nil {
 			t.Fatalf("iteration %d: final state closed=%v wakeInitialized=%v, want closed and initialized", iteration, closed, wake != nil)
 		}
-		select {
-		case _, open := <-wake:
-			if open {
-				t.Fatalf("iteration %d: wake channel remained open after close", iteration)
+		// Closing a buffered channel preserves its queued value. Drain any
+		// pending wake before asserting that the channel itself is closed.
+		deadline := time.After(time.Second)
+		for {
+			select {
+			case _, open := <-wake:
+				if !open {
+					goto wakeChannelClosed
+				}
+			case <-deadline:
+				t.Fatalf("iteration %d: wake channel did not close after draining pending signals", iteration)
 			}
-		default:
-			t.Fatalf("iteration %d: closed wake channel was not readable", iteration)
 		}
+	wakeChannelClosed:
 	}
 }
 
