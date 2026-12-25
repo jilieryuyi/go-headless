@@ -21216,10 +21216,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3343 — Make repeated handled tracker callbacks idempotent
 
-- [ ] Add a regression in the existing `javascript_test.go` that sends repeated handled notifications for one already-reported Promise.
-- [ ] Verify only one handled diagnostic and one pending `rejectionhandled` notification are retained, with no duplicate dispatch or overflow accounting.
+- [x] Add a regression in the existing `javascript_test.go` that sends repeated handled notifications for one already-reported Promise.
+- [x] Verify only one handled diagnostic and one pending `rejectionhandled` notification are retained, with no duplicate dispatch or overflow accounting.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. Repeated reject notifications already have explicit idempotency coverage. Add the matching handled-transition case to ensure duplicate tracker callbacks cannot multiply diagnostics or queued events after the first callback removes the reported record. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `31c42cf` adds `TestBrowserEventLoopDeduplicatesHandledPromiseRejection` to the existing `javascript_test.go`. It sends three handled callbacks for one reported Promise, checks single-entry handled state and zero drops, and verifies repeated flushes dispatch exactly one `rejectionhandled` event. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** Repeated handled notifications for one reported Promise produce exactly one handled history entry and one `rejectionhandled` dispatch.
