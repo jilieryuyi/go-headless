@@ -36612,3 +36612,123 @@ func TestPageRuntimeOwnerDuplicateDiscardPanicStillDrainsCompletions(t *testing.
 		t.Fatalf("completion sequence = %d, want 921", got)
 	}
 }
+
+func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.T) {
+	const generation = 374
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var firstDiscard atomic.Int32
+	var secondDiscard atomic.Int32
+	var reentrantApply atomic.Int32
+	secondDiscarded := make(chan struct{}, 1)
+	for _, item := range []struct {
+		kind    string
+		discard func()
+	}{
+		{
+			kind: "reentrant-panic",
+			discard: func() {
+				err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+					generation: generation,
+					kind:       "published-from-shutdown-discard",
+					apply: func(*headlessjs.Runtime, any, error) {
+						reentrantApply.Add(1)
+					},
+				})
+				if !errors.Is(err, errPageRuntimeOwnerClosed) {
+					t.Errorf("reentrant publication error = %v, want %v", err, errPageRuntimeOwnerClosed)
+				}
+				panic("shutdown discard reentry panic sentinel")
+			},
+		},
+		{
+			kind: "after-reentrant-panic",
+			discard: func() {
+				secondDiscard.Add(1)
+				secondDiscarded <- struct{}{}
+			},
+		},
+	} {
+		item := item
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: generation,
+			kind:       item.kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard: func(error) {
+				if item.kind == "reentrant-panic" {
+					firstDiscard.Add(1)
+				}
+				item.discard()
+			},
+		}); err != nil {
+			t.Fatalf("enqueue %s completion: %v", item.kind, err)
+		}
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not signal shutdown")
+	}
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-secondDiscarded:
+	case <-time.After(time.Second):
+		t.Fatal("shutdown queue drain stopped after reentrant discard panic")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after reentrant discard panic")
+	}
+
+	if got := firstDiscard.Load(); got != 1 {
+		t.Fatalf("first discard count = %d, want 1", got)
+	}
+	if got := secondDiscard.Load(); got != 1 {
+		t.Fatalf("second discard count = %d, want 1", got)
+	}
+	if got := reentrantApply.Load(); got != 0 {
+		t.Fatalf("reentrant completion apply count = %d, want 0", got)
+	}
+	if got := owner.completionSequence.Load(); got != 2 {
+		t.Fatalf("completion sequence = %d, want 2", got)
+	}
+}
