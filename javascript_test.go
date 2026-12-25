@@ -1569,11 +1569,11 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleSta
 	if !loop.closed {
 		t.Fatal("event loop was not marked closed")
 	}
-	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 ||
-		len(loop.pendingHandledPromiseRejections) != 0 || len(loop.reportedPromiseRejections) != 0 ||
-		len(loop.handledPromiseSet) != 0 || len(loop.unhandledPromiseRejections) != 0 ||
-		len(loop.handledPromiseRejections) != 0 {
-		t.Fatal("reentrant close retained Promise rejection lifecycle state")
+	if loop.pendingPromiseRejections != nil || loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil || loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil || loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil {
+		t.Fatal("reentrant close did not nil all Promise rejection lifecycle collections")
 	}
 	if loop.dispatchPromiseRejection != nil || loop.reportUnhandledPromiseRejection != nil {
 		t.Fatal("reentrant close retained rejection callbacks")
