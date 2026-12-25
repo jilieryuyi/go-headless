@@ -22940,3 +22940,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 85%. Updated the existing regression in `page_test.go` to establish explicit synchronization around the owner request and shutdown signal. The test no longer depends on whether the owner goroutine happens to consume a completion immediately after enqueue. The implementation in `runtime_owner.go` remains unchanged because shutdown already releases `completionMu` before invoking discard callbacks. The GitHub repository editing interface does not provide a local Go execution environment, so local verification remains pending and the task is not marked complete.
 
 **Acceptance:** The regression deterministically exercises the shutdown discard path, reentrant publication returns `errPageRuntimeOwnerClosed` without deadlock, both pending completions are discarded exactly once, and the owner terminates. The focused test is stable under repeated execution and the full local test suite passes. CI results are excluded.
+---
+
+## Stage 3479 — Isolate the shutdown discard regression failure mode
+
+- [x] Add an explicit signal at entry to the first shutdown discard callback.
+- [x] Distinguish failure to enter the shutdown drain from blocking during reentrant publication.
+- [x] Preserve the deterministic active-request/shutdown handoff established in Stage 3478.
+- [ ] Run the focused regression and full local Go suite; use the new failure message to target the remaining defect.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. The reported failure persisted after Stage 3478's synchronization change, so the regression now separates two previously conflated cases: the owner exits without invoking the queued discard callback, or the callback is entered but reentrant publication blocks. This diagnostic change is committed to `main`; local Go execution is not available through the repository editing interface. Do not mark Stage 3478 complete until the regression and full suite pass locally.
+
+**Acceptance:** The focused test identifies the actual failing boundary and passes repeatedly after the corresponding lifecycle defect is corrected; the full local suite passes. CI results are excluded.
