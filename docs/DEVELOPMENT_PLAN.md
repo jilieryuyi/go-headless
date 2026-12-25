@@ -362,3 +362,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST SOURCE SIMPLIFIED — VALIDATION PENDING
 
 **Progress:** The reported parser error continued to point at the next top-level function declaration. The external test's composite-literal range assertion was therefore removed entirely in favor of straight-line assertions, reducing grammar ambiguity and making function scope easier to audit. This is a source-level correction only; no Go test execution is available in this GitHub editing session.
+
+
+## Stage 3600 — Align nested-frame script failure regressions with failure classes
+
+- [x] Change the two ancestor/descendant preservation fixtures from JavaScript `throw` (a recoverable script exception) to an abrupt external-script HTTP connection termination (a fatal parser-blocking resource transport failure).
+- [x] Assert the fatal parser-blocking script load error while retaining the nested-frame snapshot, ownership, and in-flight descendant navigation checks.
+- [x] Align the inline error-event filename assertion with the stable `inline-script-N` source name exposed by the runtime, rather than incorrectly requiring the document URL.
+- [ ] Run the two focused nested-frame regressions and the inline/external/syntax classic-script error tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally against this exact main head and reconcile the remaining reported failures.
+
+**Status:** REGRESSION FIXTURES ALIGNED — VALIDATION PENDING
+
+**Progress:** The latest test results showed that two nested-frame tests expected an ordinary external JavaScript exception to abort navigation, contradicting the established recoverable exception policy. Their intended preservation invariant is instead exercised with an external parser-blocking resource transport failure, which remains fatal to the candidate. The inline error test now expects the stable `inline-script` source label actually produced by the runtime. Production code and its recoverability classification are unchanged. No local Go test execution is available in this GitHub editing session.
