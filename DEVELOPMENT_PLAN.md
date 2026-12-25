@@ -7861,3 +7861,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Two additional HTTP fixture teardown hazards in the page-navigation tests are now cancellation-aware. This is defensive test cleanup, not confirmation of the previously reported full-suite timeout's root cause.
 
 **Implementation commit:** `4e4bda710099597b90628568ede71d936832bbcd`.
+
+## Stage 2991 — Always release the blocked child-navigation request observer during test cleanup (2026-12-25)
+
+- [x] Inspect `TestPageCloseWhileChildNavigationRequestObserverIsBlocked` and identify that its observer release channel was only closed on the normal path and one timeout branch; an earlier fatal assertion could leave deferred `Page.Close` blocked forever.
+- [x] Add an idempotent release helper and defer it immediately after creating the channel, while retaining explicit releases at the existing synchronization points.
+- [ ] Run the focused observer-shutdown regression and the complete `go test ./... -json -timeout=300s` suite locally. Runtime validation remains pending; ignore all CI results.
+
+**Progress:** 80%. The observer callback now has a guaranteed test-cleanup release path even when an earlier assertion fails. This removes a concrete teardown deadlock hazard but does not establish the root cause of the reported full-suite timeout.
+
+**Implementation commit:** `COMMIT_SHA_PLACEHOLDER`.
