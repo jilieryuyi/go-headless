@@ -279,6 +279,12 @@ func TestRuntimeInterruptInNestedCallablePropagatesToOuterRun(t *testing.T) {
 	if err := runtime.Set("invokeNestedInterruptTarget", func() {
 		_, err := callable(nil)
 		nestedResult <- err
+		if err != nil {
+			// The nested Callable reports the interruption to its Go caller.
+			// Re-panic it here to propagate the uncatchable interruption
+			// through this host callback into the active outer JavaScript run.
+			panic(err)
+		}
 	}); err != nil {
 		t.Fatalf("set nested callable bridge: %v", err)
 	}
