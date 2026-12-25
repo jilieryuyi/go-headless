@@ -8170,3 +8170,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 85%. In-flight network work now observes Runtime owner shutdown independently of parent navigation cancellation. Local validation is pending.
 
+## Stage 3022 — Fix closed-channel drain in event-loop shutdown race test (2026-12-25)
+
+- [x] Trace the reported timeout to the drain loop in `TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose`: receives from a closed channel remain ready forever, so the loop's `default` branch was unreachable.
+- [x] Replace the unbounded drain with a bounded read of at most the channel capacity plus the closure observation.
+- [x] Verify the wake channel is closed and that a post-close notification is ignored without sending to the closed channel; keep the regression in `javascript_test.go`.
+- [ ] Run the focused event-loop race test repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 90%. The reported five-minute test hang has a deterministic test-side cause and the drain is now bounded. Local validation is pending.
+
