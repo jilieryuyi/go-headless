@@ -24090,11 +24090,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Preserve the established lock order (`navigation.mu` before `jsMu`) used by the document commit path.
 - [x] Add a module-level regression in `page_test.go` that changes the history cursor after a traversal snapshot, then verifies the stale traversal is rejected without advancing the navigation sequence or canceling a valid in-flight navigation.
 - [ ] Run `go test ./... -run '^TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` against these changes.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests passed after the Stage 3552 code and regression were committed.
 - [ ] Run the Go race detector on the focused history traversal regressions where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 90%. Commits `0d0638f` and `34292ef` add an intent-time stale-history guard and a deterministic regression. The user reports `go test ./... -json -timeout=300s` passed after these changes. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A Back/Forward traversal whose captured cursor or target no longer matches must fail before changing the navigation sequence or canceling the active candidate. A valid active navigation must still commit its Document and URL. Focused repeated-run and full local test validation must pass.
+
+## Stage 3553 — Ensure a newer Forward traversal safely supersedes an in-flight Back
+
+- [x] Build a four-entry session history and move the cursor to the third entry.
+- [x] Block the Back request after it selects the second entry.
+- [x] Start Forward while Back remains in flight; verify Forward is a valid newer intent from the still-committed third-entry cursor.
+- [x] Assert the newer Forward completes, the old Back returns an error, and the document URL/history cursor remain at the fourth entry.
+- [ ] Run `go test ./... -run '^TestPageSessionHistoryNewerForwardSupersedesBack$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run the focused traversal tests with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 80%. Commits `0d0638f` and `34292ef` add an intent-time stale-history guard and a deterministic regression. The user reported the full Go suite passing before these changes; this does not validate the new code. Focused repetition, full-suite validation after the change, and race validation remain outstanding. CI results are excluded.
+**Progress:** 75%. Commit `71b9ae1` adds a deterministic module-level regression in `page_test.go` for opposite-direction traversal supersession. The test holds Back in its document fetch, starts Forward against the still-committed history cursor, and verifies only the newer Forward can commit. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** A Back/Forward traversal whose captured cursor or target no longer matches must fail before changing the navigation sequence or canceling the active candidate. A valid active navigation must still commit its Document and URL. Focused repeated-run and full local test validation must pass.
+**Acceptance:** The newer valid Forward traversal commits its target entry; the superseded Back cannot change the committed document, URL, or history cursor. Focused repeated-run and full local test validation must pass.
