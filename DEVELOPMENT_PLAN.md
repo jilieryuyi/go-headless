@@ -8188,3 +8188,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 85%. Queued jobs abandoned by owner shutdown now receive the same explicit owner-closed terminal outcome as in-flight jobs. Local validation is pending.
 
+## Stage 3024 — Classify async worker races at Runtime shutdown (2026-12-25)
+
+- [x] Recheck Runtime shutdown when a worker claims a buffered job after fetch-pool cancellation becomes ready; report the owner-closed error instead of generic cancellation.
+- [x] Reclassify fetch results at the post-fetch boundary so late ordinary errors or successes cannot bypass an already-started Runtime shutdown.
+- [x] Publish owner-closed outcomes directly rather than attempting a completion handoff to an owner that is already closing.
+- [x] Reuse the same shutdown classification for jobs drained by the coordinator after workers exit; retain the existing queued-job regression test.
+- [ ] Run the focused async-fetch shutdown tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 90%. Worker-claimed, late-returning, and coordinator-drained jobs now share the same Runtime-shutdown classification. Local validation is pending.
+
