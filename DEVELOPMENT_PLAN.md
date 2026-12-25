@@ -21150,10 +21150,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3337 — Verify unhandled-rejection dispatch is safe during reentrant shutdown
 
-- [ ] Add a regression in the existing `javascript_test.go` where the `unhandledrejection` dispatch callback closes the EventLoop synchronously.
-- [ ] Verify the host fallback reporter is not called after shutdown and all pending/reported Promise state remains cleared.
+- [x] Add a regression in the existing `javascript_test.go` where the `unhandledrejection` dispatch callback closes the EventLoop synchronously.
+- [x] Verify the host fallback reporter is not called after shutdown and all pending/reported Promise state remains cleared.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. `flushPromiseRejections` dispatches `unhandledrejection` before invoking the optional host fallback reporter. The reporter is cleared by `close()`; add explicit coverage that reentrant close suppresses fallback reporting and does not repopulate lifecycle state. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `5ed1aa7` adds `TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchStopsFallback` to the existing `javascript_test.go`. It verifies that synchronous shutdown during event dispatch suppresses the fallback reporter and clears pending/reported Promise state. Inspection confirms `close()` clears the reporter callback, so no production change was needed. Local validation of this new regression is pending.
 
 **Acceptance:** Closing the EventLoop from an `unhandledrejection` dispatch must prevent all subsequent fallback callbacks and leave pending/reported Promise state cleared.
