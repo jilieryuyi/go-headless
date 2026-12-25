@@ -3212,3 +3212,44 @@ func TestBrowserEventLoopConcurrentRuntimeNotificationsAfterClose(t *testing.T) 
 		}
 	}
 }
+
+func TestBrowserEventLoopCloseReleasesAllRuntimeWaiters(t *testing.T) {
+	const waiterCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		start := make(chan struct{})
+		ready := make(chan struct{}, waiterCount)
+		results := make(chan error, waiterCount)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			go func() {
+				<-start
+				ready <- struct{}{}
+				results <- loop.waitForRuntimeJobs(context.Background())
+			}()
+		}
+		close(start)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case <-ready:
+			case <-time.After(time.Second):
+				loop.close()
+				t.Fatalf("iteration %d: waiter %d did not start", iteration, waiter)
+			}
+		}
+
+		loop.close()
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case err := <-results:
+				if err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+					t.Fatalf("iteration %d: waiter %d error = %v, want closed-loop error", iteration, waiter, err)
+				}
+			case <-time.After(time.Second):
+				 t.Fatalf("iteration %d: waiter %d remained blocked after close", iteration, waiter)
+			}
+		}
+		loop.close()
+	}
+}
