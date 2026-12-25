@@ -1863,6 +1863,10 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 					return
 				case job, open := <-jobs:
 					if !open { return }
+					if err := fetchCtx.Err(); err != nil {
+						results <- completedScriptFetch{script: job.script, completedAt: time.Now(), err: err}
+						return
+					}
 					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
 					completedAt := time.Now()
 					if err == nil {
