@@ -19016,8 +19016,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `OpenBody()` documentation and behavior for empty/nil bodies, independent close semantics, and compatibility with the existing `Response.Body` reader; keep the `ResourceResponse` type documentation attached to its declaration.
 - [x] Add a regression verifying closing a partially consumed reader does not affect another reader, canonical snapshot bytes, or the legacy `Response.Body`.
 - [x] Add `TestResourceResponseOpenBodyCloseIsIndependent` and `TestResourceResponseOpenBodyHandlesEmptySnapshot` to `page_pipeline_test.go`.
-- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+- [x] User reports full local `go test ./... -json -timeout=300s` passes.
 
 **Progress:** Corrected the public API comment placement and clarified that each `OpenBody()` reader has its own cursor and close lifecycle. Added regressions for reader close isolation, empty snapshots, and legacy `Response.Body` compatibility. Local validation is pending. CI is ignored.
 
 **Acceptance:** Each opened reader has an independent cursor and close lifecycle; closing it never invalidates the snapshot or other readers. Existing response-body behavior remains unchanged. CI is ignored.
+
+
+## Stage 3170 — Resource snapshot API contract audit
+
+- [ ] Audit exported resource snapshot APIs and comments for ownership, mutability, and reader lifecycle consistency.
+- [ ] Review clone/accessor boundaries for nested mutable metadata (URL, headers, trailers, request metadata, and body readers).
+- [ ] Add focused regression coverage only for concrete contract gaps found; avoid redundant tests.
+- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Acceptance:** Exported resource APIs state and uphold consistent ownership and mutability contracts; retained snapshots cannot be mutated through accidental aliases at documented copy boundaries. CI is ignored.
