@@ -36069,3 +36069,103 @@ func TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder(t *testing.
 		t.Fatal("active request did not finish after release")
 	}
 }
+
+func TestPageRuntimeOwnerSlidingDedupWindowRejectsReappearingExpiredID(t *testing.T) {
+	const generation = 369
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	applied := make(chan uint64, 4)
+	discarded := make(chan error, 4)
+	enqueue := func(id uint64) {
+		t.Helper()
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: generation,
+			id:         id,
+			kind:       "sliding-dedup-window",
+			data:       id,
+			apply: func(_ *headlessjs.Runtime, data any, _ error) {
+				applied <- data.(uint64)
+			},
+			discard: func(err error) {
+				discarded <- err
+			},
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", id, err)
+		}
+	}
+
+	// Move the high-water mark from 500 to 756. ID 501 remains exactly
+	// 255 behind and valid, while ID 500 is now exactly 256 behind and stale.
+	enqueue(500)
+	enqueue(756)
+	enqueue(501)
+	enqueue(500)
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+
+	for _, wantID := range []uint64{500, 756, 501} {
+		select {
+		case got := <-applied:
+			if got != wantID {
+				t.Fatalf("applied completion ID = %d, want %d", got, wantID)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("completion ID %d was not applied", wantID)
+		}
+	}
+	select {
+	case discardErr := <-discarded:
+		if !errors.Is(discardErr, errPageRuntimeOwnerInvalidCompletion) {
+			t.Fatalf("discard error = %v, want %v", discardErr, errPageRuntimeOwnerInvalidCompletion)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("reappearing expired ID was not discarded")
+	}
+	select {
+	case got := <-applied:
+		t.Fatalf("unexpected extra applied completion ID %d", got)
+	default:
+	}
+	select {
+	case discardErr := <-discarded:
+		t.Fatalf("unexpected extra discard: %v", discardErr)
+	default:
+	}
+
+	if got := len(owner.completions); got != 0 {
+		t.Fatalf("remaining queued completions = %d, want 0", got)
+	}
+}
