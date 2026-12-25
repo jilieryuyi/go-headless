@@ -17867,3 +17867,62 @@ func TestCloneResourceResponsePreservesHTTPResponseHeaderShapes(t *testing.T) {
 		t.Fatalf("cloned response Trailer changed after source mutation: %#v", cloned.Response.Trailer)
 	}
 }
+
+
+func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/request?source=original")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceRequest := &http.Request{
+		Method: http.MethodPost,
+		URL: requestURL,
+		Host: "virtual.example",
+		Header: http.Header{"X-Request": {"before"}},
+		Trailer: http.Header{"X-Trailer": {"before"}},
+		TransferEncoding: []string{"chunked"},
+		Form: url.Values{"form": {"before"}},
+		PostForm: url.Values{"post": {"before"}},
+	}
+	source := &ResourceResponse{
+		Response: &http.Response{Request: sourceRequest},
+	}
+
+	cloned := cloneResourceResponse(source)
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil {
+		t.Fatal("cloned response is missing its nested Request")
+	}
+	got := cloned.Response.Request
+	if got == sourceRequest {
+		t.Fatal("nested Request pointer is shared with source")
+	}
+	if got.URL == requestURL || got.URL.String() != requestURL.String() {
+		t.Fatalf("nested Request URL = %p %v, want detached copy of %v", got.URL, got.URL, requestURL)
+	}
+	if got.Method != sourceRequest.Method || got.Host != sourceRequest.Host {
+		t.Fatalf("nested Request scalar metadata changed: Method=%q Host=%q", got.Method, got.Host)
+	}
+	if !reflect.DeepEqual(got.TransferEncoding, sourceRequest.TransferEncoding) {
+		t.Fatalf("nested Request TransferEncoding = %#v, want %#v", got.TransferEncoding, sourceRequest.TransferEncoding)
+	}
+
+	got.Header.Set("X-Request", "after")
+	got.Trailer.Set("X-Trailer", "after")
+	got.TransferEncoding[0] = "identity"
+	got.Form.Set("form", "after")
+	got.PostForm.Set("post", "after")
+	got.URL.Path = "/changed"
+
+	if sourceRequest.Header.Get("X-Request") != "before" ||
+		sourceRequest.Trailer.Get("X-Trailer") != "before" {
+		t.Fatal("nested Request header mutation changed source")
+	}
+	if sourceRequest.TransferEncoding[0] != "chunked" ||
+		sourceRequest.Form.Get("form") != "before" ||
+		sourceRequest.PostForm.Get("post") != "before" {
+		t.Fatal("nested Request collection mutation changed source")
+	}
+	if sourceRequest.URL.Path != "/request" {
+		t.Fatalf("nested Request URL mutation changed source: %q", sourceRequest.URL.Path)
+	}
+}
