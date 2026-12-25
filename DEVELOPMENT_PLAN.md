@@ -22717,10 +22717,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm `close()` records only the first explicit shutdown caller through `sync.Once`.
 - [x] Add a regression to the existing `page_test.go` verifying a later close cannot overwrite the original caller attribution.
 - [x] Verify the post-close request error retains `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 75%. Commit 6459417 adds `TestPageRuntimeOwnerClosedErrorRetainsFirstCloseCaller` and a small named close helper to the existing `page_test.go`. The test closes an owner through the helper, closes it again from the test, and verifies a subsequent request still reports the original helper as the first close caller while preserving sentinel error identity. The regression has not yet been independently executed; the user's latest full-suite report applies to the preceding revision. No CI result is used.
+**Progress:** 100%. The user reports that `go test ./... -json -timeout=300s` passes on the revision containing commit 6459417. The new regression is therefore covered by the reported full-suite pass. This is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** The first explicit close call remains the stable diagnostic source across repeated close calls, and callers can still use `errors.Is` to identify a closed Runtime owner.
