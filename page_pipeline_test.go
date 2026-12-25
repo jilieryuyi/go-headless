@@ -15854,3 +15854,59 @@ func TestCloneResourceResponseDetachesSyntheticNameAttributeValues(t *testing.T)
 		t.Fatalf("cloned bit string changed after source mutation: %v", got)
 	}
 }
+
+
+func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
+	value := asn1.RawValue{
+		Class: 2, Tag: 3, IsCompound: true,
+		Bytes: []byte{1, 2, 3},
+		FullBytes: []byte{4, 5, 6},
+	}
+	pointerValue := &asn1.RawValue{
+		Class: 1, Tag: 7,
+		Bytes: []byte{7, 8},
+		FullBytes: []byte{9, 10},
+	}
+	certificate := &x509.Certificate{
+		Subject: pkix.Name{Names: []pkix.AttributeTypeAndValue{
+			{Type: asn1.ObjectIdentifier{2, 5, 4, 3}, Value: value},
+			{Type: asn1.ObjectIdentifier{2, 5, 4, 4}, Value: pointerValue},
+			{Type: asn1.ObjectIdentifier{2, 5, 4, 5}, Value: (*asn1.RawValue)(nil)},
+		}},
+	}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
+		len(cloned.Response.TLS.PeerCertificates) != 1 {
+		t.Fatal("cloneResourceResponse did not retain synthetic certificate")
+	}
+	attributes := cloned.Response.TLS.PeerCertificates[0].Subject.Names
+	valueClone, ok := attributes[0].Value.(asn1.RawValue)
+	if !ok || !bytes.Equal(valueClone.Bytes, []byte{1, 2, 3}) ||
+		!bytes.Equal(valueClone.FullBytes, []byte{4, 5, 6}) {
+		t.Fatalf("RawValue attribute was not preserved: %#v", attributes[0].Value)
+	}
+	pointerClone, ok := attributes[1].Value.(*asn1.RawValue)
+	if !ok || pointerClone == pointerValue ||
+		!bytes.Equal(pointerClone.Bytes, []byte{7, 8}) ||
+		!bytes.Equal(pointerClone.FullBytes, []byte{9, 10}) {
+		t.Fatalf("RawValue pointer attribute was not detached: %#v", attributes[1].Value)
+	}
+	if attributes[2].Value != (*asn1.RawValue)(nil) {
+		t.Fatalf("nil RawValue pointer changed during cloning: %#v", attributes[2].Value)
+	}
+
+	value.Bytes[0] = 99
+	value.FullBytes[0] = 99
+	pointerValue.Bytes[0] = 99
+	pointerValue.FullBytes[0] = 99
+	if !bytes.Equal(valueClone.Bytes, []byte{1, 2, 3}) ||
+		!bytes.Equal(valueClone.FullBytes, []byte{4, 5, 6}) ||
+		!bytes.Equal(pointerClone.Bytes, []byte{7, 8}) ||
+		!bytes.Equal(pointerClone.FullBytes, []byte{9, 10}) {
+		t.Fatal("cloned RawValue buffers changed after source mutation")
+	}
+}
