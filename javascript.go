@@ -80,6 +80,9 @@ type browserEventLoop struct {
 	flushingPromiseRejections bool
 	pendingPromiseRejectionOrder []*headlessjs.Promise
 	pendingHandledPromiseRejections []browserPromiseRejection
+	// Active batches remain reachable by close while detached for dispatch.
+	flushingPromiseRejectionOrder []*headlessjs.Promise
+	flushingHandledPromiseRejections []browserPromiseRejection
 	reportedPromiseRejections map[*headlessjs.Promise]headlessjs.Value
 	handledPromiseSet map[*headlessjs.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
@@ -161,6 +164,14 @@ func (l *browserEventLoop) close() {
 	l.pendingPromiseRejections = nil
 	l.pendingPromiseRejectionOrder = nil
 	l.pendingHandledPromiseRejections = nil
+	for i := range l.flushingPromiseRejectionOrder {
+		l.flushingPromiseRejectionOrder[i] = nil
+	}
+	l.flushingPromiseRejectionOrder = nil
+	for i := range l.flushingHandledPromiseRejections {
+		l.flushingHandledPromiseRejections[i] = browserPromiseRejection{}
+	}
+	l.flushingHandledPromiseRejections = nil
 	l.reportedPromiseRejections = nil
 	l.handledPromiseSet = nil
 	l.unhandledPromiseRejections = nil
@@ -289,6 +300,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	l.flushingPromiseRejections = true
 	pendingOrder := l.pendingPromiseRejectionOrder
 	l.pendingPromiseRejectionOrder = nil
+	l.flushingPromiseRejectionOrder = pendingOrder
 	var handledQueue []browserPromiseRejection
 	pendingRemaining := pendingOrder
 	var handledRemaining []browserPromiseRejection
@@ -321,6 +333,8 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		for i := range handledQueue {
 			handledQueue[i] = browserPromiseRejection{}
 		}
+		l.flushingPromiseRejectionOrder = nil
+		l.flushingHandledPromiseRejections = nil
 		l.flushingPromiseRejections = false
 		if recovered != nil {
 			panic(recovered)
@@ -382,6 +396,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// Promise internals are still processing the handler attachment.
 	handledQueue = l.pendingHandledPromiseRejections
 	l.pendingHandledPromiseRejections = nil
+	l.flushingHandledPromiseRejections = handledQueue
 	handledRemaining = handledQueue
 	for len(handledRemaining) > 0 {
 		rejection := handledRemaining[0]
