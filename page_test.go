@@ -32500,38 +32500,6 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if len(beforeDetachResources) == 0 || beforeDetachResources[0] == nil {
 		t.Fatalf("child resources before detach = %v, want committed resources", beforeDetachResources)
 	}
-	committedResources := append([]*ResourceResponse(nil), beforeDetachResources...)
-	if len(committedResources) != 4 {
-		t.Fatalf("child resources before detach = %v, want document, stylesheet, and both fetched image responses", committedResources)
-	}
-	resourcePaths := make(map[string]bool, len(committedResources))
-	for index, resource := range committedResources {
-		if resource == nil || resource.Request.URL == nil {
-			t.Fatalf("committed resource %d has no request URL: %#v", index, resource)
-		}
-		resourcePaths[resource.Request.URL.Path] = true
-	}
-	wantResourcePaths := []string{"/child", "/child.css", "/missing.png", "/missing-background.png"}
-	for _, path := range wantResourcePaths {
-		if !resourcePaths[path] {
-			t.Fatalf("committed resource paths = %v, want %q", resourcePaths, path)
-		}
-	}
-	if committedResources[0].Request.URL.Path != "/child" || committedResources[1].Request.URL.Path != "/child.css" {
-		t.Fatalf("committed resource order begins with [%v %v], want document then stylesheet", committedResources[0].Request.URL, committedResources[1].Request.URL)
-	}
-	assertCallerOwnedResourceSlices(child, committedResources, "attached child Frame")
-	assertRetiredResources := func(stage string) {
-		got := child.Resources()
-		if len(got) != len(committedResources) {
-			t.Fatalf("%s retired resources = %v, want %d entries", stage, got, len(committedResources))
-		}
-		for index := range committedResources {
-			if got[index] != committedResources[index] {
-				t.Fatalf("%s retired resource %d identity/order changed: got %p, want %p", stage, index, got[index], committedResources[index])
-			}
-		}
-	}
 	assertCallerOwnedResourceSlices := func(frame *Frame, expected []*ResourceResponse, stage string) {
 		first := frame.Resources()
 		second := frame.Resources()
@@ -32562,6 +32530,39 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		for index := range expected {
 			if fresh[index] != expected[index] {
 				t.Fatalf("%s internal resource snapshot changed at index %d: got %p, want %p", stage, index, fresh[index], expected[index])
+			}
+		}
+	}
+
+	committedResources := append([]*ResourceResponse(nil), beforeDetachResources...)
+	if len(committedResources) != 4 {
+		t.Fatalf("child resources before detach = %v, want document, stylesheet, and both fetched image responses", committedResources)
+	}
+	resourcePaths := make(map[string]bool, len(committedResources))
+	for index, resource := range committedResources {
+		if resource == nil || resource.Request.URL == nil {
+			t.Fatalf("committed resource %d has no request URL: %#v", index, resource)
+		}
+		resourcePaths[resource.Request.URL.Path] = true
+	}
+	wantResourcePaths := []string{"/child", "/child.css", "/missing.png", "/missing-background.png"}
+	for _, path := range wantResourcePaths {
+		if !resourcePaths[path] {
+			t.Fatalf("committed resource paths = %v, want %q", resourcePaths, path)
+		}
+	}
+	if committedResources[0].Request.URL.Path != "/child" || committedResources[1].Request.URL.Path != "/child.css" {
+		t.Fatalf("committed resource order begins with [%v %v], want document then stylesheet", committedResources[0].Request.URL, committedResources[1].Request.URL)
+	}
+	assertCallerOwnedResourceSlices(child, committedResources, "attached child Frame")
+	assertRetiredResources := func(stage string) {
+		got := child.Resources()
+		if len(got) != len(committedResources) {
+			t.Fatalf("%s retired resources = %v, want %d entries", stage, got, len(committedResources))
+		}
+		for index := range committedResources {
+			if got[index] != committedResources[index] {
+				t.Fatalf("%s retired resource %d identity/order changed: got %p, want %p", stage, index, got[index], committedResources[index])
 			}
 		}
 	}
