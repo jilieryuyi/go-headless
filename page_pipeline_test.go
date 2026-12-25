@@ -7879,19 +7879,25 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 						mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
+			isFast := execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js"
+			isDeferred := execution.Source == `order.push("deferred")`
 			switch {
-			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js":
-				fastExecuted <- struct{}{}
+			case isFast:
 				execution.Source = `order.push("fast"); Promise.resolve().then(function() { order.push("fast-microtask"); Promise.resolve().then(function() { order.push("fast-nested-microtask"); }); });`
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
 				execution.Source = `order.push("slow")`
-			case execution.Source == `order.push("deferred")`:
-				// Keep async fetches blocked until the deferred script has entered
-				// execution. The navigation dispatches DOMContentLoaded immediately
-				// after this script, before it consumes another async completion.
+			}
+			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			// Publish these barriers only after JavaScript and its task checkpoint
+			// have completed. Signaling on entry lets the test release another
+			// fetch while the current script is still executing.
+			if isFast {
+				fastExecuted <- struct{}{}
+			}
+			if isDeferred {
 				deferredOnce.Do(func() { close(deferredExecuted) })
 			}
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			return executeErr
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 32)
@@ -7903,7 +7909,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
 		last = node
 	}
-	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
+	listenerScript := newScriptTextNode(`globalThis.order = []; globalThis.domContentLoadedReached = false; document.addEventListener("DOMContentLoaded", function() { globalThis.domContentLoadedReached = true; order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
 	appendNode(listenerScript)
 	inlineAsync := newScriptTextNode(`order.push("inline-async")`)
 	inlineAsync.Attr = []xhtml.Attribute{{Key: "async", Val: ""}}
@@ -7957,6 +7963,29 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		t.Fatalf("script execution returned before deferred script: %v", err)
 	case <-fetchDeadline.C:
 		t.Fatal("deferred script did not execute while async fetches were blocked")
+	}
+	// Wait for the actual DOMContentLoaded listener, not merely entry into the
+	// deferred script executor, before releasing the async response. This proves
+	// the lifecycle event does not wait for async fetch completion.
+	dclDeadline := time.Now().Add(3 * time.Second)
+	for {
+		value, checkErr := candidate.runtimeOwner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+			result, runErr := runtime.RunString(`globalThis.domContentLoadedReached === true`)
+			if runErr != nil {
+				return nil, runErr
+			}
+			return result.ToBoolean(), nil
+		})
+		if checkErr != nil {
+			t.Fatalf("check DOMContentLoaded barrier: %v", checkErr)
+		}
+		if value.(bool) {
+			break
+		}
+		if time.Now().After(dclDeadline) {
+			t.Fatal("DOMContentLoaded was blocked by the pending async fetch")
+		}
+		time.Sleep(time.Millisecond)
 	}
 	releaseFast()
 	select {
