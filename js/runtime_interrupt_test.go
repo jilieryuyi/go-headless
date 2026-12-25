@@ -335,3 +335,38 @@ func TestRuntimeInterruptInNestedCallablePropagatesToOuterRun(t *testing.T) {
 		t.Fatalf("post-interruption result = %#v, want 42", got)
 	}
 }
+
+
+func TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts(t *testing.T) {
+	runtime := New()
+
+	runtime.Interrupt("stale idle interruption")
+	runtime.ClearInterrupt()
+
+	value, err := runtime.RunString("20 + 22")
+	if err != nil {
+		t.Fatalf("RunString after clearing idle interrupt: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("RunString result after clear = %#v, want 42", got)
+	}
+
+	const nextReason = "next idle interruption"
+	runtime.Interrupt(nextReason)
+	_, err = runtime.RunString("1 + 1")
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("RunString after subsequent interrupt = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := interrupted.Value(); got != nextReason {
+		t.Fatalf("subsequent interruption value = %#v, want %q", got, nextReason)
+	}
+
+	value, err = runtime.RunString("40 + 2")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after subsequent interruption: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
