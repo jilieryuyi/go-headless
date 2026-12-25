@@ -20046,3 +20046,44 @@ func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
 		t.Fatal("cloned FileHeader Header map mutation changed source")
 	}
 }
+
+
+func TestFetchResourceBatchSkipsConcurrencyNegotiationWhenAlreadyCanceled(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fetcher := &concurrentScriptTestFetcher{
+		bodies: map[string][]byte{
+			"/first.png":  []byte("first"),
+			"/second.png": []byte("second"),
+		},
+	}
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/first.png"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/second.png"}, Kind: ResourceKindImage},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	results := fetchResourceBatch(ctx, fetcher, requests, 1024, NewResourceBudget(1024))
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if !errors.Is(result.err, context.Canceled) {
+			t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
+		}
+		if result.response != nil {
+			t.Errorf("result %d response = %#v, want nil", i, result.response)
+		}
+	}
+	fetcher.mu.Lock()
+	defer fetcher.mu.Unlock()
+	if fetcher.supportsCalls != 0 {
+		t.Errorf("concurrent-fetch capability checks = %d, want 0", fetcher.supportsCalls)
+	}
+	if len(fetcher.fetchStartedPaths) != 0 || fetcher.active != 0 {
+		t.Errorf("fetches started = %v, active = %d; want no fetches", fetcher.fetchStartedPaths, fetcher.active)
+	}
+}

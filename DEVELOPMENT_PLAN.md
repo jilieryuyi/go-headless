@@ -24875,3 +24875,21 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. A one-item batch cannot benefit from concurrent execution, but the previous guard still invoked the custom fetcher's `SupportsConcurrentFetch` callback before falling back to sequential execution. Since this callback is user-supplied and may be expensive or blocking, the guard now checks the request count first. The new regression verifies that exactly one fetch occurs and no capability negotiation callback is made. The helper's call counter is protected by its existing mutex. The user's full-suite pass report applies to the preceding Stage 3603 checkout, not these new Stage 3604 changes. This GitHub editing session cannot execute the local Go toolchain. CI results are excluded.
 
 **Acceptance:** A batch containing zero or one request never invokes concurrent-fetch capability negotiation; a single request still uses the ordinary fetch path and returns its result.
+
+
+## Stage 3605 — Skip fetch capability negotiation for pre-canceled batches
+
+- [x] Check the batch context before invoking a custom ConcurrentResourceFetcher.SupportsConcurrentFetch callback.
+- [x] Return the context error in every result slot when cancellation has already won before batch startup.
+- [x] Add TestFetchResourceBatchSkipsConcurrencyNegotiationWhenAlreadyCanceled to the existing page_pipeline_test.go module test file.
+- [x] Assert a pre-canceled multi-resource batch performs no capability negotiation, starts no fetch, and exposes no response.
+- [ ] Run the focused pre-canceled and single-request batch regressions repeatedly.
+- [ ] Run the focused resource-fetch tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s locally after this change.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** 80%. Stage 3604 is the user's reported full-suite-passing baseline. Review of fetchResourceBatch found that an already-canceled multi-request batch still invoked the custom capability callback before reaching the later cancellation check. Because that callback is user-defined and may block or have side effects, the batch now checks ctx.Err() immediately after the empty-batch fast path and returns the cancellation error in all result slots without negotiating concurrency or starting network work. The regression is colocated with the existing resource-fetch batch tests. This GitHub editing environment can update repository contents but cannot execute the local Go toolchain; this stage is not marked complete until local focused, race, and full-suite validation is reported. CI results are excluded.
+
+**Acceptance:** A batch whose context is canceled before startup returns ctx.Err() for every request slot, invokes neither SupportsConcurrentFetch nor Fetch, and returns no response.
+
