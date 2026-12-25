@@ -196,17 +196,6 @@ func parseCSSSupportsCondition(condition string) (parsed, supported bool) {
 		}
 		return parseCSSSupportsCondition(inner)
 	}
-	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
-		operand := trimCSSWhitespace(condition[4:])
-		if operand == "" {
-			return false, false
-		}
-		operandParsed, operandSupported := parseCSSSupportsCondition(operand)
-		if !operandParsed {
-			return false, false
-		}
-		return true, !operandSupported
-	}
 	if parts, found, valid := splitCSSSupportsBoolean(condition, "or"); found {
 		if !valid || len(parts) < 2 {
 			return false, false
@@ -234,6 +223,17 @@ func parseCSSSupportsCondition(condition string) (parsed, supported bool) {
 			result = result && partSupported
 		}
 		return true, result
+	}
+	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
+		operand := trimCSSWhitespace(condition[4:])
+		if operand == "" {
+			return false, false
+		}
+		operandParsed, operandSupported := parseCSSSupportsCondition(operand)
+		if !operandParsed {
+			return false, false
+		}
+		return true, !operandSupported
 	}
 	return parseCSSSupportsDeclarationCondition(condition)
 }
