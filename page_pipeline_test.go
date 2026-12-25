@@ -7179,6 +7179,35 @@ func TestBrowserEventLoopCloseUnblocksRuntimeWait(t *testing.T) {
 	}
 }
 
+func TestBrowserEventLoopCloseUnblocksMultipleRuntimeWaiters(t *testing.T) {
+	loop := &browserEventLoop{}
+	const waiters = 32
+	started := make(chan struct{}, waiters)
+	results := make(chan error, waiters)
+
+	for range waiters {
+		go func() {
+			started <- struct{}{}
+			results <- loop.waitForRuntimeJobs(context.Background())
+		}()
+	}
+	for range waiters {
+		<-started
+	}
+	loop.close()
+
+	for range waiters {
+		select {
+		case err := <-results:
+			if err == nil || !strings.Contains(err.Error(), "browser event loop is closed") {
+				t.Fatalf("wait error = %v, want closed event-loop error", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("closing the event loop did not release every runtime waiter")
+		}
+	}
+}
+
 func TestBrowserEventLoopWaitRejectsPendingWakeAfterClose(t *testing.T) {
 	loop := &browserEventLoop{}
 	loop.notifyRuntimeJobs()
