@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode/utf16"
 
 	"github.com/go-sourcemap/sourcemap"
 )
@@ -23,7 +24,7 @@ type Idx int
 type Position struct {
 	Filename string // The filename where the error occurred, if any
 	Line     int    // The line number, starting at 1
-	Column   int    // The column number, starting at 1 (The character count)
+	Column   int    // The column number, starting at 1 (UTF-16 code units)
 
 }
 
@@ -156,7 +157,16 @@ func (fl *File) Position(offset int) Position {
 	}
 
 	row := line + 2
-	col := offset - lineStart + 1
+	// Source offsets are byte-based, but ECMAScript source columns are
+	// measured in UTF-16 code units. Tabs occupy one column and supplementary-
+	// plane characters occupy two.
+	end := offset
+	if end < lineStart {
+		end = lineStart
+	} else if end > len(fl.src) {
+		end = len(fl.src)
+	}
+	col := len(utf16.Encode([]rune(fl.src[lineStart:end]))) + 1
 
 	if fl.sourceMap != nil {
 		if source, _, row, col, ok := fl.sourceMap.Source(row, col); ok {
