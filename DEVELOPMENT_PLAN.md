@@ -18208,6 +18208,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Follow-up local test report exposed a second compile error: unused `grandchildURL` in `TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement`; removed that binding while retaining the grandchild Document snapshot and all existing assertions.
 - [x] Kept both corrections in the existing `page_test.go`; no new test file and no production-code change.
 - [x] Re-inspected the current GitHub `main` file after a subsequent user report of the same error: current blob `dfbfe4745a3d82e8bd7eb1df273def555ad2f2ec` contains `grandchildDocument := grandchild.Document()` and no `grandchildURL` declaration or use in the target test. The repeated report therefore does not match the current committed `main` source; likely the test was run against an older local checkout or before the fix was pulled.
-- [ ] Synchronize the local checkout to the latest `main`, confirm the target declaration is `grandchildDocument := grandchild.Document()`, then rerun `go test ./... -json -timeout=300s`. Record the actual local result; ignore all CI results.
+- [x] User subsequently reports `go test ./... -json -timeout=300s` passing on the updated tree, confirming the local checkout is synchronized past both unused-variable fixes. Ignore all CI results.
 
-**Progress:** 90%. Both reported compile errors are fixed in the current remote `main`; local checkout synchronization and full-suite verification remain pending.
+**Progress:** 100%. Both compile fixes are committed and the user reports the full suite passing on the updated tree.
+
+
+## Stage 3104 — Prevent WindowProxy lookup after Page.Close (2026-12-25)
+
+- [x] Audited the stable main Frame handle after shutdown and found that `Frame.WindowProxy()` checked Frame-tree membership but did not check `Page.closed`. Since the main Frame intentionally remains a stable handle after Close, it could return an existing or newly created WindowProxy whose `Closed()` state was already true.
+- [x] Linearized WindowProxy lookup against Page.Close by checking `page.closed` under `page.navigation.mu` and retaining the lock through the Frame-tree lookup, using the established navigation-mutex-before-frameMu lock order.
+- [x] Added `TestPageClosePreventsMainFrameWindowProxyLookup` to `page_test.go`, verifying an active main Frame can obtain a proxy, the saved proxy becomes closed after Page.Close, and subsequent lookup returns nil.
+- [x] Kept the regression in the existing `page_test.go`; no new test file.
+- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Lifecycle gap and fix are committed; local focused and full-suite verification remain pending.
