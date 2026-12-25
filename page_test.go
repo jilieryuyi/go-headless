@@ -27465,3 +27465,183 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 	}
 }
 
+
+
+// Stage 3069: Page.Close must cancel a nested descendant @import after the
+// stylesheet request has followed an HTTP redirect.
+func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
+	importStarted := make(chan struct{})
+	importCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+		case "/grandchild-candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/grandchild-root.css'></head><body>candidate</body></html>")
+		case "/grandchild-root.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "@import url('/redirect-grandchild-import.css');")
+		case "/redirect-grandchild-import.css":
+			http.Redirect(w, r, "/blocked-grandchild-import-target.css", http.StatusFound)
+		case "/blocked-grandchild-import-target.css":
+			close(importStarted)
+			<-r.Context().Done()
+			close(importCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 { t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren)) }
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+	stableSession := grandchild.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil {
+		t.Fatal("grandchild did not retain its committed Document and Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	select {
+	case <-importStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not reach the redirected stylesheet import")
+	}
+
+	if err := page.Close(); err != nil { t.Fatalf("Page.Close during redirected grandchild stylesheet import: %v", err) }
+	select {
+	case <-importCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected grandchild stylesheet import")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected stylesheet import") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not return after redirected stylesheet import cancellation")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("canceled redirected stylesheet import replaced the committed grandchild snapshot")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil {
+		t.Fatal("Page.Close did not detach the grandchild Frame")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the grandchild's committed Runtime")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("closed grandchild retained its previous Runtime")
+	}
+}
+
+// Stage 3069: Page.Close must cancel a nested descendant image after its
+// request has followed an HTTP redirect.
+func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
+	imageStarted := make(chan struct{})
+	imageCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+		case "/grandchild-candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/redirect-grandchild-image.png'></body></html>")
+		case "/redirect-grandchild-image.png":
+			http.Redirect(w, r, "/blocked-grandchild-image-target.png", http.StatusFound)
+		case "/blocked-grandchild-image-target.png":
+			close(imageStarted)
+			<-r.Context().Done()
+			close(imageCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 { t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren)) }
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+	stableSession := grandchild.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil {
+		t.Fatal("grandchild did not retain its committed Document and Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not reach the redirected image request")
+	}
+
+	if err := page.Close(); err != nil { t.Fatalf("Page.Close during redirected grandchild image request: %v", err) }
+	select {
+	case <-imageCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected grandchild image request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected image request") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not return after redirected image cancellation")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("canceled redirected image navigation replaced the committed grandchild snapshot")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil {
+		t.Fatal("Page.Close did not detach the grandchild Frame")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the grandchild's committed Runtime")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("closed grandchild retained its previous Runtime")
+	}
+}
