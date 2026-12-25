@@ -22008,12 +22008,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3408 — Verify async notifier callback reentrancy when enqueueing follow-up work
 
-- [ ] Add a focused regression beside the existing Runtime notifier lifecycle tests in `js/runtime_ownership_test.go`.
-- [ ] Queue an initial async completion and register a notifier whose one-shot callback detaches itself and enqueues a follow-up completion.
-- [ ] Verify notifier registration returns without deadlock, both completions remain queued until the owner drains them, and each executes exactly once.
-- [ ] Verify the detached notifier is not called again for subsequent enqueues.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Add `TestRuntimeJobQueueNotifierCanEnqueueAfterSelfDetachment` beside the existing Runtime notifier lifecycle tests in `js/runtime_ownership_test.go`.
+- [x] Queue an initial async completion and register a notifier whose one-shot callback detaches itself and enqueues a follow-up completion.
+- [x] Assert notifier registration callback completion is bounded, neither completion runs inline, and both jobs execute exactly once when the owner drains them.
+- [x] Verify the detached notifier is not called again for subsequent enqueues.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
 
-**Progress:** 0%. This follow-up targets the interaction between the already-covered reentrant notifier self-detachment path and async enqueue, ensuring host wake callbacks can safely schedule additional work without running completions inline or losing queued jobs.
+**Progress:** 75%. Commit `655b7e2` adds the regression to the existing module test file. The test covers the combined self-detachment/follow-up enqueue path and verifies owner-only execution and exactly-once completion. Local validation is pending.
 
-**Acceptance:** A notifier callback can detach itself and enqueue follow-up work without deadlock or recursive notification; owner-side draining executes both jobs exactly once, and later enqueues do not call the detached notifier.
+**Acceptance:** A notifier callback can detach itself and enqueue follow-up work without deadlock or recursive notification; owner-side draining executes both jobs exactly once, and later enqueues do not call the detached notifier. Focused and full local Go test suites pass.
