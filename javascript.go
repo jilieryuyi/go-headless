@@ -72,6 +72,7 @@ func (n *runtimeJobNotifier) close() {
 // work and let the navigation goroutine drain it.
 type browserEventLoop struct {
 	tasks      []func(context.Context) error
+	timers     *browserTimerScheduler
 	microtasks []func(context.Context) error
 	runRuntimeJobs func()
 	reportedErrors []error
@@ -267,6 +268,7 @@ func (l *browserEventLoop) close() {
 	}
 	l.microtasks = nil
 	l.runRuntimeJobs = nil
+	if l.timers != nil { l.timers.pending = nil; l.timers = nil }
 	for i := range l.reportedErrors {
 		l.reportedErrors[i] = nil
 	}
@@ -538,6 +540,16 @@ func (l *browserEventLoop) runNextTask(ctx context.Context) (bool, error) {
 	if ctx == nil { return false, fmt.Errorf("goheadless: nil browser event-loop context") }
 	if l.closed { return false, fmt.Errorf("goheadless: browser event loop is closed") }
 	if err := ctx.Err(); err != nil { return false, err }
+	if l.timers != nil {
+		for {
+			timer, ok := l.timers.takeDue(l.timers.now())
+			if !ok { break }
+			callback := timer.callback
+			if err := l.enqueueTask(func(taskCtx context.Context) error { return callback(taskCtx) }); err != nil {
+				return false, err
+			}
+		}
+	}
 	if len(l.tasks) == 0 { return false, nil }
 	task := l.tasks[0]
 	l.tasks[0] = nil
@@ -563,8 +575,44 @@ func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
 func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
 	loop.runRuntimeJobs = runtime.RunJobs
+	if loop.timers == nil { loop.timers = newBrowserTimerScheduler(nil) }
 	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
 	runtime.SetPromiseRejectionTracker(loop.trackPromiseRejection)
+	if err := runtime.Set("setTimeout", func(call headlessjs.FunctionCall) headlessjs.Value {
+		callback, ok := headlessjs.AssertFunction(call.Argument(0))
+		if !ok { panic(runtime.NewTypeError("timer callback must be a function")) }
+		delay := call.Argument(1).ToNumber().ToFloat()
+		if math.IsNaN(delay) || delay < 0 { delay = 0 }
+		if math.IsInf(delay, 1) || delay > float64(math.MaxInt64)/float64(time.Millisecond) { delay = float64(math.MaxInt64)/float64(time.Millisecond) }
+		id, err := loop.timers.schedule(time.Duration(delay*float64(time.Millisecond)), 0, func(context.Context) error {
+			_, err := callback(headlessjs.Undefined())
+			return err
+		})
+		if err != nil { panic(runtime.NewTypeError(err.Error())) }
+		return runtime.ToValue(id)
+	}); err != nil { return fmt.Errorf("goheadless: install setTimeout: %w", err) }
+	if err := runtime.Set("setInterval", func(call headlessjs.FunctionCall) headlessjs.Value {
+		callback, ok := headlessjs.AssertFunction(call.Argument(0))
+		if !ok { panic(runtime.NewTypeError("timer callback must be a function")) }
+		delay := call.Argument(1).ToNumber().ToFloat()
+		if math.IsNaN(delay) || delay < 0 { delay = 0 }
+		if math.IsInf(delay, 1) || delay > float64(math.MaxInt64)/float64(time.Millisecond) { delay = float64(math.MaxInt64)/float64(time.Millisecond) }
+		interval := time.Duration(delay*float64(time.Millisecond))
+		if interval == 0 { interval = time.Millisecond }
+		id, err := loop.timers.schedule(interval, interval, func(context.Context) error {
+			_, err := callback(headlessjs.Undefined())
+			return err
+		})
+		if err != nil { panic(runtime.NewTypeError(err.Error())) }
+		return runtime.ToValue(id)
+	}); err != nil { return fmt.Errorf("goheadless: install setInterval: %w", err) }
+	clearTimer := func(call headlessjs.FunctionCall) headlessjs.Value {
+		id := call.Argument(0).ToNumber().ToInteger()
+		if id > 0 { loop.timers.clear(uint64(id)) }
+		return headlessjs.Undefined()
+	}
+	if err := runtime.Set("clearTimeout", clearTimer); err != nil { return fmt.Errorf("goheadless: install clearTimeout: %w", err) }
+	if err := runtime.Set("clearInterval", clearTimer); err != nil { return fmt.Errorf("goheadless: install clearInterval: %w", err) }
 	if err := runtime.Set("queueMicrotask", func(call headlessjs.FunctionCall) headlessjs.Value {
 		callback, ok := headlessjs.AssertFunction(call.Argument(0))
 		if !ok {
