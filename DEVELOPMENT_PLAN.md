@@ -7912,3 +7912,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the three focused tests and `go test ./... -json -timeout=300s` from a checkout synchronized to the latest `main` commit. Record `git rev-parse HEAD` alongside the result. Ignore all CI results.
 
 **Progress:** 80%. Source reconciliation is complete: the supplied failure signatures match the pre-fix test fixture, while the current remote `main` contains the two baseline navigations and idempotent channel notifications. Local runtime validation is still required; no test pass is claimed and no speculative production change was made.
+
+
+## Stage 2996 — Fix stale-response fixture and abort child-frame candidates on parser-blocking script transport failure (2026-12-25)
+
+- [x] Correct `TestPageFailedSupersedingNavigationPreservesCommittedPage`: the older-candidate handler now deliberately ignores request cancellation and waits for the test release signal before writing its late response. This makes `slowResponseWritten` reachable and tests stale-generation protection rather than expecting a canceled handler to continue.
+- [x] Make the external-script failure fixture deterministic: hijack the connection, send a 200 response declaring a longer Content-Length than the supplied body, then close it. The script fetcher must observe a truncated-body transport error instead of depending on a bare close being interpreted consistently.
+- [x] Fix `executeChildFrameParserScripts`: a transport failure while fetching a parser-blocking external script now aborts the child-frame navigation candidate. It can no longer be reported as a recoverable script-element error followed by a successful ancestor Document commit that retires descendant Frames.
+- [ ] Run the two focused regressions, related child-frame script failure tests, and `go test ./... -json -timeout=300s` locally. Record the tested `main` commit SHA; ignore all CI results.
+
+**Progress:** 80%. The test fixture's impossible late-response wait is corrected, transport failure injection is deterministic, and the child-frame parser-blocking fetch policy now preserves the candidate commit boundary. Runtime validation is pending; no test pass is claimed.
