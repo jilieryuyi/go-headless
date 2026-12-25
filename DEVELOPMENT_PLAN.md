@@ -21141,8 +21141,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression to the existing JavaScript/event-loop test module that queues multiple `rejectionhandled` notifications, closes the owning EventLoop from the first dispatch callback, and verifies later notifications are not dispatched.
 - [x] Assert shutdown leaves pending handled/unhandled queues and retained Promise lifecycle maps cleared, including when the active dispatch callback closes the loop reentrantly.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after this test-only change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s` locally. The user reports the complete suite passed after the Stage 3336 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 80%. Commit `c15ef7b` adds `TestBrowserEventLoopCloseDuringHandledRejectionDispatch` to the existing `javascript_test.go`. It queues two handled notifications, closes the EventLoop from the first dispatch callback, and verifies that the second notification is suppressed and all Promise lifecycle queues/maps are cleared. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `c15ef7b` adds `TestBrowserEventLoopCloseDuringHandledRejectionDispatch` to the existing `javascript_test.go`. It queues two handled notifications, closes the EventLoop from the first dispatch callback, and verifies that the second notification is suppressed and all Promise lifecycle queues/maps are cleared. No production code or new test file was added.
 
 **Acceptance:** If a `rejectionhandled` callback closes its EventLoop, the current flush must stop before dispatching any remaining handled notifications, and shutdown must not retain pending Promise lifecycle state.
+
+
+## Stage 3337 — Verify unhandled-rejection dispatch is safe during reentrant shutdown
+
+- [ ] Add a regression in the existing `javascript_test.go` where the `unhandledrejection` dispatch callback closes the EventLoop synchronously.
+- [ ] Verify the host fallback reporter is not called after shutdown and all pending/reported Promise state remains cleared.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. `flushPromiseRejections` dispatches `unhandledrejection` before invoking the optional host fallback reporter. The reporter is cleared by `close()`; add explicit coverage that reentrant close suppresses fallback reporting and does not repopulate lifecycle state. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** Closing the EventLoop from an `unhandledrejection` dispatch must prevent all subsequent fallback callbacks and leave pending/reported Promise state cleared.
