@@ -23325,3 +23325,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. Added `TestPageRuntimeOwnerApplyAndDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `884cd2b`. The regression holds the owner in an active request while it queues a completion whose apply callback panics and whose discard callback also panics, then queues the same ID and a later valid completion. It asserts that the original apply/discard callbacks each run once, the duplicate is rejected and never applied, the follow-up completion is applied exactly once, and the completion sequence advances to 911. A follow-up in commit `06f79f1` adds a bounded explicit wait for `owner.close()`, so shutdown completion is directly asserted rather than relying only on deferred cleanup. The user confirms `go test ./... -json -timeout=300s` passes against the latest commit `63610a2`. The focused 100-run repetition remains outstanding. No production change has been made because the existing callback recovery path appears designed to contain both panics. No CI result is used.
 
 **Acceptance:** A panic in completion application and a second panic while reporting that failure cannot terminate the owner loop, lose subsequent valid completions, or make the failed completion ID reusable. Focused repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3502 — Preserve completion draining when duplicate rejection reporting panics
+
+- [x] Extend the existing Runtime owner completion tests in `page_test.go`; do not create a new test file.
+- [x] Apply an explicit completion ID, then enqueue the same ID with a discard callback that panics when duplicate rejection is reported.
+- [x] Queue a later distinct completion and verify it is applied exactly once after the duplicate callback panic.
+- [x] Verify the original completion applies once, the duplicate never applies, and its discard callback runs once with the invalid-completion error.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Added `TestPageRuntimeOwnerDuplicateDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `dc31a7a`. This covers a distinct error path from Stage 3501: the duplicate is rejected before apply, and the panic occurs inside the discard callback for the invalid duplicate. A later distinct completion must still run and the explicit completion sequence must advance to 921. The test has not yet been executed locally. No production change is justified until local verification demonstrates a failure. CI results are excluded.
+
+**Acceptance:** A panic in the discard callback used to report a duplicate completion cannot terminate the owner loop or prevent later valid completions from being applied. Focused repetition and the full local Go suite pass. CI results are excluded.
