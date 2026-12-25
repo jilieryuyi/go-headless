@@ -39542,8 +39542,8 @@ func TestSupersededMainFrameCandidateCannotCommitAfterStylesheetProcessorIgnores
 	if len(page.history) != 2 || page.historyIndex != 1 || page.history[1].url != replacementURL {
 		t.Fatalf("history after supersession = %#v index %d, want replacement as the second entry", page.history, page.historyIndex)
 	}
-	if stableHistoryIndex != 0 || len(stableHistory) != 1 {
-		t.Fatalf("initial history snapshot = %#v index %d, want one entry at 0", stableHistory, stableHistoryIndex)
+	if stableHistoryIndex != 0 || len(stableHistory) != 1 || stableHistory[0].url != stableURL {
+		t.Fatalf("initial history snapshot = %#v index %d, want one entry for %q at 0", stableHistory, stableHistoryIndex, stableURL)
 	}
 }
 
