@@ -23734,20 +23734,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Acceptance:** The required defer resource must deterministically win the budget race, exactly three async resources must subsequently commit, the fourth async resource must fail with `errResourceBudgetExceeded`, and all fetch workers must settle before return. The focused repeated-run test and full Go suite must pass. CI results are excluded.
 
 
-## Stage 3528 — Assert exact async winners when the required script wins the budget race
+## Stage 3528 — Assert aggregate-budget enforcement without assuming concurrent winner order
 
 - [x] Extend the required-first budget regression to track committed async resource paths.
-- [x] Require each of the first three async resources to commit exactly once.
-- [x] Explicitly reject commitment of the fourth async resource after the defer resource consumes part of the aggregate budget.
+- [x] Validate every committed async path belongs to the four requested resources and reject duplicate commits.
+- [x] Require exactly three async resources to commit after the defer resource consumes part of the aggregate budget; accept any three valid concurrent winners.
+- [x] Preserve exact aggregate committed-byte, required defer commitment, and settled-worker assertions.
 - [ ] Run the focused required-first budget regression repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after the exact-identity assertion change.
+- [ ] Run `go test ./... -json -timeout=300s` after the concurrency assertion correction.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Commit `8e39ea5` strengthens the existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` test with an exact async winner set, duplicate detection, and an explicit rejection check for `/async-4.js`. The user's full-suite report applies to the preceding Stage 3527 revision, not this latest assertion change. CI results are excluded.
+**Progress:** 80%. Commit `b154654` corrects the over-constrained winner assertion introduced by `8e39ea5`. Four async fetches race concurrently for the remaining source budget, so the scheduler may legitimately select any three; requiring the first three by URL was nondeterministic and caused `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` to fail with the fourth resource committed. The revised regression validates membership in the four expected paths, uniqueness, exactly three winners, exact aggregate byte usage, required defer commitment, and worker settlement without imposing a winner order. The focused repeated-run check and full local suite remain outstanding. CI results are excluded.
 
-**Acceptance:** The test must prove that the defer resource and exactly the first three async resources commit once, that the fourth async resource is rejected, and that the navigation returns `errResourceBudgetExceeded`. The focused repeated-run test and full Go suite must pass. CI results are excluded.
-
+**Acceptance:** The required defer resource must commit first; exactly three of the four concurrent async resources must commit once each; the committed async paths must all be expected paths; aggregate committed bytes must equal the configured budget; all fetch workers must settle; and the focused repeated-run test plus full Go suite must pass. CI results are excluded.
 
 ## Stage 3529 — Synchronize budget revalidation on async script commits, not fetch completion
 
