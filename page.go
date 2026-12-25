@@ -58,6 +58,8 @@ type Page struct {
 	resources    []*ResourceResponse
 	resourceErrors []error
 	current      *url.URL
+	history      []sessionHistoryEntry
+	historyIndex int
 	status       int
 	headers      http.Header
 	onLoad       []func(*Page)
@@ -69,6 +71,75 @@ type Page struct {
 // navigationController owns the sequencing and cancellation state for a
 // Page's in-flight navigation transaction. Its mutex also guards Page.closed
 // so close and navigation-intent linearization remain atomic.
+const maxSessionHistoryEntries = 50
+
+type sessionHistoryEntry struct {
+	url string
+	kind sessionHistoryEntryKind
+}
+
+type sessionHistoryEntryKind uint8
+
+const (
+	sessionHistoryNavigation sessionHistoryEntryKind = iota
+	sessionHistoryReload
+	sessionHistoryTraversal
+	sessionHistoryFragment
+)
+
+type navigationHistoryMode uint8
+
+const (
+	navigationHistoryAppend navigationHistoryMode = iota
+	navigationHistoryReplace
+	navigationHistoryTraverse
+)
+
+func (p *Page) commitHistoryEntry(rawURL string, mode navigationHistoryMode) {
+	if p == nil || rawURL == "" {
+		return
+	}
+	entry := sessionHistoryEntry{url: rawURL, kind: sessionHistoryNavigation}
+	switch mode {
+	case navigationHistoryReplace:
+		entry.kind = sessionHistoryReload
+		if len(p.history) == 0 {
+			p.history = append(p.history, entry)
+			p.historyIndex = 0
+			return
+		}
+		if p.historyIndex < 0 || p.historyIndex >= len(p.history) {
+			p.historyIndex = len(p.history) - 1
+		}
+		p.history[p.historyIndex] = entry
+	case navigationHistoryTraverse:
+		entry.kind = sessionHistoryTraversal
+		if len(p.history) == 0 {
+			p.history = append(p.history, entry)
+			p.historyIndex = 0
+			return
+		}
+		if p.historyIndex >= 0 && p.historyIndex < len(p.history) {
+			p.history[p.historyIndex] = entry
+		}
+	default:
+		if p.historyIndex >= 0 && p.historyIndex+1 < len(p.history) {
+			p.history = p.history[:p.historyIndex+1]
+		}
+		if len(p.history) == maxSessionHistoryEntries {
+			copy(p.history, p.history[1:])
+			p.history = p.history[:len(p.history)-1]
+			if p.historyIndex > 0 {
+				p.historyIndex--
+			} else {
+				p.historyIndex = 0
+			}
+		}
+		p.history = append(p.history, entry)
+		p.historyIndex = len(p.history) - 1
+	}
+}
+
 type navigationController struct {
 	mu       sync.Mutex
 	sequence uint64
@@ -2330,10 +2401,14 @@ func (p *Page) Reload(ctx context.Context) error {
 	}
 	rawURL := p.current.String()
 	p.jsMu.Unlock()
-	return p.Navigate(ctx, rawURL)
+	return p.navigateWithHistory(ctx, rawURL, navigationHistoryReplace)
 }
 
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
+	return p.navigateWithHistory(ctx, rawURL, navigationHistoryAppend)
+}
+
+func (p *Page) navigateWithHistory(ctx context.Context, rawURL string, historyMode navigationHistoryMode) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
 	}
@@ -2767,6 +2842,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	p.mainFrame.origin = cloneURL(finalURL)
 	p.current = finalURL
+	p.commitHistoryEntry(finalURL.String(), historyMode)
 	p.jsGeneration = navigationSeq
 	// Keep frame reconciliation on a dedicated mutation hook. The parser
 	// session's onChange hook may defer observer delivery while its Runtime
