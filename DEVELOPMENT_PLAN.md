@@ -24482,12 +24482,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Review the Stage 3575 task marker against `browserEventLoop.runNextTask` semantics.
 - [x] Set the marker only after `ScriptExecutor.Execute` returns, rather than at callback entry.
 - [x] Retain the `runNextTask` boundary so completion is observed only after its microtask checkpoint succeeds.
-- [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after the marker refinement.
+- [x] Run `go test ./... -json -timeout=300s` after the marker refinement; the user reports all tests passed.
+- [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch -count=50`.
 - [ ] Run focused scheduler tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED VALIDATION PENDING
 
-**Progress:** 80%. Commit `acc912ee1dbef223185ea62f438e3ff3907cc26c` refines `javascript.go`: the completion flag is now set only after the executor callback returns. `runNextTask` then performs the microtask checkpoint before returning to the script scheduler, so the scheduler observes the flag only after both script execution and its checkpoint complete. The user's latest full-suite pass predates this small refinement and is not counted as validation for Stage 3576. No local execution is claimed; CI results are excluded.
+**Progress:** 90%. Commit `acc912ee1dbef223185ea62f438e3ff3907cc26c` refines `javascript.go`: the completion flag is set only after the executor callback returns. `runNextTask` then performs the microtask checkpoint before returning to the script scheduler, so the scheduler observes the flag only after both script execution and its checkpoint complete. The user reports `go test ./... -json -timeout=300s` passes after this refinement. Focused repeated and race-detector runs remain outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** The script scheduler's completion marker cannot become true merely because a callback has started; it becomes true only after the callback returns, and the scheduler proceeds only after `runNextTask` has also completed its microtask checkpoint.
+
+
+## Stage 3577 — Audit Page.Close concurrency and stable Frame-handle semantics
+
+- [x] Review Page.Close lock ordering, repeated-close waiting, main-frame identity, and child-frame Runtime retirement.
+- [x] Confirm existing coverage for concurrent close, late child navigation commits, retained child resource snapshots, and Frame/resource accessors racing shutdown.
+- [ ] Identify and add a deterministic regression for any uncovered shutdown boundary found during the audit.
+- [ ] Run focused Page.Close/Frame lifecycle tests with repetition.
+- [ ] Run the full local test suite after any production change.
+
+**Status:** IN PROGRESS — AUDIT
+
+**Progress:** 50%. The current implementation deliberately keeps the main Frame handle stable and reports it as not detached after Page.Close, while child Frames become detached and retain their last committed snapshots. Existing tests cover deep descendant navigation racing shutdown, late resource publication rejection, and resource accessor races. The remaining audit is to inspect repeated/concurrent Page.Close completion semantics and verify every caller observes completed cleanup rather than only the early `closed` flag. No local test execution is claimed; CI results are excluded.
+
+**Acceptance:** Page.Close is idempotent under concurrent callers; every caller that returns observes completed Runtime-owner retirement, Frame-tree cleanup, observer disconnection, and Page deregistration. Stable main-frame identity and detached child snapshot semantics remain unchanged.
