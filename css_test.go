@@ -6508,7 +6508,7 @@ func TestCSSAttributeSelectorEndAllowsEscapedStringNewline(t *testing.T) {
 func TestFindCSSBlockEndRequiresMatchingNestedDelimiters(t *testing.T) {
 	source := `p { content: fn([x}]); color: red } span { color: blue }`
 	open := strings.IndexByte(source, '{')
-	want := strings.Index(source, "} span") 
+	want := strings.Index(source, "} span")
 	if got := findCSSBlockEnd(source, open); got != want {
 		t.Fatalf("findCSSBlockEnd() = %d, want matching outer brace at %d", got, want)
 	}
@@ -18349,7 +18349,7 @@ func TestCSSAttributeUnicodeCaseMatching(t *testing.T) {
 	}
 }
 
- 
+
 // TestCSSAttributeOperatorsWithUnicodeValues verifies all attribute matching
 // operators preserve Unicode distinctions while applying ASCII-only i folding.
 func TestCSSAttributeOperatorsWithUnicodeValues(t *testing.T) {
@@ -18515,7 +18515,7 @@ func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
 	})
 }
 
- 
+
 // TestCSSAttributeOperatorRoundTrip verifies operator and flag semantics
 // remain stable after canonical selector serialization and reparsing.
 func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
@@ -25224,7 +25224,7 @@ func TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder(t *tes
 	}
 }
 
- 
+
 // TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum verifies :is() keeps
 // specificity from a valid but non-matching alternative while excluding an
 // invalid nested alternative with a different high-specificity selector.
@@ -25484,7 +25484,7 @@ func TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder(t *testing
 	}
 }
 
- 
+
 // TestCSSHasNestedForgivingIsRecoveryAcrossSiblingRelations verifies nested
 // :is() recovery works for both adjacent and subsequent sibling relations in
 // :has(), without leaking the discarded invalid ID branch into specificity.
@@ -28474,7 +28474,7 @@ English</pre>
 			<pre id="auto-pre-rtl-before-ltr" dir="auto">שלום
 English</pre>
 			<pre id="auto-pre-neutral-only" dir="auto">123 !!!
-- / 
+- /
 </pre>
 			<div id="auto-textarea-nested-exclusion" dir="auto"><textarea>שלום</textarea>English</div>
 			<div id="auto-nested-dir" dir="auto"><span dir="rtl">שלום</span>English</div>
@@ -31915,11 +31915,10 @@ func TestRemovingSubtreeReleasesStylesheetCaches(t *testing.T) {
 	if inline == nil || external == nil || container == nil {
 		t.Fatal("stylesheet subtree was not parsed")
 	}
-		baseURL, err := url.Parse("https://example.test/cache/testremovingsubtreereleasesstylesheetcaches.css")
-			if err != nil {
-				t.Fatal(err)
-			}
-			
+	baseURL, err := url.Parse("https://example.test/cache/testremovingsubtreereleasesstylesheetcaches.css")
+		if err != nil {
+			t.Fatal(err)
+		}
 doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
@@ -31958,11 +31957,10 @@ func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 			if container == nil || inline == nil || external == nil {
 				t.Fatal("nested stylesheet subtree was not parsed")
 			}
-						baseURL, err := url.Parse("https://example.test/cache/testreplacingsubtreereleasesdescendantstylesheetcaches.css")
-					if err != nil {
-						t.Fatal(err)
-					}
-					
+			baseURL, err := url.Parse("https://example.test/cache/testreplacingsubtreereleasesdescendantstylesheetcaches.css")
+				if err != nil {
+					t.Fatal(err)
+				}
 doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 			doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 			doc.resourceMu.RLock()
@@ -32094,11 +32092,10 @@ func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 	if parent == nil || old == nil || inline == nil || external == nil {
 		t.Fatal("replacement fixture was not parsed")
 	}
-		baseURL, err := url.Parse("https://example.test/cache/testreplacechildreleasesremovedstylesheetsubtreecaches.css")
-			if err != nil {
-				t.Fatal(err)
-			}
-			
+	baseURL, err := url.Parse("https://example.test/cache/testreplacechildreleasesremovedstylesheetsubtreecaches.css")
+		if err != nil {
+			t.Fatal(err)
+		}
 doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
@@ -32138,11 +32135,10 @@ func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 	if parent == nil || child == nil || inline == nil || external == nil {
 		t.Fatal("removal fixture was not parsed")
 	}
-		baseURL, err := url.Parse("https://example.test/cache/testremovechildreleasesstylesheetsubtreecaches.css")
-			if err != nil {
-				t.Fatal(err)
-			}
-			
+	baseURL, err := url.Parse("https://example.test/cache/testremovechildreleasesstylesheetsubtreecaches.css")
+		if err != nil {
+			t.Fatal(err)
+		}
 doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
