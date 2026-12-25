@@ -20057,10 +20057,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert repeated `Frame.ResourceErrors()` snapshots preserve the same published error interface value and original wrapped cause (`errors.Is` and `errors.Unwrap`).
 - [x] Assert replacing an element in a caller-owned child-frame snapshot does not alter the child's retained error collection; compare against the parent Page and main Frame snapshots to confirm child errors remain frame-local.
 - [x] Keep the test in an existing module test file; no new test file.
-- [ ] Run the focused child-frame resource-error test and `go test ./... -json -timeout=300s` against this commit; record the actual local result. Ignore CI.
+- [x] Run the focused child-frame resource-error test and `go test ./... -json -timeout=300s`; user confirms all tests pass on the updated checkout. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). Regression coverage is committed in `page_pipeline_test.go` as `TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity`. The user reports that `go test ./... -json -timeout=300s` passed before this test addition; the new regression still requires execution on the updated checkout before the stage can be marked complete.
+**Status:** COMPLETED (100%). The custom-fetcher integration regression is committed in `page_pipeline_test.go` as `TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity`. It verifies stable error interface identity, the original unwrap cause, caller-owned slice isolation, and strict separation from Page/main-Frame diagnostics. The user confirms the full local test suite passes after the test was added; no CI result was used.
 
 **Commit:** `f40443a` (child-frame resource-error snapshot identity regression).
 
 **Acceptance:** A child Frame exposes stable, frame-local error values through detached caller-owned slices, and child diagnostics do not leak into the parent Page's main-frame error snapshot.
+
+---
+
+## Stage 3257 — Preserve committed child-Frame snapshots after detachment
+
+- [x] Extend the existing child-frame resource-error integration regression in `page_pipeline_test.go`; do not create a new test file.
+- [x] Remove the owning iframe through the Page runtime and assert the retained child Frame reports detached.
+- [x] Assert detachment preserves the last committed child Document and resource-error cause snapshot.
+- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the detachment assertions; record the actual local result. Ignore CI.
+
+**Status:** IN_PROGRESS (75%). The detachment assertions are committed in `page_pipeline_test.go` as an extension of `TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity`. The user-confirmed full-suite result applies to the prior child-frame identity version; the new detachment assertions still require local execution.
+
+**Commit:** `ccbc9e4` (child Frame committed diagnostics after detach regression).
+
+**Acceptance:** A detached child Frame remains a stable handle to its last committed Document and resource-error snapshot; detachment must not erase committed diagnostic state.
