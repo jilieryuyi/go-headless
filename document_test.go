@@ -1347,7 +1347,8 @@ func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
 		t.Fatalf("stylesheet base URL snapshot = %#v, want independent original URL", bases[node])
 	}
 	bases[node].Path = "/assets/snapshot-mutated.css"
-	if got := doc.stylesheetResourcesSnapshotBaseURLForTest(node); got != "/assets/site.css" {
+	_, _, storedBases := doc.stylesheetResourcesSnapshot()
+	if got := storedBases[node].Path; got != "/assets/site.css" {
 		t.Fatalf("mutating stylesheet base URL snapshot changed stored URL path: %q", got)
 	}
 	parsed[node] = append(parsed[node], cssRule{})
