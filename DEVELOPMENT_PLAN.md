@@ -8279,3 +8279,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
 **Progress:** 90%. The production startup guard and two deterministic regressions are committed, and the user confirms the complete local Go test suite passes. Focused repeated validation remains unconfirmed.
+
+
+## Stage 3032 — Avoid resource-batch worker startup after capability-check cancellation (2026-12-25)
+
+- [x] Trace the shared `fetchResourceBatch` path and confirm workers already check the caller context before invoking the fetcher.
+- [x] Add a post-capability-negotiation context check before allocating jobs and launching the concurrent worker pool; return a canceled result for every request slot.
+- [x] Add `TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck` using the existing gated concurrent fetcher; verify all result slots report cancellation and no fetch starts.
+- [x] Keep the regression with existing resource-batch tests in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused capability-check cancellation regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The pre-worker cancellation guard and deterministic regression are committed; local validation is pending.
