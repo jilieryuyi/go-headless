@@ -14596,15 +14596,27 @@ func TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingComplet
 		err error
 	}
 	discarded := make(chan discardResult, 3)
-	for _, kind := range []string{"first", "second", "third"} {
-		kind := kind
+	for _, item := range []struct {
+		kind       string
+		panicAfter bool
+	}{
+		{kind: "first", panicAfter: true},
+		{kind: "second"},
+		{kind: "third"},
+	} {
+		item := item
 		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: generation,
-			kind:       kind,
+			kind:       item.kind,
 			apply:      func(*headlessjs.Runtime, any, error) {},
-			discard:    func(discardErr error) { discarded <- discardResult{kind: kind, err: discardErr} },
+			discard: func(discardErr error) {
+				discarded <- discardResult{kind: item.kind, err: discardErr}
+				if item.panicAfter {
+					panic("discard panic after cleanup panic")
+				}
+			},
 		}); err != nil {
-			t.Fatalf("enqueue %s completion: %v", kind, err)
+			t.Fatalf("enqueue %s completion: %v", item.kind, err)
 		}
 	}
 
