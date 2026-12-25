@@ -8129,16 +8129,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopConcurrentNotifyAndClose` beside the existing event-loop shutdown tests in `page_pipeline_test.go`; no new test file.
 - [x] Exercise concurrent notifier goroutines racing with shutdown, then verify the closed loop consistently rejects further waits and repeated close remains harmless.
 - [x] Add `TestBrowserEventLoopCloseUnblocksMultipleRuntimeWaiters` beside the single-waiter shutdown regression, covering 32 concurrent waiters without creating another test file.
+- [x] Strengthen single- and multi-waiter close regressions with a scheduling window so the tests exercise waiters blocked on the wake channel before shutdown.
 - [ ] Run the focused event-loop shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
 
-**Progress:** 90%. Concurrent notification/close and multi-waiter shutdown regressions are committed in the existing event-loop test group. The production synchronization boundary was inspected; local validation of the newly added tests is still pending.
+**Progress:** 95%. Concurrent notification/close, multiple blocked waiters, and post-close rejection are covered in the existing event-loop test group. The tests now allow waiters to enter the wake select before shutdown; local validation remains pending.
 
 ## Stage 3018 — Quiesce in-flight Runtime notifier callbacks during cleanup (2026-12-25)
 
 - [x] Audit parser-session cleanup ordering: the Runtime notifier is closed before unregistering Runtime callbacks and before the event loop is closed.
 - [x] Verify that `runtimeJobNotifier.signal` holds its mutex while invoking the wake callback and `close` clears the callback under the same mutex, so cleanup waits for an in-flight signal and prevents later stale notifications.
 - [x] Add `TestRuntimeJobNotifierCloseWaitsForInFlightSignal` beside the event-loop/notifier tests in `page_pipeline_test.go`; no new test file.
+- [x] Strengthen the regression with an explicit close-start barrier and assert close cannot finish while the callback remains blocked.
 - [ ] Run the focused notifier/event-loop regressions and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
 
-**Progress:** 80%. The synchronization contract and cleanup ordering were inspected, and a regression test now covers an in-flight callback racing notifier shutdown. Local validation is pending.
+**Progress:** 90%. The test now verifies that close remains blocked during an in-flight callback and completes after the callback releases the notifier mutex. Local validation is pending.
+
+## Stage 3019 — Make event-loop shutdown waiter regressions exercise the blocked state (2026-12-25)
+
+- [x] Review the existing single- and multi-waiter tests and identify that they could pass if shutdown won scheduling before the goroutines entered the wake select.
+- [x] Add explicit start handshakes and a short scheduling window before closing the event loop, keeping both regressions colocated in `page_pipeline_test.go`.
+- [ ] Run the focused waiter tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+
+**Progress:** 80%. The tests now give all waiters an opportunity to block on the initialized wake channel before close broadcasts. Local validation is pending.
 
