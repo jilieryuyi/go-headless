@@ -7851,3 +7851,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The earlier two-level fixtures now have the same cancellation-safe teardown behavior as the later deep-descendant fixtures. This is a defensive test-harness improvement, not a confirmed diagnosis of the reported full-suite timeout.
 
 **Implementation commit:** `9d443cc56e3e4748d6dfaf17970eeb28fba844db`.
+
+## Stage 2990 — Make superseded page-navigation fixtures cancellation-aware (2026-12-25)
+
+- [x] Identify the blocked `/slow` and `/older-candidate` HTTP handlers in the concurrent-navigation and failed-superseding-navigation regressions.
+- [x] Make both handler waits return on request-context cancellation, so early test failures do not strand server handlers while browser teardown cancels navigation.
+- [ ] Run both focused regressions and `go test ./... -json -timeout=300s` locally. Runtime validation remains pending; ignore all CI results.
+
+**Progress:** 80%. Two additional HTTP fixture teardown hazards in the page-navigation tests are now cancellation-aware. This is defensive test cleanup, not confirmation of the previously reported full-suite timeout's root cause.
+
+**Implementation commit:** `4e4bda710099597b90628568ede71d936832bbcd`.
