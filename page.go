@@ -1457,16 +1457,37 @@ func executeChildFrameParserScripts(
 			return err
 		}
 		if completed.err != nil {
-			if completed.fetched != nil {
-				closeResourceResponseBody(completed.fetched.resource)
-			}
 			if errors.Is(completed.err, context.Canceled) && execCtx.Err() == nil {
 				// A sibling's fatal fetch may cancel this worker. Preserve the
 				// original fatal completion rather than surfacing pool cancellation.
+				if completed.fetched != nil {
+					closeResourceResponseBody(completed.fetched.resource)
+				}
 				return nil
 			}
 			if errors.Is(completed.err, errResourceBudgetExceeded) || errors.Is(completed.err, errScriptSourceBudgetExceeded) {
+				if completed.fetched != nil {
+					closeResourceResponseBody(completed.fetched.resource)
+				}
 				return completed.err
+			}
+			if errors.Is(completed.err, errScriptHTTPStatus) && completed.fetched != nil {
+				// Preserve the child-frame request observer boundary for failed
+				// HTTP responses even though their bodies are not committed.
+				_, _, commitErr := commitFetchedScriptResourceWithHost(execCtx, completed.fetched, candidate,
+					func(request *http.Request, response *http.Response, body []byte) {
+						page.notifyFrameRequest(request, response, body, frame, sequence)
+					},
+					func(_ *url.URL, cause error) error {
+						return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
+					},
+				)
+				closeResourceResponseBody(completed.fetched.resource)
+				if commitErr != nil && !errors.Is(commitErr, errScriptHTTPStatus) {
+					return commitErr
+				}
+			} else if completed.fetched != nil {
+				closeResourceResponseBody(completed.fetched.resource)
 			}
 			if err := session.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
 				return err
