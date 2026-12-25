@@ -34281,6 +34281,87 @@ func closePageRuntimeOwnerWhileCleanupBlocked(owner *pageRuntimeOwner) {
 	owner.close()
 }
 
+func TestPageRuntimeOwnerConcurrentCloseAttributionVisibleDuringCleanup(t *testing.T) {
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseCleanup) }) }
+
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		354,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			close(cleanupStarted)
+			<-releaseCleanup
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer func() {
+		release()
+		owner.close()
+	}()
+
+	start := make(chan struct{})
+	ready := make(chan struct{}, 2)
+	closed := make(chan string, 2)
+	go func() {
+		ready <- struct{}{}
+		<-start
+		closePageRuntimeOwnerFromConcurrentCallerA(owner)
+		closed <- "caller A"
+	}()
+	go func() {
+		ready <- struct{}{}
+		<-start
+		closePageRuntimeOwnerFromConcurrentCallerB(owner)
+		closed <- "caller B"
+	}()
+	<-ready
+	<-ready
+	close(start)
+
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter its blocked cleanup handler")
+	}
+
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	message := closeErr.Error()
+	hasA := strings.Contains(message, "closePageRuntimeOwnerFromConcurrentCallerA")
+	hasB := strings.Contains(message, "closePageRuntimeOwnerFromConcurrentCallerB")
+	if hasA == hasB {
+		t.Fatalf("closed error = %q, want exactly one concurrent close caller while cleanup is blocked", message)
+	}
+	if !strings.Contains(message, "page_test.go:") {
+		t.Fatalf("closed error = %q, want source file and line while cleanup is blocked", message)
+	}
+	select {
+	case caller := <-closed:
+		t.Fatalf("%s returned before the cleanup handler was released", caller)
+	default:
+	}
+
+	release()
+	for i := 0; i < 2; i++ {
+		select {
+		case <-closed:
+		case <-time.After(time.Second):
+			t.Fatal("concurrent close caller did not return after cleanup completed")
+		}
+	}
+	if got := owner.closedError().Error(); got != message {
+		t.Fatalf("closed error after concurrent close completion = %q, want stable diagnostic %q", got, message)
+	}
+}
+
 func TestPageRuntimeOwnerCloseAttributionIsVisibleBeforeCleanupCompletes(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})

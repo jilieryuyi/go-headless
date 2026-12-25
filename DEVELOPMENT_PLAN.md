@@ -22822,10 +22822,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Wait until shutdown enters cleanup, then inspect `closedError()` before the owner finishes.
 - [x] Assert the first close helper's function and source location are already visible while cleanup remains blocked.
 - [x] Verify the closed sentinel remains discoverable and the diagnostic remains unchanged after cleanup and repeated close.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the blocked-cleanup attribution regression. This reported full-suite pass covers attribution visibility before cleanup completion, source location, sentinel compatibility, and post-cleanup stability. This is user-reported local validation; no CI result is used.
+
+**Acceptance:** Once explicit close begins, its caller identity is observable before cleanup finishes, remains immutable through completion and repeated closes, and preserves closed-sentinel compatibility.
+
+---
+
+## Stage 3472 — Preserve concurrent close attribution while cleanup is blocked
+
+- [x] Add a regression in the existing `page_test.go` Runtime owner lifecycle group using two existing distinct close-caller helpers.
+- [x] Hold the owner inside its cleanup handler while both close calls race.
+- [x] Assert exactly one helper is recorded, including source location, before cleanup is released.
+- [x] Assert neither close caller returns before cleanup completes and both return afterward.
+- [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` and stable first-caller diagnostics.
 - [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Added a regression proving that first-close attribution is observable after the stop signal and while the owner is still executing its cleanup handler. The test also checks source location, `errors.Is` compatibility, cleanup completion, and diagnostic stability. The user-reported full-suite pass predates this new test, so validation is pending. The test remains in `page_test.go`; no CI result is used.
+**Progress:** 85%. Added a combined concurrent-close/blocked-cleanup regression. It checks one-winner attribution while shutdown is still in cleanup, verifies both close callers remain pending until cleanup is released, and checks diagnostic stability and sentinel compatibility. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`, and no CI result is used.
 
-**Acceptance:** Once explicit close begins, its caller identity is observable before cleanup finishes, remains immutable through completion and repeated closes, and preserves closed-sentinel compatibility.
+**Acceptance:** Concurrent close callers share one immutable first-caller diagnostic, and all callers wait for owner cleanup to finish before returning.
