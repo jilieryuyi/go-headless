@@ -2110,6 +2110,39 @@ func TestCSSImportantCascadePrecedence(t *testing.T) {
 }
 
 
+
+func TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+		<style>#target { color: red !important; }</style>
+		<style>@media (min-width: 600px) { #target { color: blue !important; } }</style>
+		<style>#target { color: orange !important; }</style>
+		<style>#target { color: green; }</style>
+	</head><body><p id="target"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	for _, tt := range []struct {
+		name  string
+		width int
+		want  string
+	}{
+		{name: "inactive middle stylesheet leaves first important declaration", width: 500, want: "orange"},
+		{name: "active conditional stylesheet participates in global source order", width: 800, want: "orange"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, 800))
+			if got := style["color"]; got != tt.want {
+				t.Errorf("computed color = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSCascadePreservesOrderAcrossStyleElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head>
 		<style>#target { color: red; }</style>
