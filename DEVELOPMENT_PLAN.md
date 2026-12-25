@@ -8698,3 +8698,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` locally after the repair; investigate any further compile or test failures before proceeding with Stage 3067 stress validation.
 
 **Progress:** 75%. The source-level duplication is fixed and committed; post-fix Go compilation and test execution are not yet verified.
+
+- [x] Re-check the current `main` branch after the repeated compiler report: `page_test.go` now has exactly one `package goheadless` declaration (line 1); line 24147 is the `TestPageCloseCancelsNestedFrameParserBlockingScriptRequest` function declaration, not a package declaration.
+- [ ] Reconcile the user's local checkout with current `main` (`7725e48` / file blob `d43e0cd`) and rerun the full test command; if the same diagnostic persists, capture the exact local `git rev-parse HEAD` and `page_test.go` lines 24140–24152 to identify a stale checkout or different worktree.
