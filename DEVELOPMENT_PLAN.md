@@ -22069,8 +22069,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork` to `js/runtime_ownership_test.go`.
 - [x] Verify registration-time notification panic propagates without executing or dropping the pending job.
 - [x] Verify detaching the notifier allows a later owner-side drain to execute the job exactly once.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `1d9ba84` adds the regression for the immediate callback path in `SetJobQueueNotifier`. It checks panic propagation, confirms pending work is not run inline or lost, and verifies that detaching the notifier permits exactly-once execution. Validation of this new test is pending.
+**Progress:** 100%. Commit `1d9ba84` adds the regression for the immediate callback path in `SetJobQueueNotifier`. It checks panic propagation, confirms pending work is not run inline or lost, and verifies that detaching the notifier permits exactly-once execution. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** A panic from the immediate notification performed during notifier registration propagates to the registering caller, while pending async work remains queued and can subsequently be drained exactly once.
+
+## Stage 3414 — Define and verify concurrent notifier callback behavior
+
+- [ ] Document that notifier callbacks may overlap and must be concurrency-safe.
+- [ ] Add a deterministic regression proving two concurrent async enqueues can enter notifier callbacks concurrently.
+- [ ] Verify notifier callbacks execute without holding the async queue mutex, so callbacks may safely reenter notifier registration.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. Async enqueue snapshots the notifier under `asyncJobsMu` and invokes it after unlocking. Consequently, concurrent producers may invoke the same callback concurrently. The public contract should state this explicitly, and a channel-coordinated test can verify it without relying on timing or sleeps.
+
+**Acceptance:** Concurrent enqueue operations may overlap calls to the registered notifier; callbacks run outside the queue mutex and are responsible for their own synchronization.
