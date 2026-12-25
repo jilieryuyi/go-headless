@@ -1302,3 +1302,53 @@ func TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch(t 
 		}
 	}
 }
+
+// TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue verifies a host goroutine can enqueue async work while
+// a detached Promise batch is running without interrupting that batch or reordering the next Promise phase.
+func TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue(t *testing.T) {
+	runtime := New()
+	var order []string
+	promiseStarted := make(chan struct{})
+	asyncEnqueued := make(chan struct{})
+
+	go func() {
+		<-promiseStarted
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-host")
+			runtime.enqueuePromiseJob(func() {
+				order = append(order, "promise-from-async")
+			})
+		})
+		close(asyncEnqueued)
+	}()
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-first")
+		close(promiseStarted)
+		select {
+		case <-asyncEnqueued:
+		case <-time.After(time.Second):
+			t.Error("host goroutine did not enqueue async work")
+		}
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-tail")
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"promise-first",
+		"promise-tail",
+		"async-from-host",
+		"promise-from-async",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+}
