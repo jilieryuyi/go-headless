@@ -23564,11 +23564,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the existing concurrent async-script lifecycle regression in `page_pipeline_test.go`; do not create a new test file.
 - [x] Make the fast async script enqueue a nested Promise reaction and assert both microtasks run before the slower sibling script.
 - [ ] Run the focused concurrent async lifecycle regression repeatedly (for example, `-count=50`).
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this assertion change.
-- [ ] Run the focused concurrent async lifecycle regression repeatedly (for example, `-count=50`).
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current Stage 3516 revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user reports the complete Go suite passes after this Stage 3516 assertion change. The focused repeated-run stress check remains outstanding. CI results are excluded.
+**Progress:** 75%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user reports the complete Go suite passes on the current revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The concurrent async lifecycle must observe `...|fast|fast-microtask|fast-nested-microtask|slow`, with both Promise reactions drained before the slower async script executes. The focused repeated regression and full local Go suite must pass. CI results are excluded.
