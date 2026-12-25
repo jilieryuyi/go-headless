@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -643,21 +644,29 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 // goroutine. Page shutdown uses this to signal every child owner before it
 // waits for any one of them, so a blocked sibling cannot keep another owner
 // alive long enough to apply a queued host completion.
-func pageRuntimeOwnerCloseCaller(skip int) string {
-	pc, file, line, ok := runtime.Caller(skip)
-	if !ok {
-		return "unknown"
+func pageRuntimeOwnerCloseCaller() string {
+	pcs := make([]uintptr, 16)
+	n := runtime.Callers(0, pcs)
+	frames := runtime.CallersFrames(pcs[:n])
+	for {
+		frame, more := frames.Next()
+		name := frame.Function
+		if name != "" &&
+			!strings.HasSuffix(name, ".pageRuntimeOwnerCloseCaller") &&
+			!strings.HasSuffix(name, ".(*pageRuntimeOwner).requestClose") &&
+			!strings.HasSuffix(name, ".(*pageRuntimeOwner).close") {
+			return fmt.Sprintf("%s (%s:%d)", name, frame.File, frame.Line)
+		}
+		if !more {
+			break
+		}
 	}
-	name := "unknown"
-	if fn := runtime.FuncForPC(pc); fn != nil {
-		name = fn.Name()
-	}
-	return fmt.Sprintf("%s (%s:%d)", name, file, line)
+	return "unknown"
 }
 
 func (o *pageRuntimeOwner) requestClose() {
 	if o != nil {
-		o.requestCloseFrom(pageRuntimeOwnerCloseCaller(2))
+		o.requestCloseFrom(pageRuntimeOwnerCloseCaller())
 	}
 }
 
@@ -678,7 +687,7 @@ func (o *pageRuntimeOwner) close() {
 	if o == nil {
 		return
 	}
-	o.requestCloseFrom(pageRuntimeOwnerCloseCaller(3))
+	o.requestCloseFrom(pageRuntimeOwnerCloseCaller())
 	<-o.done
 }
 
