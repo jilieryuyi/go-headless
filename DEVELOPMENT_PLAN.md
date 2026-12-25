@@ -18584,9 +18584,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3139 — Harden child-Document mutation reconciliation lifecycle
 
-- [ ] Trace child Runtime asynchronous notification dispatch through Page close, parent Document replacement, and nested Frame detachment; confirm stale Document notifications cannot recreate or retain detached Frames.
-- [ ] Add focused regression coverage in `page_test.go` only for any reproducible lifecycle race or stale-notification behavior found.
+- [x] Trace child Runtime asynchronous notification dispatch through Page close, parent Document replacement, and nested Frame detachment. Closed Pages reject reconciliation; detached or replaced Documents cannot be resolved to an active Frame under frameMu.
+- [x] Add `TestDetachedChildDocumentMutationCannotReconcileReplacementTree` to `page_test.go`, proving a retained stale child Document cannot change the replacement parent's active Frame tree after navigation.
 - [ ] Keep child-Document reconciliation scoped to the exact active Frame identity and preserve the existing nonblocking Runtime-owner shutdown invariant.
 - [ ] Run the focused lifecycle regressions and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
 
-**Progress:** 0%. Stage 3138's complete local suite is reported passing; this stage is a follow-up hardening review, not a claim of a known remaining failure.
+**Progress:** 60%. Static lifecycle review and stale-Document regression coverage are committed; the new regression and full local suite still require user validation.
