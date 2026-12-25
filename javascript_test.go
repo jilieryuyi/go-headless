@@ -1456,7 +1456,8 @@ func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *te
 	promises := make([]*js.Promise, maxReportedMicrotaskErrors+1)
 
 	for i := range promises {
-		promise, _, _ := runtime.NewPromise()
+		promise, _, reject := runtime.NewPromise()
+		reject(runtime.ToValue(i))
 		promises[i] = promise
 		loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
 	}
@@ -1478,9 +1479,10 @@ func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *te
 		t.Fatalf("duplicate pending notification changed drop count to %d, want 1", loop.droppedPromiseRejectionEvents)
 	}
 
-	// Handling the oldest pending Promise releases one slot. A later rejection
-	// can then enter the queue without disturbing the surviving FIFO order.
+	// Handling the oldest pending Promise releases one slot. The overflow
+	// Promise can now be tracked again, retaining its original rejection reason.
 	loop.trackPromiseRejection(promises[0], js.PromiseRejectionHandle)
+	loop.trackPromiseRejection(promises[0], js.PromiseRejectionReject)
 	loop.trackPromiseRejection(promises[maxReportedMicrotaskErrors], js.PromiseRejectionReject)
 
 	if got := len(loop.pendingPromiseRejections); got != maxReportedMicrotaskErrors {
@@ -1497,8 +1499,11 @@ func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *te
 	if got := loop.pendingPromiseRejectionOrder[maxReportedMicrotaskErrors-1]; got != promises[maxReportedMicrotaskErrors] {
 		t.Fatal("new rejection did not occupy the released tail slot")
 	}
-	if loop.pendingPromiseRejectionOrder[0] == promises[0] {
-		t.Fatal("handled oldest Promise remained in the pending queue")
+	if _, retained := loop.pendingPromiseRejections[promises[0]]; retained {
+		t.Fatal("handled Promise was re-enqueued after a duplicate rejection notification")
+	}
+	if got := loop.pendingPromiseRejections[promises[maxReportedMicrotaskErrors]].String(); got != fmt.Sprint(maxReportedMicrotaskErrors) {
+		t.Fatalf("recovered overflow rejection reason = %q, want %q", got, fmt.Sprint(maxReportedMicrotaskErrors))
 	}
 	if loop.droppedPromiseRejectionEvents != 1 {
 		t.Fatalf("drop count after capacity recovery = %d, want 1", loop.droppedPromiseRejectionEvents)
