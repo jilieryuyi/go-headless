@@ -8295,48 +8295,27 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3033 — Discard late resource-batch responses after cancellation (2026-12-25)
 
-- [x] Audit both sequential and concurrent `fetchResourceBatch` completion paths and identify that a fetcher which returns a late success after cancellation could leave a response visible to callers.
-- [x] Normalize every result slot to the context cancellation error when cancellation has occurred by batch completion; clear any late response in both execution paths.
-- [x] Add `TestFetchResourceBatchDiscardsLateResponsesAfterCancellation` beside the existing resource-batch tests, covering both the single-request sequential path and multi-request concurrent path with a cancellation-ignoring fetcher.
-- [x] Update the earlier mixed-completion cancellation regression to assert the same batch-wide discard contract: even a response fetched before cancellation is not exposed when the batch completes canceled; retain its budget-accounting assertion.
-- [x] Keep the regression in `page_pipeline_test.go`; no new test file.
-- [ ] Run the focused late-response regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [x] Normalize sequential and concurrent batch results to cancellation when the batch context is canceled before completion is published.
+- [x] Cover fetchers that ignore cancellation and return late successful responses in sequential and concurrent paths.
+- [x] Align the legacy mixed-completion regression with batch-wide discard semantics while retaining byte-budget accounting for already-consumed bytes.
+- [x] Keep related tests together in `page_pipeline_test.go`.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the fixes on the updated `main`.
 
-**Progress:** 85%. Production handling and deterministic sequential/concurrent regressions are committed; validation on the exact updated `main` SHA is pending.
-
+**Progress:** 100%.
 ## Stage 3034 — Reject HTTP resource completion when cancellation races final EOF (2026-12-25)
 
-- [x] Audit `HTTPResourceLoader.Fetch` and identify the narrow race where the body reader returns EOF while the caller context is canceled, after the loop's last context check but before response snapshot publication.
-- [x] Recheck the context after the body read loop and before constructing/publishing the response snapshot.
-- [x] Add `TestHTTPResourceLoaderRejectsCancellationAtFinalEOF` using a deterministic response body that cancels the context as it returns EOF.
-- [x] Keep the regression in the existing `page_pipeline_test.go` HTTP resource loader test group.
-- [ ] Run the focused loader and batch cancellation tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [x] Recheck the request context after the final body read and before publishing a response snapshot.
+- [x] Add a deterministic final-EOF cancellation regression.
+- [x] Make the test body's `io.ReadCloser` implementation structural and compile-time checked.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the helper correction on the updated `main`.
 
-**Progress:** 85%. The final-EOF cancellation guard and deterministic regression are committed; local validation is pending.
+**Progress:** 100%.
+## Stage 3035 — Prefer request cancellation over a concurrent response-body read error (2026-12-25)
 
-### Stage 3033 follow-up — Reconcile legacy mixed-completion expectation (2026-12-25)
+- [x] After each body read, preserve budget accounting for bytes already consumed, then recheck the request context before returning a body-reader error.
+- [x] Add a deterministic body fixture that cancels the request context and returns a non-EOF read error in the same read.
+- [x] Assert that the loader returns `context.Canceled`, publishes no response, and retains accounting for consumed bytes.
+- [x] Keep the regression beside the existing HTTP resource loader tests in `page_pipeline_test.go`.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` on the exact current `main` SHA. Ignore CI results.
 
-- [x] Investigate the reported failure in `TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending`.
-- [x] Confirm the assertion conflicted with Stage 3033's deliberate batch-wide cancellation contract, which clears every response when cancellation is observed at batch completion.
-- [x] Rename the regression to `TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending` and assert that every slot is canceled with no exposed response, while preserving the assertion that already-reserved bytes remain accounted.
-- [x] Keep the test in `page_pipeline_test.go`; no additional test file.
-- [ ] Re-run the focused cancellation tests and the full Go test suite locally on the exact updated `main` SHA. Ignore all CI results.
-
-**Progress:** 90%. The stale expectation is aligned with the established cancellation contract; runtime validation remains pending.
-
-### Stage 3034 follow-up — Make cancellation body satisfy io.ReadCloser (2026-12-25)
-
-- [x] Fix the test-only `cancelOnEOFReadCloser` helper by implementing `Close() error`, satisfying the `io.ReadCloser` contract required by `http.Response.Body`.
-- [x] Keep the correction local to the existing HTTP loader regression helper; production code is unchanged.
-- [ ] Re-run the focused final-EOF test and full Go suite on the exact updated `main` SHA. Ignore all CI results.
-
-**Progress:** 90%. The compile-time interface mismatch is fixed and committed; runtime validation remains pending.
-
-### Stage 3034 follow-up — Make the EOF test body's ReadCloser contract structural (2026-12-25)
-
-- [x] Change `cancelOnEOFReadCloser` to embed `io.ReadCloser` rather than only `io.Reader`, so `Close` is promoted from the wrapped body.
-- [x] Construct the wrapped body with `io.NopCloser` and add a compile-time `io.ReadCloser` interface assertion.
-- [x] Keep the change confined to the existing `page_pipeline_test.go` helper; production behavior is unchanged.
-- [ ] Re-run the focused final-EOF test and full Go suite using this exact `main` commit. Ignore CI results.
-
-**Progress:** 95%. The helper now structurally implements the required interface; runtime validation remains pending.
+**Progress:** 80%. The implementation and regression are committed; runtime validation is pending.
