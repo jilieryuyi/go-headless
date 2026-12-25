@@ -518,15 +518,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3610 — Integrate nested CSS @media rule blocks
 
-- [x] Audit the CSS parser and confirm block at-rules are currently skipped by `parseCSS`.
-- [x] Confirm the page pipeline already has a viewport-aware media-query evaluator for stylesheet-level `media` attributes and CSS imports.
-- [ ] Add viewport-aware parsing of nested `@media` rule blocks, including nested rule order and false-condition exclusion.
-- [ ] Preserve the existing `StylesheetProcessor` interface for custom processors while allowing the built-in processor to receive viewport dimensions.
-- [ ] Add focused parser and Page integration regressions in existing `css_test.go` and `page_test.go`.
+- [x] Audit the CSS parser and confirm block at-rules were previously skipped by `parseCSS`.
+- [x] Reuse the existing viewport-aware media-query evaluator rather than introducing a second media-query grammar.
+- [x] Parse nested `@media` rule blocks, retain their active query on each rule, and combine nested query lists with AND semantics.
+- [x] Preserve source order and namespace bindings across nested rule blocks.
+- [x] Filter viewport-dependent rules when collecting CSS rules for `Document.Layout`, using the layout's explicit viewport dimensions.
+- [x] Preserve the existing `StylesheetProcessor` interface and document that `Document.ComputedStyle` excludes viewport-dependent rules because it has no viewport argument.
+- [x] Add parser/cascade and actual layout regressions in the existing `css_test.go`.
 - [ ] Run focused media-rule tests and the complete local Go suite.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION NOT YET COMMITTED
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Scope:** Keep this increment limited to nested viewport media rules. Do not broaden it into container queries, supports rules, CSS nesting, or general at-rule support. Preserve fail-closed behavior for malformed or unsupported media conditions and preserve source order across nested rule blocks.
+**Implementation:** `css.go` now preserves each rule's active media condition, recursively parses nested `@media` blocks, and computes intersections for nested query lists without changing the public stylesheet processor interface. `collectCSSRules` filters rules against an optional viewport; `Document.Layout` supplies its actual width and height. The existing CSS test module checks media type/feature matching, nested source-order precedence, exclusion of nonmatching blocks, and a real layout box appearing only when its viewport condition matches. `Document.ComputedStyle` remains viewport-neutral and its GoDoc now explains that limitation.
 
-**Validation boundary:** The latest user-reported full-suite pass validates Stages 3588–3609 only. Stage 3610 remains unvalidated until its implementation and regressions are committed and the user reports a passing local suite.
+**Commits:** `e06e266` (parser and media metadata), `ba5f70e` (layout viewport integration), `0582a59` and `cacd183` (regressions), `9950428` (API documentation).
+
+**Validation boundary:** No local Go test command was run in this editing environment. The previous user-reported full-suite pass validates Stages 3588–3609, not Stage 3610. Keep this stage open until the focused CSS tests and full suite pass on the updated `main` checkout.
