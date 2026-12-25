@@ -14402,6 +14402,68 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	owner.close()
 }
 
+func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 355, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	var discarded atomic.Int32
+	reentrantResult := make(chan error, 1)
+	for _, kind := range []string{"reentrant", "following"} {
+		kind := kind
+		discard := func(error) {
+			discarded.Add(1)
+			if kind != "reentrant" {
+				return
+			}
+			reentrantResult <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 355,
+				kind:       "published-from-discard",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+		}
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 355,
+			kind:       kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard:    discard,
+		}); err != nil {
+			owner.close()
+			t.Fatalf("enqueue %s completion: %v", kind, err)
+		}
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case err := <-reentrantResult:
+		if !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("reentrant publication error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("shutdown discard callback deadlocked while re-entering completion publication")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner close did not finish after reentrant discard publication")
+	}
+	if got := discarded.Load(); got != 2 {
+		t.Fatalf("shutdown discard callback count = %d, want exactly 2", got)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 355,
+		kind:       "after-close",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("publication after close error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", err)
+	}
+}
+
 func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 70, nil)
 	if err != nil {

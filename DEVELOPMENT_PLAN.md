@@ -22839,10 +22839,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert exactly one helper is recorded, including source location, before cleanup is released.
 - [x] Assert neither close caller returns before cleanup completes and both return afterward.
 - [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` and stable first-caller diagnostics.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the concurrent-close/blocked-cleanup regression. This user-reported local validation covers single-winner attribution, source location, both callers waiting for cleanup, and stable closed-error behavior. No CI result is used.
+
+**Acceptance:** Concurrent close callers share one immutable first-caller diagnostic, and all callers wait for owner cleanup to finish before returning.
+
+---
+
+## Stage 3473 — Allow shutdown discard callbacks to re-enter completion publication
+
+- [x] Add a regression in the existing `page_test.go` Runtime owner lifecycle group with multiple pending completions.
+- [x] Re-enter `enqueueNextHostCompletion` from a shutdown discard callback.
+- [x] Assert reentrant publication promptly returns `errPageRuntimeOwnerClosed` rather than deadlocking or accepting work.
+- [x] Verify every pending completion is discarded exactly once and close completes.
+- [ ] Run the focused regression and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Added a combined concurrent-close/blocked-cleanup regression. It checks one-winner attribution while shutdown is still in cleanup, verifies both close callers remain pending until cleanup is released, and checks diagnostic stability and sentinel compatibility. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`, and no CI result is used.
+**Progress:** 85%. Added a regression that exercises the completion-drain lock boundary by attempting publication from within a discard callback. The callback must observe the already-closed publication state while the remaining pending callbacks are still drained. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`; no CI result is used.
 
-**Acceptance:** Concurrent close callers share one immutable first-caller diagnostic, and all callers wait for owner cleanup to finish before returning.
+**Acceptance:** Shutdown closes publication before invoking discard callbacks outside the completion mutex, allowing callbacks to safely re-enter publication APIs and receive the closed sentinel without preventing the remaining drain.
