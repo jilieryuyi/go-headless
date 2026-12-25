@@ -22103,8 +22103,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a deterministic regression where one concurrent notifier callback panics while another callback completes normally.
 - [x] Verify the panic propagates only to the producer goroutine invoking the failing callback.
 - [x] Verify both queued async jobs remain available and execute exactly once after notifier detachment.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `0537172` adds `TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks`. The test blocks the first callback, confirms the second callback's producer returns normally before releasing the first, then verifies the original panic reaches only its producer and both queued jobs drain exactly once. Validation of this new regression is pending.
+**Progress:** 100%. Commit `0537172` adds `TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks`. The test blocks the first callback, confirms the second callback's producer returns normally before releasing the first, then verifies the original panic reaches only its producer and both queued jobs drain exactly once. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** A panic in one concurrent notifier invocation is isolated to that invocation's caller; independently captured callbacks can complete, and all successfully enqueued work remains drainable exactly once.
+
+## Stage 3417 — Preserve notifier replacement across stale callback completion
+
+- [ ] Add a regression that blocks a callback captured from the old notifier, replaces the notifier, and triggers the replacement while async work is pending.
+- [ ] Verify the old callback's later panic does not clear or overwrite the replacement notifier.
+- [ ] Verify later enqueues continue to invoke the replacement notifier and all queued jobs execute exactly once.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. Enqueue snapshots the currently registered callback under `asyncJobsMu` and invokes that snapshot after unlocking. A callback already in flight must not interfere with a notifier installed afterward, even if the old callback panics.
+
+**Acceptance:** Completion or panic of an old in-flight callback does not mutate the current notifier registration; the replacement continues receiving future notifications.
