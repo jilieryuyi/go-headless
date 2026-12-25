@@ -458,3 +458,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
 **Progress:** This stage extends the Stage 3606 source-coordinate contract to every ECMAScript line terminator already recognized by File.scanTo. No production behavior changed; the regression is grouped in the existing file-position test module. The user's prior full-suite report validates Stage 3606, not this newly added Stage 3607 test. Local validation of the exact updated head remains required.
+
+
+## Stage 3606 regression correction — 2026-12-26
+
+- The user reported one failing subtest: `tab after BMP character` expected column 20 while the runtime reported 19.
+- Recounted the source in UTF-16 code units: the leading tab is one column, the BMP character is one column, and the second tab is one column; the `@` token is therefore at column 19. Tabs are not expanded to visual tab stops.
+- Corrected the existing `javascript_test.go` expectation from 20 to 19. No production code change was needed; the observed value was consistent with the documented source-column contract.
+- [ ] Rerun the focused ErrorEvent regression and full Go test suite on this exact main head.
