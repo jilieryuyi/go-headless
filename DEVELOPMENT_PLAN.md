@@ -7961,9 +7961,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3000 — Preserve the committed child browsing context when the candidate document transport fails (2026-12-25)
 
-- [ ] Add a regression beside the existing child-frame navigation failure tests in `page_test.go`; do not create a new test file.
-- [ ] Establish a committed child Document and Runtime, then reset the transport while fetching the next candidate's main HTML document.
-- [ ] Assert the failed candidate preserves the exact committed Document, parser session/Runtime, URL, and DOM state.
+- [x] Add a regression beside the existing child-frame navigation failure tests in `page_test.go`; do not create a new test file.
+- [x] Establish a committed child Document and Runtime, then reset the transport while fetching the next candidate's main HTML document.
+- [x] Assert the failed candidate preserves the exact committed Document, parser session/Runtime, URL, and DOM state.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 0%. Scope selected after reviewing the child-frame navigation transaction; implementation and runtime verification are pending.
+**Progress:** 75%. The main-document transport-reset regression is committed. Local focused and full-suite verification is pending.
