@@ -2595,7 +2595,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					descriptor.Value = value
 					materializedDescriptors[property] = descriptor
 					if materializedStorageKeys[property] {
-						storage.SetItem(property, value.String())
+						storage.SetItem(property, b.domString(value, "Storage named property assignment"))
 					}
 				}
 				return true
@@ -2614,7 +2614,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 				return true
 			}
 			if !target.IsExtensible() { return false }
-			storage.SetItem(property, value.String())
+			storage.SetItem(property, b.domString(value, "Storage named property assignment"))
 			return true
 		},
 		Has: func(_ *headlessjs.Object, property string) bool {
@@ -2718,7 +2718,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					// the materialized JS property non-configurable. Storage API
 					// methods operate on the backing area independently of the
 					// property's descriptor attributes.
-					storage.SetItem(property, value.String())
+					storage.SetItem(property, b.domString(value, "Storage named property assignment"))
 				} else {
 					// The backing key was removed by another Storage operation;
 					// descriptor changes now harden an ordinary target property.
@@ -2764,7 +2764,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			// that changes their default attributes is materialized on target,
 			// where the engine can enforce the resulting descriptor exactly.
 			if writable == headlessjs.FLAG_TRUE && enumerable == headlessjs.FLAG_TRUE && configurable == headlessjs.FLAG_TRUE {
-				storage.SetItem(property, value.String())
+				storage.SetItem(property, b.domString(value, "Storage named property assignment"))
 				return true
 			}
 			if err := target.DefineDataProperty(property, value, writable, configurable, enumerable); err != nil {
