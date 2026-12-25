@@ -1099,7 +1099,6 @@ func TestBrowserEventLoopFallbackReporterCanCancelNewlyQueuedRejection(t *testin
 	first, _, _ := runtime.NewPromise()
 	second, _, _ := runtime.NewPromise()
 	firstReason := runtime.ToValue("first")
-	secondReason := runtime.ToValue("second")
 	loop := &browserEventLoop{
 		pendingPromiseRejections: map[*js.Promise]js.Value{first: firstReason},
 		pendingPromiseRejectionOrder: []*js.Promise{first},
