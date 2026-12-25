@@ -959,10 +959,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit `cloneCSSRules` map and pointer fields beyond its slice handling.
 - [x] Add regression coverage for selector and rule namespace maps, declaration maps, and default-namespace pointers.
-- [ ] Run the focused clone regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** `cloneCSSRules` already copies selector/rule namespace maps, declaration maps, and default-namespace string pointers. Commit `efcd204d` adds `TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers` with mutation-isolation assertions in the existing `css_test.go`; the user subsequently reports the full local Go test suite passes. No production behavior changed. CI is excluded.
+
+**Acceptance:** Mutating cloned selector/rule namespace maps, declaration maps, or default-namespace pointers cannot mutate the source CSS rule graph.
+
+
+## Stage 3633 — Verify CSS rule source URL snapshot isolation
+
+- [x] Audit the `sourceURL` pointer copied by `cloneCSSRules`.
+- [x] Add regression coverage proving cloned rules own a distinct URL struct and preserve its value.
+- [ ] Run the focused URL clone regression and full local Go test suite against this exact `main` state.
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** `cloneCSSRules` already copies selector/rule namespace maps, declaration maps, and default-namespace string pointers. The existing regression focused on nil/empty slices and did not verify those other mutable fields. Commit `efcd204d` adds `TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers` with mutation-isolation assertions in the existing `css_test.go`; no production behavior is changed. The latest user-reported full-suite pass predates this test-only change. CI is excluded.
+**Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Stage 3633 adds a focused assertion to the existing CSS clone regression to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
-**Acceptance:** Mutating cloned selector/rule namespace maps, declaration maps, or default-namespace pointers cannot mutate the source CSS rule graph.
+**Acceptance:** A cloned CSS rule has an independent non-nil source URL struct with equivalent initial fields; mutating its exported URL fields does not change the source URL.
