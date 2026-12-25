@@ -2447,6 +2447,45 @@ func TestBrowserEventLoopPromiseRejectionDispatchCancellationIsReturned(t *testi
 	}
 }
 
+// Stage 3523: cancellation from a rejectionhandled listener must also
+// propagate after the checkpoint finishes its synchronous handled-event batch.
+func TestBrowserEventLoopHandledRejectionDispatchCancellationIsReturned(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	loop := &browserEventLoop{
+		pendingHandledPromiseRejections: []browserPromiseRejection{
+			{Promise: first, Reason: runtime.ToValue("first")},
+			{Promise: second, Reason: runtime.ToValue("second")},
+		},
+	}
+	var order []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		order = append(order, rejection.Promise)
+		if rejection.Promise == first {
+			cancel()
+		}
+		return false
+	}
+
+	err := loop.performMicrotaskCheckpoint(ctx)
+	if err != context.Canceled {
+		t.Fatalf("checkpoint error = %v, want context.Canceled", err)
+	}
+	if len(order) != 2 || order[0] != first || order[1] != second {
+		t.Fatalf("handled rejection dispatch order = %#v, want [first second]", order)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatalf("pending handled rejection count = %d, want 0", len(loop.pendingHandledPromiseRejections))
+	}
+}
+
 // Stage 3369: a canceled context must prevent Runtime jobs from starting,
 // and cancellation during a microtask must preserve the unexecuted queue.
 func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing.T) {
