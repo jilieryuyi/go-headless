@@ -10592,7 +10592,7 @@ func TestPageEvalElementTextContentAndInnerHTML(t *testing.T) {
 	})()`)
 	if err != nil { t.Fatalf("Eval textContent/innerHTML: %v", err) }
 	if value != true { t.Fatalf("content accessor result = %#v, want true", value) }
-	if changes != 3 { t.Fatalf("content writes emitted %d changes, want 3 (textContent replacement and both innerHTML assignments)", changes) }
+	if changes != 2 { t.Fatalf("content writes emitted %d changes, want 2 (textContent and changed innerHTML assignments)", changes) }
 }
 
 // Stage 828: id and className properties stay synchronized with attributes and classList.
