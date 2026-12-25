@@ -20877,8 +20877,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Navigate the middle Frame independently and retain its committed Document identity.
 - [x] Capture the deepest Frame, owner Element, WindowProxy, and committed Document identities.
 - [x] Assert the outer, middle, and deepest Frame generations remain attached with unchanged parentage and identities across the initial and repeated ancestor moves.
-- [ ] Run the focused three-level regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes against commit `4c8ce96`. Ignore CI.
+- [ ] Run the focused three-level regression repeatedly (`-count=20`) when a local checkout is available.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes against the three-level regression commit `4c8ce96`. Ignore CI.
+- [ ] Run the focused three-level regression repeatedly (`-count=20`) when a local checkout is available.
+
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. The user confirms the complete suite passes after commit `4c8ce96`. The three-level Frame, owner Element, WindowProxy, and Document identity assertions remain committed; focused repetition is pending.
 
 **Task state:** IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `4c8ce96` extends the existing `page_test.go` regression to a three-level iframe tree. No production code or additional test file was added.
 
 **Acceptance:** Moving the outer iframe within its owning Document preserves every browsing context, owner Element wrapper, WindowProxy, and committed Document in the nested subtree, including the deepest descendant.
+
+
+## Stage 3317 — Verify Go WindowProxy retirement across iframe removal and reinsertion
+
+- [x] Capture the initial child Frame's Go WindowProxy before removing its iframe owner.
+- [x] Assert removal closes the retained Go WindowProxy and makes `Frame.WindowProxy()` return nil for the detached Frame.
+- [x] Assert reinsertion creates a new Frame generation and a fresh live Go WindowProxy while preserving the canonical owner Element wrapper.
+- [x] Repeat the Go WindowProxy generation and retirement assertions for three subsequent remove/reinsert cycles.
+- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `69c2437` strengthens the existing iframe removal/reinsertion regression with Go WindowProxy lifecycle checks. No production code or new test file was added.
+
+**Acceptance:** Every attached iframe generation owns a distinct live Go WindowProxy; removal closes that proxy and prevents the detached Frame handle from exposing or recreating a live proxy.
