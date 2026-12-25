@@ -32541,3 +32541,77 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		t.Fatalf("new Frame navigation changed retired Frame resources: %v", got)
 	}
 }
+
+
+// TestPageAndChildFrameResourceDecodeErrorsAreCommitted verifies that a
+// successful image HTTP response with an invalid image payload is retained as
+// a resource response while its decode failure is published with the
+// committed Page or child Frame navigation.
+func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/page", "/child":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/invalid-image.png"><p>document</p></body></html>`)
+		case "/invalid-image.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "this is not a valid image payload")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent navigation: %v", err)
+	}
+
+	assertDecodeFailure := func(name string, resources []*ResourceResponse, resourceErrors []error) {
+		t.Helper()
+		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+			t.Fatalf("%s resource errors = %v, want one image decode error", name, resourceErrors)
+		}
+		if !strings.Contains(resourceErrors[0].Error(), "decode image") ||
+			!strings.Contains(resourceErrors[0].Error(), "/invalid-image.png") {
+			t.Fatalf("%s resource error = %v, want decode failure for /invalid-image.png", name, resourceErrors[0])
+		}
+		resourcePaths := make(map[string]bool, len(resources))
+		for _, resource := range resources {
+			if resource == nil || resource.Request.URL == nil {
+				t.Fatalf("%s contains an incomplete resource response: %#v", name, resource)
+			}
+			resourcePaths[resource.Request.URL.Path] = true
+		}
+		if len(resources) != 2 || !resourcePaths["/page"] && !resourcePaths["/child"] || !resourcePaths["/invalid-image.png"] {
+			t.Fatalf("%s resources = %#v, want Document and invalid image response", name, resources)
+		}
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Page navigation with invalid image payload: %v", err)
+	}
+	assertDecodeFailure("Page", page.Resources(), page.ResourceErrors())
+
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Frame navigation with invalid image payload: %v", err)
+	}
+	assertDecodeFailure("child Frame", child.Resources(), child.ResourceErrors())
+}
