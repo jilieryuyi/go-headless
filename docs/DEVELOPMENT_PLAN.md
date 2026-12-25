@@ -1082,10 +1082,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a deterministic regression that commits a child Document and Runtime while an async classic-script fetch remains blocked.
 - [x] Replace the child Document before the async fetch completes and verify the old request is canceled.
 - [x] Verify the replacement owns a fresh Runtime and resource snapshot, while the retired Runtime cannot mutate its old Document or execute the stale async script.
+- [x] Run focused and full local Go tests after the new regression (user-reported full `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commits 091da55 and d35f90b add coverage for the post-commit async-script window: the test waits until the old child URL, Document marker, and Runtime are all committed while its async script fetch is still pending. A replacement navigation must cancel that fetch, install a fresh parser Runtime, and keep the retired Document and resource snapshot isolated. This extends the existing detach-cancellation test to active Frame Runtime replacement rather than Frame removal. The user subsequently reported a successful full local `go test ./... -json -timeout=300s` run. CI is excluded.
+
+**Acceptance:** Replacing a child Frame Document retires its previous Runtime and cancels outstanding async script work without allowing stale execution or resource publication.
+
+
+## Stage 3642 — Discard completed child async-script fetch before Runtime replacement
+
+- [x] Add a deterministic gate proving the async classic-script fetch has completed and its request observer has received the response before DOMContentLoaded.
+- [x] Supersede the child navigation while its DOMContentLoaded handler is active and verify the already-fetched async script never executes.
+- [x] Verify the replacement Document and URL remain authoritative and the old committed Document is not mutated by stale async work.
 - [ ] Run focused and full local Go tests after the new regression.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
 
-**Progress:** Commits 091da55 and d35f90b add coverage for the post-commit async-script window: the test waits until the old child URL, Document marker, and Runtime are all committed while its async script fetch is still pending. A replacement navigation must cancel that fetch, install a fresh parser Runtime, and keep the retired Document and resource snapshot isolated. This extends the existing detach-cancellation test to active Frame Runtime replacement rather than Frame removal. CI is excluded.
+**Progress:** Commit b5c1680 adds a regression for the narrow completion-to-execution window. An OnRequest gate holds the completed async script response before candidate commit; after releasing it, the test waits until the old Document's DOMContentLoaded handler is running, then replaces the Frame. This distinguishes discarding an already-fetched completion from merely canceling a still-pending network request. CI is excluded.
 
-**Acceptance:** Replacing a child Frame Document retires its previous Runtime and cancels outstanding async script work without allowing stale execution or resource publication.
+**Acceptance:** An async classic-script response fetched for a committed child candidate must not execute after its Runtime is superseded, even when the response completed before DOMContentLoaded.
