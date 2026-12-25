@@ -1131,7 +1131,8 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 			t.Fatalf("%s replaced descendant Frame WindowProxy or Document", stage)
 		}
 	}
-	assertWindowProxies("before moving outer iframe")if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
+	assertWindowProxies("before moving outer iframe")
+	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
 		t.Fatalf("move outer iframe within the main Document: %v", err)
 	}
 	gotOuter := page.MainFrame().Children()
