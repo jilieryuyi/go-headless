@@ -23,6 +23,7 @@ import (
 	"mime/multipart"
 	"net"
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/textproto"
 	"net/url"
@@ -1305,7 +1306,14 @@ func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testin
 	defer redirect.Close()
 	requestURL, err := url.Parse(redirect.URL + "/start")
 	if err != nil { t.Fatal(err) }
-	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
+	jar, err := cookiejar.New(nil)
+	if err != nil { t.Fatal(err) }
+	jarURL, err := url.Parse(redirect.URL)
+	if err != nil { t.Fatal(err) }
+	jar.SetCookies(jarURL, []*http.Cookie{{Name: "jar-session", Value: "secret", Path: "/"}})
+	client := redirect.Client()
+	client.Jar = jar
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{
 			"Authorization": []string{"Bearer secret"},
@@ -1344,8 +1352,11 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 		if r.Header.Get("Authorization") != "Bearer secret" {
 			t.Errorf("initial HTTPS Authorization = %q, want original credential", r.Header.Get("Authorization"))
 		}
-		if r.Header.Get("Cookie") != "session=secret" {
+		if !strings.Contains(r.Header.Get("Cookie"), "session=secret") {
 			t.Errorf("initial HTTPS Cookie = %q, want original cookie", r.Header.Get("Cookie"))
+		}
+		if !strings.Contains(r.Header.Get("Cookie"), "jar-session=secret") {
+			t.Errorf("initial HTTPS CookieJar cookie = %q, want jar-session=secret", r.Header.Get("Cookie"))
 		}
 		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
 	}))
