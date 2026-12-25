@@ -20549,3 +20549,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused detached-Frame regression and `go test ./... -json -timeout=300s` locally against the resulting commit. Ignore CI.
 
 **Status:** IMPLEMENTED; VALIDATION PENDING. The regression mutates two independently returned slices and confirms subsequent snapshots retain their original length, order, and response identities. Test-only change; no production behavior was modified.
+
+
+
+## Stage 3294 — Align detached child Frame resource assertions with fetched image responses
+
+- [x] Trace the four committed response entries to the child Frame resource pipeline: the document, stylesheet, inline image HTTP response, and CSS background image HTTP response are all retained, including the two non-2xx image responses that also produce resource errors.
+- [x] Correct `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot` to assert all four expected resource URLs while preserving the document-then-stylesheet ordering contract.
+- [x] Keep the regression in the existing `page_test.go`; no production behavior or test-file organization changed.
+- [ ] Run the focused detached-Frame regression and `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The reported four pointers are consistent with the committed-resource contract: HTTP error responses are still real fetched responses and remain in `Resources()`, while their failures are separately represented in `ResourceErrors()`. The previous assertion incorrectly expected only the Document and stylesheet and omitted both fetched image responses. The test now verifies the exact four URL paths and keeps the leading Document/stylesheet order check. This GitHub editing session cannot execute the Go test suite locally; no test pass is claimed.
+
+**Acceptance:** The detached Frame regression accepts exactly the committed Document, stylesheet, inline-image response, and CSS-background-image response; preserves their identities/order across detach and reinsertion; and the focused plus full local Go test suites pass.
