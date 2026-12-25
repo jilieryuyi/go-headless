@@ -1559,3 +1559,74 @@ func TestRuntimeJobQueueNotifierReplacementDuringDetachedAsyncDrain(t *testing.T
 		t.Fatalf("replacement notifier calls = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierReplacementDuringDetachedDrainWithInflightCallback
+// verifies an old callback already captured by a producer cannot interfere
+// with notifier replacement while the owner drains a detached async batch.
+func TestRuntimeJobQueueNotifierReplacementDuringDetachedDrainWithInflightCallback(t *testing.T) {
+	runtime := New()
+	oldCallbackStarted := make(chan struct{})
+	releaseOldCallback := make(chan struct{})
+	oldEnqueueDone := make(chan any, 1)
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.SetJobQueueNotifier(func() {
+		oldCalls.Add(1)
+		close(oldCallbackStarted)
+		<-releaseOldCallback
+	})
+	go func() {
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+		}()
+		oldEnqueueDone <- recovered
+	}()
+
+	select {
+	case <-oldCallbackStarted:
+	case <-time.After(time.Second):
+		close(releaseOldCallback)
+		t.Fatal("old notifier callback did not start")
+	}
+
+	// The owner detaches and executes the queued job while the producer's
+	// previously captured notifier callback remains blocked.
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 1 {
+		close(releaseOldCallback)
+		t.Fatalf("jobs executed by detached drain = %d, want 1", got)
+	}
+
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 1 {
+		close(releaseOldCallback)
+		t.Fatalf("replacement notifier calls after enqueue = %d, want 1", got)
+	}
+
+	close(releaseOldCallback)
+	select {
+	case recovered := <-oldEnqueueDone:
+		if recovered != nil {
+			t.Fatalf("old enqueue callback panic = %v, want nil", recovered)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("in-flight old notifier callback did not return")
+	}
+
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 2 {
+		t.Fatalf("total executed async jobs = %d, want 2", got)
+	}
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old notifier calls = %d, want 1", got)
+	}
+	if got := newCalls.Load(); got != 1 {
+		t.Fatalf("replacement notifier calls = %d, want 1", got)
+	}
+}
