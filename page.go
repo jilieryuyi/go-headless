@@ -1474,7 +1474,7 @@ func executeChildFrameParserScripts(
 			return fmt.Errorf("%w: child-frame async fetch returned an incomplete resource", errScriptCommitInfrastructure)
 		}
 		bodyBytes := len(completed.fetched.resource.Body)
-		pending := int64(asyncBudget.Used() - asyncCommittedBytes)
+		pending := asyncBudget.Used() - int64(asyncCommittedBytes)
 		if pending < 0 {
 			pending = 0
 		}
@@ -1615,7 +1615,7 @@ func executeChildFrameParserScripts(
 			return resources, err
 		}
 		parsed, _ := url.Parse(script.src)
-		remaining := int64(maxTotalScriptBytes-session.totalBytes) - int64(asyncBudget.Used()-asyncCommittedBytes)
+		remaining := int64(maxTotalScriptBytes-session.totalBytes) - asyncBudget.Used() - int64(asyncCommittedBytes)
 		if remaining <= 0 {
 			return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 		}
