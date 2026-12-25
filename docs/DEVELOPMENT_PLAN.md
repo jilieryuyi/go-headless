@@ -452,12 +452,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3607 — Verify UTF-16 columns across JavaScript line terminators
 
 - [x] Add a focused regression in the existing js/file/file_test.go covering UTF-16 columns and line numbers across CRLF, LF, U+2028, and U+2029.
-- [ ] Run the focused js/file position tests and the full Go test suite on the updated main head.
-- [ ] Confirm the new cases preserve 1-based columns after supplementary-plane and BMP characters and do not count CRLF as two lines.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the CRLF/LF/U+2028/U+2029 position regression was added.
+- [x] Confirmed the regression covers 1-based columns after supplementary-plane and BMP characters and treats CRLF as one line terminator.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** This stage extends the Stage 3606 source-coordinate contract to every ECMAScript line terminator already recognized by File.scanTo. No production behavior changed; the regression is grouped in the existing file-position test module. The user's prior full-suite report validates Stage 3606, not this newly added Stage 3607 test. Local validation of the exact updated head remains required.
+**Progress:** This stage extends the Stage 3606 source-coordinate contract to every ECMAScript line terminator already recognized by File.scanTo. Completion is based on the user's full-suite report; no CI results were consulted.
 
 
 ## Stage 3606 regression correction — 2026-12-26
@@ -489,3 +489,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Finding:** `js/file.File.Position` currently passes its 1-based display column directly to `sourcemap.Consumer.Source`. The pinned consumer stores generated columns starting at zero (`mappings.go` initializes `genColumn` to zero) and compares the query column directly to those values. This establishes a coordinate-base mismatch at the call boundary. The public package also returns original source columns from zero-based mapping records, while `Position.Column` is documented as 1-based. A correction must translate both directions and add regression coverage; do not make an untested one-line adjustment because it can shift existing mapped positions.
 
 **Validation note:** GitHub source inspection is not a substitute for `go test`; local Go execution remains unavailable in the repository-editing environment. No CI information was consulted.
+
+
+## Stage 3608 implementation update — 2026-12-26
+
+- [x] Confirmed Source Map v3 generated columns and original source columns are zero-based in the pinned consumer implementation.
+- [x] Updated File.Position to pass `col-1` into `Consumer.Source` and convert a mapped original column back with `mappedColumn+1`, preserving the public 1-based Position contract.
+- [x] Added table-driven regressions in the existing `js/file/file_test.go` for BMP and supplementary-plane generated characters. Each fixture places a mapping immediately after the queried generated column so an off-by-one lookup selects a different original column.
+- [ ] Run the focused source-map regression and full Go test suite on this exact main head.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Validation boundary:** The user's full-suite pass was reported before these Stage 3608 changes and does not validate them. The GitHub editing environment cannot execute Go tests or gofmt. Do not treat source inspection as a test pass.
