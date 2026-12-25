@@ -8567,3 +8567,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused CSS background-image cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
 **Progress:** 90%. The regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
+
+
+## Stage 3057 — Verify ancestor replacement cancels redirected nested descendant CSS background-image requests (2026-12-25)
+
+- [x] Review Stage 3056 coverage: it proves cancellation of a directly blocked CSS background-image request, but does not exercise cancellation after the resource responds with an HTTP redirect.
+- [ ] Add `TestChildFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage` beside the existing nested descendant replacement cancellation tests in `page_test.go`; do not create a new test file.
+- [ ] Serve the CSS background image through a redirect to a blocked endpoint; replace the ancestor Frame and assert the redirected request and descendant navigation stop, the committed Document/URL snapshot remains unchanged, the prior Runtime retires, and the Frame detaches.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+
+**Progress:** 25%. The redirect-specific coverage gap and regression acceptance criteria are defined; implementation and validation remain pending.
