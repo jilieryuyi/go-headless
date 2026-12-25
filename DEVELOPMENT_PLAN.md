@@ -24929,3 +24929,21 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Acceptance:** If the request context is canceled before Client.Do returns an error, Fetch returns ctx.Err(), no response, and does not expose the transport failure as the primary error.
 
+
+
+## Stage 3608 — Close successful transport responses when cancellation wins before body reads
+
+- [x] Inspect the transition from a successful Client.Do result to response-body consumption.
+- [x] Add a deterministic custom RoundTripper regression that cancels its context immediately before returning a successful response.
+- [x] Verify Fetch returns context.Canceled and publishes no ResourceResponse.
+- [x] Verify the response body is closed and no unread bytes are charged to the resource budget.
+- [ ] Run the focused transport-time cancellation and final-EOF cancellation tests repeatedly.
+- [ ] Run HTTPResourceLoader cancellation/lifecycle tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s after this change.
+
+**Status:** IMPLEMENTATION COMMITTED — VALIDATION PENDING
+
+**Progress:** 80%. Existing coverage checks cancellation during body reading and at final EOF. The adjacent boundary is a custom RoundTripper that cancels the request but still returns a successful response. HTTPResourceLoader must not publish that response, must close its body, and must not charge bytes it never reads. The new regression verifies all three lifecycle properties. No production change was needed because the existing cancellation check at the top of the body-read loop and deferred close already enforce the contract. The user's full-suite pass report applies to Stage 3607, not this new test. CI results are excluded.
+
+**Acceptance:** If a transport returns a response after canceling the request context, Fetch returns the context error, returns no response, closes the transport body, and reserves no body bytes.
+

@@ -20142,3 +20142,39 @@ func TestHTTPResourceLoaderPrefersCancellationOverTransportFailure(t *testing.T)
 		t.Fatalf("fetch response = %#v, want nil", response)
 	}
 }
+
+
+func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/cancel-with-response")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	body := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte("unread response body"))}
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		cancel()
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+			Request: request,
+		}, nil
+	})}
+	loader := &HTTPResourceLoader{Client: client}
+	budget := NewResourceBudget(128)
+
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{URL: requestURL, Kind: ResourceKindMedia}, 128, budget)
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("fetch response = %#v, want nil after transport-time cancellation", response)
+	}
+	if body.closeCalls != 1 {
+		t.Fatalf("response body Close calls = %d, want 1", body.closeCalls)
+	}
+	if got := budget.Used(); got != 0 {
+		t.Fatalf("resource budget used = %d, want 0 because response body was never read", got)
+	}
+}
