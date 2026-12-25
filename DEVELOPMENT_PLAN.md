@@ -22178,11 +22178,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3423 — Preserve cross-queue order after a Promise job both enqueues and panics
 
-- [ ] Add a regression where a Promise job queues async work and a reentrant Promise job before panicking, with a detached Promise tail already pending.
-- [ ] Verify the next drain runs the async completion first, then the detached Promise tail, then the reentrant Promise job.
-- [ ] Verify the original panic propagates and every queued job executes exactly once.
+- [x] Add a regression where a Promise job queues async work and a reentrant Promise job before panicking, with a detached Promise tail already pending.
+- [x] Verify the next drain runs the async completion first, then the detached Promise tail, then the reentrant Promise job.
+- [x] Verify the original panic propagates and every queued job executes exactly once.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. This combines the independently tested async-before-Promise phase rule and Promise detached-tail FIFO restoration into one recovery scenario.
+**Progress:** 75%. Commit `e99a67d` adds `TestRuntimePromisePanicPreservesAsyncAndReentrantPromiseOrder`. It checks panic propagation, async-before-Promise phase priority, detached-tail-before-reentrant FIFO order, and exactly-once execution. The new regression still requires local validation.
 
 **Acceptance:** After a Promise panic, async completions retain phase priority while restored Promise work preserves FIFO order ahead of reentrant Promise submissions.
