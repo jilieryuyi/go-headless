@@ -10434,6 +10434,7 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 			expectTypeError(() => document.createElement(Symbol("section"))) &&
 			expectTypeError(() => document.getElementById(Symbol("target"))) &&
 			expectTypeError(() => document.querySelector(Symbol("#target")));
+		&& expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } }));
 	})()`)
 	if err != nil { t.Fatalf("Eval Document DOMString conversion: %v", err) }
 	if value != true { t.Fatalf("Document DOMString conversion result = %#v, want true", value) }
@@ -10468,6 +10469,7 @@ func TestPageEvalElementMethodsUseDOMStringConversion(t *testing.T) {
 		const convertedWrite = target.getAttribute("data-next") === "value";
 		return convertedRead && convertedQuery && convertedWrite &&
 			expectTypeError(() => target.getAttribute(Symbol("data-value"))) &&
+			expectTypeError(() => target.getAttribute({ toString() { return Symbol("attribute"); } })) &&
 			expectTypeError(() => target.setAttribute("data-bad", Symbol("value"))) &&
 			expectTypeError(() => root.querySelector(Symbol("#target")));
 	})()`)
