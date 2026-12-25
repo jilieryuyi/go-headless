@@ -2444,3 +2444,114 @@ func TestBrowserEventLoopRuntimeJobsPanicAfterMicrotaskPreservesRemainingWork(t 
 		}
 	}
 }
+
+// Stage 3376: callback panics consume only the active callback and preserve
+// later task and microtask work for a subsequent event-loop turn.
+func TestBrowserEventLoopCallbackPanicsPreservePendingWork(t *testing.T) {
+	t.Run("task panic", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "panicking-task")
+			panic("task failed")
+		}); err != nil {
+			t.Fatalf("enqueue panicking task: %v", err)
+		}
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "next-task")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue next task: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "pending-microtask")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue pending microtask: %v", err)
+		}
+
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "task failed" {
+					t.Fatalf("task panic = %v, want task failed", recovered)
+				}
+			}()
+			_, _ = loop.runNextTask(context.Background())
+		}()
+		if len(loop.tasks) != 1 || len(loop.microtasks) != 1 {
+			t.Fatalf("queues after task panic = tasks:%d microtasks:%d, want 1 and 1", len(loop.tasks), len(loop.microtasks))
+		}
+		if len(order) != 1 || order[0] != "panicking-task" {
+			t.Fatalf("callbacks before task recovery = %v, want [panicking-task]", order)
+		}
+
+		run, err := loop.runNextTask(context.Background())
+		if err != nil || !run {
+			t.Fatalf("resumed runNextTask = (%v, %v), want (true, nil)", run, err)
+		}
+		want := []string{"panicking-task", "next-task", "pending-microtask"}
+		if len(order) != len(want) {
+			t.Fatalf("callbacks after task recovery = %v, want %v", order, want)
+		}
+		for i := range want {
+			if order[i] != want[i] {
+				t.Fatalf("callbacks after task recovery = %v, want %v", order, want)
+			}
+		}
+	})
+
+	t.Run("microtask panic", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "panicking-microtask")
+			panic("microtask failed")
+		}); err != nil {
+			t.Fatalf("enqueue panicking microtask: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "next-microtask")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue next microtask: %v", err)
+		}
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "pending-task")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue pending task: %v", err)
+		}
+
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "microtask failed" {
+					t.Fatalf("microtask panic = %v, want microtask failed", recovered)
+				}
+			}()
+			if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+				t.Fatalf("first checkpoint error = %v", err)
+			}
+		}()
+		if len(loop.microtasks) != 1 || len(loop.tasks) != 1 {
+			t.Fatalf("queues after microtask panic = microtasks:%d tasks:%d, want 1 and 1", len(loop.microtasks), len(loop.tasks))
+		}
+		if len(order) != 1 || order[0] != "panicking-microtask" {
+			t.Fatalf("callbacks before microtask recovery = %v, want [panicking-microtask]", order)
+		}
+
+		run, err := loop.runNextTask(context.Background())
+		if err != nil || !run {
+			t.Fatalf("resumed runNextTask = (%v, %v), want (true, nil)", run, err)
+		}
+		want := []string{"panicking-microtask", "pending-task", "next-microtask"}
+		if len(order) != len(want) {
+			t.Fatalf("callbacks after microtask recovery = %v, want %v", order, want)
+		}
+		for i := range want {
+			if order[i] != want[i] {
+				t.Fatalf("callbacks after microtask recovery = %v, want %v", order, want)
+			}
+		}
+	})
+}
+
