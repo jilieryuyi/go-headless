@@ -20043,8 +20043,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend the custom-fetcher cause-identity regression to read the same committed error through `Page.ResourceErrors()` and the main `Frame.ResourceErrors()` delegation path.
 - [x] Assert the main Frame returns the identical published wrapper and retains `errors.Is` compatibility with the original fetcher cause.
-- [ ] Run the focused identity regression and full `go test ./... -json -timeout=300s`; record the user's actual result. Ignore CI.
+- [x] Run the focused identity regression and full `go test ./... -json -timeout=300s`; the user reports that the complete local suite passes on the updated `main` checkout. Ignore CI.
 
-**Status:** IN PROGRESS (67%). The Page-level regression now also verifies that the main Frame accessor delegates without wrapping, replacing, or otherwise changing the published error interface value. Caller-owned slice isolation assertions remain in place.
+**Status:** COMPLETED (100%). The Page-level custom-fetcher regression verifies that the main Frame accessor delegates without wrapping, replacing, or otherwise changing the published error interface value. It also retains the existing `errors.Is`, `errors.Unwrap`, repeated-snapshot identity, and caller-owned slice-isolation assertions. The user reports the full local Go test suite passes after this change; no CI result was used.
 
 **Acceptance:** Page and main Frame accessors expose independent slice storage while preserving the identity and unwrap behavior of the same committed error values.
+
+---
+
+## Stage 3256 — Verify child-Frame resource-error value identity
+
+- [ ] Extend an existing child-frame resource-error lifecycle test in `page_test.go` or `page_pipeline_test.go` to obtain a non-fatal child subresource fetch error from a custom fetcher.
+- [ ] Assert repeated `Frame.ResourceErrors()` snapshots preserve the same published error interface value and original wrapped cause (`errors.Is` and `errors.Unwrap`).
+- [ ] Assert replacing an element in a caller-owned child-frame snapshot does not alter the child's retained error collection; compare against the parent Page snapshot to confirm child errors remain frame-local.
+- [ ] Keep the test in an existing module test file; do not add a new test file.
+- [ ] Run focused child-frame resource-error tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+
+**Status:** TODO (0%). The main-frame identity contract is now covered; the next gap is verifying the same value-ownership contract for independently committed child-frame diagnostics.
+
+**Acceptance:** A child Frame exposes stable, frame-local error values through detached caller-owned slices, and child diagnostics do not leak into the parent Page's main-frame error snapshot.
