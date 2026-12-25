@@ -29008,3 +29008,155 @@ func TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure(t *tes
 		})
 	}
 }
+
+
+// Stage 3097: Page.Close must cancel an ancestor navigation and retire every
+// Runtime when a redirect fails at a great-grandchild Frame.
+func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t *testing.T) {
+	activeStarted, activeCanceled := make(chan struct{}), make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable-main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable main</body></html>")
+		case "/stable-child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable child</body></html>")
+		case "/stable-grandchild":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable grandchild</body></html>")
+		case "/stable-great-grandchild":
+			_, _ = io.WriteString(w, "<html><body>stable great-grandchild</body></html>")
+		case "/great-grandchild-malformed-redirect":
+			w.Header().Set("Location", "http://[::1")
+			w.WriteHeader(http.StatusFound)
+		case "/child-active":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><body>candidate child")
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(activeStarted)
+			<-r.Context().Done()
+			close(activeCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable-main"); err != nil {
+		t.Fatalf("stable main navigation: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("main Frame children = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
+		t.Fatalf("stable child navigation: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child Frame children = %d, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/stable-grandchild"); err != nil {
+		t.Fatalf("stable grandchild navigation: %v", err)
+	}
+	greatGrandchildren := grandchild.Children()
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("grandchild Frame children = %d, want 1", len(greatGrandchildren))
+	}
+	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/stable-great-grandchild"); err != nil {
+		t.Fatalf("stable great-grandchild navigation: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatGrandchildDocument, greatGrandchildURL := greatGrandchild.Document(), greatGrandchild.URL()
+	page.ownerMu.Lock()
+	mainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	frames := []*Frame{child, grandchild, greatGrandchild}
+	ownerDone := map[string]<-chan struct{}{"main": nil}
+	if mainOwner == nil {
+		t.Fatal("main Frame has no committed Runtime owner")
+	}
+	ownerDone["main"] = mainOwner.done
+	for i, frame := range frames {
+		if frame.Document() == nil || frame.parserSession == nil || frame.parserSession.owner == nil {
+			t.Fatalf("Frame at depth %d has no committed Document Runtime owner", i+1)
+		}
+		ownerDone[[]string{"child", "grandchild", "great-grandchild"}[i]] = frame.parserSession.owner.done
+	}
+
+	activeResult := make(chan error, 1)
+	go func() {
+		activeResult <- child.Navigate(context.Background(), server.URL+"/child-active")
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("active child navigation did not reach its response")
+	}
+
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-malformed-redirect"); err == nil {
+		t.Fatal("great-grandchild malformed redirect unexpectedly succeeded")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	select {
+	case <-activeCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the active child navigation")
+	}
+	select {
+	case err := <-activeResult:
+		if err == nil {
+			t.Fatal("active child navigation succeeded after Page.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("active child navigation did not return after Page.Close")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Fatal("Page.Close changed the main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Fatal("Page.Close changed the child committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("Page.Close changed the grandchild committed snapshot")
+	}
+	if greatGrandchild.Document() != greatGrandchildDocument || greatGrandchild.URL() != greatGrandchildURL {
+		t.Fatal("Page.Close changed the great-grandchild committed snapshot")
+	}
+	for name, done := range ownerDone {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not retire %s Runtime owner", name)
+		}
+	}
+	page.ownerMu.Lock()
+	remainingMainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingMainOwner != nil {
+		t.Error("closed Page retained main Runtime owner")
+	}
+	for i, frame := range frames {
+		if frame.parserSession != nil || frame.runtimeCancel != nil || !frame.IsDetached() {
+			t.Errorf("Page.Close retained or failed to detach %s Frame Runtime", []string{"child", "grandchild", "great-grandchild"}[i])
+		}
+	}
+}
