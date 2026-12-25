@@ -18844,3 +18844,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The user reports `go test ./... -json -timeout=300s` passing. This documentation-only change does not alter executable code; no CI results are consulted.
 
 **Progress:** 100%. Page/Frame Document accessor documentation now accurately distinguishes active ownership from retained live DOM handles. The earlier “immutable snapshot” wording is removed. Documentation commit: `48e18f6`.
+
+
+## Stage 3160 — Clarify resource response snapshot ownership
+
+- [x] Trace `Page.Resources` and `Frame.Resources`: each accessor copies the slice under its owning lock but retains the same `*ResourceResponse` pointers.
+- [x] Inspect `ResourceResponse` fields and confirm the returned object graph includes mutable reference data such as URL pointers, HTTP header maps, body bytes, and the underlying `http.Response`; the API relies on immutable-by-convention ownership after publication rather than deep-copying each response.
+- [x] Update Page/Frame resource accessor GoDoc to distinguish a copied slice from a deep copy and require consumers to treat response pointers and referenced data as read-only.
+- [x] Strengthen `ResourceResponse` GoDoc to state the read-only convention for its full referenced data graph.
+- [x] Keep runtime allocation and API behavior unchanged; no additional test file or duplicate snapshot test was warranted for this documentation-only contract clarification.
+- [x] The user reports `go test ./... -json -timeout=300s` passing. No executable code changed in this stage; CI results are ignored.
+
+**Progress:** 100%. Resource accessors now document their actual shallow-slice snapshot semantics, and ResourceResponse documents the immutable-by-convention ownership of its referenced fields. Documentation commits: `cd2f0ff`, `90d1512`.
