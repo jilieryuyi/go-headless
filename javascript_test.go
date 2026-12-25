@@ -2757,3 +2757,19 @@ func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
 		t.Fatal("waitForRuntimeJobs did not wake after EventLoop close")
 	}
 }
+
+// Stage 3383: canceling a Runtime-job waiter must not consume a later wake.
+func TestBrowserEventLoopCanceledRuntimeJobsWaiterPreservesNotification(t *testing.T) {
+	loop := &browserEventLoop{}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if err := loop.waitForRuntimeJobs(ctx); err != context.Canceled {
+		t.Fatalf("waitForRuntimeJobs error = %v, want context.Canceled", err)
+	}
+
+	loop.notifyRuntimeJobs()
+	if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+		t.Fatalf("waitForRuntimeJobs after notification = %v, want nil", err)
+	}
+}
