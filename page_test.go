@@ -9182,6 +9182,78 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	}
 }
 
+func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	parentURL, err := url.Parse("https://example.test/parent")
+	if err != nil { t.Fatal(err) }
+	childURL, err := url.Parse("https://example.test/child")
+	if err != nil { t.Fatal(err) }
+	parentResponse := &ResourceResponse{
+		Request: ResourceRequest{URL: parentURL, Method: http.MethodGet},
+		FinalURL: parentURL,
+		StatusCode: http.StatusOK,
+		Body: []byte("<html><body><iframe></iframe></body></html>"),
+	}
+	childBody := []byte("<html><head><title>child snapshot</title></head><body>child committed</body></html>")
+	expectedChildBody := append([]byte(nil), childBody...)
+	childResponse := &ResourceResponse{
+		Request: ResourceRequest{URL: childURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
+		FinalURL: childURL,
+		StatusCode: http.StatusOK,
+		Header: http.Header{"X-Resource": []string{"original"}},
+		Body: childBody,
+		Response: &http.Response{
+			StatusCode: http.StatusOK,
+			Header: http.Header{"X-HTTP": []string{"original"}},
+			Request: &http.Request{Method: http.MethodGet, URL: childURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
+			Body: io.NopCloser(bytes.NewReader(childBody)),
+		},
+	}
+	page.pipeline.fetcher = resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+		if request.URL != nil && request.URL.Path == "/parent" { return parentResponse, nil }
+		if request.URL != nil && request.URL.Path == "/child" { return childResponse, nil }
+		return nil, fmt.Errorf("unexpected resource request: %v", request.URL)
+	})
+	if err := page.Navigate(context.Background(), parentURL.String()); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frames = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), childURL.String()); err != nil {
+		t.Fatalf("navigate child frame: %v", err)
+	}
+	retained := child.Resources()
+	if len(retained) != 1 { t.Fatalf("Frame.Resources count = %d, want 1", len(retained)) }
+	snapshot := retained[0]
+	if snapshot == childResponse || snapshot.Response == childResponse.Response {
+		t.Fatal("Frame retained fetcher-owned response pointers")
+	}
+	childResponse.FinalURL.Path = "/mutated"
+	childResponse.Header.Set("X-Resource", "mutated")
+	childResponse.Body[0] = 'X'
+	childResponse.Response.Header.Set("X-HTTP", "mutated")
+	childResponse.Response.Request.URL.Path = "/mutated"
+	childResponse.Response.Request.Header.Set("X-Response-Request", "mutated")
+	if snapshot.FinalURL.String() != childURL.String() ||
+		snapshot.Header.Get("X-Resource") != "original" ||
+		string(snapshot.Body) != string(expectedChildBody) {
+		t.Fatal("mutating fetcher-owned response changed Frame.Resources snapshot")
+	}
+	if snapshot.Response.Header.Get("X-HTTP") != "original" ||
+		snapshot.Response.Request.URL.String() != childURL.String() ||
+		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
+		t.Fatal("mutating fetcher-owned HTTP response changed committed Frame response metadata")
+	}
+	if title := child.Document().Title(); title != "child snapshot" {
+		t.Fatalf("committed child document title = %q, want child snapshot", title)
+	}
+}
+
 func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/fallback.js")
 	if err != nil { t.Fatal(err) }
