@@ -14891,6 +14891,10 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 	}
 
 	discarded := make(chan string, 3)
+	releaseFinalDiscard := make(chan struct{})
+	var releaseFinalDiscardOnce sync.Once
+	unblockFinalDiscard := func() { releaseFinalDiscardOnce.Do(func() { close(releaseFinalDiscard) }) }
+	defer unblockFinalDiscard()
 	for _, item := range []struct {
 		kind        string
 		panicOnCall bool
@@ -14909,17 +14913,23 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 				if item.panicOnCall {
 					panic("discard callback panic during explicit close")
 				}
+				if item.kind == "after-panic" {
+					<-releaseFinalDiscard
+				}
 			},
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
 		}
 	}
 
-	closeDone := make(chan struct{})
-	go func() {
-		owner.close()
-		close(closeDone)
-	}()
+	const closeCallers = 2
+	closeResults := make(chan struct{}, closeCallers)
+	for i := 0; i < closeCallers; i++ {
+		go func() {
+			owner.close()
+			closeResults <- struct{}{}
+		}()
+	}
 	select {
 	case <-owner.stop:
 	case <-time.After(time.Second):
@@ -14940,13 +14950,7 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("active request did not finish after release")
 	}
-	select {
-	case <-closeDone:
-	case <-time.After(time.Second):
-		t.Fatal("owner close did not finish draining pending completions")
-	}
-
-	for _, want := range []string{"panic-first", "after-panic", "last"} {
+	for _, want := range []string{"panic-first", "after-panic"} {
 		select {
 		case got := <-discarded:
 			if got != want {
@@ -14954,6 +14958,30 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 			}
 		case <-time.After(time.Second):
 			t.Fatalf("discard callback %q was skipped after an earlier panic", want)
+		}
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+			t.Fatal("Close caller returned while the post-panic discard callback was blocked")
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+
+	unblockFinalDiscard()
+	select {
+	case got := <-discarded:
+		if got != "last" {
+			t.Fatalf("final discard callback = %q, want last", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("final discard callback was skipped after releasing the blocked callback")
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+		case <-time.After(time.Second):
+			t.Fatalf("only %d/%d Close callers returned after the full discard drain", i, closeCallers)
 		}
 	}
 	if got := len(discarded); got != 0 {
