@@ -7722,9 +7722,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2977 — Preserve committed great-grandchild Runtime across superseded ancestor candidates (2026-12-25)
 
-- [ ] Add `TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime` beside the existing superseded/canceled ancestor navigation regressions in `page_test.go`; do not create a new test file.
-- [ ] Start an ancestor candidate, supersede it with a replacement candidate, then let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
-- [ ] Cancel the replacement candidate and assert both ancestor candidates retire while all four committed Frame snapshots, parent links, great-grandchild Document/URL, parser session, Runtime owner, and cancellation state remain intact.
+- [x] Add `TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime` beside the existing superseded/canceled ancestor navigation regressions in `page_test.go`; no new test file.
+- [x] Start an ancestor candidate, supersede it with a replacement candidate, then let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
+- [x] Cancel the replacement candidate and assert both ancestor candidates observe cancellation while all four Frames remain attached, committed ancestor snapshots and parent links remain unchanged, and the great-grandchild retains its exact Document/URL, parser session, Runtime owner, and cancellation handle.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for updated `main`. Ignore all CI results.
+
+**Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including the four-level superseded-then-canceled ancestor regression. This validation status is based only on the user's explicit test result; CI results are ignored.
+
+
+## Stage 2978 — Preserve committed great-grandchild Runtime when a superseded ancestor candidate fails at transport (2026-12-25)
+
+- [ ] Add `TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; keep tests in the existing file.
+- [ ] Start the first ancestor candidate and supersede it with a replacement; fail the superseded candidate's transport after the great-grandchild commits a fresh Document and Runtime, while the replacement remains pending.
+- [ ] Assert the first candidate's transport failure cannot detach Frames, mutate committed snapshots, or retire/replace the great-grandchild Runtime; then cancel the replacement and verify the same state remains intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
 **Progress:** 0%. Planned; implementation and validation have not started.
