@@ -8216,6 +8216,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace `TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses` and confirm the timeout occurred before the owner-shutdown behavior was exercised.
 - [x] Identify that the test waited on `fetcher.fetchStarted` while leaving that channel nil; the shared test fetcher intentionally emits the start signal only when the channel is initialized.
 - [x] Initialize `fetchStarted` in the regression's `concurrentScriptTestFetcher` fixture, keeping the test beside the other async-fetch lifecycle tests in `page_pipeline_test.go`.
-- [ ] Run the focused late-error regression, related async-fetch shutdown regressions, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused late-error regression repeatedly and the related async-fetch shutdown regressions locally on the exact updated `main` SHA; focused repetition has not been separately reported. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 85%. The deterministic test-fixture defect is fixed and committed; local execution remains pending.
+**Progress:** 95%. The missing start-signal channel is fixed and committed, and the user confirms the complete local Go test suite passes. Repeated focused validation remains unconfirmed.
+
+
+## Stage 3027 — Reject async script fetch startup after caller-context cancellation (2026-12-25)
+
+- [x] Audit the async fetch entry boundary and confirm it checks `ctx.Err()` before creating result channels, owner watchers, or worker goroutines.
+- [x] Add `TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetches` beside the existing async-fetch startup/shutdown regressions in `page_pipeline_test.go`; no new test file.
+- [x] Assert the canceled context is returned unchanged, no result/done channels are created, and the fetcher records no started or active work.
+- [ ] Run the focused canceled-context regression and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The startup-boundary regression is committed; local validation is pending.
