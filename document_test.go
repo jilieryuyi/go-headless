@@ -1521,7 +1521,7 @@ func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
 			decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
 			baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/style.css"}
 			doc.setImageResource(imageElement.node, decoded)
-			doc.setBackgroundImageResource(container.node, decoded)
+			doc.setBackgroundImageResource(imageElement.node, decoded)
 			doc.setParsedStylesheet(styleElement.node, parseCSS("img { color: red }", 0), baseURL)
 			doc.setExternalStylesheet(styleElement.node, "img { color: red }", parseCSS("img { color: red }", 0), baseURL)
 
