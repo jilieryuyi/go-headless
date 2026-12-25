@@ -8783,6 +8783,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot` beside the related Page.Close navigation cancellation tests in the existing `page_test.go`; no new test file.
 - [x] Block the final redirect endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
 - [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot$' -count=25 -timeout=300s`).
-- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3074 change and record the local result. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree after Stage 3074 was committed. Record as user-reported local validation; ignore all CI results.
 
-**Progress:** 50%. The redirected main Frame Page.Close cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
+**Progress:** 75%. The regression is committed and included in the user-reported passing full suite; focused `-count=25` repetition remains pending.
+
+
+## Stage 3075 — Verify Page.Close cancels redirected main Frame parser-blocking scripts (2026-12-25)
+
+- [x] Review existing Page.Close parser-blocking script cancellation coverage: child and nested descendant Frames are covered, but a redirected parser-blocking script during main Frame navigation was not directly covered.
+- [x] Add `TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreservesSnapshot` beside related Page.Close parser-blocking script tests in the existing `page_test.go`; no new test file.
+- [x] Block the redirected script endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
+- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreservesSnapshot$' -count=25 -timeout=300s`).
+- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3075 change and record the local result. Ignore all CI results.
+
+**Progress:** 50%. The redirected main Frame parser-blocking script cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
