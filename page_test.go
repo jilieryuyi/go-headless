@@ -37831,3 +37831,36 @@ func TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose
 		t.Fatal("Close did not return after active request finished")
 	}
 }
+
+func TestChildFrameDOMContentLoadedDoesNotWaitForAsyncClassicScripts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+		case "/child":
+			_, _ = w.Write([]byte(`<html><body><script>document.addEventListener("DOMContentLoaded", function () { document.body.setAttribute("data-dcl", "ran") })</script><script async src="/slow.js"></script></body></html>`))
+		case "/slow.js":
+			time.Sleep(75 * time.Millisecond)
+			_, _ = w.Write([]byte(`if (document.body.getAttribute("data-dcl") !== "ran") { throw new Error("DOMContentLoaded waited for async script") }; document.body.setAttribute("data-async", "ran")`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation: %v", err)
+	}
+	body := child.Document().QuerySelector("body")
+	for _, name := range []string{"data-dcl", "data-async"} {
+		if got, _ := body.GetAttribute(name); got != "ran" {
+			t.Errorf("script lifecycle marker %s = %q, want ran", name, got)
+		}
+	}
+}
