@@ -20843,6 +20843,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Build a nested iframe tree, navigate the outer Frame, then move its owner iframe within the main Document.
 - [x] Assert the outer Frame and its canonical owner Element remain unchanged and attached.
 - [x] Assert the nested descendant Frame remains attached to the same outer Frame with the same canonical owner Element.
-- [ ] Run the focused regression repeatedly and the full suite against the exact test commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the initial descendant-generation regression was committed.
+- [x] Extend the regression with four additional alternating moves and repeat checks for both outer and descendant Frame/Element identities.
+- [ ] Run the focused regression repeatedly (`-count=20`) and the full suite against the latest extension. Ignore CI.
 
-**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `9cebc20` adds descendant-generation coverage without production code changes or new test files. Validation is pending.
+**Task state:** IN_PROGRESS; INITIAL FULL SUITE VALIDATED BY USER REPORT; REPEATED-MOVE EXTENSION COMMITTED. Initial test commit `9cebc20` and extension commit `c697577` add coverage without production code changes or new test files. The latest extension still requires validation.
