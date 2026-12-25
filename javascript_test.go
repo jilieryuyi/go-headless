@@ -2638,3 +2638,39 @@ func TestBrowserEventLoopReentrantEnqueueBeforeCallbackPanicPreservesFIFO(t *tes
 		}
 	})
 }
+// Stage 3378: a callback that closes the EventLoop stops the checkpoint before
+// any later Runtime Jobs or microtasks can execute.
+func TestBrowserEventLoopCloseDuringCheckpointStopsRemainingWork(t *testing.T) {
+	t.Run("close from Runtime Jobs", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var runtimeCalls, microtaskCalls int
+		loop.runRuntimeJobs = func() { runtimeCalls++; loop.close() }
+		_ = loop.enqueueMicrotask(func(context.Context) error { microtaskCalls++; return nil })
+		err := loop.performMicrotaskCheckpoint(context.Background())
+		if err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("checkpoint error = %v, want closed EventLoop error", err) }
+		if runtimeCalls != 1 || microtaskCalls != 0 { t.Fatalf("callbacks = Runtime:%d microtask:%d, want 1 and 0", runtimeCalls, microtaskCalls) }
+		if len(loop.microtasks) != 0 { t.Fatalf("microtasks retained after close = %d, want 0", len(loop.microtasks)) }
+	})
+	t.Run("close from microtask", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var runtimeCalls, microtaskCalls int
+		loop.runRuntimeJobs = func() { runtimeCalls++ }
+		_ = loop.enqueueMicrotask(func(context.Context) error { microtaskCalls++; loop.close(); return nil })
+		_ = loop.enqueueMicrotask(func(context.Context) error { microtaskCalls++; return nil })
+		err := loop.performMicrotaskCheckpoint(context.Background())
+		if err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("checkpoint error = %v, want closed EventLoop error", err) }
+		if runtimeCalls != 1 || microtaskCalls != 1 { t.Fatalf("callbacks = Runtime:%d microtask:%d, want 1 and 1", runtimeCalls, microtaskCalls) }
+		if len(loop.microtasks) != 0 { t.Fatalf("microtasks retained after close = %d, want 0", len(loop.microtasks)) }
+	})
+	t.Run("close from Runtime Jobs after microtask", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var runtimeCalls, microtaskCalls int
+		loop.runRuntimeJobs = func() { runtimeCalls++; if runtimeCalls == 2 { loop.close() } }
+		_ = loop.enqueueMicrotask(func(context.Context) error { microtaskCalls++; return nil })
+		_ = loop.enqueueMicrotask(func(context.Context) error { microtaskCalls++; return nil })
+		err := loop.performMicrotaskCheckpoint(context.Background())
+		if err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("checkpoint error = %v, want closed EventLoop error", err) }
+		if runtimeCalls != 2 || microtaskCalls != 1 { t.Fatalf("callbacks = Runtime:%d microtask:%d, want 2 and 1", runtimeCalls, microtaskCalls) }
+		if len(loop.microtasks) != 0 { t.Fatalf("microtasks retained after close = %d, want 0", len(loop.microtasks)) }
+	})
+}
