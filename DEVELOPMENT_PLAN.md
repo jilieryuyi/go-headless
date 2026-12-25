@@ -21656,8 +21656,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a task that enqueues a new task and then panics does not overtake an already-pending task.
 - [x] Verify a microtask that enqueues a new microtask and then panics does not overtake an already-pending microtask.
 - [x] Verify subsequent turns/checkpoints drain both queues in original FIFO order without replaying the panicking callback.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing Stage 3377.
+
+**Progress:** 100%. Commit `000b95b` adds task and microtask reentrant-enqueue panic coverage in the existing test file. The user reports the full local suite passes on the current `main` revision. This is user-reported verification; no independent local execution was available in this session.
+
+**Acceptance:** Reentrant enqueue during a callback does not reorder existing work when the callback panics; the panic propagates, the callback is not replayed, and the remaining FIFO queue drains exactly once. The user-reported full local suite passes.
+## Stage 3378 — Stop microtask checkpoints immediately after reentrant close
+
+- [x] Check EventLoop closure immediately after the initial Runtime Jobs callback.
+- [x] Check EventLoop closure immediately after each microtask callback and subsequent Runtime Jobs callback.
+- [x] Add `TestBrowserEventLoopCloseDuringCheckpointStopsRemainingWork` covering close from Runtime Jobs, a microtask, and Runtime Jobs after a microtask.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally.
 
-**Progress:** 50%. Commit `000b95b` adds task and microtask reentrant-enqueue panic coverage in the existing test file. The implementation pops and clears the active callback before invocation, leaving any pre-existing tail ahead of callbacks appended reentrantly. Validation is pending.
+**Progress:** 65%. Commit `1d92596` adds closed-state guards so a checkpoint does not invoke further Runtime Jobs or microtasks after a callback synchronously closes the loop. Commit `45e2933` adds the three regression paths in the existing `javascript_test.go`. Validation is pending.
 
-**Acceptance:** Reentrant enqueue during a callback does not reorder existing work when the callback panics; the panic propagates, the callback is not replayed, and the remaining FIFO queue drains exactly once. Focused repeated and full local Go tests pass.
+**Acceptance:** Once a checkpoint callback closes the EventLoop, no subsequent Runtime Jobs, microtasks, or Promise rejection flush execute; the checkpoint returns a closed-loop error and shutdown-cleared queues remain empty. Focused repeated and full local Go tests pass.
