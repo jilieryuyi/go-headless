@@ -767,14 +767,16 @@ func (f *Frame) Resources() []*ResourceResponse {
 	return append([]*ResourceResponse(nil), f.resources...)
 }
 
-// ResourceErrors returns non-fatal resource loading errors from this frame's
-// most recently committed navigation.
+// ResourceErrors returns a caller-owned slice of non-fatal resource loading
+// errors from this frame's most recently committed navigation. The error values
+// themselves are shared and must be treated as read-only. A non-nil empty
+// collection remains non-nil in the returned snapshot.
 func (f *Frame) ResourceErrors() []error {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.ResourceErrors() }
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
-	return append([]error(nil), f.resourceErrors...)
+	return cloneResourceErrors(f.resourceErrors)
 }
 
 // IsDetached reports whether a child frame has been removed from its parent
@@ -3087,11 +3089,24 @@ func (p *Page) Resources() []*ResourceResponse {
 	return append([]*ResourceResponse(nil), p.resources...)
 }
 
+// ResourceErrors returns a caller-owned slice of non-fatal resource loading
+// errors from the most recently committed main-frame navigation. The error
+// values themselves are shared and must be treated as read-only. A non-nil
+// empty collection remains non-nil in the returned snapshot.
 func (p *Page) ResourceErrors() []error {
 	if p == nil { return nil }
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	return append([]error(nil), p.resourceErrors...)
+	return cloneResourceErrors(p.resourceErrors)
+}
+
+func cloneResourceErrors(source []error) []error {
+	if source == nil {
+		return nil
+	}
+	snapshot := make([]error, len(source))
+	copy(snapshot, source)
+	return snapshot
 }
 
 // HTML serializes the current document as HTML.
