@@ -10407,6 +10407,13 @@ func TestFetchResourceBatchDiscardsLateResponsesAfterCancellation(t *testing.T) 
 				ignoreCancellation[path] = true
 			}
 			release := make(chan struct{})
+			defer func() {
+				select {
+				case <-release:
+				default:
+					close(release)
+				}
+			}()
 			fetcher := &concurrentScriptTestFetcher{
 				fetchRelease: release,
 				ignoreCancellation: ignoreCancellation,
