@@ -22024,8 +22024,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the original panic propagates from `RunJobs()` instead of being swallowed.
 - [x] Verify a completion enqueued reentrantly before the panic remains behind older, not-yet-run completions.
 - [x] Restore unexecuted completions ahead of work enqueued after the batch was detached.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the fix commit.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the fix revision.
 
-**Progress:** 80%. Commit `62c2690` adds the regression and commit `54582aa` restores the unexecuted tail of the detached async batch ahead of newly queued work before re-panicking. The user's preceding full-suite success applies to the prior revision, not these new commits; validation of this change is pending.
+**Progress:** 100%. Commit `62c2690` adds the regression and commit `54582aa` restores the unexecuted tail of the detached async batch ahead of newly queued work before re-panicking. The user confirms the full local Go test suite passes on the revision containing this fix. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** A panicking async completion still propagates its panic, but all not-yet-run completions remain queued in original FIFO order and execute exactly once on a later owner-side `RunJobs()` call.
+
+## Stage 3410 — Preserve pending Promise jobs when a Promise job panics
+
+- [ ] Add a regression to `js/runtime_ownership_test.go` for a Promise job that queues follow-up work and then panics.
+- [ ] Restore unexecuted Promise jobs ahead of Promise jobs enqueued during the panicking callback.
+- [ ] Preserve panic propagation without swallowing the original panic.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. Inspection of `Runtime.RunJobs()` and `enqueuePromiseJob` found the same detached-batch loss mode in the ECMAScript Promise job queue: the queue is cleared before callbacks execute, so a panic discards the remaining detached jobs. The next change will apply FIFO-preserving recovery to this owner-only queue as well.
+
+**Acceptance:** A panicking Promise job still propagates its panic, while all not-yet-run Promise jobs remain queued in FIFO order and execute exactly once on a later `RunJobs()` call.
