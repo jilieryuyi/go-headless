@@ -661,12 +661,34 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Invalidate parsed and fetched-resource cache entries when a connected `link` stylesheet element is mutated, preventing stale rules from surviving an `href` change.
 - [x] Keep invalidation scoped to the nearest owning stylesheet element; unrelated DOM mutations do not discard stylesheet caches.
 - [x] Add regressions in the existing `css_test.go` proving inline style text replacement and external stylesheet link mutation stop using stale parsed rules.
-- [ ] Run the focused stylesheet-cache regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3614 implementation and regression tests.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** `Element.notifyChange` now invalidates stylesheet resources for the nearest connected ancestor `style` or `link` before dispatching document mutation observers. Inline `style` changes discard only the parsed-rule cache so `collectCSSRules` reparses current text content. A mutated `link` discards its parsed rules, fetched source, and base URL so old external rules cannot remain active after link attributes change. Mutations outside a stylesheet subtree preserve all stylesheet cache entries.
 
 **Commits:** `1b22842` (stylesheet cache invalidation), `ddea6fd` (inline/external mutation regressions).
 
 **Validation boundary:** The Stage 3613 baseline is covered by the user's latest full-suite pass. Stage 3614 was committed after that report and still requires a new local test run. No local Go execution is available in this environment; CI results are excluded.
+
+
+## Stage 3614 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing stylesheet mutation invalidation and its inline/external regression test.
+- Stage 3614 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- The test result predates the Stage 3615 detached-subtree cleanup changes below and does not validate those later changes.
+
+## Stage 3615 — Release stylesheet caches when stylesheet subtrees detach
+
+- [x] Add subtree-scoped cleanup for parsed rules, fetched external stylesheet source, and stylesheet base URLs.
+- [x] Invoke cleanup before `RemoveChild`, `Remove`, and replacement remove an old subtree from its document.
+- [x] Add a regression proving detached nested `style` and `link` nodes no longer retain stylesheet resource entries.
+- [ ] Run the focused detached-subtree regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Implementation:** `Document.invalidateStylesheetResourcesInSubtree` walks only the subtree being detached, gathers `style` and `link` elements, and removes their parsed rules, external source text, and base URL entries under `resourceMu`. `RemoveChild`, `Remove`, and `ReplaceChild` call it before detaching the removed subtree. This complements Stage 3614's in-place mutation invalidation and prevents detached stylesheet nodes from retaining resource-cache entries. Moving a node for insertion does not discard its cache because the stylesheet content and owner node remain unchanged.
+
+**Commits:** `cdb6706` (detached stylesheet cache cleanup), `689c188` (detachment regression).
+
+**Validation boundary:** The Stage 3614 changes are covered by the user's latest full-suite pass. Stage 3615 was committed afterward and still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
