@@ -1107,13 +1107,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3643 — Retire child async work when the owning Page closes
 
-- [ ] Audit Page.Close cancellation and child-frame async script completion ownership.
-- [ ] Add deterministic coverage for closing the Page after a child async classic-script response has completed but before its Runtime callback executes.
-- [ ] Verify Page.Close prevents stale script execution, releases pending completion state, and leaves no live child Runtime work.
+- [x] Audit Page.Close cancellation and child-frame async script completion ownership.
+- [x] Add deterministic coverage for closing the Page after a child async classic-script response has completed but before its Runtime callback executes.
+- [ ] Verify Page.Close prevents stale script execution, releases pending completion state, and leaves no live child Runtime work through focused execution.
 - [ ] Run focused and full local Go tests against the exact change.
 
-**Status:** TODO
+**Status:** IN_PROGRESS — REGRESSION ADDED, LOCAL VALIDATION PENDING
 
-**Progress:** This stage extends the completed child Runtime replacement boundary (Stage 3642) to the owning Page lifecycle. It must distinguish a response that is still in flight from a response already delivered to the async completion queue, and assert that closing the Page retires both forms of work without allowing post-close execution. Tests should be added to the existing Page lifecycle test file rather than creating a one-off test file. CI is excluded.
+**Progress:** Commit ba02f9b adds a deterministic Page lifecycle regression to the existing `page_test.go`. It gates the completed async response in the request observer, releases it after fetch completion, waits until the committed child Document is blocked inside DOMContentLoaded, then closes the owning Page. The test asserts that Page.Close returns, the child navigation terminates, the Frame is detached, its parser Runtime and cancellation function are cleared, and the fetched async script never executes. Code inspection confirms Page.Close invalidates each child navigation, cancels its context, and retires its parser Runtime after disconnecting the retained Document observer. The new test has not yet been executed locally; the previously reported full-suite pass predates this change. CI is excluded.
 
 **Acceptance:** Once Page.Close returns, child async classic-script work cannot execute against a closed Page, and completion bookkeeping and Runtime-owned resources are released consistently.
