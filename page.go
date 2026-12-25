@@ -105,15 +105,27 @@ func (f *Frame) WindowProxy() *WindowProxy {
 		return nil
 	}
 	page := f.page
+	// Linearize proxy lookup against Page.Close. The main Frame remains a
+	// stable handle after shutdown, but it must not mint or return an active
+	// WindowProxy once Close has published the closed state.
+	page.navigation.mu.Lock()
+	if page.closed {
+		page.navigation.mu.Unlock()
+		return nil
+	}
 	page.frameMu.Lock()
-	defer page.frameMu.Unlock()
 	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
+		page.frameMu.Unlock()
+		page.navigation.mu.Unlock()
 		return nil
 	}
 	if f.windowProxy == nil {
 		f.windowProxy = &WindowProxy{frame: f}
 	}
-	return f.windowProxy
+	proxy := f.windowProxy
+	page.frameMu.Unlock()
+	page.navigation.mu.Unlock()
+	return proxy
 }
 
 // Closed reports whether the represented Frame is no longer attached.
