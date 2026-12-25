@@ -28076,3 +28076,77 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 		t.Fatal("closed main Frame retained its previous Runtime")
 	}
 }
+
+
+// Stage 3075: Page.Close must cancel a redirected parser-blocking script
+// request in a main Frame navigation without replacing its committed snapshot.
+func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreservesSnapshot(t *testing.T) {
+	scriptStarted := make(chan struct{})
+	scriptCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title></head><body>stable</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script src='/redirect-main.js'></script></body></html>")
+		case "/redirect-main.js":
+			http.Redirect(w, r, "/blocked-main.js", http.StatusFound)
+		case "/blocked-main.js":
+			close(scriptStarted)
+			<-r.Context().Done()
+			close(scriptCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	mainFrame := page.MainFrame()
+	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable main Frame Navigate: %v", err)
+	}
+	stableDocument, stableURL := mainFrame.Document(), mainFrame.URL()
+	stableSession := mainFrame.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil {
+		t.Fatal("main Frame did not retain its committed Document and parser Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not reach the redirected parser-blocking script")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected main Frame script request: %v", err)
+	}
+	select {
+	case <-scriptCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected main Frame script request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its parser-blocking script") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not return after parser-blocking script cancellation")
+	}
+	if mainFrame.Document() != stableDocument || mainFrame.URL() != stableURL {
+		t.Fatal("canceled parser-blocking script navigation replaced the committed main Frame snapshot")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
+	}
+	if mainFrame.parserSession != nil || mainFrame.runtimeCancel != nil {
+		t.Fatal("closed main Frame retained its previous Runtime")
+	}
+}
