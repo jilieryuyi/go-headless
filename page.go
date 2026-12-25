@@ -1267,7 +1267,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		f.origin = cloneURL(committedURL)
 		f.resources = cloneResourceResponses(childResources)
 		f.resourceErrors = cloneResourceErrors(childResourceErrors)
-		retiredFrames = page.syncChildFramesLocked(f, doc)
+		retiredFrames = page.syncChildFramesLocked(f, doc, previousDocument)
 	}
 	page.frameMu.Unlock()
 	if attached {
@@ -1446,7 +1446,7 @@ func (p *Page) MainFrame() *Frame {
 // browsing context's own committed Document. The caller must hold frameMu.
 // Retained Frames are never transiently marked detached: only nodes absent
 // from the final tree are retired and returned to the caller.
-func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*Frame {
+func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document, replacedDocuments ...*Document) []*Frame {
 	if p == nil || root == nil || rootDocument == nil {
 		return nil
 	}
@@ -1496,17 +1496,28 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 			preserveAncestorOwnedBranch(child)
 		}
 	}
+	var replacedDocument *Document
+	if len(replacedDocuments) > 0 {
+		replacedDocument = replacedDocuments[0]
+	}
 	for _, child := range root.children {
 		if child == nil || child.ownerElement == nil || child.ownerElement.document == nil {
 			continue
 		}
-		// A different Document is not necessarily an ancestor Document: after
-		// root navigation, descendants still point at the replaced root's old
-		// Document. Preserve a branch only when its owner element is actually
-		// backed by one of the root Frame's ancestor browsing contexts.
+		ownerDocument := child.ownerElement.document
+		// The Document being replaced by this commit is never eligible for
+		// preservation, even if stale parent links happen to expose it in the
+		// ancestor chain. Its iframe-owned descendants must be retired now so
+		// their in-flight navigations are canceled before they can commit.
+		if replacedDocument != nil && ownerDocument == replacedDocument {
+			continue
+		}
+		// A different Document is not necessarily an ancestor Document.
+		// Preserve a branch only when its owner element is backed by an actual
+		// ancestor browsing context that remains active.
 		ancestorOwned := false
 		for ancestor := root.parent; ancestor != nil; ancestor = ancestor.parent {
-			if ancestor.document == child.ownerElement.document {
+			if ancestor.document == ownerDocument {
 				ancestorOwned = true
 				break
 			}
@@ -1632,7 +1643,7 @@ func (p *Page) syncFrameTreeLocked(doc *Document) []*Frame {
 // syncChildFramesLocked replaces a child Frame's descendants after its
 // Document commits. The caller must hold p.frameMu. It returns retired frames
 // so their in-flight navigations can be canceled after releasing frameMu.
-func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
+func (p *Page) syncChildFramesLocked(parent *Frame, doc, replacedDocument *Document) []*Frame {
 	if p == nil || parent == nil || doc == nil {
 		return nil
 	}
@@ -1640,7 +1651,7 @@ func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
 	// Reconcile that committed Document through the same ownership algorithm
 	// used by the main-frame and direct-mutation paths, preserving descendants
 	// only when their iframe owner nodes are still present in the new tree.
-	return p.reconcileFrameTreeLocked(parent, doc)
+	return p.reconcileFrameTreeLocked(parent, doc, replacedDocument)
 }
 
 // retireFrameParserSession stops a frame-owned realm after its Frame has
