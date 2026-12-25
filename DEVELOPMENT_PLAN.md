@@ -21285,3 +21285,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100% for the full-suite acceptance gate; focused repetition remains pending. Commit `25fef47` introduced the regression; commit `de897e2` strengthens it to use three Promises so it proves cancellation skips only the handled entry and does not accidentally stop the remainder of the detached FIFO batch. No production code or new test file was added. The user reports `go test ./... -json -timeout=300s` passes on the strengthened revision; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** A Promise handled during an earlier `unhandledrejection` callback is canceled before its turn in the detached batch, later unhandled Promises continue dispatching in FIFO order, and no pending/reported lifecycle state or spurious handled event remains for the canceled Promise.
+
+## Stage 3349 — Handle the currently dispatched rejection reentrantly
+
+- [x] Add `TestBrowserEventLoopHandlesCurrentRejectionDuringDispatch` to the existing `javascript_test.go`.
+- [x] During the current Promise's `unhandledrejection` callback, attach its handler through the rejection tracker.
+- [x] Verify the event sequence is exactly `unhandledrejection` then `rejectionhandled`, with no fallback report and no retained reported/pending handled state.
+- [x] Verify a subsequent flush does not duplicate either event.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+
+**Progress:** 75%. Commit `05ef4fd` adds the regression beside the existing EventLoop Promise lifecycle tests. It exercises the transition where a Promise becomes reported immediately before script dispatch, then is handled synchronously from that same dispatch callback. This verifies the tracker removes the reported record, queues exactly one handled notification, and suppresses the fallback reporter when dispatch is canceled. No production code or new test file was added. The user's full-suite pass report applies to the preceding Stage 3348 revision, not this new test.
+
+**Acceptance:** Handling the currently dispatched Promise from its own `unhandledrejection` callback produces one ordered `rejectionhandled` event, leaves no stale reported/handled queue state, and never invokes the fallback reporter after cancellation.
