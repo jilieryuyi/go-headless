@@ -475,3 +475,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - The source string `\tvar label = '界';\t@;` places `@` at UTF-16 column 19: each tab occupies one source column, `界` occupies one UTF-16 code unit, and columns are 1-based.
 - A test log that still says `want 20` was produced from a checkout/test source that predates this commit or contains an unreconciled local edit. Do not change the expected value back to 20.
 - [ ] Sync the executing checkout to main at or after `e22be09bae98c9dc12af245157845bfec9ddd064`, verify the test literal is `column: 19`, then rerun the focused subtest and full suite.
+
+
+## Stage 3608 — Audit UTF-16 source-map column boundaries
+
+- [x] Inspect the pinned dependency `github.com/go-sourcemap/sourcemap v2.1.3+incompatible` and verify its mapping decoder initializes generated columns at zero and its `Source` lookup compares the supplied column directly with zero-based generated-column mappings.
+- [ ] Add a focused regression for source-map lookup after BMP and supplementary-plane characters, including the public `Position.Column` result.
+- [ ] Reconcile the public 1-based `Position.Column` contract with the source-map consumer's zero-based generated-column input and returned original-column convention, preserving existing ASCII mapping behavior.
+- [ ] Run the focused source-map tests and the full Go test suite after the coordinate-boundary change.
+
+**Status:** INVESTIGATION CONFIRMED — IMPLEMENTATION PENDING
+
+**Finding:** `js/file.File.Position` currently passes its 1-based display column directly to `sourcemap.Consumer.Source`. The pinned consumer stores generated columns starting at zero (`mappings.go` initializes `genColumn` to zero) and compares the query column directly to those values. This establishes a coordinate-base mismatch at the call boundary. The public package also returns original source columns from zero-based mapping records, while `Position.Column` is documented as 1-based. A correction must translate both directions and add regression coverage; do not make an untested one-line adjustment because it can shift existing mapped positions.
+
+**Validation note:** GitHub source inspection is not a substitute for `go test`; local Go execution remains unavailable in the repository-editing environment. No CI information was consulted.
