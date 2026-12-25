@@ -8333,3 +8333,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User confirmed `go test ./... -json -timeout=300s` passes after the implementation and regression were committed to `main`. CI results are ignored.
 
 **Progress:** 100%.
+
+## Stage 3036 — Enforce cancellation at the shared external-script fetch boundary (2026-12-25)
+
+- [x] Add a preflight `ctx.Err()` check before invoking caller-supplied `ResourceFetcher` implementations, so an already-canceled script request cannot start transport work.
+- [x] Recheck the context after the fetcher returns; cancellation takes precedence over a late fetch error or successful response.
+- [x] Add `TestFetchScriptResourceRejectsCanceledContextBeforeFetcherCall` to prove no fetcher work or budget consumption starts after pre-cancellation.
+- [x] Add `TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation` using a cancellation-ignoring fetcher; verify the late response is not published and consumed bytes remain accounted.
+- [x] Keep both regressions in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run the two focused regressions repeatedly and `go test ./... -json -timeout=300s` on the exact current `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The shared script-fetch boundary and deterministic regressions are committed; runtime validation of this new stage is pending.
