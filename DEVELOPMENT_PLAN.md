@@ -23557,3 +23557,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. The existing concurrent-fetch regression now requires the fast async script's Promise reaction to run before the slow async sibling executes. This verifies the event-loop task boundary between independently fetched async scripts, complementing Stage 3514's DOMContentLoaded checkpoint assertions. The user reports `go test ./... -json -timeout=300s` passes on this revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** When the fast async script completes before its blocked sibling, its Promise microtask must be drained before the slower async script runs. The focused repeated regression and full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3516 — Drain chained Promise reactions from async scripts before sibling execution
+
+- [x] Extend the existing concurrent async-script lifecycle regression in `page_pipeline_test.go`; do not create a new test file.
+- [x] Make the fast async script enqueue a nested Promise reaction and assert both microtasks run before the slower sibling script.
+- [ ] Run the focused concurrent async lifecycle regression repeatedly (for example, `-count=50`).
+- [ ] Run `go test ./... -json -timeout=300s` after this assertion change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user reported the full Go suite passed on the preceding Stage 3515 revision; validation after this new assertion is outstanding. CI results are excluded.
+
+**Acceptance:** The concurrent async lifecycle must observe `...|fast|fast-microtask|fast-nested-microtask|slow`, with both Promise reactions drained before the slower async script executes. The focused repeated regression and full local Go suite must pass. CI results are excluded.
