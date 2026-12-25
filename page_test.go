@@ -42559,11 +42559,13 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
-			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe><iframe></iframe></body></html>")
 		case "/child":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/grandchild":
 			_, _ = io.WriteString(w, "<html><body><p>nested</p></body></html>")
+		case "/sibling":
+			_, _ = io.WriteString(w, "<html><body><p>sibling</p></body></html>")
 		default:
 			http.NotFound(w, r)
 		}
@@ -42582,7 +42584,15 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
-	child := page.MainFrame().Children()[0]
+	rootChildren := page.MainFrame().Children()
+	if len(rootChildren) != 2 {
+		t.Fatalf("main Frame has %d children, want 2", len(rootChildren))
+	}
+	child := rootChildren[0]
+	sibling := rootChildren[1]
+	if err := sibling.Navigate(context.Background(), server.URL+"/sibling"); err != nil {
+		t.Fatalf("sibling Navigate: %v", err)
+	}
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Navigate: %v", err)
 	}
@@ -42610,9 +42620,13 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 	if grandchild.parserSession == nil || grandchild.parserSession.owner == nil {
 		t.Fatal("grandchild Frame has no committed Runtime owner")
 	}
+	if sibling.parserSession == nil || sibling.parserSession.owner == nil {
+		t.Fatal("sibling Frame has no committed Runtime owner")
+	}
 	pending := []queuedCompletion{
 		{name: "child", owner: child.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 		{name: "grandchild", owner: grandchild.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+		{name: "sibling", owner: sibling.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 	}
 	var releaseOnce sync.Once
 	releaseOwners := func() {
@@ -42703,7 +42717,7 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 			t.Errorf("Page.Close returned before %s Runtime owner stopped", item.name)
 		}
 	}
-	if !child.IsDetached() || !grandchild.IsDetached() {
-		t.Fatal("Page.Close did not detach every nested child Frame")
+	if !child.IsDetached() || !grandchild.IsDetached() || !sibling.IsDetached() {
+		t.Fatal("Page.Close did not detach every nested and sibling child Frame")
 	}
 }
