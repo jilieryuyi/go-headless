@@ -3578,13 +3578,13 @@ func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
 }
 
 
-func TestPageEvalFailedNavigationKeepsCommittedRealm(t *testing.T) {
+func TestPageEvalRecoverableScriptFailureCommitsNewRealm(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/good":
 			_, _ = w.Write([]byte(`<html><body><script>globalThis.stablePageValue = 123;</script></body></html>`))
 		case "/bad":
-			_, _ = w.Write([]byte(`<html><body><script>throw new Error("navigation failed");</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><body><script>throw new Error("script failed");</script><script>globalThis.followingScriptRan = true;</script></body></html>`))
 		}
 	}))
 	defer server.Close()
@@ -3594,21 +3594,19 @@ func TestPageEvalFailedNavigationKeepsCommittedRealm(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil { t.Fatal(err) }
-	previousURL := page.URL()
 	previousDocument := page.Document()
-	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
-		t.Fatal("navigation with a throwing script unexpectedly succeeded")
+	if err := page.Navigate(context.Background(), server.URL+"/bad"); err != nil {
+		t.Fatalf("navigation with a recoverable script exception: %v", err)
 	}
-	if page.URL() != previousURL || page.Document() != previousDocument {
-		t.Fatal("failed navigation replaced the previously committed page state")
+	if page.Document() == previousDocument || page.URL() != server.URL+"/bad" {
+		t.Fatal("successful navigation did not commit its candidate Document")
 	}
-	value, err := page.Eval(context.Background(), "stablePageValue")
+	value, err := page.Eval(context.Background(), `[typeof stablePageValue, followingScriptRan]`)
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "123" {
-		t.Fatalf("Eval after failed navigation = %v, want 123", value)
+	if got := fmt.Sprint(value); got != "[undefined true]" {
+		t.Fatalf("Eval in committed candidate realm = %v, want [undefined true]", value)
 	}
 }
-
 
 func TestPageEvalExportsStructuredValuesBeforeRuntimeReuse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4016,11 +4014,11 @@ func TestPageLifecycleEventOrder(t *testing.T) {
 	}
 }
 
-func TestPageFailedScriptNavigationPreservesCommittedLifecycleState(t *testing.T) {
+func TestPageRecoverableScriptFailureCommitsLifecycleState(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/bad" {
 			w.Header().Set("X-Page-Version", "candidate")
-			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>throw new Error("script failed")</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>throw new Error("script failed")</script><script>globalThis.afterFailure = true</script></body></html>`))
 			return
 		}
 		w.Header().Set("X-Page-Version", "committed")
@@ -4037,25 +4035,26 @@ func TestPageFailedScriptNavigationPreservesCommittedLifecycleState(t *testing.T
 	changeCalls, loadCalls := 0, 0
 	page.OnChange(func(*Document) { changeCalls++ })
 	page.OnLoad(func(*Page) { loadCalls++ })
-	beforeURL, beforeStatus, beforeHeaders := page.URL(), page.StatusCode(), page.ResponseHeaders()
-
-	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
-		t.Fatal("Navigate(bad) succeeded, want script execution error")
+	if err := page.Navigate(context.Background(), server.URL+"/bad"); err != nil {
+		t.Fatalf("Navigate(bad) with a recoverable script exception: %v", err)
 	}
-	if got, err := page.Title(); err != nil || got != "committed" {
-		t.Fatalf("active title = %q, err = %v; want committed", got, err)
+	if got, err := page.Title(); err != nil || got != "candidate" {
+		t.Fatalf("active title = %q, err = %v; want candidate", got, err)
 	}
-	if page.URL() != beforeURL || page.StatusCode() != beforeStatus {
-		t.Fatalf("committed metadata changed after failed navigation: url=%q status=%d", page.URL(), page.StatusCode())
+	if page.URL() != server.URL+"/bad" || page.StatusCode() != http.StatusOK {
+		t.Fatalf("candidate metadata not committed: url=%q status=%d", page.URL(), page.StatusCode())
 	}
-	if got := page.ResponseHeaders().Get("X-Page-Version"); got != beforeHeaders.Get("X-Page-Version") {
-		t.Fatalf("committed response header = %q, want %q", got, beforeHeaders.Get("X-Page-Version"))
+	if got := page.ResponseHeaders().Get("X-Page-Version"); got != "candidate" {
+		t.Fatalf("committed response header = %q, want candidate", got)
 	}
-	if changeCalls != 0 || loadCalls != 0 {
-		t.Fatalf("failed candidate events: OnChange=%d OnLoad=%d, want both 0", changeCalls, loadCalls)
+	if changeCalls != 1 || loadCalls != 1 {
+		t.Fatalf("successful candidate events: OnChange=%d OnLoad=%d, want both 1", changeCalls, loadCalls)
+	}
+	value, err := page.Eval(context.Background(), "afterFailure")
+	if err != nil || fmt.Sprint(value) != "true" {
+		t.Fatalf("following parser script value = %v, err = %v; want true", value, err)
 	}
 }
-
 
 func TestPagePreCanceledNavigationDoesNotSupersedeActiveCandidate(t *testing.T) {
 	slowStarted := make(chan struct{})
@@ -5062,10 +5061,13 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 
 // Stage 795: a newer navigation intent supersedes an older candidate even
 // when the newer candidate subsequently fails during script execution.
-func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
+func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T) {
 	slowStarted := make(chan struct{})
 	releaseSlow := make(chan struct{})
 	slowResponseAttempted := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseSlow) }) }
+	defer release()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
@@ -5074,15 +5076,11 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="stable"></div></body></html>`))
 		case "/older-candidate":
 			close(slowStarted)
-			// Deliberately ignore request cancellation: this fixture models a
-			// server that sends a late response after the client has superseded it.
 			<-releaseSlow
-			// Signal before writing: after the client has canceled, net/http may
-			// block while attempting to flush to the abandoned connection.
 			close(slowResponseAttempted)
 			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
 		case "/newer-failure":
-			_, _ = w.Write([]byte(`<html><head><title>failing candidate</title></head><body><script>throw new Error("candidate script failed")</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>newer candidate</title></head><body><script>throw new Error("candidate script failed")</script><script>globalThis.newerScriptContinued = true</script></body></html>`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -5090,46 +5088,28 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("Navigate(stable): %v", err)
 	}
-
-	stableDocument := page.Document()
-	stableURL := page.URL()
-	stableTitle, err := page.Title()
-	if err != nil {
-		t.Fatal(err)
-	}
-	stableStatus := page.StatusCode()
-	stableHeaders := page.ResponseHeaders()
-
 	loadCalls, changeCalls := 0, 0
 	page.OnLoad(func(*Page) { loadCalls++ })
 	page.OnChange(func(*Document) { changeCalls++ })
 
 	olderResult := make(chan error, 1)
-	go func() {
-		olderResult <- page.Navigate(context.Background(), server.URL+"/older-candidate")
-	}()
+	go func() { olderResult <- page.Navigate(context.Background(), server.URL+"/older-candidate") }()
 	select {
 	case <-slowStarted:
 	case <-time.After(2 * time.Second):
 		t.Fatal("older candidate request did not start")
 	}
 
-	newerErr := page.Navigate(context.Background(), server.URL+"/newer-failure")
-	if newerErr == nil || !strings.Contains(newerErr.Error(), "candidate script failed") {
-		t.Fatalf("newer failing navigation error = %v, want script execution failure", newerErr)
+	if err := page.Navigate(context.Background(), server.URL+"/newer-failure"); err != nil {
+		t.Fatalf("newer navigation with a recoverable script exception: %v", err)
 	}
-
 	select {
 	case olderErr := <-olderResult:
 		if olderErr == nil || !strings.Contains(olderErr.Error(), "superseded") {
@@ -5138,53 +5118,28 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("older candidate did not terminate after being superseded")
 	}
-
-	// Even if the older server response arrives late, its generation is stale
-	// and it must not replace the last committed page.
-	close(releaseSlow)
+	release()
 	select {
 	case <-slowResponseAttempted:
 	case <-time.After(2 * time.Second):
 		t.Fatal("older candidate handler did not release its late response")
 	}
 
-	if got := page.Document(); got != stableDocument {
-		t.Fatal("failed/superseded candidates replaced the committed Document")
+	if got := page.Title(); got != "newer candidate" {
+		t.Fatalf("committed title = %q, want newer candidate", got)
 	}
-	if got := page.URL(); got != stableURL {
-		t.Fatalf("committed URL = %q, want stable URL %q", got, stableURL)
+	if got := page.URL(); got != server.URL+"/newer-failure" {
+		t.Fatalf("committed URL = %q, want newer candidate URL", got)
 	}
-	if got, err := page.Title(); err != nil || got != stableTitle {
-		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	if loadCalls != 1 || changeCalls != 1 {
+		t.Fatalf("navigation callbacks: OnLoad=%d OnChange=%d, want both 1", loadCalls, changeCalls)
 	}
-	if got := page.StatusCode(); got != stableStatus {
-		t.Fatalf("committed status = %d, want %d", got, stableStatus)
-	}
-	if got := page.ResponseHeaders().Get("X-Page-State"); got != stableHeaders.Get("X-Page-State") {
-		t.Fatalf("committed response header = %q, want %q", got, stableHeaders.Get("X-Page-State"))
-	}
-	if loadCalls != 0 || changeCalls != 0 {
-		t.Fatalf("failed/superseded candidates emitted callbacks: OnLoad=%d OnChange=%d", loadCalls, changeCalls)
-	}
-
-	value, evalErr := page.Eval(context.Background(), `
-		document.getElementById("stable").setAttribute("data-after-failure", "usable");
-		document.title;
-	`)
-	if evalErr != nil {
-		t.Fatalf("Eval on preserved committed page: %v", evalErr)
-	}
-	if got := fmt.Sprint(value); got != stableTitle {
-		t.Fatalf("preserved page Eval title = %q, want %q", got, stableTitle)
-	}
-	if got, ok := stableDocument.GetElementByID("stable").GetAttribute("data-after-failure"); !ok || got != "usable" {
-		t.Fatalf("preserved page mutation = %q, %v; want usable, true", got, ok)
+	value, err := page.Eval(context.Background(), "newerScriptContinued")
+	if err != nil || fmt.Sprint(value) != "true" {
+		t.Fatalf("newer parser continuation = %v, err = %v; want true", value, err)
 	}
 }
 
-
-// Stage 796: cancel navigation while its response body is still streaming.
-// The last committed Document and Runtime must remain a coherent, usable state.
 func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *testing.T) {
 	bodyStarted := make(chan struct{})
 	handlerCanceled := make(chan struct{})
