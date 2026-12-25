@@ -2555,3 +2555,86 @@ func TestBrowserEventLoopCallbackPanicsPreservePendingWork(t *testing.T) {
 	})
 }
 
+// Stage 3377: work enqueued reentrantly by a callback remains behind the
+// already-pending FIFO tail even when that callback panics.
+func TestBrowserEventLoopReentrantEnqueueBeforeCallbackPanicPreservesFIFO(t *testing.T) {
+	t.Run("task", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		_ = loop.enqueueTask(func(context.Context) error {
+			order = append(order, "first")
+			if err := loop.enqueueTask(func(context.Context) error {
+				order = append(order, "new")
+				return nil
+			}); err != nil {
+				t.Fatalf("enqueue reentrant task: %v", err)
+			}
+			panic("task panic")
+		})
+		_ = loop.enqueueTask(func(context.Context) error {
+			order = append(order, "existing")
+			return nil
+		})
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "task panic" {
+					t.Fatalf("panic = %v, want task panic", recovered)
+				}
+			}()
+			_, _ = loop.runNextTask(context.Background())
+		}()
+		for loop.tasks != nil && len(loop.tasks) > 0 {
+			if _, err := loop.runNextTask(context.Background()); err != nil {
+				t.Fatalf("resume task queue: %v", err)
+			}
+		}
+		want := []string{"first", "existing", "new"}
+		if len(order) != len(want) {
+			t.Fatalf("task order = %v, want %v", order, want)
+		}
+		for i := range want {
+			if order[i] != want[i] {
+				t.Fatalf("task order = %v, want %v", order, want)
+			}
+		}
+	})
+
+	t.Run("microtask", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		_ = loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "first")
+			if err := loop.enqueueMicrotask(func(context.Context) error {
+				order = append(order, "new")
+				return nil
+			}); err != nil {
+				t.Fatalf("enqueue reentrant microtask: %v", err)
+			}
+			panic("microtask panic")
+		})
+		_ = loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "existing")
+			return nil
+		})
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "microtask panic" {
+					t.Fatalf("panic = %v, want microtask panic", recovered)
+				}
+			}()
+			_ = loop.performMicrotaskCheckpoint(context.Background())
+		}()
+		if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+			t.Fatalf("resume microtask queue: %v", err)
+		}
+		want := []string{"first", "existing", "new"}
+		if len(order) != len(want) {
+			t.Fatalf("microtask order = %v, want %v", order, want)
+		}
+		for i := range want {
+			if order[i] != want[i] {
+				t.Fatalf("microtask order = %v, want %v", order, want)
+			}
+		}
+	})
+}
