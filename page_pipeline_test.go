@@ -16725,12 +16725,26 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 	if !ok || sourceKey == nil || clonedKey.X == sourceKey.X || clonedKey.Y == sourceKey.Y {
 		t.Fatal("parsed ECDSA coordinates were not independently allocated")
 	}
-	if len(certificate.Extensions) != 1 || len(cloned.Extensions) != 1 {
+	var sourceExtension, clonedExtension *pkix.Extension
+	for i := range certificate.Extensions {
+		if certificate.Extensions[i].Id.Equal(asn1.ObjectIdentifier{1, 2, 3, 4}) {
+			sourceExtension = &certificate.Extensions[i]
+			break
+		}
+	}
+	for i := range cloned.Extensions {
+		if cloned.Extensions[i].Id.Equal(asn1.ObjectIdentifier{1, 2, 3, 4}) {
+			clonedExtension = &cloned.Extensions[i]
+			break
+		}
+	}
+	if sourceExtension == nil || clonedExtension == nil ||
+		len(sourceExtension.Value) == 0 || len(clonedExtension.Value) == 0 {
 		t.Fatalf("custom extension missing from parsed certificates: source=%#v clone=%#v", certificate.Extensions, cloned.Extensions)
 	}
-	if &certificate.Extensions[0].Value[0] == &cloned.Extensions[0].Value[0] ||
-		!reflect.DeepEqual(certificate.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) ||
-		!reflect.DeepEqual(cloned.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
+	if &sourceExtension.Value[0] == &clonedExtension.Value[0] ||
+		!reflect.DeepEqual(sourceExtension.Id, asn1.ObjectIdentifier{1, 2, 3, 4}) ||
+		!reflect.DeepEqual(clonedExtension.Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
 		t.Fatal("parsed extension fields were not retained independently")
 	}
 	clonedX := new(big.Int).Set(clonedKey.X)
@@ -16740,15 +16754,15 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 	certificate.DNSNames[0] = "mutated.example"
 	certificate.Subject.Organization[0] = "mutated organization"
 	sourceKey.X.SetInt64(999)
-	certificate.Extensions[0].Value[0] ^= 0xff
-	certificate.Extensions[0].Id[0]++
+	sourceExtension.Value[0] ^= 0xff
+	sourceExtension.Id[0]++
 	if !bytes.Equal(cloned.Raw, der) ||
 		cloned.SerialNumber.Int64() != 101 ||
 		cloned.DNSNames[0] != "snapshot.example" ||
 		cloned.Subject.Organization[0] != "snapshot test" ||
 		clonedKey.X.Cmp(clonedX) != 0 ||
-		!bytes.Equal(cloned.Extensions[0].Value, []byte{0x05, 0x00}) ||
-		!reflect.DeepEqual(cloned.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
+		!bytes.Equal(clonedExtension.Value, []byte{0x05, 0x00}) ||
+		!reflect.DeepEqual(clonedExtension.Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
 		t.Fatal("parsed snapshot changed after source certificate mutation")
 	}
 }
