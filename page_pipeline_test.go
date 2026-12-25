@@ -7967,9 +7967,10 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	// Wait for the actual DOMContentLoaded listener, not merely entry into the
 	// deferred script executor, before releasing the async response. This proves
 	// the lifecycle event does not wait for async fetch completion.
-	dclDeadline := time.Now().Add(3 * time.Second)
+	dclCtx, cancelDCLCheck := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancelDCLCheck()
 	for {
-		value, checkErr := candidate.runtimeOwner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		value, checkErr := candidate.runtimeOwner.do(dclCtx, func(runtime *headlessjs.Runtime) (any, error) {
 			result, runErr := runtime.RunString(`globalThis.domContentLoadedReached === true`)
 			if runErr != nil {
 				return nil, runErr
@@ -7982,8 +7983,8 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		if value.(bool) {
 			break
 		}
-		if time.Now().After(dclDeadline) {
-			t.Fatal("DOMContentLoaded was blocked by the pending async fetch")
+		if dclCtx.Err() != nil {
+			t.Fatalf("DOMContentLoaded was blocked by the pending async fetch: %v", dclCtx.Err())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -8000,9 +8001,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	}
 	// Fetch completion is reported by the fetcher before the worker has
 	// necessarily handed the result to the navigation goroutine. Keep the slow
-	// response blocked until the fast script has actually entered execution;
-	// this makes the intended completion-order assertion independent of worker
-	// scheduling between Fetch returning and result publication.
+	// response blocked until the fast script and its task checkpoint have
+	// completed; this makes the completion-order assertion independent of
+	// worker scheduling between Fetch returning and result publication.
 	select {
 	case <-fastExecuted:
 	case err := <-executionDone:
