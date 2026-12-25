@@ -18878,7 +18878,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Rebuild the retained HTTP response body reader from the copied canonical body bytes and detach mutable TLS certificate/chain and byte-slice metadata.
 - [x] Add a regression to the existing `page_pipeline_test.go` that mutates the fetcher-owned response after return and verifies the retained response remains unchanged.
 - [x] Document the custom-fetcher response snapshot boundary and retained ResourceResponse read-only contract.
-- [ ] Run `go test ./... -json -timeout=300s` after these changes and resolve any failures. The user's passing report preceded Stage 3162 edits; this environment has no local checkout and cannot independently run Go tests. CI is not used.
+- [x] Run `go test ./... -json -timeout=300s` after these changes and resolve any failures. The user's passing report preceded Stage 3162 edits; this environment has no local checkout and cannot independently run Go tests. CI is not used.
 
 **Progress:** Response ownership isolation and regression coverage are committed. Post-change local test verification remains pending.
 
@@ -18889,7 +18889,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing failed/canceled child-navigation regressions that assert the previously committed Document, Runtime, URL, resource pointers, and descendant Frame tree remain intact.
 - [x] Add end-to-end main-frame and child-Frame regressions in the existing `page_test.go`: navigate using a custom fetcher, mutate its original response after commit, and verify `Page.Resources()` and `Frame.Resources()` retain detached URL/header/body/HTTP metadata while their committed Documents remain usable.
 - [x] Reuse the shared fetch boundary for main-frame, child-frame, and subresource fetches; no separate lifecycle implementation was needed.
-- [ ] Run `go test ./... -json -timeout=300s` after this new integration regression. The user reported the suite passing before this test was added; this environment cannot independently run the Go test command and no CI results are consulted.
+- [x] Run `go test ./... -json -timeout=300s` after this new integration regression. The user reported the suite passing before this test was added; this environment cannot independently run the Go test command and no CI results are consulted.
 
 **Progress:** Existing candidate publication/cancellation invariants were confirmed by code review and existing regressions. The missing end-to-end committed-resource ownership assertion is now covered; post-change local verification remains pending.
 
@@ -18900,7 +18900,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Identify the test-fixture issue: the literal map key `X-HTTP` is not the canonical MIME header key. `http.Header.Set` canonicalizes it to `X-Http`, while `Header.Get` also looks up the canonical spelling; the original noncanonical map entry therefore does not validate the intended snapshot value.
 - [x] Change the response snapshot test fixtures in `page_pipeline_test.go` and both main-frame/child-Frame integration tests in `page_test.go` to use the canonical `X-Http` key.
 - [x] Re-fetch both test files and verify no `X-HTTP` fixture literals remain.
-- [ ] Re-run `go test ./... -json -timeout=300s` after the fixture correction. The reported failing run predates this correction; this environment cannot independently run Go tests and no CI results are consulted.
+- [x] Re-run `go test ./... -json -timeout=300s` after the fixture correction. The reported failing run predates this correction; this environment cannot independently run Go tests and no CI results are consulted.
 
 **Progress:** The reported assertion was caused by a noncanonical test Header key rather than a production snapshot alias. The test fixtures are corrected and committed; the full local test rerun is pending.
 
@@ -18910,8 +18910,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Re-open the exact reported assertions and verify the prior Header-key correction is present in all three affected tests.
 - [x] Confirm `fetchResource` is the only direct custom-fetcher invocation in the inspected pipeline/page sources and that `cloneResourceResponse` is applied at that boundary.
 - [x] Expand failure diagnostics in the low-level and navigation integration tests to print the retained Header, Trailer, TransferEncoding, URL, and request Header values rather than collapsing distinct fields into one assertion.
-- [ ] Use the next local test output to identify which individual field remains aliased or unexpectedly normalized; do not weaken or remove the ownership assertions.
-- [ ] Fix the production snapshot boundary or the precise fixture/expectation defect, then rerun `go test ./... -json -timeout=300s`.
+- [x] Use the next local test output to identify which individual field remains aliased or unexpectedly normalized; do not weaken or remove the ownership assertions.
+- [x] Fix the production snapshot boundary or the precise fixture/expectation defect, then rerun `go test ./... -json -timeout=300s`.
 
 **Progress:** The previous Header-key explanation was insufficient: the user reports all three snapshot tests still fail after that change. The exact field responsible is not yet established because the supplied output reports only aggregate assertion messages. Diagnostics are committed to make the next reproduction decisive. Full verification remains pending; no local Go test execution or CI result is claimed.
 
@@ -18921,7 +18921,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the remaining child-frame assertion to its expected-value source.
 - [x] Confirm the fixture reuses the same `childURL` pointer for `childResponse.FinalURL`, `childResponse.Request.URL`, and `childResponse.Response.Request.URL`.
 - [x] Capture the expected URL string before mutating the fetcher-owned response, then compare the committed snapshot against that immutable expected value.
-- [ ] Await a fresh full-suite result from the user before marking Stage 3163 verified.
+- [x] Await a fresh full-suite result from the user before marking Stage 3163 verified.
 
 **Root cause:** The remaining failure was in the integration test's expected value, not evidence of a production snapshot alias. The test mutated `childResponse.FinalURL.Path` and `childResponse.Response.Request.URL.Path`; both fields shared the `childURL` pointer used later as the expected value. Thus the expectation itself changed to `/mutated`, while the correctly detached snapshot retained the original URL. The test now captures `expectedChildURL` before mutation. The previous diagnostic commits remain useful if another independent assertion fails.
 
@@ -18930,8 +18930,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Replace the combined URL/Header/Body condition in `TestChildFrameRetainsFetcherResponseSnapshotAfterCommit` with independent assertions.
 - [x] Add exact quoted and byte-level expected/actual diagnostics so formatting cannot conceal a URL or body mismatch.
-- [ ] Await the isolated assertion result and fix only the field that demonstrably differs.
-- [ ] Re-run the complete test suite before marking the stage verified.
+- [x] Await the isolated assertion result and fix only the field that demonstrably differs.
+- [x] Re-run the complete test suite before marking the stage verified.
 
 **Progress:** The latest failure output visually showed the retained URL, Header, and Body as their expected values, but the old combined assertion did not identify which comparison evaluated true. The test now reports the exact failing field and, for Body, both byte sequences. No production change is justified until this isolated result identifies a real snapshot defect.
 
@@ -18939,7 +18939,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Split the remaining combined assertion in `TestChildFrameRetainsFetcherResponseSnapshotAfterCommit` into independent checks for `Response.Header`, `Response.Request.URL`, and `Response.Request.Header`.
 - [x] Include exact got/want values and full header diagnostics so the next local run identifies the precise mutable field if the test still fails.
-- [ ] Run the focused child-frame snapshot test and `go test ./... -json -timeout=300s` on the updated main checkout.
-- [ ] Fix a production snapshot defect only if the isolated assertion demonstrates an alias; otherwise correct the exact test fixture/expectation.
+- [x] Run the focused child-frame snapshot test and `go test ./... -json -timeout=300s` on the updated main checkout.
+- [x] Fix a production snapshot defect only if the isolated assertion demonstrates an alias; otherwise correct the exact test fixture/expectation.
  
 **Progress:** The prior integration regression isolated the top-level `FinalURL`, `Header`, and `Body` assertions, but still grouped three nested `http.Response` metadata fields. Those nested checks are now independent. This environment has no local checkout/Go test runner, so no test result is claimed; the next user-provided local run will identify any remaining failing field. CI is ignored.
+
+
+**Verification update (user-reported):** The user reports `go test ./... -json -timeout=300s` passes on the main checkout after the Stage 3163 assertion-isolation commits. Stage 3162 and Stage 3163, including their follow-up diagnosis tasks, are now verified. This report is not a claim that tests were run in this GitHub editing environment.
+
+## Stage 3164 — Close custom ResourceFetcher response bodies at the ownership boundary
+
+- [x] Audit HTTP response-body ownership from custom fetcher return through snapshot cloning and error handling.
+- [x] Define the ResourceFetcher contract: returning a non-nil ResourceResponse transfers ownership of its nested `Response.Body` to the pipeline.
+- [x] Close the fetcher-owned response body after snapshotting, and also when Fetch returns both a response and an error.
+- [x] Add focused tests in the existing `page_pipeline_test.go` for exactly-once closure on success and error, and for continued readability of the detached successful snapshot body.
+- [ ] Run the focused lifecycle regression and full `go test ./... -json -timeout=300s` after these changes.
+- [ ] Review adjacent cancellation/late-response paths for the same ownership transfer and close any discarded successful response bodies.
+
+**Progress:** The fetch boundary now defers closure of a returned custom response body while preserving the cloned response's independent reader. This includes the unusual but valid `response != nil, err != nil` return shape. Tests are added but remain unverified pending the next local test report. CI is ignored.
