@@ -457,6 +457,10 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 			if !budget.Reserve(int64(n)) { return nil, fmt.Errorf("%w: navigation resource byte budget exceeded", errResourceBudgetExceeded) }
 			body = append(body, buffer[:n]...)
 		}
+		// A body reader may report its own error after the request context is
+		// canceled. Preserve accounting for bytes already consumed, but let
+		// cancellation determine the fetch result.
+		if err := ctx.Err(); err != nil { return nil, err }
 		if readErr == io.EOF { break }
 		if readErr != nil { return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, readErr) }
 		if n == 0 { return nil, io.ErrNoProgress }
