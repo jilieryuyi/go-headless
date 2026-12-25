@@ -21759,6 +21759,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Verify a fresh notification after consumption wakes the next waiter.
 - [ ] Run the focused test repeatedly and the full local Go test suite.
 
-**Progress:** 0%. This stage defines the capacity-one wake channel's observable contract: bursts of notifications may coalesce, but a notification issued after consumption must remain deliverable.
+**Progress:** 75%. Commit `5b8d19c` adds `TestBrowserEventLoopRuntimeNotificationsCoalesce` to the existing `javascript_test.go`. It verifies three notifications coalesce into one consumable signal, leaves no stale signal after consumption, and confirms a fresh notification is delivered. The test is committed but has not yet been independently run in this session.
 
 **Acceptance:** Repeated pre-consumption notifications yield one wake; the signal is not duplicated, and a subsequent notification is independently delivered. Focused repeated and full local Go tests pass.
