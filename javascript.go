@@ -274,6 +274,8 @@ func (l *browserEventLoop) close() {
 	l.runRuntimeJobs = nil
 	if l.runtime != nil {
 		l.runtime.SetJobQueueAfterJob(nil)
+		l.runtime.SetJobQueueNotifier(nil)
+		l.runtime.SetPromiseRejectionTracker(nil)
 		l.runtime = nil
 	}
 	if l.timers != nil { l.timers.pending = nil; l.timers = nil }
