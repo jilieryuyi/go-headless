@@ -1218,7 +1218,16 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			f.documentGeneration++
 		}
 		committedGeneration = f.documentGeneration
+		previousDocument := f.document
+		if previousDocument != nil && previousDocument != doc {
+			previousDocument.setMutationObserver(nil)
+		}
 		f.document = doc
+		// Child Documents need the same structural mutation hook as the
+		// main Page Document. Keep it separate from Runtime notifications:
+		// iframe insertion/removal must reconcile even while the child
+		// Runtime owner is executing and its change delivery is deferred.
+		doc.setMutationObserver(func() { page.reconcileFrameTreeAfterDOMMutation(doc) })
 		// net/http may normalize an authority-only request URL by adding
 		// the implicit root path "/". Preserve the caller-visible URL spelling
 		// when the effective response URL differs only by that default path;
