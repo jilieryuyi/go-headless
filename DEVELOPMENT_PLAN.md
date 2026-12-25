@@ -8853,3 +8853,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User reports `go test ./... -json -timeout=300s` passing after this Stage 3080 change; record as user-reported local validation. Ignore all CI results.
 
 **Progress:** 75%. The redirected main Frame stylesheet cancellation regression is committed and included in the user-reported passing full suite. Focused `-count=25` repetition remains pending.
+
+
+## Stage 3081 — Verify Page.Close cancels redirected main Frame CSS background images (2026-12-25)
+
+- [x] Review Page.Close CSS background image coverage: nested Frame CSS background images are covered, but a redirected CSS background image during main Frame navigation was not directly covered.
+- [x] Add `TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapshot` beside related Page.Close navigation tests in the existing `page_test.go`; no new test file.
+- [x] Block the final redirected image endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the committed Page Document/URL, and retirement/clearing of its Runtime owner.
+- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapshot$' -count=25 -timeout=300s`).
+- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3081 change and record the local result. Ignore all CI results.
+
+**Progress:** 50%. The redirected main Frame CSS background image cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
