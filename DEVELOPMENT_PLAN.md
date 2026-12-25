@@ -22555,12 +22555,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3454 — Preserve remaining Promise jobs when a Promise job panics
 
-- [ ] Add a regression in the existing JavaScript Runtime job tests where a Promise job panics while later Promise jobs and async completions are already queued.
+- [x] Add a regression in the existing JavaScript Runtime job tests where a Promise job panics while later Promise jobs and async completions are already queued.
 - [ ] Verify the active detached Promise batch follows the established panic contract without silently losing unexecuted work.
 - [ ] Verify queued async completions and reentrant Promise work remain drainable in their specified phase order after recovery.
 - [ ] Verify the Runtime accepts a subsequent JavaScript turn after the panic has been observed and the retained work has drained.
-- [ ] Run focused Runtime job tests and the full local Go test suite.
+- [ ] Run focused Runtime job tests and the full local Go test suite on the revision containing this regression.
 
-**Progress:** 0%. The preceding stages cover panic retention for async completions and interruption retention across Promise/async phase boundaries. This stage checks the complementary Promise-job panic boundary and Runtime reuse. Keep tests in the existing module-level JavaScript Runtime test file; no new test file. No CI result is used.
+**Status:** IN_PROGRESS
+
+**Progress:** 20%. Commit 50414cd adds `TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse` to the existing `js/runtime_interrupt_test.go`. It checks propagation of the original panic, retention of the detached Promise batch tail, async-before-Promise recovery ordering, reentrant Promise retention, and subsequent Runtime reuse. The user reports that `go test ./... -json -timeout=300s` passes on the baseline before this regression was added; the new regression has not yet been independently executed. Production `RunJobs` already contains panic recovery logic that requeues the detached tail ahead of reentrant Promise jobs, so this stage currently adds missing coverage rather than changing that implementation. No CI result is used.
 
 **Acceptance:** A panic from a Promise job is observable, does not silently discard later queued work, preserves documented queue ordering, and leaves the Runtime reusable after recovery.
