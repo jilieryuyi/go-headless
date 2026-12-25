@@ -23745,11 +23745,19 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
-			<-releaseExternalScript
+			select {
+			case <-releaseExternalScript:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `throw new Error("great-grandchild ancestor external script failure")`)
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
-			<-releaseGreatGrandchild
+			select {
+			case <-releaseGreatGrandchild:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild remains committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
