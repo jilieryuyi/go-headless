@@ -1,6 +1,7 @@
 package headlessjs
 
 import (
+	"sync"
 	"testing"
 	"time"
 )
@@ -109,6 +110,68 @@ func TestRuntimeInterruptEscapesJavaScriptTryCatch(t *testing.T) {
 	value, err := runtime.RunString("40 + 2")
 	if err != nil {
 		t.Fatalf("Runtime was not reusable after interrupted try/catch: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
+
+
+func TestRuntimeConcurrentInterruptsReportLatestReason(t *testing.T) {
+	runtime := New()
+	started := make(chan struct{})
+	release := make(chan struct{})
+	if err := runtime.Set("blockBeforeLoop", func() {
+		close(started)
+		<-release
+	}); err != nil {
+		t.Fatalf("set blocking callback: %v", err)
+	}
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := runtime.RunString("blockBeforeLoop(); for (;;) {}")
+		result <- err
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		close(release)
+		t.Fatal("JavaScript did not enter the blocking host callback")
+	}
+
+	const callers = 8
+	var wg sync.WaitGroup
+	wg.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func(i int) {
+			defer wg.Done()
+			runtime.Interrupt(i)
+		}(i)
+	}
+	wg.Wait()
+
+	const finalReason = "final interruption"
+	runtime.Interrupt(finalReason)
+	close(release)
+
+	select {
+	case err := <-result:
+		interrupted, ok := err.(*InterruptedError)
+		if !ok {
+			t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
+		}
+		if got := interrupted.Value(); got != finalReason {
+			t.Fatalf("interruption value = %#v, want %q", got, finalReason)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("RunString did not return after concurrent interruptions")
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after concurrent interruption: %v", err)
 	}
 	if got := value.Export(); got != int64(42) && got != 42 {
 		t.Fatalf("post-interruption result = %#v, want 42", got)
