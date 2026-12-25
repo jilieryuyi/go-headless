@@ -20221,8 +20221,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the committed child Document contain a failed-image resource error.
 - [x] Trigger a connection reset while fetching the candidate Document's external script.
 - [x] Assert the previous committed resource-error object and caller-held snapshot remain unchanged.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The regression extension is committed as `e7ecc67`. It closes a coverage gap in the existing external-script transport-failure test: previously the committed error snapshot was empty and only Document/runtime preservation was asserted.
+**Status:** COMPLETED (100%). The user reported a passing full-suite run after the external-script transport-failure regression was committed.
+
+**Commit:** `e7ecc67` (child resource-error retention after external-script transport failure).
 
 **Acceptance:** Failure to fetch an external script during a child Frame candidate navigation cannot clear or replace its prior committed resource-error snapshot.
+
+
+## Stage 3268 — Preserve child resource-error snapshots after Page.Close
+
+- [x] Extend the existing `TestChildFrameNavigationDoesNotCommitAfterPageClose` in `page_test.go`; do not add a test file.
+- [x] Establish a committed child Document containing a real failed-image resource error.
+- [x] Close the owning Page while a candidate child navigation is blocked in script execution.
+- [x] Assert the detached child Frame retains the original resource-error object and caller-held snapshot.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression extension is committed as `518788a`. It complements the existing Page-close navigation test by checking the non-empty committed child resource-error snapshot across Page.Close and candidate retirement.
+
+**Acceptance:** Closing a Page while a child candidate navigation is in flight does not clear or replace the last committed resource-error snapshot on the retained detached Frame handle.
