@@ -87,7 +87,11 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		if r.URL.Path == "/parent" {
-			_, _ = io.WriteString(w, "<!doctype html><html><body><p>parent</p></body></html>")
+			// Keep the previously committed Page snapshot non-empty while the
+			// concurrent Page readers start. Otherwise those readers can
+			// legitimately observe the clean setup Document before the first
+			// stress navigation commits.
+			_, _ = io.WriteString(w, "<!doctype html><html><body><img src=\"/missing.png\" width=\"1\" height=\"1\"><p>parent</p></body></html>")
 			return
 		}
 		if r.URL.Path == "/missing.png" {
@@ -108,6 +112,9 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent navigation: %v", err)
+	}
+	if got := page.ResourceErrors(); len(got) == 0 || got[0] == nil {
+		t.Fatalf("parent setup resource errors = %v, want a committed missing-image error before concurrent readers start", got)
 	}
 	iframe, err := page.Document().CreateElement("iframe")
 	if err != nil { t.Fatal(err) }
