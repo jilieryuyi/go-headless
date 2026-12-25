@@ -226,3 +226,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - `Page.Eval` remains an explicit host evaluation API: its thrown exception is returned to the caller and is not automatically converted into a Window global error event. The new global reporting behavior is scoped to classic scripts executed as browser parser tasks.
 - Source URL/inline ordinal is currently attached to the diagnostic message; accurate filename, line and column fields require preserving source metadata from the JavaScript engine and are still outstanding.
+
+
+## Stage 3591 implementation refinement — 2026-12-26
+
+- Narrowed recoverable exception conversion to the built-in `headlessJSScriptExecutor`. Errors returned by injected/custom ScriptExecutor implementations remain fatal, preserving host-side failure and navigation-cancellation contracts.
+- Candidate script diagnostics now append only after successful JavaScript execution; a script that threw is still marked as attempted in the parser session to prevent accidental re-execution.
+- Validation remains pending for the current Stage 3591 head.
