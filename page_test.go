@@ -16731,7 +16731,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	default:
 	}
 
-	child.navigation.mu.Unlock()
+	grandchild.navigation.mu.Unlock()
 	for name, result := range map[string]<-chan error{
 		"first Page.Close": firstClose,
 		"second Page.Close": secondClose,
