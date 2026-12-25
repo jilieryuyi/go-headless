@@ -1316,6 +1316,30 @@ func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 }
 
 
+func TestImageResourceSettersIgnoreNilInputs(t *testing.T) {
+	doc := newDocument()
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "img"}
+	decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+
+	doc.setImageResource(nil, decoded)
+	doc.setImageResource(node, nil)
+	doc.setImageResource(nil, nil)
+	doc.setBackgroundImageResource(nil, decoded)
+	doc.setBackgroundImageResource(node, nil)
+	doc.setBackgroundImageResource(nil, nil)
+
+	var nilDoc *Document
+	nilDoc.setImageResource(node, decoded)
+	nilDoc.setBackgroundImageResource(node, decoded)
+
+	if got := len(doc.imageResourcesSnapshot()); got != 0 {
+		t.Fatalf("image resources after nil setter inputs = %d, want 0", got)
+	}
+	if got := len(doc.backgroundImageResourcesSnapshot()); got != 0 {
+		t.Fatalf("background image resources after nil setter inputs = %d, want 0", got)
+	}
+}
+
 func TestStylesheetSettersClearPreviousBaseURL(t *testing.T) {
 	doc := newDocument()
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "link"}
