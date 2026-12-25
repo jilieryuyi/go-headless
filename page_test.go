@@ -32238,7 +32238,7 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 	winningResources := page.Resources()
 	winningPaths := make(map[string]bool, len(winningResources))
 	for _, resource := range winningResources {
-		if resource == nil || resource.Request == nil || resource.Request.URL == nil {
+		if resource == nil || resource.Request.URL == nil {
 			t.Fatalf("winning navigation contains an incomplete resource: %#v", resource)
 		}
 		winningPaths[resource.Request.URL.Path] = true
@@ -32330,7 +32330,7 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 	winningResources := child.Resources()
 	winningPaths := make(map[string]bool, len(winningResources))
 	for _, resource := range winningResources {
-		if resource == nil || resource.Request == nil || resource.Request.URL == nil {
+		if resource == nil || resource.Request.URL == nil {
 			t.Fatalf("winning child navigation contains an incomplete resource: %#v", resource)
 		}
 		winningPaths[resource.Request.URL.Path] = true
