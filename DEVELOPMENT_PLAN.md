@@ -8572,8 +8572,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3057 — Verify ancestor replacement cancels redirected nested descendant CSS background-image requests (2026-12-25)
 
 - [x] Review Stage 3056 coverage: it proves cancellation of a directly blocked CSS background-image request, but does not exercise cancellation after the resource responds with an HTTP redirect.
-- [ ] Add `TestChildFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage` beside the existing nested descendant replacement cancellation tests in `page_test.go`; do not create a new test file.
-- [ ] Serve the CSS background image through a redirect to a blocked endpoint; replace the ancestor Frame and assert the redirected request and descendant navigation stop, the committed Document/URL snapshot remains unchanged, the prior Runtime retires, and the Frame detaches.
+- [x] Add `TestChildFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage` beside the existing nested descendant replacement cancellation tests in `page_test.go`; no new test file.
+- [x] Serve the CSS background image through an HTTP redirect to a blocked endpoint; replace the ancestor Frame and assert the redirected request and descendant navigation stop, the committed Document/URL snapshot remains unchanged, the prior Runtime retires, and the Frame detaches.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
 
-**Progress:** 25%. The redirect-specific coverage gap and regression acceptance criteria are defined; implementation and validation remain pending.
+**Progress:** 70%. The colocated redirect regression is committed to `main`; it covers cancellation after redirect, navigation termination, snapshot preservation, Runtime retirement, and Frame detachment. Focused and full local validation remain pending.
