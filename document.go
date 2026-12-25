@@ -78,6 +78,8 @@ func (d *Document) setParsedStylesheet(node *xhtml.Node, rules []cssRule, baseUR
 	if baseURL != nil {
 		if d.stylesheetBaseURLs == nil { d.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
 		d.stylesheetBaseURLs[node] = cloneURL(baseURL)
+	} else {
+		delete(d.stylesheetBaseURLs, node)
 	}
 }
 
