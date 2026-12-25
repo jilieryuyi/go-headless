@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"net/url"
 	"fmt"
 	"reflect"
 	"strings"
@@ -31777,7 +31778,14 @@ func TestChangingStylesheetLinkRelInvalidatesCachedResources(t *testing.T) {
 	if link == nil {
 		t.Fatal("external stylesheet link was not found")
 	}
-	doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), nil)
+	doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), &url.URL{Scheme: "https", Host: "example.test", Path: "/theme.css"})
+	doc.resourceMu.RLock()
+	_, baseInitiallyCached := doc.stylesheetBaseURLs[link.node]
+	doc.resourceMu.RUnlock()
+	if !baseInitiallyCached {
+		t.Fatal("external stylesheet base URL was not cached before mutation")
+	}
+
 	style, err := doc.ComputedStyle("#target")
 	if err != nil {
 		t.Fatal(err)
@@ -31818,8 +31826,15 @@ func TestRemovingStylesheetLinkAttributesInvalidatesCachedResources(t *testing.T
 			if link == nil {
 				t.Fatal("external stylesheet link was not found")
 			}
-			doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), nil)
-			style, err := doc.ComputedStyle("#target")
+			doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), &url.URL{Scheme: "https", Host: "example.test", Path: "/theme.css"})
+			doc.resourceMu.RLock()
+	_, baseInitiallyCached := doc.stylesheetBaseURLs[link.node]
+	doc.resourceMu.RUnlock()
+	if !baseInitiallyCached {
+		t.Fatal("external stylesheet base URL was not cached before mutation")
+	}
+
+	style, err := doc.ComputedStyle("#target")
 			if err != nil {
 				t.Fatal(err)
 			}
