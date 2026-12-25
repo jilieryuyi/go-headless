@@ -8983,9 +8983,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3093 — Audit Page.Close cancellation when one concurrent Frame navigation fails before close (2026-12-25)
 
-- [ ] Review existing tests for concurrent main/child document navigations where one request fails or its redirect fails while the other remains in flight.
-- [ ] Check whether the remaining in-flight request is still canceled by `Page.Close`, both navigation calls return, and committed snapshots and Runtime owners are handled consistently.
-- [ ] Add a focused regression to the existing `page_test.go` only if this lifecycle ordering is not already covered; avoid production changes unless a concrete defect is found.
+- [x] Audited `page_test.go`: failure/redirect-loop preservation tests exist for individual navigations, and concurrent close tests cover active direct/redirected requests, but no test coordinates one Frame's redirect failure with the other Frame's still-active document request.
+- [ ] Add a controlled two-Frame regression for both failure orderings (main redirect failure while child remains active, and child redirect failure while main remains active); verify the surviving request is canceled by `Page.Close`, snapshots remain committed, and Runtime owners retire.
+- [ ] Implement the focused regression in the existing `page_test.go`; avoid production changes unless a concrete defect is found.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 25%. Coverage audit is complete and identified a missing failure-vs-active concurrent Frame ordering; regression implementation remains.
+
+
+## Stage 3094 — Add concurrent Frame redirect-failure cancellation regression (2026-12-25)
+
+- [ ] Add focused coverage for a main-Frame redirect failure while a child-Frame document request remains active, and the inverse ordering.
+- [ ] Assert the failed navigation returns its redirect error, `Page.Close` cancels the other active request, and committed snapshots/Runtime cleanup remain correct.
+- [ ] Record the user's local `go test ./... -json -timeout=300s` result after the change. Ignore all CI results.
+
+**Progress:** 0%. Awaiting regression implementation.
