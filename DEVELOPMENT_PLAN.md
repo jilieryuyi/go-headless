@@ -23696,10 +23696,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Remove wall-clock delay assumptions from the regression by gating the defer response until all four async fetches have reserved their bodies.
 - [x] Improve the failure diagnostic to list the exact committed resource paths.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after the test hardening change.
+- [x] Run `go test ./... -json -timeout=300s` after the test hardening change; the user reports all tests pass on the revised Stage 3525 revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Commit `42c76dd` changes the existing regression in `page_pipeline_test.go` to use explicit fetch-release channels and wait for all four async fetch reservations before allowing the defer response to complete. This removes the prior 5–120 ms scheduling assumption and makes the intended aggregate-budget boundary deterministic. The user reported a full-suite failure at this test on the preceding revision; the updated test has not yet been executed. CI results are excluded.
+**Progress:** 75%. Commit `42c76dd` changes the existing regression in `page_pipeline_test.go` to use explicit fetch-release channels and wait for all four async fetches to complete before allowing the defer response to complete. This removes the prior 5–120 ms scheduling assumption and makes the intended aggregate-budget boundary deterministic. The user reports the full Go suite passes on the revised Stage 3525 revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The test must consistently commit exactly the four async resources, reject the defer resource with `errResourceBudgetExceeded`, and identify committed paths in any failure. The focused repeated-run test and full Go suite must pass. CI results are excluded.
