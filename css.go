@@ -88,6 +88,8 @@ func isInheritedCSSProperty(property string) bool {
 
 // ComputedStyle returns the computed style of the first element matching selector.
 // Styles are collected from embedded style elements and the element's style attribute.
+// Because Document has no viewport, viewport-dependent @media rules are excluded;
+// use Layout with explicit viewport dimensions to evaluate those rules.
 func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 	if d == nil || d.root == nil { return ComputedStyle{}, errors.New("goheadless: document is not initialized") }
 	node := findCSSMatch(d.root, trimCSSWhitespace(selector))
