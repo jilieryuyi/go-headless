@@ -16955,6 +16955,67 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 }
 
 
+func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	childDocument := child.Document()
+	if childDocument == nil || len(child.Children()) != 1 {
+		t.Fatal("child Document or nested Frame was not committed")
+	}
+
+	// Capture the callback as if a mutation had already copied it from the
+	// Document observer slot. Invoke it only after Close has published closed
+	// and detached the Frame tree.
+	childDocument.observerMu.RLock()
+	staleObserver := childDocument.mutationObserver
+	childDocument.observerMu.RUnlock()
+	if staleObserver == nil {
+		t.Fatal("committed child Document has no structural mutation observer")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	if !child.IsDetached() || len(page.MainFrame().Children()) != 0 {
+		t.Fatal("Page.Close did not detach and clear the child Frame tree")
+	}
+
+	staleObserver()
+
+	if !child.IsDetached() || len(child.Children()) != 0 {
+		t.Fatal("captured child mutation observer changed the detached Frame tree after Page.Close")
+	}
+	if got := len(page.MainFrame().Children()); got != 0 {
+		t.Fatalf("captured child mutation observer republished %d Frames after Page.Close", got)
+	}
+}
+
+
 // TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement verifies that
 // repeated Close callers join the first teardown until nested Frame Runtime
 // owners have actually exited.
