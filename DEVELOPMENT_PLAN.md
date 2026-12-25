@@ -20161,8 +20161,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reinsert the same iframe owner element after detach and assert reconciliation creates a distinct, attached Frame handle.
 - [x] Verify the new Frame starts without inheriting the retired Frame's committed resource-error snapshot.
 - [x] Navigate the reinserted Frame successfully and verify its clean snapshot does not alter the retired Frame's retained error.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual result. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The expanded regression is committed as `a2c2c41`. Static inspection confirms the test exercises the public DOM removal/reinsertion path and then commits a clean navigation in the newly reconciled Frame. The latest extension has not yet been covered by a reported test run.
+**Status:** COMPLETED (100%). The user reported a passing full-suite run after the reinsertion regression was committed.
+
+**Commit:** `a2c2c41` (iframe reinsertion snapshot-isolation regression).
 
 **Acceptance:** Reinserting an iframe creates an independent Frame lifecycle: the new Frame's resource-error state starts clean and subsequent commits cannot mutate the retired Frame's historical snapshot.
+
+
+## Stage 3264 — Retain descendant resource errors across ancestor replacement
+
+- [x] Extend the existing late-parser-executor/ancestor-replacement regression in `page_test.go`; do not add a test file.
+- [x] Commit a descendant Document containing a failed image request before starting a superseded descendant navigation.
+- [x] Replace the ancestor Frame while the descendant candidate parser executor is blocked and deliberately ignores cancellation.
+- [x] Assert the detached descendant retains the exact committed resource-error value and the caller-held snapshot remains unchanged.
+- [ ] Run the focused regression (preferably with `-race -count=20`) and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression extension is committed as `cd84b4f`. It covers a distinct boundary: ancestor navigation retires the descendant Frame while its own candidate is still executing, and the candidate must not replace either the committed Document or its resource-error snapshot. The new extension is not yet covered by a reported test run.
+
+**Acceptance:** An ancestor Frame replacement cannot discard or mutate the detached descendant's last committed resource-error snapshot, even when a canceled descendant parser executor later returns success.
