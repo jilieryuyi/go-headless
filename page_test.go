@@ -29713,3 +29713,111 @@ func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T
 		t.Error("Page.Close did not detach the full descendant Frame tree")
 	}
 }
+
+
+func TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/great-grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>stable</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+	greatGrandchild := grandchild.Children()[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("great-grandchild Navigate: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
+	lockHeld := make(chan struct{})
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		// Hold the deepest Frame's navigation mutex at the final commit boundary.
+		greatGrandchild.navigation.mu.Lock()
+		close(lockHeld)
+		return nil
+	})
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-lockHeld:
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild parser script did not reach the commit-lock boundary")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	deadline := time.After(3 * time.Second)
+	for !page.isClosed() {
+		select {
+		case <-deadline:
+			greatGrandchild.navigation.mu.Unlock()
+			t.Fatal("Page.Close did not mark the Page closed while great-grandchild commit lock was held")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	greatGrandchild.navigation.mu.Unlock()
+
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("great-grandchild navigation succeeded after Page.Close at the commit boundary")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not finish after Page.Close released the commit lock")
+	}
+	select {
+	case err := <-closeResult:
+		if err != nil { t.Fatalf("Page.Close: %v", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish after the commit lock was released")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Error("Page.Close changed main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Error("Page.Close changed child committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Error("Page.Close changed grandchild committed snapshot")
+	}
+	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
+		t.Error("Page.Close changed great-grandchild committed snapshot")
+	}
+	if !child.IsDetached() || !grandchild.IsDetached() || !greatGrandchild.IsDetached() {
+		t.Error("Page.Close did not detach the complete descendant Frame tree")
+	}
+}
