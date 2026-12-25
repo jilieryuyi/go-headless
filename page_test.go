@@ -36684,7 +36684,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 			generation: generation,
 			kind:       item.kind,
 			apply:      func(*headlessjs.Runtime, any, error) {},
-			discard: func(error) {
+			discard: func(discardErr error) {
 				if item.kind == "reentrant-panic" {
 					firstDiscard.Add(1)
 				}
