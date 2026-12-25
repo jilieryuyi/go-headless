@@ -16287,7 +16287,6 @@ func TestCloneCertificateSnapshotPreservesEmptyExtensionCollections(t *testing.T
 
 
 func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
-	emptyBytes := []byte{}
 	emptyIP := net.IP{}
 	emptyOID := asn1.ObjectIdentifier{}
 	emptyBitString := asn1.BitString{Bytes: []byte{}, BitLength: 0}
@@ -16306,7 +16305,6 @@ func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
 		{Type: asn1.ObjectIdentifier{1, 2, 10}, Value: asn1.BitString{Bytes: nil}},
 		{Type: asn1.ObjectIdentifier{1, 2, 11}, Value: asn1.RawValue{Bytes: nil, FullBytes: nil}},
 	}
-	_ = emptyBytes
 	cloned := cloneNameAttributes(attributes)
 	if cloned == nil || len(cloned) != len(attributes) {
 		t.Fatalf("cloneNameAttributes returned %#v", cloned)
