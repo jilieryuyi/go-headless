@@ -17990,6 +17990,71 @@ func TestCloneResourceResponsePreservesNestedRequestBodyWhenGetBodyFails(t *test
 	}
 }
 
+
+func TestCloneResourceResponsePreservesNestedMultipartFileHeaderBackingStore(t *testing.T) {
+	const payload = "multipart file snapshot payload"
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("upload", "sample.txt")
+	if err != nil {
+		t.Fatalf("create multipart file part: %v", err)
+	}
+	if _, err := io.WriteString(part, payload); err != nil {
+		t.Fatalf("write multipart file part: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close multipart writer: %v", err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "https://example.test/upload", bytes.NewReader(body.Bytes()))
+	request.Header.Set("Content-Type", writer.FormDataContentType())
+	if err := request.ParseMultipartForm(1); err != nil {
+		t.Fatalf("parse multipart request: %v", err)
+	}
+	defer request.MultipartForm.RemoveAll()
+	sourceFile := request.MultipartForm.File["upload"][0]
+	cloned := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: request},
+	})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil ||
+		cloned.Response.Request.MultipartForm == nil {
+		t.Fatal("cloned response is missing nested MultipartForm")
+	}
+	clonedFile := cloned.Response.Request.MultipartForm.File["upload"][0]
+	if clonedFile == nil || clonedFile == sourceFile {
+		t.Fatal("cloned MultipartForm must contain a detached FileHeader")
+	}
+	clonedHandle, err := clonedFile.Open()
+	if err != nil {
+		t.Fatalf("open cloned FileHeader: %v", err)
+	}
+	clonedPayload, err := io.ReadAll(clonedHandle)
+	if err != nil {
+		clonedHandle.Close()
+		t.Fatalf("read cloned FileHeader: %v", err)
+	}
+	if err := clonedHandle.Close(); err != nil {
+		t.Fatalf("close cloned FileHeader: %v", err)
+	}
+	if string(clonedPayload) != payload {
+		t.Fatalf("cloned multipart file content = %q, want %q", clonedPayload, payload)
+	}
+	sourceHandle, err := sourceFile.Open()
+	if err != nil {
+		t.Fatalf("open source FileHeader after closing clone: %v", err)
+	}
+	sourcePayload, err := io.ReadAll(sourceHandle)
+	if err != nil {
+		sourceHandle.Close()
+		t.Fatalf("read source FileHeader: %v", err)
+	}
+	if err := sourceHandle.Close(); err != nil {
+		t.Fatalf("close source FileHeader: %v", err)
+	}
+	if string(sourcePayload) != payload {
+		t.Fatalf("source multipart file content = %q, want %q", sourcePayload, payload)
+	}
+}
+
 func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing.T) {
 	nilRequest := cloneResourceResponse(&ResourceResponse{
 		Response: &http.Response{Request: nil},
