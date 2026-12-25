@@ -20000,12 +20000,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3252 — Stress resource-error snapshots under navigation supersession and shutdown
 
-- [ ] Trace and test overlapping main-frame navigations where an older candidate is superseded after collecting resource errors; assert only the winning commit publishes and caller-held prior snapshots remain stable.
-- [ ] Trace and test child-frame navigation supersession with a candidate that has collected resource errors before replacement.
-- [ ] Verify Page.Close during in-flight resource loading does not publish candidate errors after shutdown or mutate previously returned snapshots.
-- [ ] Add deterministic synchronization (channels/barriers, not sleeps) and extend existing Page/Frame test modules rather than creating a new test file.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+- [x] Trace main Page commit and child Frame commit publication guards: stale sequence, canceled context, closed Page, and detached Frame candidates return before resource-error assignment.
+- [x] Add a deterministic main-frame supersession test: stale candidate collects an image-load error, pauses at parser execution, and loses to a clean winner; the winner's snapshot and the caller-held prior snapshot remain correct.
+- [x] Add the equivalent child-frame supersession test with a candidate-owned resource error and a winning replacement.
+- [x] Add a Page.Close-during-image-load test proving shutdown preserves the previously committed error collection and caller-held slice.
+- [x] Use channel barriers and existing `page_test.go`; no new test file or sleep-based ordering.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` after these additions; record the actual local result. Ignore CI.
 
-**Status:** IN PROGRESS (20%). Initial source audit confirms the main Page commit rechecks the navigation sequence and context while holding the commit lock before publishing `candidate.resourceErrors`; child Frame commit similarly checks its per-Frame sequence, cancellation, and attachment before assigning `childResourceErrors`. `Page.Close` marks the Page closed and increments the main navigation sequence before canceling in-flight work, then retires child Frames. Existing tests already cover latest-intent main navigation, child-frame supersession, and Page.Close from request callbacks, but do not assert resource-error snapshot contents/ownership across those race paths. Next: extend those existing tests with deterministic barriers and explicit snapshot assertions.
+**Status:** IN PROGRESS (85%). Three deterministic regression tests are committed in the existing Page/Frame test module. They cover main-frame supersession after resource-error collection, child-frame supersession after resource-error collection, and Page.Close while a candidate resource request is in flight. The user reported the full suite passing before these newest tests were added; this environment has not executed the updated Go test suite, so final verification remains open.
+
+**Commit:** `428e501` (main/child supersession and Page.Close resource-error snapshot regression coverage).
 
 **Acceptance:** Across deterministic overlap and close scenarios, only the current successful navigation can publish resource-error snapshots; snapshots already returned to callers remain detached and unchanged.
