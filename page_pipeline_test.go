@@ -6685,6 +6685,43 @@ func TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled(t *test
 	}
 }
 
+func TestCommitFetchedScriptResourceDoesNotPublishAfterObserverCancels(t *testing.T) {
+	finalURL, err := url.Parse("https://example.test/observer-canceled-commit.js")
+	if err != nil { t.Fatal(err) }
+	request := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
+	fetched := &fetchedScriptResource{
+		resource: &ResourceResponse{
+			Request: ResourceRequest{URL: finalURL, Method: http.MethodGet},
+			FinalURL: finalURL, StatusCode: http.StatusOK,
+			Header: make(http.Header), Body: []byte("must-not-commit"),
+		},
+		finalURL: finalURL, request: request,
+		response: &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Request: request},
+	}
+	candidate, err := newNavigationCandidate(context.Background(), 3038)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var notifications atomic.Int32
+	_, _, commitErr := commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
+		func(*http.Request, *http.Response, []byte) {
+			notifications.Add(1)
+			cancel() // Model a request observer synchronously canceling navigation.
+		},
+		func(_ *url.URL, cause error) error { return cause },
+	)
+	if !errors.Is(commitErr, context.Canceled) {
+		t.Fatalf("commit error = %v, want context.Canceled", commitErr)
+	}
+	if got := notifications.Load(); got != 1 {
+		t.Fatalf("request notifications = %d, want exactly one observer delivery", got)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("observer-canceled commit appended %d candidate resources, want 0", len(candidate.loadedResources))
+	}
+}
+ 
 func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	fetcher := &recordingScriptFetcher{fetchErr: context.Canceled}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPreservesFetchCancellation")
