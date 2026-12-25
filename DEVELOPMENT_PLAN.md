@@ -8070,3 +8070,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact current `main` SHA; record the tested SHA and result. Ignore all CI results.
 
 **Progress:** 90%. Commit `0b9e46b74b8f` corrected the undeclared `replacementRuntimeCancel` reference to `child.runtimeCancel`. A fresh full-file inspection at the current `main` source confirms zero occurrences of `replacementRuntimeCancel`; line 18215 checks `child.runtimeCancel == nil`. The user's compile report still references the removed identifier, so it was produced from a checkout that does not contain the fix. Local focused and full-suite runtime validation on the exact latest `main` SHA remains pending; CI results are ignored.
+
+
+## Stage 3012 — Reject superseded child candidates after late parser-executor error (2026-12-25)
+
+- [x] Review Stage 3011's late-success regression and identify the complementary late-error outcome for a same-Frame superseded navigation.
+- [x] Add `TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError` beside the child Frame navigation supersession tests in `page_test.go`; no new test file.
+- [x] Block the first candidate's executor while a newer navigation commits, then return a sentinel error from the obsolete executor and assert the caller receives supersession/cancellation rather than the stale executor error.
+- [x] Assert the newer Document, URL, parser session, Runtime cancel handle, and DOM content remain committed after the stale error returns.
+- [ ] Run the focused Stage 3011/3012 regressions and `go test ./... -json -timeout=300s` locally on the exact current `main` SHA; record results. Ignore all CI results.
+
+**Progress:** 85%. Regression added in commit `b0e3fa1ebb44`. Source-level assertions and placement are committed; focused and full local test execution are pending. CI results are excluded.
