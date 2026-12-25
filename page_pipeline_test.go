@@ -488,6 +488,64 @@ func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing
 	if string(got) != payload { t.Fatalf("original request body = %q, want %q", got, payload) }
 }
 
+type closeTrackingRequestBody struct {
+	io.Reader
+	closeCalls int
+}
+
+func (body *closeTrackingRequestBody) Close() error {
+	body.closeCalls++
+	return nil
+}
+
+func TestCloneRequestSnapshotClosesBodyReturnedWithGetBodyError(t *testing.T) {
+	const payload = "rejected replay reader"
+	sourceBody := io.NopCloser(bytes.NewBufferString("source request body"))
+	rejectedBody := &closeTrackingRequestBody{Reader: strings.NewReader(payload)}
+	request := &http.Request{
+		Body: sourceBody,
+		GetBody: func() (io.ReadCloser, error) {
+			return rejectedBody, errors.New("replay failed after allocating reader")
+		},
+	}
+
+	snapshot := cloneRequestSnapshot(request)
+	if rejectedBody.closeCalls != 1 {
+		t.Fatalf("rejected replay reader Close called %d times, want exactly once", rejectedBody.closeCalls)
+	}
+	if snapshot.Body != sourceBody {
+		t.Fatal("failed replay should retain the source Body fallback")
+	}
+	got, err := io.ReadAll(sourceBody)
+	if err != nil {
+		t.Fatalf("read source request Body: %v", err)
+	}
+	if string(got) != "source request body" {
+		t.Fatalf("source request Body = %q, want %q", got, "source request body")
+	}
+}
+
+func TestCloneRequestSnapshotKeepsBodyWhenGetBodyReturnsNilWithoutError(t *testing.T) {
+	sourceBody := io.NopCloser(strings.NewReader("source request body"))
+	request := &http.Request{
+		Body: sourceBody,
+		GetBody: func() (io.ReadCloser, error) {
+			return nil, nil
+		},
+	}
+	snapshot := cloneRequestSnapshot(request)
+	if snapshot.Body != sourceBody {
+		t.Fatal("nil replay reader should retain the source Body fallback")
+	}
+	got, err := io.ReadAll(sourceBody)
+	if err != nil {
+		t.Fatalf("read source request Body: %v", err)
+	}
+	if string(got) != "source request body" {
+		t.Fatalf("source request Body = %q, want %q", got, "source request body")
+	}
+}
+
 func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil {
