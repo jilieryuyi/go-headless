@@ -232,6 +232,61 @@ func TestCloneTLSConnectionStatePreservesNilAndEmptyCollections(t *testing.T) {
 
 type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 
+func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
+	fetchCause := errors.New("custom image fetch failure")
+	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind != ResourceKindImage {
+			return nil, fmt.Errorf("unexpected resource kind %q", request.Kind)
+		}
+		return nil, fetchCause
+	})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/document" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, `<html><body><img src="/image.png"></body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = fetcher
+	if err := page.Navigate(context.Background(), server.URL+"/document"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+
+	first := page.ResourceErrors()
+	second := page.ResourceErrors()
+	if len(first) != 1 || len(second) != 1 {
+		t.Fatalf("resource error snapshots lengths = (%d, %d), want (1, 1)", len(first), len(second))
+	}
+	if first[0] == nil || second[0] == nil {
+		t.Fatalf("resource error snapshots contain nil values: first=%v second=%v", first, second)
+	}
+	if !errors.Is(first[0], fetchCause) || !errors.Is(second[0], fetchCause) {
+		t.Fatalf("resource errors do not preserve errors.Is cause: first=%v second=%v", first[0], second[0])
+	}
+	if errors.Unwrap(first[0]) != fetchCause || errors.Unwrap(second[0]) != fetchCause {
+		t.Fatalf("resource errors do not preserve the original wrapped cause identity")
+	}
+	if first[0] != second[0] {
+		t.Fatal("repeated snapshots unexpectedly replaced the published error value")
+	}
+	first[0] = errors.New("caller replacement")
+	if got := page.ResourceErrors(); len(got) != 1 || got[0] == nil || !errors.Is(got[0], fetchCause) {
+		t.Fatalf("mutating caller-owned slice changed the published error value: %v", got)
+	}
+}
+
+
 func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	return f(ctx, request, maxBytes, budget)
 }
