@@ -23088,10 +23088,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Block the second discard callback after the first discard callback panics.
 - [x] Assert no concurrent explicit Close caller returns while the second discard callback remains blocked.
 - [x] Release the final discard callback and retain the existing assertions for owner termination, exactly-once cleanup, FIFO discard order, and closed errors.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against the latest test commit.
+- [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Extended `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain` so the second pending discard callback also blocks. The test now proves that a panic in the first discard does not merely allow the next callback to start: all concurrent explicit Close callers must continue waiting until that final callback returns and owner shutdown completes. The change is committed to `main` as `170a6f4`. Local Go execution is unavailable through the GitHub repository editing interface; focused repeated execution and the full local suite remain pending. No CI result is used.
+**Progress:** 90%. Extended `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain` so the second pending discard callback also blocks. The test now proves that a panic in the first discard does not merely allow the next callback to start: all concurrent explicit Close callers must continue waiting until that final callback returns and owner shutdown completes. The change is committed to `main` as `170a6f4`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
-**Acceptance:** After the first discard callback panics, the second callback still executes; every explicit Close caller remains blocked until the second callback is released and the owner terminates; cleanup executes exactly once; and focused repeated plus full local suite validation passes. CI results are excluded.
+**Acceptance:** After the first discard callback panics, the second callback still executes; every concurrent explicit Close caller remains blocked until the second callback is released and the owner terminates; cleanup executes exactly once; the focused regression is stable under 100 repetitions; and the full local suite passes. CI results are excluded.
