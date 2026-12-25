@@ -3719,24 +3719,24 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	if certificate.SerialNumber != nil {
 		cloned.SerialNumber = new(big.Int).Set(certificate.SerialNumber)
 	}
-	cloned.Raw = append([]byte(nil), certificate.Raw...)
-	cloned.RawTBSCertificate = append([]byte(nil), certificate.RawTBSCertificate...)
-	cloned.RawSubjectPublicKeyInfo = append([]byte(nil), certificate.RawSubjectPublicKeyInfo...)
-	cloned.RawSubject = append([]byte(nil), certificate.RawSubject...)
-	cloned.RawIssuer = append([]byte(nil), certificate.RawIssuer...)
-	cloned.Signature = append([]byte(nil), certificate.Signature...)
-	cloned.SubjectKeyId = append([]byte(nil), certificate.SubjectKeyId...)
-	cloned.AuthorityKeyId = append([]byte(nil), certificate.AuthorityKeyId...)
+	cloned.Raw = cloneCertificateBytes(certificate.Raw)
+	cloned.RawTBSCertificate = cloneCertificateBytes(certificate.RawTBSCertificate)
+	cloned.RawSubjectPublicKeyInfo = cloneCertificateBytes(certificate.RawSubjectPublicKeyInfo)
+	cloned.RawSubject = cloneCertificateBytes(certificate.RawSubject)
+	cloned.RawIssuer = cloneCertificateBytes(certificate.RawIssuer)
+	cloned.Signature = cloneCertificateBytes(certificate.Signature)
+	cloned.SubjectKeyId = cloneCertificateBytes(certificate.SubjectKeyId)
+	cloned.AuthorityKeyId = cloneCertificateBytes(certificate.AuthorityKeyId)
 	// Synthetic certificates may contain mutable extension values and OIDs.
 	cloned.Extensions = append(cloned.Extensions[:0:0], certificate.Extensions...)
 	for i := range cloned.Extensions {
 		cloned.Extensions[i].Id = append(cloned.Extensions[i].Id[:0:0], certificate.Extensions[i].Id...)
-		cloned.Extensions[i].Value = append([]byte(nil), certificate.Extensions[i].Value...)
+		cloned.Extensions[i].Value = cloneCertificateBytes(certificate.Extensions[i].Value)
 	}
 	cloned.ExtraExtensions = append(cloned.ExtraExtensions[:0:0], certificate.ExtraExtensions...)
 	for i := range cloned.ExtraExtensions {
 		cloned.ExtraExtensions[i].Id = append(cloned.ExtraExtensions[i].Id[:0:0], certificate.ExtraExtensions[i].Id...)
-		cloned.ExtraExtensions[i].Value = append([]byte(nil), certificate.ExtraExtensions[i].Value...)
+		cloned.ExtraExtensions[i].Value = cloneCertificateBytes(certificate.ExtraExtensions[i].Value)
 	}
 	// Distinguished-name string slices are mutable on synthetic certificates.
 	for _, name := range []*pkix.Name{&cloned.Subject, &cloned.Issuer} {
@@ -3845,6 +3845,15 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 			cloned[i].Value = nil
 		}
 	}
+	return cloned
+}
+
+func cloneCertificateBytes(source []byte) []byte {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]byte, len(source))
+	copy(cloned, source)
 	return cloned
 }
 
