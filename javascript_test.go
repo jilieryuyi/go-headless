@@ -4502,3 +4502,50 @@ func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
 	}
 	if len(loop.reportedErrors) != 0 { t.Fatalf("reported diagnostics = %d, want 0", len(loop.reportedErrors)) }
 }
+
+// Stage 3590: timer callback exceptions use the same Window error-event path
+// as queueMicrotask failures and do not skip the task's microtask checkpoint.
+func TestTimerCallbackExceptionDispatchesWindowErrorAndContinuesCheckpoint(t *testing.T) {
+	for _, timerKind := range []string{"setTimeout", "setInterval"} {
+		t.Run(timerKind, func(t *testing.T) {
+			now := time.Unix(100, 0)
+			loop := &browserEventLoop{timers: newBrowserTimerScheduler(func() time.Time { return now })}
+			document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+			if err != nil { t.Fatalf("parse document: %v", err) }
+			runtime := js.New()
+			bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+			bridge.eventLoop = loop
+			loop.dispatchScriptError = bridge.dispatchScriptError
+			if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+			if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+
+			script := `
+				globalThis.timerErrorCount = 0;
+				globalThis.timerMicrotaskRan = false;
+				window.addEventListener("error", event => {
+					timerErrorCount++;
+					globalThis.timerErrorMessage = event.message;
+					event.preventDefault();
+				});
+				window.addEventListener("error", () => {
+					queueMicrotask(() => { globalThis.timerMicrotaskRan = true });
+				});
+				` + timerKind + `(() => { throw new Error("timer callback exploded") }, 1);
+			`
+			if _, err := runtime.RunString(script); err != nil { t.Fatalf("schedule timer: %v", err) }
+			now = now.Add(2 * time.Millisecond)
+			ran, err := loop.runNextTask(context.Background())
+			if err != nil { t.Fatalf("run timer task: %v", err) }
+			if !ran { t.Fatal("expected due timer task to run") }
+			if got := runtime.Get("timerErrorCount").ToInteger(); got != 1 { t.Fatalf("error event count = %d, want 1", got) }
+			if got := runtime.Get("timerErrorMessage").String(); !strings.Contains(got, "timer callback exploded") { t.Fatalf("error message = %q", got) }
+			if !runtime.Get("timerMicrotaskRan").ToBoolean() { t.Fatal("microtask queued by the error listener did not run in the timer checkpoint") }
+			if len(loop.pendingScriptErrors) != 0 { t.Fatalf("pending script errors = %d, want 0", len(loop.pendingScriptErrors)) }
+			if len(loop.reportedErrors) != 0 { t.Fatalf("reported errors = %v, want none after preventDefault", loop.reportedErrors) }
+			if timerKind == "setInterval" && len(loop.timers.pending) != 1 {
+				t.Fatalf("throwing interval was not rescheduled: pending timers = %d", len(loop.timers.pending))
+			}
+			loop.close()
+		})
+	}
+}
