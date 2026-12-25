@@ -23036,6 +23036,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 70%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. The test composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. It verifies close does not return before cleanup finishes and cleanup remains exactly once. The user reported that the full suite passed before this regression was added; validation of the new test is pending. No CI result is used.
+**Progress:** 70%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. The test composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. It now waits for the explicit-close stop signal (rather than relying only on goroutine start notifications) before asserting that close does not return before cleanup finishes; cleanup remains exactly once. The user reported that the full suite passed before this regression was added; validation of the new test is pending. No CI result is used.
 
 **Acceptance:** Concurrent explicit close callers all wait for parent-cancellation cleanup to finish even when cleanup panics; cleanup executes once, the owner terminates, and the focused and full local test suites pass. CI results are excluded.
