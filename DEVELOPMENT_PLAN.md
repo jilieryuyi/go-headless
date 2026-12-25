@@ -18402,7 +18402,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audited child navigation commit ordering: candidate Documents are parsed and prepared off-tree; descendant Frame replacement occurs only inside the final attached/sequence-checked commit via `syncChildFramesLocked`. Failed fetch/stylesheet/script paths return before that tree publication boundary.
 - [x] Extended the existing stylesheet-import failure regression: the committed child Document contains a stable nested iframe, while the failing candidate contains a different nested iframe. After candidate failure, asserted the original descendant Frame identity, parent, attachment state, and owner iframe element remain intact; the candidate subtree is never published.
-- [ ] Keep coverage in existing child-frame navigation tests in `page_test.go`; avoid a new test file.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after changes. Record the user's actual result; ignore all CI results.
+- [x] Kept coverage in existing child-frame navigation tests in `page_test.go`; no new test file.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the nested Frame tree isolation assertions. Ignore all CI results.
 
-**Progress:** 80%. The code audit confirms tree synchronization is commit-only, and a regression now verifies that failed candidate preparation preserves the committed nested Frame subtree. Latest assertions await local test verification.
+**Progress:** 100%. The code audit confirms tree synchronization is commit-only, and regression coverage verifies that failed candidate preparation preserves the committed nested Frame subtree. The user's full-suite result confirms the assertions.
+
+
+## Stage 3123 — Verify descendant Frame retirement on successful child Document replacement
+
+- [x] Audited the successful child-navigation commit path: `syncChildFramesLocked` detaches the previous descendant subtree at the same commit boundary that publishes the new child Document and its nested Frame tree; detached navigations and Runtime owners are retired after navigation/frame locks are released.
+- [x] Extended the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to give the first and replacement child Documents distinct nested iframe elements, navigate the original grandchild to acquire its own Runtime, then verify replacement detaches that old Frame, clears its Runtime references, closes its owner, and publishes a fresh correctly-owned nested Frame.
+- [ ] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` locally after these new assertions. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Successful replacement now has explicit descendant identity, attachment, ownership, and Runtime-retirement assertions; latest additions await local test verification.
