@@ -21355,8 +21355,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Have the fallback reporter handle the currently reported Promise, verify the handled transition is queued, and close the EventLoop synchronously.
 - [x] Verify no `rejectionhandled` event is dispatched after close.
 - [x] Verify close clears Promise lifecycle maps, queues, history, and rejection callbacks.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `23aa10e`.
+- [ ] Run the focused regression repeatedly (`-count=20`) on the revision containing commit `23aa10e`.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reported the full suite passed after commit `23aa10e`.
 
-**Progress:** 80%. Commit `23aa10e` adds coverage for shutdown initiated by the host fallback callback. The existing flush implementation checks `closed` immediately after fallback returns; this test locks down that behavior and the cleanup contract. Local execution on this exact revision remains required.
+**Progress:** 90%. Commit `23aa10e` adds coverage for shutdown initiated by the host fallback callback. The existing flush implementation checks `closed` immediately after fallback returns; this test locks down that behavior and the cleanup contract. The user confirmed the full local test suite passed on this revision; the additional focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** Closing the EventLoop from the fallback reporter suppresses later handled notifications and leaves no retained Promise lifecycle state or callbacks; focused repeated and full local test suites pass.
