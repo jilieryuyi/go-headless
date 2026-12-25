@@ -20456,9 +20456,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_test.go` for a CSS background image that returns HTTP 200 with undecodable image bytes.
 - [x] Verify committed Page and child Frame navigations each publish one decode-specific error naming the background image URL.
 - [x] Verify each snapshot retains exactly its own Document, stylesheet, and fetched background image responses.
-- [ ] Run the focused CSS background decode regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+- [x] Validate with the user's subsequent report that `go test ./... -json -timeout=300s` passes on the corrected `main`. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Coverage is committed in `6248bbf`. No local Go test execution is claimed in this GitHub editing session.
+**Status:** COMPLETED (100%). The user reports the full local test suite passes on the latest `main`, covering the committed Page and child Frame CSS background decode regression.
 
 **Acceptance:** CSS background images use the same committed resource error and response snapshot guarantees as inline images for both Page and child Frame navigations.
 
@@ -20480,8 +20480,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Revisit the repeated transport regression failure using the reported child Frame error, which includes the expected URL and the underlying `fetch image` transport context but uses a different outer navigation wrapper.
 - [x] Remove the brittle requirement that the error text contain a particular Page/Frame wrapper phrase; assert the stable underlying `fetch image` operation and failed URL instead.
 - [x] Keep the one-error and committed-resource-snapshot assertions unchanged; do not weaken checks for fabricated responses.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
+- [x] Validate with the user's report that `go test ./... -json -timeout=300s` passes on the latest `main`. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The test now checks stable transport semantics shared by Page and child Frame while allowing their contextual wrappers to differ. No production behavior changed.
+**Status:** COMPLETED (100%). The user reports the full local test suite passes on the corrected `main`; the shared transport-error assertion now checks stable underlying fetch semantics.
 
 **Acceptance:** Both Page and child Frame expose exactly one image-fetch transport error naming the failed image URL, and their resource snapshots contain only the committed Document response.
+
+
+## Stage 3288 — Cover CSS background image HTTP status failures in Page and child Frame snapshots
+
+- [x] Add regression coverage to the existing `page_test.go` for CSS background image responses returning HTTP 503.
+- [x] Verify both committed Page and child Frame navigations publish exactly one status-specific resource error naming the failed background image.
+- [x] Verify each snapshot retains exactly its own Document, stylesheet, and unsuccessful image response.
+- [ ] Run the focused CSS background status regression and `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The test extends the existing Page/Frame CSS background resource snapshot coverage; no production behavior changed.
+
+**Acceptance:** A non-2xx CSS background image response is retained in the committed resource snapshot and reported as an HTTP status resource error for both Page and child Frame navigations.
