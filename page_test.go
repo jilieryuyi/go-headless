@@ -3601,10 +3601,14 @@ func TestPageEvalRecoverableScriptFailureCommitsNewRealm(t *testing.T) {
 	if page.Document() == previousDocument || page.URL() != server.URL+"/bad" {
 		t.Fatal("successful navigation did not commit its candidate Document")
 	}
-	value, err := page.Eval(context.Background(), `[typeof stablePageValue, followingScriptRan]`)
+	value, err := page.Eval(context.Background(), "typeof stablePageValue")
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "[undefined true]" {
-		t.Fatalf("Eval in committed candidate realm = %v, want [undefined true]", value)
+	if got := fmt.Sprint(value); got != "undefined" {
+		t.Fatalf("old realm binding in candidate = %v, want undefined", value)
+	}
+	value, err = page.Eval(context.Background(), "followingScriptRan")
+	if err != nil || fmt.Sprint(value) != "true" {
+		t.Fatalf("following parser script = %v, err = %v; want true", value, err)
 	}
 }
 
