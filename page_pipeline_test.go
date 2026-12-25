@@ -10330,6 +10330,66 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 }
 
 
+func TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/one.png"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/two.png"}, Kind: ResourceKindImage},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	batchDone := make(chan []resourceFetchResult, 1)
+	go func() {
+		batchDone <- fetchResourceBatch(ctx, fetcher, requests, 1024, NewResourceBudget(1024))
+	}()
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		close(fetcher.supportsRelease)
+		t.Fatal("batch did not reach concurrent-fetch capability check")
+	}
+	cancel()
+	close(fetcher.supportsRelease)
+	var results []resourceFetchResult
+	select {
+	case results = <-batchDone:
+	case <-time.After(time.Second):
+		t.Fatal("batch did not return after capability check was released")
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if !errors.Is(result.err, context.Canceled) {
+			t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
+		}
+		if result.response != nil {
+			t.Errorf("result %d unexpectedly returned a response: %#v", i, result.response)
+		}
+	}
+	select {
+	case <-baseFetcher.fetchStarted:
+		t.Fatal("network fetch started after cancellation during capability negotiation")
+	default:
+	}
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("fetcher started work after cancellation: paths=%v active=%d", startedPaths, active)
+	}
+}
+
 func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
