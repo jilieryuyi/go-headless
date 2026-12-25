@@ -251,3 +251,87 @@ func TestRuntimeInterruptedTurnDiscardsPromiseJobsButKeepsAsyncCompletions(t *te
 		t.Fatalf("Promise reactions from surviving async completion executed = %d, want 1", got)
 	}
 }
+
+
+func TestRuntimeInterruptInNestedCallablePropagatesToOuterRun(t *testing.T) {
+	runtime := New()
+	started := make(chan struct{})
+	nestedResult := make(chan error, 1)
+
+	if _, err := runtime.RunString(`
+		globalThis.nestedInterruptTarget = function() {
+			signalNestedStart();
+			for (;;) {}
+		};
+	`); err != nil {
+		t.Fatalf("define nested interrupt target: %v", err)
+	}
+
+	callable, ok := AssertFunction(runtime.Get("nestedInterruptTarget"))
+	if !ok {
+		t.Fatal("nested interrupt target is not callable")
+	}
+	if err := runtime.Set("signalNestedStart", func() {
+		close(started)
+	}); err != nil {
+		t.Fatalf("set nested startup signal: %v", err)
+	}
+	if err := runtime.Set("invokeNestedInterruptTarget", func() {
+		_, err := callable(nil)
+		nestedResult <- err
+	}); err != nil {
+		t.Fatalf("set nested callable bridge: %v", err)
+	}
+
+	outerResult := make(chan error, 1)
+	go func() {
+		_, err := runtime.RunString("invokeNestedInterruptTarget(); globalThis.outerContinued = true")
+		outerResult <- err
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("nested callable did not reach the interruption point")
+	}
+
+	const reason = "nested callable interruption"
+	runtime.Interrupt(reason)
+
+	select {
+	case err := <-nestedResult:
+		interrupted, ok := err.(*InterruptedError)
+		if !ok {
+			t.Fatalf("nested callable error = %T (%v), want *InterruptedError", err, err)
+		}
+		if got := interrupted.Value(); got != reason {
+			t.Fatalf("nested interruption value = %#v, want %q", got, reason)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("nested callable did not return after interruption")
+	}
+
+	select {
+	case err := <-outerResult:
+		interrupted, ok := err.(*InterruptedError)
+		if !ok {
+			t.Fatalf("outer RunString error = %T (%v), want *InterruptedError", err, err)
+		}
+		if got := interrupted.Value(); got != reason {
+			t.Fatalf("outer interruption value = %#v, want %q", got, reason)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("outer RunString did not observe nested interruption")
+	}
+
+	if runtime.Get("outerContinued").ToBoolean() {
+		t.Fatal("outer JavaScript continued after nested interruption")
+	}
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after nested interruption: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
