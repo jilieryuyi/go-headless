@@ -311,6 +311,15 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 		return results
 	}
 
+	// Capability negotiation may block while the caller cancels the batch.
+	// Avoid allocating a worker pool when no request can still be started.
+	if err := ctx.Err(); err != nil {
+		for i := range results {
+			results[i].err = err
+		}
+		return results
+	}
+
 	workers := min(maxConcurrentSubresourceFetches, len(requests))
 	jobs := make(chan int, len(requests))
 	for i := range requests {
