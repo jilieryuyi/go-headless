@@ -240,7 +240,9 @@ type ResourceRequest struct {
 }
 
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
-// Body is owned by the response and must not be modified by consumers.
+// Resource slice accessors copy only the slice, not the pointed-to responses or
+// their fields. Consumers must treat this value and its referenced data (including
+// URLs, headers, body bytes, and Response) as read-only.
 type ResourceResponse struct {
 	Request ResourceRequest
 	FinalURL *url.URL
