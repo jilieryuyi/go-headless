@@ -581,6 +581,11 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		for _, value := range values { req.Header.Add(key, value) }
 	}
 	if l.UserAgent != "" && req.Header.Get("User-Agent") == "" { req.Header.Set("User-Agent", l.UserAgent) }
+	// A custom RoundTripper may ignore an already-canceled request context.
+	// Avoid invoking transport code when cancellation has already won.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	resp, err := l.Client.Do(req)
 	if err != nil { return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err) }
 	defer resp.Body.Close()

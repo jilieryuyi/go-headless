@@ -20087,3 +20087,31 @@ func TestFetchResourceBatchSkipsConcurrencyNegotiationWhenAlreadyCanceled(t *tes
 		t.Errorf("fetches started = %v, active = %d; want no fetches", fetcher.fetchStartedPaths, fetcher.active)
 	}
 }
+
+
+func TestHTTPResourceLoaderSkipsTransportWhenAlreadyCanceled(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/pre-canceled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	transportCalls := 0
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			transportCalls++
+			return nil, errors.New("transport must not be called")
+		}),
+	}}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{URL: requestURL, Kind: ResourceKindMedia}, 1024, NewResourceBudget(1024))
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("fetch response = %#v, want nil", response)
+	}
+	if transportCalls != 0 {
+		t.Fatalf("RoundTrip calls = %d, want 0 for an already-canceled context", transportCalls)
+	}
+}
