@@ -4788,6 +4788,18 @@ func installScriptOnErrorHandler(t *testing.T, session *parserScriptExecutionSes
 	}
 }
 
+type gatedConcurrentScriptTestFetcher struct {
+	*concurrentScriptTestFetcher
+	supportsEntered chan struct{}
+	supportsRelease chan struct{}
+}
+
+func (f *gatedConcurrentScriptTestFetcher) SupportsConcurrentFetch() bool {
+	close(f.supportsEntered)
+	<-f.supportsRelease
+	return true
+}
+
 type concurrentScriptTestFetcher struct {
 	mu sync.Mutex
 	active int
