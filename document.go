@@ -76,7 +76,9 @@ func cloneCSSRules(rules []cssRule) []cssRule {
 	cloned := make([]cssRule, len(rules))
 	for i, rule := range rules {
 		cloned[i] = rule
-		cloned[i].selectors = make([]cssSelector, len(rule.selectors))
+		if rule.selectors != nil {
+			cloned[i].selectors = make([]cssSelector, len(rule.selectors))
+		}
 		for j, selector := range rule.selectors {
 			clonedSelector := selector
 			clonedSelector.parts = append([]string(nil), selector.parts...)
