@@ -592,8 +592,8 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	}
 	// Work on a shallow client copy so per-fetch redirect hardening never
 	// mutates a client shared by pages or concurrent resource fetches. Go's
-	// default redirect policy treats same-host HTTPS-to-HTTP redirects as
-	// same-origin for sensitive-header forwarding; strip credentials on every
+	// default redirect policy can forward sensitive headers across a scheme
+	// downgrade when the hostname is unchanged; strip credentials on every
 	// TLS downgrade, even when the hostname is unchanged.
 	client := *l.Client
 	previousCheckRedirect := client.CheckRedirect
