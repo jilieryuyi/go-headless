@@ -19626,3 +19626,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). Regression coverage verifies that a cloned FileHeader can open and read the original multipart upload contents, and closing its handle does not invalidate a subsequent open through the source FileHeader. The user confirms the complete local test suite passes.
 
 **Acceptance:** Deep-copying multipart metadata preserves the underlying uploaded file's usability for both cloned and source FileHeader values, with independently opened handles.
+
+## Stage 3222 — Document OnRequest multipart snapshot storage ownership
+
+- [x] Trace the request snapshot's MultipartForm cloning and confirm FileHeader metadata is detached while its unexported temporary-file backing store remains shared so FileHeader.Open continues to work.
+- [x] Document the public OnRequest callback contract: request metadata is detached, replayable Request.Body is recreated when GetBody is available, and MultipartForm.RemoveAll must not be called on callback snapshots because the backing storage is shared.
+- [x] Keep the clarification in the existing Page.OnRequest GoDoc rather than creating a separate fragmented document.
+- [x] Review the documentation-only change against the existing snapshot regression coverage; no runtime behavior changed. The user confirms `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is ignored.
+
+**Status:** COMPLETED (100%). The callback documentation now makes the shared multipart temporary-file lifetime explicit, preventing consumers from treating a detached FileHeader as independently owned storage.
+
+**Acceptance:** Public API documentation accurately distinguishes detached multipart metadata from shared backing-file lifetime and explains the RemoveAll restriction.

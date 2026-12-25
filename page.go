@@ -3134,6 +3134,11 @@ func (p *Page) OnChange(callback func(*Document)) {
 // OnRequest registers a callback invoked after a navigation or external classic
 // script response is received and buffered. Each callback receives a readable
 // response-body snapshot; its reads or Close calls do not affect the consumer.
+// Request metadata is detached for each callback, and Request.Body is replayed
+// when GetBody is available. MultipartForm file contents may share temporary
+// backing storage across snapshots; callbacks must not call MultipartForm.RemoveAll
+// because doing so can invalidate files still used by the navigation or other
+// callbacks.
 func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
 	if p == nil || callback == nil { return }
 	p.jsMu.Lock()
