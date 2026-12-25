@@ -871,12 +871,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression where a custom property marked `!important` feeds a normal property through `var()`.
 - [x] Verify an inactive nested `@media → @supports` rule does not replace the base important custom-property value.
 - [x] Verify an active nested important custom-property declaration wins over both the earlier important value and a later normal declaration.
-- [ ] Run the focused custom-property cascade regression and complete local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing with the custom-property cascade regression included.
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestCSSImportantCustomPropertyCascadeAcrossConditionalRules` to the existing `css_test.go`. The test checks the resolved `color: var(--tone)` value at inactive and active viewport widths, ensuring that custom-property importance is respected by the cascade before variable substitution. No production code or public API was changed, and no new test file was created.
 
 **Commit:** `afa67b4` (important custom-property cascade under nested conditions).
 
-**Validation boundary:** This regression has not been executed in the GitHub editing environment. The user's reported full-suite pass covers Stages 3624 and 3625, not this Stage 3626 test. Run the focused test and full local suite before accepting Stage 3626. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on a `main` state containing this regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
