@@ -19697,11 +19697,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3228 — Close discarded readers returned alongside GetBody errors
 
-- [ ] Audit the request Body replay helper's handling of unusual `GetBody` results, especially a non-nil reader returned together with an error.
-- [ ] Ensure any reader rejected because replay failed is closed before falling back to the documented shallow-copy behavior.
-- [ ] Add regression coverage in the existing `page_pipeline_test.go` for reader cleanup, nil-reader success, and ordinary replay failure.
+- [x] Audit the request Body replay helper's handling of unusual `GetBody` results, especially a non-nil reader returned together with an error.
+- [x] Ensure any reader rejected because replay failed is closed before falling back to the documented shallow-copy behavior.
+- [x] Add regression coverage in the existing `page_pipeline_test.go` for reader cleanup, nil-reader success, and ordinary replay failure.
 - [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Initial code inspection found that `cloneRequestBodyWithOwnership` currently discards a non-nil reader when `GetBody` also returns an error without closing it, which can leak resources for nonconforming/custom implementations.
+**Status:** IN_PROGRESS (75%). `cloneRequestBodyWithOwnership` now closes a non-nil reader returned alongside a `GetBody` error before retaining the source Body fallback. Regression tests cover exactly-once cleanup, preservation/readability of the source Body, nil-reader success, and the existing ordinary replay-error path. Local focused and full-suite validation remain pending.
 
 **Acceptance:** Every non-nil reader rejected by the replay helper is closed exactly once; successful replay and fallback semantics remain unchanged.
