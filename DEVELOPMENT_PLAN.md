@@ -23300,10 +23300,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the original panic is reported through discard exactly once.
 - [x] Verify a subsequent distinct completion still applies and the sequence high-water mark remains correct.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest commit; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID` to the existing `page_test.go`. It verifies that an ID is considered consumed before invoking its apply callback: if that callback panics, a queued duplicate is still rejected, its discard reports the invalid-completion error, and a later distinct completion is processed normally. The test is committed to `main` as `0240ff0`, then synchronized its follow-up assertion and removed an accidentally misplaced assertion in `4c397ba`. New-test local execution has not yet been performed; no CI result is used.
+**Progress:** 90%. Added `TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID` to the existing `page_test.go`. It verifies that an ID is considered consumed before invoking its apply callback: if that callback panics, a queued duplicate is still rejected, its discard reports the invalid-completion error, and a later distinct completion is processed normally. The test is committed to `main` as `0240ff0`, then synchronized its follow-up assertion and removed an accidentally misplaced assertion in `4c397ba`. The user now confirms `go test ./... -json -timeout=300s` passes against the current main revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** A panicking apply callback cannot make its completion ID reusable, duplicates are discarded exactly once, and callback failure does not prevent later valid completions from being applied. Focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3501 — Preserve completion draining when panic reporting also panics
+
+- [ ] Extend the existing Runtime owner completion tests in `page_test.go`; do not create a new test file.
+- [ ] Make a completion apply callback panic, then make its discard/error-reporting callback panic as well.
+- [ ] Queue a subsequent valid completion and verify it is still applied exactly once.
+- [ ] Verify the original completion ID remains consumed and a duplicate is rejected.
+- [ ] Verify the owner remains usable after both nested callback panics and that shutdown still completes.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** TODO
+
+**Progress:** 0%. Source inspection confirms completion IDs are recorded before apply callbacks, while both apply and discard callbacks are invoked through panic-recovery boundaries. The next regression should validate the combined failure path (apply panic followed by discard callback panic) rather than duplicate the existing apply-panic-only test. No production change is justified until the test demonstrates a failure.
+
+**Acceptance:** A panic in completion application and a second panic while reporting that failure cannot terminate the owner loop, lose subsequent valid completions, or make the failed completion ID reusable. Focused repetition and the full local Go suite pass. CI results are excluded.
