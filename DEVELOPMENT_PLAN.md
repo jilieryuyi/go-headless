@@ -8371,9 +8371,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3039 — Audit script-commit cancellation propagation across page and child-frame callers (2026-12-25)
 
-- [ ] Trace the top-level `Page.commitFetchedScriptResource` caller and child-frame `commitFetchedScriptResourceWithHost` caller from commit errors through script execution, recoverable-failure reporting, and navigation candidate publication.
-- [ ] Verify cancellation remains terminal in both paths, including synchronous cancellation from request observers; it must not be downgraded to a recoverable script error or allow later script execution.
-- [ ] Reuse and extend the existing script pipeline tests in `page_pipeline_test.go` or `page_test.go` according to the owning module; do not create a new test file unless a distinct module requires it.
-- [ ] Run focused caller-path regressions repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Trace the top-level `Page.commitFetchedScriptResource` wrapper and child-frame `commitFetchedScriptResourceWithHost` caller through cancellation checks, recoverable-error handling, and candidate commit boundaries.
+- [x] Verify the top-level parser-blocking path already has an integration regression (`TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution`) and the shared async path has observer-cancellation regressions.
+- [x] Add `TestChildFrameScriptObserverCancellationKeepsPreviousDocument` in the existing `page_test.go`; it cancels child navigation from the external-script request observer and verifies one notification, zero script executions, and preservation of the previously committed child Document and URL.
+- [x] Keep tests with their owning page/frame module; no new test file.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
+- [ ] Run the focused top-level and child-frame observer-cancellation regressions repeatedly on the exact updated `main` SHA. Repeated stress validation has not been separately reported.
 
-**Progress:** 0%. Follow-up audit derived from the two production call sites of the shared commit helper; no implementation change is assumed until caller behavior is verified.
+**Progress:** 90%. Both top-level and child-frame cancellation paths are covered by colocated integration regressions, and the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
+
+
+## Stage 3040 — Verify nested child-frame script cancellation preserves ancestor and descendant frame state (2026-12-25)
+
+- [ ] Exercise an external parser-blocking script in a nested child Frame and synchronously cancel that nested navigation from its request observer.
+- [ ] Verify cancellation does not replace the nested Frame Document/URL, does not retire or mutate the ancestor Frame's committed state, and does not execute the canceled script.
+- [ ] Extend the existing frame-navigation tests in `page_test.go`; keep related cases together and avoid a new test file.
+- [ ] Run focused nested-frame cancellation tests repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 0%. Follow-up coverage for nested frame ownership and cancellation propagation; no implementation change is assumed until the regression is exercised.
