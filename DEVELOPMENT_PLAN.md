@@ -25204,8 +25204,22 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add `TestParsedStylesheetCacheOwnsRuleSnapshots` covering mutation of caller-owned rules and returned snapshots.
 - [ ] Run the focused rule snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `3b83e88b` preserves nil selector-slice semantics. Commits `e86b1485` and `bca70475` add and strengthen a regression that mutates nested selector slices/maps, namespace pointers, declaration maps, supports conditions, and source URL pointers after insertion and after snapshot retrieval. No Go tests have yet been run against these commits in this GitHub editing session; CI is excluded.
+**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `3b83e88b` preserves nil selector-slice semantics. Commits `e86b1485` and `bca70475` add and strengthen a regression that mutates nested selector slices/maps, namespace pointers, declaration maps, supports conditions, and source URL pointers after insertion and after snapshot retrieval. The user subsequently reported `go test ./... -json -timeout=300s` passed on the updated checkout. This is user-reported local validation; CI is excluded.
 
 **Acceptance:** The document's cached parsed stylesheet rules remain unchanged when either the caller's original rule graph or a returned snapshot is mutated.
+
+
+## Stage 3625 — Deep-copy external stylesheet rule cache snapshots
+
+- [x] Audit `setExternalStylesheet` against the parsed stylesheet cache ownership contract.
+- [x] Replace the shallow `[]cssRule` copy with `cloneCSSRules` so nested selectors, namespace maps/pointers, declaration maps, supports slices, and source URLs are isolated.
+- [x] Add `TestExternalStylesheetCacheOwnsRuleSnapshots` beside the existing CSS cache ownership regression in `css_test.go`.
+- [ ] Run the focused parsed/external stylesheet snapshot-isolation tests and `go test ./... -json -timeout=300s` locally after these changes; record only the actual local result.
+
+**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Static inspection found that `setParsedStylesheet` used `cloneCSSRules`, but `setExternalStylesheet` still used a shallow slice copy. The external path therefore retained caller-owned nested maps, slices, pointers, and URL values despite the snapshot cloning performed on read. Commit `6370be84` applies the same deep-copy boundary to external stylesheet insertion. Commit `14955480` adds a module-local regression that mutates both the caller-owned rule graph and a returned snapshot. No local Go test execution is available in this GitHub editing session; the user's earlier passing run predates these two commits.
+
+**Acceptance:** External stylesheet cache entries are isolated from mutation of the original rules and all returned snapshots, with nil collection semantics preserved.
