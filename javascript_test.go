@@ -534,3 +534,59 @@ func TestBrowserEventLoopBoundsHandledPromiseLifecycle(t *testing.T) {
 		t.Fatal("flush retained pending handled notifications")
 	}
 }
+
+
+// Stage 3342: a saturated handled set must not interfere with cancellation
+// of an already-pending rejection or the FIFO order of neighboring entries.
+func TestBrowserEventLoopCancelsPendingRejectionWhenHandledSetIsFull(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{}
+
+	for i := 0; i < maxReportedMicrotaskErrors; i++ {
+		promise, _, _ := runtime.NewPromise()
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	}
+	if got := len(loop.handledPromiseSet); got != maxReportedMicrotaskErrors {
+		t.Fatalf("handled Promise set size = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+
+	promises := make([]*js.Promise, 3)
+	for i := range promises {
+		promise, _, reject := runtime.NewPromise()
+		reject(runtime.ToValue(i))
+		promises[i] = promise
+		loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+	}
+	loop.trackPromiseRejection(promises[1], js.PromiseRejectionHandle)
+
+	if got := len(loop.pendingPromiseRejections); got != 2 {
+		t.Fatalf("pending rejection count after cancellation = %d, want 2", got)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != 2 {
+		t.Fatalf("pending rejection order length after cancellation = %d, want 2", got)
+	}
+	if loop.pendingPromiseRejectionOrder[0] != promises[0] || loop.pendingPromiseRejectionOrder[1] != promises[2] {
+		t.Fatalf("pending rejection order after cancellation = %#v, want first and third Promises", loop.pendingPromiseRejectionOrder)
+	}
+	if cap(loop.pendingPromiseRejectionOrder) > 2 {
+		if stale := loop.pendingPromiseRejectionOrder[:cap(loop.pendingPromiseRejectionOrder)][2]; stale != nil {
+			t.Fatal("canceled Promise remains in the pending order slice backing array")
+		}
+	}
+	if _, retained := loop.pendingPromiseRejections[promises[1]]; retained {
+		t.Fatal("handled Promise remains in pending rejection map")
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		return true
+	}
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 || dispatched[0] != promises[0] || dispatched[1] != promises[2] {
+		t.Fatalf("dispatched Promise order = %#v, want first and third Promises in FIFO order", dispatched)
+	}
+}
