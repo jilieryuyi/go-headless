@@ -23018,6 +23018,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationOverridesRequestPanic`. Existing coverage checked cancellation precedence over ordinary callback errors and a separate case where request and owner contexts are both canceled during a panic. This regression isolates parent cancellation alone racing an in-flight panicking callback and verifies cancellation remains the caller-visible result while cleanup completes exactly once. Local validation is pending.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationOverridesRequestPanic`. Existing coverage checked cancellation precedence over ordinary callback errors and a separate case where request and owner contexts are both canceled during a panic. This regression isolates parent cancellation alone racing an in-flight panicking callback and verifies cancellation remains the caller-visible result while cleanup completes exactly once. The user confirms `go test ./... -json -timeout=300s` passes on the current revision, including this regression. The focused 100-run repetition remains outstanding; no CI result is used.
 
 **Acceptance:** Parent cancellation takes precedence over a panic in an in-flight request, the request returns a nil value with `context.Canceled`, the owner terminates with exactly-once cleanup, and the focused and full local Go suites pass. CI results are excluded.
