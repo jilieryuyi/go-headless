@@ -21183,10 +21183,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3340 — Bound pending Promise rejection tracking under pressure
 
-- [ ] Add a regression in the existing `javascript_test.go` that submits more unique rejected Promises than the configured tracking limit.
-- [ ] Verify pending map/order storage remains capped, overflow is counted, and flushing reports only retained entries.
+- [x] Add a regression in the existing `javascript_test.go` that submits more unique rejected Promises than the configured tracking limit.
+- [x] Verify pending map/order storage remains capped, overflow is counted, and flushing reports only retained entries.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. The tracker already caps pending rejection records at `maxReportedMicrotaskErrors`. Pin the capacity and overflow contract so future changes cannot allow unbounded Promise retention. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `cb86a0c` adds `TestBrowserEventLoopBoundsPendingPromiseRejections` to the existing `javascript_test.go`. It submits one more unique rejected Promise than the configured cap, checks map/order bounds and overflow accounting, then verifies flush dispatches only the retained records. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** Pending rejection state never exceeds its configured limit, overflow is accounted for, and flush only dispatches retained records.
