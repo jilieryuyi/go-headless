@@ -19752,8 +19752,20 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit the cleanup helper's handling of `io.ReadCloser.Close` errors.
 - [x] Add regression coverage proving the Body is detached and a failed Close is not retried by subsequent cleanup.
-- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). Cleanup intentionally ignores Close errors because it is a best-effort release path with no error return channel. The new test ensures an error does not leave the Body attached or cause a second Close attempt. Local validation is pending.
+**Status:** COMPLETED (100%). Cleanup intentionally ignores Close errors because it is a best-effort release path with no error return channel. The regression test ensures an error does not leave the Body attached or cause a second Close attempt. The user confirms the full local test suite passes.
 
 **Acceptance:** A Body whose Close returns an error is still detached, and repeated cleanup never retries the same Close operation.
+
+
+## Stage 3234 — Audit committed resource snapshot lifetime
+
+- [ ] Trace the ownership and documented lifetime of resources returned by `Page.Resources()` across navigation replacement and `Page.Close()`.
+- [ ] Determine whether retained response-body readers are intentionally caller-owned snapshots or Page-owned resources, and identify any contract mismatch.
+- [ ] Add focused regression coverage or clarify the API contract only if the audit establishes a concrete gap.
+- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO (0%). Initial inspection confirms `Page.Resources()` returns a copied slice containing shared response pointers and documents them as read-only. The lifetime of those snapshots relative to later navigations and Page shutdown needs a deliberate ownership audit before changing cleanup behavior.
+
+**Acceptance:** The lifetime and ownership of committed resource snapshots are explicit and tested; no cleanup change invalidates a response snapshot still exposed through the public API.
