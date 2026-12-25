@@ -20296,3 +20296,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED. The user confirmed that the full Go test suite passes on the strengthened regression committed as `95e52a0`. No race-detector result was supplied.
 
 **Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and receive non-empty, well-formed, caller-isolated error slices.
+
+## Stage 3273 — Preserve child resource snapshots during in-flight Frame detachment
+
+- [x] Extend the existing child Frame detach/reinsert regression in `page_test.go`; no new test file.
+- [x] Capture the committed child Frame resource slice and first ResourceResponse before starting a replacement navigation.
+- [x] Verify detachment during an in-flight candidate navigation preserves the committed resource pointer and the caller-held pre-detach snapshot.
+- [x] Verify reinsertion creates an independent Frame and later navigation of that replacement does not alter the retired Frame's resource snapshot.
+- [ ] Run the focused detach regression and `go test ./... -json -timeout=300s` after these assertions; run `go test -race` where practical and record only actual results. Ignore CI.
+
+**Status:** IN_PROGRESS. Test coverage is committed in `d6bce28`. The user-reported passing full suite applies to Stage 3272's strengthened regression and predates this Stage 3273 extension. No test result for the new assertions has been supplied; race-detector status is also unreported.
+
+**Acceptance:** A child Frame's last committed ResourceResponse collection remains stable and caller-held snapshots remain intact when an in-flight navigation is canceled by detachment, including after the iframe is reinserted and its replacement Frame navigates.
