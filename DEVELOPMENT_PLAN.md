@@ -8179,3 +8179,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 90%. The reported five-minute test hang has a deterministic test-side cause and the drain is now bounded. Local validation is pending.
 
+## Stage 3023 — Preserve Runtime-closed outcome for unclaimed async fetch jobs (2026-12-25)
+
+- [x] Audit bounded worker-pool cancellation and identify that jobs left in the queue after Runtime shutdown were reported as generic `context.Canceled`.
+- [x] Prefer the Runtime owner's closed error when draining unclaimed jobs after owner shutdown; preserve parent/internal cancellation errors for other cancellation causes.
+- [x] Add `TestStartAsyncScriptResourceFetchesReportsOwnerClosedForUnclaimedJobs` beside the existing async fetch lifecycle tests, covering more jobs than the worker limit and checking one terminal result per script.
+- [ ] Run the focused async-fetch shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. Queued jobs abandoned by owner shutdown now receive the same explicit owner-closed terminal outcome as in-flight jobs. Local validation is pending.
+
