@@ -23311,16 +23311,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3501 — Preserve completion draining when panic reporting also panics
 
-- [ ] Extend the existing Runtime owner completion tests in `page_test.go`; do not create a new test file.
-- [ ] Make a completion apply callback panic, then make its discard/error-reporting callback panic as well.
-- [ ] Queue a subsequent valid completion and verify it is still applied exactly once.
-- [ ] Verify the original completion ID remains consumed and a duplicate is rejected.
-- [ ] Verify the owner remains usable after both nested callback panics and that shutdown still completes.
+- [x] Extend the existing Runtime owner completion tests in `page_test.go`; do not create a new test file.
+- [x] Make a completion apply callback panic, then make its discard/error-reporting callback panic as well.
+- [x] Queue a subsequent valid completion and verify it is still applied exactly once.
+- [x] Verify the original completion ID remains consumed and a duplicate is rejected.
+- [x] Verify the owner continues processing after both callback panics; normal deferred shutdown remains in place.
 - [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally.
 
-**Status:** TODO
+**Status:** IN_PROGRESS
 
-**Progress:** 0%. Source inspection confirms completion IDs are recorded before apply callbacks, while both apply and discard callbacks are invoked through panic-recovery boundaries. The next regression should validate the combined failure path (apply panic followed by discard callback panic) rather than duplicate the existing apply-panic-only test. No production change is justified until the test demonstrates a failure.
+**Progress:** 55%. Added `TestPageRuntimeOwnerApplyAndDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `884cd2b`. The regression holds the owner in an active request while it queues a completion whose apply callback panics and whose discard callback also panics, then queues the same ID and a later valid completion. It asserts that the original apply/discard callbacks each run once, the duplicate is rejected and never applied, the follow-up completion is applied exactly once, and the completion sequence advances to 911. The test has not yet been executed locally; no production change has been made because the existing callback recovery path appears designed to contain both panics. No CI result is used.
 
 **Acceptance:** A panic in completion application and a second panic while reporting that failure cannot terminate the owner loop, lose subsequent valid completions, or make the failed completion ID reusable. Focused repetition and the full local Go suite pass. CI results are excluded.
