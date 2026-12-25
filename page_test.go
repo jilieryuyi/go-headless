@@ -21572,6 +21572,70 @@ func TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument(t *testing
 }
 
 
+func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="old"></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<html><body><div id="host"></div></body></html>`)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<html><body><iframe id="new"></iframe></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	oldFrame := page.MainFrame().Children()[0]
+	if err := oldFrame.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatal(err)
+	}
+	staleDocument := oldFrame.Document()
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatal(err)
+	}
+	if !oldFrame.IsDetached() {
+		t.Fatal("replaced child Frame was not detached")
+	}
+	current := page.MainFrame().Children()
+	if len(current) != 1 || current[0] == oldFrame {
+		t.Fatal("parent replacement did not publish a fresh child Frame")
+	}
+	newFrame := current[0]
+
+	host := staleDocument.QuerySelector("#host")
+	if host == nil {
+		t.Fatal("stale child Document mutation host not found")
+	}
+	staleIframe, err := staleDocument.CreateElement("iframe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := host.AppendChild(staleIframe); err != nil {
+		t.Fatal(err)
+	}
+
+	current = page.MainFrame().Children()
+	if len(current) != 1 || current[0] != newFrame {
+		t.Fatal("stale child Document mutation changed the replacement Frame tree")
+	}
+	if newFrame.IsDetached() || oldFrame.IsDetached() == false {
+		t.Fatal("stale mutation changed active/detached Frame lifecycle")
+	}
+}
+
 func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
