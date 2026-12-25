@@ -34185,3 +34185,24 @@ func TestPageRuntimeOwnerExplicitCloseAfterParentCancellationRecordsCaller(t *te
 		t.Fatalf("closed error after repeated close = %q, want %q", got, closeErr)
 	}
 }
+
+
+func TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 350, nil)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancel()
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after parent cancellation")
+	}
+
+	if got := owner.closedError(); got != errPageRuntimeOwnerClosed {
+		t.Fatalf("closed error = %v, want unadorned errPageRuntimeOwnerClosed when no explicit close caller exists", got)
+	}
+}
