@@ -1413,9 +1413,16 @@ func executeChildFrameParserScripts(
 		}
 	}
 	asyncCommittedBytes := 0
+	// Fetch completions that are ready before commit publish their request
+	// observer event before the candidate becomes visible. Keep them queued for
+	// ordered Runtime execution after DOMContentLoaded.
+	var pendingAsync []completedScriptFetch
 	// On early return cancel and join all workers, then close every fetched
 	// response still owned by the completion channel.
 	defer func() {
+		for _, completed := range pendingAsync {
+			if completed.fetched != nil { closeResourceResponseBody(completed.fetched.resource) }
+		}
 		if asyncDone == nil || asyncFinished {
 			return
 		}
@@ -1555,6 +1562,11 @@ func executeChildFrameParserScripts(
 			return false, nil
 		}
 		var completed completedScriptFetch
+		if len(pendingAsync) > 0 {
+			completed = pendingAsync[0]
+			pendingAsync = pendingAsync[1:]
+			return true, processAsync(completed)
+		}
 		if wait {
 			select {
 			case result, open := <-asyncResults:
@@ -1614,7 +1626,7 @@ func executeChildFrameParserScripts(
 			var sourceURL string
 			source, sourceURL, err = commitFetchedScriptResourceWithHost(execCtx, fetched, candidate,
 				func(request *http.Request, response *http.Response, body []byte) {
-					page.notifyFrameRequest(request, response, body, frame, sequence)
+					if !completed.observed { page.notifyFrameRequest(request, response, body, frame, sequence) }
 				},
 				func(_ *url.URL, cause error) error {
 					return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
@@ -1748,6 +1760,25 @@ func executeChildFrameParserScripts(
 		}
 	}
 
+	// Deliver observer callbacks for async responses that have already
+	// completed, before publishing the candidate. An observer may cancel
+	// navigation synchronously; in that case the previously committed Document
+	// must remain active. Execution remains deferred until after DOMContentLoaded.
+	for asyncResults != nil {
+		select {
+		case completed, open := <-asyncResults:
+			if !open { return resources, errors.New("goheadless: child-frame async result stream closed early") }
+			if completed.fetched != nil {
+				page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
+				completed.observed = true
+			}
+			pendingAsync = append(pendingAsync, completed)
+			if err := execCtx.Err(); err != nil { return resources, err }
+		default:
+			goto asyncObserversSettled
+		}
+	}
+asyncObserversSettled:
 	// Publish the candidate before DOMContentLoaded so handlers and callers
 	// observe the same active Document. Async scripts remain outstanding.
 	if commitCandidate != nil {
