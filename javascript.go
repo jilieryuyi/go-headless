@@ -2072,6 +2072,13 @@ func commitFetchedScriptResourceWithHost(
 	if notify == nil || classifyCancellation == nil {
 		return "", "", fmt.Errorf("%w: script commit host is incomplete", errScriptCommitInfrastructure)
 	}
+	// Do not publish a request observer event for work that was already
+	// canceled before the commit boundary. Keep the post-notification check:
+	// observers are allowed to cancel navigation synchronously, and that
+	// cancellation must still prevent candidate mutation and script execution.
+	if err := ctx.Err(); err != nil {
+		return "", "", classifyCancellation(fetched.finalURL, err)
+	}
 	notify(fetched.request, fetched.response, fetched.resource.Body)
 	if err := ctx.Err(); err != nil {
 		return "", "", classifyCancellation(fetched.finalURL, err)
