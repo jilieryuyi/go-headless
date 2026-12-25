@@ -37285,3 +37285,90 @@ func TestPageRuntimeOwnerShutdownDiscardRequestReentryPanicStillDrainsQueue(t *t
 		t.Fatalf("completion sequence = %d, want 2", got)
 	}
 }
+
+// TestPageRuntimeOwnerCleanupRequestContextCancellationWinsConcurrentShutdown
+// verifies a canceled request context retains precedence over parent
+// cancellation and a concurrent explicit Close during cleanup reentry.
+func TestPageRuntimeOwnerCleanupRequestContextCancellationWinsConcurrentShutdown(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	const generation = 382
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	var releaseOnce sync.Once
+	unblockCleanup := func() { releaseOnce.Do(func() { close(releaseCleanup) }) }
+	defer unblockCleanup()
+
+	requestResult := make(chan error, 1)
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			close(cleanupStarted)
+			<-releaseCleanup
+
+			requestCtx, cancelRequest := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+			defer cancelRequest()
+			_, requestErr := owner.doForGeneration(requestCtx, generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancelParent()
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler did not start after parent cancellation")
+	}
+
+	closeFinished := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeFinished)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent Close caller did not publish shutdown")
+	}
+
+	unblockCleanup()
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.DeadlineExceeded) {
+			t.Fatalf("cleanup reentrant Runtime request error = %v, want context.DeadlineExceeded ahead of parent cancellation and Close", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cleanup callback deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after cleanup reentrant request")
+	}
+	select {
+	case <-closeFinished:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent Close did not return after owner shutdown")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count = %d, want exactly once", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
