@@ -3164,6 +3164,71 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	if page.Document() == nil { t.Fatal("non-fatal image failure prevented document commit") }
 }
 
+func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
+	var posterHits, mediaHits atomic.Int32
+	var poster bytes.Buffer
+	if err := png.Encode(&poster, image.NewRGBA(image.Rect(0, 0, 2, 2))); err != nil {
+		t.Fatalf("encode poster fixture: %v", err)
+	}
+	posterBytes := append([]byte(nil), poster.Bytes()...)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body><video poster="/poster.png" src="/movie.mp4"></video></body></html>`))
+		case "/poster.png":
+			posterHits.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(posterBytes)
+		case "/movie.mp4":
+			mediaHits.Add(1)
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = w.Write([]byte("media-bytes"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "video-poster-pipeline-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := posterHits.Load(); got != 1 {
+		t.Fatalf("poster requests = %d, want 1", got)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media requests = %d, want 1", got)
+	}
+
+	foundPoster, foundMedia := false, false
+	for _, resource := range page.resources {
+		if resource.FinalURL == nil {
+			continue
+		}
+		switch resource.FinalURL.Path {
+		case "/poster.png":
+			foundPoster = true
+			if resource.Request.Kind != ResourceKindImage || resource.Request.Initiator != "video-poster" {
+				t.Errorf("poster request metadata = (%s, %q), want (image, video-poster)", resource.Request.Kind, resource.Request.Initiator)
+			}
+			if !bytes.Equal(resource.Body, posterBytes) {
+				t.Errorf("retained poster bytes differ from fetched image")
+			}
+		case "/movie.mp4":
+			foundMedia = true
+			if resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
+				t.Errorf("video request metadata = (%s, %q), want (media, video)", resource.Request.Kind, resource.Request.Initiator)
+			}
+		}
+	}
+	if !foundPoster {
+		t.Fatal("video poster was not retained as an image resource")
+	}
+	if !foundMedia {
+		t.Fatal("video source was not retained as a media resource")
+	}
+}
+
 
 // TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers covers the supported
 // media-type grammar while keeping viewport feature queries inactive.
