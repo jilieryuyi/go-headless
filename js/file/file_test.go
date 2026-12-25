@@ -145,7 +145,7 @@ line3`
 	go func() {
 		f.Position(12)
 	}()
-	f.Position(2)
+	f.Position(6)
 }
 
 func TestGetSourceFilename(t *testing.T) {
@@ -179,16 +179,16 @@ func TestGetSourceFilename(t *testing.T) {
 
 
 func TestPositionTranslatesSourceMapLines(t *testing.T) {
-	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AAAA;AAACK"}`)
+	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AAAA;AAAA,GAAK"}`)
 	sourceMap, err := sourcemap.Parse("", mappingJSON)
 	if err != nil {
 		t.Fatalf("parse source map: %v", err)
 	}
 
-	file := NewFile("generated.js", "a\nb", 0)
+	file := NewFile("generated.js", "a\n😀b", 0)
 	file.SetSourceMap(sourceMap)
 
-	position := file.Position(2)
+	position := file.Position(6)
 	if position.Filename != "original.js" {
 		t.Errorf("Position(2).Filename = %q, want %q", position.Filename, "original.js")
 	}
