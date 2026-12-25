@@ -447,13 +447,59 @@ func combineCSSMediaConditions(parent, child string) string {
 			if childClause == "" {
 				continue
 			}
-			combined = append(combined, parentClause+" and "+childClause)
+			combined = append(combined, intersectCSSMediaClauses(parentClause, childClause))
 		}
 	}
 	if len(combined) == 0 {
 		return "not all"
 	}
 	return strings.Join(combined, ", ")
+}
+
+// intersectCSSMediaClauses intersects two individual media-query clauses.
+// A media type may appear in either nested clause; keep one copy when the
+// types agree, treat "all" as the identity type, and fail closed when two
+// distinct concrete media types are intersected.
+func intersectCSSMediaClauses(parent, child string) string {
+	parentType, parentConditions := splitCSSMediaTypeClause(parent)
+	childType, childConditions := splitCSSMediaTypeClause(child)
+	if parentType != "" && childType != "" &&
+		parentType != "all" && childType != "all" && parentType != childType {
+		return "not all"
+	}
+	mediaType := parentType
+	if mediaType == "" || mediaType == "all" {
+		mediaType = childType
+	}
+	parts := make([]string, 0, 3)
+	if mediaType != "" {
+		parts = append(parts, mediaType)
+	}
+	if parentConditions != "" {
+		parts = append(parts, parentConditions)
+	}
+	if childConditions != "" {
+		parts = append(parts, childConditions)
+	}
+	if len(parts) == 0 {
+		return "not all"
+	}
+	return strings.Join(parts, " and ")
+}
+
+// splitCSSMediaTypeClause separates a recognized media type from the
+// remaining conjunction. Feature-only and modifier-led queries stay intact.
+func splitCSSMediaTypeClause(clause string) (mediaType, conditions string) {
+	parts := splitCSSMediaAnd(clause)
+	if len(parts) == 0 {
+		return "", clause
+	}
+	first := trimCSSWhitespace(parts[0])
+	decoded, ok := decodeCSSIdentifier(first)
+	if !ok || !isCSSMediaType(asciiLower(decoded)) {
+		return "", trimCSSWhitespace(clause)
+	}
+	return asciiLower(decoded), strings.Join(parts[1:], " and ")
 }
 
 // findCSSStatementEnd finds a semicolon outside CSS strings and simple blocks.
