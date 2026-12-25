@@ -42475,6 +42475,20 @@ childLifecycleStarted:
 	if oldRuntime == nil {
 		t.Fatal("child parser Runtime was not committed before Page.Close")
 	}
+	completionApplied := make(chan struct{}, 1)
+	completionDiscarded := make(chan error, 1)
+	if err := oldRuntime.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: oldRuntime.owner.generation,
+		kind:       "page-close-regression",
+		apply: func(_ *headlessjs.Runtime, _ any, _ error) {
+			completionApplied <- struct{}{}
+		},
+		discard: func(err error) {
+			completionDiscarded <- err
+		},
+	}); err != nil {
+		t.Fatalf("enqueue pending child Runtime completion: %v", err)
+	}
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- page.Close() }()
@@ -42499,6 +42513,31 @@ childLifecycleStarted:
 	}
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the child parser Runtime or cancellation function")
+	}
+	select {
+	case err := <-completionDiscarded:
+		if !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("pending child Runtime completion discard error = %v, want owner closed", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not discard the pending child Runtime completion")
+	}
+	select {
+	case <-completionApplied:
+		t.Fatal("Page.Close applied a pending child Runtime completion instead of discarding it")
+	default:
+	}
+	select {
+	case <-oldRuntime.owner.done:
+	default:
+		t.Fatal("Page.Close returned before the child Runtime owner stopped")
+	}
+	if err := oldRuntime.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: oldRuntime.owner.generation,
+		kind:       "after-close-regression",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("completion enqueue after Page.Close = %v, want owner closed", err)
 	}
 	if _, ok := marker.GetAttribute("data-async"); ok {
 		t.Fatal("Page.Close allowed an already-fetched async script to execute on the retired Document")
