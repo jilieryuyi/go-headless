@@ -20860,11 +20860,12 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `19c341a` adds JavaScript WindowProxy continuity checks to the existing `page_test.go` test. No production code or new test files were changed. The full local suite is reported passing for commit `19c341a`; repeated focused validation remains pending. Subsequent Stage 3315 Document-identity assertions are not covered by that run.
 
 
-## Stage 3315 — Preserve nested Document identities during ancestor iframe moves
+## Stage 3315 — Preserve nested Document and WindowProxy identities during ancestor iframe moves
 
-- [x] Retain JavaScript references to the outer and nested Document objects alongside their WindowProxy references in the existing nested iframe move regression.
-- [x] Assert both Document references remain identical to the corresponding live WindowProxy documents before and after the initial move and each repeated move.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the new assertions. Ignore CI.
-- [ ] Apply `gofmt` to `page_test.go` if needed after the edit.
+- [x] Reproduce the reported failure and trace it to an unsupported JavaScript API assumption: the current WindowProxy facade does not expose `document`, and cross-frame `contentDocument` is a snapshot facade rather than a live nested browsing context.
+- [x] Replace unsupported JS property traversal with supported assertions: retain the outer and descendant Go `WindowProxy` and committed `Document` pointers, then compare their identities across the initial and repeated ancestor moves.
+- [x] Keep the JavaScript-level outer `contentWindow` identity/closed-state assertion and the existing Frame/owner Element attachment assertions.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the corrected test. Ignore CI.
+- [ ] Run `gofmt` on `page_test.go` if required by the local checkout.
 
-**Task state:** IN_PROGRESS; TEST IMPLEMENTATION COMMITTED. Test commit `24dfd8f` extends the existing `page_test.go` regression; no new test file or production code was added. Validation is pending.
+**Task state:** IN_PROGRESS; TEST CORRECTION COMMITTED. Commits `f71e84a` and `8aecde4` replace the unsupported JS Document access with Go API identity checks and ensure the outer Document is captured only after its navigation commits. No production code or new test file was added. Validation is pending.
