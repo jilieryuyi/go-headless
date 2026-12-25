@@ -22126,8 +22126,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic` to `js/runtime_ownership_test.go`, holding the immediate callback from an old registration while installing a replacement.
 - [x] Verify the old registration callback's later panic does not clear or overwrite the replacement notifier.
 - [x] Verify subsequent enqueues notify the replacement and all queued jobs execute exactly once.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 80%. The contract clarification and deterministic channel-coordinated regression are committed. The base revision through Stage 3417 has user-reported full-suite success; the new Stage 3418 regression still requires local validation.
+**Progress:** 100%. Commits `3e6d5e0` and `879d224` add the deterministic registration-replacement panic regression and document immediate notification semantics. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** An immediate callback captured by notifier registration cannot interfere with a notifier installed afterward, even if the older callback later panics; pending work remains drainable exactly once.
+
+## Stage 3419 — Preserve async FIFO order when concurrent enqueue races with a panicking completion
+
+- [ ] Add a channel-coordinated regression in `js/runtime_ownership_test.go`: pause the first detached async completion, enqueue another job from a host goroutine, then let the first completion panic.
+- [ ] Verify the unexecuted detached batch tail stays ahead of jobs concurrently appended to the live async queue.
+- [ ] Verify the original panic propagates and a subsequent owner-side drain executes all retained jobs exactly once in FIFO order.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Existing tests verify FIFO restoration after a completion panic and concurrent enqueue/drain separately, but do not combine the two conditions. This stage covers their interaction.
+
+**Acceptance:** If an async completion panics while producers append new work, the detached batch tail is restored before concurrently queued work, with no loss, duplication, or reordering.
