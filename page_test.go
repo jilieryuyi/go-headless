@@ -35307,6 +35307,10 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 			panic("cleanup panic while concurrent Close waits for completion drain")
 		},
 	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
 	activeStarted := make(chan struct{})
 	releaseActive := make(chan struct{})
 	var releaseActiveOnce sync.Once
@@ -35325,10 +35329,6 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	case <-activeStarted:
 	case <-time.After(time.Second):
 		t.Fatal("active owner request did not start")
-	}
-
-	if err != nil {
-		t.Fatalf("create Runtime owner: %v", err)
 	}
 
 	discardStarted := make(chan struct{})
