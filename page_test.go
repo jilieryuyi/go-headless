@@ -10576,16 +10576,16 @@ func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T
 		el.classList.add(asString("second"));
 		const converted = el.id === "renamed" && el.className === "first" &&
 			el.textContent === "hello" && el.classList.contains("second");
-		const rejected = expectTypeError(() => { el.id = Symbol("id"); }) &&
-			expectTypeError(() => { el.textContent = Symbol("text"); }) &&
-			expectTypeError(() => el.classList.add(Symbol("token"))) &&
-			expectTypeError(() => el.classList.toggle(Symbol("token"))) &&
-			expectTypeError(() => el.classList.replace("first", Symbol("token"))) &&
-			expectTypeError(() => el.classList.value = Symbol("value"));
-		return converted && rejected;
+		const idRejected = expectTypeError(() => { el.id = Symbol("id"); });
+		const textRejected = expectTypeError(() => { el.textContent = Symbol("text"); });
+		const addRejected = expectTypeError(() => el.classList.add(Symbol("token")));
+		const toggleRejected = expectTypeError(() => el.classList.toggle(Symbol("token")));
+		const replaceRejected = expectTypeError(() => el.classList.replace("first", Symbol("token")));
+		const valueRejected = expectTypeError(() => { el.classList.value = Symbol("value"); });
+		return [converted, idRejected, textRejected, addRejected, toggleRejected, replaceRejected, valueRejected].join("|");
 	})()`)
 	if err != nil { t.Fatalf("Eval Element accessor/ClassList DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Element accessor/ClassList DOMString conversion result = %#v, want true", value) }
+	if value != "true|true|true|true|true|true|true" { t.Fatalf("Element accessor/ClassList DOMString conversion diagnostic = %#v, want true|true|true|true|true|true|true", value) }
 }
 
 // Stage 823f: Event constructor type conversion follows Web IDL DOMString rules.
