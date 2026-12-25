@@ -19047,10 +19047,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3172 — Cover remaining synthetic X.509 certificate deep-copy fields
 
-- [ ] Add focused coverage in the existing `page_pipeline_test.go` for raw DER-related byte slices, extension OIDs and values, distinguished-name attribute values, certificate policy OIDs, unknown key usages, and permitted/excluded IP ranges.
-- [ ] Mutate the original nested values after cloning and verify the retained certificate remains unchanged, including nil entries where supported.
+- [x] Add focused coverage in the existing `page_pipeline_test.go` for raw DER-related byte slices, extension OIDs and values, distinguished-name attribute values, certificate policy OIDs, unknown key usages, and permitted/excluded IP ranges.
+- [x] Mutate the original nested values after cloning and verify the retained certificate remains unchanged, including nil peer-certificate and IP-range entries.
 - [ ] Run focused certificate regressions and the full `go test ./... -json -timeout=300s`; fix failures before completion.
 
-**Progress:** Newly prioritized after Stage 3171 passed. The production fallback clone already contains dedicated copying logic for these nested fields; this stage adds regression protection for that broad surface without creating another test file. Local verification pending. CI is ignored.
+**Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commit `0a37b1a`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. Local verification pending. CI is ignored.
 
 **Acceptance:** Every mutable nested field handled by the synthetic X.509 fallback is covered by regression assertions or explicitly documented as immutable/scalar; no accidental aliases remain.
