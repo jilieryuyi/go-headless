@@ -475,6 +475,11 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		t.Fatalf("initial iframe proxy = %s, want [false,about:blank]", got)
 	}
 
+	originalFrames := page.MainFrame().Children()
+	if len(originalFrames) != 1 {
+		t.Fatalf("initial Frame tree has %d children, want one", len(originalFrames))
+	}
+	retiredFrame := originalFrames[0]
 	value, err = page.Eval(context.Background(), `(() => {
 		document.body.removeChild(savedFrameElement);
 		return JSON.stringify([savedFrameWindow.closed, document.getElementById("child") === null]);
@@ -483,11 +488,9 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	if got := fmt.Sprint(value); got != `[true,true]` {
 		t.Fatalf("removed iframe proxy state = %s, want [true,true]", got)
 	}
-	children := page.MainFrame().Children()
-	if len(children) != 1 {
-		t.Fatalf("Frame tree after first iframe removal has %d children, want retained detached handle", len(children))
+	if children := page.MainFrame().Children(); len(children) != 0 {
+		t.Fatalf("Frame tree after iframe removal has %d children, want 0", len(children))
 	}
-	retiredFrame := children[0]
 	if !retiredFrame.IsDetached() || retiredFrame.Parent() != nil || retiredFrame.Element() == nil {
 		t.Fatal("removed iframe Frame did not retain its owner element while clearing attachment")
 	}
