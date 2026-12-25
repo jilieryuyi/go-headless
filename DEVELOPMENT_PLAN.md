@@ -19830,10 +19830,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle` in `page_test.go`; reuse its old-script/new-request supersession sequence.
 - [x] Capture the stable committed resource pointer and byte snapshot before either candidate navigation begins.
 - [x] Assert both the superseded script candidate's cleanup and the canceled newer candidate leave the original committed resource, response reader, and byte snapshot intact.
-- [ ] Run the focused superseding-navigation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new supersession assertion. Ignore CI results.
-- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the supersession/resource assertions were added. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The existing overlapping-navigation regression now checks that deferred cleanup from the superseded script navigation cannot invalidate the stable committed resource while the newer navigation is active or after it is canceled. Latest local verification remains pending.
+**Status:** COMPLETED (100%). The user's full test run passed with the overlapping-navigation resource assertions in place. Deferred cleanup from the superseded script navigation and cancellation of the newer navigation both preserve the last committed resource snapshot.
 
 **Acceptance:** Superseding an in-flight navigation cannot invalidate resources belonging to the last successfully committed document.
+
+---
+
+## Stage 3240 — Preserve main and child resource snapshots during concurrent Page.Close
+
+- [x] Extend the existing `TestPageCloseCancelsConcurrentMainAndChildFrameNavigations` in `page_test.go`; reuse its concurrent main/child candidate requests and Page.Close sequence.
+- [x] Capture the last committed main and child resource pointers and immutable body bytes before starting the concurrent candidate navigations.
+- [x] Assert Page.Close and both canceled navigations preserve each committed resource identity, response reader, and byte snapshot.
+- [ ] Run the focused concurrent-close/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new Page.Close assertion. Ignore CI results.
+- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+
+**Status:** IN_PROGRESS (75%). The existing concurrent main/child Page.Close regression now checks resource ownership and readable response-body snapshots in addition to document and URL preservation. Latest verification remains pending.
+
+**Acceptance:** Closing a Page while main and child navigations are concurrently in flight cannot invalidate resources from either last successfully committed document.
 
