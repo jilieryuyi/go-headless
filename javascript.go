@@ -2310,6 +2310,20 @@ func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorag
 	return bridge
 }
 
+// domStringArgument applies Web IDL DOMString conversion to a required argument.
+// Symbol is rejected because implicit DOMString conversion uses ECMAScript ToString,
+// which throws for Symbol primitives (unlike Symbol.prototype.toString()).
+func (b *jsDOMBridge) domStringArgument(call headlessjs.FunctionCall, index int, method string) string {
+	if index < 0 || index >= len(call.Arguments) {
+		panic(b.runtime.NewTypeError(fmt.Sprintf("%s requires argument %d", method, index+1)))
+	}
+	value := call.Argument(index)
+	if _, ok := value.(*headlessjs.Symbol); ok {
+		panic(b.runtime.NewTypeError("Cannot convert a Symbol value to a string"))
+	}
+	return value.ToString().String()
+}
+
 func (b *jsDOMBridge) install() error {
 	rt := b.runtime
 	document := rt.NewObject()
@@ -2320,35 +2334,35 @@ func (b *jsDOMBridge) install() error {
 	}
 	if err := document.Set("createElement", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.createElement")
-		element, err := b.document.CreateElement(call.Argument(0).String())
+		element, err := b.document.CreateElement(b.domStringArgument(call, 0, "Document.createElement"))
 		if err != nil { panic(rt.NewGoError(err)) }
 		return b.elementValue(element)
 	}); err != nil { return err }
 	if err := document.Set("getElementById", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementById")
-		return b.elementValue(b.document.GetElementByID(call.Argument(0).String()))
+		return b.elementValue(b.document.GetElementByID(b.domStringArgument(call, 0, "Document.getElementById")))
 	}); err != nil { return err }
 	if err := document.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.querySelector")
-		return b.elementValue(b.document.QuerySelector(call.Argument(0).String()))
+		return b.elementValue(b.document.QuerySelector(b.domStringArgument(call, 0, "Document.querySelector")))
 	}); err != nil { return err }
 	if err := document.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.querySelectorAll")
-		matches := b.document.QuerySelectorAll(call.Argument(0).String())
+		matches := b.document.QuerySelectorAll(b.domStringArgument(call, 0, "Document.querySelectorAll"))
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
 	if err := document.Set("getElementsByTagName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementsByTagName")
-		matches := b.document.GetElementsByTagName(call.Argument(0).String())
+		matches := b.document.GetElementsByTagName(b.domStringArgument(call, 0, "Document.getElementsByTagName"))
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
 	if err := document.Set("getElementsByClassName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementsByClassName")
-		matches := b.document.GetElementsByClassName(call.Argument(0).String())
+		matches := b.document.GetElementsByClassName(b.domStringArgument(call, 0, "Document.getElementsByClassName"))
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
@@ -2357,7 +2371,7 @@ func (b *jsDOMBridge) install() error {
 	titleGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(b.document.Title()) })
 	titleSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if title := b.document.QuerySelector("title"); title != nil {
-			_ = title.SetTextContent(call.Argument(0).String())
+			_ = title.SetTextContent(b.domStringArgument(call, 0, "Document.title"))
 		}
 		return headlessjs.Undefined()
 	})
