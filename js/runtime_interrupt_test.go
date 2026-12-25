@@ -516,6 +516,29 @@ func TestRuntimeInterruptDuringFinallySkipsRemainingHandlers(t *testing.T) {
 }
 
 
+func TestRuntimeInterruptInNestedCallFromFinallySkipsOuterHandlers(t *testing.T) {
+	runtime := New()
+	const reason = "nested finally interruption"
+	if err := runtime.Set("requestNestedInterrupt", func() { runtime.Interrupt(reason) }); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	}
+	for _, name := range []string{"nestedFunctionReturned", "finallyContinued", "outerCatchRan", "outerFinallyRan"} {
+		if err := runtime.Set(name, false); err != nil { t.Fatalf("initialize %s: %v", name, err) }
+	}
+	_, err := runtime.RunString("function interruptFromNestedCall() { requestNestedInterrupt(); nestedFunctionReturned = true; }\n" +
+		"try { try { } finally { interruptFromNestedCall(); finallyContinued = true; } } " +
+		"catch (err) { outerCatchRan = true; } finally { outerFinallyRan = true; }")
+	interrupted, ok := err.(*InterruptedError)
+	if !ok { t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err) }
+	if got := interrupted.Value(); got != reason { t.Fatalf("interruption value = %#v, want %q", got, reason) }
+	for _, name := range []string{"nestedFunctionReturned", "finallyContinued", "outerCatchRan", "outerFinallyRan"} {
+		if runtime.Get(name).ToBoolean() { t.Fatalf("%s became true after nested interruption", name) }
+	}
+	value, err := runtime.RunString("6 * 7")
+	if err != nil { t.Fatalf("Runtime was not reusable after nested interruption: %v", err) }
+	if got := value.Export(); got != int64(42) && got != 42 { t.Fatalf("post-interruption result = %#v, want 42", got) }
+}
+
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 	runtime := New()
 	const reason = "host callback interruption"
