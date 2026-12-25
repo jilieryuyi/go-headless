@@ -23419,6 +23419,8 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 				conn, _, err := hijacker.Hijack()
 				if err == nil { _ = conn.Close() }
 			}
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
 			select {
@@ -23449,6 +23451,9 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("initial great-grandchild navigation: %v", err)
+	}
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
@@ -23567,6 +23572,8 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 				return
 			}
 			_, _ = io.WriteString(w, `throw new Error("superseded ancestor replacement script failure")`)
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
 			select {
@@ -23597,6 +23604,9 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("initial great-grandchild navigation: %v", err)
+	}
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
@@ -23722,6 +23732,8 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 				conn, _, err := hijacker.Hijack()
 				if err == nil { _ = conn.Close() }
 			}
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
 			select {
@@ -23752,6 +23764,9 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("initial great-grandchild navigation: %v", err)
+	}
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
