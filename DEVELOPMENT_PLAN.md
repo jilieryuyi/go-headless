@@ -8012,6 +8012,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing canceled-ancestor tests: they verify descendant fetches and committed Runtime ownership survive, but do not cover a descendant candidate paused inside parser-blocking script execution.
 - [x] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution` beside the existing child/ancestor navigation tests in `page_test.go`; no new test file.
 - [x] Cancel an in-flight ancestor candidate while the descendant parser script is blocked; verify the descendant remains attached, the ancestor's committed Document/URL remain unchanged, and releasing the script allows the descendant candidate Document/Runtime to commit.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user reports that the complete suite passed after commit `9c6d62aded6bc51581bc269ce156653b60a24e44`. Ignore all CI results.
+
+**Progress:** 100%. The user confirms the complete local Go test suite passed with the regression included. Validation is complete; all CI results remain excluded.
+
+## Stage 3006 — Cancel child parser-script execution when the Page closes (2026-12-25)
+
+- [x] Review Page-close coverage: existing tests cancel parser-blocking external-script fetches and interrupt lifecycle handlers, but do not directly block the parser script executor before candidate commit.
+- [x] Add `TestPageCloseCancelsChildFrameParserScriptExecution` beside the existing Page-close child Frame tests in `page_test.go`; no new test file.
+- [x] Block the child candidate in `ScriptExecutorFunc`, close the Page, and assert executor cancellation, navigation termination, preservation of the previously committed child Document/URL, and Frame detachment.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
 **Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
