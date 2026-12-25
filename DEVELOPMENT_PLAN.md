@@ -18262,6 +18262,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Diagnosed the reported failure: `DocumentSnapshot`, `QuerySelectorAllSnapshot`, and `GetElementByIDSnapshot` are Runtime-owner-backed child-frame APIs; the test incorrectly exercised their active path against the main Frame, whose parser session is not a child-frame Runtime owner.
 - [x] Updated the regression server to expose a same-origin iframe and a child document, then moved active snapshot/query/element assertions to the child WindowProxy while retaining the main WindowProxy Page.Close lifecycle assertions.
 - [x] Kept all coverage in `page_test.go`; no production code change was required for this fixture mismatch.
-- [ ] Run `go test ./... -run '^TestPageClosePreventsMainFrameWindowProxyLookup$' -count=10 -timeout=300s` and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] Adjusted the active main WindowProxy URL assertion to accept the URL serializer's optional trailing slash while still requiring the committed `/parent` path. The reported root URL mismatch indicates the local checkout may not have included the preceding fixture commit; confirm the pull before rerunning.
+- [ ] Run `go test ./... -run '^TestPageClosePreventsMainFrameWindowProxyLookup
+ -count=10 -timeout=300s` and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Regression now exercises the APIs against the intended child-frame Runtime owner; local verification remains pending.
+**Progress:** 90%. URL assertion tolerates canonical trailing-slash serialization; local verification remains pending.
