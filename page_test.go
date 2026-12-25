@@ -34071,3 +34071,30 @@ func TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted(t *testing.T) {
 	}
 	assertBackgroundDecodeFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
 }
+
+
+func closePageRuntimeOwnerFromTestHelper(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerClosedErrorRetainsFirstCloseCaller(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 347, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closePageRuntimeOwnerFromTestHelper(owner)
+	// A later close must not overwrite the original shutdown attribution.
+	owner.close()
+
+	_, err = owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+		t.Fatal("closed Runtime owner executed a request")
+		return nil, nil
+	})
+	if !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("request error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", err)
+	}
+	if !strings.Contains(err.Error(), "closePageRuntimeOwnerFromTestHelper") {
+		t.Fatalf("closed Runtime owner error = %q, want first close caller attribution", err)
+	}
+}
