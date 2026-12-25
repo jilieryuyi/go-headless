@@ -4517,6 +4517,7 @@ func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
 		globalThis.onerrorThrown = new Error("onerror failure");
 		window.onerror = function(message, filename, lineno, colno, error) {
 			onerrorArgs = [message, filename, lineno, colno, error];
+			globalThis.onerrorValueIsOriginal = error === onerrorThrown;
 			return true;
 		};
 		queueMicrotask(() => { throw onerrorThrown });
@@ -4525,7 +4526,7 @@ func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
 	if got := runtime.Get("onerrorArgs").ToObject(runtime).Get("0").String(); !strings.Contains(got, "onerror failure") {
 		t.Fatalf("window.onerror message = %q", got)
 	}
-	if got := runtime.Get("onerrorArgs").ToObject(runtime).Get("4").StrictEquals(runtime.Get("onerrorThrown")); !got {
+	if got := runtime.Get("onerrorValueIsOriginal").ToBoolean(); !got {
 		t.Fatal("window.onerror did not receive the original thrown JavaScript value")
 	}
 	if len(loop.reportedErrors) != 0 { t.Fatalf("reported diagnostics = %d, want 0", len(loop.reportedErrors)) }
