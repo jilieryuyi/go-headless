@@ -16955,6 +16955,66 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 }
 
 
+func TestDetachedChildFrameDisconnectsDocumentMutationObserver(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<html><body><p>child</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	document := child.Document()
+	if document == nil {
+		t.Fatal("child Frame has no committed Document")
+	}
+	document.observerMu.RLock()
+	observerInstalled := document.mutationObserver != nil
+	document.observerMu.RUnlock()
+	if !observerInstalled {
+		t.Fatal("committed child Document has no structural mutation observer")
+	}
+
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("remove child iframe: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("removed child Frame is not detached")
+	}
+	document.observerMu.RLock()
+	observer := document.mutationObserver
+	document.observerMu.RUnlock()
+	if observer != nil {
+		t.Fatal("detached child Document retained its Page structural mutation observer")
+	}
+
+	// Mutating the retained Document remains valid, but must not reconnect the
+	// retired observer or republish the detached Frame.
+	if err := document.QuerySelector("body").SetAttribute("data-after-detach", "true"); err != nil {
+		t.Fatalf("mutate detached child Document: %v", err)
+	}
+	if !child.IsDetached() || len(page.MainFrame().Children()) != 0 {
+		t.Fatal("detached Document mutation changed the active Frame tree")
+	}
+}
+
+
 func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
