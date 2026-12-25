@@ -18293,6 +18293,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited `WindowProxy.Navigate` and its delegated `Frame.Navigate`/child navigation path. The child navigation start serializes Frame and Page navigation state and rejects a closed Page or detached Frame.
 - [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` in `page_test.go` to assert that a retained child WindowProxy cannot start navigation after Page.Close, alongside the existing main-proxy assertion.
 - [x] Kept the regression with the existing WindowProxy lifecycle tests; no new test file and no production-code change.
+- [x] User reports `go test ./... -json -timeout=300s` passing after these changes. Ignore all CI results.
+
+**Progress:** 100%. Navigation rejection coverage and user-reported full-suite verification complete.
+
+
+## Stage 3112 — Prevent retained detached Frame handles from exposing child Documents (2026-12-25)
+
+- [x] Audited the public `Frame.Document()` accessor. Unlike the guarded WindowProxy snapshot APIs, the child-frame branch returned `f.document` after acquiring only `frameMu`, without checking Page shutdown or whether the Frame remained in the active tree.
+- [x] Updated `Frame.Document()` to acquire the established open-Page/frame-tree lock and return nil for a closed Page, detached Frame, or Frame no longer present in the active tree. The main Frame's active Document remains available through its synchronized Frame snapshot.
+- [x] Extended the existing child-frame lifecycle test in `page_test.go` to assert Document access succeeds while active and returns nil after Page.Close. No new test file.
 - [ ] Run the focused lifecycle regression repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Child-proxy navigation shutdown coverage is committed; local verification remains pending.
+**Progress:** 80%. Child Frame Document access is now guarded and regression coverage is committed; local verification remains pending.
