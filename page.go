@@ -3682,9 +3682,15 @@ func cloneMultipartForm(form *multipart.Form) *multipart.Form {
 	}
 	cloned := &multipart.Form{
 		Value: cloneURLValues(url.Values(form.Value)),
-		File:  make(map[string][]*multipart.FileHeader, len(form.File)),
+	}
+	if form.File != nil {
+		cloned.File = make(map[string][]*multipart.FileHeader, len(form.File))
 	}
 	for key, files := range form.File {
+		if files == nil {
+			cloned.File[key] = nil
+			continue
+		}
 		clonedFiles := make([]*multipart.FileHeader, len(files))
 		for i, file := range files {
 			if file == nil {
