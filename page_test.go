@@ -42637,8 +42637,8 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		})
 	}
 	defer releaseOwners()
-	// Hold both owner loops inside interruptible-by-test host callbacks so the
-	// queued completions cannot race ahead and apply before Page.Close starts.
+	// Hold every owner loop inside a controlled host callback so queued
+	// completions cannot race ahead and apply before Page.Close starts.
 	for _, item := range pending {
 		item := item
 		go func() {
