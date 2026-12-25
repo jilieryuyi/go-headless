@@ -218,10 +218,13 @@ func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) 
 		t.Errorf("abandoned candidate retained %d resources after close, want 0", len(uncommitted.loadedResources))
 	}
 
-	committedBody := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
-	committed := &navigationCandidate{
-		loadedResources: []*ResourceResponse{{Response: &http.Response{Body: committedBody}}},
+	const committedPayload = "committed resource snapshot"
+	committedBody := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(committedPayload))}
+	committedResource := &ResourceResponse{
+		Body: []byte(committedPayload),
+		Response: &http.Response{Body: committedBody},
 	}
+	committed := &navigationCandidate{loadedResources: []*ResourceResponse{committedResource}}
 	if err := committed.progress.advance(NavigationPhaseCommitted); err != nil {
 		t.Fatalf("advance candidate to committed: %v", err)
 	}
@@ -231,6 +234,16 @@ func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) 
 	}
 	if len(committed.loadedResources) != 1 {
 		t.Errorf("committed candidate resources = %d, want retained resource", len(committed.loadedResources))
+	}
+	retained, readErr := io.ReadAll(committedResource.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response body after candidate close: %v", readErr)
+	}
+	if string(retained) != committedPayload {
+		t.Errorf("committed response body after candidate close = %q, want %q", retained, committedPayload)
+	}
+	if string(committedResource.Body) != committedPayload {
+		t.Errorf("committed resource bytes changed after candidate close: %q", committedResource.Body)
 	}
 }
 
