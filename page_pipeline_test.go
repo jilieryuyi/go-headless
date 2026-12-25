@@ -1373,6 +1373,7 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 		},
 	}, 128, NewResourceBudget(128))
 	if err != nil { t.Fatal(err) }
+	if client.Jar != jar { t.Fatal("Fetch mutated the shared HTTP client CookieJar") }
 	if finalAuthorization != "" { t.Fatalf("downgraded HTTP Authorization = %q, want stripped", finalAuthorization) }
 	if finalCookie != "" { t.Fatalf("downgraded HTTP Cookie = %q, want stripped", finalCookie) }
 	if finalCustomHeader != "preserved" { t.Fatalf("non-sensitive header = %q, want preserved", finalCustomHeader) }
