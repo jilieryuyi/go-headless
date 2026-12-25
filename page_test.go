@@ -42078,3 +42078,81 @@ func TestChildFrameSnapshotAccessorsRaceWithDOMDetachAndReattach(t *testing.T) {
 	}
 }
 
+func TestChildFrameSupersessionDuringStylesheetFetchPreventsStaleResourceDiscovery(t *testing.T) {
+	slowStylesheetStarted := make(chan struct{})
+	var staleImageRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/stale":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/slow.css"></head><body><img src="/stale.png"></body></html>`)
+		case "/slow.css":
+			w.Header().Set("Content-Type", "text/css")
+			close(slowStylesheetStarted)
+			<-r.Context().Done()
+		case "/stale.png":
+			staleImageRequests.Add(1)
+			_, _ = io.WriteString(w, "not an image")
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p>replacement committed</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+
+	staleResult := make(chan error, 1)
+	go func() {
+		staleResult <- child.Navigate(context.Background(), server.URL+"/stale")
+	}()
+	select {
+	case <-slowStylesheetStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("stale child navigation did not reach its external stylesheet fetch")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-staleResult:
+		if err == nil || !strings.Contains(err.Error(), "superseded") {
+			t.Fatalf("stale child navigation error = %v, want superseded", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("replacement navigation did not cancel the blocked stylesheet fetch")
+	}
+
+	if got := staleImageRequests.Load(); got != 0 {
+		t.Fatalf("stale image requests = %d, want 0 after stylesheet-fetch supersession", got)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().QuerySelector("p"); got == nil || got.TextContent() != "replacement committed" {
+		t.Fatal("replacement child Document was not retained after stale stylesheet cancellation")
+	}
+	resources := child.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil || resources[0].Request.URL.Path != "/replacement" {
+		t.Fatalf("committed child resources = %#v, want only the replacement document", resources)
+	}
+	if errors := child.ResourceErrors(); len(errors) != 0 {
+		t.Fatalf("replacement child resource errors = %v, want none", errors)
+	}
+}
+
