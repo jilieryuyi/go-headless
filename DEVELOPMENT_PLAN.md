@@ -18331,7 +18331,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3115 — Preserve empty URL semantics for synthetic child Frames (2026-12-25)
 
 - [x] Investigated the remaining `TestPageFrameTreeOwnershipAndSnapshots` failure. Synthetic child Frames created through the internal frame-tree helper have no owning iframe element and have not committed an independent navigation; their internal initial `about:blank` must not be exposed as a committed URL.
-- [x] Updated `Frame.URL()` to return an empty string for an uncommitted synthetic child while continuing to preserve the last committed URL for real iframe-backed child handles, including after detachment.
-- [ ] Run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
+- [x] Updated `Frame.URL()` to return an empty string whenever a child Frame has no owning iframe element, matching the existing Runtime URL behavior.
+- [x] Corrected `newChildFrame()` itself to initialize its uncommitted URL as empty rather than storing the internal `about:blank` placeholder. This prevents the placeholder from leaking through any direct snapshot path.
+- [ ] Re-run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Compatibility fix is committed; local verification remains pending.
+**Progress:** 90%. The direct URL accessor guard and the synthetic-frame initializer are now both corrected; local verification remains pending.
