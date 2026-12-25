@@ -19130,8 +19130,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3179 — Verify synthetic certificate IP subject alternative name isolation
 
-- [ ] Audit `x509.Certificate.IPAddresses` cloning for independent nested `net.IP` byte buffers and nil entries.
-- [ ] Add regression coverage for source mutation, distinct IP slice storage, and nil IP entries.
+- [x] Audit `x509.Certificate.IPAddresses` cloning for independent nested `net.IP` byte buffers and nil entries.
 - [x] Add regression coverage for source mutation, distinct IP slice storage, and nil IP entries.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
