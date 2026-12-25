@@ -175,6 +175,8 @@ func TestCSSSupportsSelectorConditions(t *testing.T) {
 		{name: "unsupported pseudo-class", condition: "selector(:unknown)", want: false},
 		{name: "unforgiving selector list", condition: "selector(.target, :unknown)", want: false},
 		{name: "empty selector", condition: "selector()", want: false},
+		{name: "malformed selector list", condition: "selector(.target,)", want: false},
+		{name: "negated malformed selector list", condition: "not selector(.target,)", want: false},
 		{name: "trailing tokens", condition: "selector(.target) trailing", want: false},
 		{name: "unclosed function", condition: "selector(.target", want: false},
 	}
