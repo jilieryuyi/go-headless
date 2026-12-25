@@ -3249,6 +3249,14 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 		switch r.URL.Path {
 		case "/index.html":
 			_, _ = w.Write([]byte(`<html><body><video poster="/poster.png" src="/movie.mp4"></video></body></html>`))
+		case "/movie.mp4":
+			foundMedia = true
+			if resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
+				t.Errorf("video request metadata = (%s, %q), want (media, video)", resource.Request.Kind, resource.Request.Initiator)
+			}
+			if string(resource.Body) != "media-bytes" {
+				t.Errorf("retained media bytes = %q, want media-bytes", resource.Body)
+			}
 		case "/poster.png":
 			posterHits.Add(1)
 			w.Header().Set("Content-Type", "image/png")
@@ -3270,11 +3278,11 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 	if got := posterHits.Load(); got != 1 {
 		t.Fatalf("poster requests = %d, want 1", got)
 	}
-	if got := mediaHits.Load(); got != 0 {
-		t.Fatalf("media requests = %d, want 0 while media fetching is not implemented", got)
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media requests = %d, want 1", got)
 	}
 
-	foundPoster := false
+	foundPoster, foundMedia := false, false
 	for _, resource := range page.resources {
 		if resource.FinalURL == nil {
 			continue
@@ -3292,6 +3300,9 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 	}
 	if !foundPoster {
 		t.Fatal("video poster was not retained as an image resource")
+	}
+	if !foundMedia {
+		t.Fatal("video source was not retained as a media resource")
 	}
 }
 
@@ -20454,5 +20465,113 @@ func TestHTTPResourceLoaderStopsOnZeroProgressResponseBody(t *testing.T) {
 	}
 	if got := budget.Used(); got != 0 {
 		t.Fatalf("resource budget used = %d, want 0", got)
+	}
+}
+
+
+func TestNavigateFetchesOnlySelectedMediaSourceCandidates(t *testing.T) {
+	var firstHits, alternativeHits, explicitHits, suppressedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body>
+<audio><source src="/first.ogg"><source src="/alternative.mp3"></audio>
+<video src="/explicit.mp4"><source src="/suppressed.webm"></video>
+</body></html>`))
+		case "/first.ogg":
+			firstHits.Add(1)
+			_, _ = w.Write([]byte("first"))
+		case "/alternative.mp3":
+			alternativeHits.Add(1)
+			_, _ = w.Write([]byte("alternative"))
+		case "/explicit.mp4":
+			explicitHits.Add(1)
+			_, _ = w.Write([]byte("explicit"))
+		case "/suppressed.webm":
+			suppressedHits.Add(1)
+			_, _ = w.Write([]byte("suppressed"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-source-selection-pipeline-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		got int32
+		want int32
+	}{
+		{"first direct source", firstHits.Load(), 1},
+		{"alternative source", alternativeHits.Load(), 0},
+		{"explicit media src", explicitHits.Load(), 1},
+		{"source suppressed by explicit src", suppressedHits.Load(), 0},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s requests = %d, want %d", tc.name, tc.got, tc.want)
+		}
+	}
+}
+
+func TestNavigateRetainsTextTrackResponsesWithoutParsingThem(t *testing.T) {
+	var validHits, malformedHits atomic.Int32
+	validBody := "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"
+	malformedBody := "not a WebVTT document"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body>
+<video><track src="/captions.vtt" kind="captions"></video>
+<audio><track src="/malformed.vtt" kind="subtitles"></audio>
+</body></html>`))
+		case "/captions.vtt":
+			validHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = w.Write([]byte(validBody))
+		case "/malformed.vtt":
+			malformedHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = w.Write([]byte(malformedBody))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "text-track-retention-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := validHits.Load(); got != 1 {
+		t.Errorf("valid track requests = %d, want 1", got)
+	}
+	if got := malformedHits.Load(); got != 1 {
+		t.Errorf("malformed track requests = %d, want 1", got)
+	}
+	found := map[string]bool{}
+	for _, resource := range page.resources {
+		if resource.FinalURL == nil {
+			continue
+		}
+		switch resource.FinalURL.Path {
+		case "/captions.vtt", "/malformed.vtt":
+			found[resource.FinalURL.Path] = true
+			if resource.Request.Kind != ResourceKindTextTrack {
+				t.Errorf("%s kind = %s, want text-track", resource.FinalURL.Path, resource.Request.Kind)
+			}
+			want := validBody
+			if resource.FinalURL.Path == "/malformed.vtt" {
+				want = malformedBody
+			}
+			if string(resource.Body) != want {
+				t.Errorf("%s retained body = %q, want %q", resource.FinalURL.Path, resource.Body, want)
+			}
+		}
+	}
+	if !found["/captions.vtt"] || !found["/malformed.vtt"] {
+		t.Fatalf("track responses not both retained: %#v", found)
 	}
 }
