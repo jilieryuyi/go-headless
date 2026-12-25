@@ -24122,11 +24122,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Start Reload of the still-committed third entry and verify it supersedes the pending Back.
 - [x] Assert Reload replaces the current history entry, preserves the four-entry history and cursor, and commits the reloaded Document and URL.
 - [ ] Run `go test ./... -run '^TestPageReloadSupersedesBackWithoutMovingHistoryCursor$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] Run `go test ./... -json -timeout=300s` after the Stage 3554 regression was added; the user reports all tests passed.
+- [ ] Run the focused Reload/traversal regressions with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `e042ad2` adds a deterministic regression in `page_test.go` for Reload racing with an in-flight Back traversal. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** Reload commits the current URL and Document as a replacement at the existing history cursor; the superseded Back cannot move the cursor or replace the reloaded Document. Focused repeated-run and full local test validation must pass.
+
+## Stage 3555 — Preserve committed page state when Reload fails while superseding Back
+
+- [x] Establish a three-entry history and commit the second entry as the current document.
+- [x] Block a Back traversal while it fetches the first entry.
+- [x] Make a newer Reload of the committed second entry fail deterministically at document fetch.
+- [x] Assert the Back traversal is canceled and the failed Reload preserves the committed URL, Document body, complete history entries, and cursor.
+- [ ] Run \`go test ./... -run '^TestPageFailedReloadPreservesCommittedHistoryDuringBack$' -count=50\`.
+- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
 - [ ] Run the focused Reload/traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `e042ad2` adds a deterministic regression in `page_test.go` for Reload racing with an in-flight Back traversal. It checks cancellation of the stale traversal, replacement semantics for the current entry, and preservation of the committed cursor. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit \`6db076f\` adds a deterministic regression in \`page_test.go\` for a failed Reload superseding an in-flight Back traversal. It checks rollback of the candidate without losing the previously committed page or mutating session history. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** Reload commits the current URL and Document as a replacement at the existing history cursor; the superseded Back cannot move the cursor or replace the reloaded Document. Focused repeated-run and full local test validation must pass.
+**Acceptance:** A failed Reload may cancel the older traversal as the newer navigation intent, but it must not alter the previously committed URL, Document, history entries, or cursor. Focused repeated-run and full local test validation must pass.
