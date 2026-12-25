@@ -17925,3 +17925,64 @@ func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
 		t.Fatalf("nested Request URL mutation changed source: %q", sourceRequest.URL.Path)
 	}
 }
+
+
+func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing.T) {
+	nilRequest := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: nil},
+	})
+	if nilRequest == nil || nilRequest.Response == nil || nilRequest.Response.Request != nil {
+		t.Fatalf("nil nested Request shape changed: %#v", nilRequest)
+	}
+
+	sourceRequest := &http.Request{
+		URL: nil,
+		Header: make(http.Header),
+		Trailer: make(http.Header),
+		TransferEncoding: []string{},
+		Form: url.Values{},
+		PostForm: url.Values{},
+		MultipartForm: &multipart.Form{
+			Value: url.Values{},
+			File: map[string][]*multipart.FileHeader{},
+		},
+	}
+	cloned := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: sourceRequest},
+	})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil {
+		t.Fatal("non-nil nested Request was lost")
+	}
+	got := cloned.Response.Request
+	if got.URL != nil {
+		t.Fatalf("nil nested Request URL became non-nil: %#v", got.URL)
+	}
+	if got.Header == nil || len(got.Header) != 0 {
+		t.Fatalf("empty nested Request Header shape changed: %#v", got.Header)
+	}
+	if got.Trailer == nil || len(got.Trailer) != 0 {
+		t.Fatalf("empty nested Request Trailer shape changed: %#v", got.Trailer)
+	}
+	if got.TransferEncoding == nil || len(got.TransferEncoding) != 0 {
+		t.Fatalf("empty nested Request TransferEncoding shape changed: %#v", got.TransferEncoding)
+	}
+	if got.Form == nil || len(got.Form) != 0 {
+		t.Fatalf("empty nested Request Form shape changed: %#v", got.Form)
+	}
+	if got.PostForm == nil || len(got.PostForm) != 0 {
+		t.Fatalf("empty nested Request PostForm shape changed: %#v", got.PostForm)
+	}
+	if got.MultipartForm == nil || got.MultipartForm.Value == nil || len(got.MultipartForm.Value) != 0 {
+		t.Fatalf("empty nested MultipartForm Value shape changed: %#v", got.MultipartForm)
+	}
+	if got.MultipartForm.File == nil || len(got.MultipartForm.File) != 0 {
+		t.Fatalf("empty nested MultipartForm File shape changed: %#v", got.MultipartForm)
+	}
+	if got.Header == sourceRequest.Header || got.Trailer == sourceRequest.Trailer ||
+		got.Form == sourceRequest.Form || got.PostForm == sourceRequest.PostForm ||
+		got.MultipartForm == sourceRequest.MultipartForm ||
+		got.MultipartForm.Value == sourceRequest.MultipartForm.Value ||
+		got.MultipartForm.File == nil {
+		t.Fatal("nested Request empty metadata containers were not independently cloned")
+	}
+}
