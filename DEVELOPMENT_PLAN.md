@@ -22338,12 +22338,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3436 — Define async completion and Promise reaction behavior across abrupt interruption
 
-- [ ] Verify the public `Interrupt` contract and current `leaveAbrupt` cleanup: Promise reactions queued by the interrupted turn are discarded, while host async completions remain in the separately synchronized async queue.
-- [ ] Add a deterministic regression to `js/runtime_interrupt_test.go`: queue a Promise reaction and a host async completion before interrupting a running script.
-- [ ] Verify the interrupted turn's stale Promise reaction is discarded, while the host async completion survives and runs on the next successful owner-side drain.
-- [ ] Verify a Promise reaction newly queued by the surviving async completion runs after that completion, preserving async-before-Promise phase order.
-- [ ] Run focused interrupt/job-queue tests and the full local Go suite.
+- [x] Verify the public `Interrupt` contract and current `leaveAbrupt` cleanup: Promise reactions queued by the interrupted turn are discarded, while host async completions remain in the separately synchronized async queue.
+- [x] Add `TestRuntimeInterruptedTurnDiscardsPromiseJobsButKeepsAsyncCompletions` to the existing `js/runtime_interrupt_test.go`.
+- [x] Verify the interrupted turn's stale Promise reaction is discarded, while the host async completion survives and runs on the next successful owner-side drain.
+- [x] Verify a Promise reaction newly queued by the surviving async completion runs after that completion, preserving async-before-Promise phase order.
+- [x] Clarify the `leaveAbrupt` lifecycle comment so it distinguishes discarded Promise jobs from retained host async completions.
+- [ ] Run focused interrupt/job-queue tests and the full local Go suite on this revision.
 
-**Progress:** 0%. This stage clarifies the boundary between turn-local Promise work and host-owned asynchronous completions when a JavaScript turn is interrupted. The async queue is separately synchronized and can receive work from host goroutines, so its retention semantics should be explicit rather than inferred from Promise queue cleanup.
+**Progress:** 80%. Commit `6b85751` adds deterministic coverage for interrupted-turn Promise cleanup and host async completion retention; `62f7cb5` documents the queue ownership distinction. The user confirms the previous revision passed the full suite; validation of these new changes remains pending.
 
 **Acceptance:** An interrupted turn cannot leak stale Promise reactions into a later turn, while independently completed host async operations are neither lost nor executed on the wrong goroutine; newly generated Promise work follows the established phase order.
