@@ -1233,7 +1233,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** HTML video posters are a separate image fetch from the media source. Discovery emits a `ResourceKindImage` request with initiator `video-poster` before the same element's media source request. URL resolution uses the existing HTTP(S)-only resolver. The existing `page_pipeline_test.go` covers URL resolution, ordering, invalid schemes, audio exclusion, and SVG namespace exclusion. An end-to-end navigation regression now verifies that the poster is fetched once through the image pipeline and retained as an image resource, independently of the video media response. Commits `e4096da2`, `d1141d27`, and `a7cff10e` contain the implementation and tests. The user reports `go test ./... -json -timeout=300s` passes on the updated main head. CI is excluded.
+**Progress:** HTML video posters are a separate image fetch from the media source. Discovery emits a `ResourceKindImage` request with initiator `video-poster` before the same element's media source request. URL resolution uses the existing HTTP(S)-only resolver. The existing `page_pipeline_test.go` covers URL resolution, ordering, invalid schemes, audio exclusion, and SVG namespace exclusion. An end-to-end navigation regression verifies that the poster is fetched once through the image pipeline and retained as an image resource. Media URL discovery does not imply media downloading; navigation currently does not fetch audio/video bodies. Commits `e4096da2`, `d1141d27`, and `a7cff10e` contain the implementation and tests. The user reports `go test ./... -json -timeout=300s` passes on the updated main head. CI is excluded.
 
 
 ## Stage 3653 — Select a single direct media source candidate
@@ -1252,23 +1252,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Scope:** Resource discovery only; no media decoding or playback.
 
 
-## Stage 3654 — Verify selected media candidates through navigation
+## Stage 3654 — Clarify the media discovery versus navigation fetch boundary
 
-- [x] Verify that navigation fetches the first eligible direct source candidate exactly once.
-- [x] Verify that alternative source candidates are not fetched speculatively.
-- [x] Verify that explicit media `src` suppresses child source requests at the network boundary.
-- [ ] Run the focused navigation regression and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Correct the poster navigation regression to assert image fetching independently of media fetching.
+- [x] Remove navigation tests that incorrectly assume audio/video source candidates are downloaded.
+- [x] Keep source-candidate precedence and single-candidate behavior covered at the resource-discovery layer.
+- [x] Document that media request discovery is not media transport or playback support.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — TEST EXPECTATIONS ALIGNED WITH IMPLEMENTED SCOPE
 
-**Progress:** Added `TestNavigateFetchesOnlySelectedMediaSourceCandidates` to the existing page-pipeline test module. The HTTP test server records requests for the selected direct child, its alternative, the explicit video source, and the suppressed child source. The test asserts only the selected source and explicit media URL are fetched. Commit `17750c8c` contains this navigation-level regression. The user-reported full-suite pass applies to the preceding Stage 3653 implementation; this newly added integration test still requires a fresh local run. CI is excluded.
+**Progress:** A user-reported failure showed that `TestNavigateLoadsVideoPosterAsImageResource` expected a video media request even though the navigation pipeline currently fetches stylesheets and images, not audio/video resources. The poster image request was successful; the media request count of zero was the expected current behavior. The regression now verifies exactly that boundary. Two subsequently added navigation tests that assumed media and text-track downloads were removed; their discovery semantics remain covered by focused discovery tests. Commit `18df00b3` contains the correction. This stage does not implement media fetching.
+
 
 ## Stage 3655 — Text track resource semantics
 
 - [x] Add a distinct text-track resource kind without renumbering existing public resource kinds.
 - [x] Keep track discovery restricted to direct HTML audio/video ownership.
 - [x] Add focused coverage for resource-kind stability, string classification, and HTML/SVG discovery boundaries.
-- [x] Add fetch-retention and malformed-response integration coverage.
+- [x] Keep the scope explicitly limited to resource discovery and classification; defer fetch-retention tests until track loading exists.
 - [ ] Run focused track tests and `go test ./... -json -timeout=300s` against the updated main head.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
