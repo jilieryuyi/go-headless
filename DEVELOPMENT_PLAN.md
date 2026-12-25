@@ -19555,8 +19555,19 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3215 — Verify nested HTTP Response Header and Trailer map shapes
 
 - [x] Extend `TestCloneResourceResponsePreservesHTTPResponseHeaderShapes` to verify nil maps remain nil and explicitly empty maps remain non-nil and empty for both Header and Trailer.
-- [ ] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `6089354`. Validation is pending.
+**Status:** COMPLETED (100%). Regression commit: `6089354`. The user confirms the complete local test suite passes, including nil/empty nested Header and Trailer map shapes and the existing value-slice/source-isolation assertions.
 
 **Acceptance:** Nested HTTP Response Header and Trailer preserve both map-level and value-slice-level nil/empty distinctions.
+
+## Stage 3216 — Audit HTTP Response.Request metadata snapshot fidelity
+
+- [ ] Trace how `cloneResourceResponse` snapshots `http.Response.Request` and how observer fallback metadata is merged from `ResourceResponse.Request`.
+- [ ] Verify nil Request, nil URL, nil/empty Header and Trailer, TransferEncoding, Form/PostForm, and MultipartForm behavior without duplicating existing request-snapshot coverage.
+- [ ] Add only the missing regression cases to the existing `page_pipeline_test.go`; preserve intentional request-body reader ownership semantics.
+- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO (0%). Depends on Stage 3215 completion.
+
+**Acceptance:** Nested `http.Response.Request` snapshots preserve required mutable metadata shape and isolation, while documented body ownership and observer fallback behavior remain unchanged.
