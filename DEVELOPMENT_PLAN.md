@@ -8110,7 +8110,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review `dispatchLifecycleEvent` error handling and identify that it mutated Document.readyState before validating the requested event target.
 - [x] Validate the lifecycle target before mutating readyState.
 - [x] Add `TestDispatchLifecycleEventRejectsInvalidTargetWithoutChangingReadyState` beside the lifecycle pipeline tests in `page_pipeline_test.go`; no new test file.
-- [ ] Run the focused invalid-target regression, lifecycle ordering regression, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused invalid-target and lifecycle-ordering regressions repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 100%. Validation now precedes state mutation, and `TestDispatchLifecycleEventRejectsInvalidTargetWithoutChangingReadyState` covers the failure path. The user confirms `go test ./... -json -timeout=300s` passes on the updated main tree. CI results are ignored.
 
@@ -8130,7 +8131,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Exercise concurrent notifier goroutines racing with shutdown, then verify the closed loop consistently rejects further waits and repeated close remains harmless.
 - [x] Add `TestBrowserEventLoopCloseUnblocksMultipleRuntimeWaiters` beside the single-waiter shutdown regression, covering 32 concurrent waiters without creating another test file.
 - [x] Strengthen single- and multi-waiter close regressions with a scheduling window so the tests exercise waiters blocked on the wake channel before shutdown.
-- [ ] Run the focused event-loop shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+- [ ] Run the focused event-loop shutdown tests repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 95%. Concurrent notification/close, multiple blocked waiters, and post-close rejection are covered in the existing event-loop test group. The tests now allow waiters to enter the wake select before shutdown; local validation remains pending.
 
@@ -8140,7 +8142,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify that `runtimeJobNotifier.signal` holds its mutex while invoking the wake callback and `close` clears the callback under the same mutex, so cleanup waits for an in-flight signal and prevents later stale notifications.
 - [x] Add `TestRuntimeJobNotifierCloseWaitsForInFlightSignal` beside the event-loop/notifier tests in `page_pipeline_test.go`; no new test file.
 - [x] Strengthen the regression with an explicit close-start barrier and assert close cannot finish while the callback remains blocked.
-- [ ] Run the focused notifier/event-loop regressions and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+- [ ] Run the focused notifier/event-loop regressions repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 90%. The test now verifies that close remains blocked during an in-flight callback and completes after the callback releases the notifier mutex. Local validation is pending.
 
@@ -8148,7 +8151,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Review the existing single- and multi-waiter tests and identify that they could pass if shutdown won scheduling before the goroutines entered the wake select.
 - [x] Add explicit start handshakes and a short scheduling window before closing the event loop, keeping both regressions colocated in `page_pipeline_test.go`.
-- [ ] Run the focused waiter tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+- [ ] Run the focused waiter tests repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 80%. The tests now give all waiters an opportunity to block on the initialized wake channel before close broadcasts. Local validation is pending.
 
@@ -8157,7 +8161,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the async script worker startup boundary and identify that a non-nil but already-closed Runtime owner was accepted.
 - [x] Check the owner's stop/done signals before constructing or starting fetch workers; return the owner-closed error without creating result channels.
 - [x] Add `TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches` beside the async fetch lifecycle tests in `page_pipeline_test.go`; no new test file.
-- [ ] Exercise the focused regression and run `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused already-closed-owner startup regression repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 85%. Deterministic already-closed owners are rejected before any network work begins. A concurrent shutdown immediately after the entry check remains handled by the existing completion enqueue/discard path; local validation is pending.
 
@@ -8166,7 +8171,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace async fetch worker context ownership and confirm it was derived only from the navigation context, not Runtime owner shutdown.
 - [x] Add an owner-stop watcher that cancels the fetch context and is joined by the fetch coordinator.
 - [x] Add `TestStartAsyncScriptResourceFetchesCancelsInFlightFetchWhenOwnerCloses` in the existing async fetch lifecycle test group; verify owner close joins the worker and a terminal owner-closed result is delivered.
-- [ ] Run the focused owner-shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused in-flight owner-shutdown regression repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 85%. In-flight network work now observes Runtime owner shutdown independently of parent navigation cancellation. Local validation is pending.
 
@@ -8175,7 +8181,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the reported timeout to the drain loop in `TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose`: receives from a closed channel remain ready forever, so the loop's `default` branch was unreachable.
 - [x] Replace the unbounded drain with a bounded read of at most the channel capacity plus the closure observation.
 - [x] Verify the wake channel is closed and that a post-close notification is ignored without sending to the closed channel; keep the regression in `javascript_test.go`.
-- [ ] Run the focused event-loop race test repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused event-loop race test repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 90%. The reported five-minute test hang has a deterministic test-side cause and the drain is now bounded. Local validation is pending.
 
@@ -8184,7 +8191,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit bounded worker-pool cancellation and identify that jobs left in the queue after Runtime shutdown were reported as generic `context.Canceled`.
 - [x] Prefer the Runtime owner's closed error when draining unclaimed jobs after owner shutdown; preserve parent/internal cancellation errors for other cancellation causes.
 - [x] Add `TestStartAsyncScriptResourceFetchesReportsOwnerClosedForUnclaimedJobs` beside the existing async fetch lifecycle tests, covering more jobs than the worker limit and checking one terminal result per script.
-- [ ] Run the focused async-fetch shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused async-fetch shutdown tests repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 85%. Queued jobs abandoned by owner shutdown now receive the same explicit owner-closed terminal outcome as in-flight jobs. Local validation is pending.
 
@@ -8195,7 +8203,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Publish owner-closed outcomes directly rather than attempting a completion handoff to an owner that is already closing.
 - [x] Reuse the same shutdown classification for jobs drained by the coordinator after workers exit; retain the existing queued-job regression test.
 - [x] Extend the concurrent fetcher test double with an opt-in cancellation-ignoring mode and add a regression proving a late transport error is overridden after Runtime shutdown.
-- [ ] Run the focused async-fetch shutdown tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused async-fetch shutdown tests repeatedly on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 95%. Worker-claimed, late-returning, and coordinator-drained jobs now share the same Runtime-shutdown classification. Local validation is pending.
 
@@ -8206,7 +8215,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Strengthen the notify/close race test with a shared start barrier and a concurrent closer goroutine so notifications and shutdown contend at the same boundary.
 - [x] Read the closed state under `wakeMu`, then verify the wake channel using at most two non-blocking receives (one buffered notification plus the close observation); remove dependence on a drain loop whose termination is easy to regress.
 - [x] Keep the regression colocated in `javascript_test.go`; verify post-close notifications remain harmless.
-- [ ] Run `go test -count=100 -run '^TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose$' -timeout=2m .` and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run `go test -count=100 -run '^TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose
+
+**Progress:** 90%. The regression now uses a synchronized race start, explicitly checks the closed state, and bounds channel observation to two receives. Local validation is pending.
+
+ -timeout=2m .` on the exact updated `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on current `main`.
 
 **Progress:** 90%. The regression now uses a synchronized race start, explicitly checks the closed state, and bounds channel observation to two receives. Local validation is pending.
 
