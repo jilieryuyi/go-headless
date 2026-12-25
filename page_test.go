@@ -22314,6 +22314,94 @@ handlerStarted:
 	}
 }
 
+
+func TestPageCloseInterruptsChildFrameWindowLoadHandler(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><div id="marker"></div><script>
+				window.addEventListener('load', function() {
+					document.getElementById('marker').setAttribute('data-started', 'yes');
+					while (true) {}
+					document.getElementById('marker').setAttribute('data-after', 'yes');
+				});
+			</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+
+	deadline := time.After(3 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("child window load handler did not start")
+		default:
+			if marker := child.Document().GetElementByID("marker"); marker != nil {
+				if value, ok := marker.GetAttribute("data-started"); ok && value == "yes" {
+					goto loadHandlerStarted
+				}
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+loadHandlerStarted:
+	closeDone := make(chan error, 1)
+	go func() { closeDone <- page.Close() }()
+	select {
+	case err := <-closeDone:
+		if err != nil {
+			t.Fatalf("Page.Close while child window load handler was executing: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not interrupt the executing child window load handler")
+	}
+	select {
+	case err := <-navigationResult:
+		if err != nil {
+			t.Fatalf("committed child navigation returned an error after Page.Close interrupted window load: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after Page.Close interrupted window load")
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+	if marker := child.Document().GetElementByID("marker"); marker != nil {
+		if _, ok := marker.GetAttribute("data-after"); ok {
+			t.Fatal("child window load handler continued after Page.Close")
+		}
+	}
+}
+
 // Stage 2809: Page shutdown must cancel a child navigation blocked fetching
 // a parser-blocking external script, before the candidate can be committed.
 // TestPageCloseCancelsChildFrameParserScriptExecution verifies Page shutdown
