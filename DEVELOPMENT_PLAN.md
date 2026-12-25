@@ -21413,3 +21413,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Commit `6231fd8` adds mixed queue/cancel coverage after a fallback callback creates multiple rejections. It checks that removing a middle entry does not disturb the order of its remaining siblings. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** A newly queued rejection handled before the next flush is removed without reordering other queued rejections; the remaining entries are dispatched exactly once in FIFO order, and focused repeated and full local test suites pass.
+
+## Stage 3359 — Repeatedly cancel fallback-queued rejections without retaining stale queue references
+
+- [x] Add `TestBrowserEventLoopFallbackCanCancelMultipleQueuedRejections` to the existing `javascript_test.go`.
+- [x] Queue four new rejections from one fallback callback, then cancel a middle entry followed by the head of the remaining queue.
+- [x] Verify the surviving entries retain FIFO order and removed slots in the pending-order backing array are cleared.
+- [x] Verify the next flush dispatches only the surviving entries, exactly once.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `03a5bd5`.
+
+**Progress:** 80%. Commit `03a5bd5` covers repeated in-place queue compaction, including cancellation of a middle item followed by the head, and checks that removed Promise references are cleared from the backing array. Local validation on this exact revision remains outstanding.
+
+**Acceptance:** Repeated handling of fallback-queued rejections preserves survivor order, clears removed references, and produces no canceled notifications or duplicates; focused repeated and full local test suites pass.
