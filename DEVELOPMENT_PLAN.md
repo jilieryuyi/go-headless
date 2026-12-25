@@ -9010,9 +9010,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3096 — Audit nested Frame redirect-failure cancellation against active ancestor/descendant navigation (2026-12-25)
 
-- [ ] Review whether existing tests cover a redirect failure in a grandchild or deeper Frame while an ancestor/other descendant document request remains active during Page.Close.
-- [ ] Check preservation of all committed Frame snapshots, cancellation of the still-active request, and Runtime owner retirement across the nested tree.
-- [ ] Add focused coverage to the existing `page_test.go` only if this nested ordering is not already exercised.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
+- [x] Reviewed existing nested Page.Close coverage: simultaneous child/grandchild cancellation is covered, but redirect failure in one nested Frame while an ancestor/descendant request remains active was not.
+- [x] Added `TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure` to the existing `page_test.go`, covering both grandchild-failure/child-active and child-failure/grandchild-active orderings.
+- [x] The regression verifies malformed redirect failure, active request cancellation and navigation termination after Page.Close, preservation of main/child/grandchild committed Document/URL snapshots, and Runtime owner retirement plus recursive Frame detachment.
+- [x] Kept related lifecycle tests together in `page_test.go`; no new test file and no production-code change.
+- [ ] Run the focused regression repeatedly, then run `go test ./... -json -timeout=300s` on the updated `main` tree. The user's passing full-suite report preceded this Stage 3096 test addition and is not validation of the new test. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 75%. The coverage audit and regression implementation are complete; local execution of the newly added regression and full-suite verification remain pending.
