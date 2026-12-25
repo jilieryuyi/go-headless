@@ -17927,6 +17927,41 @@ func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
 }
 
 
+
+func TestCloneResourceResponseDetachesNestedRequestBody(t *testing.T) {
+	const payload = "nested response request body"
+	sourceRequest := &http.Request{
+		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		GetBody: func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewBufferString(payload)), nil
+		},
+	}
+	cloned := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: sourceRequest},
+	})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil {
+		t.Fatal("cloned response is missing its nested Request")
+	}
+	gotRequest := cloned.Response.Request
+	if gotRequest.Body == nil || gotRequest.Body == sourceRequest.Body {
+		t.Fatal("nested Request snapshot must own an independent replayable Body")
+	}
+	gotBody, err := io.ReadAll(gotRequest.Body)
+	if err != nil {
+		t.Fatalf("read cloned nested Request Body: %v", err)
+	}
+	if string(gotBody) != payload {
+		t.Fatalf("cloned nested Request Body = %q, want %q", gotBody, payload)
+	}
+	sourceBody, err := io.ReadAll(sourceRequest.Body)
+	if err != nil {
+		t.Fatalf("read source nested Request Body: %v", err)
+	}
+	if string(sourceBody) != payload {
+		t.Fatalf("source nested Request Body = %q, want %q", sourceBody, payload)
+	}
+}
+
 func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing.T) {
 	nilRequest := cloneResourceResponse(&ResourceResponse{
 		Response: &http.Response{Request: nil},
