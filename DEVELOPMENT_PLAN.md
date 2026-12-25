@@ -8988,13 +8988,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Implement the focused regression in the existing `page_test.go`; avoid production changes unless a concrete defect is found.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
 
-**Progress:** 25%. Coverage audit is complete and identified a missing failure-vs-active concurrent Frame ordering; regression implementation remains.
+**Progress:** 100%. The audit confirmed the missing concurrent failure-vs-active ordering and defined both directions for focused regression coverage.
 
 
 ## Stage 3094 — Add concurrent Frame redirect-failure cancellation regression (2026-12-25)
 
-- [ ] Add focused coverage for a main-Frame redirect failure while a child-Frame document request remains active, and the inverse ordering.
-- [ ] Assert the failed navigation returns its redirect error, `Page.Close` cancels the other active request, and committed snapshots/Runtime cleanup remain correct.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result after the change. Ignore all CI results.
+- [x] Added `TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure`, covering main redirect failure with an active child request and child redirect failure with an active main request.
+- [x] The regression asserts malformed redirect errors, cancellation and return of the sibling navigation after `Page.Close`, preservation of both committed snapshots, and retirement/detachment of Runtime owners.
+- [ ] Record a fresh user-reported `go test ./... -json -timeout=300s` result after this test was added. The user's report in this turn preceded the code change and does not verify this new test. Ignore all CI results.
 
-**Progress:** 0%. Awaiting regression implementation.
+**Progress:** 75%. Both failure orderings are implemented; post-change test verification remains outstanding.
+
+
+## Stage 3095 — Verify sibling redirect-failure Page.Close regression (2026-12-25)
+
+- [ ] Run `TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure` repeatedly.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
+- [ ] Fix any reported failures before proceeding. Ignore all CI results.
+
+**Progress:** 0%. Awaiting local verification.
