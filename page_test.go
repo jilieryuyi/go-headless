@@ -19088,7 +19088,7 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 }
 
 
-func TestChildFrameNavigationExecutesOnlyParserBlockingClassicScripts(t *testing.T) {
+func TestChildFrameNavigationExecutesParserBlockingAndDeferredClassicScripts(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -19098,9 +19098,13 @@ func TestChildFrameNavigationExecutesOnlyParserBlockingClassicScripts(t *testing
 <script>document.body.setAttribute("data-classic", "ran")</script>
 <script type="application/json">document.body.setAttribute("data-json", "ran")</script>
 <script type="module">document.body.setAttribute("data-module", "ran")</script>
-<script async>document.body.setAttribute("data-async", "ran")</script>
-<script defer>document.body.setAttribute("data-defer", "ran")</script>
+<script async src="/async.js"></script>
+<script defer src="/defer.js"></script>
 </body></html>`))
+		case "/async.js":
+			_, _ = w.Write([]byte(`document.body.setAttribute("data-async", "ran")`))
+		case "/defer.js":
+			_, _ = w.Write([]byte(`document.body.setAttribute("data-defer", "ran")`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -19117,16 +19121,18 @@ func TestChildFrameNavigationExecutesOnlyParserBlockingClassicScripts(t *testing
 		t.Fatalf("child navigation: %v", err)
 	}
 	body := child.Document().QuerySelector("body")
-	if got, _ := body.GetAttribute("data-classic"); got != "ran" {
-		t.Fatalf("parser-blocking classic script marker = %q, want ran", got)
-	}
-	for _, name := range []string{"data-json", "data-module", "data-async", "data-defer"} {
-		if got, present := body.GetAttribute(name); present {
-			t.Errorf("non-parser-blocking classic script unexpectedly executed: %s=%q", name, got)
+	for _, name := range []string{"data-classic", "data-defer"} {
+		if got, _ := body.GetAttribute(name); got != "ran" {
+			t.Errorf("expected script marker %s=ran, got %q", name, got)
 		}
 	}
-	if child.parserSession == nil || len(child.parserSession.executedNodes) != 1 {
-		t.Fatalf("child parser session executed %d scripts, want exactly one parser-blocking classic script", len(child.parserSession.executedNodes))
+	for _, name := range []string{"data-json", "data-module", "data-async"} {
+		if got, present := body.GetAttribute(name); present {
+			t.Errorf("unsupported or async script unexpectedly executed: %s=%q", name, got)
+		}
+	}
+	if child.parserSession == nil || len(child.parserSession.executedNodes) != 2 {
+		t.Fatalf("child parser session executed %d scripts, want parser-blocking plus deferred classic script", len(child.parserSession.executedNodes))
 	}
 }
 
