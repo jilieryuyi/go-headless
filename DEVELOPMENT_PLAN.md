@@ -21263,14 +21263,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3347 — Stop handled rejection dispatch after reentrant EventLoop close
 
-- [x] Add `TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch` to the existing `javascript_test.go`.
-- [x] Queue two handled notifications, close the EventLoop from the first dispatch callback, and verify the second notification is not dispatched.
-- [x] Verify close clears the retained Promise lifecycle maps, histories, and pending queues.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [x] Confirm the existing `TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch` regression in `javascript_test.go` covers reentrant close during a detached handled-notification batch.
+- [x] Verify its assertions cover stopping later dispatches and clearing retained Promise lifecycle state.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes. Ignore CI.
 - [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 100% for the full-suite acceptance gate; focused repetition remains pending. Commit `1b84a9d` adds the regression alongside the existing EventLoop Promise lifecycle tests. The production loop already checks the closed state before each detached handled notification; this test protects that shutdown boundary and retained-state cleanup. No production code or new test file was added. The user reports the full local suite passes with this regression included; this is recorded as user-reported verification, not an independently executed test run in this session.
+**Progress:** 100% for the user-reported full-suite acceptance gate; focused repetition remains pending. The shutdown regression was already present from Stage 3336, so Stage 3347 reuses that coverage rather than defining a second Go test with the same name. The duplicate definition introduced in a later edit has been removed. The user reports the full local suite passes; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** If a `rejectionhandled` dispatch closes the EventLoop, no later notification from the detached batch is dispatched and all retained Promise lifecycle state remains cleared.
 
