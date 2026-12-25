@@ -21025,8 +21025,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reproduce the reported failure boundary in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch`: async script completion is pumped while a deferred external script is still being fetched.
 - [x] Move the final owner-thread microtask checkpoint to after the deferred fetch/pump returns, immediately before deferred script execution (including the recoverable-fetch-failure path).
 - [x] Preserve the existing event-loop checkpoint implementation and the test's ordering assertion; do not weaken or remove the regression test.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally against the fix. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the fix. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** FIX COMMITTED; LOCAL VALIDATION PENDING. Commit `79409d9` moves the final checkpoint from before deferred fetch to the execution boundary after fetch. The deferred-fetch pump can apply async completions while waiting; those tasks must have their Promise jobs drained before the deferred script is allowed to execute. No new test file was added and the existing regression assertion remains unchanged. Local test execution is not claimed.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `79409d9` moves the final checkpoint from before deferred fetch to the execution boundary after fetch. The deferred-fetch pump can apply async completions while waiting; those tasks must have their Promise jobs drained before the deferred script is allowed to execute. The user reports the full suite passes against this fix. No new test file was added and the existing regression assertion remains unchanged.
 
 **Acceptance:** Any async script completion processed while a deferred resource is being fetched has its queued Runtime Promise jobs drained on the Runtime owner before the corresponding deferred script begins execution. Existing cancellation, error-reporting, and task ordering behavior remains intact.
