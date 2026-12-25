@@ -519,3 +519,45 @@ func TestRuntimePromiseJobsRemainQueuedAfterCompletionPanic(t *testing.T) {
 		t.Fatalf("job execution order after recovery = %v, want [panic pending new]", order)
 	}
 }
+
+
+// TestRuntimeRunJobsPreservesOrderingAcrossAsyncAndPromiseQueues verifies
+// reentrant submissions preserve the Runtime's async/Promise queue phases.
+func TestRuntimeRunJobsPreservesOrderingAcrossAsyncAndPromiseQueues(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-first")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-from-async")
+		})
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-second")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-initial")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"async-first",
+		"async-second",
+		"promise-initial",
+		"promise-from-async",
+		"async-from-promise",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job execution order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job execution order = %v, want %v", order, want)
+		}
+	}
+}
