@@ -24517,12 +24517,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Integrate Browser.Close with context completion signals: it initializes and completes signals for contexts it closes, and waits for contexts whose close operation was already in progress.
 - [x] Add `TestBrowserContextConcurrentCloseWaitsForCleanupCompletion` to hold the first context close at the final Browser registry update and assert that a second caller waits.
 - [x] Extend `TestBrowserContextCloseIsIdempotentAndBrowserCloseOwnsAllContexts` to assert Browser.Close publishes and completes the context close signal before returning.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests passed after the BrowserContext close completion change and its regression coverage.
 - [ ] Run focused BrowserContext/Page close tests repeatedly.
 - [ ] Run focused Browser/BrowserContext/Page shutdown tests with the race detector.
-- [ ] Run `go test ./... -json -timeout=300s` after these changes.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; STRESS/RACE VALIDATION PENDING
+
+**Progress:** 95%. Commit `c909e9da56a82da7b8b318ab531ee123a1323f43` adds BrowserContext close completion tracking and coordinates it with Browser.Close. Commit `9790a23f999f04ed90290fa2c17b80fb4de74638` adds the concurrent-close regression; `c24e881a5bc130449252626b991aeac988e98c69` synchronizes the test's Page closed-state assertion with the Page navigation mutex. The user reports the full suite passed after the Stage 3578 changes. Focused repetition and race-detector validation remain outstanding. No local test execution is claimed; CI results are excluded.
+
+**Acceptance:** Concurrent BrowserContext.Close callers wait until all owned Pages have completed Page.Close and the context has completed Browser deregistration. Browser.Close safely coordinates with contexts whose close operation is already in progress, without double-closing completion channels or returning before context cleanup.
+
+
+## Stage 3579 — Exercise overlapping Browser and BrowserContext shutdown
+
+- [x] Record Stage 3578 full-suite pass reported by the user.
+- [x] Add `TestBrowserCloseWaitsForConcurrentBrowserContextClose`, holding the Page JavaScript lock while BrowserContext.Close and Browser.Close both publish their closing state.
+- [ ] Run the focused overlapping-shutdown regression repeatedly.
+- [ ] Run the Browser/BrowserContext/Page shutdown tests with the race detector.
+- [ ] Run the full local test suite after the new regression.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 85%. Commit `c909e9da56a82da7b8b318ab531ee123a1323f43` adds BrowserContext close completion tracking and coordinates it with Browser.Close. Commit `9790a23f999f04ed90290fa2c17b80fb4de74638` adds the concurrent-close regression; `c24e881a5bc130449252626b991aeac988e98c69` synchronizes the test's Page closed-state assertion with the Page navigation mutex. The latest user-reported full-suite pass predates Stage 3578 and is not counted as validation for these changes. No local test execution is claimed; CI results are excluded.
+**Progress:** 65%. Commit `14feb1b6cc9ef7d92280ac1a9570a133f75df4fd` adds a deterministic overlapping-shutdown regression. It verifies neither owner returns while Page cleanup is blocked, then releases the Page lock and checks both close operations complete and the context completion signal is closed. The Stage 3578 full-suite pass is recorded separately and does not validate this new test. No local test execution is claimed; CI results are excluded.
 
-**Acceptance:** Concurrent BrowserContext.Close callers wait until all owned Pages have completed Page.Close and the context has completed Browser deregistration. Browser.Close safely coordinates with contexts whose close operation is already in progress, without double-closing completion channels or returning before context cleanup.
+**Acceptance:** Browser.Close and BrowserContext.Close may overlap on the same owned Page without deadlock, premature completion, or an unclosed BrowserContext completion signal.
