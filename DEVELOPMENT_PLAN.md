@@ -21814,10 +21814,21 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3391 — Preserve a pending Runtime wake when a canceled waiter races with a peer
 
 - [x] Add `TestBrowserEventLoopCanceledWaiterPreservesPendingWakeForPeer` to the existing `javascript_test.go` module test file.
-- [x] Exercise 128 iterations with one already-canceled waiter, one active peer waiter, and a pending Runtime notification.
+- [x] Exercise 128 iterations with one canceled waiter, one active peer waiter, and a pending Runtime notification.
 - [x] Assert the canceled waiter returns `context.Canceled` and the active peer receives the notification.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes.
+
+**Progress:** 100%. Commit `9051f59` adds concurrent peer-delivery coverage for the canceled-waiter/pending-wake interaction. The user reports that the full local Go test suite passes with this regression present. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** A canceled waiter cannot consume or strand a pending Runtime notification needed by an active peer. The user-reported full local Go test suite passes.
+
+## Stage 3392 — Make canceled-waiter peer notification competition deterministic
+
+- [x] Strengthen the Stage 3391 regression in the existing `javascript_test.go` file by queueing the Runtime notification before either waiter starts.
+- [x] Start both the already-canceled waiter and active peer with the wake signal already pending, making both select alternatives available to the canceled waiter.
+- [x] Keep bounded startup and result waits across all 128 iterations.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commit `9051f59` adds concurrent peer-delivery coverage for the canceled-waiter/pending-wake interaction. The regression synchronizes on wake-channel initialization and bounds both waiter results. Local execution is pending.
+**Progress:** 75%. Commit `eb3067c` changes the regression so the pending wake exists before the canceled waiter begins waiting. This directly exercises the select race where both `ctx.Done()` and the wake channel are ready, and verifies the active peer ultimately receives the signal. The user-reported full-suite result predates this strengthening; local execution of the revised regression is pending.
 
-**Acceptance:** A canceled waiter cannot consume or strand a pending Runtime notification needed by an active peer, regardless of which ready select case wins. Focused repeated and full local Go test suites pass.
+**Acceptance:** Across repeated runs, the canceled waiter always returns `context.Canceled` and the active peer receives exactly the preserved pending notification. Focused repeated and full local Go test suites pass.
