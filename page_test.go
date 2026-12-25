@@ -934,26 +934,62 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	if _, err := page.Eval(context.Background(), `document.body.removeChild(savedFrameElement); true`); err != nil {
 		t.Fatalf("remove reinserted iframe element: %v", err)
 	}
-
-	value, err = page.Eval(context.Background(), `(() => {
-		const generations = [];
-		let previous = savedFrameWindow;
-		for (let i = 0; i < 3; i++) {
-			document.body.appendChild(savedFrameElement);
-			const next = savedFrameElement.contentWindow;
-			generations.push(next !== previous, next.closed === false, next.url === "about:blank", previous.closed === true);
-			document.body.removeChild(savedFrameElement);
-			generations.push(next.closed === true);
-			previous = next;
-		}
-		return JSON.stringify(generations);
-	})()`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]` {
-		t.Fatalf("repeated iframe proxy generations = %s, want fifteen true values", got)
+	previousFrame := reinserted[0]
+	if !previousFrame.IsDetached() {
+		t.Fatal("removed iframe Frame remained attached before repeated reinsertion")
 	}
-	if children := page.MainFrame().Children(); len(children) != 0 {
-		t.Fatalf("iframe child count after repeated detach = %d, want 0", len(children))
+
+	for generation := 0; generation < 3; generation++ {
+		if _, err := page.Eval(context.Background(), `document.body.appendChild(savedFrameElement); true`); err != nil {
+			t.Fatalf("reinsert iframe element for generation %d: %v", generation+1, err)
+		}
+		value, err = page.Eval(context.Background(), `(() => {
+			const previous = savedFrameWindow;
+			const next = savedFrameElement.contentWindow;
+			savedFrameWindow = next;
+			return JSON.stringify([
+				next !== previous,
+				next.closed === false,
+				next.url === "about:blank",
+				previous.closed === true
+			]);
+		})()`)
+		if err != nil {
+			t.Fatalf("inspect iframe WindowProxy generation %d: %v", generation+1, err)
+		}
+		if got := fmt.Sprint(value); got != `[true,true,true,true]` {
+			t.Fatalf("iframe WindowProxy generation %d = %s, want four true values", generation+1, got)
+		}
+
+		children := page.MainFrame().Children()
+		if len(children) != 1 {
+			t.Fatalf("Frame tree in generation %d has %d children, want one", generation+1, len(children))
+		}
+		currentFrame := children[0]
+		if currentFrame == previousFrame || currentFrame.IsDetached() || currentFrame.Parent() != page.MainFrame() {
+			t.Fatalf("Frame generation %d reused or detached the previous Frame handle", generation+1)
+		}
+		if currentFrame.Element() != retiredFrame.Element() {
+			t.Fatalf("Frame generation %d did not retain the original canonical owner Element wrapper", generation+1)
+		}
+
+		if _, err := page.Eval(context.Background(), `document.body.removeChild(savedFrameElement); true`); err != nil {
+			t.Fatalf("remove iframe element after generation %d: %v", generation+1, err)
+		}
+		value, err = page.Eval(context.Background(), `savedFrameWindow.closed`)
+		if err != nil {
+			t.Fatalf("inspect closed WindowProxy generation %d: %v", generation+1, err)
+		}
+		if got := fmt.Sprint(value); got != "true" {
+			t.Fatalf("WindowProxy generation %d closed = %s, want true", generation+1, got)
+		}
+		if !currentFrame.IsDetached() || currentFrame.Parent() != nil {
+			t.Fatalf("Frame generation %d remained attached after owner removal", generation+1)
+		}
+		if children := page.MainFrame().Children(); len(children) != 0 {
+			t.Fatalf("Frame tree after generation %d removal has %d children, want 0", generation+1, len(children))
+		}
+		previousFrame = currentFrame
 	}
 }
 
