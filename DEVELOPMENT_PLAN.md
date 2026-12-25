@@ -22378,10 +22378,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace interrupt propagation through top-level RunProgram and nested Callable execution via runWrapped.
 - [x] Confirm nested runWrapped clears temporary VM stack values but deliberately leaves interrupt cleanup to the outermost RunProgram frame.
 - [x] Add TestRuntimeInterruptInNestedCallablePropagatesToOuterRun to the existing js/runtime_interrupt_test.go.
-- [x] Assert nested and outer Go callers receive the same InterruptedError, outer JavaScript does not continue, and the Runtime is reusable afterward.
-- [ ] Re-run the focused regression and full local Go suite after correcting the test's continuation-marker initialization.
+- [x] Initialize the outer continuation marker so the assertion cannot dereference an undefined global.
+- [x] Make the Go host bridge explicitly re-panic the nested Callable's returned uncatchable interruption, allowing it to unwind the active outer JavaScript run rather than silently consuming the returned Go error.
+- [ ] Re-run the focused regression and full local Go suite on this revision.
 
-**Progress:** 80%. Commit 0531171 fixes a test-only nil dereference: the test read outerContinued even though that global was never initialized when the interrupted JavaScript statement correctly stopped before assigning it. The test now initializes the marker to false before starting the outer run. Production interrupt behavior is unchanged; full validation remains pending.
+**Progress:** 90%. Commit 0531171 fixes the test marker initialization. The subsequent failure showed that the Go bridge received the nested Callable's InterruptedError but returned normally, thereby consuming the Go error instead of propagating it through the active outer JavaScript call. Commit f8ccdd1 updates the bridge to re-panic that uncatchable error after recording it for the nested-call assertion. Validation remains pending; no production behavior change is claimed.
 
 **Acceptance:** An interrupt escaping nested Runtime entry points is reported consistently, cleanup is applied only at the outermost boundary, and subsequent Runtime use is safe without stale stack or Promise state.
 
