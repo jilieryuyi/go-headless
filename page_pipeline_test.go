@@ -16534,6 +16534,46 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 }
 
 
+
+func TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues(t *testing.T) {
+	t.Run("RSA nil modulus", func(t *testing.T) {
+		source := &rsa.PublicKey{E: 3}
+		cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+		got, ok := cloned.PublicKey.(*rsa.PublicKey)
+		if !ok || got == source || got.N != nil || got.E != source.E {
+			t.Fatalf("RSA nil modulus was not preserved in detached key: %#v", cloned.PublicKey)
+		}
+	})
+
+	t.Run("ECDSA nil coordinates", func(t *testing.T) {
+		source := &ecdsa.PublicKey{Curve: elliptic.P256()}
+		cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+		got, ok := cloned.PublicKey.(*ecdsa.PublicKey)
+		if !ok || got == source || got.Curve != source.Curve || got.X != nil || got.Y != nil {
+			t.Fatalf("ECDSA nil coordinates were not preserved in detached key: %#v", cloned.PublicKey)
+		}
+	})
+
+	t.Run("Ed25519 empty key", func(t *testing.T) {
+		source := make(ed25519.PublicKey, 0)
+		cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+		got, ok := cloned.PublicKey.(ed25519.PublicKey)
+		if !ok || got == nil || len(got) != 0 {
+			t.Fatalf("non-nil empty Ed25519 key was not preserved: %#v", cloned.PublicKey)
+		}
+	})
+
+	t.Run("Ed25519 nil key", func(t *testing.T) {
+		var source ed25519.PublicKey
+		cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+		got, ok := cloned.PublicKey.(ed25519.PublicKey)
+		if !ok || got != nil {
+			t.Fatalf("nil Ed25519 key was not preserved: %#v", cloned.PublicKey)
+		}
+	})
+}
+
+
 func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
