@@ -1034,3 +1034,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Subtree removal already invalidated stylesheet caches, but image and background-image maps retained entries keyed by detached DOM nodes. This could keep decoded image data and detached nodes reachable for the lifetime of the Document, and expose stale resources through snapshots. The shared helper is now named `invalidateResourcesInSubtree`; it traverses all element descendants, removes image and background-image entries, and continues removing stylesheet source/rule/base-URL entries only for `style` and `link` elements. Commit `413a16b2` contains the production fix and `7035fd83` adds `TestRemovingSubtreeReleasesCachedResources`. The latest user-reported full-suite pass predates these changes. CI is excluded.
 
 **Acceptance:** Removing an element subtree releases all cached image and background-image resources for its element descendants and continues to invalidate stylesheet resources for removed stylesheet elements. Snapshot maps contain no entries for the removed subtree.
+
+## Stage 3638 — Cover resource cleanup across DOM mutation entry points
+
+- [x] Extend the resource-retirement audit beyond direct subtree removal to RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
+- [x] Add table-driven regressions in the existing document_test.go; keep the cases grouped in one module test.
+- [x] Verify image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL entries are all released for removed descendants.
+- [ ] Run the focused mutation regression and full local Go test suite against this exact main state.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** Stage 3637 fixed the shared subtree invalidation helper and covered Element.Remove. The follow-up regression now exercises the other public DOM mutation paths that remove descendants: direct RemoveChild, replacement through ReplaceChild, and bulk child replacement through SetTextContent and SetInnerHTML. Each subtest seeds all resource maps on the affected subtree and asserts that no stale entries remain. The test is appended to the existing document_test.go; no new test file or production code change was needed because all four paths already call invalidateResourcesInSubtree. The user's reported full-suite pass applies to the pre-Stage-3638 state and is not evidence that this new regression has executed. CI is excluded.
+
+**Acceptance:** Every supported DOM mutation path that removes a subtree invalidates cached image and stylesheet resources for removed descendants, without leaving stale resource-map entries.
