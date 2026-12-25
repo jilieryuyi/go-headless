@@ -283,6 +283,10 @@ func TestRuntimeInterruptInNestedCallablePropagatesToOuterRun(t *testing.T) {
 		t.Fatalf("set nested callable bridge: %v", err)
 	}
 
+	if err := runtime.Set("outerContinued", false); err != nil {
+		t.Fatalf("initialize outer continuation marker: %v", err)
+	}
+
 	outerResult := make(chan error, 1)
 	go func() {
 		_, err := runtime.RunString("invokeNestedInterruptTarget(); globalThis.outerContinued = true")
