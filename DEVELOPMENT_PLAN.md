@@ -23046,10 +23046,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression to the existing `page_test.go` Runtime owner lifecycle test group.
 - [x] Hold an owner request in flight while publishing three pending host completions.
 - [x] Cancel the parent context, release the request, and make the cleanup callback panic.
-- [x] Assert the request reports `context.Canceled`, every pending completion is discarded in FIFO order, and each discard receives the closed error.
+- [x] Make the first pending completion's discard callback panic as well, then verify later callbacks still run.
+- [x] Assert the request reports `context.Canceled`, all pending completions are discarded in FIFO order, and each discard receives the closed error.
 - [x] Assert cleanup executes exactly once and the owner reaches `done`.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against this commit.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against the latest test commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 70%. Added `TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingCompletions`. This composes an active request, queued completions, parent cancellation, and a panicking cleanup callback to verify the deferred shutdown drain still runs afterward. The user-reported full-suite pass predates this new regression; validation of this commit remains pending. Focused repeated execution is also outstanding. No CI result is used.
+**Progress:** 75%. Added `TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingCompletions`. The regression composes an active request, three queued completions, parent cancellation, a panicking cleanup callback, and a panicking first discard callback. It verifies the request returns `context.Canceled`, all three discard callbacks still run in FIFO order with the closed error, cleanup runs exactly once, and the owner reaches `done`. The user-reported full-suite pass predates the latest change that makes the first discard callback panic; validation of the latest test commit remains pending. Focused repeated execution is also outstanding. No CI result is used.
+
+**Acceptance:** Cleanup and discard callback panics are contained independently during parent-cancellation shutdown; all pending completions are discarded in FIFO order, cleanup runs once, the owner terminates, and focused repeated plus full local suite validation passes. CI results are excluded.
