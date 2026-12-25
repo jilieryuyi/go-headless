@@ -20123,7 +20123,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Validate the full suite with the user's report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
 - [ ] Run the focused accessor regression under `go test -race` (preferably `-count=20`) and record the actual local result.
 
-**Status:** IN_PROGRESS (80%). The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The accessor-race extension is committed as `86b8246`. A follow-up compile fix in `page_test.go` removes accidentally duplicated short declarations in the nested-navigation lifecycle test and preserves comparison against the original pre-close child/grandchild error interface values (`4c1608c`, `341ea6a`). Local execution is still required.
+**Status:** FULL SUITE VALIDATED; RACE VALIDATION PENDING. The user reports the complete `go test ./... -json -timeout=300s` suite passes on the current `main` checkout. This does not establish race-detector success. The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The accessor-race extension is committed as `86b8246`. A follow-up compile fix in `page_test.go` removes accidentally duplicated short declarations in the nested-navigation lifecycle test and preserves comparison against the original pre-close child/grandchild error interface values (`4c1608c`, `341ea6a`). Local execution is still required.
 
 **Commit:** `86b8246` (race nested Frame error snapshots with Page.Close).
 
@@ -20137,7 +20137,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Validate the full suite with the user's report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
 - [ ] Run the focused accessor regression with `go test -race -count=20` and record actual local output.
 
-**Status:** IN_PROGRESS (80%). The regression now checks concurrent snapshot stability and caller-owned slice isolation at every level of the nested Frame tree. No production change is justified unless the new local run exposes aliasing or a race. Runtime verification remains pending; do not infer it from static inspection.
+**Status:** FULL SUITE VALIDATED; RACE VALIDATION PENDING. The user reports the complete `go test ./... -json -timeout=300s` suite passes on the current `main` checkout. This does not establish race-detector success. The regression now checks concurrent snapshot stability and caller-owned slice isolation at every level of the nested Frame tree. No production change is justified unless the new local run exposes aliasing or a race. Runtime verification remains pending; do not infer it from static inspection.
 
 **Commit:** `26c6a74` (caller-owned nested resource-error snapshot isolation test).
 
