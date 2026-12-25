@@ -8644,3 +8644,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused redirected nested parser-blocking script regression repeatedly; repeated stress validation has not been separately reported.
 
 **Progress:** 90%. The redirected nested parser-blocking script regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
+
+
+## Stage 3064 — Verify main Frame replacement cancels redirected nested descendant image requests (2026-12-25)
+
+- [x] Review nested descendant image cancellation coverage: child Frame replacement cancels a directly blocked grandchild image request, but main Frame replacement during a redirected nested image fetch is not directly covered.
+- [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest` beside the related nested descendant replacement tests in `page_test.go`; no new test file.
+- [x] Redirect the grandchild image request to a blocked endpoint, replace the main Frame Document, and assert request cancellation, grandchild navigation failure, committed Document/URL preservation, Runtime retirement, and Frame detachment.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+
+**Progress:** 70%. The redirected nested image cancellation regression is committed to `main`; focused and full local validation remain pending.
