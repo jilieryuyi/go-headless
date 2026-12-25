@@ -32579,7 +32579,7 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 		t.Fatalf("parent navigation: %v", err)
 	}
 
-	assertDecodeFailure := func(name string, resources []*ResourceResponse, resourceErrors []error) {
+	assertDecodeFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
 		t.Helper()
 		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
 			t.Fatalf("%s resource errors = %v, want one image decode error", name, resourceErrors)
@@ -32595,7 +32595,7 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 			}
 			resourcePaths[resource.Request.URL.Path] = true
 		}
-		if len(resources) != 2 || !resourcePaths["/page"] && !resourcePaths["/child"] || !resourcePaths["/invalid-image.png"] {
+		if len(resources) != 2 || !resourcePaths[documentPath] || !resourcePaths["/invalid-image.png"] {
 			t.Fatalf("%s resources = %#v, want Document and invalid image response", name, resources)
 		}
 	}
@@ -32603,7 +32603,7 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
 		t.Fatalf("Page navigation with invalid image payload: %v", err)
 	}
-	assertDecodeFailure("Page", page.Resources(), page.ResourceErrors())
+	assertDecodeFailure("Page", "/page", page.Resources(), page.ResourceErrors())
 
 	children := page.MainFrame().Children()
 	if len(children) != 1 {
@@ -32613,5 +32613,5 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Frame navigation with invalid image payload: %v", err)
 	}
-	assertDecodeFailure("child Frame", child.Resources(), child.ResourceErrors())
+	assertDecodeFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
 }
