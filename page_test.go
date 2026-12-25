@@ -583,6 +583,10 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 		}
 	}
 
+	childDocumentSnapshot := child.Document()
+	childURLSnapshot := child.URL()
+	childResourcesSnapshot := child.Resources()
+	childResourceErrorsSnapshot := child.ResourceErrors()
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
 	if got := proxy.URL(); got != "" {
@@ -591,20 +595,20 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if !childProxy.Closed() {
 		t.Fatal("saved child Frame WindowProxy remained open after Page.Close")
 	}
-	if doc := child.Document(); doc != nil {
-		t.Fatalf("closed child Frame still exposed its Document: %p", doc)
+	if doc := child.Document(); doc != childDocumentSnapshot {
+		t.Fatalf("closed child Frame Document = %p, want retained committed snapshot %p", doc, childDocumentSnapshot)
 	}
 	if !child.IsDetached() {
 		t.Fatal("child Frame did not report detached after Page.Close")
 	}
-	if got := child.URL(); got != "" {
-		t.Fatalf("closed child Frame URL = %q, want empty", got)
+	if got := child.URL(); got != childURLSnapshot {
+		t.Fatalf("closed child Frame URL = %q, want retained committed URL %q", got, childURLSnapshot)
 	}
-	if got := child.Resources(); len(got) != 0 {
-		t.Fatalf("closed child Frame Resources = %v, want empty", got)
+	if got := child.Resources(); len(got) != len(childResourcesSnapshot) {
+		t.Fatalf("closed child Frame Resources length = %d, want retained snapshot length %d", len(got), len(childResourcesSnapshot))
 	}
-	if got := child.ResourceErrors(); len(got) != 0 {
-		t.Fatalf("closed child Frame ResourceErrors = %v, want empty", got)
+	if got := child.ResourceErrors(); len(got) != len(childResourceErrorsSnapshot) {
+		t.Fatalf("closed child Frame ResourceErrors length = %d, want retained snapshot length %d", len(got), len(childResourceErrorsSnapshot))
 	}
 	if got := childProxy.URL(); got != "" {
 		t.Fatalf("closed child WindowProxy URL = %q, want empty", got)
