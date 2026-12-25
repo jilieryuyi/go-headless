@@ -7964,6 +7964,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression beside the existing child-frame navigation failure tests in `page_test.go`; do not create a new test file.
 - [x] Establish a committed child Document and Runtime, then reset the transport while fetching the next candidate's main HTML document.
 - [x] Assert the failed candidate preserves the exact committed Document, parser session/Runtime, URL, and DOM state.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; the user reports that the full suite passed. Ignore all CI results.
+
+**Progress:** 100%. The user reports that the full local `go test ./... -json -timeout=300s` suite passed with the main-document transport-reset regression included.
+
+## Stage 3001 — Verify child-frame image fetch failures remain recoverable (2026-12-25)
+
+- [ ] Review the child-frame image batch path and existing image-loading tests to confirm the intended non-fatal failure policy.
+- [ ] Add a focused regression beside the existing child-frame image resource tests in `page_test.go`; do not create a new test file.
+- [ ] Verify an image HTTP failure is reported as a child resource error without aborting the candidate Document/Runtime commit, and that unaffected document content remains usable.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 75%. The main-document transport-reset regression is committed. Local focused and full-suite verification is pending.
+**Progress:** 0%. Scope selected from the existing child-frame image batch implementation; code review, regression, and runtime verification are pending.
