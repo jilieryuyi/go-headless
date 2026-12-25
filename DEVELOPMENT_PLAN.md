@@ -24186,11 +24186,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Close the Page during the pending Forward traversal and assert Forward returns an error.
 - [x] Verify the closed Page retains its previously committed Document, URL, body, history entries, and cursor.
 - [ ] Run `go test ./... -run '^TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] Run `go test ./... -json -timeout=300s` after adding this regression; the user reports all tests passed.
 - [ ] Run the focused Page.Close/history traversal regressions with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `6bf7722` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Forward traversal. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** Page.Close must cancel a pending Forward traversal before it can commit, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
+
+## Stage 3559 — Cancel an in-flight Reload on Page.Close without replacing the committed snapshot
+
+- [x] Establish a three-entry session history with the cursor on the final entry.
+- [x] Block Reload while it fetches the currently committed URL.
+- [x] Close the Page during the pending Reload and assert Reload returns an error.
+- [x] Verify the closed Page retains its previously committed Document, URL, body, history entries, and cursor.
+- [ ] Run `go test ./... -run '^TestPageCloseCancelsReloadAndPreservesCommittedSnapshot$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run the focused Page.Close/Reload regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `6bf7722` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Forward traversal. It checks that shutdown cancels the candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `ace2ee5` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Reload document fetch. It checks that shutdown cancels the reload candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** Page.Close must cancel a pending Forward traversal before it can commit, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
+**Acceptance:** Page.Close must cancel a pending Reload before it can commit or replace the current history entry, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
