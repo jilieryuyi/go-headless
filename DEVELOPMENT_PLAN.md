@@ -22747,7 +22747,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Cancel the parent context and wait for owner shutdown before invoking explicit `close()`.
 - [x] Verify the first subsequent explicit close caller is recorded and remains stable across repeated closes.
 - [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` behavior.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
 **Status:** COMPLETED
 
@@ -22761,7 +22761,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression to the existing Runtime owner lifecycle tests for parent-context cancellation without an explicit close call.
 - [x] Wait for the owner shutdown to complete before inspecting its closed error.
 - [x] Assert automatic shutdown preserves the unadorned closed sentinel when no explicit caller exists.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
 **Status:** COMPLETED
 
@@ -22775,10 +22775,24 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a synchronized race between parent-context cancellation and an explicit Runtime owner close call.
 - [x] Assert the explicit close caller is recorded even when context cancellation may be observed first by the owner loop.
 - [x] Verify the closed sentinel remains discoverable and the diagnostic stays stable after repeated close calls.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
 **Status:** COMPLETED
 
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 6a517b8. This reported full-suite pass covers the concurrent parent-cancellation/explicit-close regression. It is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Concurrent parent cancellation and explicit close produce a completed shutdown with stable explicit-caller attribution and unchanged sentinel error compatibility.
+---
+
+## Stage 3469 — Verify Runtime owner close diagnostics include source location
+
+- [x] Add a regression in the existing Runtime owner lifecycle tests for the complete close-caller diagnostic shape.
+- [x] Assert the diagnostic includes both the first caller's function name and the originating Go source file/line.
+- [x] Verify repeated close calls preserve the exact diagnostic string and sentinel error compatibility.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Commit a5bd50d adds `TestPageRuntimeOwnerCloseAttributionIncludesSourceLocation`. Earlier tests checked caller function attribution and stability, but did not lock down the source-location portion already emitted by `close()`. This regression checks that the diagnostic includes the helper name and `page_test.go:` line location, and remains byte-for-byte stable after repeated closes. The latest user-reported full-suite pass predates this new test. No CI result is used.
+
+**Acceptance:** First-close diagnostics identify the actual Go call site (function and file/line), remain stable across repeated closes, and preserve `errors.Is` compatibility.
