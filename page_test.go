@@ -856,6 +856,110 @@ func TestChildFrameScriptObserverCancellationKeepsPreviousDocument(t *testing.T)
 	}
 }
  
+func TestNestedChildFrameScriptObserverCancellationPreservesFrameTree(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe id='ancestor'></iframe></body></html>")
+		case "/ancestor":
+			_, _ = io.WriteString(w, "<html><body><iframe id='target'></iframe></body></html>")
+		case "/target-initial":
+			_, _ = io.WriteString(w, "<html><body><iframe id='descendant'></iframe></body></html>")
+		case "/descendant-initial":
+			_, _ = io.WriteString(w, "<html><body>descendant stable</body></html>")
+		case "/target-candidate":
+			_, _ = io.WriteString(w, "<html><head><script src='/nested-canceled.js'></script></head><body>candidate</body></html>")
+		case "/nested-canceled.js":
+			_, _ = io.WriteString(w, "globalThis.nestedCanceledScriptRan = true")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	ancestors := page.MainFrame().Children()
+	if len(ancestors) != 1 { t.Fatalf("ancestor frame count = %d, want 1", len(ancestors)) }
+	ancestor := ancestors[0]
+	if err := ancestor.Navigate(context.Background(), server.URL+"/ancestor"); err != nil {
+		t.Fatalf("navigate ancestor frame: %v", err)
+	}
+	targets := ancestor.Children()
+	if len(targets) != 1 { t.Fatalf("target frame count = %d, want 1", len(targets)) }
+	target := targets[0]
+	if err := target.Navigate(context.Background(), server.URL+"/target-initial"); err != nil {
+		t.Fatalf("navigate target frame initial document: %v", err)
+	}
+	descendants := target.Children()
+	if len(descendants) != 1 { t.Fatalf("descendant frame count = %d, want 1", len(descendants)) }
+	descendant := descendants[0]
+	if err := descendant.Navigate(context.Background(), server.URL+"/descendant-initial"); err != nil {
+		t.Fatalf("navigate descendant frame: %v", err)
+	}
+
+	ancestorDocument, ancestorURL := ancestor.Document(), ancestor.URL()
+	targetDocument, targetURL := target.Document(), target.URL()
+	descendantDocument, descendantURL := descendant.Document(), descendant.URL()
+	descendantSession := descendant.parserSession
+	if descendantSession == nil || descendantSession.owner == nil {
+		t.Fatal("descendant frame has no committed parser Runtime")
+	}
+	descendantOwnerDone := descendantSession.owner.done
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var observerCalls atomic.Int32
+	var executions atomic.Int32
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		executions.Add(1)
+		return nil
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/nested-canceled.js" {
+			observerCalls.Add(1)
+			cancel()
+		}
+	})
+
+	err = target.Navigate(ctx, server.URL+"/target-candidate")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("nested target navigation error = %v, want context.Canceled", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("nested script request observer calls = %d, want 1", got)
+	}
+	if got := executions.Load(); got != 0 {
+		t.Fatalf("nested script executions = %d, want 0 after observer cancellation", got)
+	}
+	if ancestor.Document() != ancestorDocument || ancestor.URL() != ancestorURL {
+		t.Fatal("canceled nested navigation changed its ancestor Frame Document or URL")
+	}
+	if target.Document() != targetDocument || target.URL() != targetURL {
+		t.Fatal("canceled nested navigation replaced the target Frame Document or URL")
+	}
+	if descendant.Document() != descendantDocument || descendant.URL() != descendantURL {
+		t.Fatal("canceled nested navigation changed the descendant Frame Document or URL")
+	}
+	if descendant.Parent() != target || descendant.IsDetached() {
+		t.Fatal("canceled nested navigation detached or reparented the existing descendant Frame")
+	}
+	if descendant.parserSession != descendantSession {
+		t.Fatal("canceled nested navigation replaced the descendant parser Runtime")
+	}
+	select {
+	case <-descendantOwnerDone:
+		t.Fatal("canceled nested navigation retired the descendant parser Runtime")
+	default:
+	}
+}
+
 func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="stable"></iframe></body></html>`))
