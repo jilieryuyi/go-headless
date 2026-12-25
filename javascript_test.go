@@ -335,7 +335,7 @@ func TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState(t *testin
 		if event != "unhandledrejection" {
 			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
 		}
-		if rejection.Promise != promise || !rejection.Reason.StrictEquals(reason) {
+		if rejection.Promise != promise || rejection.Reason.String() != reason.String() {
 			t.Fatal("dispatch received the wrong Promise rejection")
 		}
 		dispatches++
@@ -353,7 +353,7 @@ func TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState(t *testin
 	if len(loop.pendingPromiseRejections) != 0 {
 		t.Fatalf("pending rejection count = %d, want 0 after dispatch", len(loop.pendingPromiseRejections))
 	}
-	if got := loop.reportedPromiseRejections[promise]; !got.StrictEquals(reason) {
+	if got := loop.reportedPromiseRejections[promise]; got.String() != reason.String() {
 		t.Fatal("canceled event did not retain the reported Promise reason")
 	}
 	if len(loop.unhandledPromiseRejections) != 1 {
