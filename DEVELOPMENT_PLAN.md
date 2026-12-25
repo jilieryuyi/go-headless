@@ -20848,3 +20848,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression repeatedly (`-count=20`) and the full suite against the latest extension. Ignore CI.
 
 **Task state:** IN_PROGRESS; INITIAL FULL SUITE VALIDATED BY USER REPORT; REPEATED-MOVE EXTENSION COMMITTED. Initial test commit `9cebc20` and extension commit `c697577` add coverage without production code changes or new test files. The latest extension still requires validation.
+
+## Stage 3314 — Preserve nested WindowProxy identities during ancestor iframe moves
+
+- [x] Extend the nested iframe reparenting regression to retain JavaScript references to both outer and descendant WindowProxy objects.
+- [x] Assert both proxies remain identical and open before and after the initial move and each of four repeated moves.
+- [x] Keep the Go Frame pointer, attachment, parent, and canonical owner Element assertions for both levels.
+- [ ] Run the focused regression repeatedly and the full suite against the latest test commit. Ignore CI.
+
+**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `19c341a` adds JavaScript WindowProxy continuity checks to the existing `page_test.go` test. No production code or new test files were changed. Validation is pending.
