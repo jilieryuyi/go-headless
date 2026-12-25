@@ -23144,3 +23144,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Strengthened `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` to mirror the explicit-close drain coverage from Stage 3489. After parent cancellation, the in-flight apply callback panics; its discard callback blocks and then panics; the owner must remain alive while that callback is blocked; and a later queued completion must still be discarded before `owner.done` closes. The change is committed to `main` as `563ef37`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** Parent cancellation waits for the in-flight discard callback; its panic is contained without skipping later queued completions; the owner terminates only after the entire queue is drained; the focused regression is stable under 100 repetitions and the full local Go suite passes. CI results are excluded.
+
+
+## Stage 3491 — Continue parent-cancellation drain after a queued discard panic
+
+- [x] Extend the existing parent-cancellation regression with multiple queued completions.
+- [x] Make the first queued completion's discard callback panic.
+- [x] Verify a subsequent queued completion is still discarded and the owner exits only after that drain completes.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Extended `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` so that, after the in-flight apply and discard callbacks panic, the first queued discard callback also panics and a second queued completion must nevertheless be discarded. This exercises panic containment at both the in-flight and queued-drain layers. Test change committed to `main` as `432daa1`. The latest change has not yet been run locally; no CI result is used.
+
+**Acceptance:** A panic from an in-flight discard and a later queued discard cannot abort parent-cancellation queue draining; every queued discard runs once and the owner exits only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
