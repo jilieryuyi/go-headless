@@ -979,3 +979,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Commit `6d643496` adds `TestCloneCSSRulesCopiesSourceURL` in the existing `css_test.go` to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
 **Acceptance:** A cloned CSS rule has an independent non-nil source URL struct with equivalent initial fields; mutating its exported URL fields does not change the source URL.
+
+
+
+## Stage 3634 — Verify stylesheet base URL snapshot ownership
+
+- [x] Audit the base-URL map returned by `stylesheetResourcesSnapshot`.
+- [x] Extend the existing Document resource defensive-copy regression to cover setter and snapshot URL isolation.
+- [ ] Run the focused resource snapshot regression and full local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** The existing defensive-copy test covered stylesheet source strings and parsed rules, but discarded the base-URL map returned by `stylesheetResourcesSnapshot`. The test now supplies a URL to both stylesheet setters, mutates the caller-owned URL after insertion, verifies the snapshot retains the original path and has a distinct pointer, then mutates the snapshot and verifies a subsequent snapshot remains unchanged. Commits `28a6bc83` and `e9984df8` contain this test-only change in `document_test.go`; no production behavior changed. The latest user-reported full-suite pass predates this regression. CI is excluded.
+
+**Acceptance:** Mutating the URL passed to a stylesheet setter or a URL returned by a stylesheet snapshot cannot mutate the Document's stored base URL.
