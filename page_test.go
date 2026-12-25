@@ -17053,6 +17053,128 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestSupersededAncestorCandidatePreservesDescendantNavigation(t *testing.T) {
+	firstStarted := make(chan struct{})
+	secondStarted := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseSecond := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/ancestor-first":
+			close(firstStarted)
+			<-r.Context().Done()
+		case "/ancestor-second":
+			close(secondStarted)
+			<-releaseSecond
+			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
+		case "/descendant-candidate":
+			close(descendantStarted)
+			select {
+			case <-releaseDescendant:
+				_, _ = w.Write([]byte("<html><body><p>descendant survived supersession</p></body></html>"))
+			case <-r.Context().Done():
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
+	select {
+	case <-firstStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first ancestor candidate did not start")
+	}
+
+	secondResult := make(chan error, 1)
+	go func() { secondResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-second") }()
+	select {
+	case <-secondStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate did not start")
+	}
+	select {
+	case err := <-firstResult:
+		if err == nil {
+			t.Fatal("superseded ancestor candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded ancestor candidate did not stop")
+	}
+
+	descendantResult := make(chan error, 1)
+	go func() { descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant candidate did not start")
+	}
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil {
+			t.Fatalf("descendant navigation was affected by ancestor candidate supersession: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not commit after ancestor candidate supersession")
+	}
+	descendantDocument, descendantURL := inner.Document(), inner.URL()
+	descendantSession := inner.parserSession
+	if descendantDocument == nil || descendantSession == nil || descendantSession.owner == nil {
+		t.Fatal("descendant did not retain its committed Document and Runtime")
+	}
+	ownerDone := descendantSession.owner.done
+
+	close(releaseSecond)
+	select {
+	case err := <-secondResult:
+		if err != nil {
+			t.Fatalf("second ancestor candidate failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("second ancestor candidate did not commit")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("committed ancestor replacement did not retire descendant Runtime")
+	}
+	if !inner.IsDetached() || inner.Parent() != nil {
+		t.Fatal("committed ancestor replacement did not detach old descendant")
+	}
+	if inner.Document() != descendantDocument || inner.URL() != descendantURL {
+		t.Fatal("ancestor replacement did not preserve descendant's final committed snapshot")
+	}
+	if outer.URL() != server.URL+"/ancestor-second" {
+		t.Fatalf("outer URL = %q, want second ancestor candidate", outer.URL())
+	}
+}
+
 func TestAncestorCommitRetiresDescendantCommittedDuringCandidateFetch(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	releaseAncestor := make(chan struct{})
