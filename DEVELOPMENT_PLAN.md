@@ -22047,8 +22047,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a detached async batch completes before Promise jobs are drained.
 - [x] Verify Promise jobs queued during async completion preserve FIFO order with already-pending Promise jobs.
 - [x] Verify async work queued during Promise execution is picked up on the next RunJobs cycle.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `10004d1` adds a cross-queue regression. It asserts the async batch completes first, pre-existing Promise jobs retain their FIFO position ahead of Promise jobs enqueued by async completions, and async work submitted by a Promise callback runs on the next drain cycle. Validation of this test commit is pending.
+**Progress:** 100%. Commit `10004d1` adds the cross-queue regression. It asserts the async batch completes first, pre-existing Promise jobs retain their FIFO position ahead of Promise jobs enqueued by async completions, and async work submitted by a Promise callback runs on the next drain cycle. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** Cross-queue reentrant submissions execute deterministically: the current async batch finishes first, Promise jobs execute FIFO, and async work submitted by Promise jobs runs on the next drain cycle without loss or duplication.
+
+## Stage 3412 — Preserve queued async work when a notifier panics
+
+- [ ] Add a regression in `js/runtime_ownership_test.go` for a job queue notifier that panics after an async job is appended.
+- [ ] Verify notifier panic propagates to the enqueue caller without dropping the queued job.
+- [ ] Verify the notifier can be detached after panic and the owner can still drain the retained job.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. The notifier is invoked after the async queue mutex is released, and the job is appended before the callback runs. A notifier panic should therefore propagate without corrupting the queue or leaving its mutex locked. A targeted regression will lock down this failure behavior and prove recovery through notifier detachment and owner-side draining.
+
+**Acceptance:** A panicking notifier does not lose the async job or poison the queue; after the host detaches the notifier, a later owner-side `RunJobs()` executes the retained job exactly once.
