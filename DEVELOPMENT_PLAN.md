@@ -21065,8 +21065,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go` rather than creating a new test file.
 - [x] Queue a nested Promise chain from the delayed async script: the first reaction queues a second Promise reaction.
 - [x] Assert both reaction effects are visible inside the Window load listener and after navigation completes.
-- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with the nested-chain assertion included. Ignore CI.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) locally when a checkout is available.
 
-**Task state:** NESTED-MICROTASK REGRESSION COMMITTED; VALIDATION PENDING. Commit `e40842b` strengthens the existing async-before-load test to cover a Promise job that is itself queued by another Promise reaction. No production code or new test file was added. The previous full-suite pass was reported before this additional assertion was committed and does not validate this new nested-chain extension.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `e40842b` strengthens the existing async-before-load test to cover a Promise job that is itself queued by another Promise reaction. The user reports the full suite passes with this nested-chain assertion included. No production code or new test file was added.
 
 **Acceptance:** The Runtime microtask checkpoint before Window load must reach quiescence across nested Promise reactions; load listeners must not run after only the first-level reaction.
+
+
+## Stage 3331 — Verify async-script unhandled rejection is observed before Window load
+
+- [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go`; do not create a new test file.
+- [x] Reject a Promise from the delayed async script after its nested Promise reactions are queued.
+- [x] Assert the Window receives a `PromiseRejectionEvent` with the original rejection reason before its `load` listener runs.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** ASYNC REJECTION LIFECYCLE ASSERTION COMMITTED; VALIDATION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3331.
+
+**Acceptance:** The Runtime checkpoint after async script execution must flush pending Promise rejection notifications before Window load. The event must preserve its `PromiseRejectionEvent` type and original reason.
