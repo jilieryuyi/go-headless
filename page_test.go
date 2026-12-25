@@ -539,6 +539,11 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
 		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
 	}
+	_, mainGeneration, mainSnapshotErr := proxy.DocumentSnapshotFor(proxy)
+	if mainSnapshotErr != nil || mainGeneration == 0 {
+		t.Fatalf("active main Frame WindowProxy Document generation = %d, err=%v", mainGeneration, mainSnapshotErr)
+	}
+	var childGeneration uint64
 	children := main.Children()
 	if len(children) != 1 {
 		t.Fatalf("main Frame has %d child Frames, want one iframe", len(children))
@@ -557,6 +562,7 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if doc, generation, accessErr := childProxy.DocumentSnapshotFor(proxy); accessErr != nil || doc == nil || generation == 0 {
 		t.Fatalf("active child WindowProxy could not snapshot its Document: doc=%v generation=%d err=%v", doc, generation, accessErr)
 	} else {
+		childGeneration = generation
 		if _, snapshotErr := childProxy.DocumentSnapshot(context.Background(), proxy, generation); snapshotErr != nil {
 			t.Fatalf("active child WindowProxy DocumentSnapshot: %v", snapshotErr)
 		}
@@ -584,6 +590,15 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	}
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr == nil || doc != nil {
 		t.Fatalf("closed Page WindowProxy still exposed its Document: doc=%v err=%v", doc, accessErr)
+	}
+	if doc, generation, snapshotErr := proxy.DocumentSnapshotFor(proxy); snapshotErr == nil || doc != nil || generation != 0 {
+		t.Fatalf("closed Page WindowProxy still exposed its Document snapshot: doc=%v generation=%d err=%v", doc, generation, snapshotErr)
+	}
+	if doc, generationErr := proxy.DocumentForGeneration(proxy, mainGeneration); generationErr == nil || doc != nil {
+		t.Fatalf("closed Page WindowProxy still exposed its generation-checked Document: doc=%v err=%v", doc, generationErr)
+	}
+	if doc, generationErr := childProxy.DocumentForGeneration(proxy, childGeneration); generationErr == nil || doc != nil {
+		t.Fatalf("closed child WindowProxy still exposed its generation-checked Document: doc=%v err=%v", doc, generationErr)
 	}
 	if _, snapshotErr := childProxy.DocumentSnapshot(context.Background(), proxy, 1); snapshotErr == nil {
 		t.Fatal("closed Page WindowProxy still returned a DocumentSnapshot")
