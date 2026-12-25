@@ -336,3 +336,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** SOURCE REPAIRED — VALIDATION PENDING
 
 **Progress:** The reported EOF syntax error was caused by an incomplete external-script regression at the end of `page_test.go`. The preceding inline regression also contained assertions for `/broken.js` that belonged to the external test. Both tests have been reconstructed with separate, complete assertions and balanced function bodies. No production code or error-classification behavior was changed. Local Go execution is unavailable in the GitHub editing environment; compilation and tests remain unverified until run in a Go workspace.
+
+
+## Stage 3598 — Stabilize classic-script error regression source
+
+- [x] Replace the complete Stage 3591 inline, external, and syntax-error regression tail with three self-contained test functions whose scopes and closing delimiters are explicit.
+- [x] Keep inline and external source-attribution assertions isolated to their corresponding tests.
+- [x] Preserve checks for error-event metadata, original Error/SyntaxError identity, Window target, listener microtask delivery, listener exception isolation, and parser continuation.
+- [ ] Run `gofmt` and focused classic-script error regressions locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally against the updated main head.
+
+**Status:** TEST SOURCE REWRITTEN — VALIDATION PENDING
+
+**Progress:** The latest compiler diagnostic still identified the next top-level test declaration as malformed despite the preceding test text appearing locally balanced. To eliminate accumulated structural ambiguity, the complete end-of-file Stage 3591 test section has been rewritten as three compact, independently closed functions. The rewrite avoids the prior nested object-literal assertion blocks and retains the behavioral checks. Production implementation remains unchanged. No local Go compiler is available in this GitHub editing session, so syntax and test execution are not claimed as verified.
