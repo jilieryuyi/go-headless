@@ -2314,10 +2314,14 @@ func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorag
 // Symbol is rejected because implicit DOMString conversion uses ECMAScript ToString,
 // which throws for Symbol primitives (unlike Symbol.prototype.toString()).
 func (b *jsDOMBridge) domString(value headlessjs.Value, method string) string {
-	if _, ok := value.(*headlessjs.Symbol); ok {
+	converted := value.ToString()
+	// ToString on an Object first performs ToPrimitive. A custom valueOf or
+	// toString may therefore produce a Symbol even when the original argument
+	// itself was not a Symbol.
+	if _, ok := converted.(*headlessjs.Symbol); ok {
 		panic(b.runtime.NewTypeError("Cannot convert a Symbol value to a string"))
 	}
-	return value.ToString().String()
+	return converted.String()
 }
 
 func (b *jsDOMBridge) domStringArgument(call headlessjs.FunctionCall, index int, method string) string {
@@ -2844,7 +2848,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	constructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		eventType := ""
 		if len(call.Arguments) > 0 && !headlessjs.IsUndefined(call.Arguments[0]) {
-			eventType = b.domStringArgument(headlessjs.FunctionCall{Arguments: call.Arguments}, 0, "Event")
+			eventType = b.domString(call.Arguments[0], "Event")
 		}
 		init := headlessjs.Undefined()
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
