@@ -24777,3 +24777,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 90%. Inspection of the EventLoop installation/close lifecycle found that installation registers three Runtime callbacks which capture the EventLoop: the per-job completion hook, asynchronous job notifier, and Promise rejection tracker. The close path now clears all three before dropping the Runtime reference, preventing a longer-lived Runtime from retaining the retired EventLoop through notifier/tracker closures. The user reports that the complete local Go test suite passes after this callback cleanup. This is user-provided validation, not an independently executed run in this GitHub editing session. Focused repetition and race-detector validation remain outstanding. CI results are excluded.
 
 **Acceptance:** After EventLoop shutdown, the Runtime no longer retains any of the EventLoop callbacks installed by `installBrowserEventLoopBindings`.
+
+## Stage 3599 — Serialize BrowserContext shutdown with concurrent Page creation
+
+- [x] Add a regression test to the existing `browser_test.go` module test file.
+- [x] Race multiple `BrowserContext.NewPage` calls against `BrowserContext.Close` using a shared start barrier.
+- [x] Verify every successfully created Page has completed shutdown before context close returns.
+- [x] Verify the closed context retains no pages and the parent Browser can still close cleanly.
+- [ ] Run the new regression test repeatedly and with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the regression test.
+
+**Status:** REGRESSION TEST COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** 70%. The existing implementation serializes both page creation and context close through the Browser/BrowserContext locks. The new test exercises that contract under concurrent callers for 50 iterations, accepting rejected creations after shutdown while requiring all successful creations to be closed and removed before `Close` returns. This GitHub editing session cannot execute the local Go toolchain, so the new test has not yet been run here. The user's reported full-suite pass applies to the checkout before this new regression test. CI results are excluded.
+
+**Acceptance:** Concurrent Page creation and BrowserContext shutdown always converge: a Page is either rejected because the context is closed, or is registered and fully closed before the context's Close call returns; no Page remains in the closed context.
