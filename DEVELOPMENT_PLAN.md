@@ -8726,3 +8726,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 70%. Both redirect-specific regressions are committed and the user reports the post-change full suite passing; focused repeated validation remains open.
 
+
+
+## Stage 3070 — Verify Page.Close cancels redirected child Frame navigation (2026-12-25)
+
+- [x] Review the existing direct child and nested descendant Page.Close navigation-cancellation coverage.
+- [x] Identify the redirect-specific gap: an in-flight child Frame document navigation whose initial URL redirects to a blocked final response.
+- [x] Add `TestPageCloseCancelsRedirectedChildFrameNavigationAndPreservesSnapshot` to the existing `page_test.go`. It verifies cancellation at the redirected endpoint, navigation termination, preservation of the last committed child Document/URL, recursive detachment, and committed Runtime retirement.
+- [x] Verify the new test appears exactly once and `page_test.go` retains exactly one `package goheadless` declaration.
+- [x] User reports `go test ./... -json -timeout=300s` passing before this regression was added. Treat that as a pre-change baseline only.
+- [ ] Run the new focused test repeatedly, then run `go test ./... -json -timeout=300s` against this commit; record only local results and ignore CI.
+
+**Progress:** 50%. The redirect-specific child navigation regression is committed; focused repetition and post-change full-suite validation remain open.
