@@ -22192,8 +22192,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where an async completion enqueues another async completion while Promise jobs are already pending.
 - [x] Verify both async completions run in FIFO order before any Promise reaction.
 - [x] Verify Promise jobs execute in FIFO order after the async queue reaches quiescence.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `6c7743a` adds `TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs`. It verifies that an async completion submitted by another async completion runs before pending Promise jobs, and that reentrant Promise work remains FIFO. The regression still requires local validation.
+**Progress:** 100%. Commit `6c7743a` adds `TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs`. It verifies that an async completion submitted by another async completion runs before pending Promise jobs, and that reentrant Promise work remains FIFO. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** RunJobs fully drains async completions, including reentrant async submissions, before executing pending Promise jobs.
+
+## Stage 3425 — Preserve async phase priority when Promise jobs enqueue async work
+
+- [ ] Add a regression where a Promise job enqueues an async completion while another Promise job remains in the detached batch.
+- [ ] Verify the new async completion runs before the next pending Promise reaction.
+- [ ] Verify the remaining Promise jobs retain FIFO order and execute exactly once.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. This targets the phase transition in the opposite direction: async work introduced during Promise execution must cause RunJobs to return to the async phase before continuing the detached Promise batch.
+
+**Acceptance:** Async work enqueued by a Promise reaction is drained before the next Promise reaction, without reordering or duplicating the detached Promise tail.
