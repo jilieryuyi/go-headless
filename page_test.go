@@ -34147,3 +34147,41 @@ func TestPageRuntimeOwnerConcurrentCloseRetainsOneCallerAttribution(t *testing.T
 		t.Fatalf("closed error after repeated close = %q, want stable first-close error %q", got, message)
 	}
 }
+
+
+func closePageRuntimeOwnerAfterParentCancellation(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerExplicitCloseAfterParentCancellationRecordsCaller(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 349, nil)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancel()
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after parent cancellation")
+	}
+
+	// An explicit close after context-driven shutdown still establishes the
+	// first explicit close caller, without rerunning owner cleanup.
+	closePageRuntimeOwnerAfterParentCancellation(owner)
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	if !strings.Contains(closeErr.Error(), "closePageRuntimeOwnerAfterParentCancellation") {
+		t.Fatalf("closed error = %q, want explicit close caller attribution after parent cancellation", closeErr)
+	}
+
+	// Further close calls must not replace the first explicit caller.
+	owner.close()
+	if got := owner.closedError().Error(); got != closeErr.Error() {
+		t.Fatalf("closed error after repeated close = %q, want %q", got, closeErr)
+	}
+}
