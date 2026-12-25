@@ -21624,9 +21624,17 @@ func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.
 	if got := len(oldFrame.Children()); got != 0 {
 		t.Fatalf("delayed stale callback published %d descendants into the replacement child Frame", got)
 	}
+	ancestorStaleDocument := oldFrame.Document()
+	ancestorStaleDocument.observerMu.RLock()
+	ancestorStaleObserver := ancestorStaleDocument.mutationObserver
+	ancestorStaleDocument.observerMu.RUnlock()
+	if ancestorStaleObserver == nil {
+		t.Fatal("replacement child Document has no structural mutation observer")
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatal(err)
 	}
+	ancestorStaleObserver()
 	if !oldFrame.IsDetached() {
 		t.Fatal("replaced child Frame was not detached")
 	}
