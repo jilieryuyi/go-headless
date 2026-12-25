@@ -17962,6 +17962,34 @@ func TestCloneResourceResponseDetachesNestedRequestBody(t *testing.T) {
 	}
 }
 
+
+func TestCloneResourceResponsePreservesNestedRequestBodyWhenGetBodyFails(t *testing.T) {
+	const payload = "non-replayable nested request body"
+	sourceBody := io.NopCloser(bytes.NewBufferString(payload))
+	sourceRequest := &http.Request{
+		Body: sourceBody,
+		GetBody: func() (io.ReadCloser, error) {
+			return nil, errors.New("body cannot be replayed")
+		},
+	}
+	cloned := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: sourceRequest},
+	})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil {
+		t.Fatal("cloned response is missing its nested Request")
+	}
+	if cloned.Response.Request.Body != sourceBody {
+		t.Fatal("non-replayable nested Request Body should retain the documented shallow-copy behavior")
+	}
+	got, err := io.ReadAll(sourceBody)
+	if err != nil {
+		t.Fatalf("read source nested Request Body: %v", err)
+	}
+	if string(got) != payload {
+		t.Fatalf("source nested Request Body = %q, want %q", got, payload)
+	}
+}
+
 func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing.T) {
 	nilRequest := cloneResourceResponse(&ResourceResponse{
 		Response: &http.Response{Request: nil},
