@@ -23481,6 +23481,20 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
 		t.Fatalf("stable grandchild Navigate: %v", err)
 	}
+	mainFrame := page.MainFrame()
+	mainResources, childResources, grandchildResources := mainFrame.Resources(), child.Resources(), grandchild.Resources()
+	if len(mainResources) == 0 || mainResources[0] == nil || len(childResources) == 0 || childResources[0] == nil || len(grandchildResources) == 0 || grandchildResources[0] == nil {
+		t.Fatal("expected committed main, child, and grandchild resource snapshots")
+	}
+	mainResource, childResource, grandchildResource := mainResources[0], childResources[0], grandchildResources[0]
+	for name, resource := range map[string]*ResourceResponse{"main": mainResource, "child": childResource, "grandchild": grandchildResource} {
+		if resource.Response == nil || resource.Response.Body == nil {
+			t.Fatalf("committed %s resource has no response-body snapshot", name)
+		}
+	}
+	mainResourceBytes := append([]byte(nil), mainResource.Body...)
+	childResourceBytes := append([]byte(nil), childResource.Body...)
+	grandchildResourceBytes := append([]byte(nil), grandchildResource.Body...)
 	childDocument, childURL := child.Document(), child.URL()
 	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
 	if childDocument == nil || grandchildDocument == nil {
@@ -23529,6 +23543,26 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("Page.Close or canceled navigation replaced the grandchild snapshot")
 	}
+	assertRetainedResource := func(name string, frame *Frame, want *ResourceResponse, wantBytes []byte) {
+		t.Helper()
+		resources := frame.Resources()
+		if len(resources) == 0 || resources[0] != want {
+			t.Fatalf("%s resources after nested Page.Close = %#v, want original resource %p", name, resources, want)
+		}
+		if want.Response == nil || want.Response.Body == nil {
+			t.Fatalf("%s committed response body was detached by nested Page.Close", name)
+		}
+		got, readErr := io.ReadAll(want.Response.Body)
+		if readErr != nil {
+			t.Fatalf("read %s committed response body after nested Page.Close: %v", name, readErr)
+		}
+		if !bytes.Equal(got, wantBytes) || !bytes.Equal(want.Body, wantBytes) {
+			t.Errorf("%s committed resource bytes changed after nested Page.Close: body=%q snapshot=%q want=%q", name, got, want.Body, wantBytes)
+		}
+	}
+	assertRetainedResource("main", mainFrame, mainResource, mainResourceBytes)
+	assertRetainedResource("child", child, childResource, childResourceBytes)
+	assertRetainedResource("grandchild", grandchild, grandchildResource, grandchildResourceBytes)
 	if !child.IsDetached() || !grandchild.IsDetached() {
 		t.Fatal("Page.Close did not detach both child and grandchild Frames")
 	}
