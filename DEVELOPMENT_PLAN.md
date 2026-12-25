@@ -8099,6 +8099,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageReadyStateChangeEventsTargetDocumentBeforeLoad` beside the existing lifecycle tests in `page_test.go`, asserting the same Document/Window event-target contract for top-level navigation.
 - [x] Keep lifecycle tests together in the existing test file; do not create a separate test file.
 - [x] Update the existing `TestDocumentLifecycleEventsAdvanceReadyStateInOrder` expectation: its `window:complete` assertion contradicted the corrected Document event target and caused the reported full-suite failure.
+- [x] Strengthen both top-level and child Frame regressions to reject Window-targeted `readystatechange` events for both `interactive` and `complete` transitions.
 - [ ] Run the lifecycle pipeline regression, both top-level and child Frame readyState regressions, and `go test ./... -json -timeout=300s` locally on the updated `main`; record results. Ignore all CI results.
 
-**Progress:** 90%. Top-level regression coverage is committed, and the stale lifecycle sequence expectation has been corrected in `page_pipeline_test.go`. The reported failure was an outdated test expectation, not a production-code regression. Focused and full local validation after this correction are pending.
+**Progress:** 95%. Top-level and child Frame coverage now checks both readyState transitions, and the stale lifecycle sequence expectation has been corrected. The user's repeated failure output still contains the old `window:complete` expectation, while the remote `main` source contains `document:complete`; the exact local tested revision therefore remains unconfirmed. Focused and full local validation on the latest SHA are pending.
