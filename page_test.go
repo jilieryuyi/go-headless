@@ -35677,7 +35677,6 @@ func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
 	releaseActive := make(chan struct{})
 	var releaseActiveOnce sync.Once
 	unblockActive := func() { releaseActiveOnce.Do(func() { close(releaseActive) }) }
-	defer unblockActive()
 	defer func() {
 		unblockActive()
 		owner.close()
@@ -35706,7 +35705,7 @@ func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
 			kind:       "explicit-close-publish-race",
 			apply:      func(*headlessjs.Runtime, any, error) {},
 			discard: func(error) {
-			discarded <- id
+				discarded <- id
 			},
 		}
 	}
