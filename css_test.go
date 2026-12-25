@@ -123,6 +123,17 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 }
 
 func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
+	if !cssSupportsConditionApplies("(overflow: clip)") {
+		t.Fatal("overflow: clip supports condition was rejected")
+	}
+	if !cssSupportsConditionApplies("(display: grid)") {
+		t.Fatal("display: grid supports condition was rejected")
+	}
+	parsedRules := parseCSS("@supports (overflow: clip) { #target { color: red; --supports-valid: yes; } }", 0)
+	if len(parsedRules) != 1 || len(parsedRules[0].supports) != 1 ||
+		parsedRules[0].supports[0] != "(overflow: clip)" {
+		t.Fatalf("parsed @supports rules = %#v, want one rule with overflow:clip condition", parsedRules)
+	}
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { color: black; }
 		@supports (overflow: clip) {
