@@ -8275,6 +8275,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Recheck both Runtime owner stop and done signals before constructing job/result channels or starting workers.
 - [x] Add deterministic gated-fetcher regressions for caller cancellation and Runtime owner shutdown during capability negotiation.
 - [x] Keep both tests beside the existing async startup lifecycle tests in `page_pipeline_test.go`; no new test file.
-- [ ] Run both focused regressions repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run both focused regressions repeatedly on the exact updated `main` SHA; focused repetition has not been separately reported. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 80%. The production startup guard and two deterministic regressions are committed; local validation is pending.
+**Progress:** 90%. The production startup guard and two deterministic regressions are committed, and the user confirms the complete local Go test suite passes. Focused repeated validation remains unconfirmed.
