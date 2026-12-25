@@ -30301,13 +30301,13 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	page.ownerMu.Lock()
 	mainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	frames := []*Frame{child, grandchild, greatGrandchild}
+	runtimeFrames := []*Frame{child, grandchild, greatGrandchild}
 	ownerDone := map[string]<-chan struct{}{"main": nil}
 	if mainOwner == nil {
 		t.Fatal("main Frame has no committed Runtime owner")
 	}
 	ownerDone["main"] = mainOwner.done
-	for i, frame := range frames {
+	for i, frame := range runtimeFrames {
 		if frame.Document() == nil || frame.parserSession == nil || frame.parserSession.owner == nil {
 			t.Fatalf("Frame at depth %d has no committed Document Runtime owner", i+1)
 		}
@@ -30400,7 +30400,7 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	if remainingMainOwner != nil {
 		t.Error("closed Page retained main Runtime owner")
 	}
-	for i, frame := range frames {
+	for i, frame := range runtimeFrames {
 		if frame.parserSession != nil || frame.runtimeCancel != nil || !frame.IsDetached() {
 			t.Errorf("Page.Close retained or failed to detach %s Frame Runtime", []string{"child", "grandchild", "great-grandchild"}[i])
 		}
@@ -30599,11 +30599,11 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	page.ownerMu.Lock()
 	mainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	frames := []*Frame{child, grandchild, greatGrandchild}
+	runtimeFrames := []*Frame{child, grandchild, greatGrandchild}
 	owners := map[string]<-chan struct{}{}
 	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
 	owners["main"] = mainOwner.done
-	for i, frame := range frames {
+	for i, frame := range runtimeFrames {
 		if frame.parserSession == nil || frame.parserSession.owner == nil {
 			t.Fatalf("Frame at depth %d has no committed Runtime owner", i+1)
 		}
@@ -30697,7 +30697,7 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	remainingMainOwner := page.jsOwner
 	page.ownerMu.Unlock()
 	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
-	for i, frame := range frames {
+	for i, frame := range runtimeFrames {
 		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
 			t.Errorf("Page.Close retained or failed to detach %s Frame", []string{"child", "grandchild", "great-grandchild"}[i])
 		}
