@@ -20384,6 +20384,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Preserve the existing ownership statement: slice storage is copied while response pointers and referenced data remain shared and read-only.
 - [ ] Run focused resource snapshot tests and `go test ./... -json -timeout=300s` against this documentation commit; ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. This is a documentation-only clarification. The user's latest full-suite pass validates Stage 3278, not this subsequent documentation commit. No local Go test execution is available from this GitHub editing session.
+**Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after this documentation clarification was committed. No behavior changed; no `go test -race` result was supplied.
 
 **Acceptance:** `go doc Page.Resources` and `go doc Frame.Resources` state the nil-versus-empty behavior consistently with the implementation.
+
+
+## Stage 3280 — Verify resource response snapshots across superseded navigation commits
+
+- [x] Extend the existing Page and child Frame superseded-navigation regressions in `page_test.go`; keep coverage in the established test module.
+- [x] Give the previously committed stable Documents a successfully loaded stylesheet so their `Resources()` snapshots contain real response pointers.
+- [x] Verify a winning clean navigation publishes an empty resource collection instead of stale candidate resources.
+- [x] Verify caller-held snapshots of the previously committed resource collection remain intact after the winning commit.
+- [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The new regression assertions were committed after the user's latest full-suite pass. No local Go test execution is available from this GitHub editing session; do not treat the earlier result as validation of this commit.
+
+**Acceptance:** Page and child Frame winning commits publish only their own resource response collections, while caller-held snapshots from the retired committed Document remain stable.
