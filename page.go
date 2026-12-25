@@ -3234,33 +3234,44 @@ func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
 		retiredFrames = append(retiredFrames, frame)
 	}
 	p.mainFrame.children = nil
-	created := make(map[*xhtml.Node]*Frame, len(existing))
-	for _, element := range document.GetElementsByTagName("iframe") {
-		parent := p.mainFrame
-		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-			if ancestor.node == nil || ancestor.node.Data != "iframe" {
-				continue
+	// Reconcile each browsing context against its own committed Document.
+	// Parent-document mutations must not retire descendants belonging to a
+	// retained child Frame while its navigation is in flight.
+	var reconcile func(*Frame, *Document)
+	reconcile = func(frame *Frame, frameDocument *Document) {
+		if frame == nil || frameDocument == nil {
+			return
+		}
+		created := make(map[*xhtml.Node]*Frame)
+		for _, element := range frameDocument.GetElementsByTagName("iframe") {
+			parent := frame
+			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+				if ancestor.node == nil || ancestor.node.Data != "iframe" {
+					continue
+				}
+				if candidate := created[ancestor.node]; candidate != nil {
+					parent = candidate
+				}
+				break
 			}
-			if candidate := created[ancestor.node]; candidate != nil {
-				parent = candidate
+			child := existing[element.node]
+			if child == nil {
+				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
 			}
-			break
+			child.page = p
+			child.parent = parent
+			if child.url == "" || child.url == "about:blank" {
+				child.origin = cloneURL(parent.origin)
+			}
+			child.ownerElement = element
+			child.children = nil
+			child.detached = false
+			parent.children = append(parent.children, child)
+			created[element.node] = child
+			reconcile(child, child.document)
 		}
-		child := existing[element.node]
-		if child == nil {
-			child = &Frame{page: p, document: newDocument(), url: "about:blank"}
-		}
-		child.page = p
-		child.parent = parent
-		if child.url == "" || child.url == "about:blank" {
-			child.origin = cloneURL(parent.origin)
-		}
-		child.ownerElement = element
-		child.children = nil
-		child.detached = false
-		parent.children = append(parent.children, child)
-		created[element.node] = child
 	}
+	reconcile(p.mainFrame, document)
 	p.frameMu.Unlock()
 	cancelDetachedFrameNavigations(retiredFrames)
 }
