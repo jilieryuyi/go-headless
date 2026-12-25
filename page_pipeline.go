@@ -315,7 +315,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 				results[i].err = err
 				continue
 			}
-			results[i].response, results[i].err = fetcher.Fetch(ctx, request, maxBytes, budget)
+			results[i].response, results[i].err = fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
 			if results[i].err == nil && results[i].response == nil {
 				results[i].err = errResourceFetcherEmptyResponse
 			}
@@ -357,7 +357,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 					results[i].err = err
 					continue
 				}
-				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, budget)
+				results[i].response, results[i].err = fetcher.Fetch(ctx, cloneResourceRequest(requests[i]), maxBytes, budget)
 				if results[i].err == nil && results[i].response == nil {
 					results[i].err = errResourceFetcherEmptyResponse
 				}
