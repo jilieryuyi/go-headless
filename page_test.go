@@ -41849,3 +41849,65 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 	if got, _ := state["message"].(string); !strings.Contains(got, "external classic script exploded") {
 		t.Fatalf("global error message = %q", got)
 	}
+
+// Stage 3595: compile-time syntax errors retain parser source locations and
+// are reported through Window without stopping subsequent parser scripts.
+func TestPageClassicScriptSyntaxErrorDispatchesWindowErrorAndContinues(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `<!doctype html><html><body>
+			<script>
+				window.addEventListener("error", function (event) {
+					window.syntaxErrorMessage = event.message;
+					window.syntaxErrorFilename = event.filename;
+					window.syntaxErrorLine = event.lineno;
+					window.syntaxErrorColumn = event.colno;
+					window.syntaxErrorValueIsSyntaxError = event.error instanceof SyntaxError;
+					event.preventDefault();
+				});
+			</script>
+			<script>
+				const = ;
+			</script>
+			<script>window.afterSyntaxErrorScriptRan = true;</script>
+		</body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	defer page.Close()
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate should recover from an ordinary classic-script syntax error: %v", err)
+	}
+	value, err := page.Eval(context.Background(), `({
+		message: window.syntaxErrorMessage,
+		filename: window.syntaxErrorFilename,
+		line: window.syntaxErrorLine,
+		column: window.syntaxErrorColumn,
+		locationValid: window.syntaxErrorLine > 0 && window.syntaxErrorColumn > 0,
+		errorIsSyntaxError: window.syntaxErrorValueIsSyntaxError,
+		laterScript: window.afterSyntaxErrorScriptRan
+	})`)
+	if err != nil { t.Fatalf("inspect syntax error handling: %v", err) }
+	state, ok := value.(map[string]interface{})
+	if !ok { t.Fatalf("state = %#v, want object", value) }
+	if got, _ := state["message"].(string); !strings.Contains(got, "SyntaxError") && !strings.Contains(got, "Unexpected") {
+		t.Fatalf("syntax error message = %q", got)
+	}
+	if filename, _ := state["filename"].(string); !strings.Contains(filename, "inline-script") {
+		t.Fatalf("syntax error filename = %q, want inline script source name", filename)
+	}
+	if state["locationValid"] != true {
+		t.Fatalf("syntax error location = (%#v, %#v), want positive line and column", state["line"], state["column"])
+	}
+	if state["errorIsSyntaxError"] != true {
+		t.Fatalf("ErrorEvent.error = %#v, want SyntaxError", state["errorIsSyntaxError"])
+	}
+	if state["laterScript"] != true {
+		t.Fatalf("later parser script = %#v, want true", state["laterScript"])
+	}
+}
