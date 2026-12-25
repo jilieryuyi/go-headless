@@ -41001,3 +41001,83 @@ func TestPageConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 		t.Fatal("Page.Close returned while the Page remained registered with its Browser")
 	}
 }
+
+
+// Stage 3578: concurrent BrowserContext.Close callers wait for page cleanup.
+func TestBrowserContextConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Pause the first context close at its final Browser registry update,
+	// after it has closed its pages and published the context close signal.
+	browser.mu.Lock()
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- browserContext.Close()
+	}()
+
+	var closeDone <-chan struct{}
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		browserContext.mu.Lock()
+		closed := browserContext.closed
+		closeDone = browserContext.closeDone
+		browserContext.mu.Unlock()
+		if closed && closeDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			browser.mu.Unlock()
+			t.Fatal("first BrowserContext.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	secondDone := make(chan error, 1)
+	go func() {
+		secondDone <- browserContext.Close()
+	}()
+	select {
+	case err := <-secondDone:
+		browser.mu.Unlock()
+		t.Fatalf("concurrent BrowserContext.Close returned before cleanup completed: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	browser.mu.Unlock()
+	for name, done := range map[string]<-chan error{"first": firstDone, "second": secondDone} {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("%s BrowserContext.Close: %v", name, err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("%s BrowserContext.Close did not return after cleanup was unblocked", name)
+		}
+	}
+	select {
+	case <-closeDone:
+	default:
+		t.Fatal("BrowserContext.Close returned before closing closeDone")
+	}
+	if !page.closed {
+		t.Fatal("BrowserContext.Close returned before its Page was closed")
+	}
+	browser.mu.Lock()
+	_, stillRegistered := browser.contexts[browserContext]
+	browser.mu.Unlock()
+	if stillRegistered {
+		t.Fatal("BrowserContext.Close returned while the context remained registered with its Browser")
+	}
+}
