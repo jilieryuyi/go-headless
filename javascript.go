@@ -627,8 +627,10 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 		if math.IsNaN(delay) || delay < 0 { delay = 0 }
 		if math.IsInf(delay, 1) || delay > float64(math.MaxInt64)/float64(time.Millisecond) { delay = float64(math.MaxInt64)/float64(time.Millisecond) }
 		id, err := loop.timers.schedule(time.Duration(delay*float64(time.Millisecond)), 0, func(context.Context) error {
-			_, err := callback(headlessjs.Undefined())
-			return err
+			if _, callbackErr := callback(headlessjs.Undefined()); callbackErr != nil {
+				loop.reportScriptError(fmt.Errorf("setTimeout callback: %w", callbackErr))
+			}
+			return nil
 		})
 		if err != nil { panic(runtime.NewTypeError(err.Error())) }
 		return runtime.ToValue(id)
@@ -642,8 +644,10 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 		interval := time.Duration(delay*float64(time.Millisecond))
 		if interval == 0 { interval = time.Millisecond }
 		id, err := loop.timers.schedule(interval, interval, func(context.Context) error {
-			_, err := callback(headlessjs.Undefined())
-			return err
+			if _, callbackErr := callback(headlessjs.Undefined()); callbackErr != nil {
+				loop.reportScriptError(fmt.Errorf("setInterval callback: %w", callbackErr))
+			}
+			return nil
 		})
 		if err != nil { panic(runtime.NewTypeError(err.Error())) }
 		return runtime.ToValue(id)
