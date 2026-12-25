@@ -748,3 +748,64 @@ func TestRuntimeInterruptRequestedByPromiseJobPreservesReentrantPromisePhase(t *
 		t.Fatal("Runtime did not execute the turn after consuming Promise job interruption")
 	}
 }
+
+func TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-panics")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-panicking-promise")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "reentrant-promise")
+		})
+		panic("promise job panic")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-tail")
+	})
+
+	func() {
+		defer func() {
+			if recovered := recover(); recovered != "promise job panic" {
+				t.Fatalf("RunJobs panic = %#v, want original Promise job panic", recovered)
+			}
+		}()
+		runtime.RunJobs()
+	}()
+
+	want := []string{"promise-panics"}
+	if len(order) != len(want) {
+		t.Fatalf("order after Promise job panic = %v, want %v", order, want)
+	}
+	if order[0] != want[0] {
+		t.Fatalf("first job = %q, want %q", order[0], want[0])
+	}
+
+	runtime.RunJobs()
+	want = []string{
+		"promise-panics",
+		"async-from-panicking-promise",
+		"promise-tail",
+		"reentrant-promise",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("recovered job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("recovered job order = %v, want %v", order, want)
+		}
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after Promise job panic: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-panic result = %#v, want 42", got)
+	}
+}
+
