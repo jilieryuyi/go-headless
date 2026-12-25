@@ -24976,7 +24976,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** COMPLETED — FULL SUITE PASS REPORTED BY USER
 
-**Progress:** 80%. The loader already has an explicit no-progress guard after a body read returns neither bytes nor an error. This regression protects that termination guarantee and the associated cleanup/accounting behavior from future changes. No production modification is required. The user reports the full suite passes after this regression was committed; this is user-provided validation, not independently executed here. CI results are excluded.
+**Progress:** 100%. The loader already has an explicit no-progress guard after a body read returns neither bytes nor an error. This regression protects that termination guarantee and the associated cleanup/accounting behavior from future changes. No production modification is required. The user reports the full suite passes after this regression was committed; this is user-provided validation, not independently executed here. CI results are excluded.
 
 **Acceptance:** A response body returning (0, nil) causes Fetch to return io.ErrNoProgress promptly, publish no response, close the body once, and leave the resource budget unchanged.
 
@@ -24995,3 +24995,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 100%. The HTTP response snapshot receives an independent body reader backed by the captured bytes. Request/response metadata cloning preserves graph identity with visited maps, detaches mutable metadata, and only replays request bodies through GetBody. If replay is unavailable or fails, the documented shallow Body behavior is retained; a reader returned alongside a GetBody error is closed. Existing tests cover redirect graph identity, independent observer snapshots, request body and multipart metadata, TLS metadata, and response body lifetime. No production change was justified. User-reported full-suite validation is recorded separately; CI results are excluded.
 
 **Acceptance:** Retained resource snapshots do not alias mutable response metadata, preserve redirect graph relationships, and do not claim ownership of request body readers that cannot be safely replayed.
+
+
+## Stage 3612 — Audit concurrent resource batch cancellation and response ownership
+
+- [x] Verify cancellation before capability negotiation prevents custom capability callbacks and fetch startup.
+- [x] Verify cancellation during capability negotiation is rechecked before worker creation.
+- [x] Verify completed and late responses are closed and discarded when cancellation wins.
+- [x] Verify pending and unstarted result slots receive the cancellation error.
+- [x] Verify bounded workers write to distinct request-indexed result slots and preserve discovery order.
+- [x] Cross-check existing deterministic regressions for sequential and concurrent cancellation paths.
+- [x] Record the audit without speculative production changes because no demonstrated defect was found.
+
+**Status:** REVIEW COMPLETE — EXISTING BATCH IMPLEMENTATION AND REGRESSIONS COVER CANCELLATION AND OWNERSHIP INVARIANTS
+
+**Progress:** 100%. The batch implementation checks cancellation before and after concurrency negotiation, drains worker jobs, stores results in distinct indexed slots, and performs a final cancellation sweep that closes any retained response bodies before clearing results. Existing tests cover cancellation before negotiation, cancellation while negotiation is blocked, late responses from cancellation-ignoring fetchers, completed versus pending work, unstarted slots, bounded concurrency, and stable result ordering. No production change was justified. The user reports the full Go test suite passes on the current code; this is user-provided validation, not independently executed here. CI results are excluded.
+
+**Acceptance:** Once batch cancellation wins, no response remains exposed, every owned response body is released, all result slots report cancellation, and normal non-canceled batches retain deterministic request order.
