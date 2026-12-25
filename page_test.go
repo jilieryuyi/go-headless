@@ -3353,7 +3353,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 	slowStarted := make(chan struct{})
 	releaseSlow := make(chan struct{})
-	slowResponseWritten := make(chan struct{})
+	slowResponseAttempted := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
@@ -3365,8 +3365,10 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 			// Deliberately ignore request cancellation: this fixture models a
 			// server that sends a late response after the client has superseded it.
 			<-releaseSlow
+			// Signal before writing: after the client has canceled, net/http may
+			// block while attempting to flush to the abandoned connection.
+			close(slowResponseAttempted)
 			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
-			close(slowResponseWritten)
 		case "/newer-failure":
 			_, _ = w.Write([]byte(`<html><head><title>failing candidate</title></head><body><script>throw new Error("candidate script failed")</script></body></html>`))
 		default:
@@ -3429,7 +3431,7 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 	// and it must not replace the last committed page.
 	close(releaseSlow)
 	select {
-	case <-slowResponseWritten:
+	case <-slowResponseAttempted:
 	case <-time.After(2 * time.Second):
 		t.Fatal("older candidate handler did not release its late response")
 	}
@@ -23766,10 +23768,13 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil {
-					// Return a deliberately truncated successful response. Closing
-					// before Content-Length bytes arrive must surface as an
-					// unexpected-EOF transport error in the script fetcher.
-					_, _ = conn.Write([]byte("HTTP/1.1 200 OK\r\nContent-Type: application/javascript\r\nContent-Length: 128\r\nConnection: close\r\n\r\nshort"))
+					// Reset the TCP connection without sending response headers.
+					// A zero-linger close produces a connection-reset transport
+					// error rather than a valid but truncated response that an
+					// intermediate fetch layer might treat as a partial resource.
+					if tcp, ok := conn.(*net.TCPConn); ok {
+						_ = tcp.SetLinger(0)
+					}
 					_ = conn.Close()
 				}
 			}
