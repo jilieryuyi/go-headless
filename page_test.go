@@ -28844,3 +28844,167 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 		})
 	}
 }
+
+
+// Stage 3096: a redirect failure in a nested Frame must not prevent
+// Page.Close from canceling an active navigation in its ancestor/descendant.
+func TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		failedPath     string
+		activePath     string
+		failedGrandchild bool
+	}{
+		{
+			name: "grandchild redirect fails while child request remains active",
+			failedPath: "/grandchild-fail", activePath: "/child-active",
+			failedGrandchild: true,
+		},
+		{
+			name: "child redirect fails while grandchild request remains active",
+			failedPath: "/child-fail", activePath: "/grandchild-active",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			activeStarted, activeCanceled := make(chan struct{}), make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/stable-main":
+					_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable main</body></html>")
+				case "/stable-child":
+					_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable child</body></html>")
+				case "/stable-grandchild":
+					_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+				case "/child-fail", "/grandchild-fail":
+					w.Header().Set("Location", "http://[::1")
+					w.WriteHeader(http.StatusFound)
+				case "/child-active", "/grandchild-active":
+					w.WriteHeader(http.StatusOK)
+					_, _ = io.WriteString(w, "<html><body>candidate")
+					if flusher, ok := w.(http.Flusher); ok {
+						flusher.Flush()
+					}
+					close(activeStarted)
+					<-r.Context().Done()
+					close(activeCanceled)
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := page.Navigate(context.Background(), server.URL+"/stable-main"); err != nil {
+				t.Fatalf("stable main navigation: %v", err)
+			}
+			children := page.MainFrame().Children()
+			if len(children) != 1 {
+				t.Fatalf("main Frame children = %d, want 1", len(children))
+			}
+			child := children[0]
+			if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
+				t.Fatalf("stable child navigation: %v", err)
+			}
+			grandchildren := child.Children()
+			if len(grandchildren) != 1 {
+				t.Fatalf("child Frame children = %d, want 1", len(grandchildren))
+			}
+			grandchild := grandchildren[0]
+			if err := grandchild.Navigate(context.Background(), server.URL+"/stable-grandchild"); err != nil {
+				t.Fatalf("stable grandchild navigation: %v", err)
+			}
+
+			mainDocument, mainURL := page.Document(), page.URL()
+			childDocument, childURL := child.Document(), child.URL()
+			grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+			page.ownerMu.Lock()
+			mainOwner := page.jsOwner
+			page.ownerMu.Unlock()
+			childSession, grandchildSession := child.parserSession, grandchild.parserSession
+			if mainDocument == nil || childDocument == nil || grandchildDocument == nil ||
+				mainOwner == nil || childSession == nil || childSession.owner == nil ||
+				grandchildSession == nil || grandchildSession.owner == nil {
+				t.Fatal("expected committed main, child, and grandchild Documents with Runtime owners")
+			}
+			ownerDone := map[string]<-chan struct{}{
+				"main": mainOwner.done,
+				"child": childSession.owner.done,
+				"grandchild": grandchildSession.owner.done,
+			}
+
+			activeFrame := child
+			failedFrame := grandchild
+			if !tc.failedGrandchild {
+				activeFrame = grandchild
+				failedFrame = child
+			}
+			activeResult := make(chan error, 1)
+			go func() {
+				activeResult <- activeFrame.Navigate(context.Background(), server.URL+tc.activePath)
+			}()
+			select {
+			case <-activeStarted:
+			case <-time.After(3 * time.Second):
+				t.Fatal("ancestor/descendant navigation did not reach its active response")
+			}
+
+			failedErr := failedFrame.Navigate(context.Background(), server.URL+tc.failedPath)
+			if failedErr == nil {
+				t.Fatal("malformed nested Frame redirect unexpectedly succeeded")
+			}
+			if err := page.Close(); err != nil {
+				t.Fatalf("Page.Close: %v", err)
+			}
+			select {
+			case <-activeCanceled:
+			case <-time.After(3 * time.Second):
+				t.Fatal("Page.Close did not cancel the active ancestor/descendant Frame request")
+			}
+			select {
+			case err := <-activeResult:
+				if err == nil {
+					t.Fatal("active nested Frame navigation succeeded after Page.Close")
+				}
+			case <-time.After(3 * time.Second):
+				t.Fatal("active nested Frame navigation did not return after Page.Close")
+			}
+
+			if page.Document() != mainDocument || page.URL() != mainURL {
+				t.Fatal("main Frame committed snapshot changed after nested redirect failure and close")
+			}
+			if child.Document() != childDocument || child.URL() != childURL {
+				t.Fatal("child Frame committed snapshot changed after nested redirect failure and close")
+			}
+			if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+				t.Fatal("grandchild Frame committed snapshot changed after nested redirect failure and close")
+			}
+			for name, done := range ownerDone {
+				select {
+				case <-done:
+				case <-time.After(3 * time.Second):
+					t.Errorf("Page.Close did not retire %s Runtime owner", name)
+				}
+			}
+			page.ownerMu.Lock()
+			remainingMainOwner := page.jsOwner
+			page.ownerMu.Unlock()
+			if remainingMainOwner != nil {
+				t.Error("closed Page retained main Runtime owner")
+			}
+			if child.parserSession != nil || child.runtimeCancel != nil || !child.IsDetached() {
+				t.Error("closed Page retained or failed to detach child Frame Runtime")
+			}
+			if grandchild.parserSession != nil || grandchild.runtimeCancel != nil || !grandchild.IsDetached() {
+				t.Error("closed Page retained or failed to detach grandchild Frame Runtime")
+			}
+		})
+	}
+}
