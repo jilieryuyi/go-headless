@@ -17480,3 +17480,41 @@ func TestCloneResourceResponsePreservesTransferEncodingSliceShape(t *testing.T) 
 		})
 	}
 }
+
+// TestCloneResourceResponsePreservesBodySliceShape verifies that the canonical
+// resource body snapshot retains nil-versus-empty shape and owns populated bytes.
+func TestCloneResourceResponsePreservesBodySliceShape(t *testing.T) {
+	tests := []struct {
+		name string
+		input []byte
+		wantNil bool
+	}{
+		{name: "nil", input: nil, wantNil: true},
+		{name: "empty", input: []byte{}, wantNil: false},
+		{name: "populated", input: []byte("resource body"), wantNil: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := &ResourceResponse{Body: tt.input}
+			cloned := cloneResourceResponse(source)
+			if cloned == nil {
+				t.Fatal("cloneResourceResponse returned nil")
+			}
+			if (cloned.Body == nil) != tt.wantNil {
+				t.Fatalf("Body nil shape = %t, want %t (got %#v)", cloned.Body == nil, tt.wantNil, cloned.Body)
+			}
+			if !bytes.Equal(cloned.Body, tt.input) {
+				t.Fatalf("Body = %q, want %q", cloned.Body, tt.input)
+			}
+			if len(tt.input) > 0 {
+				if &cloned.Body[0] == &tt.input[0] {
+					t.Fatal("Body backing array is shared with source")
+				}
+				tt.input[0] = 'X'
+				if string(cloned.Body) != "resource body" {
+					t.Fatalf("cloned Body changed after source mutation: %q", cloned.Body)
+				}
+			}
+		})
+	}
+}
