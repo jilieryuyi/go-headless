@@ -23650,10 +23650,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the rejection batch retains its FIFO dispatch semantics and is fully consumed.
 - [x] Return the canceled context from the enclosing checkpoint instead of reporting success after synchronous rejection dispatch.
 - [ ] Run `TestBrowserEventLoopPromiseRejectionDispatchCancellationIsReturned` repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after this change.
+- [x] Run `go test ./... -json -timeout=300s` after the initial regression; the user reports all tests pass on the Stage 3522 revision.
+ 
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Commit `5f520f6` adds a post-dispatch context check to `performMicrotaskCheckpoint`, so cancellation triggered synchronously by Promise rejection event handling is surfaced to the caller. Commit `763dba2` adds a regression in the existing `javascript_test.go`, asserting FIFO delivery of the detached unhandled-rejection batch and a final `context.Canceled` result. The user reports the full Go suite passes on the Stage 3522 revision. The focused repeated-run test remains outstanding. Stage 3523 extends coverage to `rejectionhandled` dispatch. CI results are excluded.
+
+**Acceptance:** If either an `unhandledrejection` or `rejectionhandled` dispatch callback cancels the active context, the checkpoint must finish its synchronous FIFO notification batch and return `context.Canceled`, never nil. The focused repeated-run tests and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3523 — Propagate cancellation triggered during rejectionhandled dispatch
+
+- [x] Add a regression to the existing `javascript_test.go` for cancellation from a `rejectionhandled` dispatch callback during a microtask checkpoint.
+- [x] Verify the detached handled-notification batch is delivered in FIFO order and fully consumed.
+- [x] Reuse the post-dispatch Context check introduced in Stage 3522; no duplicate production logic is needed.
+- [ ] Run `TestBrowserEventLoopHandledRejectionDispatchCancellationIsReturned` repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `5f520f6` adds a post-dispatch context check to `performMicrotaskCheckpoint`, so cancellation triggered synchronously by Promise rejection event handling is surfaced to the caller. Commit `763dba2` adds a regression in the existing `javascript_test.go`, asserting FIFO delivery of the detached rejection batch and a final `context.Canceled` result. Local execution is not currently available because the workspace has no repository checkout and GitHub DNS resolution fails. CI results are excluded.
+**Progress:** 50%. Commit `cb8a102` adds the focused regression to `javascript_test.go`. It verifies that cancellation from the first `rejectionhandled` callback is returned by the enclosing checkpoint after the synchronous handled-event FIFO batch completes. Validation remains outstanding. CI results are excluded.
 
-**Acceptance:** If an `unhandledrejection` dispatch callback cancels the active context, the checkpoint must finish its synchronous FIFO rejection batch and return `context.Canceled`, never nil. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** Cancellation from a `rejectionhandled` dispatch callback must be returned as `context.Canceled` after the batch is consumed in FIFO order. The focused repeated-run test and full Go suite must pass. CI results are excluded.
