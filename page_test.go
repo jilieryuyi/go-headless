@@ -29007,7 +29007,13 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 			case <-r.Context().Done():
 				return
 			}
-			_, _ = io.WriteString(w, `throw new Error("ancestor external script failure")`)
+			// Close the connection without an HTTP response to simulate a transport failure.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+			}
 		case "/descendant-candidate":
 			close(descendantStarted)
 			select {
@@ -29083,8 +29089,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 
 	select {
 	case err := <-ancestorResult:
-		if err == nil || !strings.Contains(err.Error(), "ancestor external script failure") {
-			t.Fatalf("ancestor navigation error = %v, want external script execution failure", err)
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") {
+			t.Fatalf("ancestor navigation error = %v, want parser-blocking script transport failure", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor external script failure did not return")
@@ -30428,7 +30434,13 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 			case <-r.Context().Done():
 				return
 			}
-			_, _ = io.WriteString(w, `throw new Error("deep ancestor external script failure")`)
+			// Close the connection without an HTTP response to simulate a transport failure.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+			}
 		case "/deep-descendant-candidate":
 			close(deepDescendantStarted)
 			select {
@@ -30514,8 +30526,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 
 	select {
 	case err := <-ancestorResult:
-		if err == nil || !strings.Contains(err.Error(), "deep ancestor external script failure") {
-			t.Fatalf("ancestor navigation error = %v, want external script execution failure", err)
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") {
+			t.Fatalf("ancestor navigation error = %v, want parser-blocking script transport failure", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor external script failure did not return")
