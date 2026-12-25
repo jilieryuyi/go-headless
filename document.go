@@ -186,7 +186,7 @@ func (d *Document) elementForNode(node *xhtml.Node) *Element {
 		return nil
 	}
 	if node.Data != "iframe" {
-		return &Element{node: node, document: d}
+		return d.elementForNode(node)
 	}
 	d.elementMu.Lock()
 	defer d.elementMu.Unlock()
@@ -234,7 +234,7 @@ func (d *Document) GetElementByID(id string) *Element {
 	if node == nil {
 		return nil
 	}
-	return &Element{node: node, document: d}
+	return d.elementForNode(node)
 }
 
 // QuerySelector returns the first match for the supported selector subset.
@@ -266,7 +266,7 @@ func (d *Document) QuerySelectorAll(selector string) []*Element {
 	var result []*Element
 	walk(d.root, func(n *xhtml.Node) {
 		if n.Type == xhtml.ElementNode && predicate(n) {
-			result = append(result, &Element{node: n, document: d})
+			result = append(result, d.elementForNode(n))
 		}
 	})
 	return result
@@ -748,7 +748,7 @@ func (e *Element) ParentElement() *Element {
 	if parent == nil || parent.Type != xhtml.ElementNode {
 		return nil
 	}
-	return &Element{node: parent, document: e.document}
+	return e.document.elementForNode(parent)
 }
 
 // Children returns the element children in document order, skipping text and
@@ -760,7 +760,7 @@ func (e *Element) Children() []*Element {
 	var children []*Element
 	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.ElementNode {
-			children = append(children, &Element{node: child, document: e.document})
+			children = append(children, e.document.elementForNode(child))
 		}
 	}
 	return children
@@ -773,7 +773,7 @@ func (e *Element) FirstElementChild() *Element {
 	}
 	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.ElementNode {
-			return &Element{node: child, document: e.document}
+			return e.document.elementForNode(child)
 		}
 	}
 	return nil
@@ -786,7 +786,7 @@ func (e *Element) LastElementChild() *Element {
 	}
 	for child := e.node.LastChild; child != nil; child = child.PrevSibling {
 		if child.Type == xhtml.ElementNode {
-			return &Element{node: child, document: e.document}
+			return e.document.elementForNode(child)
 		}
 	}
 	return nil
@@ -799,7 +799,7 @@ func (e *Element) NextElementSibling() *Element {
 	}
 	for sibling := e.node.NextSibling; sibling != nil; sibling = sibling.NextSibling {
 		if sibling.Type == xhtml.ElementNode {
-			return &Element{node: sibling, document: e.document}
+			return e.document.elementForNode(sibling)
 		}
 	}
 	return nil
@@ -812,7 +812,7 @@ func (e *Element) PreviousElementSibling() *Element {
 	}
 	for sibling := e.node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
 		if sibling.Type == xhtml.ElementNode {
-			return &Element{node: sibling, document: e.document}
+			return e.document.elementForNode(sibling)
 		}
 	}
 	return nil
@@ -947,7 +947,7 @@ func (e *Element) Closest(selector string) *Element {
 	}
 	for node := e.node; node != nil; node = node.Parent {
 		if node.Type == xhtml.ElementNode && predicate(node) {
-			return &Element{node: node, document: e.document}
+			return e.document.elementForNode(node)
 		}
 	}
 	return nil
