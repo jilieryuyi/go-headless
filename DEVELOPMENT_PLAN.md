@@ -18424,4 +18424,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Kept coverage in the existing child-frame lifecycle test in `page_test.go`; no new test file and no production change.
 - [ ] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` after these new assertions. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. The new regression exercises the in-flight navigation preservation boundary; validation is pending.
+**Progress:** 80%. The in-flight navigation preservation regression is committed; local validation remains pending.
+
+---
+
+## Stage 3125 — Preserve retired Frame handle identity across iframe DOM reinsertion
+
+- [x] Audited the existing iframe remove/reinsert regression and the Frame accessors: detachment clears tree membership and parent linkage, while the retired Frame intentionally retains its original owner Element and committed snapshots.
+- [x] Extended the existing `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` in `page_test.go` to retain the original Go Frame handle before removal, assert it becomes detached with no parent while retaining its owner Element, then reinsert the same iframe DOM element and assert the new attached Frame is a distinct handle.
+- [x] Kept the regression in the existing iframe/Frame lifecycle test; no new test file and no production behavior change.
+- [ ] Run the focused iframe reinsertion and Frame lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the actual result; ignore all CI results.
+
+**Progress:** 80%. The regression and documentation are committed; validation of the latest test changes is pending.
