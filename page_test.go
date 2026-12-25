@@ -42596,10 +42596,13 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 	}
 
 	type queuedCompletion struct {
-		name    string
-		owner   *pageRuntimeOwner
-		discard chan error
-		applied chan struct{}
+		name       string
+		owner      *pageRuntimeOwner
+		started    chan struct{}
+		release    chan struct{}
+		busyResult chan error
+		discard    chan error
+		applied    chan struct{}
 	}
 	if child.parserSession == nil || child.parserSession.owner == nil {
 		t.Fatal("child Frame has no committed Runtime owner")
@@ -42608,8 +42611,26 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		t.Fatal("grandchild Frame has no committed Runtime owner")
 	}
 	pending := []queuedCompletion{
-		{name: "child", owner: child.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
-		{name: "grandchild", owner: grandchild.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+		{name: "child", owner: child.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+		{name: "grandchild", owner: grandchild.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+	}
+	// Hold both owner loops inside interruptible-by-test host callbacks so the
+	// queued completions cannot race ahead and apply before Page.Close starts.
+	for _, item := range pending {
+		item := item
+		go func() {
+			_, err := item.owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+				close(item.started)
+				<-item.release
+				return nil, nil
+			})
+			item.busyResult <- err
+		}()
+		select {
+		case <-item.started:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("%s Runtime owner did not enter its blocking request", item.name)
+		}
 	}
 	for _, item := range pending {
 		item := item
@@ -42627,8 +42648,33 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		}
 	}
 
-	if err := page.Close(); err != nil {
+	closeStarted := make(chan error, 1)
+	go func() { closeStarted <- page.Close() }()
+	deadline := time.After(3 * time.Second)
+	for {
+		page.navigation.mu.Lock()
+		closing := page.closed
+		page.navigation.mu.Unlock()
+		if closing {
+			break
+		}
+		select {
+		case <-deadline:
+			t.Fatal("Page.Close did not publish its closing state")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	for _, item := range pending {
+		close(item.release)
+	}
+	if err := <-closeStarted; err != nil {
 		t.Fatalf("Page.Close: %v", err)
+	}
+	for _, item := range pending {
+		if err := <-item.busyResult; err != nil && !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Errorf("%s blocking Runtime request error = %v, want owner closed or successful completion", item.name, err)
+		}
 	}
 	for _, item := range pending {
 		select {
