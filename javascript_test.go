@@ -4459,8 +4459,10 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 
 	if _, err := runtime.RunString(`
 		globalThis.errorEventCount = 0;
+		globalThis.microtaskFailure = new Error("global microtask failure");
 		window.addEventListener("error", event => {
 			errorEventCount++;
+			globalThis.errorValueIsOriginal = event.error === microtaskFailure;
 			globalThis.errorMessage = event.message;
 			globalThis.errorType = event.type;
 			globalThis.errorCancelable = event.cancelable;
@@ -4472,7 +4474,7 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 			event.preventDefault();
 		});
 		window.addEventListener("error", () => { throw new Error("error listener failure") });
-		queueMicrotask(() => { throw new Error("global microtask failure") });
+		queueMicrotask(() => { throw microtaskFailure });
 		queueMicrotask(() => { globalThis.followingMicrotaskRan = true });
 	`); err != nil { t.Fatalf("schedule microtasks: %v", err) }
 	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil { t.Fatalf("checkpoint: %v", err) }
@@ -4480,6 +4482,7 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 		"followingMicrotaskRan": true,
 		"errorCancelable": true,
 		"errorTargetIsWindow": true,
+		"errorValueIsOriginal": true,
 	} {
 		if got := runtime.Get(name).ToBoolean(); got != want { t.Errorf("%s = %v, want %v", name, got, want) }
 	}
@@ -4511,15 +4514,19 @@ func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
 
 	if _, err := runtime.RunString(`
 		globalThis.onerrorArgs = null;
+		globalThis.onerrorThrown = new Error("onerror failure");
 		window.onerror = function(message, filename, lineno, colno, error) {
 			onerrorArgs = [message, filename, lineno, colno, error];
 			return true;
 		};
-		queueMicrotask(() => { throw new Error("onerror failure") });
+		queueMicrotask(() => { throw onerrorThrown });
 	`); err != nil { t.Fatalf("schedule microtask: %v", err) }
 	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil { t.Fatalf("checkpoint: %v", err) }
 	if got := runtime.Get("onerrorArgs").ToObject(runtime).Get("0").String(); !strings.Contains(got, "onerror failure") {
 		t.Fatalf("window.onerror message = %q", got)
+	}
+	if got := runtime.Get("onerrorArgs").ToObject(runtime).Get("4").StrictEquals(runtime.Get("onerrorThrown")); !got {
+		t.Fatal("window.onerror did not receive the original thrown JavaScript value")
 	}
 	if len(loop.reportedErrors) != 0 { t.Fatalf("reported diagnostics = %d, want 0", len(loop.reportedErrors)) }
 }
