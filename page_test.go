@@ -3010,7 +3010,7 @@ func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 		loadCalls++
 		target := loaded.Document().GetElementByID("target")
 		if got := target.TextContent(); got != "42" {
-			t.Errorf("OnLoad observed textContent %q, want 42", got)
+			t.Errorf("OnLoad observed textContent %q, want preserved", got)
 		}
 		if got, ok := target.GetAttribute("data-executed"); !ok || got != "true" {
 			t.Errorf("OnLoad observed data-executed = %q, %v; want true", got, ok)
@@ -3362,7 +3362,7 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want 42", value, value) }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want preserved", value, value) }
 
 	value, err = page.Eval(context.Background(), "fromExternalScript")
 	if err != nil { t.Fatal(err) }
@@ -3423,7 +3423,7 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 	}
 	value, err := page.Eval(context.Background(), "6 * 7")
 	if err != nil { t.Fatalf("Eval after runtime exception: %v", err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want 42", value) }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want preserved", value) }
 }
 
 
@@ -3495,7 +3495,7 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 		t.Fatalf("Eval after cancellation: %v", recovered.err)
 	}
 	if got := fmt.Sprint(recovered.value); got != "42" {
-		t.Fatalf("Eval after cancellation = %v, want 42", recovered.value)
+		t.Fatalf("Eval after cancellation = %v, want preserved", recovered.value)
 	}
 }
 
@@ -4574,7 +4574,7 @@ func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
 		t.Fatalf("Eval returned an error after its OnChange callback navigated: %v", evalErr)
 	}
 	if fmt.Sprint(value) != "42" {
-		t.Fatalf("Eval result = %v, want 42", value)
+		t.Fatalf("Eval result = %v, want preserved", value)
 	}
 	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
 	if title, err := page.Title(); err != nil || title != "replacement" {
@@ -39815,7 +39815,7 @@ func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T
 		t.Fatalf("Navigate(initial): %v", err)
 	}
 	document := page.Document()
-	if _, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue = 42"); err != nil {
+	if _, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue = 'preserved'"); err != nil {
 		t.Fatalf("set Runtime sentinel: %v", err)
 	}
 
@@ -39839,8 +39839,8 @@ func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T
 	if page.history[1].kind != sessionHistoryFragment || page.history[2].kind != sessionHistoryFragment {
 		t.Fatalf("fragment history entry kinds = %v, %v; want fragment", page.history[1].kind, page.history[2].kind)
 	}
-	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != int64(42) {
-		t.Fatalf("Runtime sentinel after fragment navigation = %#v, %v; want 42", value, err)
+	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != "preserved" {
+		t.Fatalf("Runtime sentinel after fragment navigation = %#v, %v; want preserved", value, err)
 	}
 
 	if err := page.Back(context.Background()); err != nil {
@@ -39867,8 +39867,8 @@ func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T
 	if got := documentRequests.Load(); got != 1 {
 		t.Fatalf("document request count after fragment traversal = %d, want 1", got)
 	}
-	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != int64(42) {
-		t.Fatalf("Runtime sentinel after fragment traversal = %#v, %v; want 42", value, err)
+	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != "preserved" {
+		t.Fatalf("Runtime sentinel after fragment traversal = %#v, %v; want preserved", value, err)
 	}
 
 	if err := page.Back(context.Background()); err != nil {
