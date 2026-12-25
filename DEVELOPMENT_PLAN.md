@@ -18980,6 +18980,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a focused `page_test.go` regression for four concurrent Page.Close callers racing a late successful document response; assert one fetcher-body close and no post-close commit.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
 
-**Progress:** Existing batch cancellation regressions already cover late successful single and concurrent fetch results, and the Page.Close descendant-frame regressions cover late image completions and commit-boundary rejection. Added a main-document late-response regression with concurrent idempotent Close callers and exactly-once closure of the fetcher-owned body. Local validation is pending. CI is ignored.
+**Progress:** Existing batch cancellation regressions already cover late successful single and concurrent fetch results, and the Page.Close descendant-frame regressions cover late image completions and commit-boundary rejection. Added a main-document late-response regression with concurrent idempotent Close callers, exactly-once closure of the fetcher-owned body, rejection of the late commit, and preservation of the previously committed Document, URL, resource pointers, and resource bytes. Local validation is pending. CI is ignored.
 
 **Acceptance:** Page.Close safely cancels in-flight work; late results are released exactly once; no candidate or callback can mutate committed state after close. CI is ignored.
