@@ -918,10 +918,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve non-nil empty selector-parts and combinator slices when cloning CSS selectors.
 - [x] Preserve non-nil empty supports-condition slices when cloning CSS rules.
 - [x] Add a focused regression covering both nil and non-nil empty slices and mutation isolation in the existing `css_test.go`.
-- [ ] Run the focused clone regression and complete local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the implementation and regression commits.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Audit found that `append([]T(nil), source...)` turns a non-nil empty slice into nil. That contradicted the snapshot helper's nil/empty preservation contract for selector parts, combinators, and supports conditions. Commit `532a86f4` now allocates and copies only when the source slice is non-nil, preserving both nil and empty states. Commit `843a774a` adds `TestCloneCSSRulesPreservesNilAndEmptySlices` beside the existing CSS cache ownership tests. The user's latest full-suite pass predates these two commits and does not validate Stage 3629. CI is excluded.
+**Progress:** Audit found that `append([]T(nil), source...)` turns a non-nil empty slice into nil. Commit `532a86f4` now allocates and copies only when the source slice is non-nil, preserving both nil and empty states for selector parts, combinators, and supports conditions. Commit `843a774a` adds `TestCloneCSSRulesPreservesNilAndEmptySlices` beside the existing CSS cache ownership tests. The user subsequently reports the full local Go test suite passes, validating this stage's code and regression. CI is excluded.
 
-**Acceptance:** Cloning CSS rules preserves nil versus non-nil empty states for every cloned slice while keeping the resulting backing arrays independent from the source.
+**Acceptance:** Cloning CSS rules preserves nil versus non-nil empty states for the targeted nested slices while keeping the resulting backing arrays independent from the source.
+
+
+## Stage 3630 — Cover nil and empty top-level CSS rule collections
+
+- [x] Extend the existing clone regression to cover nil and non-nil empty top-level rule slices.
+- [x] Cover nil and non-nil empty selector-list slices independently of nested selector parts.
+- [x] Keep all cases in the existing `TestCloneCSSRulesPreservesNilAndEmptySlices` test in `css_test.go`.
+- [ ] Run the focused clone regression and full local Go test suite against this exact `main` state.
+
+**Status:** TEST COVERAGE COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `32d546ef` extends the existing module test to verify `cloneCSSRules(nil)`, a non-nil empty rule list, a non-nil empty selector list, and a nil selector list. This completes coverage of the collection levels handled by `cloneCSSRules` without introducing another test file or changing production behavior. The user's latest full-suite pass predates this additional test-only commit. CI is excluded.
+
+**Acceptance:** The clone helper preserves nil versus empty semantics at the top-level rule and selector-list boundaries as well as nested selector/support slices.
