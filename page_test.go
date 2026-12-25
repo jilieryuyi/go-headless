@@ -31727,10 +31727,13 @@ func TestPageAndFrameResourceErrorsReturnDefensiveSliceSnapshots(t *testing.T) {
 func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 	pageErr := errors.New("page resource error")
 	frameErr := errors.New("frame resource error")
+	grandchildErr := errors.New("grandchild resource error")
 	page := &Page{resourceErrors: []error{pageErr}}
 	mainFrame := &Frame{page: page}
 	child := &Frame{page: page, parent: mainFrame, resourceErrors: []error{frameErr}}
+	grandchild := &Frame{page: page, parent: child, resourceErrors: []error{grandchildErr}}
 	mainFrame.children = []*Frame{child}
+	child.children = []*Frame{grandchild}
 	page.mainFrame = mainFrame
 
 	const workers = 4
@@ -31747,6 +31750,7 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 			check := func() bool {
 				pageErrors := page.ResourceErrors()
 				frameErrors := child.ResourceErrors()
+				grandchildErrors := grandchild.ResourceErrors()
 				mainErrors := mainFrame.ResourceErrors()
 				if len(pageErrors) != 1 || pageErrors[0] != pageErr {
 					errs <- errors.New("Page.ResourceErrors lost its committed snapshot")
@@ -31754,6 +31758,10 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 				}
 				if len(frameErrors) != 1 || frameErrors[0] != frameErr {
 					errs <- errors.New("Frame.ResourceErrors lost its committed snapshot")
+					return false
+				}
+				if len(grandchildErrors) != 1 || grandchildErrors[0] != grandchildErr {
+					errs <- errors.New("grandchild Frame.ResourceErrors lost its committed snapshot")
 					return false
 				}
 				if len(mainErrors) != 1 || mainErrors[0] != pageErr {
@@ -31793,14 +31801,17 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 		t.Error(err)
 	}
 
-	if !child.IsDetached() {
-		t.Fatal("child Frame remained attached after Page.Close")
+	if !child.IsDetached() || !grandchild.IsDetached() {
+		t.Fatal("descendant Frame remained attached after Page.Close")
 	}
 	if got := page.ResourceErrors(); len(got) != 1 || got[0] != pageErr {
 		t.Fatalf("Page.ResourceErrors() after close = %v, want retained page error", got)
 	}
 	if got := child.ResourceErrors(); len(got) != 1 || got[0] != frameErr {
 		t.Fatalf("Frame.ResourceErrors() after close = %v, want retained frame error", got)
+	}
+	if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildErr {
+		t.Fatalf("grandchild ResourceErrors() after close = %v, want retained grandchild error", got)
 	}
 }
 
