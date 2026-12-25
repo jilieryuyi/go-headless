@@ -24286,11 +24286,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Remove the iframe element and reconcile the frame tree while stylesheet processing ignores cancellation.
 - [x] Release the processor and assert the detached candidate fails without replacing the committed child snapshot.
 - [ ] Run `go test ./... -run '^TestDetachedChildFrameDoesNotCommitAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression.
 - [ ] Run focused child-frame detach/navigation commit-boundary tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
 
-**Progress:** 75%. Commit `0829067a26d9a991e9483f8995efaa8a90945847` adds a deterministic regression to the existing `page_test.go`. It extends the cancellation-insensitive stylesheet coverage from main-frame supersession and Page.Close to iframe detachment: an old child navigation must not publish after its owning Frame is detached, even when the injected stylesheet processor ignores cancellation and later reports success. No local execution is claimed in this environment. CI results are excluded.
+**Progress:** 75%. Commit `0829067a26d9a991e9483f8995efaa8a90945847` adds a deterministic regression to the existing `page_test.go`. It extends the cancellation-insensitive stylesheet coverage from main-frame supersession and Page.Close to iframe detachment: an old child navigation must not publish after its owning Frame is detached, even when the injected stylesheet processor ignores cancellation and later reports success. The user reports the full local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** Detaching a child Frame invalidates any in-flight child navigation candidate. Late stylesheet-processor success cannot replace the last committed child Document or URL. Focused repeated-run and full local test validation must pass.
