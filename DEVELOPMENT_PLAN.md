@@ -24015,11 +24015,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Replace the HTTP 500-based unavailable-history simulation with a deterministic `ResourceFetcher` failure injected only for the first Back traversal to the second entry.
 - [x] Preserve the normal HTTP 500 navigation contract; a server error response is still a committed document response.
 - [x] Keep the existing rollback assertions for the committed Document, URL, and history cursor.
+- [x] Snapshot and compare every history entry to prove failed traversal leaves the complete history slice unchanged.
 - [ ] Run `go test ./... -run '^TestPageSessionHistoryBackForwardCommitAndRollback$' -count=20`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `2def0bc` removes the ambiguous server-side HTTP 500 trigger and injects a one-shot fetch error through the existing `resourceFetcherFunc` test seam. The subsequent traversal to the same history entry delegates to the real fetcher, preserving the remainder of the Back/Forward regression. The Go module targets Go 1.23, so the one-shot atomic flag uses a supported standard-library API. Tests have not been executed in a local Go environment; no validation is claimed. CI results are excluded.
+**Progress:** 60%. Commits `2def0bc` and `7f6d09d` remove the ambiguous server-side HTTP 500 trigger, inject a one-shot fetch error through the existing `resourceFetcherFunc` test seam, and assert that every history entry remains unchanged after rollback. The subsequent traversal to the same history entry delegates to the real fetcher, preserving the remainder of the Back/Forward regression. The Go module targets Go 1.23, so the one-shot atomic flag uses a supported standard-library API. Tests have not been executed in a local Go environment; no validation is claimed. CI results are excluded.
 
 **Acceptance:** The focused history traversal test passes repeatedly, proving a failed fetch leaves the committed Document, URL, history entries, and cursor unchanged; a subsequent retry succeeds. The full local Go test suite must pass.
