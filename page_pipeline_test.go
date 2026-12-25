@@ -375,6 +375,10 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 	if first[0] != second[0] {
 		t.Fatal("repeated snapshots unexpectedly replaced the published error value")
 	}
+	mainFrameSnapshot := page.mainFrame.ResourceErrors()
+	if len(mainFrameSnapshot) != 1 || mainFrameSnapshot[0] != first[0] || !errors.Is(mainFrameSnapshot[0], fetchCause) {
+		t.Fatalf("main Frame resource-error snapshot = %v, want the Page's same wrapped error value", mainFrameSnapshot)
+	}
 	first[0] = errors.New("caller replacement")
 	if got := page.ResourceErrors(); len(got) != 1 || got[0] == nil || !errors.Is(got[0], fetchCause) {
 		t.Fatalf("mutating caller-owned slice changed the published error value: %v", got)
