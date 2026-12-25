@@ -45,9 +45,10 @@ const (
 const thisBindingName = " this" // must not be a valid identifier
 
 type CompilerError struct {
-	Message string
-	File    *file.File
-	Offset  int
+	Message  string
+	File     *file.File
+	Offset   int
+	Position *file.Position
 }
 
 type CompilerSyntaxError struct {
