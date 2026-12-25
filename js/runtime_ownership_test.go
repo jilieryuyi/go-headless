@@ -838,3 +838,74 @@ func TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks(t *test
 		t.Fatalf("executed async jobs = %d, want 2", got)
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic verifies an
+// in-flight callback from an old notifier cannot disturb a newer registration.
+func TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic(t *testing.T) {
+	runtime := New()
+	oldCallbackStarted := make(chan struct{})
+	releaseOldCallback := make(chan struct{})
+	oldEnqueueDone := make(chan any, 1)
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.SetJobQueueNotifier(func() {
+		oldCalls.Add(1)
+		close(oldCallbackStarted)
+		<-releaseOldCallback
+		panic("stale notifier panic")
+	})
+
+	go func() {
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+		}()
+		oldEnqueueDone <- recovered
+	}()
+
+	select {
+	case <-oldCallbackStarted:
+	case <-time.After(time.Second):
+		close(releaseOldCallback)
+		t.Fatal("old notifier callback did not start")
+	}
+
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	// Registration immediately notifies because the first job is still pending.
+	if got := newCalls.Load(); got != 1 {
+		close(releaseOldCallback)
+		t.Fatalf("replacement notifier calls after registration = %d, want 1", got)
+	}
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 2 {
+		close(releaseOldCallback)
+		t.Fatalf("replacement notifier calls after subsequent enqueue = %d, want 2", got)
+	}
+
+	close(releaseOldCallback)
+	select {
+	case recovered := <-oldEnqueueDone:
+		if recovered != "stale notifier panic" {
+			t.Fatalf("old notifier panic = %v, want %q", recovered, "stale notifier panic")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old notifier producer did not return after callback release")
+	}
+
+	// The old callback's panic must not undo the replacement registration.
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 3 {
+		t.Fatalf("replacement notifier calls after old callback panic = %d, want 3", got)
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 3 {
+		t.Fatalf("executed async jobs = %d, want 3", got)
+	}
+}
