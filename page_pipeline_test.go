@@ -20685,3 +20685,60 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 		}
 	}
 }
+
+
+func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/missing.mp4"></video></body></html>`)
+		case "/missing.mp4":
+			mediaHits.Add(1)
+			http.Error(w, "media unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-http-failure-retention-test")
+	var observedStatus int
+	var observedPath string
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/missing.mp4" {
+			observedPath = request.URL.Path
+			observedStatus = response.StatusCode
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a non-fatal media HTTP failure: %v", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("failed media requests = %d, want 1", got)
+	}
+	if observedPath != "/missing.mp4" || observedStatus != http.StatusNotFound {
+		t.Fatalf("OnRequest media observation = (%q, %d), want (%q, %d)", observedPath, observedStatus, "/missing.mp4", http.StatusNotFound)
+	}
+
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 || !strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 404") {
+		t.Fatalf("resource errors = %v, want one non-fatal HTTP 404 error", resourceErrors)
+	}
+	var retained *ResourceResponse
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/missing.mp4" {
+			retained = resource
+			break
+		}
+	}
+	if retained == nil {
+		t.Fatal("failed media response was not retained for diagnostics")
+	}
+	if retained.Request.Kind != ResourceKindMedia || retained.Request.Initiator != "video" {
+		t.Fatalf("retained failed media metadata = (%s, %q), want (media, video)", retained.Request.Kind, retained.Request.Initiator)
+	}
+	if retained.StatusCode != http.StatusNotFound {
+		t.Fatalf("retained failed media status = %d, want %d", retained.StatusCode, http.StatusNotFound)
+	}
+}
