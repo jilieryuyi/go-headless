@@ -1446,3 +1446,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
 
 **Progress:** Commit `5243a996` adds `TestNavigateMediaObserverErrorHandlersReceiveIndependentRequestSnapshots`. It verifies that each `OnRequestError` callback receives an independent request metadata snapshot: mutations made by an earlier error observer must not leak into later observers. The test also checks panic diagnostic delivery, exact callback counts, and successful media navigation. The user's full-suite pass predates this new regression. Local validation is pending; CI is excluded.
+
+
+## Stage 3669 — Stop error observer dispatch after a replacement navigation
+
+- [x] Trigger a media `OnRequest` panic and handle it in the first `OnRequestError` observer.
+- [x] Start and commit a replacement navigation synchronously from that error observer.
+- [x] Assert the original candidate navigation is superseded and the replacement page remains committed.
+- [x] Assert subsequent error observers are skipped after the replacement navigation takes ownership.
+- [ ] Run the focused replacement-from-error-observer regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `de6ec6c5` and `6b479caa` add `TestNavigateMediaObserverErrorHandlerReplacementNavigationStopsDispatch` and correct its test block structure. This covers the `isCurrent` guard during `OnRequestError` dispatch: if an error observer synchronously commits a replacement navigation, later error observers must not run, and the superseded media candidate must not leak into the replacement page. Stage 3668 remains pending local validation; the user's most recent full-suite pass predates Stages 3668 and 3669. Local validation is pending; CI is excluded.
