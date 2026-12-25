@@ -20591,3 +20591,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes after the latest helper refactor on `main`. The snapshot assertion helper is now package-scoped, so it cannot be referenced before a local closure declaration. The helper also safely handles zero-length slices. Local Go execution is not available through the GitHub editing interface; no test pass is claimed.
 
 **Acceptance:** The exact current `main` revision compiles, the detached Frame regression passes, and the complete local Go test suite passes.
+
+
+
+## Stage 3297 — Verify independently returned resource-error snapshots
+
+- [x] Strengthen the existing `TestPageAndFrameResourceErrorsReturnDefensiveSliceSnapshots` in `page_test.go`; do not add a new test file.
+- [x] Obtain two snapshots from each of Page, main Frame, and child Frame before mutating either result.
+- [x] Mutate the first returned slice and verify the second remains unchanged; mutate the second and verify a fresh accessor still returns the original published error value.
+- [x] Exercise the shared Page-backed error snapshot through both `Page.ResourceErrors()` and main `Frame.ResourceErrors()`, plus the independently stored child Frame snapshot.
+- [ ] Run the focused defensive-snapshot test and `go test ./... -json -timeout=300s` against this exact commit; record the user's actual local result. Ignore CI.
+- [ ] Run the focused error-accessor tests under `go test -race` where practical; do not infer race-detector success from the ordinary suite.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The previous implementation already copied each accessor result, and this test now directly verifies independence between multiple simultaneously held caller slices as well as isolation from the retained snapshot. No production behavior changed.
+
+**Acceptance:** Two independently returned slices never share mutable backing storage, and mutating either caller-owned slice cannot alter another returned snapshot or the Page/Frame's retained error collection.
