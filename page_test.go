@@ -40878,6 +40878,14 @@ func TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliatio
 	if outer.IsDetached() || inner.IsDetached() {
 		t.Fatal("connected nested Frames were reported detached before owner removal")
 	}
+	outerProxy := outer.WindowProxy()
+	innerProxy := inner.WindowProxy()
+	if outerProxy == nil || innerProxy == nil {
+		t.Fatal("connected nested Frames did not expose WindowProxy handles")
+	}
+	if outerProxy.Closed() || innerProxy.Closed() {
+		t.Fatal("connected nested WindowProxy handles were reported closed")
+	}
 
 	parentDocument := page.Document()
 	owner := outer.Element()
@@ -40904,6 +40912,12 @@ func TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliatio
 	}
 	if !inner.IsDetached() {
 		t.Fatal("nested Frame remained attached because only its local owner Document was checked")
+	}
+	if !outerProxy.Closed() {
+		t.Fatal("outer WindowProxy remained open after its iframe owner left the Document")
+	}
+	if !innerProxy.Closed() {
+		t.Fatal("nested WindowProxy remained open after an ancestor iframe owner left the Document")
 	}
 
 	page.jsMu.Lock()
