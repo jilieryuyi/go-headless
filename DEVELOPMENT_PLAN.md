@@ -24680,12 +24680,28 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 - [x] Extend `TestQueueMicrotaskExceptionDispatchesWindowErrorEvent` to throw a pre-created JavaScript Error object and assert `ErrorEvent.error` is strictly identical to that original object.
 - [x] Extend `TestQueueMicrotaskErrorEventSupportsWindowOnerror` to assert the fifth `window.onerror` argument is strictly identical to the original thrown JavaScript value.
-- [ ] Run the two focused queueMicrotask ErrorEvent tests locally.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the object-identity regression changes.
 - [ ] Run the focused tests repeatedly and with the race detector.
 - [ ] Run `go test ./... -json -timeout=300s` locally.
 
-**Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; STRESS/RACE VALIDATION PENDING
 
-**Progress:** 75%. The existing coverage checked the textual error message and source metadata, but did not prove that the browser-facing error surfaces preserve the exact thrown JavaScript value. The tests now compare object identity inside JavaScript for both `ErrorEvent.error` and the fifth `window.onerror` argument. This protects against accidental conversion to a string or creation of a replacement Error object. The production bridge already forwards Goja's exception value, so this stage adds regression coverage without changing runtime behavior. The GitHub file interface cannot execute Go tests; local focused, repeated, race, and full-suite validation remain pending. CI results are excluded.
+**Progress:** 90%. The existing coverage checked the textual error message and source metadata, but did not prove that the browser-facing error surfaces preserve the exact thrown JavaScript value. The tests now compare object identity inside JavaScript for both `ErrorEvent.error` and the fifth `window.onerror` argument. This protects against accidental conversion to a string or creation of a replacement Error object. The production bridge already forwards Goja's exception value, so this stage adds regression coverage without changing runtime behavior. The user reports that the full Go test suite passes with these changes. This is recorded as user-provided validation, not independent execution in this environment. Focused repetition and race-detector validation remain outstanding. CI results are excluded.
 
 **Acceptance:** Both event-listener and `window.onerror` paths expose the exact JavaScript value that the microtask callback threw, while retaining existing message, source-position, cancellation, and listener-isolation behavior.
+
+
+
+## Stage 3594 — Preserve microtask FIFO when Window error listeners enqueue work
+
+- [x] Add `TestQueueMicrotaskErrorListenerEnqueuesMicrotaskAfterExistingJobs` to the existing `javascript_test.go`.
+- [x] Verify the Window error listener runs at the script-error reporting boundary and that its newly queued microtask remains behind work already present in the queue.
+- [ ] Run the new ordering regression repeatedly (50 iterations).
+- [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this addition.
+
+**Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** 75%. The microtask checkpoint flushes pending script errors after each job. Error listeners can themselves enqueue microtasks during that flush. The new regression begins with a throwing microtask followed by an already-queued job; the error listener queues a third job. It asserts the observable order is error dispatch, pre-existing job, then listener-enqueued job. This protects FIFO semantics across the script-error reporting callback without changing production behavior. The user-reported full-suite pass applies to the preceding Stage 3593 changes and does not validate this newly added test. The GitHub file interface cannot execute Go tests; repeated, race, and full-suite validation for this stage remain pending. CI results are excluded.
+
+**Acceptance:** Microtasks enqueued by Window error listeners do not jump ahead of jobs already queued in the active checkpoint, and the checkpoint still drains to quiescence.
