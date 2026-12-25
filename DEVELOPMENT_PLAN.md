@@ -8923,10 +8923,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3087 — Audit Page.Close cancellation coverage for main-Frame document redirects (2026-12-25)
 
-- [ ] Review the existing main-Frame navigation cancellation tests for direct and redirected document requests.
-- [ ] Confirm Page.Close cancels the active document request and prevents an uncommitted candidate from replacing the committed snapshot.
-- [ ] Check that navigation returns and the committed Runtime owner is retired/cleared.
-- [ ] Add a regression beside related tests in the existing `page_test.go` only if a real coverage gap remains; do not create a new test file.
+- [x] Review the direct in-flight main-frame response-body test (`TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot`) and the redirected main-frame request test (`TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot`).
+- [x] Both tests wait until the candidate response is active, close the Page, and assert the server observes request cancellation and the candidate cannot replace the committed Document/URL (the direct test also checks title, status, and response headers).
+- [x] The redirected main-frame test asserts navigation termination and committed Runtime owner retirement/clearing; the direct test separately asserts navigation termination.
+- [x] No additional test is needed: direct in-flight body cancellation and post-redirect cancellation are both already covered in the existing `page_test.go`; no duplicate test/file added.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete. Existing direct and redirected main-frame document cancellation tests cover request cancellation, navigation termination, committed snapshot preservation, and Runtime retirement; no production or test change was warranted.
+
+
+## Stage 3088 — Audit Page.Close cancellation coverage for child-Frame document redirects (2026-12-25)
+
+- [ ] Review direct and redirected child-Frame document navigation cancellation tests.
+- [ ] Confirm Page.Close cancels active child document requests without replacing the committed child Frame snapshot or disturbing unrelated committed Frames.
+- [ ] Check child navigation termination and child Runtime owner retirement.
+- [ ] Add or refine coverage beside related tests in the existing `page_test.go` only if a concrete gap remains; do not create a new test file.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
