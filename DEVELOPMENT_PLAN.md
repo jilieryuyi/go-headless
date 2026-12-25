@@ -19950,8 +19950,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add coverage that mutating the returned Page.ResourceErrors slice does not alter the retained Page snapshot.
 - [x] Add equivalent coverage for child Frame.ResourceErrors and the main-frame delegation path.
-- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with Page and Frame resource-error accessor snapshot coverage. CI is ignored.
 
-**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `0e09988`. The accessors already return copied slices; this regression test locks in the ownership boundary for all three public call paths without implying that error values themselves are cloned. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). The user confirmed the full local test suite passes with the defensive resource-error slice tests; no CI result was used.
 
 **Acceptance:** Callers can replace entries in returned resource-error slices without changing the Page or Frame retained collections; main-frame delegation preserves the same behavior.
