@@ -184,6 +184,7 @@ func cssSupportsConditionApplies(condition string) bool {
 		condition = trimCSSWhitespace(condition[4:])
 	}
 	supported := false
+	parsed := false
 	if len(condition) >= 2 && condition[0] == '(' && findCSSFunctionEnd(condition, 0) == len(condition)-1 {
 		declarations := parseCSSDeclarations(condition[1 : len(condition)-1])
 		if len(declarations) == 1 {
@@ -192,6 +193,7 @@ func cssSupportsConditionApplies(condition string) bool {
 				if declaration.important || value == "" {
 					break
 				}
+				parsed = true
 				if strings.HasPrefix(property, "--") {
 					supported = isValidCSSCustomPropertyName(property)
 					break
@@ -202,6 +204,11 @@ func cssSupportsConditionApplies(condition string) bool {
 				supported = validCSSPropertyValue(property, value)
 			}
 		}
+	}
+	// Negation applies to a well-formed declaration query only. Malformed
+	// syntax must remain false rather than becoming true under "not".
+	if !parsed {
+		return false
 	}
 	if negated {
 		return !supported
