@@ -1241,6 +1241,37 @@ func TestJavaScriptDOMBridgeTextControlValueProperty(t *testing.T) {
 }
 
 
+func TestBackgroundImageResourceSnapshotPreservesNilAndEmptySlices(t *testing.T) {
+	doc := newDocument()
+	nilNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	emptyNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	populatedNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "article"}
+	decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+
+	doc.resourceMu.Lock()
+	doc.backgroundImageResources = map[*xhtml.Node][]image.Image{
+		nilNode:       nil,
+		emptyNode:     {},
+		populatedNode: {decoded},
+	}
+	doc.resourceMu.Unlock()
+
+	snapshot := doc.backgroundImageResourcesSnapshot()
+	if snapshot[nilNode] != nil {
+		t.Fatal("snapshot converted a nil background-image slice to non-nil")
+	}
+	if snapshot[emptyNode] == nil || len(snapshot[emptyNode]) != 0 {
+		t.Fatal("snapshot did not preserve a non-nil empty background-image slice")
+	}
+	if len(snapshot[populatedNode]) != 1 || snapshot[populatedNode][0] != decoded {
+		t.Fatalf("snapshot lost populated background-image layers: %#v", snapshot[populatedNode])
+	}
+	snapshot[populatedNode][0] = nil
+	if got := doc.backgroundImageResourcesSnapshot()[populatedNode][0]; got != decoded {
+		t.Fatal("mutating snapshot slice changed the stored background-image layers")
+	}
+}
+
 func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 	doc := newDocument()
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "img"}
