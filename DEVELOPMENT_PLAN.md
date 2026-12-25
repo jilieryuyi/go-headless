@@ -22306,8 +22306,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue additional work while the notifier is cleared and register a replacement callback.
 - [x] Release the stale callback and make it panic after the replacement is active.
 - [x] Verify the replacement continues receiving notifications and all queued jobs execute exactly once.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on this revision.
 
-**Progress:** 80%. Commit `a25f689` adds deterministic coverage for clearing and re-registering while an older registration callback remains in flight, followed by a late panic from that stale callback. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `a25f689` adds deterministic coverage for clearing and re-registering while an older registration callback remains in flight, followed by a late panic from that stale callback. The user confirms that the full local Go test suite passes on the current revision. No CI result was used.
 
 **Acceptance:** A panic from a callback captured before notifier clearing cannot disturb a later registration or prevent pending and future async jobs from being drained.
+
+## Stage 3434 — Audit Runtime RunJobs reentrancy and owner-goroutine contract
+
+- [ ] Trace every production call site of `RunJobs` and determine whether nested invocation can occur on the Runtime owner goroutine.
+- [ ] Inspect async-completion and Promise-job callbacks for paths that can re-enter `RunJobs`, including host callbacks and panic recovery.
+- [ ] Establish the intended behavior for a reentrant drain from an executing job; compare it with the documented owner-goroutine requirement and existing async-before-Promise/FIFO guarantees.
+- [ ] Add a regression to `js/runtime_ownership_test.go` only if a reachable contract ambiguity or ordering defect is demonstrated; avoid a test-only production hook.
+- [ ] Run focused Runtime job-queue tests and the full local Go test suite after any code/test change.
+
+**Progress:** 0%. This audit follows completion of notifier clear/re-registration panic coverage. The immediate goal is to determine whether nested owner-side drains can violate detached-batch ordering or whether existing call sites already prevent reentrancy.
+
+**Acceptance:** Reentrant `RunJobs` behavior is explicitly understood and covered where externally reachable; no speculative synchronization or behavior change is introduced.
