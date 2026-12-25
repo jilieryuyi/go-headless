@@ -225,6 +225,41 @@ func TestRuntimeEnqueueJobSharesPromiseFIFOQueue(t *testing.T) {
 
 
 
+// TestRuntimeJobQueueNotifierCanDetachItself verifies notifier callbacks run
+// outside asyncJobsMu and can safely unregister themselves.
+func TestRuntimeJobQueueNotifierCanDetachItself(t *testing.T) {
+	runtime := New()
+	runtime.enqueueAsyncJob(func() {})
+
+	var calls atomic.Int32
+	callbackDone := make(chan struct{})
+	registerDone := make(chan struct{})
+	go func() {
+		runtime.SetJobQueueNotifier(func() {
+			calls.Add(1)
+			runtime.SetJobQueueNotifier(nil)
+			close(callbackDone)
+		})
+		close(registerDone)
+	}()
+
+	select {
+	case <-callbackDone:
+	case <-time.After(time.Second):
+		t.Fatal("notifier callback could not detach itself")
+	}
+	select {
+	case <-registerDone:
+	case <-time.After(time.Second):
+		t.Fatal("notifier registration did not return after self-detachment")
+	}
+
+	runtime.enqueueAsyncJob(func() {})
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("notifier callback count after self-detachment = %d, want 1", got)
+	}
+}
+
 // TestRuntimeJobQueueNotifierCanBeDetached verifies retired Runtime owners can
 // unregister host wake callbacks while delayed async work is still pending.
 func TestRuntimeJobQueueNotifierCanBeDetached(t *testing.T) {
