@@ -23383,10 +23383,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] During parent-cancellation cleanup, synchronously re-enter `doForGeneration` and verify parent cancellation retains precedence as `context.Canceled`.
 - [x] Verify neither reentrant request callback executes and each cleanup callback runs exactly once.
 - [ ] Run both focused regressions 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Added `TestPageRuntimeOwnerCloseCleanupRejectsReentrantRuntimeRequest` and `TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest` in commit `db9e573`. These extend the existing cleanup reentry coverage from completion publication to synchronous Runtime requests. Explicit close must reject with the closed-owner sentinel; parent cancellation must preserve `context.Canceled` precedence. Both tests assert the reentrant Runtime callback never runs and cleanup completes exactly once. The tests have not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
+**Progress:** 75%. Added `TestPageRuntimeOwnerCloseCleanupRejectsReentrantRuntimeRequest` and `TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest` in commit `db9e573`. The user confirms the full local Go suite now passes against these tests. The focused 100-run repetition remains outstanding. These extend the existing cleanup reentry coverage from completion publication to synchronous Runtime requests. Explicit close must reject with the closed-owner sentinel; parent cancellation must preserve `context.Canceled` precedence. Both tests assert the reentrant Runtime callback never runs and cleanup completes exactly once. The tests have not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
 
 **Acceptance:** Cleanup callbacks cannot synchronously hand new work to the Runtime owner goroutine that is currently shutting down; the correct shutdown error is returned without deadlock, and cleanup completes exactly once. Focused repetition and the full local Go suite pass. CI results are excluded.
