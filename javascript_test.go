@@ -4674,6 +4674,7 @@ func TestSyntaxErrorEventReportsUTF16ColumnAfterTabsAndUnicode(t *testing.T) {
 			if _, err := runtime.RunString(`
 				window.addEventListener("error", event => {
 					globalThis.syntaxErrorColumn = event.colno;
+					globalThis.syntaxErrorFilename = event.filename;
 					globalThis.syntaxErrorLine = event.lineno;
 					globalThis.syntaxErrorValueIsSyntaxError = event.error instanceof SyntaxError;
 					event.preventDefault();
@@ -4681,13 +4682,16 @@ func TestSyntaxErrorEventReportsUTF16ColumnAfterTabsAndUnicode(t *testing.T) {
 			`); err != nil {
 				t.Fatalf("install error listener: %v", err)
 			}
-			if _, err := runtime.RunString(test.source); err == nil {
+			if _, err := runtime.RunScript("unicode-error.js", test.source); err == nil {
 				t.Fatal("invalid source unexpectedly compiled")
 			} else {
 				bridge.dispatchScriptError(err)
 			}
 			if got := runtime.Get("syntaxErrorColumn").ToInteger(); got != test.column {
 				t.Errorf("ErrorEvent.colno = %d, want %d", got, test.column)
+			}
+			if got := runtime.Get("syntaxErrorFilename").String(); got != "unicode-error.js" {
+				t.Errorf("ErrorEvent.filename = %q, want unicode-error.js", got)
 			}
 			if got := runtime.Get("syntaxErrorLine").ToInteger(); got != 1 {
 				t.Errorf("ErrorEvent.lineno = %d, want 1", got)
