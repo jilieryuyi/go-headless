@@ -25028,3 +25028,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 100%. Navigation commit validates the candidate sequence, history traversal snapshot, and context while holding navigation.mu; it then acquires jsMu and ownerMu in the established order to publish the new document and associated page state atomically. Detached-frame cancellation and previous Runtime shutdown occur after the Page navigation locks are released, avoiding callback/owner shutdown work inside the commit critical section. The candidate is marked committed before parser mutation notifications and load lifecycle callbacks run. Existing regressions cover close/replacement at commit boundaries, stale history traversals, cancellation-ignoring parser/script/style work, and post-commit lifecycle retirement. No production change was justified. The user reports go test ./... -json -timeout=300s passes on the current main commit; this is user-provided validation, not independently executed here. CI results are excluded.
 
 **Acceptance:** A stale, canceled, or closed candidate cannot publish page state; a successful commit publishes a coherent snapshot, then retires detached/previous owners outside the commit locks.
+
+## Stage 3614 — Audit Frame-tree reconciliation and committed resource snapshot ownership
+
+- [x] Trace main-frame and child-frame reconciliation against each browsing context's own committed Document.
+- [x] Verify retained iframe nodes preserve Frame identity while removed owner nodes retire only absent branches.
+- [x] Verify ancestor-Document-owned descendants survive reconciliation of a nested child Document.
+- [x] Verify reconciliation serializes against Page.Close and stale Document/root identities cannot republish an obsolete tree.
+- [x] Verify child resource snapshots publish only while the Frame remains attached and still owns the same Document and parser session.
+- [x] Verify late async resource completions cannot overwrite a detached or replaced Frame's committed snapshot.
+- [x] Cross-check regressions for detach observer teardown, owner-chain validation, late snapshot rejection, concurrent snapshot readers, and nested ancestor replacement.
+- [x] Record the audit without speculative production changes because no demonstrated defect was found.
+
+**Status:** REVIEW COMPLETE — FRAME OWNERSHIP AND RESOURCE SNAPSHOT PUBLICATION BOUNDARIES ARE COVERED
+
+**Progress:** 100%. Frame reconciliation is serialized with Page.Close using navigation.mu -> frameMu, and child-document reconciliation additionally verifies the root is still attached and still owns the exact Document being reconciled. The reconciliation algorithm preserves iframe Frame identity for retained owner nodes, protects descendants owned by ancestor Documents while reconciling nested child Documents, and marks only branches absent from the final tree as detached. Child resource snapshot publication checks Page openness, active tree membership and owner chain, exact Document identity, and parser-session identity under the frame-tree lock. Existing tests cover structural detach and observer disconnection, late publication rejection after detach/close, nested ancestor replacement, and concurrent resource snapshot readers during commits. No production change was justified. The user reports go test ./... -json -timeout=300s passes on the current main commit; this is user-provided validation, not independently executed here. CI results are excluded.
+
+**Acceptance:** Reconciliation cannot resurrect stale Documents or retire retained ancestor-owned branches, and asynchronous child resource completion cannot mutate a snapshot after its Frame/document/session ownership has ended.
