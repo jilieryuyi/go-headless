@@ -21860,8 +21860,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopWaiterCancellationRacesWithMultiWaiterClose` to the existing `javascript_test.go` module test file.
 - [x] Race cancellation of half of 16 concurrent waiters against EventLoop close for 64 iterations.
 - [x] Accept only the documented cancellation or closed-loop outcomes and bound all waiter and operation waits.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with this regression.
+
+**Progress:** 100%. Commits `9d9facc` and `c1170c6` add the mixed cancellation/shutdown stress test and correct its independent completion signals. The user reports that the complete local Go test suite passes with this regression present. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** Concurrent cancellation and EventLoop close release every waiter without unexpected results, deadlocks, or double-close coordination errors. The user-reported full local Go test suite passes.
+
+## Stage 3396 — Ensure shutdown does not deliver a pending Runtime wake
+
+- [x] Add `TestBrowserEventLoopCloseDoesNotDeliverPendingRuntimeWake` to the existing `javascript_test.go` module test file.
+- [x] Queue one Runtime notification before shutdown and close the EventLoop before any waiter can consume it.
+- [x] Verify post-close wait attempts return the closed-loop error and the buffered wake cannot be mistaken for successful work delivery.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commits `9d9facc` and `c1170c6` add the mixed cancellation/shutdown stress test and correct its independent completion signals. The test ensures both racing operations finish and every waiter exits with either `context.Canceled` or the closed-loop error. Local execution is pending.
+**Progress:** 75%. Commit `315601b` adds coverage for the buffered-channel shutdown boundary: channel close preserves an already-buffered value, so waiters must still consult EventLoop state before reporting successful notification delivery. The test checks the single pending value is retained only as a buffered channel item and that the channel is closed immediately afterward. Local execution is pending.
 
-**Acceptance:** Concurrent cancellation and EventLoop close release every waiter without unexpected results, deadlocks, or double-close coordination errors. Focused repeated and full local Go test suites pass.
+**Acceptance:** A pending Runtime wake cannot be reported as successful work after EventLoop shutdown; post-close waiters consistently receive the closed-loop error. Focused repeated and full local Go test suites pass.
