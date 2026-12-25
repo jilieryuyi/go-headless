@@ -13567,6 +13567,12 @@ func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 		t.Fatal("owner stopped servicing completions after discard callback panic")
 	}
 
+	select {
+	case <-followUpApplied:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not apply the valid completion after rejecting duplicate")
+	}
+
 	if got := firstApply.Load(); got != 1 {
 		t.Fatalf("first apply count = %d, want exactly 1", got)
 	}
@@ -36301,6 +36307,7 @@ func TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID(t *testing.T) {
 	var firstApply atomic.Int32
 	var duplicateApply atomic.Int32
 	var followUpApply atomic.Int32
+	followUpApplied := make(chan struct{}, 1)
 	discarded := make(chan error, 2)
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: generation,
@@ -36331,6 +36338,7 @@ func TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID(t *testing.T) {
 		kind:       "valid-after-duplicate",
 		apply: func(*headlessjs.Runtime, any, error) {
 			followUpApply.Add(1)
+			followUpApplied <- struct{}{}
 		},
 	}); err != nil {
 		t.Fatalf("enqueue follow-up completion: %v", err)
