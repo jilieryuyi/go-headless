@@ -20120,7 +20120,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a grandchild Frame with its own distinct committed error value to the existing synthetic Frame tree.
 - [x] Concurrently read Page, main Frame, child Frame, and grandchild Frame error snapshots while Page.Close runs; assert every accessor retains its exact published error value.
 - [x] Assert both descendant Frames are detached and the grandchild error snapshot remains available after Page.Close.
-- [ ] Run the focused race/accessor regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+- [x] Validate the full suite with the user's report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
+- [ ] Run the focused accessor regression under `go test -race` (preferably `-count=20`) and record the actual local result.
 
 **Status:** IN_PROGRESS (80%). The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The accessor-race extension is committed as `86b8246`. A follow-up compile fix in `page_test.go` removes accidentally duplicated short declarations in the nested-navigation lifecycle test and preserves comparison against the original pre-close child/grandchild error interface values (`4c1608c`, `341ea6a`). Local execution is still required.
 
@@ -20133,7 +20134,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose` in `page_test.go`; do not add a test file.
 - [x] For Page, main Frame, child Frame, and grandchild Frame, mutate each returned error-slice element and verify a fresh accessor call still returns that owner's original published error interface value.
 - [x] Perform the mutation-isolation checks alongside the existing Page.Close race, covering the main Frame's delegated Page snapshot as well as independently stored descendant snapshots.
-- [ ] Run the focused accessor regression (preferably with `-race -count=20`) and `go test ./... -json -timeout=300s` on the updated checkout; record actual local output. Ignore CI.
+- [x] Validate the full suite with the user's report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
+- [ ] Run the focused accessor regression with `go test -race -count=20` and record actual local output.
 
 **Status:** IN_PROGRESS (80%). The regression now checks concurrent snapshot stability and caller-owned slice isolation at every level of the nested Frame tree. No production change is justified unless the new local run exposes aliasing or a race. Runtime verification remains pending; do not infer it from static inspection.
 
@@ -20358,7 +20360,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Replace append-to-nil publication copies with the existing `cloneResourceResponses` helper for both main-frame Page commits and child Frame commits.
 - [x] Keep ResourceResponse pointer identity and caller isolation unchanged while preserving a non-nil empty source collection as non-nil empty after publication.
 - [x] Reuse the existing snapshot helper and `page_test.go` nil/empty regression coverage; no new test file or duplicate clone implementation.
-- [ ] Run focused resource snapshot tests and `go test ./... -json -timeout=300s` against this exact commit locally. The user's passing result predates this change; do not claim it validates this commit. Ignore CI.
+- [x] Validate with the user's subsequent full-suite report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
 
 **Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after the publication-path correction was committed. Page and child Frame navigation commits now both call `cloneResourceResponses`, preserving non-nil empty collections. No `go test -race` result was supplied.
 
@@ -20395,7 +20397,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Give the previously committed stable Documents a successfully loaded stylesheet so their `Resources()` snapshots contain real response pointers.
 - [x] Verify a winning clean navigation publishes an empty resource collection instead of stale candidate resources.
 - [x] Verify caller-held snapshots of the previously committed resource collection remain intact after the winning commit.
-- [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Validate with the user's subsequent full-suite report: `go test ./... -json -timeout=300s` passes on the updated `main` checkout. Ignore CI.
 
 **Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after these Page and child Frame regression assertions were committed. No `go test -race` result was supplied.
 
