@@ -368,3 +368,56 @@ func TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState(t *testin
 		t.Fatalf("pending handled notifications = %d, want 1", len(loop.pendingHandledPromiseRejections))
 	}
 }
+
+
+// Stage 3339: repeated tracker callbacks for one Promise must remain
+// idempotent, and a handler attached before the checkpoint cancels reporting.
+func TestBrowserEventLoopDeduplicatesPendingPromiseRejection(t *testing.T) {
+	runtime := js.New()
+	promise, _, reject := runtime.NewPromise()
+	reason := runtime.ToValue("duplicate")
+	reject(reason)
+
+	loop := &browserEventLoop{}
+	loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+
+	if len(loop.pendingPromiseRejections) != 1 {
+		t.Fatalf("pending rejection count = %d, want 1", len(loop.pendingPromiseRejections))
+	}
+	if len(loop.pendingPromiseRejectionOrder) != 1 || loop.pendingPromiseRejectionOrder[0] != promise {
+		t.Fatalf("pending rejection order = %#v, want one entry for the Promise", loop.pendingPromiseRejectionOrder)
+	}
+
+	loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+
+	if len(loop.pendingPromiseRejections) != 0 {
+		t.Fatalf("pending rejection count after handling = %d, want 0", len(loop.pendingPromiseRejections))
+	}
+	if len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatalf("pending rejection order after handling = %d, want 0", len(loop.pendingPromiseRejectionOrder))
+	}
+	if _, retained := loop.handledPromiseSet[promise]; !retained {
+		t.Fatal("handled Promise was not retained in the deduplication set")
+	}
+
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(string, browserPromiseRejection) bool {
+		dispatches++
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackCalls++
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 0 || fallbackCalls != 0 {
+		t.Fatalf("prematurely handled Promise produced dispatches=%d fallback calls=%d, want 0", dispatches, fallbackCalls)
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("flush retained a canceled pending Promise rejection")
+	}
+}
