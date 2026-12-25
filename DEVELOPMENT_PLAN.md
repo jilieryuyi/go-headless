@@ -8394,9 +8394,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3041 — Verify child-frame cancellation while waiting for navigation commit locks (2026-12-25)
 
-- [ ] Inspect the child-frame commit-lock acquisition sequence and existing concurrency tests for cancellation while navigation waits on Frame/Page locks.
-- [ ] Add a deterministic regression proving a canceled child-frame candidate cannot publish its Document, URL, resources, or frame-tree changes after the lock wait ends.
-- [ ] Keep the regression with existing frame navigation tests in `page_test.go`; avoid a new test file.
-- [ ] Run the focused lock-wait cancellation regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Inspect the child-frame commit-lock acquisition sequence and existing concurrency tests; the commit path acquires Frame then Page navigation locks and rechecks the context while both locks protect the commit boundary.
+- [x] Strengthen `TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommitLock` in `page_test.go`: first commit a stable child Document with a descendant Frame, then cancel a candidate while it is blocked on the Page navigation lock.
+- [x] Assert the previously committed Document and URL remain unchanged, resource-response slice entries retain identity, and the existing descendant Frame remains the same object.
+- [x] Keep the regression with existing frame-navigation tests; no new test file or production change was needed.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
+- [ ] Run the focused lock-wait cancellation regression repeatedly on the exact updated `main` SHA. Repeated stress validation has not been separately reported.
 
-**Progress:** 0%. The child-frame commit path explicitly rechecks its navigation context under the commit locks; this stage will verify that wait/cancel boundary with a deterministic regression before changing production code.
+**Progress:** 90%. The deterministic lock-wait regression now verifies preservation of the complete previously committed child state; the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
+
+
+## Stage 3042 — Verify a newer child-frame navigation supersedes a candidate blocked at the commit boundary (2026-12-25)
+
+- [ ] Inspect current child-frame supersession behavior when an earlier candidate has completed parsing but cannot acquire its final commit locks.
+- [ ] Add a deterministic regression proving the newer navigation wins and the older candidate cannot publish its Document, URL, resources, or frame subtree after the lock is released.
+- [ ] Reuse the frame-navigation concurrency section in `page_test.go`; avoid a new test file.
+- [ ] Run focused supersession tests repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 0%. Adjacent concurrency boundary to Stage 3041: distinguish caller-context cancellation from a newer navigation superseding a candidate waiting to commit.
