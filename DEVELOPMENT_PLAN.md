@@ -19870,7 +19870,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Capture the committed main, child, grandchild, and great-grandchild resource pointers and immutable body bytes before starting the failing/active navigation paths.
 - [x] Assert ancestor Page.Close preserves every committed resource identity, response reader, and byte snapshot across all four Frame levels.
 - [x] Record the user's prior confirmation that `go test ./... -json -timeout=300s` passed after the four-level resource assertions were added. CI is ignored.
-- [x] Fix duplicate local Frame-slice declarations exposed by the subsequent package-level compile failure; use a distinct `resourceFrames` variable for resource snapshot checks.
+- [x] Separate resource-snapshot iteration into `resourceFrames`; retain a locally declared `frames` slice for Runtime-owner assertions. The first attempted declaration edit was incorrect and was subsequently corrected in Stage 3244.
 
 **Status:** COMPLETED (100%). The user confirmed `go test ./... -json -timeout=300s` passes after the duplicate local declaration fix. The four-level regression preserves committed resource identities, response readers, and body bytes while Page.Close cancels active navigation and a malformed deep redirect has failed.
 
@@ -19883,10 +19883,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation` in `page_test.go`; reuse its four-level Frame tree, pending child replacement, great-grandchild redirected navigation, and Page.Close sequence.
 - [x] Capture committed resource pointers and immutable body bytes for the main, child, grandchild, and great-grandchild Frames before starting either candidate navigation.
 - [x] Assert Page.Close preserves every committed resource identity, response reader, and byte snapshot after canceling both the middle-ancestor replacement and great-grandchild navigation.
-- [x] Use a separate `resourceFrames` slice to avoid colliding with the existing Frame slice used for Runtime-owner assertions.
+- [x] Use a separate `resourceFrames` slice for resource checks and a locally declared `frames` slice for Runtime-owner assertions. The missing declaration was corrected in Stage 3244.
 - [x] Run the focused middle-ancestor/deep-descendant close test and `go test ./... -json -timeout=300s`; the user confirms the full local suite passes after the declaration fix. Ignore CI results.
 - [x] Confirm no production lifecycle change was needed: cancellation and recursive detachment preserve the committed resource snapshots under this scenario.
 
 **Status:** COMPLETED (100%). The user's full test run passes with four-level resource identity, response-reader, and byte-snapshot assertions in place during middle-ancestor replacement and great-grandchild navigation cancellation.
 
 **Acceptance:** Closing a Page while a middle Frame replacement and a deep descendant navigation are in flight cannot invalidate any previously committed resource snapshot.
+
+
+---
+
+## Stage 3244 — Restore Runtime-owner Frame list declarations after compile regression
+
+- [x] Reproduce the user's package-level compiler diagnostics in the exact `main` source: both affected tests assigned to `frames` without declaring it in either function scope.
+- [x] Confirm that `resourceFrames` is already the independent four-level resource-snapshot collection and must remain unchanged.
+- [x] Restore `frames := []*Frame{child, grandchild, greatGrandchild}` in both affected tests, preserving their Runtime-owner iteration and detach assertions.
+- [x] Fetch the committed file again and verify both declarations are present at the reported locations.
+- [ ] Run the focused affected tests and `go test ./... -json -timeout=300s` on this commit; record the user's actual local result. Do not infer success from source inspection and ignore CI.
+
+**Status:** FIXED; VERIFICATION PENDING. Commit: `9355283`. The user reported six undefined-identifier compiler errors caused by the earlier incorrect conversion from declaration to assignment. Both declarations have now been restored. No local Go test execution was available in this turn.
+
+**Acceptance:** Both affected tests compile with independent `resourceFrames` and `frames` slices, and the focused plus full local test runs pass.
