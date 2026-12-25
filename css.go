@@ -253,7 +253,10 @@ func parseCSSSupportsSelectorCondition(condition string) (parsed, supported bool
 		return false, false
 	}
 	_, valid := parseCSSUnforgivingSelectorList(condition[len(functionName)+1 : len(condition)-1])
-	return true, valid
+	if !valid {
+		return false, false
+	}
+	return true, true
 }
 
 // hasCSSSupportsOuterParens reports whether one balanced pair encloses the
