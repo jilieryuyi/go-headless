@@ -24019,7 +24019,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `6d8f44c` restores the required fourth → third step immediately after navigating to `/fourth`, then removes the extra Back from the later sequence. The test now traverses fourth → third → fourth → third → second and asserts index 1 at `/second`; the reported output showed the implementation retained all four history entries, while the test had advanced one entry too far. The reported output showed the implementation retained all four history entries; the test itself had moved the cursor one entry too far. No test execution is claimed. CI results are excluded.
+**Progress:** 60%. Commits `6d8f44c` and `b69d30e` align the traversal sequence and add an intermediate assertion immediately after the Back from `/fourth` following the rejected Forward. The test now verifies `/third` at index 2 before attempting the next Back to `/second` at index 1. This makes any cursor drift attributable to a specific operation rather than only the final assertion. No test execution is claimed. The reported output showed the implementation retained all four history entries; the test itself had moved the cursor one entry too far. No test execution is claimed. CI results are excluded.
 
 **Acceptance:** The focused regression passes repeatedly with the cursor and URL aligned at each traversal step, and the full local Go test suite passes.
 
