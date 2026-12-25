@@ -2344,6 +2344,39 @@ func TestCSSWideInheritUsesInitialValuesForExpandedProperties(t *testing.T) {
 	}
 }
 
+
+func TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#parent { --tone: red !important; }
+		#child { --tone: blue; color: var(--tone); }
+		#inherited { color: var(--tone); }
+	</style></head><body>
+		<div id="parent">
+			<span id="child"></span>
+			<span id="inherited"></span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tt := range []struct {
+		selector string
+		want     string
+	}{
+		{selector: "#child", want: "blue"},
+		{selector: "#inherited", want: "red"},
+	} {
+		style, err := doc.ComputedStyle(tt.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tt.selector, err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tt.want {
+			t.Errorf("ComputedStyle(%q).color = %q (present=%v), want %q", tt.selector, got, ok, tt.want)
+		}
+	}
+}
+
 func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#parent { --theme-color: teal; --spacing: 12px; }
