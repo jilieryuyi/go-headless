@@ -10433,8 +10433,8 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 			document.title === "converted title" &&
 			expectTypeError(() => document.createElement(Symbol("section"))) &&
 			expectTypeError(() => document.getElementById(Symbol("target"))) &&
-			expectTypeError(() => document.querySelector(Symbol("#target")));
-		&& expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } }));
+			expectTypeError(() => document.querySelector(Symbol("#target"))) &&
+			expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } }));
 	})()`)
 	if err != nil { t.Fatalf("Eval Document DOMString conversion: %v", err) }
 	if value != true { t.Fatalf("Document DOMString conversion result = %#v, want true", value) }
