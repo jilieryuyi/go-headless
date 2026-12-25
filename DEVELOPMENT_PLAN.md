@@ -22993,3 +22993,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. It checks cleanup entry, owner termination after the contained panic, and exactly-once cleanup after a subsequent explicit close. The focused regression and full local suite still require user-side execution.
 
 **Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, and the focused and full local Go suites pass. CI results are excluded.
+
+## Stage 3482 — Contain wake-handler panic during live parent cancellation
+
+- [ ] Start a Runtime owner with a wake handler that blocks, then panics after release.
+- [ ] Trigger the wake handler and cancel the live owner's parent context while it is running.
+- [ ] Release the handler and assert the panic is contained and the owner reaches `done`.
+- [ ] Assert the wake handler and cleanup handler each run exactly once, including after a subsequent explicit close.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationContainsWakePanic`. It holds the wake handler across parent cancellation, then panics after release and verifies owner termination plus exactly-once wake and cleanup callbacks. This covers the wake-loop exit path separately from cleanup panic coverage in Stage 3481. The focused regression and full local suite still require user-side execution.
+
+**Acceptance:** A wake-handler panic after parent cancellation is contained, the owner terminates, cleanup runs exactly once, and the focused and full local Go suites pass. CI results are excluded.
