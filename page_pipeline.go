@@ -590,7 +590,30 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	resp, err := l.Client.Do(req)
+	// Work on a shallow client copy so per-fetch redirect hardening never
+	// mutates a client shared by pages or concurrent resource fetches. Go's
+	// default redirect policy treats same-host HTTPS-to-HTTP redirects as
+	// same-origin for sensitive-header forwarding; strip credentials on every
+	// TLS downgrade, even when the hostname is unchanged.
+	client := *l.Client
+	previousCheckRedirect := client.CheckRedirect
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		var policyErr error
+		if previousCheckRedirect != nil {
+			policyErr = previousCheckRedirect(next, via)
+		} else if len(via) >= 10 {
+			policyErr = errors.New("stopped after 10 redirects")
+		}
+		if len(via) > 0 && via[len(via)-1].URL != nil &&
+			strings.EqualFold(via[len(via)-1].URL.Scheme, "https") &&
+			strings.EqualFold(next.URL.Scheme, "http") {
+			for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
+				next.Header.Del(header)
+			}
+		}
+		return policyErr
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil { return nil, ctxErr }
 		return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err)
