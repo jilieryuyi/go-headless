@@ -1229,8 +1229,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Resolve poster URLs against the document base URL and preserve resource ordering.
 - [x] Ignore invalid/non-HTTP(S) poster URLs and poster-like attributes on audio elements.
 - [x] Extend the existing page-pipeline media tests, including SVG namespace exclusion.
-- [ ] Run focused poster discovery tests and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Run focused poster discovery tests and `go test ./... -json -timeout=300s` against the updated main head (user-reported full-suite pass).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** HTML video posters are a separate image fetch from the media source. Discovery now emits a `ResourceKindImage` request with initiator `video-poster` before the same element's media source request. URL resolution uses the existing HTTP(S)-only resolver. The regression lives in the existing `page_pipeline_test.go`; the SVG regression also now proves that an SVG video-like element's poster is ignored. Commits `e4096da2` and `d1141d27` contain the implementation and tests. The user reports the full suite passes on the previous updated main head; this new stage still needs validation. CI is excluded.
+**Progress:** HTML video posters are a separate image fetch from the media source. Discovery emits a `ResourceKindImage` request with initiator `video-poster` before the same element's media source request. URL resolution uses the existing HTTP(S)-only resolver. The existing `page_pipeline_test.go` covers URL resolution, ordering, invalid schemes, audio exclusion, and SVG namespace exclusion. An end-to-end navigation regression now verifies that the poster is fetched once through the image pipeline and retained as an image resource, independently of the video media response. Commits `e4096da2`, `d1141d27`, and `a7cff10e` contain the implementation and tests. The user reports `go test ./... -json -timeout=300s` passes on the updated main head. CI is excluded.
+
+
+## Stage 3653 — Select a single direct media source candidate
+
+- [ ] Define and document a conservative candidate-selection policy that does not require media decoding or claim codec support.
+- [ ] Prefer an explicit `audio[src]` / `video[src]` over child `source[src]` candidates.
+- [ ] When no parent `src` exists, discover at most one eligible direct-child HTML `source[src]` candidate per media element; never fetch every alternative.
+- [ ] Ignore nested, orphaned, SVG, template-inert, empty, and invalid-scheme source candidates.
+- [ ] Add page-pipeline regression coverage for candidate precedence, candidate order, and namespace/ownership boundaries.
+- [ ] Run focused source-candidate tests and `go test ./... -json -timeout=300s` against the updated main head.
+
+**Status:** PLANNED
+
+**Scope:** This stage is resource discovery only. It must not imply decoder capability, MIME/codec negotiation, playback, or a full HTML media selection algorithm. The selection rule must be explicit and deterministic; if the implementation cannot safely infer support, it must avoid fetching all candidates. CI is excluded.
