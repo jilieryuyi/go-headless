@@ -8128,6 +8128,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the synchronization boundary shared by `notifyRuntimeJobs` and `close`; both serialize wake-channel creation, notification, and closure through `wakeMu`.
 - [x] Add `TestBrowserEventLoopConcurrentNotifyAndClose` beside the existing event-loop shutdown tests in `page_pipeline_test.go`; no new test file.
 - [x] Exercise concurrent notifier goroutines racing with shutdown, then verify the closed loop consistently rejects further waits and repeated close remains harmless.
+- [x] Add `TestBrowserEventLoopCloseUnblocksMultipleRuntimeWaiters` beside the single-waiter shutdown regression, covering 32 concurrent waiters without creating another test file.
 - [ ] Run the focused event-loop shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
 
-**Progress:** 80%. The regression test is prepared in the existing event-loop test group. The implementation's mutex-protected close/notify boundary was inspected; local validation is pending.
+**Progress:** 90%. Concurrent notification/close and multi-waiter shutdown regressions are committed in the existing event-loop test group. The production synchronization boundary was inspected; local validation of the newly added tests is still pending.
