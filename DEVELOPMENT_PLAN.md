@@ -8119,6 +8119,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review the event-loop wake lifecycle and identify that `close()` marked the loop closed without waking goroutines blocked in `waitForRuntimeJobs`.
 - [x] Synchronize the wait path's closed-state check with close/notify and close the wake channel exactly once during shutdown.
 - [x] Add `TestBrowserEventLoopCloseUnblocksRuntimeWait` and `TestBrowserEventLoopWaitRejectsPendingWakeAfterClose` beside the existing event-loop tests in `page_pipeline_test.go`.
-- [ ] Run the focused shutdown/wait regressions, related event-loop tests, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [x] Run the focused shutdown/wait regressions, related event-loop tests, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. The user confirms all tests passed. Ignore all CI results.
 
-**Progress:** 80%. Event-loop shutdown now wakes blocked waiters and the wait path checks closed state under the wake mutex. Regression tests cover blocked and already-signaled waiters; local validation is pending.
+**Progress:** 100%. Event-loop shutdown wakes blocked waiters, rejects pending notifications after close, and checks closed state under the wake mutex. The user confirms the complete local Go test suite passes. CI results are ignored.
+
+## Stage 3017 — Verify concurrent Runtime notifications during event-loop shutdown (2026-12-25)
+
+- [x] Audit the synchronization boundary shared by `notifyRuntimeJobs` and `close`; both serialize wake-channel creation, notification, and closure through `wakeMu`.
+- [x] Add `TestBrowserEventLoopConcurrentNotifyAndClose` beside the existing event-loop shutdown tests in `page_pipeline_test.go`; no new test file.
+- [x] Exercise concurrent notifier goroutines racing with shutdown, then verify the closed loop consistently rejects further waits and repeated close remains harmless.
+- [ ] Run the focused event-loop shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+
+**Progress:** 80%. The regression test is prepared in the existing event-loop test group. The implementation's mutex-protected close/notify boundary was inspected; local validation is pending.
