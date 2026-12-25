@@ -8254,3 +8254,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
 **Progress:** 90%. The post-negotiation cancellation guard and deterministic regression are committed, and the user confirms the complete local Go test suite passes. Focused repeated validation remains unconfirmed.
+
+
+## Stage 3030 — Stop queued async script fetches after worker cancellation (2026-12-25)
+
+- [x] Identify that a worker's select may choose a buffered job even when the batch context is already canceled.
+- [x] Recheck the batch context immediately after receiving a job and before calling the resource fetcher; publish a cancellation completion and exit instead of starting another request.
+- [x] Add `TestFetchAsyncScriptResourcesDoesNotStartQueuedJobsAfterWorkerFailure`, gating the initial worker batch so the first fetch failure cancels the remaining workers while another job remains queued.
+- [x] Keep the regression beside the existing async script fetch worker tests in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused worker-failure regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The worker-boundary cancellation guard and queued-job regression are committed; local validation is pending.
