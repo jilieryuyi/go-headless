@@ -18978,8 +18978,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify late successful document and subresource fetches are rejected after cancellation; fetcher-owned bodies close at the fetch boundary and detached batch responses are discarded on cancellation.
 - [x] Verify Page.Close linearizes against main/child Frame commits under navigation locks and preserves committed Document/URL/resource snapshots while retiring Runtime owners.
 - [x] Add a focused `page_test.go` regression for four concurrent Page.Close callers racing a late successful document response; assert one fetcher-body close and no post-close commit.
-- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+- [x] User reports focused regressions and full `go test ./... -json -timeout=300s` pass after these changes.
 
-**Progress:** Existing batch cancellation regressions already cover late successful single and concurrent fetch results, and the Page.Close descendant-frame regressions cover late image completions and commit-boundary rejection. Added a main-document late-response regression with concurrent idempotent Close callers, exactly-once closure of the fetcher-owned body, rejection of the late commit, and preservation of the previously committed Document, URL, resource pointers, and resource bytes. Local validation is pending. CI is ignored.
+**Progress:** Existing batch cancellation regressions already cover late successful single and concurrent fetch results, and the Page.Close descendant-frame regressions cover late image completions and commit-boundary rejection. Added a main-document late-response regression with concurrent idempotent Close callers, exactly-once closure of the fetcher-owned body, rejection of the late commit, and preservation of the previously committed Document, URL, resource pointers, and resource bytes. The user reports the full local test suite passes after these changes. CI is ignored.
 
 **Acceptance:** Page.Close safely cancels in-flight work; late results are released exactly once; no candidate or callback can mutate committed state after close. CI is ignored.
+
+
+## Stage 3167 — Audit committed resource retention and snapshot memory lifetime
+
+- [ ] Trace resource retention across Page, Frame, navigation candidates, stylesheet imports, and public resource snapshots.
+- [ ] Identify duplicate byte buffers/readers or references retained after failed, superseded, or committed navigations.
+- [ ] Ensure public committed snapshots remain stable while temporary candidate and batch references are released promptly.
+- [ ] Add focused tests for resource ownership transfer and cleanup after commit/rollback using existing module test files.
+- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Acceptance:** Committed resources remain readable and immutable from prior snapshots; abandoned candidates and temporary batch state do not retain unnecessary response bodies. CI is ignored.
