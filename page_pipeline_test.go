@@ -21190,7 +21190,6 @@ func TestNavigateMediaObserverErrorHandlerReplacementNavigationStopsDispatch(t *
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
 			t.Fatal("superseded media candidate leaked into replacement resources")
 		}
-		}
 	}
 }
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
