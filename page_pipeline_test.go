@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"crypto/rsa"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -16465,5 +16468,64 @@ func TestCloneCertificateSnapshotPreservesScalarMetadata(t *testing.T) {
 		cloned.MaxPathLen != certificate.MaxPathLen ||
 		cloned.MaxPathLenZero != certificate.MaxPathLenZero {
 		t.Fatalf("scalar certificate metadata changed during clone: got %#v, want %#v", cloned, certificate)
+	}
+}
+
+
+func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
+	ecdsaKey := &ecdsa.PublicKey{
+		Curve: elliptic.P256(),
+		X: big.NewInt(11),
+		Y: big.NewInt(22),
+	}
+	ed25519Key := ed25519.PublicKey([]byte{1, 2, 3, 4, 5})
+	rsaKey := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
+	cases := []struct {
+		name string
+		key  any
+	}{
+		{name: "RSA", key: rsaKey},
+		{name: "ECDSA", key: ecdsaKey},
+		{name: "Ed25519", key: ed25519Key},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: test.key})
+			if cloned == nil || cloned.PublicKey == nil {
+				t.Fatal("standard public key was not retained")
+			}
+			switch source := test.key.(type) {
+			case *rsa.PublicKey:
+				got, ok := cloned.PublicKey.(*rsa.PublicKey)
+				if !ok || got == source || got.N == source.N {
+					t.Fatalf("RSA key was not detached: %#v", cloned.PublicKey)
+				}
+				source.N.SetInt64(99)
+				if got.N.Int64() != 65537 {
+					t.Fatalf("cloned RSA key changed after source mutation: %v", got.N)
+				}
+			case *ecdsa.PublicKey:
+				got, ok := cloned.PublicKey.(*ecdsa.PublicKey)
+				if !ok || got == source || got.X == source.X || got.Y == source.Y {
+					t.Fatalf("ECDSA key was not detached: %#v", cloned.PublicKey)
+				}
+				source.X.SetInt64(99)
+				source.Y.SetInt64(100)
+				if got.X.Int64() != 11 || got.Y.Int64() != 22 {
+					t.Fatalf("cloned ECDSA key changed after source mutation: %#v", got)
+				}
+			case ed25519.PublicKey:
+				got, ok := cloned.PublicKey.(ed25519.PublicKey)
+				if !ok || len(got) == 0 || &got[0] == &source[0] {
+					t.Fatalf("Ed25519 key was not detached: %#v", cloned.PublicKey)
+				}
+				source[0] = 99
+				if got[0] != 1 {
+					t.Fatalf("cloned Ed25519 key changed after source mutation: %v", got)
+				}
+			default:
+				t.Fatalf("unexpected key type %T", test.key)
+			}
+		})
 	}
 }
