@@ -18746,3 +18746,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's post-fix report that `go test ./... -json -timeout=300s` passed. Ignore all CI results.
 
 **Progress:** 100%. Public Frame accessors consistently synchronize mutable tree/snapshot reads, and detached handles preserve only the documented snapshot semantics. No production change was justified by this audit.
+
+
+## Stage 3152 — Audit iframe reparenting, reinsertion, and Frame identity reconciliation
+
+- [x] Trace `reconcileFrameTreeLocked`: collect existing descendants by iframe DOM-node identity, establish all Frame handles before assigning parent relationships, then publish the rebuilt child lists after the complete traversal.
+- [x] Verify connected iframe subtree reparenting within a Document preserves the existing Frame identities and nested parser Runtime owners; the existing consolidated regression `TestPageFrameTreeTracksActiveDocumentMutations` covers this behavior.
+- [x] Verify removal retires the detached subtree and reinserting the same iframe DOM node creates a fresh Frame handle rather than reviving a retired browsing context; existing reinsertion regressions cover both direct contentWindow and nested subtree paths.
+- [x] Verify child-Document reconciliation is scoped to the matching attached Frame root, and that its ownerElement is not incorrectly treated as a descendant of the child Document being reconciled.
+- [x] Review the cancellation/retirement handoff after tree publication: detached candidates are rechecked under Frame navigation and tree locks before navigation invalidation and observer/runtime teardown, protecting a concurrently reattached Frame.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the current code. This is user-reported local validation; ignore all CI results.
+- [x] No production change or additional test was justified: the identity, parent reassignment, detach, reinsertion, and nested-runtime behaviors are already covered by existing tests in `page_test.go`.
+
+**Progress:** 100%. Frame-tree reconciliation preserves identity for continuously connected iframe nodes, while a removed-and-reinserted node receives a new browsing-context handle. Existing tests cover the reviewed transitions; no uncovered defect was found.
