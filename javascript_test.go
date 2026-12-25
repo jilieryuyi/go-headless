@@ -4549,3 +4549,60 @@ func TestTimerCallbackExceptionDispatchesWindowErrorAndContinuesCheckpoint(t *te
 		})
 	}
 }
+
+// Stage 3590: an uncanceled timer ErrorEvent retains the default diagnostic.
+func TestTimerCallbackExceptionWithoutCancellationIsReported(t *testing.T) {
+	now := time.Unix(200, 0)
+	loop := &browserEventLoop{timers: newBrowserTimerScheduler(func() time.Time { return now })}
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	runtime := js.New()
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+	if _, err := runtime.RunString(`setTimeout(() => { throw new Error("uncanceled timer failure") }, 1)`); err != nil {
+		t.Fatalf("schedule timer: %v", err)
+	}
+	now = now.Add(2 * time.Millisecond)
+	ran, err := loop.runNextTask(context.Background())
+	if err != nil { t.Fatalf("run timer task: %v", err) }
+	if !ran { t.Fatal("expected due timer task to run") }
+	if len(loop.reportedErrors) != 1 || !strings.Contains(loop.reportedErrors[0].Error(), "uncanceled timer failure") {
+		t.Fatalf("reported errors = %v, want the uncanceled timer exception", loop.reportedErrors)
+	}
+	loop.close()
+}
+
+// Stage 3590: an error handler can clear a different pending timer before it fires.
+func TestTimerErrorHandlerCanClearAnotherTimer(t *testing.T) {
+	now := time.Unix(300, 0)
+	loop := &browserEventLoop{timers: newBrowserTimerScheduler(func() time.Time { return now })}
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	runtime := js.New()
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+	if _, err := runtime.RunString(`
+		globalThis.laterTimerRan = false;
+		const laterTimer = setTimeout(() => { laterTimerRan = true }, 20);
+		window.addEventListener("error", () => clearTimeout(laterTimer));
+		setTimeout(() => { throw new Error("clear another timer") }, 1);
+	`); err != nil { t.Fatalf("schedule timers: %v", err) }
+	now = now.Add(2 * time.Millisecond)
+	if ran, err := loop.runNextTask(context.Background()); err != nil || !ran {
+		t.Fatalf("run failing timer: ran=%v err=%v", ran, err)
+	}
+	now = now.Add(time.Second)
+	if ran, err := loop.runNextTask(context.Background()); err != nil {
+		t.Fatalf("run after clearTimeout: %v", err)
+	} else if ran {
+		t.Fatal("cleared timer unexpectedly ran")
+	}
+	if runtime.Get("laterTimerRan").ToBoolean() { t.Fatal("cleared timer callback executed") }
+	loop.close()
+}
