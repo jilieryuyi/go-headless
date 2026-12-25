@@ -1319,3 +1319,37 @@ func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
 		t.Fatalf("stored background image layers changed through snapshot: %#v", got)
 	}
 }
+
+func TestElementSetInnerHTMLReplacesEquivalentSerializedChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target"><strong>same</strong></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := doc.GetElementByID("target")
+	oldChild := target.FirstElementChild()
+	if oldChild == nil {
+		t.Fatal("initial child was not found")
+	}
+
+	var changes int
+	doc.onChange = func() { changes++ }
+	if err := target.SetInnerHTML(`<strong>same</strong>`); err != nil {
+		t.Fatalf("SetInnerHTML(equivalent markup): %v", err)
+	}
+	newChild := target.FirstElementChild()
+	if newChild == nil {
+		t.Fatal("replacement child was not found")
+	}
+	if newChild.node == oldChild.node {
+		t.Fatal("SetInnerHTML retained the original child node for equivalent serialized markup")
+	}
+	if oldChild.node.Parent != nil {
+		t.Fatal("original child remained connected after SetInnerHTML replacement")
+	}
+	if newChild.node.Parent != target.node {
+		t.Fatal("replacement child is not connected to the target")
+	}
+	if changes != 1 {
+		t.Fatalf("document mutation notifications = %d, want 1", changes)
+	}
+}
