@@ -1327,6 +1327,26 @@ func (d *Document) stylesheetResourcesSnapshotBaseURLForTest(node *xhtml.Node) s
 	return bases[node].Path
 }
 
+func TestStylesheetSettersClearPreviousBaseURL(t *testing.T) {
+	doc := newDocument()
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "link"}
+	baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/assets/site.css"}
+
+	doc.setParsedStylesheet(node, []cssRule{{}}, baseURL)
+	doc.setParsedStylesheet(node, []cssRule{{}}, nil)
+	_, _, bases := doc.stylesheetResourcesSnapshot()
+	if _, ok := bases[node]; ok {
+		t.Fatal("setParsedStylesheet retained a previous base URL after receiving nil")
+	}
+
+	doc.setExternalStylesheet(node, "a { color: red }", []cssRule{{}}, baseURL)
+	doc.setExternalStylesheet(node, "a { color: blue }", []cssRule{{}}, nil)
+	_, _, bases = doc.stylesheetResourcesSnapshot()
+	if _, ok := bases[node]; ok {
+		t.Fatal("setExternalStylesheet retained a previous base URL after receiving nil")
+	}
+}
+
 func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
 	doc := newDocument()
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "style"}
