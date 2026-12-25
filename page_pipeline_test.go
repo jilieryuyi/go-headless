@@ -15910,3 +15910,31 @@ func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 		t.Fatal("cloned RawValue buffers changed after source mutation")
 	}
 }
+
+
+func TestCloneResourceResponseDetachesSyntheticCertificateURIUserinfo(t *testing.T) {
+	uri := &url.URL{
+		Scheme: "https",
+		Host: "example.test",
+		User: url.UserPassword("snapshot-user", "snapshot-password"),
+		Path: "/certificate",
+	}
+	certificate := &x509.Certificate{URIs: []*url.URL{uri}}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
+		len(cloned.Response.TLS.PeerCertificates) != 1 {
+		t.Fatal("cloneResourceResponse did not retain synthetic certificate")
+	}
+	got := cloned.Response.TLS.PeerCertificates[0].URIs[0]
+	if got == uri || got.User == uri.User {
+		t.Fatal("certificate URI or its userinfo pointer was not detached")
+	}
+	password, ok := got.User.Password()
+	if !ok || got.User.Username() != "snapshot-user" || password != "snapshot-password" {
+		t.Fatalf("certificate URI userinfo changed during clone: %v", got.User)
+	}
+}
