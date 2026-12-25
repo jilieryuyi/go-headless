@@ -255,6 +255,17 @@ func cloneResourceRequest(request ResourceRequest) ResourceRequest {
 // and HTTP response metadata, before retaining them. Resource slice accessors copy
 // only the slice, not the pointed-to responses or their fields. Consumers must
 // treat this value and its referenced data as read-only.
+// OpenBody returns a new reader for the immutable body snapshot.
+// Each call has an independent read position, so callers that need concurrent
+// or repeated reads should use OpenBody instead of sharing Response.Body.
+// The returned reader does not own or close the underlying snapshot bytes.
+func (r *ResourceResponse) OpenBody() io.ReadCloser {
+	if r == nil {
+		return nil
+	}
+	return io.NopCloser(bytes.NewReader(r.Body))
+}
+
 type ResourceResponse struct {
 	Request ResourceRequest
 	FinalURL *url.URL
