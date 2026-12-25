@@ -20413,3 +20413,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the corrected checkout. The winning Page and child Frame snapshots are asserted to contain exactly the winning Document (`/winner`) and stylesheet (`/winner.css`), reject superseded and previously committed stylesheet entries, and preserve caller-held snapshots. The `ResourceResponse.Request` value-field compile correction is included; no local test execution is claimed from this GitHub editing session.
 
 **Acceptance:** Each winning snapshot contains exactly the winning Document and its stylesheet, excludes both superseded and previously committed stylesheet resources, and leaves caller-held pre-navigation snapshots unchanged.
+
+
+## Stage 3282 — Cover committed image decode failures in Page and child Frame snapshots
+
+- [x] Add regression coverage in the existing `page_test.go` for a 200 OK image response whose payload cannot be decoded.
+- [x] Verify the committed Page and independently navigating child Frame each publish one decode-specific resource error naming the invalid image URL.
+- [x] Verify each committed resource snapshot retains exactly its own Document response and the successfully fetched invalid-image response; assert the expected Document path separately for Page and child Frame.
+- [ ] Run the focused decode-error regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. Test coverage is committed in `36a953e` and its document-path assertion refinement in `67e2e62`. No local Go test execution is claimed in this GitHub editing session.
+
+**Acceptance:** A successful image fetch with undecodable bytes is represented as a committed decode error without dropping the fetched response, for both Page and child Frame navigation.
