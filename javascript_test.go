@@ -752,3 +752,53 @@ func TestBrowserEventLoopPreservesHandledNotificationQueuedDuringDispatch(t *tes
 		t.Fatalf("additional flush duplicated dispatch; count = %d, want 2", len(dispatched))
 	}
 }
+
+
+// Stage 3346: unhandled rejections created during dispatch belong to the next
+// checkpoint, not the detached pending-order batch currently being flushed.
+func TestBrowserEventLoopPreservesUnhandledRejectionQueuedDuringDispatch(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first: runtime.ToValue("first"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{first},
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		if rejection.Promise == first {
+			loop.trackPromiseRejection(second, js.PromiseRejectionReject)
+		}
+		return false
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 1 || dispatched[0] != first {
+		t.Fatalf("first flush dispatched %#v, want only first Promise", dispatched)
+	}
+	if _, pending := loop.pendingPromiseRejections[second]; !pending ||
+		len(loop.pendingPromiseRejectionOrder) != 1 ||
+		loop.pendingPromiseRejectionOrder[0] != second {
+		t.Fatal("rejection queued during dispatch was not retained for the next flush")
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 || dispatched[1] != second {
+		t.Fatalf("dispatches after second flush = %#v, want first then second", dispatched)
+	}
+	if _, pending := loop.pendingPromiseRejections[second]; pending ||
+		len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("second flush retained the newly reported rejection")
+	}
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 {
+		t.Fatalf("additional flush duplicated dispatch; count = %d, want 2", len(dispatched))
+	}
+}
