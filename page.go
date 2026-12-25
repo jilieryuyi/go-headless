@@ -1091,6 +1091,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		imageLimit := page.pipeline.maxResourceBytes
 		if imageLimit <= 0 { imageLimit = defaultMaxResourceBytes }
 		imageResults := fetchResourceBatch(navigationCtx, page.pipeline.fetcher, imageFetchRequests, imageLimit, budget)
+		defer closeResourceFetchResults(imageResults)
 		for index, result := range imageResults {
 			if err := navigationCtx.Err(); err != nil {
 				return frameNavigationCancellationError(err)
@@ -1106,6 +1107,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 				continue
 			}
 			childResources = append(childResources, loaded)
+			imageResults[index].response = nil
 			page.notifyLoadedFrameResource(loaded, imageURL, imageFetchRequests[index].Header, f, sequence)
 			if err := navigationCtx.Err(); err != nil {
 				return frameNavigationCancellationError(err)
@@ -1947,6 +1949,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			limit = defaultMaxResourceBytes
 		}
 		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, pendingStylesheets, limit, candidate.budget)
+		defer closeResourceFetchResults(results)
 		for i, result := range results {
 			stylesheet := pendingStylesheetRefs[i]
 			if err := navigationCtx.Err(); err != nil {
@@ -2002,6 +2005,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			results[i].response = nil
 			if stylesheet.node != nil {
 				doc.setExternalStylesheet(stylesheet.node, model.Source, model.rules, finalStylesheetURL)
 			}
@@ -2086,6 +2090,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		limit := p.pipeline.maxResourceBytes
 		if limit <= 0 { limit = defaultMaxResourceBytes }
 		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, imageRequests, limit, candidate.budget)
+		defer closeResourceFetchResults(results)
 		for i, result := range results {
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
@@ -2101,6 +2106,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				continue
 			}
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			results[i].response = nil
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageURL), Header: imageRequests[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
