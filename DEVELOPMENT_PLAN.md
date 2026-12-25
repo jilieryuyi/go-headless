@@ -21475,8 +21475,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Clear the detached unhandled-rejection FIFO backing array when dispatch or fallback reentrantly closes the EventLoop.
 - [x] Clear the detached handled-rejection batch backing array when a `rejectionhandled` dispatch reentrantly closes the EventLoop.
 - [x] Add regression coverage retaining test aliases to both detached backing arrays and verify their Promise/reason references are zeroed.
-- [ ] Run both focused regressions repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after the implementation change.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `065b444`, including detached queue cleanup and its regression coverage.
 
-**Progress:** 75%. Commits `261e31d` and `b51ac17` clear the detached unhandled batch on early shutdown; commit `07e08bb` adds handled-batch coverage, and `18b3763` tightens its zero-value assertion. The user's latest full-suite pass on `ba15942` predates all Stage 3363 changes, so this stage remains unverified.
+**Progress:** 100%. Commits `261e31d` and `b51ac17` clear the detached unhandled batch on early shutdown; commit `07e08bb` adds handled-batch coverage, and `18b3763` tightens its zero-value assertion. The user reports the full suite passed on `065b444`, which includes the Stage 3363 implementation and tests. This is user-reported verification; no local Go test execution was available in this session.
 
-**Acceptance:** When an unhandled or handled rejection callback closes the EventLoop, the detached batch backing array no longer retains Promise or reason references, later callbacks are skipped, and EventLoop-owned lifecycle collections remain nil. Focused repeated tests and the full Go suite pass.
+**Acceptance:** When an unhandled or handled rejection callback closes the EventLoop, the detached batch backing array no longer retains Promise or reason references, later callbacks are skipped, and EventLoop-owned lifecycle collections remain nil. The user reports the full Go suite passing.
+
+## Stage 3364 — Preserve Promise rejection FIFO across reentrant flush
+
+- [x] Guard `flushPromiseRejections` against recursive entry while a detached batch is being dispatched.
+- [x] Keep newly tracked rejections queued for the next outer checkpoint rather than recursively dispatching them ahead of the detached batch.
+- [x] Add `TestBrowserEventLoopReentrantPromiseRejectionFlushPreservesFIFO` covering reentrant tracking, recursive flush, and subsequent FIFO drain.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this change.
+
+**Progress:** 50%. Commit `3ef2641` adds the in-progress guard and deferred reset; commit `c7a93b4` adds the FIFO regression, and `a215592` makes its map assertion safe when the expected key is absent. The user's latest full-suite pass on `065b444` predates Stage 3364, so the new behavior remains unverified.
+
+**Acceptance:** A recursive flush does not overtake or duplicate the currently detached rejection batch. Rejections added during dispatch remain pending and are dispatched in FIFO order on the next checkpoint. Focused repeated and full-suite Go tests pass.
