@@ -1292,3 +1292,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST COVERAGE ADDED — LOCAL VALIDATION PENDING
 
 **Progress:** Commits `0090329e` adds navigation-level tests for shared byte-budget enforcement and cancellation during a media fetch. Production loading already routes media and text-track requests through the candidate navigation context and shared `ResourceBudget`; this stage verifies those transaction boundaries rather than introducing a separate media-specific budget. The user's latest full-suite pass validates the implementation and earlier integration tests, but predates these two new regressions. Do not mark this stage complete until the new tests are run locally. CI is excluded.
+
+
+## Stage 3657 — Repair media-retention test compilation
+
+- [x] Move the video response assertions out of the HTTP test server handler and into the retained-resource inspection loop.
+- [x] Remove the duplicate `/movie.mp4` switch case.
+- [x] Verify the handler has unique route cases and the test checks retained media metadata and body bytes.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated main head.
+
+**Status:** COMPILE-ERROR FIX COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** The reported package build failure was caused by an incorrectly placed assertion block in `TestNavigateLoadsVideoPosterAsImageResource`: it referenced loop-local `resource` and `foundMedia` from inside the HTTP handler and duplicated the `/movie.mp4` route. Commit `4a28e32d` moves those assertions into the page resource iteration and leaves one media handler case. The fetched main-head test source was inspected after the fix and has unique route cases. A Go compiler/test run has not been performed here; rerun the full suite before marking this stage complete. CI is excluded.
