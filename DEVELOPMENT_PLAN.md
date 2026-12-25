@@ -22749,8 +22749,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` behavior.
 - [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 80%. Commit 6b64204 adds `TestPageRuntimeOwnerExplicitCloseAfterParentCancellationRecordsCaller`. It covers the distinct path where the parent context has already shut down the owner before any explicit close call. The test verifies that the first later explicit close still establishes diagnostic attribution, without changing closed-error identity. The user's reported test pass applies to the preceding Stage 3465 revision, not this new test. No CI result is used.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 6b64204. This reported full-suite pass covers the explicit-close-after-parent-cancellation regression. It is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Parent-context shutdown followed by one or more explicit close calls yields a stable first-explicit-caller diagnostic while preserving cleanup completion and sentinel error identity.
