@@ -23219,6 +23219,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication` to the existing `page_test.go`. It holds the owner goroutine in an active request while 128 publishers race with explicit shutdown, then checks that all accepted queue entries are discarded exactly once and that rejected entries fail only with the documented closed/queue-full errors. The test is committed to `main` as `ed2909a`. Local execution of this new regression has not yet been performed; no CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication` to the existing `page_test.go`. It holds the owner goroutine in an active request while 128 publishers race with explicit shutdown, then checks that all accepted queue entries are discarded exactly once and that rejected entries fail only with the documented closed/queue-full errors. The test is committed to `main` as `93d5a60`; deferred cleanup releases the active callback and closes the owner even if an assertion fails. Local execution of this new regression has not yet been performed; no CI result is used.
 
 **Acceptance:** Explicit Close and concurrent completion publication are linearized without losing or duplicating accepted completions; all rejected publications return a documented error; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
