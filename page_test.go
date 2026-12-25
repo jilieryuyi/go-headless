@@ -42267,3 +42267,116 @@ func TestChildFrameReplacementCancelsCommittedAsyncScriptAndRetiresOldRuntime(t 
 	}
 }
 
+func TestChildFrameReplacementDiscardsFetchedAsyncScriptBeforeExecution(t *testing.T) {
+	asyncObserved := make(chan struct{})
+	releaseObserver := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/old":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p id="marker"></p>
+				<script>
+					document.addEventListener("DOMContentLoaded", function() {
+						document.getElementById("marker").setAttribute("data-dcl", "started");
+						while (true) {}
+					});
+				</script>
+				<script async src="/ready.js"></script>
+			</body></html>`)
+		case "/ready.js":
+			_, _ = io.WriteString(w, `document.getElementById("marker").setAttribute("data-async", "ran");`)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p id="replacement">new document</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/ready.js" {
+			close(asyncObserved)
+			<-releaseObserver
+		}
+	})
+
+	oldNavigation := make(chan error, 1)
+	go func() {
+		oldNavigation <- child.Navigate(context.Background(), server.URL+"/old")
+	}()
+	select {
+	case <-asyncObserved:
+	case <-time.After(3 * time.Second):
+		t.Fatal("completed async script fetch was not observed before child commit")
+	}
+	close(releaseObserver)
+
+	var oldDocument *Document
+	var marker *Element
+	deadline := time.After(3 * time.Second)
+	for oldDocument == nil || marker == nil {
+		select {
+		case <-deadline:
+			t.Fatal("old child Document did not commit after async fetch observation")
+		default:
+			oldDocument = child.Document()
+			if oldDocument != nil {
+				marker = oldDocument.GetElementByID("marker")
+			}
+			if marker == nil {
+				time.Sleep(time.Millisecond)
+			}
+		}
+	}
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("old child DOMContentLoaded handler did not start")
+		default:
+			if value, ok := marker.GetAttribute("data-dcl"); ok && value == "started" {
+				goto oldLifecycleStarted
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+oldLifecycleStarted:
+	if _, ok := marker.GetAttribute("data-async"); ok {
+		t.Fatal("async script executed before the blocking DOMContentLoaded handler was superseded")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child Navigate: %v", err)
+	}
+	select {
+	case err := <-oldNavigation:
+		if err != nil {
+			t.Fatalf("superseded committed child navigation returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("old child navigation did not finish after Runtime replacement")
+	}
+	if got := child.Document().GetElementByID("replacement"); got == nil {
+		t.Fatal("replacement Document was not committed")
+	}
+	if _, ok := marker.GetAttribute("data-async"); ok {
+		t.Fatal("retired Runtime executed an already-fetched async script after replacement")
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("child URL = %q, want replacement URL", got)
+	}
+}
+
