@@ -1402,8 +1402,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Register an `OnRequest` observer that panics for the selected media response.
 - [x] Register `OnRequestError` and assert it receives the matching request and panic error exactly once.
 - [x] Assert navigation continues and commits the media resource body after the observer panic is handled.
-- [ ] Run the focused observer-panic regression repeatedly and the full local Go test suite.
+- [x] Run the focused observer-panic regression repeatedly and the full local Go test suite.
 
-**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits `08d95008` and `70818d89` add `TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit` and align its assertions with the actual `ResourceResponse` snapshot fields. The test covers the media response notification path where `OnRequest` panics but an `OnRequestError` handler is registered: the panic is reported, observer dispatch remains contained, and the fetched media body is still committed. The user-reported full-suite pass predates this new regression. Local validation is pending; CI is excluded.
+**Progress:** Commits `08d95008` and `70818d89` add `TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit` and align its assertions with the actual `ResourceResponse` snapshot fields. The test covers the media response notification path where `OnRequest` panics but an `OnRequestError` handler is registered: the panic is reported, observer dispatch remains contained, and the fetched media body is still committed. The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this handled observer-panic regression. CI is excluded.
