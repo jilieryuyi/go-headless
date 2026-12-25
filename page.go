@@ -1331,8 +1331,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 
 // executeChildFrameParserScripts runs classic scripts against a candidate child
 // document after its stylesheets and imports have been prepared. It owns
-// parser-blocking, async/defer scheduling and fetch/error policy, while
-// navigation owns commit and Frame retirement.
+// parser-blocking and async/defer scheduling, invokes the commit callback before
+// DOMContentLoaded, and applies the script fetch/error policy.
 func executeChildFrameParserScripts(
 	ctx context.Context,
 	page *Page,
@@ -1751,8 +1751,8 @@ func executeChildFrameParserScripts(
 		return resources, fmt.Errorf("goheadless: dispatch child frame DOMContentLoaded: %w", err)
 	}
 
-	// The frame cannot commit or dispatch its load lifecycle until all async
-	// classic scripts have either executed or reported their element error.
+	// Frame load is delayed until all async classic scripts have either executed
+	// or reported their element error; the candidate is already committed.
 	if asyncResults != nil {
 		for asyncRemaining > 0 {
 			if _, err := processReadyAsync(true); err != nil {
