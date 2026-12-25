@@ -2816,3 +2816,47 @@ func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *
 	}
 	loop.close()
 }
+
+// Stage 3385: cancellation racing with EventLoop shutdown always releases the waiter.
+func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
+	for i := 0; i < 100; i++ {
+		loop := &browserEventLoop{}
+		ctx, cancel := context.WithCancel(context.Background())
+		result := make(chan error, 1)
+		go func() { result <- loop.waitForRuntimeJobs(ctx) }()
+
+		deadline := timepkg.Now().Add(time.Second)
+		for {
+			loop.wakeMu.Lock()
+			ready := loop.wake != nil
+			loop.wakeMu.Unlock()
+			if ready { break }
+			if timepkg.Now().After(deadline) {
+				cancel()
+				loop.close()
+				t.Fatalf("iteration %d: waiter did not initialize wake channel", i)
+			}
+			timepkg.Sleep(time.Millisecond)
+		}
+
+		start := make(chan struct{})
+		go func() { <-start; cancel() }()
+		go func() { <-start; loop.close() }()
+		close(start)
+
+		select {
+		case err := <-result:
+			if err != context.Canceled && (err == nil || !strings.Contains(err.Error(), "event loop is closed")) {
+				t.Fatalf("iteration %d: waitForRuntimeJobs error = %v, want cancellation or closed-loop error", i, err)
+			}
+		case <-timepkg.After(time.Second):
+			cancel()
+			loop.close()
+			t.Fatalf("iteration %d: waiter did not return after cancellation and close", i)
+		}
+
+		cancel()
+		loop.close()
+		loop.notifyRuntimeJobs()
+	}
+}
