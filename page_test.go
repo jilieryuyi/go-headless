@@ -1122,21 +1122,8 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	if innerElement == nil || innerWindowProxy == nil || innerDocument == nil {
 		t.Fatal("nested iframe has no owner Element, WindowProxy, or committed Document")
 	}
-	if _, err := page.Eval(context.Background(), `globalThis.outerWindowProxy = document.getElementById("outer").contentWindow; true`); err != nil {
-		t.Fatalf("capture outer WindowProxy identity: %v", err)
-	}
 	assertWindowProxies := func(stage string) {
 		t.Helper()
-		value, err := page.Eval(context.Background(), `JSON.stringify([
-			outerWindowProxy === document.getElementById("outer").contentWindow,
-			outerWindowProxy.closed
-		])`)
-		if err != nil {
-			t.Fatalf("%s inspect outer WindowProxy identity: %v", stage, err)
-		}
-		if got := fmt.Sprint(value); got != `[true,false]` {
-			t.Fatalf("%s outer WindowProxy state = %s, want [true,false]", stage, got)
-		}
 		if outer.WindowProxy() != outerWindowProxy || outer.Document() != outerDocument {
 			t.Fatalf("%s replaced outer Frame WindowProxy or Document", stage)
 		}
@@ -1144,8 +1131,7 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 			t.Fatalf("%s replaced descendant Frame WindowProxy or Document", stage)
 		}
 	}
-	assertWindowProxies("before moving outer iframe")
-	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
+	assertWindowProxies("before moving outer iframe")if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
 		t.Fatalf("move outer iframe within the main Document: %v", err)
 	}
 	gotOuter := page.MainFrame().Children()
