@@ -23621,10 +23621,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify cancellation stops the checkpoint before pending microtasks execute and preserves both queues.
 - [x] Verify a later live-context turn runs the queued task and drains preexisting and Runtime-enqueued microtasks in FIFO order.
 - [ ] Run `TestBrowserEventLoopRuntimeJobCancellationPreservesReentrantWork` repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after this regression change and record the result reported for this revision.
+- [x] Run `go test ./... -json -timeout=300s` after the regression change; the user confirms all tests pass on the current Stage 3520 revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `33f450e` adds a focused regression in `javascript_test.go`. It covers cancellation from the Runtime-job phase of a microtask checkpoint, including preservation and FIFO recovery of both task-queue and microtask-queue work. Validation is outstanding; the user's latest full-suite pass predates this new regression. CI results are excluded.
+**Progress:** 80%. Commit `33f450e` adds a focused regression in `javascript_test.go`. It covers cancellation from the Runtime-job phase of a microtask checkpoint, including preservation and FIFO recovery of both task-queue and microtask-queue work. The user confirms `go test ./... -json -timeout=300s` passes on the Stage 3520 revision. The focused 100-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** Runtime jobs enqueue one task and one microtask, then cancel the active context. The checkpoint returns `context.Canceled` without running queued microtasks or losing either queue. A later live-context task turn runs the queued task, then drains microtasks in FIFO order. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+## Stage 3521 — Preserve pending microtasks when Runtime jobs cancel between microtask callbacks
+
+- [x] Add a regression to the existing `javascript_test.go` for cancellation by Runtime jobs after one microtask has completed.
+- [x] Verify the completed microtask remains consumed while the unexecuted FIFO tail and Runtime-enqueued task/microtask remain queued.
+- [x] Verify a later live-context task turn executes the task before draining the preserved microtask tail and newly enqueued microtask.
+- [ ] Run `TestBrowserEventLoopRuntimeJobCancellationAfterMicrotaskPreservesPendingWork` repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `9904dda` adds the regression to `javascript_test.go`. It exercises the Runtime-job checkpoint that runs after a microtask callback: the first microtask is consumed, then Runtime jobs enqueue a task and another microtask before canceling the context. The test requires the pending microtask tail to remain FIFO-ordered and all queued work to resume on a later live-context turn. Validation remains outstanding. CI results are excluded.
+
+**Acceptance:** Cancellation from Runtime jobs after a microtask callback must not replay the completed microtask or lose any pending work. A later live-context turn must run the Runtime-enqueued task, then the original pending microtask, then the Runtime-enqueued microtask. The focused repeated-run test and full Go suite must pass. CI results are excluded.
