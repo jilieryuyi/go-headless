@@ -8651,6 +8651,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review nested descendant image cancellation coverage: child Frame replacement cancels a directly blocked grandchild image request, but main Frame replacement during a redirected nested image fetch is not directly covered.
 - [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest` beside the related nested descendant replacement tests in `page_test.go`; no new test file.
 - [x] Redirect the grandchild image request to a blocked endpoint, replace the main Frame Document, and assert request cancellation, grandchild navigation failure, committed Document/URL preservation, Runtime retirement, and Frame detachment.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on updated `main` including this redirected nested image cancellation regression. Record this as user-reported local validation; ignore CI.
+- [ ] Run the focused regression repeatedly to check for timing-sensitive cancellation flakes; repeated stress validation has not been separately reported.
 
-**Progress:** 70%. The redirected nested image cancellation regression is committed to `main`; focused and full local validation remain pending.
+**Progress:** 90%. The redirected nested image cancellation regression is committed to `main`, and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3065 — Stress-check the nested Frame cancellation regression cluster (2026-12-25)
+
+- [ ] Re-run the focused nested Frame cancellation regressions for redirected image requests, stylesheet imports, and parser-blocking scripts across ancestor and main-Frame replacement.
+- [ ] Repeat the focused cases enough times to expose scheduling-sensitive cancellation or Runtime-retirement flakes; capture any failing test name and trace before changing implementation.
+- [ ] Keep all related tests in the existing `page_test.go`; do not add a new test file for this same Frame/navigation module.
+- [ ] Run `go test ./... -json -timeout=300s` after any resulting code/test change and record only local results. Ignore CI.
+
+**Progress:** 0%. This is a validation-focused follow-up to Stages 3054–3064; no new production behavior is assumed until repeated execution demonstrates a defect.
