@@ -39273,3 +39273,89 @@ func TestPageCloseCancelsReloadAndPreservesCommittedSnapshot(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPageCloseDoesNotCommitMainFrameCandidateAfterParserScriptIgnoresCancellation(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable main document</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.candidateRan = true</script><p>candidate main document</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableBody := stableDocument.QuerySelector("body").TextContent()
+	historyBefore := append([]sessionHistoryEntry(nil), page.history...)
+	indexBefore := page.historyIndex
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		close(scriptEntered)
+		<-releaseScript // Deliberately ignore cancellation and report success later.
+		return nil
+	})
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- page.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("main-frame candidate did not enter parser-script execution")
+	}
+
+	closeDone := make(chan error, 1)
+	go func() { closeDone <- page.Close() }()
+	select {
+	case err := <-closeDone:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Page.Close did not finish while parser executor was blocked")
+	}
+	close(releaseScript)
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("late successful parser executor allowed main-frame candidate to commit after Page.Close")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("main-frame navigation did not exit after parser executor was released")
+	}
+
+	if page.Document() != stableDocument {
+		t.Fatal("late parser executor success replaced the committed main Document after Page.Close")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("URL after Close = %q, want %q", got, stableURL)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != stableBody {
+		t.Fatalf("Document body after Close = %q, want %q", got, stableBody)
+	}
+	if page.historyIndex != indexBefore || len(page.history) != len(historyBefore) {
+		t.Fatalf("history after Close = %#v index %d, want unchanged %#v index %d", page.history, page.historyIndex, historyBefore, indexBefore)
+	}
+	for i := range historyBefore {
+		if page.history[i] != historyBefore[i] {
+			t.Fatalf("history[%d] after Close = %#v, want %#v", i, page.history[i], historyBefore[i])
+		}
+	}
+}
