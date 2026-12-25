@@ -2377,6 +2377,38 @@ func TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority(t *testing.T)
 	}
 }
 
+
+func TestCSSImportantInlineCustomPropertyCascadeFeedsVar(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#inline-important { --tone: red !important; color: var(--tone); }
+		#inline-important { --tone: green !important; }
+		#inline-normal { --tone: red !important; color: var(--tone); }
+		#inline-normal { --tone: green !important; }
+	</style></head><body>
+		<div id="inline-important" style="--tone: blue !important"></div>
+		<div id="inline-normal" style="--tone: blue"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tt := range []struct {
+		selector string
+		want     string
+	}{
+		{selector: "#inline-important", want: "blue"},
+		{selector: "#inline-normal", want: "green"},
+	} {
+		style, err := doc.ComputedStyle(tt.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tt.selector, err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tt.want {
+			t.Errorf("ComputedStyle(%q).color = %q (present=%v), want %q", tt.selector, got, ok, tt.want)
+		}
+	}
+}
+
 func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#parent { --theme-color: teal; --spacing: 12px; }
