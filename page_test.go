@@ -21603,9 +21603,19 @@ func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.
 		t.Fatal(err)
 	}
 	staleDocument := oldFrame.Document()
+	// Model a mutation that already captured the observer callback before
+	// navigation clears the old Document's observer, but whose callback is
+	// delayed until after the replacement Frame tree has committed.
+	staleDocument.observerMu.RLock()
+	staleObserver := staleDocument.mutationObserver
+	staleDocument.observerMu.RUnlock()
+	if staleObserver == nil {
+		t.Fatal("committed child Document has no structural mutation observer")
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatal(err)
 	}
+	staleObserver()
 	if !oldFrame.IsDetached() {
 		t.Fatal("replaced child Frame was not detached")
 	}
