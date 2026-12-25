@@ -31810,6 +31810,47 @@ func TestStylesheetCacheRefreshClearsStaleBaseURL(t *testing.T) {
 	}
 }
 
+func TestStylesheetBaseURLCacheOwnsURLSnapshots(t *testing.T) {
+	for _, setter := range []struct {
+		name string
+		set  func(*Document, *xhtml.Node, *url.URL)
+	}{
+		{name: "parsed", set: func(doc *Document, node *xhtml.Node, base *url.URL) {
+			doc.setParsedStylesheet(node, nil, base)
+		}},
+		{name: "external", set: func(doc *Document, node *xhtml.Node, base *url.URL) {
+			doc.setExternalStylesheet(node, "body { color: red; }", nil, base)
+		}},
+	} {
+		t.Run(setter.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style id="sheet"></style></head><body></body></html>`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			node := doc.GetElementByID("sheet").node
+			inputURL, err := url.Parse("https://example.test/original/theme.css?mode=light")
+			if err != nil {
+				t.Fatal(err)
+			}
+			setter.set(doc, node, inputURL)
+
+			inputURL.Path = "/caller-mutated.css"
+			_, _, firstSnapshot := doc.stylesheetResourcesSnapshot()
+			snapshotURL := firstSnapshot[node]
+			if snapshotURL == nil || snapshotURL.String() != "https://example.test/original/theme.css?mode=light" {
+				t.Fatalf("cached base URL after caller mutation = %v, want original URL", snapshotURL)
+			}
+
+			snapshotURL.Path = "/snapshot-mutated.css"
+			_, _, secondSnapshot := doc.stylesheetResourcesSnapshot()
+			cachedURL := secondSnapshot[node]
+			if cachedURL == nil || cachedURL.String() != "https://example.test/original/theme.css?mode=light" {
+				t.Fatalf("cached base URL after snapshot mutation = %v, want original URL", cachedURL)
+			}
+		})
+	}
+}
+
 func TestChangingStylesheetLinkRelInvalidatesCachedResources(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><link id="external" rel="stylesheet" href="theme.css"></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
