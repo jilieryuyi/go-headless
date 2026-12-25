@@ -7870,6 +7870,8 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	var mu sync.Mutex
 	var executed []string
 	fastExecuted := make(chan struct{}, 1)
+	deferredExecuted := make(chan struct{})
+	var deferredOnce sync.Once
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded")
 	page.pipeline = pagePipeline{
 			fetcher: fetcher,
@@ -7883,6 +7885,11 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 				execution.Source = `order.push("fast"); Promise.resolve().then(function() { order.push("fast-microtask"); Promise.resolve().then(function() { order.push("fast-nested-microtask"); }); });`
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
 				execution.Source = `order.push("slow")`
+			case execution.Source == `order.push("deferred")`:
+				// Keep async fetches blocked until the deferred script has entered
+				// execution. The navigation dispatches DOMContentLoaded immediately
+				// after this script, before it consumes another async completion.
+				deferredOnce.Do(func() { close(deferredExecuted) })
 			}
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
@@ -7940,6 +7947,16 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			t.Fatal("both async script fetches did not start")
 		case <-time.After(time.Millisecond):
 		}
+	}
+	// Let parser/defer execution reach its boundary before allowing the
+	// async responses to complete. This makes the DOMContentLoaded assertion
+	// deterministic while still proving async work does not block it.
+	select {
+	case <-deferredExecuted:
+	case err := <-executionDone:
+		t.Fatalf("script execution returned before deferred script: %v", err)
+	case <-fetchDeadline.C:
+		t.Fatal("deferred script did not execute while async fetches were blocked")
 	}
 	releaseFast()
 	select {
