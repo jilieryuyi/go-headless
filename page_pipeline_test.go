@@ -6949,28 +6949,31 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 // per-script network error.
 func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testing.T) {
 	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
+	asyncRelease := make(chan struct{})
+	deferExecuted := make(chan struct{})
+	var deferExecutedOnce sync.Once
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/async-1.js": 100 * time.Millisecond,
-			"/async-2.js": 100 * time.Millisecond,
-			"/async-3.js": 100 * time.Millisecond,
-			"/async-4.js": 100 * time.Millisecond,
-			"/defer.js": 5 * time.Millisecond,
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/async-1.js": asyncRelease,
+			"/async-2.js": asyncRelease,
+			"/async-3.js": asyncRelease,
+			"/async-4.js": asyncRelease,
 		},
 		bodies: map[string][]byte{
 			"/async-1.js": largeSource,
 			"/async-2.js": largeSource,
 			"/async-3.js": largeSource,
 			"/async-4.js": largeSource,
-			"/defer.js": []byte("globalThis.deferBudgetWinner = true"),
+			"/defer.js":   []byte("globalThis.deferBudgetWinner = true"),
 		},
 	}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins")
 	page.pipeline = pagePipeline{
-			fetcher: fetcher,
-			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
-			// This regression exercises fetch ordering and aggregate byte accounting,
-			// not JavaScript parsing of the multi-megabyte budget-filling payloads.
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			if execution.Source == "globalThis.deferBudgetWinner = true" {
+				deferExecutedOnce.Do(func() { close(deferExecuted) })
+			}
 			return nil
 		}),
 	}
@@ -7009,15 +7012,41 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 
-	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1030, candidate)
+	executionDone := make(chan error, 1)
+	go func() {
+		_, executeErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1030, candidate)
+		executionDone <- executeErr
+	}()
+	// Async responses stay blocked until the defer script has been committed
+	// and executed. This makes the required-first budget race deterministic
+	// without depending on relative sleep durations.
+	select {
+	case <-deferExecuted:
+	case executeErr := <-executionDone:
+		close(asyncRelease)
+		t.Fatalf("script execution returned before defer script executed: %v", executeErr)
+	case <-time.After(5 * time.Second):
+		close(asyncRelease)
+		<-executionDone
+		t.Fatal("timed out waiting for defer script to execute before async release")
+	}
+	close(asyncRelease)
+	err = <-executionDone
 	if err == nil || !errors.Is(err, errResourceBudgetExceeded) {
 		t.Fatalf("execution error = %v, want fatal aggregate resource budget error", err)
 	}
 	deferCommitted := false
 	var committedBytes int
+	asyncCommitted := 0
 	for _, resource := range candidate.loadedResources {
-		if resource.FinalURL != nil && resource.FinalURL.Path == "/defer.js" {
+		if resource == nil || resource.FinalURL == nil {
+			t.Fatalf("committed resource has no final URL: %#v", resource)
+		}
+		if resource.FinalURL.Path == "/defer.js" {
 			deferCommitted = true
+		}
+		if strings.HasPrefix(resource.FinalURL.Path, "/async-") {
+			asyncCommitted++
 		}
 		committedBytes += len(resource.Body)
 	}
@@ -7028,8 +7057,8 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	if committedBytes != expectedCommittedBytes {
 		t.Fatalf("committed script bytes = %d, want exactly %d (defer plus three async scripts, within aggregate limit %d)", committedBytes, expectedCommittedBytes, maxTotalScriptBytes)
 	}
-	if len(candidate.loadedResources) != 4 {
-		t.Fatalf("committed script resources = %d, want defer plus exactly three async resources", len(candidate.loadedResources))
+	if len(candidate.loadedResources) != 4 || asyncCommitted != 3 {
+		t.Fatalf("committed script resources = %d (async=%d), want defer plus exactly three async resources", len(candidate.loadedResources), asyncCommitted)
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
