@@ -1308,6 +1308,42 @@ func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	}
 }
 
+func TestDocumentIframeElementWrapperIdentitySurvivesDetachAndReinsert(t *testing.T) {
+	doc := newDocument()
+	body := doc.QuerySelector("body")
+	if body == nil {
+		t.Fatal("new Document has no body element")
+	}
+	iframe, err := doc.CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create iframe: %v", err)
+	}
+	if err := iframe.SetAttribute("id", "stable-frame-owner"); err != nil {
+		t.Fatalf("set iframe id: %v", err)
+	}
+	if err := body.AppendChild(iframe); err != nil {
+		t.Fatalf("append iframe: %v", err)
+	}
+	if got := doc.GetElementByID("stable-frame-owner"); got != iframe {
+		t.Fatal("Document lookup did not return the CreateElement iframe wrapper")
+	}
+	if err := iframe.Remove(); err != nil {
+		t.Fatalf("detach iframe: %v", err)
+	}
+	if got := doc.GetElementByID("stable-frame-owner"); got != nil {
+		t.Fatal("detached iframe remained discoverable through the Document")
+	}
+	if err := body.AppendChild(iframe); err != nil {
+		t.Fatalf("reinsert iframe: %v", err)
+	}
+	if got := doc.GetElementByID("stable-frame-owner"); got != iframe {
+		t.Fatal("reinserted iframe did not retain its original canonical wrapper")
+	}
+	if got := doc.QuerySelector("iframe#stable-frame-owner"); got != iframe {
+		t.Fatal("selector lookup did not return the reinserted iframe's original wrapper")
+	}
+}
+
 func TestPageFrameTreeOwnershipAndSnapshots(t *testing.T) {
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
