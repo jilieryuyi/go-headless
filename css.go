@@ -275,7 +275,7 @@ func hasCSSSupportsOuterParens(condition string) bool {
 			continue
 		}
 		if ch == '\\' { i++; continue }
-		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
 		if ch == '(' { depth++ }
 		if ch == ')' {
 			depth--
@@ -300,7 +300,7 @@ func splitCSSSupportsBoolean(condition, operator string) (parts []string, found,
 			continue
 		}
 		if ch == '\\' { i++; continue }
-		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
 		if ch == '(' { depth++; continue }
 		if ch == ')' {
 			depth--
