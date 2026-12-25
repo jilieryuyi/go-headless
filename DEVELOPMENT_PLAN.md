@@ -18455,3 +18455,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression, related Frame detach/reinsert and navigation lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Both reconciliation entry points now use recursive semantics. Validation is pending.
+
+
+## Stage 3128 — Eliminate transient detachment during Frame-tree reconciliation
+
+- [x] Repeated regression confirms recursive traversal alone did not solve the cancellation: both reconciliation entry points still marked every existing Frame detached and cleared all parent/child links before rebuilding. A concurrent navigation could therefore observe a transiently invalid tree and have its per-Frame sequence invalidated.
+- [x] Consolidate both entry points on `reconcileFrameTreeLocked`: construct each active browsing context's new child slice first, preserve retained Frame attachment continuously, and mark/retire only Frames absent from the final reachable tree.
+- [x] Keep the change in `page.go`; no additional test files.
+- [ ] Run the focused regression and related Frame detach/reinsert/navigation tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The structural race is addressed in both reconciliation paths; local validation is pending.
