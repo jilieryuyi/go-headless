@@ -1185,7 +1185,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
 
-**Rationale:** Stages 3646 and 3647 now have user-reported full-suite validation. They cover queued completion draining and ordered owner retirement under controlled scheduling. The next useful lifecycle gate is the boundary between concurrent completion publication and Page.Close's per-owner completion fence, so that accepted/rejected publication semantics are verified at the Page integration level rather than only by Runtime Owner unit tests. CI is excluded.
+**Progress:** The integration test holds nested and sibling Runtime owners inside controlled callbacks while concurrent publishers fill each completion queue. Page.Close establishes its fence; publishers must then observe owner-closed. The test checks that every accepted completion is discarded exactly once, no completion is applied, and explicit post-barrier publications are rejected. Stage 3647 retains the separate post-order retirement assertion. Focused repeated and full local test runs remain pending. CI is excluded.
 ## Stage 3649 — Stabilize Runtime Owner close-caller attribution
 
 - [x] Replace function-name stack filtering with an exact runtime.Callers skip depth.
