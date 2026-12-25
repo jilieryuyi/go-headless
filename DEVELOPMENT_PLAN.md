@@ -7617,8 +7617,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime` beside the existing nested Frame cancellation regressions in `page_test.go`; no new test file.
 - [x] Build a three-level Frame tree, hold the outer Frame's candidate navigation, and let the grandchild commit a new Document and Runtime before canceling the ancestor.
 - [x] Assert cancellation preserves all committed ancestor snapshots and nested parent links, keeps every Frame attached, and retains the grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2968 regression. Ignore all CI results.
 
-**Progress:** 80%. The deep-descendant cancellation regression is committed. The user's full-suite pass applies to the state before this new Stage 2968 test was added; this new test still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the deep-descendant cancellation regression. CI results are ignored.
 
 **Test commit:** `9c1de713b7d8754b62fea8df2c80d19b6a3f348c`.
+
+
+## Stage 2969 — Preserve deep-descendant Runtime across superseded and canceled ancestor candidates (2026-12-25)
+
+- [x] Add `TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime` beside the nested Frame navigation regressions in `page_test.go`; no new test file.
+- [x] Start an ancestor candidate, supersede it with a second candidate, then let a grandchild commit a new Document and Runtime while the replacement candidate remains pending.
+- [x] Cancel the replacement candidate and assert both candidate requests retire cleanly while every committed Frame snapshot, parent relationship, parser session, Runtime owner, and cancellation handle remain intact.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The supersession-plus-cancellation regression is committed. The user's full-suite pass applies to the state before this new Stage 2969 test was added; this new test still requires focused and full-suite execution.
+
+**Test commit:** `ba78f55119d08681b7f07e9de1683e1292d215d6`.
