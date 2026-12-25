@@ -22103,6 +22103,89 @@ func TestPageCloseCancelsNestedFrameImageNavigation(t *testing.T) {
 	}
 }
 
+
+func TestPageCloseCancelsNestedFrameCSSBackgroundImage(t *testing.T) {
+	imageStarted := make(chan struct{})
+	imageCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+		case "/grandchild-candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/grandchild.css'></head><body>candidate</body></html>")
+		case "/grandchild.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/blocked-grandchild-background.png'); }")
+		case "/blocked-grandchild-background.png":
+			close(imageStarted)
+			<-r.Context().Done()
+			close(imageCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child grandchild Frames = %d, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate")
+	}()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild CSS background image request did not start")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during grandchild CSS background image fetch: %v", err)
+	}
+	select {
+	case <-imageCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the grandchild CSS background image request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after Page.Close canceled its CSS background image")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not return after CSS background image cancellation")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("canceled CSS background image navigation replaced the committed grandchild snapshot")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil {
+		t.Fatal("Page.Close did not detach the grandchild Frame")
+	}
+}
+
 // Stage 2807: child CSS background images are discovered after stylesheet
 // preparation and must remain owned by the cancelable navigation transaction.
 func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
