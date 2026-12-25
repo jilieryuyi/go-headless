@@ -4031,6 +4031,69 @@ func TestPageFailedScriptNavigationPreservesCommittedLifecycleState(t *testing.T
 }
 
 
+func TestPagePreCanceledNavigationDoesNotSupersedeActiveCandidate(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/slow":
+			close(slowStarted)
+			select {
+			case <-releaseSlow:
+				_, _ = io.WriteString(w, "<html><body>slow committed</body></html>")
+			case <-r.Context().Done():
+			}
+		case "/ignored":
+			_, _ = io.WriteString(w, "<html><body>must not commit</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	slowResult := make(chan error, 1)
+	go func() {
+		slowResult <- page.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-slowStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("slow navigation did not start")
+	}
+
+	canceledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := page.Navigate(canceledCtx, server.URL+"/ignored"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("pre-canceled navigation error = %v, want context.Canceled", err)
+	}
+
+	close(releaseSlow)
+	select {
+	case err := <-slowResult:
+		if err != nil {
+			t.Fatalf("active navigation was canceled by pre-canceled request: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("active navigation did not finish")
+	}
+	if got, want := page.URL(), server.URL+"/slow"; got != want {
+		t.Fatalf("committed URL = %q, want %q", got, want)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "slow committed" {
+		t.Fatalf("committed body = %q, want slow committed", got)
+	}
+}
+
 func TestPageNewNavigationCancelsSupersededRequest(t *testing.T) {
 	slowStarted := make(chan struct{})
 	slowCanceled := make(chan struct{})
