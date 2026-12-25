@@ -8152,3 +8152,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 80%. The tests now give all waiters an opportunity to block on the initialized wake channel before close broadcasts. Local validation is pending.
 
+## Stage 3020 — Reject async script fetch startup after Runtime owner shutdown (2026-12-25)
+
+- [x] Audit the async script worker startup boundary and identify that a non-nil but already-closed Runtime owner was accepted.
+- [x] Check the owner's stop/done signals before constructing or starting fetch workers; return the owner-closed error without creating result channels.
+- [x] Add `TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches` beside the async fetch lifecycle tests in `page_pipeline_test.go`; no new test file.
+- [ ] Exercise the focused regression and run `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. Deterministic already-closed owners are rejected before any network work begins. A concurrent shutdown immediately after the entry check remains handled by the existing completion enqueue/discard path; local validation is pending.
+
