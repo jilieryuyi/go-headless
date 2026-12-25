@@ -13,6 +13,7 @@ import (
 	"io"
 	"math"
 	"math/big"
+	"net"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -15579,5 +15580,64 @@ func TestCloneResourceResponseDetachesTLSMetadata(t *testing.T) {
 	}
 	if state.VerifiedChains[0][0] == state.PeerCertificates[0] {
 		t.Fatal("verified-chain certificate unexpectedly aliases the peer certificate snapshot")
+	}
+}
+
+
+func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing.T) {
+	uri, err := url.Parse("https://original.example/certificate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	certificate := &x509.Certificate{
+		Subject: pkix.Name{Organization: []string{"Original Org"}},
+		IPAddresses: []net.IP{net.ParseIP("192.0.2.1")},
+		URIs: []*url.URL{uri},
+		PermittedDNSDomains: []string{"original.example"},
+		OCSPServer: []string{"https://ocsp.original.example"},
+		CRLDistributionPoints: []string{"https://crl.original.example/list"},
+	}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{
+			Version: tls.VersionTLS13,
+			HandshakeComplete: true,
+			DidResume: true,
+			CipherSuite: tls.TLS_AES_128_GCM_SHA256,
+			NegotiatedProtocol: "h2",
+			NegotiatedProtocolIsMutual: true,
+			ServerName: "original.example",
+			PeerCertificates: []*x509.Certificate{certificate},
+		},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
+		t.Fatal("cloneResourceResponse did not retain synthetic TLS metadata")
+	}
+	state := cloned.Response.TLS
+	if state.Version != tls.VersionTLS13 || !state.HandshakeComplete || !state.DidResume ||
+		state.CipherSuite != tls.TLS_AES_128_GCM_SHA256 || state.NegotiatedProtocol != "h2" ||
+		!state.NegotiatedProtocolIsMutual || state.ServerName != "original.example" {
+		t.Fatalf("TLS scalar metadata was not preserved: %+v", state)
+	}
+	got := state.PeerCertificates[0]
+	if got == certificate {
+		t.Fatal("peer certificate pointer is shared with the source")
+	}
+
+	certificate.Subject.Organization[0] = "Mutated Org"
+	certificate.IPAddresses[0][0] = 203
+	certificate.URIs[0].Host = "mutated.example"
+	certificate.PermittedDNSDomains[0] = "mutated.example"
+	certificate.OCSPServer[0] = "https://ocsp.mutated.example"
+	certificate.CRLDistributionPoints[0] = "https://crl.mutated.example/list"
+
+	if got.Subject.Organization[0] != "Original Org" ||
+		got.IPAddresses[0].String() != "192.0.2.1" ||
+		got.URIs[0].Host != "original.example" ||
+		got.PermittedDNSDomains[0] != "original.example" ||
+		got.OCSPServer[0] != "https://ocsp.original.example" ||
+		got.CRLDistributionPoints[0] != "https://crl.original.example/list" {
+		t.Fatalf("synthetic certificate snapshot changed after source mutation: %+v", got)
 	}
 }
