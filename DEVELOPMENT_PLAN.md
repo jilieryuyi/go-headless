@@ -22375,12 +22375,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3439 — Audit interruption cleanup against nested Runtime entry points
 
-- [ ] Trace interrupt propagation through top-level `RunString`/program execution and nested callable entry points.
-- [ ] Verify abrupt cleanup occurs exactly once when the interrupt escapes the outermost Runtime frame, while nested callers do not prematurely clear interrupt state.
-- [ ] Inspect whether nested callable interruption leaves temporary VM stack values or queued Promise work behind.
-- [ ] Add or refine deterministic coverage in the existing `js/runtime_interrupt_test.go` only for an uncovered lifecycle edge.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+- [x] Trace interrupt propagation through top-level `RunProgram` and nested `Callable` execution via `runWrapped`.
+- [x] Confirm nested `runWrapped` clears temporary VM stack values but deliberately leaves interrupt cleanup to the outermost `RunProgram` frame.
+- [x] Add `TestRuntimeInterruptInNestedCallablePropagatesToOuterRun` to the existing `js/runtime_interrupt_test.go`. It interrupts a nested infinite-loop callable invoked from a Go bridge during an outer JavaScript run.
+- [x] Assert both nested and outer Go callers receive the same `InterruptedError`, outer JavaScript does not continue, and the Runtime is reusable afterward.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite on this revision.
 
-**Progress:** 0%. Runtime has separate abrupt-exit handling for top-level program execution and nested callable invocation. This stage checks that the interrupt cleanup boundary follows the VM call-stack ownership rather than merely the public API entry point.
+**Progress:** 80%. Commit `2a144fb` adds deterministic coverage for interruption originating inside a nested Callable and propagating to the outermost Runtime turn. The user confirms the prior revision passed the full suite; validation of this new regression remains pending.
 
 **Acceptance:** An interrupt escaping nested Runtime entry points is reported consistently, cleanup is applied only at the outermost boundary, and subsequent Runtime use is safe without stale stack or Promise state.
