@@ -20976,6 +20976,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reinsert the same iframe Element again and assert a third-generation Go and JavaScript WindowProxy is live and distinct from both retired generations.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this commit. Ignore CI.
 
-**Task state:** TEST IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `d32bff5` extends the existing `page_test.go` ancestor-removal regression with a second detach/reinsert cycle, checking second-generation Go and JavaScript proxy retirement and third-generation freshness/stable identity. No production code or new test file was added.
+**Task state:** TEST IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commits `d32bff5` and `ccea72c` extend the existing `page_test.go` ancestor-removal regression with a second detach/reinsert cycle, checking second-generation Go and JavaScript proxy retirement and third-generation freshness/stable identity. No production code or new test file was added.
 
 **Acceptance:** Consecutive detach/reinsert cycles of one retained iframe owner retire every prior proxy and never revive or reuse a prior browsing-context generation.
