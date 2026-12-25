@@ -1042,6 +1042,59 @@ func TestBrowserEventLoopFallbackReporterHandlesCurrentRejectionReentrantly(t *t
 		t.Fatal("subsequent flush duplicated fallback or rejection events")
 	}
 }
+
+// Stage 3354: closing from the host fallback reporter stops handled dispatch.
+func TestBrowserEventLoopCloseDuringFallbackReporterStopsHandledDispatch(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	reason := runtime.ToValue("fallback-close")
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{promise: reason},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+
+	var events []string
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		if event != "unhandledrejection" || rejection.Promise != promise {
+			t.Fatalf("unexpected rejection dispatch: event=%q promise=%p", event, rejection.Promise)
+		}
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+		fallbackCalls++
+		if rejection.Promise != promise || rejection.Reason.String() != reason.String() {
+			t.Fatal("fallback reporter received the wrong Promise rejection")
+		}
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+		if len(loop.pendingHandledPromiseRejections) != 1 {
+			t.Fatal("fallback reporter did not queue the reentrant handled transition")
+		}
+		loop.close()
+	}
+
+	loop.flushPromiseRejections()
+
+	if fallbackCalls != 1 {
+		t.Fatalf("fallback reporter calls = %d, want 1", fallbackCalls)
+	}
+	if len(events) != 1 || events[0] != "unhandledrejection" {
+		t.Fatalf("rejection events = %#v, want only unhandledrejection before close", events)
+	}
+	if !loop.closed {
+		t.Fatal("fallback reporter did not close the EventLoop")
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 ||
+		len(loop.reportedPromiseRejections) != 0 || len(loop.pendingHandledPromiseRejections) != 0 ||
+		len(loop.handledPromiseRejections) != 0 || len(loop.unhandledPromiseRejections) != 0 ||
+		len(loop.handledPromiseSet) != 0 {
+		t.Fatal("EventLoop retained Promise lifecycle state after fallback-triggered close")
+	}
+	if loop.dispatchPromiseRejection != nil || loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("EventLoop retained rejection callbacks after fallback-triggered close")
+	}
+}
 // Stage 3350: handled transitions created during unhandled dispatch are
 // delivered only after the detached unhandled batch has completed.
 func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(t *testing.T) {
