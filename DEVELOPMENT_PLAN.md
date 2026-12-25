@@ -19522,8 +19522,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `cloneResourceRequest` for Header nil/empty value shape and internal node slice nil/empty shape.
 - [x] Use the shared shape-preserving Header clone and allocate the node slice only when the source is non-nil.
 - [x] Add `TestCloneResourceRequestPreservesCollectionShapes` to the existing `page_pipeline_test.go`, covering nil/empty/populated collections, URL detachment, header backing-array isolation, and node-slice isolation while retaining DOM node identity.
-- [ ] Run focused ResourceRequest snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused ResourceRequest snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Production commit: `f48831c`; regression commit: `f7749af`. Validation is pending.
+**Status:** COMPLETED (100%). Production commit: `f48831c`; regression commit: `f7749af`. The user confirms the full local suite passes, including nil/empty ResourceRequest collections and URL/header/slice isolation.
 
 **Acceptance:** ResourceRequest Header and internal node slices preserve nil/empty distinctions; mutable URL/header/slice containers are detached; DOM node pointers retain their intentional identity.
+
+
+## Stage 3213 — Preserve ResourceResponse top-level Header shapes
+
+- [x] Audit `cloneResourceResponse` for nil/empty Header maps and nil/empty/populated value slices.
+- [x] Replace `http.Header.Clone` with the shared shape-preserving `cloneHTTPHeader` helper.
+- [x] Add `TestCloneResourceResponsePreservesHeaderShapes` to the existing `page_pipeline_test.go`, covering nil/empty map shape, nil/empty value slices, populated values, and source mutation isolation.
+- [ ] Run focused ResourceResponse Header regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Production commit: `d3bb33a`; regression commit: `c2646d3`. Validation is pending.
+
+**Acceptance:** ResourceResponse.Header preserves nil/empty map and value-slice distinctions while remaining detached from subsequent source map/value mutation.
