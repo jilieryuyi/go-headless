@@ -24434,12 +24434,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Reuse the existing live owner-chain invariant in `Frame.IsDetached` instead of checking only the target Frame's immediate owner node.
 - [x] Preserve historical tree-membership behavior for synthetic child Frames that have no iframe owner.
 - [x] Add `TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation` to the existing `page_test.go`, keeping the cached nested Frame tree intact while checking immediate detached state.
+- [x] Run `go test ./... -json -timeout=300s` after the Stage 3573 production and regression changes; the user reports all tests passed.
 - [ ] Run `go test ./... -run '^TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after the Stage 3573 production and regression changes.
 - [ ] Run focused nested Frame lifecycle tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED VALIDATION PENDING
+
+**Progress:** 90%. Commit `38db18341dc0d2fbb9a04d8435721d4f1aec26c5` updates `Frame.IsDetached` to validate the complete live iframe owner chain. Commit `8481b0cebff6e65e730aa2164334f86317899939` adds the nested-owner-removal regression to the existing `page_test.go`. The user reports `go test ./... -json -timeout=300s` passes after these changes. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** Every owner-backed Frame reports detached as soon as any iframe owner in its active ancestry leaves its owning Document, even before cached Frame-tree reconciliation. Connected Frames and ownerless synthetic Frames retain their existing behavior.
+
+## Stage 3574 — Keep WindowProxy liveness consistent with nested Frame owner chains
+
+- [x] Audit retained WindowProxy liveness against the complete Frame owner-chain invariant.
+- [x] Replace the immediate-owner-only check in `WindowProxy.Closed` with `frameOwnerChainActiveLocked`.
+- [x] Extend the existing nested Frame owner-removal regression to assert both ancestor and descendant WindowProxy handles transition from open to closed before tree reconciliation.
+- [ ] Run `go test ./... -run '^TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after the Stage 3574 changes.
+- [ ] Run focused Frame/WindowProxy lifecycle tests with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 80%. Commit `38db18341dc0d2fbb9a04d8435721d4f1aec26c5` updates `Frame.IsDetached` to validate the complete live iframe owner chain. Commit `8481b0cebff6e65e730aa2164334f86317899939` adds the nested-owner-removal regression to the existing module test file. The test removes an ancestor iframe while deliberately deferring mutation-observer reconciliation, confirms both the ancestor and descendant remain in the cached tree, and requires both retained handles to report detached immediately. The new code has not yet been locally tested in this execution environment; the user's preceding full-suite pass applies to Stage 3572, not this change. CI results are excluded.
-
-**Acceptance:** Every owner-backed Frame reports detached as soon as any iframe owner in its active ancestry leaves its owning Document, even before cached Frame-tree reconciliation. Connected nested Frames and ownerless synthetic Frames retain their existing behavior.
+**Progress:** 80%. Commit `5860b2f3dff18ab3b4518b76edba62d875556ca9` updates `WindowProxy.Closed` to use the same complete owner-chain liveness check as `Frame.IsDetached`. Commit `0e7ab94c518540d962015970128c8e6500205bfc` extends the existing `page_test.go` regression to retain both WindowProxy handles, verify they are initially open, and verify both close immediately when the ancestor iframe owner is removed while cached Frame-tree reconciliation is deferred. No local execution of the new change is claimed; CI results are excluded.
