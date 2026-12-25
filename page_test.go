@@ -39626,3 +39626,87 @@ func TestPageCloseDoesNotCommitMainFrameCandidateAfterStylesheetProcessorIgnores
 	}
 }
 
+func TestDetachedChildFrameDoesNotCommitAfterStylesheetProcessorIgnoresCancellation(t *testing.T) {
+	processor := &blockingStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child document</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><style>/* block-navigation-stylesheet */ p { color: red }</style></head><body>candidate child document</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable child): %v", err)
+	}
+	stableDocument := child.Document()
+	stableURL := child.URL()
+	page.pipeline.stylesheetProcessor = processor
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		close(processor.release)
+		t.Fatal("child candidate did not enter stylesheet processing")
+	}
+
+	parentDocument := page.Document()
+	page.jsMu.Lock()
+	body := parentDocument.QuerySelector("body")
+	if body == nil {
+		page.jsMu.Unlock()
+		close(processor.release)
+		t.Fatal("parent Document body is missing")
+	}
+	body.node.RemoveChild(child.Element().node)
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !child.IsDetached() {
+		close(processor.release)
+		t.Fatal("removing the iframe did not detach the child Frame")
+	}
+
+	close(processor.release)
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("late successful stylesheet processor allowed detached child navigation to commit")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("detached child navigation did not return after stylesheet processor was released")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("late stylesheet processor success replaced the last committed child snapshot after detach")
+	}
+}
+
