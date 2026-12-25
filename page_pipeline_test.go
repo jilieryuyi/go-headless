@@ -16637,6 +16637,44 @@ func TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys(t *testing.
 }
 
 
+func TestCloneCertificateSnapshotRetainsStandardECDSACurves(t *testing.T) {
+	curves := []struct {
+		name  string
+		curve elliptic.Curve
+	}{
+		{name: "P224", curve: elliptic.P224()},
+		{name: "P256", curve: elliptic.P256()},
+		{name: "P384", curve: elliptic.P384()},
+		{name: "P521", curve: elliptic.P521()},
+	}
+	for _, tt := range curves {
+		t.Run(tt.name, func(t *testing.T) {
+			source := &ecdsa.PublicKey{
+				Curve: tt.curve,
+				X:     big.NewInt(11),
+				Y:     big.NewInt(22),
+			}
+			cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+			got, ok := cloned.PublicKey.(*ecdsa.PublicKey)
+			if !ok || got == nil {
+				t.Fatalf("standard %s ECDSA key was not retained: %T", tt.name, cloned.PublicKey)
+			}
+			if got.Curve != tt.curve {
+				t.Fatalf("standard %s curve identity changed", tt.name)
+			}
+			if got.X == source.X || got.Y == source.Y {
+				t.Fatalf("standard %s coordinates share big.Int pointers with source", tt.name)
+			}
+			source.X.SetInt64(99)
+			source.Y.SetInt64(100)
+			if got.X.Int64() != 11 || got.Y.Int64() != 22 {
+				t.Fatalf("standard %s coordinates changed after source mutation: X=%s Y=%s", tt.name, got.X, got.Y)
+			}
+		})
+	}
+}
+
+
 func TestCloneCertificateSnapshotDropsMutableCustomECDSACurve(t *testing.T) {
 	curve := &mutableSyntheticCurve{
 		Curve:  elliptic.P256(),
