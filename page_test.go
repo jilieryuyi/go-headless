@@ -32787,7 +32787,7 @@ func TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted(t *testing.T) {
 			if r.URL.Path == "/child" {
 				cssPath = "/child.css"
 			}
-			_, _ = fmt.Fprintf(w, `<!doctype html><html><head><link rel="stylesheet" href="%s"></head><body><p>background</p></body></html>`, cssPath)
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="`+cssPath+`"></head><body><p>background</p></body></html>`)
 		case "/page.css", "/child.css":
 			w.Header().Set("Content-Type", "text/css; charset=utf-8")
 			_, _ = io.WriteString(w, "p { background-image: url('/invalid-background.png'); }")
