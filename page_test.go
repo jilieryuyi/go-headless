@@ -1226,10 +1226,13 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	if thirdProxy == nil || thirdProxy.Closed() || thirdProxy == secondProxy {
 		t.Fatal("third Frame generation did not receive a fresh live Go WindowProxy")
 	}
-	for oldGeneration, oldProxy := range append(proxies, secondProxy) {
+	for oldGeneration, oldProxy := range proxies {
 		if thirdProxy == oldProxy {
-			t.Fatalf("third Frame generation reused retired Go WindowProxy from generation %d", oldGeneration+1)
+			t.Fatalf("third Frame generation reused retired Go WindowProxy from first removal at depth %d", oldGeneration+1)
 		}
+	}
+	if thirdProxy == secondProxy {
+		t.Fatal("third Frame generation reused the second-generation Go WindowProxy")
 	}
 	value, err = page.Eval(context.Background(), `(() => { const current = document.getElementById("outer").contentWindow; return JSON.stringify([savedSecondOuterWindow.closed, current.closed, current !== savedSecondOuterWindow, current === document.getElementById("outer").contentWindow]); })()`)
 	if err != nil {
