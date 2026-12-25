@@ -2375,3 +2375,72 @@ func TestBrowserEventLoopRuntimeJobsPanicPreservesPendingMicrotasks(t *testing.T
 		t.Fatalf("callback order after recovery = %v, want [runtime-jobs microtask runtime-jobs]", order)
 	}
 }
+
+
+func TestBrowserEventLoopRuntimeJobsPanicAfterMicrotaskPreservesRemainingWork(t *testing.T) {
+	loop := &browserEventLoop{}
+	var order []string
+	loop.microtasks = append(loop.microtasks,
+		func(context.Context) error {
+			order = append(order, "first-microtask")
+			return nil
+		},
+		func(context.Context) error {
+			order = append(order, "second-microtask")
+			return nil
+		},
+	)
+	jobRuns := 0
+	loop.runRuntimeJobs = func() {
+		jobRuns++
+		switch jobRuns {
+		case 1:
+			order = append(order, "initial-runtime-jobs")
+		case 2:
+			order = append(order, "panicking-runtime-jobs")
+			panic("runtime jobs failed after microtask")
+		default:
+			order = append(order, "resumed-runtime-jobs")
+		}
+	}
+
+	func() {
+		defer func() {
+			if recovered := recover(); recovered != "runtime jobs failed after microtask" {
+				t.Fatalf("panic = %v, want runtime jobs failed after microtask", recovered)
+			}
+		}()
+		if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+			t.Fatalf("first checkpoint error = %v", err)
+		}
+	}()
+	if len(loop.microtasks) != 1 || len(order) != 3 {
+		t.Fatalf("after Runtime Jobs panic: microtasks=%d order=%v, want one pending microtask and three completed callbacks", len(loop.microtasks), order)
+	}
+	if order[0] != "initial-runtime-jobs" || order[1] != "first-microtask" || order[2] != "panicking-runtime-jobs" {
+		t.Fatalf("callback order before recovery = %v, want [initial-runtime-jobs first-microtask panicking-runtime-jobs]", order)
+	}
+
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("second checkpoint error = %v", err)
+	}
+	if len(loop.microtasks) != 0 {
+		t.Fatalf("microtasks after recovery = %d, want 0", len(loop.microtasks))
+	}
+	want := []string{
+		"initial-runtime-jobs",
+		"first-microtask",
+		"panicking-runtime-jobs",
+		"resumed-runtime-jobs",
+		"second-microtask",
+		"resumed-runtime-jobs",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("callback order after recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("callback order after recovery = %v, want %v", order, want)
+		}
+	}
+}
