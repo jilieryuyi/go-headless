@@ -36688,7 +36688,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 				if item.kind == "reentrant-panic" {
 					firstDiscard.Add(1)
 				}
-				item.discard(err)
+				item.discard(discardErr)
 			},
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
