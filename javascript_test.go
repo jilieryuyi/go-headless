@@ -3160,3 +3160,55 @@ func TestBrowserEventLoopCanceledWaiterPreservesPendingWakeForPeer(t *testing.T)
 		loop.close()
 	}
 }
+
+func TestBrowserEventLoopConcurrentRuntimeNotificationsAfterClose(t *testing.T) {
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		loop.notifyRuntimeJobs()
+
+		loop.wakeMu.Lock()
+		wake := loop.wake
+		loop.wakeMu.Unlock()
+		if wake == nil {
+			t.Fatalf("iteration %d: notify did not initialize wake channel", iteration)
+		}
+
+		start := make(chan struct{})
+		var workers sync.WaitGroup
+		for worker := 0; worker < 8; worker++ {
+			workers.Add(1)
+			go func() {
+				defer workers.Done()
+				<-start
+				for notification := 0; notification < 64; notification++ {
+					loop.notifyRuntimeJobs()
+				}
+			}()
+		}
+		close(start)
+		loop.close()
+		workers.Wait()
+
+		select {
+		case _, open := <-wake:
+			if open {
+				// The buffered notification may remain queued, but the next
+				// receive must observe the closed channel.
+				select {
+				case _, stillOpen := <-wake:
+					if stillOpen {
+						t.Fatalf("iteration %d: wake channel remained open after close", iteration)
+					}
+				case <-time.After(time.Second):
+					t.Fatalf("iteration %d: wake channel did not close", iteration)
+				}
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: wake channel did not close", iteration)
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+			t.Fatalf("iteration %d: wait after close error = %v, want closed-loop error", iteration, err)
+		}
+	}
+}
