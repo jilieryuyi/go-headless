@@ -5566,6 +5566,31 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	}
 }
 
+func TestDispatchLifecycleEventRejectsInvalidTargetWithoutChangingReadyState(t *testing.T) {
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body"}
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "invalid-lifecycle-target-test")
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 38)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	defer session.owner.close()
+
+	if got := session.bridge.readyState; got != "loading" {
+		t.Fatalf("initial Document.readyState = %q, want loading", got)
+	}
+	err = session.dispatchLifecycleEvent(context.Background(), "worker", "load", "complete")
+	if err == nil {
+		t.Fatal("dispatchLifecycleEvent with unsupported target succeeded")
+	}
+	if got := session.bridge.readyState; got != "loading" {
+		t.Fatalf("Document.readyState after rejected lifecycle target = %q, want loading", got)
+	}
+}
+
 func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	script := newScriptTextNode(`
 		if (document.readyState !== "loading") throw new Error("initial readyState must be loading");
