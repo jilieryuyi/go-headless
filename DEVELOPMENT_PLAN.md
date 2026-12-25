@@ -8868,10 +8868,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3082 — Audit Page.Close cancellation coverage for CSS font resource requests (2026-12-25)
 
-- [ ] Trace whether the current CSS parser/resource pipeline initiates `@font-face` font fetches during main Frame navigation, and identify the owning cancellation context.
-- [ ] Compare existing Page.Close cancellation coverage for images, stylesheets, imports, scripts, and other actually supported CSS resources.
-- [ ] If font requests are supported, add one redirected main-Frame font cancellation regression beside the related tests in the existing `page_test.go`; do not create a new test file.
-- [ ] Assert request cancellation and navigation termination without changing the committed Page Document/URL or leaking the committed Runtime owner.
-- [ ] Run the focused regression repeatedly and record the user's local full-suite result for the final tree. Ignore all CI results.
+- [x] Trace resource discovery in `page_pipeline.go`: `ResourceKindFont` exists as a classification, but the current document discovery walk does not enqueue `@font-face` resources or initiate font fetches.
+- [x] Compare the current discovery path: linked stylesheets, classic/module scripts, and `<img>` resources are discovered; CSS background images are collected separately. No font-fetch path exists to exercise in a Page.Close regression.
+- [x] Do not add a speculative font cancellation test: the current pipeline does not fetch CSS fonts, so such a test would not reach a real request.
+- [x] Record the implementation boundary: no production code or test changes are warranted for unsupported font fetching.
+- [x] No focused test is applicable. User reports `go test ./... -json -timeout=300s` passing on the current `main` tree; ignore all CI results.
 
-**Progress:** 0%. Audit not started; implementation is conditional on confirming that the current pipeline actually fetches CSS font resources.
+**Progress:** 100%. Audit complete. CSS font resources are not currently fetched by the document/resource discovery pipeline; no speculative test or production change was added.
+
+
+## Stage 3083 — Audit Page.Close cancellation coverage for media resource requests (2026-12-25)
+
+- [ ] Trace whether the document/resource discovery pipeline initiates audio/video media fetches and identify their cancellation owner.
+- [ ] Compare any supported media fetch path with Page.Close cancellation behavior for document, script, image, stylesheet, and CSS background resources.
+- [ ] Add a redirected main-Frame media cancellation regression to the existing `page_test.go` only if an actual media request path exists; do not create a new test file.
+- [ ] If no media fetch path exists, record the boundary and avoid speculative tests or unrelated implementation expansion.
+- [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
