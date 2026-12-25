@@ -4488,7 +4488,7 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 	if got := runtime.Get("errorMessage").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error message = %q", got) }
 	if got := runtime.Get("errorFilename").String(); got != "" { t.Fatalf("error filename = %q, want empty", got) }
 	if got := runtime.Get("errorLine").ToInteger(); got <= 0 { t.Fatalf("error line = %d, want a positive source line for the queued callback", got) }
-	if got := runtime.Get("errorColumn").ToInteger(); got != 0 { t.Fatalf("error column = %d, want 0", got) }
+	if got := runtime.Get("errorColumn").ToInteger(); got <= 0 { t.Fatalf("error column = %d, want a positive source column for the queued callback", got) }
 	if got := runtime.Get("errorValue").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error value = %q", got) }
 	if len(loop.pendingScriptErrors) != 0 { t.Fatalf("pending script errors = %d, want 0", len(loop.pendingScriptErrors)) }
 	if len(loop.reportedErrors) != 1 || !strings.Contains(loop.reportedErrors[0].Error(), "error listener failure") {
