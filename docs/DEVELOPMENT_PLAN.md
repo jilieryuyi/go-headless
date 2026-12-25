@@ -1433,3 +1433,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `15cf76a8` adds `TestNavigateMediaObserverErrorHandlerPanicPreservesCommittedState`. The test locks down the panic boundary after an observer panic has been reported: a panic raised by `OnRequestError` itself remains visible to the caller, and the incomplete media candidate must not replace the previously committed Document, URL, or resource snapshot. The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this error-handler-panic regression. CI is excluded.
+
+
+## Stage 3668 — Isolate request snapshots across error observers
+
+- [x] Trigger a media `OnRequest` panic and register multiple `OnRequestError` observers.
+- [x] Mutate the request URL and headers in the first error observer.
+- [x] Assert the next error observer receives the original request metadata and the same panic diagnostic.
+- [x] Assert navigation continues and each observer runs exactly once.
+- [ ] Run the focused error-observer isolation regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `5243a996` adds `TestNavigateMediaObserverErrorHandlersReceiveIndependentRequestSnapshots`. It verifies that each `OnRequestError` callback receives an independent request metadata snapshot: mutations made by an earlier error observer must not leak into later observers. The test also checks panic diagnostic delivery, exact callback counts, and successful media navigation. The user's full-suite pass predates this new regression. Local validation is pending; CI is excluded.
