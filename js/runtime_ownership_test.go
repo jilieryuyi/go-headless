@@ -443,3 +443,41 @@ func TestRuntimeJobQueueNotifierCanEnqueueAfterSelfDetachment(t *testing.T) {
 		t.Fatalf("detached notifier callback count after later enqueue = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic verifies that a
+// panicking completion does not discard the rest of its detached batch.
+func TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "panic")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "new")
+		})
+		panic("async completion failed")
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "pending")
+	})
+
+	var recovered any
+	func() {
+		defer func() {
+			recovered = recover()
+		}()
+		runtime.RunJobs()
+	}()
+	if recovered != "async completion failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "async completion failed")
+	}
+	if len(order) != 1 || order[0] != "panic" {
+		t.Fatalf("jobs executed before panic = %v, want [panic]", order)
+	}
+
+	runtime.RunJobs()
+	if len(order) != 3 || order[0] != "panic" || order[1] != "pending" || order[2] != "new" {
+		t.Fatalf("job execution order after recovery = %v, want [panic pending new]", order)
+	}
+}
