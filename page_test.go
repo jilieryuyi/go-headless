@@ -36234,7 +36234,9 @@ func TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcce
 			results <- publishResult{id: id, err: owner.enqueueHostCompletion(makeCompletion(id))}
 		}()
 	}
+	cancelDone := make(chan struct{})
 	go func() {
+		defer close(cancelDone)
 		<-start
 		cancel()
 	}()
@@ -36253,6 +36255,7 @@ func TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcce
 		}
 	}
 	producerWG.Wait()
+	<-cancelDone
 	if ctx.Err() == nil {
 		t.Fatal("parent context cancellation was not published")
 	}
