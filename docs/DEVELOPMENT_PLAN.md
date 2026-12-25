@@ -1127,8 +1127,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert completion publication is rejected after shutdown.
 - [ ] Run focused and full local Go tests against the exact change.
 
-**Status:** IN_PROGRESS — REGRESSION EXTENDED, LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit a7eee10 extends the existing `TestPageCloseDiscardsFetchedChildAsyncScriptBeforeExecution` in `page_test.go`. While the child Runtime is blocked in DOMContentLoaded, the test queues a host completion, then closes the Page. It verifies the queued completion is discarded with `errPageRuntimeOwnerClosed`, never applied, the owner goroutine's `done` channel is closed before Close returns, and further completion enqueue attempts are rejected. The first local run exposed an overly strict expectation that a child navigation whose Document had already committed must return `context.Canceled`; the implementation intentionally returns nil when post-commit lifecycle work is interrupted because the Frame is no longer active. Commit 7baf947 corrects the test to accept either successful post-commit retirement or a cancellation/owner-closed error, while retaining the timeout and all shutdown assertions. A subsequent user-reported failure still prints the former `want cancellation` diagnostic at the same test, which does not match the current `main` source: the assertion in commit 7baf947 now accepts nil post-commit retirement and reports `want successful retirement or cancellation`. A source audit of the complete current `page_test.go` finds no such old diagnostic in this test. This strongly indicates the failing local test was run from a checkout that does not contain 7baf947 (or from a different worktree/branch); no production-code change is justified by that stale diagnostic. Before another test run, synchronize the local `main` checkout to the recorded HEAD and verify the test source contains the updated assertion. The corrected regression still requires focused and full local execution. CI is excluded.
+**Progress:** Commit a7eee10 extends the existing `TestPageCloseDiscardsFetchedChildAsyncScriptBeforeExecution` in `page_test.go`. While the child Runtime is blocked in DOMContentLoaded, the test queues a host completion, then closes the Page. It verifies the queued completion is discarded with `errPageRuntimeOwnerClosed`, never applied, the owner goroutine's `done` channel is closed before Close returns, and further completion enqueue attempts are rejected. The initial assertion incorrectly required a committed child navigation to return `context.Canceled`; commit 7baf947 corrected it to accept successful post-commit Frame retirement (`nil`) or a cancellation/owner-closed error. A subsequent report still contained the old diagnostic, and source inspection confirmed that report came from a checkout without the corrected assertion. The user has now reported that `go test ./... -json -timeout=300s` passes against the synchronized current `main` state, validating Stage 3644. CI is excluded.
 
 **Acceptance:** Page.Close fully stops every child Runtime owner and drains all queued host completions through their discard callbacks; no completion can be published after shutdown.
+
+## Stage 3645 — Drain pending completions across nested child Runtime owners
+
+- [x] Extend Page.Close completion-drain coverage from one child Frame to multiple nested child Frame Runtime owners.
+- [x] Queue a distinct host completion on both child and grandchild Runtime owners before Page.Close.
+- [x] Assert each completion is discarded with the owner-closed error, neither is applied, both owners stop before Page.Close returns, and both Frames detach.
+- [ ] Run the focused regression and full local Go test suite against the exact change.
+
+**Status:** IN_PROGRESS — NESTED-FRAME REGRESSION ADDED, LOCAL VALIDATION PENDING
+
+**Progress:** Commits b478eaa and 3baf8c7 add `TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime` to the existing `page_test.go` module. The test creates a child and grandchild Frame with committed Runtime owners, queues one completion on each owner, closes the Page, and verifies both queues drain through discard callbacks, neither apply callback runs, both owner goroutines have exited before Close returns, and both Frames are detached. Production shutdown code was not changed; this stage extends regression coverage for the existing recursive teardown path. The exact new test and full suite still require local execution. CI is excluded.
+
+**Acceptance:** Page.Close drains pending host completions from every nested child Runtime owner before returning, without applying stale completions.
