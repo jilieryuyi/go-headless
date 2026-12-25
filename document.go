@@ -1057,13 +1057,29 @@ func (e *Element) SetInnerHTML(markup string) error {
 	if err != nil {
 		return err
 	}
+	var replacement bytes.Buffer
+	for _, child := range fragment {
+		if err := xhtml.Render(&replacement, child); err != nil {
+			return err
+		}
+	}
+	current, err := e.InnerHTML()
+	if err != nil {
+		return err
+	}
+	changed := current != replacement.String()
+	// Assigning innerHTML always installs the newly parsed nodes, even when
+	// their serialization is equivalent. Only notify rendering observers when
+	// the serialized content actually changes.
 	for e.node.FirstChild != nil {
 		e.node.RemoveChild(e.node.FirstChild)
 	}
 	for _, child := range fragment {
 		e.node.AppendChild(child)
 	}
-	e.notifyChange()
+	if changed {
+		e.notifyChange()
+	}
 	return nil
 }
 
