@@ -31519,3 +31519,47 @@ func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 		})
 	}
 }
+
+
+func TestReinsertedStylesheetSubtreeUsesCurrentInlineContent(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="container"><style id="inline">#target { color: red; }</style></div><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	container := doc.GetElementByID("container")
+	inline := doc.GetElementByID("inline")
+	body := doc.GetElementByID("target")
+	if container == nil || inline == nil || body == nil {
+		t.Fatal("stylesheet subtree or target was not parsed")
+	}
+	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	if err := container.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	if err := inline.SetTextContent("#target { color: blue; }"); err != nil {
+		t.Fatal(err)
+	}
+	parent := doc.GetElementByID("target")
+	if parent == nil {
+		t.Fatal("target element disappeared")
+	}
+	// Reinsert into the live document through the body element.
+	bodyNode := parent.node.Parent
+	if bodyNode == nil {
+		t.Fatal("target has no body parent")
+	}
+	bodyElement := doc.elementForNode(bodyNode)
+	if bodyElement == nil {
+		t.Fatal("body element wrapper is unavailable")
+	}
+	if err := bodyElement.AppendChild(container); err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("reinserted stylesheet color = %q, want blue", got)
+	}
+}
