@@ -20896,7 +20896,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert reinsertion creates a new Frame generation and a fresh live Go WindowProxy while preserving the canonical owner Element wrapper.
 - [x] Repeat the Go WindowProxy generation and retirement assertions for three subsequent remove/reinsert cycles.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `69c2437`. Ignore CI.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `6898760`. Ignore CI.
 - [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) when a local checkout is available.
 
 **Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `69c2437` strengthens the existing iframe removal/reinsertion regression with Go WindowProxy lifecycle checks. The user reports the full suite passes; focused repetition remains pending. No production code or new test file was added.
@@ -20908,8 +20907,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Retain every historical Go WindowProxy during repeated iframe remove/reinsert cycles so allocator reuse cannot create a false distinction.
 - [x] Compare each new generation's live WindowProxy against every prior generation, not only the immediately preceding one.
 - [x] Keep the existing checks that each retired proxy is closed and each detached Frame returns no live proxy.
-- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `6898760`. Ignore CI.
+- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `6898760` adds cross-generation WindowProxy uniqueness assertions to the existing lifecycle regression. No production code or new test file was added.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `6898760` adds cross-generation WindowProxy uniqueness assertions to the existing lifecycle regression. The user reports the full suite passes; focused repetition remains pending. No production code or new test file was added.
 
 **Acceptance:** No newly attached iframe generation can reuse any WindowProxy retained from an earlier, retired generation.
+
+
+## Stage 3319 — Retire all descendant WindowProxy generations when an ancestor iframe is removed
+
+- [x] Build a three-level descendant iframe subtree and commit a Document in each nested Frame.
+- [x] Retain each descendant Frame's Go WindowProxy and committed Document before removing the outer iframe owner.
+- [x] Assert ancestor removal detaches every descendant Frame, clears parent links, closes every retained WindowProxy, and makes each detached Frame return nil from `WindowProxy()`.
+- [x] Assert the last committed Document snapshot remains available on every detached descendant Frame.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+
+**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `4a603d2` adds descendant WindowProxy retirement coverage to `page_test.go`; no production code or new test file was added.
+
+**Acceptance:** Removing one ancestor iframe retires the entire descendant browsing-context subtree without leaving any live Go WindowProxy or discarding committed Document snapshots.
