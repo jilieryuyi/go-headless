@@ -24252,11 +24252,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Commit a newer main-frame navigation while the old candidate remains blocked.
 - [x] Release the old processor and verify the superseded candidate cannot replace the newer Document, URL, or session-history entry.
 - [ ] Run `go test ./... -run '^TestSupersededMainFrameCandidateCannotCommitAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression.
 - [ ] Run focused navigation supersession/stylesheet commit-boundary tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** VALIDATION PARTIAL
 
-**Progress:** 75%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The test requires a newer navigation to remain authoritative when the old stylesheet processor returns success after cancellation. No local execution is claimed in this environment. CI results are excluded.
+**Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The user reports the complete local Go suite passes after this regression was added. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A superseded main-frame candidate must not commit after a stylesheet processor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
