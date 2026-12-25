@@ -31769,6 +31769,47 @@ func TestMutatingStylesheetElementsInvalidatesParsedRules(t *testing.T) {
 }
 
 
+func TestStylesheetCacheRefreshClearsStaleBaseURL(t *testing.T) {
+	baseURL, err := url.Parse("https://example.test/old/theme.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, setter := range []struct {
+		name string
+		set  func(*Document, *xhtml.Node, *url.URL)
+	}{
+		{name: "parsed", set: func(doc *Document, node *xhtml.Node, base *url.URL) {
+			doc.setParsedStylesheet(node, nil, base)
+		}},
+		{name: "external", set: func(doc *Document, node *xhtml.Node, base *url.URL) {
+			doc.setExternalStylesheet(node, "body { color: red; }", nil, base)
+		}},
+	} {
+		t.Run(setter.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style id="sheet"></style></head><body></body></html>`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			node := doc.GetElementByID("sheet").node
+			setter.set(doc, node, baseURL)
+			doc.resourceMu.RLock()
+			cached := doc.stylesheetBaseURLs[node]
+			doc.resourceMu.RUnlock()
+			if cached == nil || cached.String() != baseURL.String() {
+				t.Fatalf("initial base URL cache = %v, want %q", cached, baseURL)
+			}
+
+			setter.set(doc, node, nil)
+			doc.resourceMu.RLock()
+			cached = doc.stylesheetBaseURLs[node]
+			doc.resourceMu.RUnlock()
+			if cached != nil {
+				t.Errorf("base URL cache after refresh without base URL = %q, want absent", cached)
+			}
+		})
+	}
+}
+
 func TestChangingStylesheetLinkRelInvalidatesCachedResources(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><link id="external" rel="stylesheet" href="theme.css"></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
