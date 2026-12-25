@@ -21528,3 +21528,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Commit `4e3140f` adds the reentrant handled-flush shutdown regression. The user reports that the complete local Go test suite passed on the current `main` revision containing this test. This is user-reported verification; this session could not independently execute Go tests because the repository is not mounted locally and the GitHub host is unreachable from the shell. The focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** Closing during a guarded handled-transition flush stops subsequent dispatch, clears detached and pending handled-transition references and lifecycle state, and leaves the recursion guard reset after unwinding. The user-reported full suite passes; focused repeated validation remains pending.
+
+## Stage 3368 — Verify task-turn FIFO and microtask checkpoint quiescence
+
+- [x] Add `TestBrowserEventLoopPreservesTaskTurnsAndMicrotaskQuiescence` to the existing `javascript_test.go`.
+- [x] Verify a task queued by a running task is deferred until a later event-loop turn.
+- [x] Verify microtasks queued during a checkpoint drain to quiescence before the next task.
+- [x] Verify a task queued by a microtask is deferred and preserves FIFO order behind already queued tasks.
+- [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
+
+**Progress:** 50%. Commit `804b957` adds the scheduler regression to the existing JavaScript module test file. The user reported that the full suite passed before this test was added; this does not verify the new regression. This session cannot independently run Go tests because no local repository checkout is available. The focused repeated run and post-change full-suite validation remain pending.
+
+**Acceptance:** Each task runs in its own turn; microtasks recursively queued during a checkpoint drain before the next task; tasks queued by either tasks or microtasks remain FIFO-ordered for later turns. Focused repeated and full local Go tests pass.
