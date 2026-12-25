@@ -1037,15 +1037,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3638 — Cover resource cleanup across DOM mutation entry points
 
-- [x] Extend the resource-retirement audit beyond direct subtree removal to RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
-- [x] Add table-driven regressions in the existing document_test.go; keep the cases grouped in one module test.
-- [x] Verify image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL entries are all released for removed descendants.
-- [x] Add table-driven regressions in the existing document_test.go for RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
-- [x] Ensure image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL resources are attached to nodes actually removed by each operation.
-- [ ] Re-run focused and full local Go tests against the corrected regression.
+- [x] Cover RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML in one table-driven regression in document_test.go.
+- [x] Verify image and stylesheet resources owned by removed descendants are invalidated.
+- [x] Verify background-image resources owned by removed descendants are invalidated.
+- [x] Verify background-image resources owned by a retained container survive SetTextContent and SetInnerHTML, but are released when that container itself is removed or replaced.
+- [ ] Re-run focused and full local Go tests against the latest regression.
 
-**Status:** IN PROGRESS — TEST FIX COMMITTED, VALIDATION PENDING
+**Status:** IN PROGRESS — RESOURCE OWNERSHIP REGRESSION COMMITTED, VALIDATION PENDING
 
-**Progress:** The reported failure was caused by the test fixture, not the resource invalidation implementation. It registered the background-image resource on the container element itself, then expected SetTextContent and SetInnerHTML to delete it even though those operations retain the container and replace only its children. The fixture now registers the background-image resource on the descendant image element, which is removed in all four mutation cases. This preserves the intended assertion without changing production semantics. Commit b034b6b contains the correction. The latest reported full-suite result includes the fixture defect, so it cannot validate the corrected test. CI is excluded.
+**Progress:** The initial failing fixture registered a background-image resource on the container, although SetTextContent and SetInnerHTML retain that container. Commit b034b6b moved the removed-descendant resource to the image element. A further refinement in commit 67db9ca deliberately seeds both owners and asserts the distinction: resources on removed descendants are cleared, while a resource owned by the retained container remains for the two child-replacement operations and is cleared when the container itself is removed or replaced. This tests the intended ownership semantics rather than merely forcing the cache count to zero. The user-reported failure predates these latest changes and cannot validate them. CI is excluded.
 
 **Acceptance:** Every supported DOM mutation path that removes a subtree invalidates cached image and stylesheet resources for removed descendants, without leaving stale resource-map entries.
