@@ -23874,10 +23874,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression in the existing `page_pipeline_test.go` module test file where the very first body chunk exceeds the per-response limit.
 - [x] Assert the fetch returns `errResourceBudgetExceeded`, publishes no partial response, closes the body, and charges neither the resource-class nor navigation budget.
 - [ ] Run the focused first-chunk regression repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after this test addition.
+- [x] Run `go test ./... -json -timeout=300s` after this test addition; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `890ff43` adds explicit coverage for the initial-read oversize boundary, complementing Stage 3536's accepted-prefix-then-oversize scenario. This verifies that a response rejected before any bytes are retained does not consume either level of resource budget and still closes the body. The user reports the complete Go suite passes after this test was added. The focused `-count=100` run remains outstanding, and no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A first chunk of five bytes with a four-byte per-response limit must fail with `errResourceBudgetExceeded`, return no response, close the response body, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3538 — Preserve response-size error precedence when a read returns data and an error together
+
+- [x] Reuse the existing partial-data-plus-read-error body fixture in `page_pipeline_test.go`.
+- [x] Add a regression where the returned data exceeds the per-response limit in the same Read call that reports a non-EOF error.
+- [x] Assert the size-limit error takes precedence, the partial response is not published, the body is closed, and neither budget is charged for the rejected chunk.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `890ff43` adds explicit coverage for the initial-read oversize boundary, complementing Stage 3536's accepted-prefix-then-oversize scenario. This verifies that a response rejected before any bytes are retained does not consume either level of resource budget and still closes the body. The user reports the full Go suite passed before this test addition; this revision has not yet been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `a64abb1` adds coverage for the simultaneous data-and-error Read contract. The loader must reject the chunk on the per-response size limit before considering the reader's accompanying error, without charging rejected bytes. The user reports the full suite passed after the preceding Stage 3537 change; this new regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A first chunk of five bytes with a four-byte per-response limit must fail with `errResourceBudgetExceeded`, return no response, close the response body, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A body read that yields seven bytes and a non-EOF error under a four-byte response limit must return `errResourceBudgetExceeded`, no response, and a closed body, with zero usage in child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
