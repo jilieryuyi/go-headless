@@ -8850,6 +8850,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapshot` beside related Page.Close navigation tests in the existing `page_test.go`; no new test file.
 - [x] Block the final redirected stylesheet endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the committed Page Document/URL, and retirement/clearing of its Runtime owner.
 - [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapshot$' -count=25 -timeout=300s`).
-- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3080 change and record the local result. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing after this Stage 3080 change; record as user-reported local validation. Ignore all CI results.
 
-**Progress:** 50%. The redirected main Frame stylesheet cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
+**Progress:** 75%. The redirected main Frame stylesheet cancellation regression is committed and included in the user-reported passing full suite. Focused `-count=25` repetition remains pending.
