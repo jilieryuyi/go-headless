@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	timepkg "time"
+	"time"
 
 	js "github.com/jilieryuyi/go-headless/js"
 )
@@ -2733,7 +2733,7 @@ func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
 
 	// Wait until the goroutine has initialized the channel and is about to
 	// block, so this exercises close waking an established waiter.
-	deadline := timepkg.Now().Add(timepkg.Second)
+	deadline := time.Now().Add(time.Second)
 	for {
 		loop.wakeMu.Lock()
 		ready := loop.wake != nil
@@ -2741,10 +2741,10 @@ func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
 		if ready {
 			break
 		}
-		if timepkg.Now().After(deadline) {
+		if time.Now().After(deadline) {
 			t.Fatal("waitForRuntimeJobs did not initialize its wake channel")
 		}
-		timepkg.Sleep(timepkg.Millisecond)
+		time.Sleep(time.Millisecond)
 	}
 
 	loop.close()
@@ -2753,7 +2753,7 @@ func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "event loop is closed") {
 			t.Fatalf("waitForRuntimeJobs error = %v, want closed EventLoop error", err)
 		}
-	case <-timepkg.After(timepkg.Second):
+	case <-time.After(time.Second):
 		t.Fatal("waitForRuntimeJobs did not wake after EventLoop close")
 	}
 }
@@ -2785,7 +2785,7 @@ func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *
 
 	// Synchronize on channel initialization before canceling so the test
 	// exercises the blocking select rather than the pre-canceled fast path.
-	deadline := timepkg.Now().Add(timepkg.Second)
+	deadline := time.Now().Add(time.Second)
 	for {
 		loop.wakeMu.Lock()
 		ready := loop.wake != nil
@@ -2793,11 +2793,11 @@ func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *
 		if ready {
 			break
 		}
-		if timepkg.Now().After(deadline) {
+		if time.Now().After(deadline) {
 			cancel()
 			t.Fatal("waitForRuntimeJobs did not initialize its wake channel")
 		}
-		timepkg.Sleep(timepkg.Millisecond)
+		time.Sleep(time.Millisecond)
 	}
 
 	cancel()
@@ -2806,7 +2806,7 @@ func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *
 		if err != context.Canceled {
 			t.Fatalf("waitForRuntimeJobs error = %v, want context.Canceled", err)
 		}
-	case <-timepkg.After(timepkg.Second):
+	case <-time.After(time.Second):
 		t.Fatal("blocked waitForRuntimeJobs did not return after context cancellation")
 	}
 
@@ -2825,18 +2825,18 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 		result := make(chan error, 1)
 		go func() { result <- loop.waitForRuntimeJobs(ctx) }()
 
-		deadline := timepkg.Now().Add(timepkg.Second)
+		deadline := time.Now().Add(time.Second)
 		for {
 			loop.wakeMu.Lock()
 			ready := loop.wake != nil
 			loop.wakeMu.Unlock()
 			if ready { break }
-			if timepkg.Now().After(deadline) {
+			if time.Now().After(deadline) {
 				cancel()
 				loop.close()
 				t.Fatalf("iteration %d: waiter did not initialize wake channel", i)
 			}
-			timepkg.Sleep(timepkg.Millisecond)
+			time.Sleep(time.Millisecond)
 		}
 
 		start := make(chan struct{})
@@ -2849,7 +2849,7 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 			if err != context.Canceled && (err == nil || !strings.Contains(err.Error(), "event loop is closed")) {
 				t.Fatalf("iteration %d: waitForRuntimeJobs error = %v, want cancellation or closed-loop error", i, err)
 			}
-		case <-timepkg.After(timepkg.Second):
+		case <-time.After(time.Second):
 			cancel()
 			loop.close()
 			t.Fatalf("iteration %d: waiter did not return after cancellation and close", i)
