@@ -20037,3 +20037,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed `go test ./... -json -timeout=300s` passes with the new ordering regression. The test releases the later-discovered image request first, then the earlier request, and verifies `Page.ResourceErrors()` remains in discovery order while preserving each original cause through `errors.Is`. The production batch implementation already indexes results by request position; this regression locks that diagnostic-order contract at the Page integration boundary. No CI result was used.
 
 **Acceptance:** Concurrent completion timing cannot reorder committed Page resource diagnostics; their order remains the resource discovery/request order.
+---
+
+## Stage 3255 — Verify main-Frame resource-error value identity
+
+- [x] Extend the custom-fetcher cause-identity regression to read the same committed error through `Page.ResourceErrors()` and the main `Frame.ResourceErrors()` delegation path.
+- [x] Assert the main Frame returns the identical published wrapper and retains `errors.Is` compatibility with the original fetcher cause.
+- [ ] Run the focused identity regression and full `go test ./... -json -timeout=300s`; record the user's actual result. Ignore CI.
+
+**Status:** IN PROGRESS (67%). The Page-level regression now also verifies that the main Frame accessor delegates without wrapping, replacing, or otherwise changing the published error interface value. Caller-owned slice isolation assertions remain in place.
+
+**Acceptance:** Page and main Frame accessors expose independent slice storage while preserving the identity and unwrap behavior of the same committed error values.
