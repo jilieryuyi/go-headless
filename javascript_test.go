@@ -4445,6 +4445,28 @@ func TestQueueMicrotaskExceptionDoesNotStopFollowingJobs(t *testing.T) {
 }
 
 
+// Stage 3596: queueMicrotask callbacks share FIFO order with Promise reactions.
+func TestQueueMicrotaskPreservesFIFOWithPromiseReactions(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.jobOrder = [];
+		queueMicrotask(() => jobOrder.push("microtask-1"));
+		Promise.resolve().then(() => jobOrder.push("promise"));
+		queueMicrotask(() => jobOrder.push("microtask-2"));
+		globalThis.jobOrderResult = jobOrder.join(",");
+	`); err != nil {
+		t.Fatalf("schedule jobs: %v", err)
+	}
+	if got := runtime.Get("jobOrderResult").String(); got != "microtask-1,promise,microtask-2" {
+		t.Fatalf("runtime job order = %q, want microtask-1,promise,microtask-2", got)
+	}
+}
+
+
 // Stage 3594: Window error listeners may enqueue microtasks without
 // disturbing the FIFO order of jobs already queued at the checkpoint.
 func TestQueueMicrotaskErrorListenerEnqueuesMicrotaskAfterExistingJobs(t *testing.T) {
