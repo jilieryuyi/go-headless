@@ -187,6 +187,35 @@ func (body *closeTrackingResourceBody) Close() error {
 	return nil
 }
 
+func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) {
+	uncommittedBody := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
+	uncommitted := &navigationCandidate{
+		loadedResources: []*ResourceResponse{{Response: &http.Response{Body: uncommittedBody}}},
+	}
+	uncommitted.close()
+	if uncommittedBody.closeCalls != 1 {
+		t.Errorf("uncommitted response Body Close calls = %d, want 1", uncommittedBody.closeCalls)
+	}
+	if len(uncommitted.loadedResources) != 0 {
+		t.Errorf("abandoned candidate retained %d resources after close, want 0", len(uncommitted.loadedResources))
+	}
+
+	committedBody := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
+	committed := &navigationCandidate{
+		loadedResources: []*ResourceResponse{{Response: &http.Response{Body: committedBody}}},
+	}
+	if err := committed.progress.advance(NavigationPhaseCommitted); err != nil {
+		t.Fatalf("advance candidate to committed: %v", err)
+	}
+	committed.close()
+	if committedBody.closeCalls != 0 {
+		t.Errorf("committed response Body Close calls = %d, want 0", committedBody.closeCalls)
+	}
+	if len(committed.loadedResources) != 1 {
+		t.Errorf("committed candidate resources = %d, want retained resource", len(committed.loadedResources))
+	}
+}
+
 func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
 	for _, test := range []struct {
 		name string
