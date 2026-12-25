@@ -20801,3 +20801,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the focused sibling lifecycle regression and full suite.
 
 **Validation note:** The latest user report still showed the former `insertBefore` expression, while the current `main` already contained `appendChild`. Inspection also found that the first API correction had left the Element identity assertion in the old order. This follow-up is committed as `bfcddca`; validation remains pending.
+
+### Stage 3311 follow-up — Exercise repeated same-Document moves
+
+- [x] Extend `TestIframeMoveWithinDocumentPreservesFrameGeneration` with three additional alternating moves between the original containers.
+- [x] After each move, verify the same open JavaScript WindowProxy, unchanged Go Frame pointer, attached state, parent Frame, and canonical owner Element.
+- [ ] Run the focused move regression repeatedly and the full suite against the latest commit.
+
+**Validation note:** Repeated move coverage is committed as `74d686b`. No production code or additional test files were changed; local validation remains pending.
