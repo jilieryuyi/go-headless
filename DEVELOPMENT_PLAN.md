@@ -19761,11 +19761,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3234 — Audit committed resource snapshot lifetime
 
-- [ ] Trace the ownership and documented lifetime of resources returned by `Page.Resources()` across navigation replacement and `Page.Close()`.
-- [ ] Determine whether retained response-body readers are intentionally caller-owned snapshots or Page-owned resources, and identify any contract mismatch.
-- [ ] Add focused regression coverage or clarify the API contract only if the audit establishes a concrete gap.
+- [x] Trace the ownership and documented lifetime of resources returned by `Page.Resources()` across navigation replacement and `Page.Close()`.
+- [x] Determine that committed resource response readers remain part of the exposed read-only snapshot and must not be closed as abandoned candidate resources.
+- [x] Add regression coverage to the existing `page_test.go` proving a committed response-body reader remains readable after `Page.Close()`.
 - [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Initial inspection confirms `Page.Resources()` returns a copied slice containing shared response pointers and documents them as read-only. The lifetime of those snapshots relative to later navigations and Page shutdown needs a deliberate ownership audit before changing cleanup behavior.
+**Status:** IN_PROGRESS (75%). The audit confirms that Page accessors retain committed resource snapshots, including after shutdown; closing these readers during candidate cleanup would invalidate public snapshot data. A regression assertion now verifies the committed `Response.Body` remains attached and readable after `Page.Close()`. Local validation is pending.
 
 **Acceptance:** The lifetime and ownership of committed resource snapshots are explicit and tested; no cleanup change invalidates a response snapshot still exposed through the public API.
