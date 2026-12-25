@@ -23425,3 +23425,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. Added `TestPageRuntimeOwnerCleanupRequestContextCancellationWinsConcurrentShutdown` to the existing `page_test.go` in commit `a487a8a`. The test orders parent cancellation and concurrent explicit Close before a cleanup callback re-enters the owner with an already-expired request deadline. It asserts request-context `context.DeadlineExceeded` precedence, no callback execution, exactly-once cleanup, and Close waiting for owner completion. Local focused repetition and the full local Go suite remain outstanding; no CI result is used.
 
 **Acceptance:** A request context that is already expired when cleanup re-enters the owner must retain `context.DeadlineExceeded` even when parent cancellation and explicit Close have both occurred. The request callback must not run, cleanup must remain exactly once, Close must wait for shutdown, and focused repetition plus the full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3508 — Preserve request cancellation that occurs during blocked cleanup
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Begin parent-cancellation cleanup and block the cleanup callback before request reentry.
+- [x] Publish concurrent explicit Close, then cancel the separate request context while cleanup remains blocked.
+- [x] Verify the cleanup reentrant request returns the request context's `context.Canceled`, without executing its callback.
+- [x] Verify cleanup executes exactly once and Close waits for owner shutdown.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 65%. Added `TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence` to the existing `page_test.go` in commit `0e3a171`. Unlike Stage 3507's already-expired context, this regression cancels the request context only after parent-cancellation cleanup has started and a concurrent explicit Close has published shutdown. It then releases cleanup to re-enter the owner and asserts request cancellation precedence, no callback execution, exactly-once cleanup, and Close waiting for shutdown. Focused repetition and the full local Go suite remain outstanding. No CI result is used.
+
+**Acceptance:** Request-context cancellation that occurs during blocked parent-cancellation cleanup must remain the error returned by a later cleanup reentrant request, even after explicit Close publishes shutdown. The callback must not execute, cleanup must run once, Close must wait for owner completion, and focused repetition plus the full local Go suite must pass. CI results are excluded.
