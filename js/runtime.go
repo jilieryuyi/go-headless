@@ -203,6 +203,10 @@ type Runtime struct {
 
 	jobQueue []func()
 
+	// runJobsRunning is owner-goroutine-only and prevents nested drains from
+	// bypassing the detached batch currently being executed.
+	runJobsRunning bool
+
 	asyncJobsMu      sync.Mutex
 	asyncJobs        []func()
 	jobQueueNotifier func()
