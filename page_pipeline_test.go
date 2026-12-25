@@ -16098,3 +16098,71 @@ func TestCloneCertificateSnapshotDetachesOIDCollections(t *testing.T) {
 		t.Fatalf("certificate OID snapshot changed after source mutation: %#v", cloned)
 	}
 }
+
+
+func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
+	certificate := &x509.Certificate{
+		Subject: pkix.Name{
+			Country:          []string{},
+			Organization:     []string{},
+			OrganizationalUnit: []string{},
+			Locality:         []string{},
+			Province:         []string{},
+			StreetAddress:    []string{},
+			PostalCode:       []string{},
+		},
+		Issuer: pkix.Name{
+			Country: []string{},
+		},
+		ExtKeyUsage: []x509.ExtKeyUsage{},
+		IPAddresses: []net.IP{},
+		URIs:        []*url.URL{},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	for name, values := range map[string][]string{
+		"Subject.Country":           cloned.Subject.Country,
+		"Subject.Organization":      cloned.Subject.Organization,
+		"Subject.OrganizationalUnit": cloned.Subject.OrganizationalUnit,
+		"Subject.Locality":          cloned.Subject.Locality,
+		"Subject.Province":          cloned.Subject.Province,
+		"Subject.StreetAddress":     cloned.Subject.StreetAddress,
+		"Subject.PostalCode":        cloned.Subject.PostalCode,
+		"Issuer.Country":            cloned.Issuer.Country,
+	} {
+		if values == nil || len(values) != 0 {
+			t.Errorf("%s = %#v, want non-nil empty slice", name, values)
+		}
+	}
+	if cloned.ExtKeyUsage == nil || len(cloned.ExtKeyUsage) != 0 {
+		t.Errorf("ExtKeyUsage = %#v, want non-nil empty slice", cloned.ExtKeyUsage)
+	}
+	if cloned.IPAddresses == nil || len(cloned.IPAddresses) != 0 {
+		t.Errorf("IPAddresses = %#v, want non-nil empty slice", cloned.IPAddresses)
+	}
+	if cloned.URIs == nil || len(cloned.URIs) != 0 {
+		t.Errorf("URIs = %#v, want non-nil empty slice", cloned.URIs)
+	}
+
+	certificate.Subject.Country = nil
+	certificate.Subject.Organization = nil
+	certificate.Subject.OrganizationalUnit = nil
+	certificate.Subject.Locality = nil
+	certificate.Subject.Province = nil
+	certificate.Subject.StreetAddress = nil
+	certificate.Subject.PostalCode = nil
+	certificate.Issuer.Country = nil
+	certificate.ExtKeyUsage = nil
+	certificate.IPAddresses = nil
+	certificate.URIs = nil
+	cloned = cloneCertificateSnapshot(certificate)
+	if cloned.Subject.Country != nil || cloned.Subject.Organization != nil ||
+		cloned.Subject.OrganizationalUnit != nil || cloned.Subject.Locality != nil ||
+		cloned.Subject.Province != nil || cloned.Subject.StreetAddress != nil ||
+		cloned.Subject.PostalCode != nil || cloned.Issuer.Country != nil ||
+		cloned.ExtKeyUsage != nil || cloned.IPAddresses != nil || cloned.URIs != nil {
+		t.Fatalf("nil certificate collections changed during clone: %#v", cloned)
+	}
+}
