@@ -567,6 +567,39 @@ type HTTPResourceLoader struct {
 	UserAgent string
 }
 
+// downgradeAwareCookieJar preserves the configured jar for the initial request,
+// but suppresses jar-managed cookies for HTTP requests after a TLS downgrade.
+// net/http consults Client.Jar again when sending each redirect, after
+// CheckRedirect has run, so deleting the redirect request's Cookie header alone
+// is not sufficient.
+type downgradeAwareCookieJar struct {
+	jar http.CookieJar
+	mu sync.RWMutex
+	blockHTTP bool
+}
+
+func (j *downgradeAwareCookieJar) blockInsecureCookies() {
+	j.mu.Lock()
+	j.blockHTTP = true
+	j.mu.Unlock()
+}
+
+func (j *downgradeAwareCookieJar) Cookies(u *url.URL) []*http.Cookie {
+	j.mu.RLock()
+	blocked := j.blockHTTP && u != nil && strings.EqualFold(u.Scheme, "http")
+	j.mu.RUnlock()
+	if blocked || j.jar == nil {
+		return nil
+	}
+	return j.jar.Cookies(u)
+}
+
+func (j *downgradeAwareCookieJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
+	if j.jar != nil {
+		j.jar.SetCookies(u, cookies)
+	}
+}
+
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
@@ -596,6 +629,11 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	// downgrade when the hostname is unchanged; strip credentials on every
 	// TLS downgrade, even when the hostname is unchanged.
 	client := *l.Client
+	var redirectJar *downgradeAwareCookieJar
+	if client.Jar != nil {
+		redirectJar = &downgradeAwareCookieJar{jar: client.Jar}
+		client.Jar = redirectJar
+	}
 	previousCheckRedirect := client.CheckRedirect
 	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
 		var policyErr error
@@ -609,6 +647,12 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 			strings.EqualFold(next.URL.Scheme, "http") {
 			for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
 				next.Header.Del(header)
+			}
+			// net/http adds CookieJar cookies after CheckRedirect when the next
+			// request is sent. Keep the jar from reintroducing credentials on
+			// this or subsequent insecure redirect hops.
+			if redirectJar != nil {
+				redirectJar.blockInsecureCookies()
 			}
 		}
 		return policyErr
