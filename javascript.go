@@ -1413,10 +1413,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
 		_, err := parserSession.owner.doForGeneration(scriptCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
-			scriptTaskRan := false
+			scriptTaskCompleted := false
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
-				scriptTaskRan = true
-				return executor.Execute(taskCtx, execution)
+				executeErr := executor.Execute(taskCtx, execution)
+				scriptTaskCompleted = true
+				return executeErr
 			}); err != nil {
 				return nil, fmt.Errorf("%w: enqueue script task: %v", errScriptExecutionInfrastructure, err)
 			}
@@ -1426,7 +1427,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			// unrelated task and incorrectly advance parser/defer ordering.
 			// Keep pumping FIFO tasks and their microtask checkpoints until this
 			// exact script task has completed.
-			for !scriptTaskRan {
+			for !scriptTaskCompleted {
 				if err := scriptCtx.Err(); err != nil {
 					return nil, fmt.Errorf("goheadless: execute script task %d interrupted: %w", index+1, err)
 				}
