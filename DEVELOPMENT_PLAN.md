@@ -19144,6 +19144,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit DNS, email, URI-domain, and permitted/excluded string slices for independent slice storage.
 - [x] Add focused regression coverage that mutates source string-slice elements after cloning.
 - [x] Confirm nil and empty slices retain safe semantics.
+- [x] Audit DNS, email, URI-domain, and permitted/excluded string slices for independent slice storage.
+- [x] Add focused regression coverage that mutates source string-slice elements after cloning.
+- [x] Confirm nil and empty slices retain safe semantics.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
 **Progress:** The audit confirmed that string elements are immutable but slice backing arrays must be independent. Added `cloneCertificateStrings` to detach the certificate SAN, name-constraint, OCSP, issuer URL, and CRL URL collections while preserving nil versus non-nil empty slices. `TestCloneCertificateSnapshotDetachesStringCollections` exercises source mutation and nil/empty behavior (`dfdb5d9`, `d2a5014`). Local verification pending. CI is ignored.
@@ -19153,10 +19156,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3181 — Verify certificate OID collection snapshot isolation
 
-- [ ] Audit `UnhandledCriticalExtensions` and `PolicyIdentifiers` for nested mutable OID slices.
-- [ ] Add regression coverage for independent outer slices, independent OID backing arrays, and nil entries.
+- [x] Audit `UnhandledCriticalExtensions` and `PolicyIdentifiers` for nested mutable OID slices.
+- [x] Add regression coverage for independent outer slices, independent OID backing arrays, and nil entries.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
-**Progress:** Stage 3179 is accepted based on the user's full-suite pass report. The certificate clone already routes these collections through `cloneCertificateOIDs`; this stage verifies the nested OID elements and nil-entry behavior rather than assuming an outer-slice copy is sufficient. Local verification pending. CI is ignored.
+**Progress:** The certificate clone already routes these collections through `cloneCertificateOIDs`. Added `TestCloneCertificateSnapshotDetachesOIDCollections` to verify independent OID backing arrays, outer-entry replacement isolation, and nil-entry preservation (`c03837c`). Local verification pending. CI is ignored.
 
 **Acceptance:** Mutating any source OID element or collection entry cannot alter the cloned certificate's OID collections.
