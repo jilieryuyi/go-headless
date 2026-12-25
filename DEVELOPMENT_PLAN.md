@@ -19054,3 +19054,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commit `0a37b1a`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. Local verification pending. CI is ignored.
 
 **Acceptance:** Every mutable nested field handled by the synthetic X.509 fallback is covered by regression assertions or explicitly documented as immutable/scalar; no accidental aliases remain.
+
+## Stage 3173 — Detach synthetic certificate public keys
+
+- [x] Audit the synthetic-certificate fallback for mutable interface-backed `PublicKey` implementations.
+- [x] Clone supported PKIX public keys through the standard x509 marshal/parse boundary.
+- [x] Add a regression proving a synthetic RSA public key and its modulus do not alias the source.
+- [ ] Run focused certificate tests and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** The audit found that the synthetic fallback copied the certificate struct but retained `PublicKey` as an interface alias. Supported PKIX keys are now detached through `x509.MarshalPKIXPublicKey` / `x509.ParsePKIXPublicKey`; a regression covers RSA modulus mutation. Changes are committed in `page.go` and `page_pipeline_test.go` (commits `d40b4ba`, `dc064a0`, plus import formatting). Local verification pending. CI is ignored.
+
+**Acceptance:** Standard x509-supported public keys in synthetic certificate snapshots are detached from source key objects and mutable key material.
