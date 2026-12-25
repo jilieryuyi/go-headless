@@ -3091,6 +3091,15 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
 	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	stableResources := page.Resources()
+	if len(stableResources) == 0 || stableResources[0] == nil {
+		t.Fatal("stable navigation did not publish a resource snapshot")
+	}
+	stableResource := stableResources[0]
+	if stableResource.Response == nil || stableResource.Response.Body == nil {
+		t.Fatal("stable resource has no response-body snapshot")
+	}
+	stableResourceBytes := append([]byte(nil), stableResource.Body...)
 	changeCalls, loadCalls := 0, 0
 	page.OnChange(func(*Document) { changeCalls++ })
 	page.OnLoad(func(*Page) { loadCalls++ })
@@ -3109,6 +3118,23 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 	}
 	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
 	if changeCalls != 0 || loadCalls != 0 { t.Fatalf("candidate lifecycle events: OnChange=%d OnLoad=%d", changeCalls, loadCalls) }
+	resourcesAfterCancel := page.Resources()
+	if len(resourcesAfterCancel) != len(stableResources) || resourcesAfterCancel[0] != stableResource {
+		t.Fatalf("resources after script cancellation = %#v, want original committed resource %p", resourcesAfterCancel, stableResource)
+	}
+	if stableResource.Response.Body == nil {
+		t.Fatal("script cancellation detached the committed response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(stableResource.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response body after script cancellation: %v", readErr)
+	}
+	if !bytes.Equal(retainedBody, stableResourceBytes) {
+		t.Errorf("committed response body after script cancellation = %q, want %q", retainedBody, stableResourceBytes)
+	}
+	if !bytes.Equal(stableResource.Body, stableResourceBytes) {
+		t.Errorf("committed resource byte snapshot changed after script cancellation: got %q, want %q", stableResource.Body, stableResourceBytes)
+	}
 }
 
 
