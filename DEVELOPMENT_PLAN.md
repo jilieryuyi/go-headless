@@ -19791,10 +19791,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageExternalScriptHTTPErrorPreservesPreviousDocument` in `page_test.go` rather than creating a separate test file.
 - [x] Capture the previously committed resource pointer, byte snapshot, and response-body reader before starting a navigation whose parser-blocking external script returns HTTP 404.
 - [x] Assert the failed candidate leaves `Page.Resources()` pointing at the original committed resource and that its response reader and byte snapshot remain readable and unchanged.
-- [ ] Run the focused failed-navigation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this additional regression. Ignore CI results.
-- [ ] If verification exposes a production defect, fix it and add the narrowest regression assertion without weakening existing failure semantics.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the failed-navigation resource assertions were added. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The regression now covers the failed parser-blocking external-script path and verifies that abandoned candidate cleanup cannot invalidate the previously committed resource response. Local validation of this latest edit remains pending.
+**Status:** COMPLETED (100%). The user's full local test run passed with the failed parser-blocking external-script regression in place. The test verifies abandoned candidate cleanup does not invalidate the previously committed response or its immutable bytes.
 
 **Acceptance:** When a later navigation fails before commit, the prior committed resource collection, response-body reader, and immutable body bytes remain intact and readable.
+
+---
+
+## Stage 3237 — Preserve committed resource snapshots when navigation is canceled during body read
+
+- [x] Extend the existing `TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle` in `page_test.go`; reuse the existing streamed-response cancellation fixture.
+- [x] Capture the committed resource pointer and byte snapshot before starting a candidate navigation that blocks while reading its response body.
+- [x] Assert caller cancellation leaves `Page.Resources()` pointing at the original committed response, and the response reader and immutable byte snapshot remain readable and unchanged.
+- [ ] Run the focused cancellation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new cancellation assertion. Ignore CI results.
+- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+
+**Status:** IN_PROGRESS (75%). The cancellation regression is committed and exercises cancellation while the candidate response body is being read. It now checks resource snapshot identity and reader/byte preservation in addition to the pre-existing document, URL, headers, callback, and Runtime invariants. Latest local verification remains pending.
+
+**Acceptance:** A caller-canceled navigation cannot invalidate the previously committed resource collection or any response-body snapshot it exposed.
 
