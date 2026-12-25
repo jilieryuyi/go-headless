@@ -7665,8 +7665,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch` beside the existing ancestor-commit retirement regression in `page_test.go`; no new test file.
 - [x] Build a three-level Frame tree, hold an ancestor candidate, and let the grandchild commit a fresh Document and Runtime before the ancestor commits a replacement Document.
 - [x] Assert the successful ancestor commit detaches the old nested Frame subtree, retires both descendant parser runtimes and cancellation handles, preserves the detached grandchild's last committed Document/URL snapshot, and creates a distinct replacement child Frame.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2972 regression. Ignore all CI results.
 
-**Progress:** 80%. The deep-descendant ancestor-commit retirement regression is committed. The user's latest full-suite pass predates this new Stage 2972 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the deep-descendant ancestor-commit retirement regression. CI results are ignored.
 
 **Test commit:** `0402747bc1dd5dd1a50b61e0c1cd747d58a66e74`.
