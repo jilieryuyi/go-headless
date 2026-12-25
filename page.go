@@ -724,7 +724,7 @@ func (f *Frame) URL() string {
 	// committed URL after detachment.
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
-	if f.ownerElement == nil && f.url == "about:blank" {
+	if f.ownerElement == nil {
 		return ""
 	}
 	return f.url
@@ -1594,7 +1594,7 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	if !p.containsFrameLocked(p.mainFrame, parent) {
 		return nil, errors.New("goheadless: parent frame is not attached to this page")
 	}
-	child := &Frame{page: p, parent: parent, document: newDocument(), url: "about:blank", origin: cloneURL(parent.origin)}
+	child := &Frame{page: p, parent: parent, document: newDocument(), url: "", origin: cloneURL(parent.origin)}
 	parent.children = append(parent.children, child)
 	return child, nil
 }
