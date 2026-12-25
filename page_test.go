@@ -42201,17 +42201,26 @@ func TestChildFrameReplacementCancelsCommittedAsyncScriptAndRetiresOldRuntime(t 
 		t.Fatal("old child async script fetch did not start")
 	}
 
-	oldDocument := child.Document()
-	if oldDocument == nil {
-		t.Fatal("old child candidate was not committed before async completion")
+	var oldDocument *Document
+	var oldMarker *Element
+	deadline := time.After(3 * time.Second)
+	for oldDocument == nil || oldMarker == nil || child.URL() != server.URL+"/old" {
+		select {
+		case <-deadline:
+			t.Fatal("old child Document did not commit while its async script fetch remained blocked")
+		default:
+			oldDocument = child.Document()
+			if oldDocument != nil {
+				oldMarker = oldDocument.GetElementByID("marker")
+			}
+			if oldDocument == nil || oldMarker == nil || child.URL() != server.URL+"/old" {
+				time.Sleep(time.Millisecond)
+			}
+		}
 	}
 	oldRuntime := child.parserSession
 	if oldRuntime == nil {
 		t.Fatal("old child Runtime was not committed before async completion")
-	}
-	oldMarker := oldDocument.GetElementByID("marker")
-	if oldMarker == nil {
-		t.Fatal("old committed Document marker is missing")
 	}
 
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
