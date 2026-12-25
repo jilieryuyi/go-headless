@@ -1416,6 +1416,70 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 
 // TestResourceBudgetRejectsNegativeReservations verifies invalid negative
 // byte counts cannot reduce usage in a budget or any of its ancestors.
+// TestNestedSiblingResourceBudgetsShareEveryAncestorLimit verifies that
+// concurrent reservations from sibling leaf budgets are charged atomically
+// against both their shared resource-class budget and the navigation budget.
+func TestNestedSiblingResourceBudgetsShareEveryAncestorLimit(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		navigationLimit int64
+		resourceClassLimit int64
+		wantAccepted int64
+	}{
+		{name: "navigation ancestor limit", navigationLimit: 37, resourceClassLimit: 41, wantAccepted: 37},
+		{name: "resource class ancestor limit", navigationLimit: 43, resourceClassLimit: 29, wantAccepted: 29},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			navigation := NewResourceBudget(tc.navigationLimit)
+			resourceClass := newChildResourceBudget(tc.resourceClassLimit, navigation)
+			leaves := []*ResourceBudget{
+				newChildResourceBudget(40, resourceClass),
+				newChildResourceBudget(40, resourceClass),
+			}
+
+			const workersPerLeaf = 64
+			var wg sync.WaitGroup
+			var accepted atomic.Int64
+			for _, leaf := range leaves {
+				for range workersPerLeaf {
+					wg.Add(1)
+					go func(budget *ResourceBudget) {
+						defer wg.Done()
+						if budget.Reserve(1) {
+							accepted.Add(1)
+						}
+					}(leaf)
+				}
+			}
+			wg.Wait()
+
+			if got := accepted.Load(); got != tc.wantAccepted {
+				t.Fatalf("accepted leaf reservations = %d, want shared ancestor limit %d", got, tc.wantAccepted)
+			}
+			var leafUsage int64
+			for i, leaf := range leaves {
+				used := leaf.Used()
+				if used > 40 {
+					t.Errorf("leaf %d usage = %d, exceeds local limit 40", i, used)
+				}
+				leafUsage += used
+				if leaf.Reserve(1) {
+					t.Errorf("leaf %d accepted reservation after shared ancestor exhaustion", i)
+				}
+			}
+			if leafUsage != tc.wantAccepted {
+				t.Errorf("sum of leaf usage = %d, want %d", leafUsage, tc.wantAccepted)
+			}
+			if got := resourceClass.Used(); got != tc.wantAccepted {
+				t.Errorf("resource-class usage = %d, want %d", got, tc.wantAccepted)
+			}
+			if got := navigation.Used(); got != tc.wantAccepted {
+				t.Errorf("navigation usage = %d, want %d", got, tc.wantAccepted)
+			}
+		})
+	}
+}
+
 func TestResourceBudgetRejectsNegativeReservations(t *testing.T) {
 	navigation := NewResourceBudget(32)
 	resourceClass := newChildResourceBudget(24, navigation)

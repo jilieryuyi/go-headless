@@ -23770,10 +23770,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression covering negative and large-negative reservations on both a navigation budget and a child resource-class budget.
 - [x] Assert invalid reservations do not mutate either budget and zero-byte reservations remain valid no-ops.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after the regression change.
+- [x] Run `go test ./... -json -timeout=300s` after the regression change; the user reports all tests pass on the current revision.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. The production implementation already rejects negative reservation sizes before accounting; Stage 3530 makes this public API invariant explicit and protects both parent and child accounting from regressions. No production code change is needed. The full Go suite is reported passing by the user on commit `83b5c07`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** Negative reservations at any tested budget level must return false and leave child and ancestor usage unchanged; zero-byte reservations must return true without changing usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3531 — Verify concurrent nested sibling budgets share all ancestor limits
+
+- [x] Review existing sequential nested-budget and concurrent direct-sibling tests; identify the missing concurrent grandchild-sibling case.
+- [x] Add two concurrent scenarios where sibling leaf budgets share both a resource-class ancestor and a navigation ancestor.
+- [x] Assert the tighter ancestor limit wins, all successful leaf reservations are accounted at every ancestor, and no leaf can reserve after exhaustion.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. The production implementation already rejects negative reservation sizes before accounting; Stage 3530 makes this public API invariant explicit and protects both parent and child accounting from regressions. No production code change is needed. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. This regression extends coverage beyond direct siblings and sequential nested accounting: it stresses two concurrent leaf budgets under a shared intermediate class and navigation budget, testing both possible limiting ancestors. Production logic is unchanged. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** Negative reservations at any tested budget level must return false and leave child and ancestor usage unchanged; zero-byte reservations must return true without changing usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** Concurrent reservations across both leaf budgets must total exactly the tighter of the shared class and navigation limits; each leaf must remain within its local cap; the sum of leaf usage, intermediate usage, and navigation usage must agree; and all further reservations must fail. The focused repeated-run test and full Go suite must pass. CI results are excluded.
