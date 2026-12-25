@@ -335,6 +335,7 @@ func (l *browserEventLoop) flushScriptErrors() error {
 		if l.dispatchScriptError != nil {
 			unhandled = l.dispatchScriptError(err)
 		}
+		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 		if unhandled {
 			if len(l.reportedErrors) < maxReportedMicrotaskErrors {
 				l.reportedErrors = append(l.reportedErrors, err)
