@@ -29980,7 +29980,7 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 
 	mainDocument, mainURL := page.Document(), page.URL()
 	childDocument, childURL := child.Document(), child.URL()
-	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	grandchildDocument := grandchild.Document()
 	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
 	lockHeld := make(chan struct{})
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
