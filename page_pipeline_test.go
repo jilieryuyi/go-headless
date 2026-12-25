@@ -17978,11 +17978,31 @@ func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing
 	if got.MultipartForm.File == nil || len(got.MultipartForm.File) != 0 {
 		t.Fatalf("empty nested MultipartForm File shape changed: %#v", got.MultipartForm)
 	}
-	if got.Header == sourceRequest.Header || got.Trailer == sourceRequest.Trailer ||
-		got.Form == sourceRequest.Form || got.PostForm == sourceRequest.PostForm ||
-		got.MultipartForm == sourceRequest.MultipartForm ||
-		got.MultipartForm.Value == sourceRequest.MultipartForm.Value ||
-		got.MultipartForm.File == nil {
-		t.Fatal("nested Request empty metadata containers were not independently cloned")
+	if got.MultipartForm == sourceRequest.MultipartForm {
+		t.Fatal("nested MultipartForm pointer is shared with source")
+	}
+	got.Header["X-Clone-Only"] = []string{"clone"}
+	got.Trailer["X-Clone-Only"] = []string{"clone"}
+	got.Form["clone-only"] = []string{"clone"}
+	got.PostForm["clone-only"] = []string{"clone"}
+	got.MultipartForm.Value["clone-only"] = []string{"clone"}
+	got.MultipartForm.File["clone-only"] = []*multipart.FileHeader{}
+	if _, ok := sourceRequest.Header["X-Clone-Only"]; ok {
+		t.Fatal("cloned Header mutation changed source")
+	}
+	if _, ok := sourceRequest.Trailer["X-Clone-Only"]; ok {
+		t.Fatal("cloned Trailer mutation changed source")
+	}
+	if _, ok := sourceRequest.Form["clone-only"]; ok {
+		t.Fatal("cloned Form mutation changed source")
+	}
+	if _, ok := sourceRequest.PostForm["clone-only"]; ok {
+		t.Fatal("cloned PostForm mutation changed source")
+	}
+	if _, ok := sourceRequest.MultipartForm.Value["clone-only"]; ok {
+		t.Fatal("cloned MultipartForm Value mutation changed source")
+	}
+	if _, ok := sourceRequest.MultipartForm.File["clone-only"]; ok {
+		t.Fatal("cloned MultipartForm File mutation changed source")
 	}
 }
