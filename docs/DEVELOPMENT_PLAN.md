@@ -811,12 +811,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end regression for `@media → @supports → @media` condition composition.
 - [x] Verify the reverse `@supports → @media` nesting order.
 - [x] Verify unsupported feature conditions remain excluded even when their enclosing media condition matches.
-- [ ] Run the focused interleaved-condition regression and complete local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after this regression was added.
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestCSSNestedMediaAndSupportsConditionsIntersect` to the existing `css_test.go`. The test checks that outer minimum-width, inner orientation, and supported declaration conditions all intersect; that the reverse supports/media nesting respects the viewport maximum width; and that an unsupported declaration query does not leak through a matching outer media block. It exercises four viewport combinations and verifies both positive and negative branches. No production code or public API was changed, and no new test file was created.
 
 **Commit:** `7d7925f` (interleaved nested media/supports regression).
 
-**Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3621, not this Stage 3622 test. Run the focused test and full local suite before accepting Stage 3622. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing this regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
+
+## Stage 3623 — Preserve CSS source order across interleaved conditional groups
+
+- [x] Add a regression for same-specificity declarations before, inside, and after nested `@media` / `@supports` groups.
+- [x] Verify inactive media blocks contribute no declarations.
+- [x] Verify declarations inside active nested blocks retain their relative order and later top-level rules still win.
+- [ ] Run the focused source-order regression and complete local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestCSSInterleavedConditionalRulesPreserveSourceOrder` to the existing `css_test.go`. It verifies the cascade for same-specificity `#target` declarations across a base rule, a nested `@media → @supports` rule, a later declaration in the enclosing media block, and a final top-level rule. It also checks that custom-property markers from conditional declarations appear only when their enclosing media condition matches. No production code or public API was changed, and no new test file was created.
+
+**Commit:** `0629f05` (conditional CSS source-order regression).
+
+**Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3622, not this Stage 3623 test. Run the focused test and full local suite before accepting Stage 3623. CI results are excluded.
