@@ -20825,3 +20825,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused sibling lifecycle regression repeatedly (`-count=20`) to strengthen confidence in identity stability.
 
 **Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. The reported full-suite pass applies to the current code after commits `b5ee222` and `2d45e5a`; no independent local test execution is claimed. Focused repeated validation remains pending.
+
+## Stage 3312 — Preserve sibling Frame generations during iframe reparenting
+
+- [x] Add `TestIframeMovePreservesSiblingFrameGeneration` to existing `page_test.go`.
+- [x] Move one iframe between containers in the same Document while a sibling iframe remains in its original container.
+- [x] Assert both JavaScript WindowProxy identities remain live and stable.
+- [x] Assert both Go Frame pointers, parent links, attached states, and canonical owner Element wrappers remain unchanged; assert the updated document-order Frame list.
+- [ ] Run the focused regression repeatedly and the full suite against the exact test commit. Ignore CI.
+
+**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `0d37c83` adds sibling-preservation coverage without production code changes or new test files. Local validation is pending.
