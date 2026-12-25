@@ -810,12 +810,14 @@ func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
 	runtime := js.New()
 	first, _, _ := runtime.NewPromise()
 	second, _, _ := runtime.NewPromise()
+	third, _, _ := runtime.NewPromise()
 	loop := &browserEventLoop{
 		pendingPromiseRejections: map[*js.Promise]js.Value{
 			first:  runtime.ToValue("first"),
 			second: runtime.ToValue("second"),
+			third:  runtime.ToValue("third"),
 		},
-		pendingPromiseRejectionOrder: []*js.Promise{first, second},
+		pendingPromiseRejectionOrder: []*js.Promise{first, second, third},
 	}
 
 	var dispatched []*js.Promise
@@ -832,8 +834,8 @@ func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
 
 	loop.flushPromiseRejections()
 
-	if len(dispatched) != 1 || dispatched[0] != first {
-		t.Fatalf("unhandledrejection dispatches = %#v, want only first Promise", dispatched)
+	if len(dispatched) != 2 || dispatched[0] != first || dispatched[1] != third {
+		t.Fatalf("unhandledrejection dispatches = %#v, want first then third", dispatched)
 	}
 	if _, pending := loop.pendingPromiseRejections[second]; pending {
 		t.Fatal("handled Promise remained in pending rejection map")
@@ -841,8 +843,8 @@ func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
 	if len(loop.pendingPromiseRejectionOrder) != 0 {
 		t.Fatalf("live pending rejection order length = %d, want 0", len(loop.pendingPromiseRejectionOrder))
 	}
-	if len(loop.reportedPromiseRejections) != 1 {
-		t.Fatalf("reported Promise count = %d, want only first Promise", len(loop.reportedPromiseRejections))
+	if len(loop.reportedPromiseRejections) != 2 {
+		t.Fatalf("reported Promise count = %d, want first and third", len(loop.reportedPromiseRejections))
 	}
 	if _, reported := loop.reportedPromiseRejections[first]; !reported {
 		t.Fatal("first Promise was not retained as reported")
@@ -850,12 +852,15 @@ func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
 	if _, reported := loop.reportedPromiseRejections[second]; reported {
 		t.Fatal("canceled second Promise was incorrectly marked reported")
 	}
+	if _, reported := loop.reportedPromiseRejections[third]; !reported {
+		t.Fatal("third Promise was not reported after the canceled second Promise was skipped")
+	}
 	if len(loop.pendingHandledPromiseRejections) != 0 {
 		t.Fatal("handling a not-yet-reported Promise queued rejectionhandled")
 	}
 
 	loop.flushPromiseRejections()
-	if len(dispatched) != 1 {
+	if len(dispatched) != 2 {
 		t.Fatalf("subsequent flush duplicated or reported canceled Promise; dispatch count = %d", len(dispatched))
 	}
 }
