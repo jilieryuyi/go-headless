@@ -226,6 +226,62 @@ func TestRuntimeJobNotifierConcurrentSignalAndClose(t *testing.T) {
 
 // Stage 2814: detaching a Runtime notifier waits for any callback that was
 // already copied by an asynchronous enqueue, and prevents later invocations.
+// TestRuntimeJobNotifierConcurrentCloseWaitsForCallback verifies every
+// concurrent close caller waits until an in-flight notification callback exits.
+func TestRuntimeJobNotifierConcurrentCloseWaitsForCallback(t *testing.T) {
+	const closeWorkers = 8
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var calls atomic.Int32
+	notifier := newRuntimeJobNotifier(func() {
+		calls.Add(1)
+		close(started)
+		<-release
+	})
+
+	go notifier.signal()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("notification callback did not start")
+	}
+
+	closeResults := make(chan struct{}, closeWorkers)
+	closeStarted := make(chan struct{}, closeWorkers)
+	for worker := 0; worker < closeWorkers; worker++ {
+		go func() {
+			closeStarted <- struct{}{}
+			notifier.close()
+			closeResults <- struct{}{}
+		}()
+	}
+	for worker := 0; worker < closeWorkers; worker++ {
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			t.Fatal("concurrent close caller did not start")
+		}
+	}
+	select {
+	case <-closeResults:
+		t.Fatal("a close caller returned while the callback was still running")
+	case <-time.After(10 * time.Millisecond):
+	}
+
+	close(release)
+	for worker := 0; worker < closeWorkers; worker++ {
+		select {
+		case <-closeResults:
+		case <-time.After(time.Second):
+			t.Fatal("concurrent close caller did not finish after callback exit")
+		}
+	}
+	notifier.signal()
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("notification callback count = %d, want 1", got)
+	}
+}
+
 func TestRuntimeJobNotifierCloseWaitsForInFlightCallback(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
