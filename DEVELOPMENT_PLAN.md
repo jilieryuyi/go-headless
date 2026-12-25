@@ -20793,3 +20793,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the focused test and full suite against the fix.
 
 **Validation note:** The user reported a full-suite failure in this test at the unsupported `insertBefore` call. The correction is committed as `6a02ec0`; validation of the corrected test is pending.
+
+### Stage 3310 follow-up — Align canonical Element assertions with append order
+
+- [x] Correct the post-reinsertion owner Element assertions to match the actual `appendChild` order: surviving sibling first, reinserted iframe second.
+- [x] Correct the failure message to describe appending after the surviving sibling rather than inserting before it.
+- [ ] Re-run the focused sibling lifecycle regression and full suite.
+
+**Validation note:** The latest user report still showed the former `insertBefore` expression, while the current `main` already contained `appendChild`. Inspection also found that the first API correction had left the Element identity assertion in the old order. This follow-up is committed as `bfcddca`; validation remains pending.
