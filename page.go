@@ -3796,30 +3796,30 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 	cloned := make([]pkix.AttributeTypeAndValue, len(attributes))
 	for i, attribute := range attributes {
 		cloned[i] = attribute
-		cloned[i].Type = append(attribute.Type[:0:0], attribute.Type...)
+		cloned[i].Type = cloneCertificateOID(attribute.Type)
 		switch value := attribute.Value.(type) {
 		case nil, string, bool, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64, time.Time:
 			// Immutable scalar attribute values can be retained as-is.
 		case []byte:
-			cloned[i].Value = append([]byte(nil), value...)
+			cloned[i].Value = cloneCertificateBytes(value)
 		case net.IP:
-			cloned[i].Value = append(net.IP(nil), value...)
+			cloned[i].Value = net.IP(cloneCertificateBytes(value))
 		case asn1.ObjectIdentifier:
-			cloned[i].Value = append(asn1.ObjectIdentifier(nil), value...)
+			cloned[i].Value = cloneCertificateOID(value)
 		case asn1.BitString:
-			cloned[i].Value = asn1.BitString{Bytes: append([]byte(nil), value.Bytes...), BitLength: value.BitLength}
+			cloned[i].Value = asn1.BitString{Bytes: cloneCertificateBytes(value.Bytes), BitLength: value.BitLength}
 		case asn1.RawValue:
 			cloned[i].Value = asn1.RawValue{
 				Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
-				Bytes: append([]byte(nil), value.Bytes...),
-				FullBytes: append([]byte(nil), value.FullBytes...),
+				Bytes: cloneCertificateBytes(value.Bytes),
+				FullBytes: cloneCertificateBytes(value.FullBytes),
 			}
 		case *asn1.RawValue:
 			if value != nil {
 				cloned[i].Value = &asn1.RawValue{
 					Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
-					Bytes: append([]byte(nil), value.Bytes...),
-					FullBytes: append([]byte(nil), value.FullBytes...),
+					Bytes: cloneCertificateBytes(value.Bytes),
+					FullBytes: cloneCertificateBytes(value.FullBytes),
 				}
 			}
 		case *big.Int:
