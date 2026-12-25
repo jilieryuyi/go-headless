@@ -16637,6 +16637,35 @@ func TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys(t *testing.
 }
 
 
+func TestCloneCertificateSnapshotDropsMutableCustomECDSACurve(t *testing.T) {
+	curve := &mutableSyntheticCurve{
+		Curve:  elliptic.P256(),
+		marker: []byte{1, 2, 3},
+	}
+	source := &ecdsa.PublicKey{
+		Curve: curve,
+		X:     big.NewInt(10),
+		Y:     big.NewInt(20),
+	}
+	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if cloned.PublicKey != nil {
+		t.Fatalf("custom mutable ECDSA curve must not be retained: %#v", cloned.PublicKey)
+	}
+	curve.marker[0] = 99
+	if source.Curve.(*mutableSyntheticCurve).marker[0] != 99 {
+		t.Fatal("test setup failed to mutate custom curve state")
+	}
+}
+
+type mutableSyntheticCurve struct {
+	elliptic.Curve
+	marker []byte
+}
+
+
 func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
