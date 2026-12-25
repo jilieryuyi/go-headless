@@ -16675,6 +16675,44 @@ func TestCloneCertificateSnapshotRetainsStandardECDSACurves(t *testing.T) {
 }
 
 
+func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
+	certificate := &x509.Certificate{
+		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
+		SerialNumber: big.NewInt(73),
+		DNSNames:     []string{"synthetic.example"},
+		Subject: pkix.Name{
+			CommonName:   "synthetic subject",
+			Organization: []string{"snapshot test"},
+		},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if !bytes.Equal(cloned.Raw, certificate.Raw) ||
+		cloned.SerialNumber == nil || cloned.SerialNumber.Int64() != 73 ||
+		len(cloned.DNSNames) != 1 || cloned.DNSNames[0] != "synthetic.example" ||
+		cloned.Subject.CommonName != "synthetic subject" {
+		t.Fatalf("invalid DER fallback lost synthetic certificate metadata: %#v", cloned)
+	}
+	if len(cloned.Raw) == 0 || &cloned.Raw[0] == &certificate.Raw[0] {
+		t.Fatal("invalid DER fallback did not detach Raw bytes")
+	}
+	if cloned.SerialNumber == certificate.SerialNumber {
+		t.Fatal("invalid DER fallback did not detach serial number")
+	}
+	certificate.Raw[0] = 0
+	certificate.SerialNumber.SetInt64(99)
+	certificate.DNSNames[0] = "mutated.example"
+	certificate.Subject.Organization[0] = "mutated"
+	if cloned.Raw[0] != 0x30 || cloned.SerialNumber.Int64() != 73 ||
+		cloned.DNSNames[0] != "synthetic.example" ||
+		cloned.Subject.Organization[0] != "snapshot test" {
+		t.Fatalf("fallback snapshot changed after source mutation: %#v", cloned)
+	}
+}
+
+
 func TestCloneCertificateSnapshotDropsMutableCustomECDSACurve(t *testing.T) {
 	curve := &mutableSyntheticCurve{
 		Curve:  elliptic.P256(),
