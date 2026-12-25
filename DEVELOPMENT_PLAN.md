@@ -20206,8 +20206,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Give the committed child Document a real failed-image resource error.
 - [x] Inject a candidate parser-script execution failure after the candidate has been parsed.
 - [x] Assert the previous committed error object and caller-held snapshot remain unchanged.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The regression extension is committed as `62c4f6a`. It strengthens an existing failed-script-navigation test so it checks identity preservation of a non-empty committed resource-error snapshot rather than only comparing empty-slice lengths.
+**Status:** COMPLETED (100%). The user reported a passing full-suite run after the script-execution-failure regression was committed.
+
+**Commit:** `62c4f6a` (child resource-error retention after script execution failure).
 
 **Acceptance:** A candidate child navigation that fails during script execution leaves the previously committed resource-error snapshot intact, including the identity of its error values.
+
+
+## Stage 3267 — Preserve child resource-error snapshots after external-script transport failure
+
+- [x] Extend the existing `TestChildFrameExternalScriptTransportFailurePreservesCommittedDocumentAndRuntime` in `page_test.go`; do not add a test file.
+- [x] Make the committed child Document contain a failed-image resource error.
+- [x] Trigger a connection reset while fetching the candidate Document's external script.
+- [x] Assert the previous committed resource-error object and caller-held snapshot remain unchanged.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression extension is committed as `e7ecc67`. It closes a coverage gap in the existing external-script transport-failure test: previously the committed error snapshot was empty and only Document/runtime preservation was asserted.
+
+**Acceptance:** Failure to fetch an external script during a child Frame candidate navigation cannot clear or replace its prior committed resource-error snapshot.
