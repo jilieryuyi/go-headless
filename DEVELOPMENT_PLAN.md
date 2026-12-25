@@ -20575,3 +20575,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** IMPLEMENTED; VALIDATION PENDING. The compile-time scope error is corrected by declaring the local closure before its first use. No production code or assertion semantics changed. Local Go execution is not available through the GitHub editing interface; no test pass is claimed.
 
 **Acceptance:** The package compiles, the focused detached-Frame test passes, and the complete local Go test suite passes.
+
+
+
+## Stage 3296 — Remove local helper scope ambiguity from Frame resource snapshot regression
+
+- [x] Recheck the current `main` source against the repeated compiler diagnostic; the local closure existed before its first call in the fetched revision, indicating a stale or mismatched tested checkout may also be involved.
+- [x] Replace the test-local closure with a package-level `assertFrameResourceSnapshotSlicesIsolated` helper in the existing `page_test.go`.
+- [x] Use explicit `*testing.T` and `t.Helper()`; guard slice mutation for empty snapshots and preserve independent-slice and internal-snapshot assertions.
+- [x] Update all three call sites in the detached child Frame regression.
+- [ ] Run `go test ./... -json -timeout=300s` locally against the current `main` commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The snapshot assertion helper is now package-scoped, so it cannot be referenced before a local closure declaration. The helper also safely handles zero-length slices. Local Go execution is not available through the GitHub editing interface; no test pass is claimed.
+
+**Acceptance:** The exact current `main` revision compiles, the detached Frame regression passes, and the complete local Go test suite passes.
