@@ -886,12 +886,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a parent custom property declared with `!important` and a child-level normal override.
 - [x] Verify the child normal declaration wins on that child, because inherited values do not carry the parent's cascade priority.
 - [x] Verify a sibling without a local declaration still inherits the parent's computed custom-property value.
-- [ ] Run the focused inheritance-priority regression and complete local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing with this regression included.
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority` to the existing `css_test.go`. The test distinguishes the specified value's cascade priority from its inherited computed value: the child resolves its local normal `--tone: blue`, while the sibling inherits the parent's `--tone: red`. No production code or public API was changed, and no new test file was created.
 
 **Commit:** `2f84e2f` (custom-property importance does not propagate through inheritance).
 
-**Validation boundary:** This regression has not been executed in the GitHub editing environment. The user's reported full-suite pass covers Stage 3626, not this Stage 3627 test. Run the focused test and full local suite before accepting Stage 3627. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on a `main` state containing this regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
