@@ -186,6 +186,13 @@ func (w *WindowProxy) documentSnapshotFor(caller *WindowProxy, expected uint64, 
 	if page == nil || source.page != page {
 		return nil, 0, errors.New("goheadless: WindowProxy document access denied for unrelated browsing contexts")
 	}
+	// Serialize authorization with Page.Close so a retained main-frame
+	// proxy cannot continue exposing its last Document after shutdown.
+	page.navigation.mu.Lock()
+	defer page.navigation.mu.Unlock()
+	if page.closed {
+		return nil, 0, errors.New("goheadless: WindowProxy document access denied for closed Page")
+	}
 	page.frameMu.Lock()
 	defer page.frameMu.Unlock()
 	if target.detached || source.detached ||
@@ -547,6 +554,13 @@ func sameOriginFrame(left, right *Frame) bool {
 		return false
 	}
 	page := left.page
+	// Match the Page.Close lock order used by Frame.WindowProxy: once Close
+	// publishes shutdown, no WindowProxy operation may authorize live access.
+	page.navigation.mu.Lock()
+	defer page.navigation.mu.Unlock()
+	if page.closed {
+		return false
+	}
 	page.frameMu.Lock()
 	defer page.frameMu.Unlock()
 	if left.detached || right.detached || !page.containsFrameLocked(page.mainFrame, left) || !page.containsFrameLocked(page.mainFrame, right) {
