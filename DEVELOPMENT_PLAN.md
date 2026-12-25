@@ -18382,8 +18382,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3120 — Preserve committed child Frame snapshots on failed replacement navigation
 
 - [ ] Audit child navigation failure paths after a prior successful commit, including document fetch, stylesheet fetch, image decode, parser, and parser-script failures.
-- [ ] Confirm that a failed candidate does not replace the committed Document, URL, resource list, resource errors, parser session, or Runtime owner; add coverage only for a demonstrable uncovered boundary.
+- [x] Confirmed the existing transport-failure regression preserved Document, URL, parser session, and DOM, but did not assert resource snapshots or Runtime owner liveness. Extended that same test to capture the committed resource snapshot and error count, then verify both and the prior Runtime owner survive a failed replacement document fetch.
 - [ ] Keep any regression in the existing child-frame navigation tests in `page_test.go`; avoid adding a new test file.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally after changes. Record the user's actual result; ignore all CI results.
 
-**Progress:** 20%. Existing tests cover superseded candidates and some failed navigations; a focused audit of failed child replacement snapshot retention is in progress.
+**Progress:** 60%. Added targeted assertions for resource response retention, resource-error retention, and committed Runtime owner liveness after a failed replacement document transport. The new assertions are awaiting the user's next local test result.
