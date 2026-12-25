@@ -93,3 +93,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - This is recorded as user-provided full-suite validation only; it is not represented as a command executed in this environment.
 - The focused 50-iteration regression run and race-detector lifecycle checks remain outstanding. Stage 3586 therefore remains **IMPLEMENTED — VALIDATION PARTIAL**, not fully completed.
 - The current execution environment has no checkout of the repository and does not expose a local Go workspace, so those local commands cannot be truthfully claimed as executed here. CI remains excluded.
+
+## Stage 3587 — Concurrent Browser/Context/Page shutdown convergence
+
+- [x] Audit the lock-order and completion-channel hand-off among `Browser.Close`, `BrowserContext.Close`, and `Page.Close`.
+- [x] Add a module-level Browser lifecycle test file (the repository had no existing `browser_test.go`) with a 25-iteration simultaneous-close regression.
+- [x] Exercise duplicate Page.Close, BrowserContext.Close, and Browser.Close callers released from one start barrier.
+- [x] Assert all callers return, all three completion channels are published, and Browser/Context ownership registries are empty.
+- [ ] Execute the focused regression repeatedly and under `go test -race`.
+- [ ] Execute the full local test suite after this increment.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** The user reports `go test ./... -json -timeout=300s` passing on the pre-Stage-3587 `main` checkout. Stage 3587 adds `browser_test.go`, the first dedicated test file for the Browser lifecycle module, rather than splitting the existing large Page test module. The regression synchronizes duplicate Close calls across all three ownership levels and verifies terminal state and completion publication after convergence. No production behavior change was needed: the audited lock order is Browser then Context, while Context.Close releases its Context lock before calling Page.Close or removing itself from Browser ownership, avoiding a reverse-order lock hold. The new regression has not been executed in this environment; do not treat the earlier user-reported full-suite pass as validation of this new test. CI results are excluded.
+
+**Acceptance:** Concurrent and repeated shutdown calls for a Page, its BrowserContext, and its Browser all return without deadlock; each completion signal is closed and both ownership registries are empty.
