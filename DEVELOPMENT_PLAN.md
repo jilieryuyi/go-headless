@@ -19503,3 +19503,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Ownership note:** FileHeader's exported metadata and MIME header are detached, while unexported backing-store fields remain shared so `FileHeader.Open` continues to address the original multipart storage. The underlying temporary file lifetime remains shared; snapshot consumers must not call `RemoveAll` on the shared form storage.
 
 **Acceptance:** Multipart File map/list nil-versus-empty shape is retained, nil file entries stay nil, FileHeader metadata and MIME headers are detached, and source map/header/filename mutation cannot alter the snapshot.
+
+
+## Stage 3211 — Preserve request Header and Trailer snapshot shapes
+
+- [x] Audit `http.Request.Clone` behavior for nil and empty Header/Trailer value slices.
+- [x] Explicitly clone Request.Header and Request.Trailer through the shared shape-preserving HTTP header helper.
+- [x] Extend `TestCloneRequestMetadataSnapshotPreservesSliceShapes` to cover nil/empty/populated Header and Trailer values and mutation isolation.
+- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Production commit: `dcbd042`; regression commit: `9799b2d`. Validation is pending.
+
+**Acceptance:** Request Header and Trailer preserve nil/empty value distinctions and are independent of source map/value mutation.
