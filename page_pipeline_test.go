@@ -557,9 +557,56 @@ func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
 
 func (r *resourceBodyReadError) Close() error { return nil }
 
+type cancelOnBodyReadError struct {
+	cancel context.CancelFunc
+	done bool
+}
+
+func (r *cancelOnBodyReadError) Read(buffer []byte) (int, error) {
+	if r.done { return 0, io.EOF }
+	r.done = true
+	n := copy(buffer, []byte("partial"))
+	r.cancel()
+	return n, errors.New("injected response-body read failure")
+}
+
+func (r *cancelOnBodyReadError) Close() error { return nil }
+
 // TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure verifies that
 // response bytes consumed before a transport body error remain charged to
 // both the resource-class budget and every navigation ancestor.
+
+// TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure
+// verifies cancellation wins when a body reader returns a transport error
+// after the request context has been canceled, without refunding consumed bytes.
+func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/canceled-read")
+	if err != nil { t.Fatal(err) }
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: &cancelOnBodyReadError{cancel: cancel},
+				Request: request,
+			}, nil
+		}),
+	}}
+	budget := NewResourceBudget(32)
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet,
+	}, 16, budget)
+	if response != nil { t.Fatalf("response = %#v, want nil after cancellation", response) }
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled to take precedence over body read error", fetchErr)
+	}
+	if got, want := budget.Used(), int64(len("partial")); got != want {
+		t.Fatalf("budget used = %d, want consumed bytes %d", got, want)
+	}
+}
+
 func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/partial")
 	if err != nil {
