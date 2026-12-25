@@ -1491,7 +1491,9 @@ func executeChildFrameParserScripts(
 				// HTTP responses even though their bodies are not committed.
 				_, _, commitErr := commitFetchedScriptResourceWithHost(execCtx, completed.fetched, candidate,
 					func(request *http.Request, response *http.Response, body []byte) {
-						page.notifyFrameRequest(request, response, body, frame, sequence)
+						if !completed.observed {
+							page.notifyFrameRequest(request, response, body, frame, sequence)
+						}
 					},
 					func(_ *url.URL, cause error) error {
 						return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
@@ -1527,7 +1529,9 @@ func executeChildFrameParserScripts(
 		}
 		source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(execCtx, completed.fetched, candidate,
 			func(request *http.Request, response *http.Response, body []byte) {
-				page.notifyFrameRequest(request, response, body, frame, sequence)
+				if !completed.observed {
+					page.notifyFrameRequest(request, response, body, frame, sequence)
+				}
 			},
 			func(_ *url.URL, cause error) error {
 				return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
