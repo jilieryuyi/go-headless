@@ -23642,3 +23642,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 50%. Commit `9904dda` adds the regression to `javascript_test.go`. It exercises the Runtime-job checkpoint that runs after a microtask callback: the first microtask is consumed, then Runtime jobs enqueue a task and another microtask before canceling the context. The test requires the pending microtask tail to remain FIFO-ordered and all queued work to resume on a later live-context turn. Validation remains outstanding. CI results are excluded.
 
 **Acceptance:** Cancellation from Runtime jobs after a microtask callback must not replay the completed microtask or lose any pending work. A later live-context turn must run the Runtime-enqueued task, then the original pending microtask, then the Runtime-enqueued microtask. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3522 — Propagate cancellation triggered during Promise rejection dispatch
+
+- [x] Add a regression to the existing `javascript_test.go` for cancellation from an `unhandledrejection` dispatch callback during a microtask checkpoint.
+- [x] Verify the rejection batch retains its FIFO dispatch semantics and is fully consumed.
+- [x] Return the canceled context from the enclosing checkpoint instead of reporting success after synchronous rejection dispatch.
+- [ ] Run `TestBrowserEventLoopPromiseRejectionDispatchCancellationIsReturned` repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. Commit `5f520f6` adds a post-dispatch context check to `performMicrotaskCheckpoint`, so cancellation triggered synchronously by Promise rejection event handling is surfaced to the caller. Commit `763dba2` adds a regression in the existing `javascript_test.go`, asserting FIFO delivery of the detached rejection batch and a final `context.Canceled` result. Local execution is not currently available because the workspace has no repository checkout and GitHub DNS resolution fails. CI results are excluded.
+
+**Acceptance:** If an `unhandledrejection` dispatch callback cancels the active context, the checkpoint must finish its synchronous FIFO rejection batch and return `context.Canceled`, never nil. The focused repeated-run test and full Go suite must pass. CI results are excluded.
