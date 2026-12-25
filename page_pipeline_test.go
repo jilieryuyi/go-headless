@@ -940,7 +940,8 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 		}, nil
 	})}
 	loader := &HTTPResourceLoader{Client: client}
-	budget := NewResourceBudget(64)
+	navigationBudget := NewResourceBudget(64)
+	budget := newChildResourceBudget(64, navigationBudget)
 	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument,
 	}, 64, budget)
@@ -954,7 +955,10 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 		t.Fatal("HTTP response body was not closed after cancellation at EOF")
 	}
 	if got, want := budget.Used(), int64(len("complete body")); got != want {
-		t.Errorf("budget used = %d, want %d for bytes consumed before final EOF cancellation", got, want)
+		t.Errorf("resource budget used = %d, want %d for bytes consumed before final EOF cancellation", got, want)
+	}
+	if got, want := navigationBudget.Used(), int64(len("complete body")); got != want {
+		t.Errorf("navigation budget used = %d, want %d for bytes consumed before final EOF cancellation", got, want)
 	}
 }
 
