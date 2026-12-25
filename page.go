@@ -3255,7 +3255,7 @@ func (p *Page) reconcileFrameTreeForFrame(root *Frame, document *Document) {
 	// Revalidate both identities under frameMu: a stale callback must not
 	// reconcile a replacement Document or a detached browsing context.
 	p.frameMu.Lock()
-	if p.closed || root.detached || root.document != document ||
+	if root.detached || root.document != document ||
 		!p.containsFrameLocked(p.mainFrame, root) {
 		p.frameMu.Unlock()
 		return
