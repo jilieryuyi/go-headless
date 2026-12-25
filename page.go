@@ -3248,20 +3248,29 @@ func (p *Page) frameForDocumentLocked(root *Frame, document *Document) *Frame {
 }
 
 func (p *Page) reconcileFrameTreeForFrame(root *Frame, document *Document) {
-	if p == nil || root == nil || document == nil || p.isClosed() {
+	if p == nil || root == nil || document == nil {
 		return
 	}
-	// The observer is installed by the Frame that commits this Document.
-	// Revalidate both identities under frameMu: a stale callback must not
-	// reconcile a replacement Document or a detached browsing context.
+	// Serialize the closed-state check with Page.Close's publication of
+	// closed under navigation.mu. Acquire locks in the established order:
+	// navigation.mu before frameMu. Holding navigation.mu through the tree
+	// update makes reconciliation linearize before Close, or reject after
+	// Close; it cannot publish a tree change after closed becomes visible.
+	p.navigation.mu.Lock()
+	if p.closed {
+		p.navigation.mu.Unlock()
+		return
+	}
 	p.frameMu.Lock()
 	if root.detached || root.document != document ||
 		!p.containsFrameLocked(p.mainFrame, root) {
 		p.frameMu.Unlock()
+		p.navigation.mu.Unlock()
 		return
 	}
 	retiredFrames := p.reconcileFrameTreeLocked(root, document)
 	p.frameMu.Unlock()
+	p.navigation.mu.Unlock()
 	cancelDetachedFrameNavigations(retiredFrames)
 }
 
