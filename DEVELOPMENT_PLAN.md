@@ -8404,11 +8404,12 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. The deterministic lock-wait regression now verifies preservation of the complete previously committed child state; the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
 
 
-## Stage 3042 — Verify a newer child-frame navigation supersedes a candidate blocked at the commit boundary (2026-12-25)
+## Stage 3042 — Verify child-frame navigation supersession boundaries (2026-12-25)
 
-- [ ] Inspect current child-frame supersession behavior when an earlier candidate has completed parsing but cannot acquire its final commit locks.
-- [ ] Add a deterministic regression proving the newer navigation wins and the older candidate cannot publish its Document, URL, resources, or frame subtree after the lock is released.
-- [ ] Reuse the frame-navigation concurrency section in `page_test.go`; avoid a new test file.
-- [ ] Run focused supersession tests repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Inspect the commit lock order and existing supersession regressions in `page.go` and `page_test.go`.
+- [x] Confirm the commit path holds `f.navigation.mu` while waiting for `page.navigation.mu`; a newer `Frame.Navigate` must acquire that same Frame mutex before it can increment the navigation sequence and supersede the candidate. Thus a newer navigation cannot overtake a candidate already waiting at this exact lock boundary.
+- [x] Verify existing deterministic regressions cover supersession before commit: `TestChildFrameNavigationSupersedesPreviousAttempt`, `TestChildFrameNavigationSupersedesCandidateDuringScriptExecution`, `TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess`, and the corresponding late-error regression. These assert the newer Document/URL/Runtime remain committed after the stale candidate returns.
+- [x] Avoid adding a redundant or misleading test for an impossible lock interleaving; retain Stage 3041's separate context-cancellation-at-lock-wait regression.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 0%. Adjacent concurrency boundary to Stage 3041: distinguish caller-context cancellation from a newer navigation superseding a candidate waiting to commit.
+**Progress:** 100%. The intended supersession boundary is covered by existing deterministic tests, and code inspection establishes why supersession cannot occur after the old candidate has acquired the Frame lock and is waiting for the Page lock. No production change or duplicate test was necessary.
