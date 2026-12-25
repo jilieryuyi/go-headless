@@ -20233,12 +20233,12 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3268 — Preserve child resource-error snapshots after Page.Close
 
 - [x] Extend the existing `TestChildFrameNavigationDoesNotCommitAfterPageClose` in `page_test.go`; do not add a test file.
-- [x] Explicitly commit a stable child Document containing a real failed-image resource error before starting the candidate navigation.
+- [x] Explicitly commit a stable child Document containing a real failed-image resource error before starting the candidate navigation; give the fixture image explicit 1x1 intrinsic dimensions so viewport-based resource discovery cannot depend on inferred image sizing.
 - [x] Close the owning Page while a candidate child navigation is blocked in script execution.
 - [x] Assert the detached child Frame retains the original resource-error object and caller-held snapshot.
 - [ ] Run the corrected focused regression and `go test ./... -json -timeout=300s`; the user's previous passing run preceded the stable-child setup correction. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The original regression was committed as `518788a`; review found that its error snapshot was captured before an explicit stable child navigation. The setup was corrected in `5d85d7d` so the asserted error is demonstrably committed by the child itself. This correction is awaiting a fresh test run.
+**Status:** IN_PROGRESS (80%). The original regression was committed as `518788a`; review found that its error snapshot was captured before an explicit stable child navigation. The setup was corrected in `5d85d7d`, then hardened in `90b8dfd` with an explicit 1x1 image size and the same stable-document shape used by the neighboring resource-error retention regressions. This remains pending a fresh focused and full local test run; no passing result is claimed.
 
 **Acceptance:** Closing a Page while a child candidate navigation is in flight does not clear or replace the last committed resource-error snapshot on the retained detached Frame handle.
 
