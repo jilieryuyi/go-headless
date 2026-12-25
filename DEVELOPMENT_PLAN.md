@@ -8945,10 +8945,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3089 — Audit Page.Close cancellation coverage for concurrent main/child document navigations (2026-12-25)
 
-- [ ] Review tests that overlap main-Frame and child-Frame document navigations when Page.Close is called.
-- [ ] Confirm every active request is canceled and each navigation returns without committing a candidate snapshot.
-- [ ] Verify committed main/child snapshots and Runtime owners are handled consistently during concurrent shutdown.
-- [ ] Add or refine coverage in the existing `page_test.go` only if a concrete gap remains; do not create a new test file.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
+- [x] Reviewed existing concurrent nested child-Frame coverage and confirmed it did not overlap a main-Frame document navigation with a child-Frame document navigation.
+- [x] Added `TestPageCloseCancelsConcurrentMainAndChildFrameNavigations` to `page_test.go`; it blocks both document requests, closes the Page, and asserts both server requests are canceled, both navigations fail, and both committed snapshots remain unchanged.
+- [x] The new regression checks retirement of the committed main and child Runtime owners, main owner clearing, and child Runtime cleanup/detachment.
+- [x] Filled the concrete coverage gap in the existing `page_test.go`; no new test file or production-code change.
+- [ ] Re-run the user's full-suite command after the newly added regression; the passing result reported at the start of this turn predates this test addition. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 80%. Audit and regression implementation are complete; final verification on the updated tree is pending.
+
+
+## Stage 3090 — Verify concurrent main/child Page.Close regression (2026-12-25)
+
+- [ ] Run `TestPageCloseCancelsConcurrentMainAndChildFrameNavigations` repeatedly to check cancellation and teardown stability.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
+- [ ] Fix any failure in the existing `page_test.go` or implementation before proceeding. Ignore all CI results.
+
+**Progress:** 0%. Awaiting local verification.
