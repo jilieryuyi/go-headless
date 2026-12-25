@@ -24330,3 +24330,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. Commit `fb82c0818a4bda6a3368b2f302bcf00796ffb432` adds `TestMainFrameReplacementInvalidatesDeepDescendantNavigation` to the existing `page_test.go`. This extends the one-level ancestor replacement coverage by blocking a navigation in a deeper descendant while replacing the main Document, then checking recursive detachment, preservation of the last committed descendant snapshot, and rejection of late parser success. The user's full-suite pass report predates this new regression; no local execution is claimed for it. CI results are excluded.
 
 **Acceptance:** Replacing the main Document must invalidate in-flight candidates at every depth of the old Frame subtree. A cancellation-insensitive parser executor must not revive or commit a detached descendant. The focused repeated run and complete local Go test suite must pass.
+
+## Stage 3567 — Invalidate deep descendant stylesheet candidates after main-frame replacement
+
+- [x] Build a three-level browsing-context tree and commit a stable Document in the deepest Frame.
+- [x] Start a deepest-descendant navigation with a blocking stylesheet processor that deliberately ignores cancellation.
+- [x] Replace the main-frame Document while the descendant stylesheet processor remains blocked.
+- [x] Assert recursive Frame detachment and preservation of the deepest Frame's committed Document and URL.
+- [x] Release the stylesheet processor and assert its late success cannot commit the detached candidate or retain candidate Runtime state.
+- [ ] Run `go test ./... -run '^TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the regression.
+- [ ] Run focused nested Frame teardown/navigation commit-boundary tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 70%. Commit `24745005447d7f74dd1e6197fdf163be19e354f2` adds `TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation` to the existing `page_test.go`. It complements Stage 3566's cancellation-insensitive parser-executor case with the stylesheet-preparation boundary at the deepest Frame depth. The user reports the full local test suite passed before this new regression was added; no local execution is claimed for the new test. CI results are excluded.
+
+**Acceptance:** Replacing the main Document invalidates an in-flight stylesheet candidate at any depth in the old Frame subtree. A stylesheet processor that ignores cancellation and later reports success cannot replace the detached descendant's last committed snapshot. The focused repeated run and complete local test suite must pass.
