@@ -17814,3 +17814,41 @@ func TestCloneResourceResponsePreservesHeaderShapes(t *testing.T) {
 		t.Fatal("cloned Header map changed after source mutation")
 	}
 }
+
+func TestCloneResourceResponsePreservesHTTPResponseHeaderShapes(t *testing.T) {
+	source := &ResourceResponse{Response: &http.Response{
+		Header: http.Header{
+			"X-Nil":       nil,
+			"X-Empty":     {},
+			"X-Populated": {"header-before"},
+		},
+		Trailer: http.Header{
+			"X-Nil":       nil,
+			"X-Empty":     {},
+			"X-Populated": {"trailer-before"},
+		},
+	}}
+	cloned := cloneResourceResponse(source)
+	if cloned.Response.Header["X-Nil"] != nil ||
+		cloned.Response.Header["X-Empty"] == nil || len(cloned.Response.Header["X-Empty"]) != 0 {
+		t.Fatalf("response Header value shape changed: %#v", cloned.Response.Header)
+	}
+	if cloned.Response.Trailer["X-Nil"] != nil ||
+		cloned.Response.Trailer["X-Empty"] == nil || len(cloned.Response.Trailer["X-Empty"]) != 0 {
+		t.Fatalf("response Trailer value shape changed: %#v", cloned.Response.Trailer)
+	}
+	if &cloned.Response.Header["X-Populated"][0] == &source.Response.Header["X-Populated"][0] {
+		t.Fatal("response Header backing array is shared with source")
+	}
+	if &cloned.Response.Trailer["X-Populated"][0] == &source.Response.Trailer["X-Populated"][0] {
+		t.Fatal("response Trailer backing array is shared with source")
+	}
+	source.Response.Header["X-Populated"][0] = "header-after"
+	source.Response.Trailer["X-Populated"][0] = "trailer-after"
+	if cloned.Response.Header["X-Populated"][0] != "header-before" {
+		t.Fatalf("cloned response Header changed after source mutation: %#v", cloned.Response.Header)
+	}
+	if cloned.Response.Trailer["X-Populated"][0] != "trailer-before" {
+		t.Fatalf("cloned response Trailer changed after source mutation: %#v", cloned.Response.Trailer)
+	}
+}
