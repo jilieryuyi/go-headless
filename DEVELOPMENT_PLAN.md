@@ -23315,12 +23315,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make a completion apply callback panic, then make its discard/error-reporting callback panic as well.
 - [x] Queue a subsequent valid completion and verify it is still applied exactly once.
 - [x] Verify the original completion ID remains consumed and a duplicate is rejected.
-- [x] Verify the owner continues processing after both callback panics; normal deferred shutdown remains in place.
+- [x] Verify the owner continues processing after both callback panics.
+- [x] Explicitly wait for owner shutdown after the combined callback panic path.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally.
+- [ ] Re-run `go test ./... -json -timeout=300s` against the latest test commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 55%. Added `TestPageRuntimeOwnerApplyAndDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `884cd2b`. The regression holds the owner in an active request while it queues a completion whose apply callback panics and whose discard callback also panics, then queues the same ID and a later valid completion. It asserts that the original apply/discard callbacks each run once, the duplicate is rejected and never applied, the follow-up completion is applied exactly once, and the completion sequence advances to 911. The test has not yet been executed locally; no production change has been made because the existing callback recovery path appears designed to contain both panics. No CI result is used.
+**Progress:** 65%. Added `TestPageRuntimeOwnerApplyAndDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `884cd2b`. The regression holds the owner in an active request while it queues a completion whose apply callback panics and whose discard callback also panics, then queues the same ID and a later valid completion. It asserts that the original apply/discard callbacks each run once, the duplicate is rejected and never applied, the follow-up completion is applied exactly once, and the completion sequence advances to 911. A follow-up in commit `06f79f1` adds a bounded explicit wait for `owner.close()`, so shutdown completion is now directly asserted rather than relying only on deferred cleanup. The user confirmed the full suite passed on the preceding commit `935eef9`; the latest shutdown assertion has not yet been tested. No production change has been made because the existing callback recovery path appears designed to contain both panics. No CI result is used.
 
 **Acceptance:** A panic in completion application and a second panic while reporting that failure cannot terminate the owner loop, lose subsequent valid completions, or make the failed completion ID reusable. Focused repetition and the full local Go suite pass. CI results are excluded.
