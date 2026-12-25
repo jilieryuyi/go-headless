@@ -8640,6 +8640,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review nested descendant parser-blocking script coverage: child Frame replacement cancels a directly blocked script request, but main Frame replacement during a redirected grandchild parser-blocking script fetch is not directly covered.
 - [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest` beside the related nested descendant cancellation tests in `page_test.go`; no new test file.
 - [x] Redirect the grandchild's parser-blocking external script request to a blocked endpoint, replace the main Frame Document, and assert request cancellation, grandchild navigation failure, committed Document/URL preservation, Runtime retirement, and Frame detachment.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on updated `main` including the main Frame replacement redirected nested parser-blocking script cancellation regression. Ignore all CI results.
+- [ ] Run the focused redirected nested parser-blocking script regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 70%. The redirected nested parser-blocking script regression is committed to `main`; focused and full local validation remain pending.
+**Progress:** 90%. The redirected nested parser-blocking script regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
