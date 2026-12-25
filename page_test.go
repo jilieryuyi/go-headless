@@ -21162,11 +21162,19 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
-			<-releaseExternalScript
+			select {
+			case <-releaseExternalScript:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `throw new Error("ancestor external script failure")`)
 		case "/descendant-candidate":
 			close(descendantStarted)
-			<-releaseDescendant
+			select {
+			case <-releaseDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>descendant remains committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -21278,7 +21286,11 @@ func TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime(t *testin
 			close(ancestorCanceled)
 		case "/descendant-candidate":
 			close(descendantStarted)
-			<-releaseDescendant
+			select {
+			case <-releaseDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>descendant committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -21655,7 +21667,11 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-failure":
 			close(ancestorStarted)
-			<-closeAncestor
+			select {
+			case <-closeAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil {
@@ -21664,7 +21680,11 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 			}
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
-			<-releaseGreatGrandchild
+			select {
+			case <-releaseGreatGrandchild:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild survives failed ancestor</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -21799,7 +21819,11 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 			close(replacementCanceled)
 		case "/ancestor-failure":
 			close(ancestorStarted)
-			<-closeAncestor
+			select {
+			case <-closeAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil {
@@ -21808,7 +21832,11 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 			}
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
-			<-releaseGreatGrandchild
+			select {
+			case <-releaseGreatGrandchild:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild survives ancestor transport failure</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -21961,7 +21989,11 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 			close(firstCanceled)
 		case "/ancestor-second":
 			close(secondStarted)
-			<-failSecond
+			select {
+			case <-failSecond:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil { _ = conn.Close() }
@@ -22412,7 +22444,11 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-failure":
 			close(ancestorStarted)
-			<-closeAncestor
+			select {
+			case <-closeAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil {
@@ -22421,7 +22457,11 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 			}
 		case "/deep-descendant-candidate":
 			close(deepDescendantStarted)
-			<-releaseDeepDescendant
+			select {
+			case <-releaseDeepDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>deep descendant survives failed ancestor</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -22543,11 +22583,19 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
-			<-releaseExternalScript
+			select {
+			case <-releaseExternalScript:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `throw new Error("deep ancestor external script failure")`)
 		case "/deep-descendant-candidate":
 			close(deepDescendantStarted)
-			<-releaseDeepDescendant
+			select {
+			case <-releaseDeepDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>deep descendant remains committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -22674,11 +22722,19 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-candidate":
 			close(ancestorStarted)
-			<-releaseAncestor
+			select {
+			case <-releaseAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
 		case "/deep-descendant-candidate":
 			close(deepDescendantStarted)
-			<-releaseDeepDescendant
+			select {
+			case <-releaseDeepDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>deep descendant committed before ancestor</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -22806,11 +22862,19 @@ func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *te
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-candidate":
 			close(ancestorStarted)
-			<-releaseAncestor
+			select {
+			case <-releaseAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
-			<-releaseGreatGrandchild
+			select {
+			case <-releaseGreatGrandchild:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed before ancestor</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -22909,11 +22973,19 @@ func TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDurin
 			close(firstCanceled)
 		case "/ancestor-replacement":
 			close(replacementStarted)
-			<-releaseReplacement
+			select {
+			case <-releaseReplacement:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
-			<-releaseGreatGrandchild
+			select {
+			case <-releaseGreatGrandchild:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed before ancestor</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -23027,7 +23099,11 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 			close(firstCanceled)
 		case "/ancestor-replacement":
 			close(replacementStarted)
-			<-releaseReplacement
+			select {
+			case <-releaseReplacement:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
