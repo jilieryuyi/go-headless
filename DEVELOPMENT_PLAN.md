@@ -22228,8 +22228,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Coordinate a host goroutine enqueueing async work while a detached Promise job is preparing to panic.
 - [x] Verify the original Promise panic propagates without executing the detached batch tail.
 - [x] Verify the next owner-side drain executes the concurrent async completion before the restored detached Promise tail and reentrant Promise work.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly and the full local Go test suite after this addition.
 
-**Progress:** 80%. Commit `90ea63f` adds a deterministic channel-coordinated regression for the interaction between concurrent host enqueue, Promise panic recovery, async phase priority, and detached Promise FIFO restoration. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `90ea63f` adds a deterministic channel-coordinated regression for the interaction between concurrent host enqueue, Promise panic recovery, async phase priority, and detached Promise FIFO restoration. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** When a Promise job panics after a concurrent host enqueue, the panic is propagated, the detached Promise tail is retained, and the next drain executes async work before restored Promise work without losing or duplicating jobs.
+
+## Stage 3428 — Preserve async batch recovery across concurrent enqueue and Promise scheduling
+
+- [x] Add `TestRuntimeAsyncPanicPreservesConcurrentEnqueueAndPromisePhaseOrder` to `js/runtime_ownership_test.go`.
+- [x] Queue Promise work from an async completion before it panics.
+- [x] Coordinate a host goroutine enqueueing another async completion while the detached async batch is active.
+- [x] Verify panic propagation and that no tail or Promise job runs before the panic returns.
+- [x] Verify the next drain runs the restored async tail, concurrent async work, and only then Promise jobs in FIFO order.
+- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+
+**Progress:** 80%. Commit `731a764` adds a deterministic regression combining async panic recovery, concurrent host enqueue, and Promise phase ordering. Local validation of this new test remains pending.
+
+**Acceptance:** Async panic recovery preserves detached-tail-before-concurrent-enqueue order, and all pending async completions finish before Promise reactions resume.
