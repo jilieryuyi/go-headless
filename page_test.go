@@ -513,7 +513,7 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "<html><body>proxy lifecycle</body></html>")
+		_, _ = io.WriteString(w, "<html><body id="proxy-body">proxy lifecycle</body></html>")
 	}))
 	defer server.Close()
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
@@ -529,6 +529,19 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
 		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
 	}
+	if doc, generation, accessErr := proxy.DocumentSnapshotFor(proxy); accessErr != nil || doc == nil || generation == 0 {
+		t.Fatalf("active main Frame WindowProxy could not snapshot its Document: doc=%v generation=%d err=%v", doc, generation, accessErr)
+	} else {
+		if _, snapshotErr := proxy.DocumentSnapshot(context.Background(), proxy, generation); snapshotErr != nil {
+			t.Fatalf("active main Frame WindowProxy DocumentSnapshot: %v", snapshotErr)
+		}
+		if matches, queryErr := proxy.QuerySelectorAllSnapshot(context.Background(), proxy, generation, "body"); queryErr != nil || len(matches) != 1 {
+			t.Fatalf("active main Frame WindowProxy QuerySelectorAllSnapshot: matches=%v err=%v", matches, queryErr)
+		}
+		if element, found, lookupErr := proxy.GetElementByIDSnapshot(context.Background(), proxy, generation, "proxy-body"); lookupErr != nil || !found || element.ID != "proxy-body" {
+			t.Fatalf("active main Frame WindowProxy GetElementByIDSnapshot: element=%+v found=%v err=%v", element, found, lookupErr)
+		}
+	}
 
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
@@ -540,6 +553,15 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	}
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr == nil || doc != nil {
 		t.Fatalf("closed Page WindowProxy still exposed its Document: doc=%v err=%v", doc, accessErr)
+	}
+	if _, snapshotErr := proxy.DocumentSnapshot(context.Background(), proxy, 1); snapshotErr == nil {
+		t.Fatal("closed Page WindowProxy still returned a DocumentSnapshot")
+	}
+	if _, queryErr := proxy.QuerySelectorAllSnapshot(context.Background(), proxy, 1, "body"); queryErr == nil {
+		t.Fatal("closed Page WindowProxy still allowed QuerySelectorAllSnapshot")
+	}
+	if _, found, lookupErr := proxy.GetElementByIDSnapshot(context.Background(), proxy, 1, "proxy-body"); lookupErr == nil || found {
+		t.Fatalf("closed Page WindowProxy still allowed GetElementByIDSnapshot: found=%v err=%v", found, lookupErr)
 	}
 }
 
