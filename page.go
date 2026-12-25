@@ -768,9 +768,11 @@ func (f *Frame) Resources() []*ResourceResponse {
 }
 
 // ResourceErrors returns a caller-owned slice of non-fatal resource loading
-// errors from this frame's most recently committed navigation. The error values
-// themselves are shared and must be treated as read-only. A non-nil empty
-// collection remains non-nil in the returned snapshot.
+// errors from this frame's most recently committed navigation. Only the slice
+// storage is copied: error values, including any wrapped cause supplied by a
+// custom ResourceFetcher, remain shared. Callers and error producers must treat
+// those values as immutable after publication. A non-nil empty collection
+// remains non-nil in the returned snapshot.
 func (f *Frame) ResourceErrors() []error {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.ResourceErrors() }
@@ -3090,9 +3092,11 @@ func (p *Page) Resources() []*ResourceResponse {
 }
 
 // ResourceErrors returns a caller-owned slice of non-fatal resource loading
-// errors from the most recently committed main-frame navigation. The error
-// values themselves are shared and must be treated as read-only. A non-nil
-// empty collection remains non-nil in the returned snapshot.
+// errors from the most recently committed main-frame navigation. Only the
+// slice storage is copied: error values, including any wrapped cause supplied
+// by a custom ResourceFetcher, remain shared. Callers and error producers must
+// treat those values as immutable after publication. A non-nil empty collection
+// remains non-nil in the returned snapshot.
 func (p *Page) ResourceErrors() []error {
 	if p == nil { return nil }
 	p.jsMu.Lock()
