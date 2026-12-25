@@ -24075,10 +24075,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert the rejected request returns `context.Canceled` without superseding the valid in-flight candidate.
 - [x] Release the original response and assert its document and URL commit successfully.
 - [ ] Run `go test ./... -run '^TestPagePreCanceledNavigationDoesNotSupersedeActiveCandidate$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests passed. Ignore CI results.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** VALIDATION PARTIAL
 
-**Progress:** 75%. Commit `b455495` adds a deterministic regression for the navigation-intent preflight guarantee: a request whose context is already canceled must not advance the navigation sequence or cancel the active candidate. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 85%. Commit `b455495` adds a deterministic regression for the navigation-intent preflight guarantee: a request whose context is already canceled must not advance the navigation sequence or cancel the active candidate. The user reports the complete local test suite passes on the updated main branch. The focused `-count=50` run remains outstanding and has not been independently executed in this environment. CI results are excluded.
 
 **Acceptance:** The focused repeated-run regression and complete local Go test suite pass; the active navigation commits unchanged after the rejected pre-canceled request. CI results are excluded.
