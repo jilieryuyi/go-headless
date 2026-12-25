@@ -25118,11 +25118,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert computed style no longer includes the cached external rule.
 - [x] Assert parsed-rule, source, and base-URL entries are cleared.
 - [x] Keep the regression in the existing `css_test.go` module test file.
-- [ ] Validate the new regression and full Go test suite after this commit.
+- [x] Record the user's full-suite pass report after the regression and strengthened cache fixtures were committed.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `b2a8d320` adds `TestChangingStylesheetLinkRelInvalidatesCachedResources`. It verifies that changing `rel="stylesheet"` to `rel="alternate"` removes the previously cached CSS effect and clears all associated cache maps. Existing `SetAttribute` mutation notification already invalidates the link's stylesheet resources, so no production change was justified. The user's full-suite pass was reported before this new regression and does not validate it. No local Go execution was available in this GitHub editing session; CI is excluded.
+**Progress:** Commit `b2a8d320` adds `TestChangingStylesheetLinkRelInvalidatesCachedResources`; subsequent commit `5470f233` strengthens its fixture with a real base URL and a pre-mutation cache-presence assertion. The user reports `go test ./... -json -timeout=300s` passes after these changes. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Changing a connected link's relation away from stylesheet cannot leave cached CSS rules or associated resource metadata active.
 
@@ -25133,10 +25133,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Populate a real stylesheet base URL in the `href`/ `rel` removal and `rel` change fixtures.
 - [x] Assert the base-URL entry exists before mutation, then assert all stylesheet cache entries are absent afterward.
 - [x] Keep the correction in the existing `css_test.go` module test file.
-- [ ] Run the focused regressions and full `go test ./... -json -timeout=300s` after these fixture changes.
+- [x] Record the user's full-suite pass report after the non-vacuous fixture changes were committed.
 
-**Status:** IN_PROGRESS — ASSERTIONS STRENGTHENED; POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `5470f233` corrects a vacuous part of the earlier cache assertions: the fixtures previously passed a nil base URL to `setExternalStylesheet`, so checking that the base-URL map was empty did not prove invalidation. The affected tests now seed a concrete HTTPS stylesheet URL, verify its cache entry exists before mutation, and then verify it is removed along with parsed rules and source text. This is test-quality hardening only; no production behavior was changed. No post-change Go test execution is available in this GitHub editing session, and CI is excluded.
+**Progress:** Commit `5470f233` seeds a concrete HTTPS stylesheet URL in the attribute-mutation fixtures and verifies the base-URL entry exists before mutation and is removed afterward. The user reports `go test ./... -json -timeout=300s` passes after this correction. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** The cache invalidation regressions demonstrate that each of the parsed-rule, source, and base-URL entries is genuinely populated before mutation and cleared afterward.
+
+
+## Stage 3621 — Clear stale stylesheet base URLs when refreshing cache entries
+
+- [x] Audit both stylesheet cache setters for refreshes that omit a base URL.
+- [x] Make `setParsedStylesheet` remove an existing base-URL entry when passed a nil base URL.
+- [x] Make `setExternalStylesheet` apply the same replacement semantics.
+- [x] Add a table-driven regression covering both cache setter paths in `css_test.go`.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after the implementation and test commits.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Commits `69cb8bab` and `8b9f3b15` update the cache setters and add `TestStylesheetCacheRefreshClearsStaleBaseURL`. Previously, a setter only wrote the base-URL map when its argument was non-nil, leaving an older URL associated with the node after a refresh without one. Both setters now delete that stale entry on nil. The regression first seeds and verifies a concrete URL, refreshes each cache type with nil, and verifies the old URL is gone. The user's full-suite pass was reported before these Stage 3621 changes and does not validate them. This GitHub editing session did not independently execute Go tests; CI is excluded.
+
+**Acceptance:** Refreshing either parsed inline or external stylesheet cache state without a base URL cannot retain a stale URL from an earlier version.
