@@ -573,6 +573,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Implementation:** `cssSupportsConditionApplies` now delegates to a recursive boolean-condition parser. Declaration conditions remain the only supported leaf form and continue to use the existing property/value capability checks. The parser supports parenthesized groups, unary `not`, `and`, and `or`; `and` binds more tightly than `or`. Operator scanning is restricted to top-level tokens and skips nested parentheses, quoted strings, and escapes. Each operand is parsed even when the accumulated boolean result is already determined, so malformed trailing operands cannot be hidden by short-circuit evaluation. Unbalanced delimiters, empty operands, and trailing operators fail closed. The existing `css_test.go` module now covers expression evaluation and integration through nested @supports blocks.
 
-**Commits:** `da54481` (boolean condition parser), `ab8e9da` (boolean-expression regressions).
+**Commits:** `da54481` (boolean condition parser), `ab8e9da` (boolean-expression regressions), `32e169c` (escape rune literal correction), `a296fec` (unary-not precedence), `1851b63` (not-precedence regression).
 
 **Validation boundary:** The user's preceding full-suite pass validates the Stage 3611 baseline only; it predates these Stage 3612 code and test changes. Local validation of this exact head remains pending. No CI result was consulted.
