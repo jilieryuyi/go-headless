@@ -9132,6 +9132,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	responseRequestURL, err := url.Parse("https://example.test/response-request")
 	if err != nil { t.Fatal(err) }
 	originalBody := []byte("<html><head><title>snapshot</title></head><body>committed</body></html>")
+	expectedBody := append([]byte(nil), originalBody...)
 	original := &ResourceResponse{
 		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
 		FinalURL: finalURL,
@@ -9167,7 +9168,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	original.Response.Request.Header.Set("X-Response-Request", "mutated")
 	if snapshot.FinalURL.String() != "https://example.test/final-document" ||
 		snapshot.Header.Get("X-Resource") != "original" ||
-		string(snapshot.Body) != string(originalBody) {
+		string(snapshot.Body) != string(expectedBody) {
 		t.Fatal("mutating fetcher-owned response changed Page.Resources snapshot")
 	}
 	if snapshot.Response.Header.Get("X-HTTP") != "original" ||
