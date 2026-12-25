@@ -14626,15 +14626,11 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 	}
 
 	var discarded atomic.Int32
-	discardEntered := make(chan struct{}, 1)
 	reentrantResult := make(chan error, 1)
 	for _, kind := range []string{"reentrant", "following"} {
 		kind := kind
 		discard := func(error) {
 			discarded.Add(1)
-			if kind == "reentrant" {
-				discardEntered <- struct{}{}
-			}
 			if kind != "reentrant" {
 				return
 			}
@@ -14672,22 +14668,14 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 	close(releaseRequest)
 
 	select {
-	case <-discardEntered:
-	case <-time.After(time.Second):
-		select {
-		case <-closeDone:
-			t.Fatal("Runtime owner terminated without invoking the queued shutdown discard callback")
-		default:
-			t.Fatal("Runtime owner did not reach shutdown discard callback")
+	case publishErr := <-reentrantResult:
+		if !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("reentrant publication error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", publishErr)
 		}
-	}
-	select {
-	case err := <-reentrantResult:
-		if !errors.Is(err, errPageRuntimeOwnerClosed) {
-			t.Fatalf("reentrant publication error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", err)
-		}
+	case <-closeDone:
+		t.Fatal("Runtime owner terminated without invoking the queued shutdown discard callback")
 	case <-time.After(time.Second):
-		t.Fatal("shutdown discard callback entered but blocked while re-entering completion publication")
+		t.Fatal("shutdown discard callback did not complete reentrant publication")
 	}
 	select {
 	case requestErr := <-requestResult:
