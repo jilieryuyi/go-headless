@@ -18392,6 +18392,95 @@ func TestAncestorFrameReplacementCancelsDescendantParserScriptExecution(t *testi
 // TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess
 // verifies an executor that returns success after ancestor cancellation cannot be mistaken for
 // a canceled descendant navigation: the two candidates have independent lifetimes.
+// TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScriptError
+// verifies that an executor error arriving after an unrelated ancestor candidate is canceled
+// leaves the descendant's previously committed Document and Runtime untouched.
+func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScriptError(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	ancestorCanceled := make(chan struct{})
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	scriptErr := errors.New("late descendant parser script failure")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/outer":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p id='state'>stable descendant</p></body></html>")
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-r.Context().Done()
+			close(ancestorCanceled)
+		case "/descendant-candidate":
+			_, _ = io.WriteString(w, "<html><body><p id='state'>uncommitted descendant</p><script>window.candidateScriptRan = true</script></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	descendant := outer.Children()[0]
+	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	stableDocument, stableURL := descendant.Document(), descendant.URL()
+	stableSession, stableRuntimeCancel := descendant.parserSession, descendant.runtimeCancel
+	if stableDocument == nil || stableSession == nil || stableRuntimeCancel == nil { t.Fatal("descendant did not retain its committed Document and Runtime") }
+	ancestorDocument, ancestorURL := outer.Document(), outer.URL()
+
+	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
+	defer cancelAncestor()
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate") }()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(3 * time.Second): t.Fatal("ancestor candidate request did not start")
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		close(scriptEntered)
+		<-releaseScript // Ignore cancellation; surface the executor error only after release.
+		return scriptErr
+	})
+	descendantResult := make(chan error, 1)
+	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	}
+
+	cancelAncestor()
+	select {
+	case err := <-ancestorResult:
+		if !errors.Is(err, context.Canceled) { t.Fatalf("ancestor navigation error = %v, want context.Canceled", err) }
+	case <-time.After(3 * time.Second): t.Fatal("canceled ancestor navigation did not return")
+	}
+	select {
+	case <-ancestorCanceled:
+	case <-time.After(3 * time.Second): t.Fatal("ancestor request did not observe cancellation")
+	}
+	if outer.IsDetached() || descendant.IsDetached() { t.Fatal("canceling the ancestor candidate detached an existing Frame") }
+	if outer.Document() != ancestorDocument || outer.URL() != ancestorURL { t.Fatal("canceled ancestor candidate changed the committed ancestor snapshot") }
+
+	close(releaseScript)
+	select {
+	case err := <-descendantResult:
+		if !errors.Is(err, scriptErr) { t.Fatalf("descendant navigation error = %v, want late parser script error %v", err, scriptErr) }
+	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not finish after late executor error")
+	}
+	if descendant.IsDetached() || descendant.Parent() != outer { t.Fatal("descendant Frame detached after ancestor cancellation") }
+	if descendant.Document() != stableDocument || descendant.URL() != stableURL { t.Fatal("failed late candidate replaced the committed descendant Document or URL") }
+	if descendant.parserSession != stableSession || descendant.runtimeCancel != stableRuntimeCancel { t.Fatal("failed late candidate replaced the committed descendant Runtime") }
+	if got := stableDocument.GetElementByID("state"); got == nil || got.TextContent() != "stable descendant" { t.Fatal("committed descendant Document was mutated by the failed candidate") }
+}
 func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	ancestorCanceled := make(chan struct{})
