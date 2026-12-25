@@ -23334,10 +23334,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue a later distinct completion and verify it is applied exactly once after the duplicate callback panic.
 - [x] Verify the original completion applies once, the duplicate never applies, and its discard callback runs once with the invalid-completion error.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all packages pass on commit `044f968`.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Added `TestPageRuntimeOwnerDuplicateDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `dc31a7a`. This covers a distinct error path from Stage 3501: the duplicate is rejected before apply, and the panic occurs inside the discard callback for the invalid duplicate. A later distinct completion must still run and the explicit completion sequence must advance to 921. The test has not yet been executed locally. No production change is justified until local verification demonstrates a failure. CI results are excluded.
+**Progress:** 75%. Added `TestPageRuntimeOwnerDuplicateDiscardPanicStillDrainsCompletions` to the existing `page_test.go` in commit `dc31a7a`. This covers a distinct error path from Stage 3501: the duplicate is rejected before apply, and the panic occurs inside the discard callback for the invalid duplicate. A later distinct completion must still run and the explicit completion sequence must advance to 921. The user confirms the full local Go suite passes against commit `044f968`; the focused 100-run repetition remains outstanding. No production change is justified until local verification demonstrates a failure. CI results are excluded.
 
 **Acceptance:** A panic in the discard callback used to report a duplicate completion cannot terminate the owner loop or prevent later valid completions from being applied. Focused repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3503 — Preserve shutdown queue draining after reentrant discard panic
+
+- [x] Extend the existing Runtime owner lifecycle tests in `page_test.go`; do not create a new test file.
+- [x] Hold the owner in an active request while queuing multiple completions, then initiate shutdown.
+- [x] In the first shutdown discard callback, re-enter completion publication and verify the closed-owner error.
+- [x] Panic after the reentrant publication attempt and verify the next queued discard callback still runs.
+- [x] Verify both shutdown discard callbacks receive the closed-owner error, no reentrant completion is applied, and the completion sequence is unchanged.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The first discard callback attempts to publish another completion after shutdown has detached the pending queue, confirms publication is rejected, and panics. The next queued discard must still execute and shutdown must complete. The test is committed as `c5292f6`; it has not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
+
+**Acceptance:** Shutdown detaches the queue before invoking host discard callbacks; reentrant publication is rejected without deadlock, and a panic in one discard callback cannot skip later queued discards or block owner shutdown. Focused repetition and the full local Go suite pass. CI results are excluded.
