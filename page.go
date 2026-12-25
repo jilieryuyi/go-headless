@@ -1610,7 +1610,7 @@ func executeChildFrameParserScripts(
 			return resources, err
 		}
 		parsed, _ := url.Parse(script.src)
-		remaining := int64(maxTotalScriptBytes - session.totalBytes)
+		remaining := int64(maxTotalScriptBytes-session.totalBytes) - int64(asyncBudget.Used()-asyncCommittedBytes)
 		if remaining <= 0 {
 			return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 		}
@@ -1619,17 +1619,27 @@ func executeChildFrameParserScripts(
 			err error
 		}
 		deferResultCh := make(chan deferResult, 1)
+		deferFetchDone := make(chan struct{})
+		deferFetchReceived := false
 		go func(script pageScript, target *url.URL, maxSource int64) {
+			defer close(deferFetchDone)
 			fetched, err := fetchScriptResourceWithRequest(execCtx, page.pipeline.fetcher, page.pipeline.maxResourceBytes, ResourceRequest{
 				URL: target, Kind: ResourceKindClassicScript, Initiator: "child-frame-defer-script", Order: script.order,
 				Method: http.MethodGet, Header: make(http.Header), node: script.node,
 			}, budget, maxSource)
 			deferResultCh <- deferResult{fetched: fetched, err: err}
 		}(script, parsed, remaining)
+		defer func() {
+			if !deferFetchReceived {
+				cancel()
+				<-deferFetchDone
+			}
+		}()
 		var fetched *fetchedScriptResource
 		for fetched == nil {
 			select {
 			case result := <-deferResultCh:
+				deferFetchReceived = true
 				if result.err != nil {
 					if execCtx.Err() != nil {
 						return resources, execCtx.Err()
