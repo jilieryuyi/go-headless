@@ -1597,6 +1597,18 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
 	if !ok || !fetcher.SupportsConcurrentFetch() { return nil, nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches") }
+	// Capability negotiation can block while navigation cancellation or Runtime
+	// shutdown begins. Revalidate both owners before creating worker state.
+	if err := ctx.Err(); err != nil {
+		return nil, nil, err
+	}
+	select {
+	case <-owner.stop:
+		return nil, nil, owner.closedError()
+	case <-owner.done:
+		return nil, nil, owner.closedError()
+	default:
+	}
 	type fetchJob struct { script pageScript; target *url.URL; err error }
 	jobs := make(chan fetchJob, len(scripts))
 	for _, script := range scripts {
