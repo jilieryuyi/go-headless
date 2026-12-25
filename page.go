@@ -2594,6 +2594,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	if !serialChildImports {
 		results = fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
 	}
+	defer func() { closeResourceFetchResults(results) }()
 	for i := range requests {
 		if serialChildImports {
 			if err := ctx.Err(); err != nil {
@@ -2612,6 +2613,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		loaded := result.response
 		if candidate != nil {
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			results[i].response = nil
 		}
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(requests[i].URL), Header: requests[i].Header.Clone()}
 		response := resourceHTTPResponseSnapshot(loaded)
