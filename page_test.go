@@ -14815,6 +14815,130 @@ func TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingComplet
 	}
 }
 
+// TestPageRuntimeOwnerParentCancellationCleanupReentryPanicStillDrainsPendingCompletions
+// verifies cleanup reentry and panic containment do not skip the shutdown queue drain.
+func TestPageRuntimeOwnerParentCancellationCleanupReentryPanicStillDrainsPendingCompletions(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	const generation = 380
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	requestResult := make(chan error, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+			panic("cleanup panic after parent-cancellation Runtime reentry")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	type discardResult struct {
+		kind string
+		err  error
+	}
+	discarded := make(chan discardResult, 2)
+	for _, kind := range []string{"first", "second"} {
+		kind := kind
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: generation,
+			kind:       kind,
+			apply:      func(*headlessjs.Runtime, any, error) {
+				t.Errorf("completion %q applied after parent cancellation", kind)
+			},
+			discard: func(discardErr error) {
+				discarded <- discardResult{kind: kind, err: discardErr}
+			},
+		}); err != nil {
+			t.Fatalf("enqueue %s completion: %v", kind, err)
+		}
+	}
+
+	cancelParent()
+	select {
+	case <-parent.Done():
+	case <-time.After(time.Second):
+		t.Fatal("parent cancellation was not observable")
+	}
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after parent cancellation")
+	}
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("cleanup reentrant Runtime request error = %v, want context.Canceled", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cleanup callback deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic stranded owner shutdown before pending completion drain")
+	}
+	for _, want := range []string{"first", "second"} {
+		select {
+		case got := <-discarded:
+			if got.kind != want {
+				t.Fatalf("discard callback order = %q, want %q", got.kind, want)
+			}
+			if !errors.Is(got.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("discard %q error = %v, want Runtime owner closed", got.kind, got.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("pending completion %q was not discarded after cleanup panic", want)
+		}
+	}
+	if got := len(discarded); got != 0 {
+		t.Fatalf("unexpected extra discard callbacks: %d", got)
+	}
+	owner.close()
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count after repeated close = %d, want 1", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerParentCancellationContainsCleanupPanic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
