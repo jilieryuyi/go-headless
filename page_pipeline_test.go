@@ -20998,7 +20998,6 @@ func TestNavigateMediaObserverPanicWithoutErrorHandlerPreservesCommittedState(t 
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
 			t.Fatal("unhandled observer panic leaked candidate media into committed resources")
 		}
-		}
 	}
 }
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
