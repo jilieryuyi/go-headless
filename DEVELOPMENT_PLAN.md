@@ -22754,3 +22754,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 6b64204. This reported full-suite pass covers the explicit-close-after-parent-cancellation regression. It is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Parent-context shutdown followed by one or more explicit close calls yields a stable first-explicit-caller diagnostic while preserving cleanup completion and sentinel error identity.
+---
+
+## Stage 3467 — Keep parent-context shutdown diagnostics free of invented callers
+
+- [x] Add a regression to the existing Runtime owner lifecycle tests for parent-context cancellation without an explicit close call.
+- [x] Wait for the owner shutdown to complete before inspecting its closed error.
+- [x] Assert automatic shutdown preserves the unadorned closed sentinel when no explicit caller exists.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Commit 42b8209 adds `TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller`. It verifies that context-driven shutdown alone does not fabricate an explicit close-caller diagnostic, complementing Stage 3466's explicit-close-after-cancellation case. The latest user-reported full-suite pass predates this new regression. No CI result is used.
+
+**Acceptance:** Automatic parent-context shutdown retains the original `errPageRuntimeOwnerClosed` sentinel without misleading first-explicit-close attribution.
