@@ -22122,12 +22122,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3418 — Preserve notifier replacement across stale registration callback panic
 
-- [ ] Document that registering or replacing a notifier while async work is pending invokes the newly supplied callback outside `asyncJobsMu`.
-- [ ] Add `TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic` to `js/runtime_ownership_test.go`, holding the immediate callback from an old registration while installing a replacement.
-- [ ] Verify the old registration callback's later panic does not clear or overwrite the replacement notifier.
-- [ ] Verify subsequent enqueues notify the replacement and all queued jobs execute exactly once.
+- [x] Document that registering or replacing a notifier while async work is pending invokes the newly supplied callback outside `asyncJobsMu`.
+- [x] Add `TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic` to `js/runtime_ownership_test.go`, holding the immediate callback from an old registration while installing a replacement.
+- [x] Verify the old registration callback's later panic does not clear or overwrite the replacement notifier.
+- [x] Verify subsequent enqueues notify the replacement and all queued jobs execute exactly once.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 75%. The regression and contract clarification are prepared. The base revision through Stage 3417 has user-reported full-suite success; this new regression still requires local validation.
+**Progress:** 80%. The contract clarification and deterministic channel-coordinated regression are committed. The base revision through Stage 3417 has user-reported full-suite success; the new Stage 3418 regression still requires local validation.
 
 **Acceptance:** An immediate callback captured by notifier registration cannot interfere with a notifier installed afterward, even if the older callback later panics; pending work remains drainable exactly once.
