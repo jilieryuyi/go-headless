@@ -32009,7 +32009,7 @@ func TestCloneCSSRulesPreservesNilAndEmptySlices(t *testing.T) {
 	rules := []cssRule{
 		{
 			selectors: []cssSelector{{
-				parts:      []string{},
+				parts:       []string{},
 				combinators: []byte{},
 			}},
 			supports: []string{},
