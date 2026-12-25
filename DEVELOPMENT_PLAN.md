@@ -18914,3 +18914,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Fix the production snapshot boundary or the precise fixture/expectation defect, then rerun `go test ./... -json -timeout=300s`.
 
 **Progress:** The previous Header-key explanation was insufficient: the user reports all three snapshot tests still fail after that change. The exact field responsible is not yet established because the supplied output reports only aggregate assertion messages. Diagnostics are committed to make the next reproduction decisive. Full verification remains pending; no local Go test execution or CI result is claimed.
+
+
+## Stage 3163 follow-up — Child-frame snapshot test expectation alias
+
+- [x] Trace the remaining child-frame assertion to its expected-value source.
+- [x] Confirm the fixture reuses the same `childURL` pointer for `childResponse.FinalURL`, `childResponse.Request.URL`, and `childResponse.Response.Request.URL`.
+- [x] Capture the expected URL string before mutating the fetcher-owned response, then compare the committed snapshot against that immutable expected value.
+- [ ] Await a fresh full-suite result from the user before marking Stage 3163 verified.
+
+**Root cause:** The remaining failure was in the integration test's expected value, not evidence of a production snapshot alias. The test mutated `childResponse.FinalURL.Path` and `childResponse.Response.Request.URL.Path`; both fields shared the `childURL` pointer used later as the expected value. Thus the expectation itself changed to `/mutated`, while the correctly detached snapshot retained the original URL. The test now captures `expectedChildURL` before mutation. The previous diagnostic commits remain useful if another independent assertion fails.
