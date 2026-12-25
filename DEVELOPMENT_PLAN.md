@@ -22327,17 +22327,23 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3435 — Audit Runtime interrupt lifecycle and concurrent host interaction
 
-- [ ] Read the interrupt implementation and existing `js/runtime_interrupt_test.go` coverage.
-- [ ] Trace concurrent calls to `Interrupt` and `ClearInterrupt` while JavaScript is running, including repeated interrupts and recovery after interruption.
-- [ ] Identify a concrete race, lost-interrupt case, stale interrupt state, or documentation gap before changing production code.
-- [ ] Add regression coverage to the existing Runtime interrupt test file; do not create a one-purpose test file.
-- [ ] Run the relevant interrupt tests and full local Go suite after changes.
-
 - [x] Review `Runtime.Interrupt`, `ClearInterrupt`, the VM interrupt flag/value lock, and the existing interruption tests.
 - [x] Confirm the supported host interaction: `Interrupt` may be called from another goroutine while JavaScript is running; `ClearInterrupt` requires caller synchronization when used externally.
 - [x] Add `TestRuntimeConcurrentInterruptsReportLatestReason` to the existing `js/runtime_interrupt_test.go`. The test holds execution inside a native callback, issues concurrent interrupts, then sends a final interrupt before JavaScript resumes, making the reported reason deterministic.
-- [ ] Run the focused interrupt tests (including repeated execution) and the full local Go test suite after this change.
+- [x] Record user confirmation that `go test ./... -json -timeout=300s` passes on the updated revision.
 
-**Progress:** 75%. Commit `df2d4c9` adds deterministic coverage for concurrent interrupt callers and verifies that the latest serialized reason is reported and the Runtime remains reusable. Updated-revision local validation remains pending.
+**Progress:** 100%. Commit `df2d4c9` adds deterministic coverage for concurrent interrupt callers and verifies that the latest serialized reason is reported and the Runtime remains reusable. The user confirms that the full local Go test suite passes after this change. No CI result was used.
 
-**Acceptance:** Interrupt and clear semantics are explicit, concurrent host interaction is safe within the documented contract, and any discovered behavior defect has deterministic regression coverage.
+**Acceptance:** Interrupt reason publication is serialized for concurrent host callers; interruption recovery remains reusable, and `ClearInterrupt` retains its documented caller-synchronization requirement.
+
+## Stage 3436 — Define async completion and Promise reaction behavior across abrupt interruption
+
+- [ ] Verify the public `Interrupt` contract and current `leaveAbrupt` cleanup: Promise reactions queued by the interrupted turn are discarded, while host async completions remain in the separately synchronized async queue.
+- [ ] Add a deterministic regression to `js/runtime_interrupt_test.go`: queue a Promise reaction and a host async completion before interrupting a running script.
+- [ ] Verify the interrupted turn's stale Promise reaction is discarded, while the host async completion survives and runs on the next successful owner-side drain.
+- [ ] Verify a Promise reaction newly queued by the surviving async completion runs after that completion, preserving async-before-Promise phase order.
+- [ ] Run focused interrupt/job-queue tests and the full local Go suite.
+
+**Progress:** 0%. This stage clarifies the boundary between turn-local Promise work and host-owned asynchronous completions when a JavaScript turn is interrupted. The async queue is separately synchronized and can receive work from host goroutines, so its retention semantics should be explicit rather than inferred from Promise queue cleanup.
+
+**Acceptance:** An interrupted turn cannot leak stale Promise reactions into a later turn, while independently completed host async operations are neither lost nor executed on the wrong goroutine; newly generated Promise work follows the established phase order.
