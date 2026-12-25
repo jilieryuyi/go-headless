@@ -8968,15 +8968,24 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reviewed existing tests: direct+direct concurrent navigation and redirected requests per Frame were covered, but mixed main/child direct+redirected document requests were not covered in one Page.Close race.
 - [x] Added `TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations` with both orderings: main redirected/child direct, and main direct/child redirected. Each subtest checks final-endpoint cancellation, both navigation errors, committed snapshot preservation, and Runtime retirement.
 - [x] Added the focused regression to the existing `page_test.go`; no new test file or production-code change.
-- [ ] Record a fresh user-reported `go test ./... -json -timeout=300s` result after this regression was added. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree, including this mixed-redirect regression. Ignore all CI results.
 
-**Progress:** 80%. Audit and both mixed redirect-order regression subtests are implemented; post-change test verification is pending.
+**Progress:** 100%. The audit found the missing mixed direct/redirected concurrent case, added both redirect orderings, and the user reported the updated full suite passing.
 
 
 ## Stage 3092 — Verify mixed redirect concurrent Frame cancellation regression (2026-12-25)
 
 - [ ] Run `TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations` repeatedly.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree.
 - [ ] Fix any reported failures before proceeding. Ignore all CI results.
 
-**Progress:** 0%. Awaiting local verification.
+**Progress:** 50%. Full-suite verification is recorded from the user's report; repeated targeted execution remains outstanding.
+
+## Stage 3093 — Audit Page.Close cancellation when one concurrent Frame navigation fails before close (2026-12-25)
+
+- [ ] Review existing tests for concurrent main/child document navigations where one request fails or its redirect fails while the other remains in flight.
+- [ ] Check whether the remaining in-flight request is still canceled by `Page.Close`, both navigation calls return, and committed snapshots and Runtime owners are handled consistently.
+- [ ] Add a focused regression to the existing `page_test.go` only if this lifecycle ordering is not already covered; avoid production changes unless a concrete defect is found.
+- [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
