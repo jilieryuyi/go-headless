@@ -19004,8 +19004,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `ResourceResponse.OpenBody()` to create an independent reader over the canonical immutable byte snapshot, avoiding shared `Response.Body` cursor interference for concurrent/repeated reads.
 - [x] Confirm Page/Frame resource accessors return defensive slice copies and fetch-time snapshots clone mutable response metadata; document shared resource fields as read-only.
 - [x] Add `TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders` covering 16 simultaneous independent readers and nil receiver behavior.
-- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+- [x] User reports full local `go test ./... -json -timeout=300s` passes.
 
 **Progress:** A `ResourceResponse` pointer intentionally remains shared and its exported fields remain immutable-by-convention; a new `OpenBody()` API supplies a fresh read cursor per caller without copying the canonical bytes. Local validation is pending. CI is ignored.
 
 **Acceptance:** Concurrent readers remain independent, and public accessors do not accidentally expose mutable aliases that can corrupt committed resource state. CI is ignored.
+
+
+## Stage 3169 — Resource body reader lifecycle and API compatibility
+
+- [ ] Audit `OpenBody()` documentation and behavior for empty/nil bodies, independent close semantics, and compatibility with the existing `Response.Body` reader.
+- [ ] Verify closing one reader does not affect other readers or the canonical resource snapshot.
+- [ ] Add focused lifecycle tests in the existing resource pipeline test file.
+- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Acceptance:** Each opened reader has an independent cursor and close lifecycle; closing it never invalidates the snapshot or other readers. Existing response-body behavior remains unchanged. CI is ignored.
