@@ -984,3 +984,61 @@ func TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic(
 		t.Fatalf("old registration notifier calls = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeAsyncJobsPanicRestoresDetachedTailBeforeConcurrentEnqueue verifies a concurrent producer cannot overtake the detached tail
+// restored after an async completion panics.
+func TestRuntimeAsyncJobsPanicRestoresDetachedTailBeforeConcurrentEnqueue(t *testing.T) {
+	runtime := New()
+	firstStarted := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	concurrentEnqueueDone := make(chan struct{})
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "first")
+		close(firstStarted)
+		<-releaseFirst
+		panic("first async completion failed")
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "detached-tail")
+	})
+
+	go func() {
+		<-firstStarted
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "concurrent")
+		})
+		close(concurrentEnqueueDone)
+		close(releaseFirst)
+	}()
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered != "first async completion failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "first async completion failed")
+	}
+	select {
+	case <-concurrentEnqueueDone:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent async enqueue did not finish")
+	}
+	if len(order) != 1 || order[0] != "first" {
+		t.Fatalf("jobs executed before panic returned = %v, want [first]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{"first", "detached-tail", "concurrent"}
+	if len(order) != len(want) {
+		t.Fatalf("async job order after recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("async job order after recovery = %v, want %v", order, want)
+		}
+	}
+}
