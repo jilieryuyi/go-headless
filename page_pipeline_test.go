@@ -3249,14 +3249,6 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 		switch r.URL.Path {
 		case "/index.html":
 			_, _ = w.Write([]byte(`<html><body><video poster="/poster.png" src="/movie.mp4"></video></body></html>`))
-		case "/movie.mp4":
-			foundMedia = true
-			if resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
-				t.Errorf("video request metadata = (%s, %q), want (media, video)", resource.Request.Kind, resource.Request.Initiator)
-			}
-			if string(resource.Body) != "media-bytes" {
-				t.Errorf("retained media bytes = %q, want media-bytes", resource.Body)
-			}
 		case "/poster.png":
 			posterHits.Add(1)
 			w.Header().Set("Content-Type", "image/png")
@@ -3295,6 +3287,14 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 			}
 			if !bytes.Equal(resource.Body, posterBytes) {
 				t.Errorf("retained poster bytes differ from fetched image")
+			}
+		case "/movie.mp4":
+			foundMedia = true
+			if resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
+				t.Errorf("video request metadata = (%s, %q), want (media, video)", resource.Request.Kind, resource.Request.Initiator)
+			}
+			if string(resource.Body) != "media-bytes" {
+				t.Errorf("retained media bytes = %q, want media-bytes", resource.Body)
 			}
 		}
 	}
