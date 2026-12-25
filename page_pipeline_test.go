@@ -94,19 +94,20 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 }
 
 type cancelOnEOFReadCloser struct {
-	io.Reader
+	io.ReadCloser
 	cancel context.CancelFunc
 }
 
+var _ io.ReadCloser = (*cancelOnEOFReadCloser)(nil)
+
 func (r *cancelOnEOFReadCloser) Read(p []byte) (int, error) {
-	n, err := r.Reader.Read(p)
+	n, err := r.ReadCloser.Read(p)
 	if err == io.EOF {
 		r.cancel()
 	}
 	return n, err
 }
 
-func (r *cancelOnEOFReadCloser) Close() error { return nil }
 
 type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
 
@@ -223,7 +224,7 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 			StatusCode: http.StatusOK,
 			Header: make(http.Header),
 			Body: &cancelOnEOFReadCloser{
-				Reader: strings.NewReader("complete body"),
+				ReadCloser: io.NopCloser(strings.NewReader("complete body")),
 				cancel: cancel,
 			},
 			Request: request,
