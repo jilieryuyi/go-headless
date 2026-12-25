@@ -1148,7 +1148,11 @@ func TestNestedChildFrameScriptObserverCancellationPreservesFrameTree(t *testing
 }
 
 func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/outer-navigation" {
+			_, _ = w.Write([]byte(`<html><body><p>outer navigation committed</p></body></html>`))
+			return
+		}
 		_, _ = w.Write([]byte(`<html><body><iframe id="stable"></iframe></body></html>`))
 	}))
 	defer server.Close()
@@ -1239,6 +1243,24 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 		t.Fatal("nested child frame did not retain its committed parser Runtime")
 	}
 	nestedOwnerDone := nestedSession.owner.done
+
+	// The nested iframe is owned by the ancestor Document's DOM subtree,
+	// not by outerFrame's separately committed Document. Navigating the
+	// outer browsing context must therefore preserve this DOM-owned child.
+	if err := outerFrame.Navigate(context.Background(), server.URL+"/outer-navigation"); err != nil {
+		t.Fatalf("navigate outer frame: %v", err)
+	}
+	if got := outerFrame.Children(); len(got) != 1 || got[0] != innerFrame {
+		t.Fatalf("outer navigation changed ancestor-owned nested Frames: count=%d same=%v", len(got), len(got) == 1 && got[0] == innerFrame)
+	}
+	if innerFrame.parserSession != nestedSession || innerFrame.IsDetached() {
+		t.Fatal("outer navigation detached or replaced the ancestor-owned nested Frame Runtime")
+	}
+	select {
+	case <-nestedOwnerDone:
+		t.Fatal("outer navigation retired the ancestor-owned nested Frame Runtime")
+	default:
+	}
 
 	wrapper, err := doc.CreateElement("div")
 	if err != nil { t.Fatal(err) }
