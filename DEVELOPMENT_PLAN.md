@@ -21928,15 +21928,35 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Exercise eight waiters, eight notifier goroutines, and a concurrent close across 64 zero-value EventLoop iterations.
 - [x] Require every waiter to finish within a bounded interval and accept only successful delivery or the documented closed-loop error.
 - [x] Verify shutdown marks the EventLoop closed and initializes its wake channel.
-- [x] Correct the channel assertion to drain any buffered wake value before checking the closed-channel receive state; a closed buffered channel remains readable with `ok == true` until queued values are consumed.
-- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after the assertion correction.
+- [x] Correct the channel assertion to drain any buffered wake value before checking the closed-channel receive state.
+- [x] Re-run the focused regression and `go test ./... -json -timeout=300s` after the assertion correction; the user reports all tests passed on the updated `main` revision.
 
-**Progress:** 90%. Commit `878d33d` added waiter/notification/shutdown contention coverage. The user's test run exposed a false-negative in the test's final assertion: it expected the first receive from a closed buffered channel to return `ok == false`, overlooking a pending buffered notification. Commit `7e7c565` corrects the assertion by draining queued wake values and then requiring a closed-channel receive within a bounded timeout. No production-code defect has been established by this failure; local verification of the corrected test is pending.
+**Progress:** 100%. Commit `878d33d` added the waiter/notification/shutdown contention regression; commit `7e7c565` corrected its closed-buffered-channel assertion. The user confirms the complete local Go test suite passes after these corrections. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** Concurrent wait, notify, and close operations on a zero-value EventLoop complete without panic or stranded waiters; every waiter returns either nil for a notification consumed before shutdown or the closed-loop error. The final channel check drains pending signals and observes the closed state. The focused and full local Go test suites pass.
-
+**Acceptance:** Concurrent wait, notify, and close operations on a zero-value EventLoop complete without panic or stranded waiters; the final channel check drains pending signals and observes closure. The user-reported full local Go test suite passes.
 
 ## Stage 3402 — Verify burst Runtime notifications coalesce into one pending wake
+
+- [x] Add `TestBrowserEventLoopCoalescesBurstRuntimeNotifications` to the existing `javascript_test.go` module test file.
+- [x] Send a burst of 32 notifications before waiting and verify it yields one successful wake.
+- [x] Verify a subsequent wait times out rather than consuming a stale duplicate wake.
+- [x] Verify a fresh notification wakes the next wait successfully across 64 iterations.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s`; the user reports all tests passed on the updated `main` revision.
+
+**Progress:** 100%. Commit `7dce57f` adds the burst-coalescing regression. The user confirms the full local test suite passes on the updated `main` revision, including this regression. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** A burst of Runtime notifications coalesces to one wake; consuming it leaves no duplicate signal, and a later independent notification remains deliverable. The user-reported full local Go test suite passes.
+
+## Stage 3403 — Race Runtime notifier signals with concurrent shutdown
+
+- [x] Add `TestRuntimeJobNotifierConcurrentSignalAndClose` beside the existing Runtime notifier lifecycle tests in `javascript_test.go`.
+- [x] Race 16 signal workers and eight close workers over 64 iterations.
+- [x] Verify all workers finish within a bounded timeout and callbacks remain disabled after close returns.
+- [ ] Run the focused notifier lifecycle regressions and `go test ./... -json -timeout=300s` locally on the commit containing this test.
+
+**Progress:** 75%. Commit `c93eda1` adds concurrent signal/close coverage for `runtimeJobNotifier`. Existing coverage verifies that close waits for an in-flight callback; this test extends that contract to concurrent callers and ensures post-close signals cannot invoke the callback. Local verification is pending.
+
+**Acceptance:** Concurrent signal and close operations complete without deadlock or panic; once close returns, no subsequent signal invokes the detached callback. Focused and full local Go test suites pass.
 
 - [x] Add `TestBrowserEventLoopCoalescesBurstRuntimeNotifications` to the existing `javascript_test.go` module test file.
 - [x] Send a burst of 32 notifications before waiting and verify it yields one successful wake.
