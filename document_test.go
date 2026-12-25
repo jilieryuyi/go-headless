@@ -1349,7 +1349,7 @@ func TestElementSetInnerHTMLReplacesEquivalentSerializedChildren(t *testing.T) {
 	if newChild.node.Parent != target.node {
 		t.Fatal("replacement child is not connected to the target")
 	}
-	if changes != 1 {
-		t.Fatalf("document mutation notifications = %d, want 1", changes)
+	if changes != 0 {
+		t.Fatalf("equivalent innerHTML mutation notifications = %d, want 0", changes)
 	}
 }
