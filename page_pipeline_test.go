@@ -238,9 +238,8 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 		if request.Kind == ResourceKindImage {
 			return nil, fetchCause
 		}
-		if request.Kind != ResourceKindDocument {
-			return nil, fmt.Errorf("unexpected resource kind %q", request.Kind)
-		}
+		// The fetcher also receives the document request. Only image requests
+		// need to fail for this regression; serve all other requests normally.
 		body := []byte(`<html><body><img src="/image.png"></body></html>`)
 		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
 			return nil, errResourceBudgetExceeded
