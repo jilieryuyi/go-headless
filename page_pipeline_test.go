@@ -20768,6 +20768,63 @@ func TestNavigateMediaObserverCancellationDoesNotCommitCandidate(t *testing.T) {
 	}
 }
 
+func TestNavigateMediaObserverReplacementNavigationWins(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/baseline.html":
+			_, _ = io.WriteString(w, `<html><body><main>baseline</main></body></html>`)
+		case "/candidate.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			_, _ = io.WriteString(w, "candidate-media")
+		case "/replacement.html":
+			_, _ = io.WriteString(w, `<html><body><main>replacement committed</main></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-replacement-test")
+	if err := page.Navigate(context.Background(), server.URL+"/baseline.html"); err != nil {
+		t.Fatalf("Navigate baseline: %v", err)
+	}
+	baselineDocument := page.document
+	replacementNavigations := atomic.Int32{}
+	var replacementErr error
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path != "/movie.mp4" {
+			return
+		}
+		replacementNavigations.Add(1)
+		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement.html")
+	})
+
+	err := page.Navigate(context.Background(), server.URL+"/candidate.html")
+	if err == nil || !strings.Contains(err.Error(), "superseded") {
+		t.Fatalf("candidate Navigate error = %v, want superseded", err)
+	}
+	if got := replacementNavigations.Load(); got != 1 {
+		t.Fatalf("replacement navigations = %d, want 1", got)
+	}
+	if replacementErr != nil {
+		t.Fatalf("replacement Navigate: %v", replacementErr)
+	}
+	if page.document == nil || page.document == baselineDocument {
+		t.Fatal("replacement navigation did not commit a new Document")
+	}
+	if page.current == nil || page.current.String() != server.URL+"/replacement.html" {
+		t.Fatalf("committed URL = %v, want replacement URL", page.current)
+	}
+	if got := page.document.TextContent(); !strings.Contains(got, "replacement committed") {
+		t.Fatalf("committed Document text = %q, want replacement content", got)
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
+			t.Fatal("superseded candidate media response leaked into replacement resource snapshot")
+		}
+	}
+}
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
