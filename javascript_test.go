@@ -2704,3 +2704,22 @@ func TestBrowserEventLoopCloseDuringTaskStopsCheckpoint(t *testing.T) {
 		t.Fatalf("queues retained after task-triggered close: tasks=%d microtasks=%d", len(loop.tasks), len(loop.microtasks))
 	}
 }
+
+// Stage 3380: closing from a task discards both pre-existing and reentrantly queued tasks.
+func TestBrowserEventLoopCloseDuringTaskDiscardsReentrantTasks(t *testing.T) {
+	loop := &browserEventLoop{}
+	var order []string
+	if err := loop.enqueueTask(func(context.Context) error {
+		order = append(order, "closing-task")
+		if err := loop.enqueueTask(func(context.Context) error { order = append(order, "reentrant-task"); return nil }); err != nil { return err }
+		loop.close()
+		return nil
+	}); err != nil { t.Fatalf("enqueue closing task: %v", err) }
+	if err := loop.enqueueTask(func(context.Context) error { order = append(order, "existing-task"); return nil }); err != nil { t.Fatalf("enqueue existing task: %v", err) }
+	run, err := loop.runNextTask(context.Background())
+	if !run || err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("runNextTask = (%v, %v), want (true, closed EventLoop error)", run, err) }
+	if strings.Join(order, ",") != "closing-task" { t.Fatalf("task order after close = %v, want only closing-task", order) }
+	if loop.tasks != nil { t.Fatalf("task queue after close = %#v, want nil", loop.tasks) }
+	if _, err := loop.runNextTask(context.Background()); err == nil { t.Fatal("runNextTask after close succeeded") }
+	if strings.Join(order, ",") != "closing-task" { t.Fatalf("tasks ran after close: %v", order) }
+}
