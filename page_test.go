@@ -22886,6 +22886,124 @@ func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *te
 	}
 }
 
+func TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDuringFetch(t *testing.T) {
+	firstStarted := make(chan struct{})
+	firstCanceled := make(chan struct{})
+	replacementStarted := make(chan struct{})
+	releaseReplacement := make(chan struct{})
+	greatGrandchildStarted := make(chan struct{})
+	releaseGreatGrandchild := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/inner":
+			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
+		case "/grandchild":
+			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/ancestor-first":
+			close(firstStarted)
+			<-r.Context().Done()
+			close(firstCanceled)
+		case "/ancestor-replacement":
+			close(replacementStarted)
+			<-releaseReplacement
+			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
+		case "/great-grandchild-candidate":
+			close(greatGrandchildStarted)
+			<-releaseGreatGrandchild
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed before ancestor</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	grandchild := inner.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	greatGrandchildren := grandchild.Children()
+	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	greatGrandchild := greatGrandchildren[0]
+
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
+	select {
+	case <-firstStarted:
+	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	}
+	replacementResult := make(chan error, 1)
+	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
+	select {
+	case <-replacementStarted:
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	}
+	select {
+	case <-firstCanceled:
+	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	}
+	select {
+	case err := <-firstResult:
+		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
+	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+	}
+	greatResult := make(chan error, 1)
+	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	select {
+	case <-greatGrandchildStarted:
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild candidate request did not start")
+	}
+	close(releaseGreatGrandchild)
+	select {
+	case err := <-greatResult:
+		if err != nil { t.Fatalf("great-grandchild navigation failed: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit")
+	}
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild did not commit a Document and Runtime")
+	}
+	ownerDone := committedSession.owner.done
+
+	close(releaseReplacement)
+	select {
+	case err := <-replacementResult:
+		if err != nil { t.Fatalf("replacement ancestor navigation failed: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("ancestor replacement navigation did not commit")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor commit did not retire great-grandchild Runtime")
+	}
+	for name, frame := range map[string]*Frame{"inner": inner, "grandchild": grandchild, "great-grandchild": greatGrandchild} {
+		if !frame.IsDetached() || frame.Parent() != nil { t.Errorf("%s Frame was not detached from its parent", name) }
+		if frame.parserSession != nil || frame.runtimeCancel != nil { t.Errorf("detached %s Frame retained parser Runtime state", name) }
+	}
+	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
+		t.Fatal("ancestor commit rewrote great-grandchild's last committed Document/URL snapshot")
+	}
+	if outer.URL() != server.URL+"/ancestor-replacement" { t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL()) }
+	children := outer.Children()
+	if len(children) != 1 || children[0] == inner { t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner) }
+	if owner := children[0].Element(); owner == nil {
+		t.Fatal("replacement child Frame has no owner element")
+	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
+		t.Fatalf("replacement iframe id = %q, %v; want replacement", id, ok)
+	}
+}
+
 
 func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
