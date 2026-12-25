@@ -22990,7 +22990,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. The user confirms the full local suite `go test ./... -json -timeout=300s` passes on the current revision, which includes this regression. The focused 100-run repetition has not yet been reported.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. The user confirms `go test ./... -json -timeout=300s` passes on the current revision, including this regression. The focused 100-run repetition remains outstanding; no CI result is used.
 
 **Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, the focused regression is stable under repetition, and the full local Go suite passes. CI results are excluded.
 
@@ -23004,7 +23004,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsWakePanic`. The user confirms the full local suite `go test ./... -json -timeout=300s` passes on the current revision, which includes this regression. The focused 100-run repetition has not yet been reported.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsWakePanic`. The user confirms `go test ./... -json -timeout=300s` passes on the current revision, including this regression. The focused 100-run repetition remains outstanding; no CI result is used.
 
 **Acceptance:** A wake-handler panic after parent cancellation is contained, the owner terminates, cleanup runs exactly once, the focused regression is stable under repetition, and the full local Go suite passes. CI results are excluded.
 
