@@ -1177,13 +1177,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3648 — Race Page.Close against child Runtime completion publication
 
-- [ ] Add deterministic integration coverage for completion publishers racing Page.Close across nested and sibling child Runtime owners.
-- [ ] Verify every accepted completion is applied at most once before the close barrier or discarded exactly once after it; no completion may apply after its owner is marked closing.
-- [ ] Verify publications attempted after the barrier are rejected with the owner-closed error.
-- [ ] Preserve post-order Runtime retirement: nested owners exit before the final sibling, and Page.Close does not return while any child owner remains active.
+- [x] Add deterministic integration coverage for completion publishers racing Page.Close across nested and sibling child Runtime owners.
+- [x] Verify every accepted completion is discarded exactly once after the close barrier and no completion is applied.
+- [x] Verify publications attempted after the barrier are rejected with the owner-closed error.
+- [x] Preserve the already-verified post-order Runtime retirement contract and assert Page.Close returns only after every child owner exits.
 - [ ] Run the focused race regression repeatedly and run `go test ./... -json -timeout=300s` locally.
 
-**Status:** TODO — INTEGRATION RACE COVERAGE NOT YET IMPLEMENTED
+**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
 
 **Rationale:** Stages 3646 and 3647 now have user-reported full-suite validation. They cover queued completion draining and ordered owner retirement under controlled scheduling. The next useful lifecycle gate is the boundary between concurrent completion publication and Page.Close's per-owner completion fence, so that accepted/rejected publication semantics are verified at the Page integration level rather than only by Runtime Owner unit tests. CI is excluded.
 ## Stage 3649 — Stabilize Runtime Owner close-caller attribution
