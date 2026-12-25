@@ -40927,3 +40927,77 @@ func TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliatio
 		t.Fatal("deferred reconciliation did not detach the complete nested Frame subtree")
 	}
 }
+
+
+// Stage 3577: concurrent Page.Close callers wait for the first caller's full cleanup.
+func TestPageConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Page.Close removes the Page from the Browser only after Runtime and
+	// Frame cleanup. Holding this lock creates a deterministic pause near
+	// the end of the first Close call, after it has published closed/closeDone.
+	browser.mu.Lock()
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- page.Close()
+	}()
+
+	var closeDone <-chan struct{}
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		page.navigation.mu.Lock()
+		closed := page.closed
+		closeDone = page.closeDone
+		page.navigation.mu.Unlock()
+		if closed && closeDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			browser.mu.Unlock()
+			t.Fatal("first Page.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	secondDone := make(chan error, 1)
+	go func() {
+		secondDone <- page.Close()
+	}()
+	select {
+	case err := <-secondDone:
+		browser.mu.Unlock()
+		t.Fatalf("concurrent Page.Close returned before first cleanup completed: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	browser.mu.Unlock()
+	for name, done := range map[string]<-chan error{"first": firstDone, "second": secondDone} {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("%s Page.Close: %v", name, err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("%s Page.Close did not return after cleanup was unblocked", name)
+		}
+	}
+	select {
+	case <-closeDone:
+	default:
+		t.Fatal("Page.Close returned before closing closeDone")
+	}
+	browser.mu.Lock()
+	_, stillRegistered := browser.pages[page]
+	browser.mu.Unlock()
+	if stillRegistered {
+		t.Fatal("Page.Close returned while the Page remained registered with its Browser")
+	}
+}
