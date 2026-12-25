@@ -1479,9 +1479,11 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/good.html":
-			_, _ = w.Write([]byte("<html><head><title>stable</title></head><body>active</body></html>"))
+			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><img src="/missing.png">active</body></html>`))
 		case "/bad.html":
 			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/missing.css"></head><body>candidate</body></html>`))
+		case "/clean.html":
+			_, _ = w.Write([]byte("<html><head><title>clean</title></head><body>replacement</body></html>"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -1503,6 +1505,11 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	}
 	committed := page.Document()
 	if committed == nil { t.Fatal("initial navigation did not commit a document") }
+	committedErrors := page.ResourceErrors()
+	if len(committedErrors) != 1 || committedErrors[0] == nil {
+		t.Fatalf("initial resource errors = %v, want one retained image failure", committedErrors)
+	}
+	committedErrorMessage := committedErrors[0].Error()
 
 	var changeCalls, loadCalls int
 	page.OnChange(func(*Document) { changeCalls++ })
@@ -1517,8 +1524,21 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	if got := page.Document().Title(); got != "stable" {
 		t.Fatalf("committed title after failed navigation = %q, want stable", got)
 	}
+	if got := page.ResourceErrors(); len(got) != 1 || got[0].Error() != committedErrorMessage {
+		t.Fatalf("resource errors after failed navigation = %v, want original committed error", got)
+	}
 	if changeCalls != 0 || loadCalls != 0 {
 		t.Fatalf("failed stylesheet candidate dispatched lifecycle callbacks: OnChange=%d OnLoad=%d, want both 0", changeCalls, loadCalls)
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/clean.html"); err != nil {
+		t.Fatalf("successful replacement navigation: %v", err)
+	}
+	if got := page.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("resource errors after clean commit = %v, want empty", got)
+	}
+	if len(committedErrors) != 1 || committedErrors[0] == nil || committedErrors[0].Error() != committedErrorMessage {
+		t.Fatalf("caller-held prior resource-error snapshot changed after replacement: %v", committedErrors)
 	}
 }
 
