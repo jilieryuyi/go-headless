@@ -35100,12 +35100,22 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic(t
 	}
 
 	const closeCallers = 16
+	closeStarted := make(chan struct{}, closeCallers)
 	closeResults := make(chan struct{}, closeCallers)
 	for i := 0; i < closeCallers; i++ {
 		go func() {
+			closeStarted <- struct{}{}
 			owner.close()
 			closeResults <- struct{}{}
 		}()
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			close(releaseCleanup)
+			t.Fatalf("only %d/%d close callers started", i, closeCallers)
+		}
 	}
 
 	// Every explicit close must remain blocked while the owner is still inside
