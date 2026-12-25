@@ -18500,6 +18500,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit all Frame-tree reconciliation entry points after the nested iframe ownership fix. The child-navigation commit path still used a separate `syncChildFramesLocked` implementation that recursively retired every descendant and used traversal-order-dependent owner assignment.
 - [x] Route child-navigation Document commits through `reconcileFrameTreeLocked`, so main-frame commits, direct DOM mutations, and child-frame commits share one ownership, identity-preservation, and retirement algorithm.
 - [x] Keep the implementation in `page.go`; reuse existing Frame lifecycle tests and avoid adding a new test file.
-- [ ] Run child-frame navigation/commit tests, nested Frame ownership and Runtime lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result; ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` result for the unified child-navigation reconciliation change; ignore all CI results.
 
-**Progress:** 80%. The remaining independent reconciliation implementation has been removed; validation is pending.
+**Progress:** 100%. The user reports the full Go test suite passing after the shared reconciliation path was applied to child-navigation commits. CI results are ignored.
