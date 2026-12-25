@@ -1760,3 +1760,64 @@ func TestBrowserEventLoopReentrantPromiseRejectionFlushPreservesFIFO(t *testing.
 		t.Fatal("second flush did not drain the newly queued rejection")
 	}
 }
+
+
+// Stage 3365: shutdown from inside a reentrant flush must clear the detached
+// batch and leave the recursion guard reset after the outer call unwinds.
+func TestBrowserEventLoopReentrantPromiseRejectionFlushThenCloseClearsState(t *testing.T) {
+	runtime := js.New()
+	first, _, rejectFirst := runtime.NewPromise()
+	second, _, rejectSecond := runtime.NewPromise()
+	third, _, rejectThird := runtime.NewPromise()
+	rejectFirst(runtime.ToValue("first"))
+	rejectSecond(runtime.ToValue("second"))
+	rejectThird(runtime.ToValue("third"))
+
+	pendingOrder := []*js.Promise{first, second}
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first: runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		pendingPromiseRejectionOrder: pendingOrder,
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		dispatches++
+		if event != "unhandledrejection" || rejection.Promise != first {
+			t.Fatalf("dispatch %d = %q for Promise %p, want first unhandledrejection", dispatches, event, rejection.Promise)
+		}
+		loop.trackPromiseRejection(third, js.PromiseRejectionReject)
+		loop.flushPromiseRejections()
+		if dispatches != 1 {
+			t.Fatalf("nested flush dispatches = %d, want 1 total before close", dispatches)
+		}
+		loop.close()
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackCalls++
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 || fallbackCalls != 0 {
+		t.Fatalf("dispatches=%d fallback calls=%d, want 1 and 0", dispatches, fallbackCalls)
+	}
+	if !loop.closed || loop.flushingPromiseRejections {
+		t.Fatal("close did not leave the EventLoop closed with the flush guard reset")
+	}
+	if loop.pendingPromiseRejections != nil || loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil || loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil || loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil || loop.dispatchPromiseRejection != nil ||
+		loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("reentrant close retained Promise rejection state or callbacks")
+	}
+	for i, promise := range pendingOrder {
+		if promise != nil {
+			t.Fatalf("outer detached batch retained Promise at index %d", i)
+		}
+	}
+}
