@@ -8331,3 +8331,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the focused final-EOF test and full Go suite on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 90%. The compile-time interface mismatch is fixed and committed; runtime validation remains pending.
+
+### Stage 3034 follow-up — Make the EOF test body's ReadCloser contract structural (2026-12-25)
+
+- [x] Change `cancelOnEOFReadCloser` to embed `io.ReadCloser` rather than only `io.Reader`, so `Close` is promoted from the wrapped body.
+- [x] Construct the wrapped body with `io.NopCloser` and add a compile-time `io.ReadCloser` interface assertion.
+- [x] Keep the change confined to the existing `page_pipeline_test.go` helper; production behavior is unchanged.
+- [ ] Re-run the focused final-EOF test and full Go suite using this exact `main` commit. Ignore CI results.
+
+**Progress:** 95%. The helper now structurally implements the required interface; runtime validation remains pending.
