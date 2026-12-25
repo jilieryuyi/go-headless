@@ -1443,37 +1443,53 @@ func (p *Page) syncFrameTreeLocked(doc *Document) []*Frame {
 		detachedFrames = append(detachedFrames, frame)
 	}
 	p.mainFrame.children = nil
-	created := make(map[*xhtml.Node]*Frame, len(existing))
-	for _, element := range doc.GetElementsByTagName("iframe") {
-		parent := p.mainFrame
-		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-			if ancestor.node == nil || ancestor.node.Data != "iframe" {
-				continue
+	// Reconcile each active Document independently. A Page-level DOM mutation
+	// must not discard descendants owned by a retained child Frame's Document:
+	// those browsing contexts are separate trees even though their Frame
+	// handles are reachable from the same Page root.
+	var reconcile func(*Frame, *Document)
+	reconcile = func(frame *Frame, frameDocument *Document) {
+		if frame == nil || frameDocument == nil {
+			return
+		}
+		created := make(map[*xhtml.Node]*Frame)
+		for _, element := range frameDocument.GetElementsByTagName("iframe") {
+			parent := frame
+			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+				if ancestor.node == nil || ancestor.node.Data != "iframe" {
+					continue
+				}
+				if candidate := created[ancestor.node]; candidate != nil {
+					parent = candidate
+				}
+				break
 			}
-			if candidate := created[ancestor.node]; candidate != nil {
-				parent = candidate
+			child := existing[element.node]
+			if child == nil {
+				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
 			}
-			break
+			child.page = p
+			child.parent = parent
+			// Reconciliation must preserve the origin of a retained browsing
+			// context after it commits its own navigation. Only initial or
+			// explicitly navigated about:blank documents inherit their creator's
+			// effective origin.
+			if child.url == "" || child.url == "about:blank" {
+				child.origin = cloneURL(parent.origin)
+			}
+			child.ownerElement = element
+			child.children = nil
+			child.detached = false
+			parent.children = append(parent.children, child)
+			created[element.node] = child
+
+			// A retained child keeps its own committed Document. Rebuild that
+			// Document's descendants too, rather than treating the temporary
+			// detach above as permanent removal.
+			reconcile(child, child.document)
 		}
-		child := existing[element.node]
-		if child == nil {
-			child = &Frame{page: p, document: newDocument(), url: "about:blank"}
-		}
-		child.page = p
-		child.parent = parent
-		// Reconciliation must preserve the origin of a retained browsing
-		// context after it commits its own navigation. Only initial or
-		// explicitly navigated about:blank documents inherit their creator's
-		// effective origin.
-		if child.url == "" || child.url == "about:blank" {
-			child.origin = cloneURL(parent.origin)
-		}
-		child.ownerElement = element
-		child.children = nil
-		child.detached = false
-		parent.children = append(parent.children, child)
-		created[element.node] = child
 	}
+	reconcile(p.mainFrame, doc)
 	return detachedFrames
 }
 
