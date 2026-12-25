@@ -8519,6 +8519,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review the nested image-batch cancellation coverage and identify that it exercises multiple requests in one Frame, not simultaneous resource loads in separate branches of the Frame tree.
 - [x] Add `TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames` in `page_test.go`.
 - [x] Exercise simultaneous image loads in a grandchild Frame and a sibling child Frame; assert both requests are canceled, both navigations fail without replacing committed snapshots, and all descendant Frames detach.
-- [ ] Run the focused concurrent nested-branch cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on `main` including the concurrent nested-branch image cancellation regression. Ignore all CI results.
+- [ ] Run the focused concurrent nested-branch cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 75%. The concurrent nested-branch image cancellation regression is committed; post-change local validation remains open.
+**Progress:** 90%. The concurrent nested-branch image cancellation regression is included and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3053 — Verify ancestor Frame replacement cancels nested descendant image requests (2026-12-25)
+
+- [x] Review existing ancestor replacement cancellation coverage and identify that its blocked descendant request is a document navigation fetch, not a subresource image fetch.
+- [x] Add `TestChildFrameReplacementCancelsNestedDescendantImageRequest` beside the existing nested descendant replacement cancellation regression in `page_test.go`.
+- [x] Exercise a grandchild navigation blocked on an image subresource, commit a replacement Document in its ancestor Frame, and assert request cancellation, descendant navigation failure, committed snapshot preservation, Runtime retirement, and Frame detachment.
+- [ ] Run the focused nested image cancellation-on-replacement regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant image cancellation-on-replacement regression is committed; post-change local validation remains open.
