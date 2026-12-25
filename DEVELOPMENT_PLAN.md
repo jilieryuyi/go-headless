@@ -18730,7 +18730,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm `Page.closed` is guarded by `navigation.mu` (as documented on navigationController and enforced by Page.Close), while the prior `frameIsActive` closure read it with only `frameMu` held.
 - [x] Fix the lock-order violation by using `lockOpenFrameTree` for the lifecycle activity check. This acquires `navigation.mu` before `frameMu`, rejects a closed Page, and checks Frame attachment, Document identity, generation, and parser-session identity atomically.
 - [x] Reuse the existing consolidated lifecycle regressions in `page_test.go`: `TestPageCloseInterruptsChildFrameDOMContentLoadedHandler`, `TestChildFrameRemovalInterruptsDOMContentLoadedAndSkipsLoad`, `TestPageCloseInterruptsChildFrameWindowLoadHandler`, and `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler`.
-- [ ] Obtain a fresh user-reported `go test ./... -json -timeout=300s` result after this code change. The user's latest all-pass report preceded this commit and is not treated as validation of the fix.
+- [x] Record the user's fresh report that `go test ./... -json -timeout=300s` passed after the code change. This is user-reported local validation, not an independently executed test run.
 - [x] Ignore all CI results.
 
-**Progress:** 85%. The lock ownership defect is fixed and the existing tests cover the lifecycle behavior; post-change full-suite validation is pending.
+**Progress:** 100%. The lock ownership defect is fixed, existing tests cover the lifecycle behavior, and the user reports the full Go test suite passed after the change.
+
+
+## Stage 3151 — Audit Frame read-accessor synchronization and retained handles
+
+- [x] Trace the public Frame read accessors for Parent, Children, Element, IsMainFrame, URL, Document, Resources, ResourceErrors, and IsDetached.
+- [x] Verify mutable Frame tree and child snapshot fields are read under `frameMu`; URL and Document access delegate to the Page's synchronized accessors for the main Frame and use `frameMu` for child Frames.
+- [x] Verify detached child Frame handles intentionally retain their last committed Document, URL, owner Element identity, and resource snapshots, while `IsDetached` and WindowProxy authorization separately report/reject inactive browsing contexts.
+- [x] Verify Page.Close clears the child Frame tree and retires child Runtime/parser-session ownership without invalidating the documented immutable-handle snapshots.
+- [x] Compare existing Page.Close, detach/reattach, Frame tree ownership, and WindowProxy tests; no uncovered accessor defect or need for duplicate tests was found.
+- [x] Record the user's post-fix report that `go test ./... -json -timeout=300s` passed. Ignore all CI results.
+
+**Progress:** 100%. Public Frame accessors consistently synchronize mutable tree/snapshot reads, and detached handles preserve only the documented snapshot semantics. No production change was justified by this audit.
