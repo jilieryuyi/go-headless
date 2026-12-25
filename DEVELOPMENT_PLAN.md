@@ -22088,12 +22088,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3415 — Specify notifier detachment and in-flight callback semantics
 
-- [ ] Document that replacing or clearing the notifier affects future notifier snapshots but does not wait for callbacks already captured by concurrent enqueues.
-- [ ] Add a deterministic regression holding a notifier callback in flight while another goroutine clears the notifier.
-- [ ] Verify notifier clearing returns without waiting for the in-flight callback, and that the captured callback can finish normally.
-- [ ] Verify subsequent enqueues do not invoke the cleared notifier.
+- [x] Document that replacing or clearing the notifier affects future notifier snapshots but does not wait for callbacks already captured by concurrent enqueues.
+- [x] Add `TestRuntimeJobQueueNotifierDetachDoesNotWaitForInflightCallback`, holding a callback in flight while another goroutine clears the notifier.
+- [x] Verify notifier clearing returns without waiting for the in-flight callback, and that the captured callback can finish normally.
+- [x] Verify subsequent enqueues do not invoke the cleared notifier.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. Both enqueue and notifier replacement synchronize only while reading or writing the notifier field; the callback itself runs after releasing `asyncJobsMu`. Therefore clearing the notifier is non-blocking with respect to callbacks that already captured the previous function. Making this contract explicit avoids implying that detachment is a callback-quiescence barrier.
+**Progress:** 80%. Commit `83d8865` documents the detachment contract in `js/async_jobs.go`; commit `c573175` adds a channel-coordinated test. It holds the captured callback, clears the registered notifier, confirms a later enqueue does not invoke it, and then releases the original callback. Validation of this new regression is pending.
 
 **Acceptance:** Clearing a notifier prevents later enqueues from capturing it, but does not cancel or wait for a callback already captured by an enqueue; in-flight callbacks complete normally.
