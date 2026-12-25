@@ -22542,11 +22542,25 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3453 — Preserve reentrant Promise work when a Promise job requests interruption
 
-- [ ] Add a regression where an interrupting Promise job enqueues both an async completion and a reentrant Promise job.
-- [ ] Assert the detached Promise batch finishes before the async phase, followed by the reentrant Promise phase.
-- [ ] Assert the next JavaScript turn receives the interruption and the Runtime remains reusable afterward.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Add a regression where an interrupting Promise job enqueues both an async completion and a reentrant Promise job.
+- [x] Assert the detached Promise batch finishes before the async phase, followed by the reentrant Promise phase.
+- [x] Assert the next JavaScript turn receives the interruption and the Runtime remains reusable afterward.
+- [x] Run the focused regression and full local Go test suite; the user reports `go test ./... -json -timeout=300s` passes.
 
-**Progress:** 0%. Stage 3452 covers an interruption request and an async completion enqueued by a Promise job. This stage extends that boundary to Promise work reentrantly queued during the detached batch. No CI result is used.
+**Progress:** 100%. Commit 93ad293 adds `TestRuntimeInterruptRequestedByPromiseJobPreservesReentrantPromisePhase`. The regression verifies FIFO completion of the detached Promise batch, then the async phase, then reentrant Promise work; the original interruption is surfaced on the next turn and the Runtime remains reusable. The user confirms the full local Go test suite passes on the current revision. No CI result was used.
 
 **Acceptance:** An interrupt requested inside a Promise job does not lose or reorder reentrant Promise work or async completions, and the interruption is delivered at the next JavaScript turn.
+
+---
+
+## Stage 3454 — Preserve remaining Promise jobs when a Promise job panics
+
+- [ ] Add a regression in the existing JavaScript Runtime job tests where a Promise job panics while later Promise jobs and async completions are already queued.
+- [ ] Verify the active detached Promise batch follows the established panic contract without silently losing unexecuted work.
+- [ ] Verify queued async completions and reentrant Promise work remain drainable in their specified phase order after recovery.
+- [ ] Verify the Runtime accepts a subsequent JavaScript turn after the panic has been observed and the retained work has drained.
+- [ ] Run focused Runtime job tests and the full local Go test suite.
+
+**Progress:** 0%. The preceding stages cover panic retention for async completions and interruption retention across Promise/async phase boundaries. This stage checks the complementary Promise-job panic boundary and Runtime reuse. Keep tests in the existing module-level JavaScript Runtime test file; no new test file. No CI result is used.
+
+**Acceptance:** A panic from a Promise job is observable, does not silently discard later queued work, preserves documented queue ordering, and leaves the Runtime reusable after recovery.
