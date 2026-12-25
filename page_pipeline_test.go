@@ -16397,3 +16397,39 @@ func TestCloneCertificateSnapshotPreservesEmptyIPBuffers(t *testing.T) {
 		t.Fatalf("IP snapshot changed after source mutation: %#v", cloned)
 	}
 }
+
+
+func TestCloneCertificateSnapshotDetachesURIPointers(t *testing.T) {
+	first := &url.URL{
+		Scheme: "https", Host: "example.test", Path: "/certificate",
+		User: url.UserPassword("alice", "secret"),
+	}
+	second := &url.URL{Scheme: "spiffe", Opaque: "trust-domain/workload"}
+	certificate := &x509.Certificate{URIs: []*url.URL{first, nil, second}}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil || len(cloned.URIs) != 3 {
+		t.Fatalf("URI SANs were not preserved: %#v", cloned)
+	}
+	if cloned.URIs[0] == nil || cloned.URIs[0] == first ||
+		cloned.URIs[1] != nil || cloned.URIs[2] == nil || cloned.URIs[2] == second {
+		t.Fatalf("URI pointers or nil entries were not detached: %#v", cloned.URIs)
+	}
+	if cloned.URIs[0].String() != first.String() || cloned.URIs[2].String() != second.String() {
+		t.Fatalf("URI values changed during clone: got %#v, want %#v", cloned.URIs, certificate.URIs)
+	}
+	if cloned.URIs[0].User == nil || cloned.URIs[0].User == first.User {
+		t.Fatal("URI user information pointer was not detached")
+	}
+	username := cloned.URIs[0].User.Username()
+	password, hasPassword := cloned.URIs[0].User.Password()
+	if username != "alice" || !hasPassword || password != "secret" {
+		t.Fatalf("URI credentials changed during clone: %q, %q, %v", username, password, hasPassword)
+	}
+	first.Path = "/mutated"
+	first.User = url.User("mallory")
+	second.Opaque = "mutated"
+	if cloned.URIs[0].Path != "/certificate" || cloned.URIs[0].User.Username() != "alice" ||
+		cloned.URIs[2].Opaque != "trust-domain/workload" {
+		t.Fatalf("URI snapshot changed after source mutation: %#v", cloned.URIs)
+	}
+}
