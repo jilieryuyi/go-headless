@@ -24784,11 +24784,26 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Race multiple `BrowserContext.NewPage` calls against `BrowserContext.Close` using a shared start barrier.
 - [x] Verify every successfully created Page has completed shutdown before context close returns.
 - [x] Verify the closed context retains no pages and the parent Browser can still close cleanly.
-- [ ] Run the new regression test repeatedly and with the race detector.
+- [ ] Run the new regression test repeatedly with the race detector.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the regression test was added.
+
+**Status:** REGRESSION TEST COMMITTED — FULL SUITE PASS REPORTED; RACE VALIDATION PENDING
+
+**Progress:** 85%. The existing implementation serializes both page creation and context close through the Browser/BrowserContext locks. The new test exercises that contract under concurrent callers for 50 iterations, accepting rejected creations after shutdown while requiring all successful creations to be closed and removed before `Close` returns. The user reports that the complete Go test suite passes with this regression test included. This is user-provided validation, not an independently executed run in this GitHub editing session. Race-detector validation remains pending. CI results are excluded.
+
+**Acceptance:** Concurrent Page creation and BrowserContext shutdown always converge: a Page is either rejected because the context is closed, or is registered and fully closed before the context's Close call returns; no Page remains in the closed context.
+
+## Stage 3600 — Serialize Browser shutdown with concurrent BrowserContext creation
+
+- [x] Add a regression test to the existing `browser_test.go` module test file.
+- [x] Race multiple `Browser.NewContext` calls against `Browser.Close` using a shared start barrier.
+- [x] Verify every successfully created context reaches its terminal closed state before Browser.Close returns.
+- [x] Verify closed contexts retain no pages and publish their close completion signal.
+- [ ] Run the new regression test repeatedly with the race detector.
 - [ ] Run `go test ./... -json -timeout=300s` after adding the regression test.
 
 **Status:** REGRESSION TEST COMMITTED — LOCAL VALIDATION PENDING
 
-**Progress:** 70%. The existing implementation serializes both page creation and context close through the Browser/BrowserContext locks. The new test exercises that contract under concurrent callers for 50 iterations, accepting rejected creations after shutdown while requiring all successful creations to be closed and removed before `Close` returns. This GitHub editing session cannot execute the local Go toolchain, so the new test has not yet been run here. The user's reported full-suite pass applies to the checkout before this new regression test. CI results are excluded.
+**Progress:** 70%. `Browser.NewContext` and `Browser.Close` both serialize through the Browser mutex. The regression test exercises this lifecycle boundary for 50 iterations with eight concurrent context creators, requiring each successful context to be included in Browser shutdown and each post-shutdown creation to be rejected. The GitHub editing session cannot execute the local Go toolchain, so this new test has not been independently run here. CI results are excluded.
 
-**Acceptance:** Concurrent Page creation and BrowserContext shutdown always converge: a Page is either rejected because the context is closed, or is registered and fully closed before the context's Close call returns; no Page remains in the closed context.
+**Acceptance:** A context is either rejected because Browser shutdown has begun, or is registered and fully closed before Browser.Close returns; no successfully created context remains live or retains pages.
