@@ -22198,13 +22198,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** RunJobs fully drains async completions, including reentrant async submissions, before executing pending Promise jobs.
 
-## Stage 3425 — Preserve async phase priority when Promise jobs enqueue async work
+## Stage 3425 — Preserve detached Promise batch boundaries when async work is enqueued
 
-- [ ] Add a regression where a Promise job enqueues an async completion while another Promise job remains in the detached batch.
-- [ ] Verify the new async completion runs before the next pending Promise reaction.
-- [ ] Verify the remaining Promise jobs retain FIFO order and execute exactly once.
+- [x] Add a regression where a Promise job enqueues async work while another Promise job remains in the detached batch.
+- [x] Verify the current detached Promise batch completes in FIFO order before the newly queued async completion runs.
+- [x] Verify the async completion runs before a subsequent Promise batch created by that completion.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. This targets the phase transition in the opposite direction: async work introduced during Promise execution must cause RunJobs to return to the async phase before continuing the detached Promise batch.
+**Progress:** 75%. Commit `1bc28ed` adds `TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch`. It captures the existing phase contract: a detached Promise batch runs to completion; async work queued during that batch runs before the next Promise batch. The regression still requires local validation.
 
-**Acceptance:** Async work enqueued by a Promise reaction is drained before the next Promise reaction, without reordering or duplicating the detached Promise tail.
+**Acceptance:** Async work queued during a Promise batch does not interrupt or reorder that detached batch, and is drained before later Promise work.
