@@ -19423,10 +19423,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `tls.ConnectionState` snapshot handling for peer certificates, verified chains, signed certificate timestamps, OCSP response, and TLSUnique.
 - [x] Add `TestCloneResourceResponsePreservesTLSNilAndEmptyCollections` covering nil TLS state, nil versus non-nil empty top-level collections, nil and empty nested chains/timestamps, and post-clone source-field replacement.
-- [ ] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; this stage verifies that nil/empty shape and nested nil entries remain stable, preventing accidental future changes to snapshot semantics. Validation is pending; the user's preceding passing run predates this test.
+**Status:** COMPLETED (100%). Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; the regression verifies nil/empty shape and nested nil entries. The user confirms the full local suite passed on the updated `main` checkout.
 
 **Acceptance:** TLS snapshots preserve nil-versus-empty distinctions and nested collection shape while remaining independent from subsequent source-field replacement.
+
+
+## Stage 3205 — Preserve TLS certificate entry shape and per-entry snapshot isolation
+
+- [x] Audit peer-certificate and verified-chain loops for nil entries, empty chains, and repeated source certificate pointers.
+- [x] Add `TestCloneResourceResponsePreservesTLSCertificateEntryShape` covering nil entries, nil versus empty chains, repeated source pointers, independent cloned certificate values, and source-mutation isolation.
+- [ ] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression commit: `7da433c`. Each TLS certificate slot is cloned independently, including repeated source pointers; the test fixes this isolation contract and guards nil entries in peer and verified-chain collections. Validation is pending; the user's preceding passing run predates this test.
+
+**Acceptance:** TLS peer and verified-chain snapshots preserve collection shape and nil entries, and each non-nil certificate slot is independently detached from the source and every other slot.
 
 
