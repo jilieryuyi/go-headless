@@ -32699,3 +32699,77 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 	}
 	assertStatusFailure("child Frame", "/child-error", child.Resources(), child.ResourceErrors())
 }
+
+
+// TestPageAndChildFrameImageTransportErrorsAreCommitted verifies that an
+// image transport failure is committed as a resource error without inventing
+// a response entry for the failed request.
+func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page", "/child":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/disconnected-image.png"><p>document</p></body></html>`)
+		case "/disconnected-image.png":
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				t.Fatal("HTTP test server does not support connection hijacking")
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				t.Fatalf("hijack image connection: %v", err)
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertTransportFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
+		t.Helper()
+		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+			t.Fatalf("%s resource errors = %v, want one image transport error", name, resourceErrors)
+		}
+		if !strings.Contains(resourceErrors[0].Error(), "load image") ||
+			!strings.Contains(resourceErrors[0].Error(), "/disconnected-image.png") {
+			t.Fatalf("%s resource error = %v, want transport failure for /disconnected-image.png", name, resourceErrors[0])
+		}
+		if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil ||
+			resources[0].Request.URL.Path != documentPath {
+			t.Fatalf("%s resources = %#v, want only the committed Document response %q", name, resources, documentPath)
+		}
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Page navigation with disconnected image request: %v", err)
+	}
+	assertTransportFailure("Page", "/page", page.Resources(), page.ResourceErrors())
+
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create child iframe: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Frame navigation with disconnected image request: %v", err)
+	}
+	assertTransportFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
+}
