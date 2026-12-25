@@ -12070,6 +12070,128 @@ func TestStartAsyncScriptResourceFetchesRechecksOwnerBeforeStartingWorkerFetch(t
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesRejectsCancellationDuringCapabilityCheck(t *testing.T) {
+	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1031, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	type startResult struct {
+		results <-chan completedScriptFetch
+		done <-chan error
+		err error
+	}
+	started := make(chan startResult, 1)
+	go func() {
+		results, done, startErr := page.startAsyncScriptResourceFetches(
+			ctx, owner, []pageScript{{src: "/must-not-fetch.js"}},
+			baseURL, NewResourceBudget(1024), 1024,
+		)
+		started <- startResult{results: results, done: done, err: startErr}
+	}()
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		close(fetcher.supportsRelease)
+		t.Fatal("startup did not reach concurrent-fetch capability check")
+	}
+	cancel()
+	close(fetcher.supportsRelease)
+	select {
+	case result := <-started:
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("startup error = %v, want context.Canceled", result.err)
+		}
+		if result.results != nil || result.done != nil {
+			t.Fatal("canceled startup returned worker channels")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("startup did not return after capability check was released")
+	}
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("network fetch started after caller cancellation")
+	default:
+	}
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("fetcher started work after cancellation: paths=%v active=%d", startedPaths, active)
+	}
+}
+
+func TestStartAsyncScriptResourceFetchesRejectsOwnerShutdownDuringCapabilityCheck(t *testing.T) {
+	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1032, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	type startResult struct {
+		results <-chan completedScriptFetch
+		done <-chan error
+		err error
+	}
+	started := make(chan startResult, 1)
+	go func() {
+		results, done, startErr := page.startAsyncScriptResourceFetches(
+			context.Background(), owner, []pageScript{{src: "/must-not-fetch.js"}},
+			baseURL, NewResourceBudget(1024), 1024,
+		)
+		started <- startResult{results: results, done: done, err: startErr}
+	}()
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		owner.close()
+		close(fetcher.supportsRelease)
+		t.Fatal("startup did not reach concurrent-fetch capability check")
+	}
+	owner.close()
+	close(fetcher.supportsRelease)
+	select {
+	case result := <-started:
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("startup error = %v, want Runtime owner closed", result.err)
+		}
+		if result.results != nil || result.done != nil {
+			t.Fatal("owner-closed startup returned worker channels")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("startup did not return after capability check was released")
+	}
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("network fetch started after Runtime owner shutdown")
+	default:
+	}
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("fetcher started work after owner shutdown: paths=%v active=%d", startedPaths, active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetches(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
