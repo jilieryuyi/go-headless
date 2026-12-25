@@ -32523,6 +32523,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			}
 		}
 	}
+	var newChild *Frame
 	assertIndependentResources := func(stage string) {
 		for _, resource := range newChild.Resources() {
 			for index, retired := range committedResources {
@@ -32590,7 +32591,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if len(reinserted) != 1 {
 		t.Fatalf("child Frame count after reinsertion = %d, want 1", len(reinserted))
 	}
-	newChild := reinserted[0]
+	newChild = reinserted[0]
 	if newChild == child || newChild.IsDetached() {
 		t.Fatal("reinsertion reused the retired Frame or left the new Frame detached")
 	}
