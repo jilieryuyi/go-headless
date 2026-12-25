@@ -19167,6 +19167,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestCloneCertificateSnapshotPreservesEmptyCollections` beside the existing certificate snapshot tests in `page_pipeline_test.go`.
 - [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
 
-**Progress:** 80%. The fallback previously used `append([]T(nil), source...)` for several fields, collapsing non-nil empty slices to nil. The clone now reuses the nil-preserving string helper and explicitly allocates non-nil empty slices for the other affected collections. Production change: `4af6e63`; regression: `ee8bad7`. Local validation of these latest changes is pending; CI is ignored.
+**Status:** IN_PROGRESS (80%). The fallback previously used `append([]T(nil), source...)` for several fields, collapsing non-nil empty slices to nil. The clone now reuses the nil-preserving string helper and explicitly allocates non-nil empty slices for the other affected collections. Production change: `4af6e63`; regression and formatting: `ee8bad7`, `d798890`. Local validation of these latest changes is pending; CI is ignored.
 
 **Acceptance:** Synthetic certificate snapshots preserve nil and non-nil empty collection states consistently for the audited fields, while non-empty collections remain detached.
