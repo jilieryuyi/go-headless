@@ -951,6 +951,12 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// while keeping the parent Page's active stylesheet collection untouched.
 	doc.ensureStylesheetResources()
 	childResources := []*ResourceResponse{resource}
+	childResourcesCommitted := false
+	defer func() {
+		if !childResourcesCommitted {
+			closeResourceResponses(childResources)
+		}
+	}()
 	var childResourceErrors []error
 	processor := page.pipeline.stylesheetProcessor
 	if processor == nil {
@@ -983,6 +989,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		if loaded == nil {
 			return fmt.Errorf("goheadless: load child frame stylesheet %s: %w", stylesheet.URL.Redacted(), errResourceFetcherEmptyResponse)
 		}
+		// Track ownership immediately: parsing, import expansion, or observer
+		// callbacks below may fail before this stylesheet becomes usable.
+		childResources = append(childResources, loaded)
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return fmt.Errorf("goheadless: load child frame stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 		}
@@ -1004,7 +1013,6 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
 		}
-		childResources = append(childResources, loaded)
 		page.notifyLoadedFrameResource(loaded, stylesheet.URL, request.Header, f, sequence)
 		if err := navigationCtx.Err(); err != nil {
 			return frameNavigationCancellationError(err)
@@ -1252,6 +1260,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	page.frameMu.Unlock()
 	if attached {
 		sessionCommitted = true
+		childResourcesCommitted = true
 	}
 	page.navigation.mu.Unlock()
 	f.navigation.mu.Unlock()
