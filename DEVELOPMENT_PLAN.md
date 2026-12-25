@@ -24153,12 +24153,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Attempt Back at the first committed entry and Forward at the last committed entry while the newer navigation remains active.
 - [x] Assert both boundary requests return their expected errors without advancing the navigation sequence.
 - [x] Release the valid navigation and assert it commits its URL and Document and appends exactly one history entry.
-- [ ] Run \`go test ./... -run '^TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation$' -count=50\`.
-- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
+- [ ] Run `go test ./... -run '^TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
 - [ ] Run the focused history traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit \`62b6973\` adds a deterministic regression in \`page_test.go\` for Back/Forward requests at unavailable history boundaries while a valid navigation is in flight. It verifies rejected boundary requests do not supersede that navigation or advance its sequence. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `62b6973` adds a deterministic regression in `page_test.go` for Back/Forward requests at unavailable history boundaries while a valid navigation is in flight. It verifies rejected boundary requests do not supersede that navigation or advance its sequence. No test execution is claimed for this new regression. CI results are excluded.
 
 **Acceptance:** A Back or Forward request with no corresponding history entry must fail before superseding an active navigation. The active navigation must commit normally and append exactly one history entry. Focused repeated-run and full local test validation must pass.
