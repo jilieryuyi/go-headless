@@ -32773,3 +32773,85 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 	}
 	assertTransportFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
 }
+
+
+// TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted verifies that
+// undecodable CSS background images are retained and reported for committed
+// Page and child Frame navigations.
+func TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page", "/child":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			cssPath := "/page.css"
+			if r.URL.Path == "/child" {
+				cssPath = "/child.css"
+			}
+			_, _ = fmt.Fprintf(w, `<!doctype html><html><head><link rel="stylesheet" href="%s"></head><body><p>background</p></body></html>`, cssPath)
+		case "/page.css", "/child.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, "p { background-image: url('/invalid-background.png'); }")
+		case "/invalid-background.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "not a valid PNG payload")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertBackgroundDecodeFailure := func(name, documentPath, stylesheetPath string, resources []*ResourceResponse, resourceErrors []error) {
+		t.Helper()
+		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+			t.Fatalf("%s resource errors = %v, want one CSS background decode error", name, resourceErrors)
+		}
+		if !strings.Contains(resourceErrors[0].Error(), "decode image") ||
+			!strings.Contains(resourceErrors[0].Error(), "/invalid-background.png") {
+			t.Fatalf("%s resource error = %v, want decode failure for /invalid-background.png", name, resourceErrors[0])
+		}
+		resourcePaths := make(map[string]bool, len(resources))
+		for _, resource := range resources {
+			if resource == nil || resource.Request.URL == nil {
+				t.Fatalf("%s contains an incomplete resource response: %#v", name, resource)
+			}
+			resourcePaths[resource.Request.URL.Path] = true
+		}
+		if len(resources) != 3 || !resourcePaths[documentPath] ||
+			!resourcePaths[stylesheetPath] || !resourcePaths["/invalid-background.png"] {
+			t.Fatalf("%s resources = %#v, want Document, stylesheet, and background image responses", name, resources)
+		}
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Page navigation with invalid CSS background image: %v", err)
+	}
+	assertBackgroundDecodeFailure("Page", "/page", "/page.css", page.Resources(), page.ResourceErrors())
+
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create child iframe: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Frame navigation with invalid CSS background image: %v", err)
+	}
+	assertBackgroundDecodeFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
+}
