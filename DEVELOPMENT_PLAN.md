@@ -18553,7 +18553,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the commit section assigns `parserSession`, `runtimeCancel`, `document`, URL, origin and resources before calling child-tree reconciliation, and only marks the candidate committed when the Frame is attached.
 - [x] Verify `parserScriptExecutionSession.commitChanges` flushes buffered parser mutations through the child host callback. The child host currently routes synchronous notifications to `Page.notifyChangeSync`, which rejects any Document other than `Page.document`; asynchronous notifications also ultimately pass through that main-Document-only gate.
 - [x] Isolate the exact transition statically: after assigning the candidate Runtime and Document, syncChildFramesLocked called the reconciler; its existing map included the reconciliation root, and the final retirement loop detached that root because only iframe descendants discovered inside doc were retained.
-- [ ] Implement child-Document-aware mutation reconciliation and add focused regression coverage in `page_test.go`, while ensuring a child notification cannot cause a main-Document-wide reconciliation to retire unrelated Frames.
+- [x] Implement child-Document-aware mutation reconciliation and add focused regression coverage in `page_test.go`, while ensuring a child notification cannot cause a main-Document-wide reconciliation to retire unrelated Frames.
 - [ ] Run focused and full tests locally; record the user's actual `go test ./... -json -timeout=300s` result. Ignore CI.
 
 **Progress:** 75%. The immediate commit regression is explained by a deterministic root-retirement bug and fixed in Stage 3137. Child-Document mutation notification routing remains a separate follow-up. Local validation of the fix is pending.
@@ -18565,6 +18565,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Preserve the root Frame's parent, attached state, committed Document, parser Runtime, and newly reconciled children while still retiring obsolete descendants.
 - [x] Keep the fix localized in page.go; reuse the existing child-navigation tests in page_test.go rather than adding a new test file.
 - [ ] Run the focused child navigation tests (including nested Frame rebuilding, parser Runtime ownership/retirement, and inline/external classic scripts), related Frame lifecycle tests, and go test ./... -json -timeout=300s. Record the user's actual local result; ignore CI results.
-- [ ] After the commit regression is validated, address the separately identified child-Document mutation notification/reconciliation gap without routing child Documents through main-Document-only observers.
+- [x] Address the separately identified child-Document mutation notification/reconciliation gap without routing child Documents through main-Document-only observers; validation is tracked in Stage 3138.
 
 **Progress:** 75%. Commit c8a34ad1faa02adb7b46170f266b625ecd822416 fixes the root-retirement defect. Local Go test validation is pending.
+
+
+## Stage 3138 — Reconcile iframe mutations in child Documents
+
+- [x] Add Frame lookup by active Document identity under frameMu, so a mutation is attributed to the browsing context that owns that exact Document.
+- [x] Route child-Document notification dispatch to reconciliation of that Frame's descendants only; do not dispatch Page-level OnChange callbacks for child Documents and do not reconcile from the main Document.
+- [x] Extend direct DOM mutation reconciliation to locate and reconcile either the main Frame or an attached child Frame by Document identity.
+- [x] Add TestChildFrameDocumentMutationReconcilesItsNestedFrames to the existing page_test.go, covering iframe insertion and removal inside a committed child Document and verifying nested Frame ownership/detachment.
+- [ ] Run the new focused regression, existing child navigation/Runtime tests, related Frame lifecycle tests, and go test ./... -json -timeout=300s. Record the user's actual local result; ignore CI results.
+- [ ] Review concurrency/race behavior after the focused tests, especially child Runtime notifications racing with parent navigation and Frame detachment.
+
+**Progress:** 80%. Commits c8a34ad, 625851f, eb1e99f, and c8c28ff contain the reconciliation-root fix, child-Document routing, close guard, and regression test. Local validation is pending.
