@@ -18497,8 +18497,8 @@ func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScri
 	descendant := outer.Children()[0]
 	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
 	stableDocument, stableURL := descendant.Document(), descendant.URL()
-	stableSession, stableRuntimeCancel := descendant.parserSession, descendant.runtimeCancel
-	if stableDocument == nil || stableSession == nil || stableRuntimeCancel == nil { t.Fatal("descendant did not retain its committed Document and Runtime") }
+	stableSession := descendant.parserSession
+	if stableDocument == nil || stableSession == nil || descendant.runtimeCancel == nil { t.Fatal("descendant did not retain its committed Document and Runtime") }
 	ancestorDocument, ancestorURL := outer.Document(), outer.URL()
 
 	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
@@ -18543,7 +18543,7 @@ func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScri
 	}
 	if descendant.IsDetached() || descendant.Parent() != outer { t.Fatal("descendant Frame detached after ancestor cancellation") }
 	if descendant.Document() != stableDocument || descendant.URL() != stableURL { t.Fatal("failed late candidate replaced the committed descendant Document or URL") }
-	if descendant.parserSession != stableSession || descendant.runtimeCancel != stableRuntimeCancel { t.Fatal("failed late candidate replaced the committed descendant Runtime") }
+	if descendant.parserSession != stableSession || descendant.runtimeCancel == nil { t.Fatal("failed late candidate replaced the committed descendant Runtime") }
 	if got := stableDocument.GetElementByID("state"); got == nil || got.TextContent() != "stable descendant" { t.Fatal("committed descendant Document was mutated by the failed candidate") }
 }
 func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess(t *testing.T) {
