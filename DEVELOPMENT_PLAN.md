@@ -18298,21 +18298,21 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Navigation rejection coverage and user-reported full-suite verification complete.
 
 
-## Stage 3112 — Prevent retained detached Frame handles from exposing child Documents (2026-12-25)
+## Stage 3112 — Preserve committed snapshots on retained child Frame handles (2026-12-25)
 
-- [x] Audited the public `Frame.Document()` accessor. Unlike the guarded WindowProxy snapshot APIs, the child-frame branch returned `f.document` after acquiring only `frameMu`, without checking Page shutdown or whether the Frame remained in the active tree.
-- [x] Updated `Frame.Document()` to acquire the established open-Page/frame-tree lock and return nil for a closed Page, detached Frame, or Frame no longer present in the active tree.
-- [x] Extended the existing child-frame lifecycle test in `page_test.go` to assert Document access succeeds while active and returns nil after Page.Close. No new test file.
-- [x] User reports `go test ./... -json -timeout=300s` passing after these changes. Ignore all CI results.
+- [x] The initial implementation attempted to make `Frame.Document()` return nil after detachment or Page.Close. User-reported full-suite failures exposed an existing API contract: retained child Frame handles preserve their last committed Document snapshot even after the Frame is detached.
+- [x] Corrected `Frame.Document()` to return the retained child Document under `frameMu`; liveness remains independently observable through `Frame.IsDetached()`. The main Frame continues to follow the Page Document lifecycle.
+- [x] Updated the existing lifecycle test to assert that a closed child Frame retains its committed Document snapshot. No new test file.
+- [ ] Verify with the focused descendant-navigation and Page.Close lifecycle tests, then the full local suite.
 
-**Progress:** 100%. Child Frame Document access guard and user-reported full-suite verification complete.
+**Progress:** 80%. Snapshot-preserving behavior and regression expectations are committed; verification pending.
 
 
-## Stage 3113 — Guard child Frame URL and resource metadata access across shutdown (2026-12-25)
+## Stage 3113 — Guard child Frame liveness without erasing committed metadata snapshots (2026-12-25)
 
-- [x] Audited the remaining child Frame metadata accessors and found `URL()`, `Resources()`, and `ResourceErrors()` returned retained child state under `frameMu` only; `IsDetached()` could also report false after Page.Close was published but before child detachment.
-- [x] Updated these child-frame paths to use `lockOpenFrameTree()`, reject a closed Page or Frame no longer in the active tree, and return empty metadata / detached status after shutdown.
-- [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` coverage in `page_test.go` for active child liveness and empty URL/resource metadata after Page.Close. No new test file.
-- [ ] Run the focused lifecycle regression repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] Audited child Frame accessors and identified the distinction between Frame liveness and retained committed state: `URL()`, `Resources()`, and `ResourceErrors()` must remain readable on retained handles after detachment/close.
+- [x] Reverted the incorrect empty-on-detach behavior for child metadata accessors; they now return copied/locked last-committed snapshots. `IsDetached()` remains serialized against Page.Close and reports true once shutdown is published.
+- [x] Extended the existing Page.Close lifecycle test to verify retained child Document, URL, resources, and resource-error snapshots while separately asserting detached status. No new test file.
+- [ ] Run the focused lifecycle regressions repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Accessor guards and regression assertions are committed; local verification remains pending.
+**Progress:** 80%. Snapshot semantics and liveness separation are corrected; local verification remains pending.
