@@ -18221,4 +18221,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Kept the regression in the existing `page_test.go`; no new test file.
 - [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree. The focused test was added and the full suite is reported passing; no CI result is used.
 
-**Progress:** 100%. Lifecycle fix, focused regression, and user-reported full-suite verification complete.
+**Progress:** 100%. Initial post-close proxy lookup gap and regression verified by the user-reported full-suite pass.
+
+
+## Stage 3105 — Deny WindowProxy origin and Document access after Page.Close (2026-12-25)
+
+- [x] Follow-up audit found that retaining a main-frame WindowProxy after Page.Close could still authorize `SameOrigin(proxy)` and `DocumentFor(proxy)`: the main Frame remains in the Frame tree, and those accessors checked attachment but not the Page's closed state.
+- [x] Updated `sameOriginFrame` and `documentSnapshotFor` to acquire `page.navigation.mu` before `page.frameMu`, reject a closed Page, and preserve the established lock order used by `Frame.WindowProxy` and Page.Close.
+- [x] Extended `TestPageClosePreventsMainFrameWindowProxyLookup` to confirm same-origin and Document access work before shutdown and are denied after shutdown.
+- [x] Kept the test in `page_test.go`; no new test file.
+- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Post-close authorization gap and regression are committed; local verification remains pending.
