@@ -19689,8 +19689,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit response graphs where multiple distinct HTTP Responses reference the same Request, including cycles and repeated edges.
 - [x] Ensure request metadata and replayable Body ownership are cloned once per source Request identity, rather than repeatedly replacing the same snapshot Body.
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for shared Request identity, GetBody invocation count, and independent source/snapshot Body behavior.
-- [ ] Run focused response graph tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused response graph tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). The clone path now detects the first Request edge and uses a lightweight Body-only replay helper, avoiding a redundant deep clone of the same cyclic Request/Response metadata graph. Regression coverage verifies shared identity and one GetBody call; focused and full-suite validation remain.
+**Status:** COMPLETED (100%). Shared Request metadata and replayable Body ownership are initialized once per source Request identity. Regression coverage verifies cyclic graph identity, exactly one `GetBody` invocation, independent snapshot/source readers, and source stream preservation. The user confirms the full local test suite passes.
 
 **Acceptance:** Every source Request maps to exactly one snapshot Request throughout a cloned response graph, its replayable Body is initialized once, repeated references preserve pointer identity, and source streams remain unconsumed.
+
+## Stage 3228 — Close discarded readers returned alongside GetBody errors
+
+- [ ] Audit the request Body replay helper's handling of unusual `GetBody` results, especially a non-nil reader returned together with an error.
+- [ ] Ensure any reader rejected because replay failed is closed before falling back to the documented shallow-copy behavior.
+- [ ] Add regression coverage in the existing `page_pipeline_test.go` for reader cleanup, nil-reader success, and ordinary replay failure.
+- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO (0%). Initial code inspection found that `cloneRequestBodyWithOwnership` currently discards a non-nil reader when `GetBody` also returns an error without closing it, which can leak resources for nonconforming/custom implementations.
+
+**Acceptance:** Every non-nil reader rejected by the replay helper is closed exactly once; successful replay and fallback semantics remain unchanged.
