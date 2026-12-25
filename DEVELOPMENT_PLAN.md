@@ -20662,15 +20662,26 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
+## Stage 3305 — Canonicalize iframe wrappers across all DOM access paths
+
+- [x] Audit direct `Element` wrapper allocations in Document and Element lookup/traversal methods.
+- [x] Route ID lookup, selector lookup, parent/children traversal, sibling traversal, and `Closest` through the per-Document wrapper resolver so iframe identity is consistent beyond Frame accessors.
+- [x] Extend the existing ancestor-owned nested Frame regression to assert pointer identity through `GetElementByID`, Document and Element `QuerySelector`, `Children`, `FirstElementChild`, and `ParentElement`.
+- [ ] Run the focused identity regression repeatedly and the complete Go test suite against commits `c31cc7e`, `dea71a3`, and `8623941`. Ignore CI.
+
+**Status:** DOM ACCESS-PATH CANONICALIZATION AND REGRESSION ASSERTIONS COMMITTED; VALIDATION PENDING. This stage extends iframe wrapper identity to all common DOM traversal/lookup APIs. The prior full-suite pass predates these commits and does not validate Stage 3305.
+
+**Acceptance:** For a given iframe node in one Document, every public DOM lookup/traversal API returns the same canonical `*Element` wrapper, including after Frame reconciliation; non-iframe wrappers retain their existing allocation behavior.
+
 ## Stage 3304 — Resolve Frame owner handles through the canonical Document wrapper
 
 - [x] Re-examine the repeated post-navigation failure after adding iframe wrapper canonicalization.
 - [x] Identify that `Frame.Element()` returned the raw stored wrapper, bypassing the Document's canonical wrapper lookup; other DOM APIs can still create transient wrappers for the same node.
 - [x] Make `Frame.Element()` resolve the iframe node through its owning Document's canonical wrapper cache, while retaining the stored wrapper fallback for incomplete/detached handles.
 - [ ] Run the ancestor-owned nested Frame regression repeatedly and inspect pointer identity before and after child navigation.
-- [ ] Run related Frame lifecycle regressions and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Full-suite validation: the user reports `go test ./... -json -timeout=300s` passes after commit `d2d871a`. Ignore CI.
 
-**Status:** OWNER ACCESSOR FIX COMMITTED; VALIDATION PENDING. Commit `d2d871a` makes the public Frame owner-element accessor use the canonical Document wrapper. No test pass is claimed.
+**Status:** FULL SUITE VALIDATED; FOCUSED REPETITION PENDING. The user reports the complete Go test suite passes with the canonical `Frame.Element()` accessor on `main`. The focused repeated identity test has not been separately reported.
 
 **Acceptance:** `Frame.Element()` consistently returns the original caller-visible iframe `*Element` for the same DOM node before and after descendant navigation/reconciliation, without changing Frame identity or ownership semantics.
 
@@ -20680,8 +20691,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a per-Document canonical wrapper cache for iframe nodes, so `CreateElement("iframe")` and later `GetElementsByTagName("iframe")` / reconciliation resolve to the same `*Element`.
 - [x] Restrict caching to iframe nodes to avoid retaining unrelated DOM nodes and wrappers for the lifetime of the Document.
 - [x] Strengthen the existing `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` to assert wrapper identity before child navigation as well as after it.
-- [ ] Run the focused regression repeatedly, related Frame lifecycle tests, and `go test ./... -json -timeout=300s` against the latest commits. Ignore CI.
+- [ ] Run the focused regression repeatedly and related Frame lifecycle tests against the latest commits. Ignore CI.
+- [x] Full-suite validation: the user reports `go test ./... -json -timeout=300s` passes after the canonical `Frame.Element()` accessor fix.
 
-**Status:** DOCUMENT-LEVEL FIX AND REGRESSION ASSERTION COMMITTED; VALIDATION PENDING. Commits `7ff9311`, `b8316c9`, and `4a1ad55` add iframe wrapper canonicalization and strengthen the existing test. No Go test pass is claimed because local Go execution is unavailable in this session.
+**Status:** FULL SUITE VALIDATED; FOCUSED REPETITION PENDING. Commits `7ff9311`, `b8316c9`, and `4a1ad55` establish per-Document iframe wrapper canonicalization and add the pre-navigation identity assertion. The user's full-suite pass after `d2d871a` also validates this prerequisite change.
 
 **Acceptance:** Every lookup of a retained iframe node through Document element collection returns its canonical caller-visible wrapper; Frame reconciliation preserves exact `*Element` identity without changing node identity, Document ownership, parentage, or retirement semantics.
