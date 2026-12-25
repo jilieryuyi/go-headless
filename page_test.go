@@ -921,6 +921,12 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 		if children[i].Parent() != main || children[i].IsMainFrame() {
 			t.Fatalf("child frame %d has incorrect tree identity", i)
 		}
+		if got := children[i].URL(); got != "about:blank" {
+			t.Fatalf("iframe-backed child frame %d initial URL = %q, want about:blank", i, got)
+		}
+		if children[i].Document() == nil {
+			t.Fatalf("iframe-backed child frame %d has no initial Document", i)
+		}
 	}
 	oldChild := children[0]
 	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
