@@ -24294,3 +24294,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. Commit `0829067a26d9a991e9483f8995efaa8a90945847` adds a deterministic regression to the existing `page_test.go`. It extends the cancellation-insensitive stylesheet coverage from main-frame supersession and Page.Close to iframe detachment: an old child navigation must not publish after its owning Frame is detached, even when the injected stylesheet processor ignores cancellation and later reports success. The user reports the full local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** Detaching a child Frame invalidates any in-flight child navigation candidate. Late stylesheet-processor success cannot replace the last committed child Document or URL. Focused repeated-run and full local test validation must pass.
+
+
+## Stage 3565 — Reject late descendant stylesheet success after ancestor Frame replacement
+
+- [x] Commit a stable child-frame Document and retain its URL.
+- [x] Start a descendant navigation whose inline stylesheet processor blocks and ignores cancellation.
+- [x] Replace the ancestor main-frame Document, detaching the child Frame through normal navigation commit.
+- [x] Release the stylesheet processor and assert the stale descendant navigation fails without replacing its committed snapshot.
+- [ ] Run `go test ./... -run '^TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run focused ancestor-replacement/descendant-navigation commit-boundary tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `8fd2d3c581fc4d0becba6419326db965a0efa7d8` adds a deterministic regression to the existing `page_test.go`. It complements Stage 3564's direct iframe-removal case by exercising the production path where a successful ancestor navigation replaces the parent Document and detaches its descendant Frame while the descendant's stylesheet processor ignores cancellation. No local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** Committing a replacement ancestor Document invalidates every in-flight descendant navigation candidate. Late stylesheet-processor success cannot replace the detached child's last committed Document or URL. Focused repeated-run and full local test validation must pass.
