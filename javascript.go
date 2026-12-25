@@ -77,6 +77,8 @@ type browserEventLoop struct {
 	microtasks []func(context.Context) error
 	runRuntimeJobs func()
 	reportedErrors []error
+	pendingScriptErrors []error
+	dispatchScriptError func(error) bool
 	droppedReportedErrors uint64
 	pendingPromiseRejections map[*headlessjs.Promise]headlessjs.Value
 	flushingPromiseRejections bool
@@ -274,6 +276,9 @@ func (l *browserEventLoop) close() {
 		l.reportedErrors[i] = nil
 	}
 	l.reportedErrors = nil
+	for i := range l.pendingScriptErrors { l.pendingScriptErrors[i] = nil }
+	l.pendingScriptErrors = nil
+	l.dispatchScriptError = nil
 	l.pendingPromiseRejections = nil
 	l.pendingPromiseRejectionOrder = nil
 	l.pendingHandledPromiseRejections = nil
@@ -309,6 +314,34 @@ func (l *browserEventLoop) enqueueMicrotask(task func(context.Context) error) er
 	return nil
 }
 
+// reportScriptError queues an ordinary script exception for Window error-event
+// dispatch at the next checkpoint boundary.
+func (l *browserEventLoop) reportScriptError(err error) {
+	if l == nil || l.closed || err == nil { return }
+	if len(l.pendingScriptErrors) < maxReportedMicrotaskErrors {
+		l.pendingScriptErrors = append(l.pendingScriptErrors, err)
+	} else {
+		l.droppedReportedErrors++
+	}
+}
+
+func (l *browserEventLoop) flushScriptErrors() error {
+	if l == nil || l.closed || len(l.pendingScriptErrors) == 0 { return nil }
+	pending := l.pendingScriptErrors
+	l.pendingScriptErrors = nil
+	for _, err := range pending {
+		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+		if l.dispatchScriptError != nil {
+			l.dispatchScriptError(err)
+		} else if len(l.reportedErrors) < maxReportedMicrotaskErrors {
+			l.reportedErrors = append(l.reportedErrors, err)
+		} else {
+			l.droppedReportedErrors++
+		}
+	}
+	return nil
+}
+
 // performMicrotaskCheckpoint drains to quiescence, including microtasks queued
 // by other microtasks. The cap prevents an accidental self-replenishing queue
 // from monopolizing navigation forever.
@@ -318,6 +351,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	if err := ctx.Err(); err != nil { return err }
 	if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
+	if err := l.flushScriptErrors(); err != nil { return err }
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	if err := ctx.Err(); err != nil { return err }
 	for count := 0; len(l.microtasks) > 0; count++ {
@@ -332,8 +366,10 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 		if err := ctx.Err(); err != nil { return err }
 		if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
+		if err := l.flushScriptErrors(); err != nil { return err }
 		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	}
+	if err := l.flushScriptErrors(); err != nil { return err }
 	if err := ctx.Err(); err != nil { return err }
 	l.flushPromiseRejections()
 	if err := ctx.Err(); err != nil { return err }
@@ -621,11 +657,7 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 		}
 		runtime.EnqueueJob(func() {
 			if _, err := callback(headlessjs.Undefined()); err != nil {
-				if len(loop.reportedErrors) < maxReportedMicrotaskErrors {
-					loop.reportedErrors = append(loop.reportedErrors, fmt.Errorf("queueMicrotask callback: %w", err))
-				} else {
-					loop.droppedReportedErrors++
-				}
+				loop.reportScriptError(fmt.Errorf("queueMicrotask callback: %w", err))
 			}
 		})
 		return headlessjs.Undefined()
@@ -739,6 +771,7 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 		session.bridge = bridge
 		bridge.eventLoop = session.eventLoop
 		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+		session.eventLoop.dispatchScriptError = bridge.dispatchScriptError
 		if err := bridge.install(); err != nil { return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err) }
 		if err := installBrowserEventLoopBindings(runtime, session.eventLoop); err != nil { return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err) }
 		doc.onChange = func() {
@@ -3123,6 +3156,31 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	if err := rt.Set("PromiseRejectionEvent", promiseRejectionConstructor); err != nil {
 		return err
 	}
+	errorEventConstructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
+		event := constructor(call)
+		init := headlessjs.Undefined()
+		if len(call.Arguments) > 1 { init = call.Arguments[1] }
+		options, _ := init.(*headlessjs.Object)
+		get := func(name string, fallback headlessjs.Value) headlessjs.Value {
+			if options == nil { return fallback }
+			value := options.Get(name)
+			if value == nil || headlessjs.IsUndefined(value) { return fallback }
+			return value
+		}
+		values := map[string]headlessjs.Value{
+			"message": get("message", rt.ToValue("")),
+			"filename": get("filename", rt.ToValue("")),
+			"lineno": get("lineno", rt.ToValue(0)),
+			"colno": get("colno", rt.ToValue(0)),
+			"error": get("error", headlessjs.Null()),
+		}
+		for name, value := range values {
+			if err := event.DefineAccessorProperty(name, rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return value }), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+		}
+		return event
+	}
+	if err := rt.Set("ErrorEvent", errorEventConstructor); err != nil { return err }
+	if _, err := rt.RunString("Object.setPrototypeOf(ErrorEvent.prototype, Event.prototype)"); err != nil { return err }
 	if _, err := rt.RunString("Object.setPrototypeOf(PromiseRejectionEvent.prototype, Event.prototype)"); err != nil {
 		return err
 	}
@@ -3623,6 +3681,39 @@ func (b *jsDOMBridge) eventPropagationPath(target *headlessjs.Object) []*headles
 	if connected && b.windowTarget != nil { path = append(path, b.windowTarget) }
 	return path
 }
+
+
+// dispatchScriptError reports an ordinary script exception on the Window. Errors
+// raised by error listeners are retained as diagnostics by EventTarget dispatch;
+// they are deliberately not fed back into this queue.
+func (b *jsDOMBridge) dispatchScriptError(scriptErr error) bool {
+	if b == nil || b.runtime == nil || b.windowTarget == nil || b.closed || scriptErr == nil { return false }
+	rt := b.runtime
+	init := rt.NewObject()
+	_ = init.Set("cancelable", true)
+	_ = init.Set("message", scriptErr.Error())
+	_ = init.Set("filename", "")
+	_ = init.Set("lineno", 0)
+	_ = init.Set("colno", 0)
+	_ = init.Set("error", rt.ToValue(scriptErr.Error()))
+	event, err := rt.New(rt.Get("ErrorEvent"), rt.ToValue("error"), init)
+	if err != nil {
+		b.reportDOMEventListenerError("error", "event construction", err)
+		return false
+	}
+	dispatch, ok := headlessjs.AssertFunction(b.windowTarget.Get("dispatchEvent"))
+	if !ok {
+		b.reportDOMEventListenerError("error", "dispatch", fmt.Errorf("window.dispatchEvent is unavailable"))
+		return false
+	}
+	result, err := dispatch(b.windowTarget, event)
+	if err != nil {
+		b.reportDOMEventListenerError("error", "dispatch", err)
+		return false
+	}
+	return !result.ToBoolean()
+}
+
 
 func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) bool {
 	if b == nil || b.runtime == nil || b.windowTarget == nil || b.closed {
