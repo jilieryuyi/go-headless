@@ -18810,3 +18810,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] No production change was made: retrofitting read/write locks across DOM handles would require a coherent policy for every traversal, mutation, serialization, and callback reentrancy path; a partial lock would imply a false safety guarantee.
 
 **Progress:** 100%. The API distinction is explicit: resource snapshots are independently synchronized defensive copies, whereas Element handles are live views over the mutable DOM tree and require caller-side serialization when shared across goroutines.
+
+
+## Stage 3157 — Document the direct DOM handle concurrency contract
+
+- [x] Reconcile the concurrency statement with the Stage 3155/3156 audit: Frame-tree and resource metadata synchronization do not provide a general read/write lock for the mutable `xhtml.Node` graph exposed through live `Document` and `Element` handles.
+- [x] Clarify in README that direct DOM traversal and mutation must be serialized by callers when sharing a Document/Element across goroutines; Page's internal locks and serialized `Page.Eval` do not make arbitrary direct Go DOM access thread-safe.
+- [x] Distinguish live DOM handles from APIs that explicitly provide synchronized resource access or defensive snapshots, without overstating those narrower guarantees.
+- [x] Keep the change documentation-only; no production behavior or test files changed.
+- [x] The user reports `go test ./... -json -timeout=300s` passing for the current Go sources. Since this stage changes only README documentation, the Go source/test inputs are unchanged. Do not consult CI.
+
+**Progress:** 100%. README now states the caller-serialization requirement for live DOM handles and explains the boundary between Page.Eval serialization, direct Go DOM access, and defensive resource snapshots. Documentation commit: `b71d6cc`.
