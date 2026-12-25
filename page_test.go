@@ -23769,7 +23769,7 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 					// Return a deliberately truncated successful response. Closing
 					// before Content-Length bytes arrive must surface as an
 					// unexpected-EOF transport error in the script fetcher.
-					_, _ = conn.Write([]byte("HTTP/1.1 200 OK\\r\\nContent-Type: application/javascript\\r\\nContent-Length: 128\\r\\nConnection: close\\r\\n\\r\\nshort"))
+					_, _ = conn.Write([]byte("HTTP/1.1 200 OK\r\nContent-Type: application/javascript\r\nContent-Length: 128\r\nConnection: close\r\n\r\nshort"))
 					_ = conn.Close()
 				}
 			}
