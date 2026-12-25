@@ -22709,3 +22709,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Commit edc10c8 clarifies that the notifier runs synchronously on the enqueue/registration caller, must schedule `RunJobs` on the owner goroutine rather than invoking it inline, and must be concurrency-safe. It also documents that callback panics propagate while already queued work remains pending. Existing tests `TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork` and `TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork` already exercise both panic paths. The user confirms the full local suite passes on the preceding main revision; the documentation-only commit does not alter executable code. No CI result is used.
 
 **Acceptance:** Public GoDoc accurately describes the notifier's invocation context, scheduling contract, concurrency requirement, and panic behavior, consistent with implementation and existing regression tests.
+
+---
+
+## Stage 3464 — Preserve first-close attribution in Runtime owner shutdown diagnostics
+
+- [x] Confirm `close()` records only the first explicit shutdown caller through `sync.Once`.
+- [x] Add a regression to the existing `page_test.go` verifying a later close cannot overwrite the original caller attribution.
+- [x] Verify the post-close request error retains `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Commit 6459417 adds `TestPageRuntimeOwnerClosedErrorRetainsFirstCloseCaller` and a small named close helper to the existing `page_test.go`. The test closes an owner through the helper, closes it again from the test, and verifies a subsequent request still reports the original helper as the first close caller while preserving sentinel error identity. The regression has not yet been independently executed; the user's latest full-suite report applies to the preceding revision. No CI result is used.
+
+**Acceptance:** The first explicit close call remains the stable diagnostic source across repeated close calls, and callers can still use `errors.Is` to identify a closed Runtime owner.
