@@ -2892,3 +2892,65 @@ func TestBrowserEventLoopRuntimeNotificationsCoalesce(t *testing.T) {
 	}
 	loop.close()
 }
+
+// Stage 3387: one Runtime notification wakes only one of several waiters.
+func TestBrowserEventLoopSingleRuntimeNotificationWakesOneWaiter(t *testing.T) {
+	const waiterCount = 3
+	loop := &browserEventLoop{}
+	results := make(chan error, waiterCount)
+	ready := make(chan struct{}, waiterCount)
+
+	for i := 0; i < waiterCount; i++ {
+		go func() {
+			ready <- struct{}{}
+			results <- loop.waitForRuntimeJobs(context.Background())
+		}()
+	}
+	for i := 0; i < waiterCount; i++ {
+		select {
+		case <-ready:
+		case <-time.After(time.Second):
+			loop.close()
+			t.Fatal("Runtime waiter did not start")
+		}
+	}
+
+	deadline := time.Now().Add(time.Second)
+	for {
+		loop.wakeMu.Lock()
+		initialized := loop.wake != nil
+		loop.wakeMu.Unlock()
+		if initialized {
+			break
+		}
+		if time.Now().After(deadline) {
+			loop.close()
+			t.Fatal("Runtime wake channel was not initialized")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	loop.notifyRuntimeJobs()
+	select {
+	case err := <-results:
+		if err != nil {
+			loop.close()
+			t.Fatalf("waiter awakened by one notification returned %v, want nil", err)
+		}
+	case <-time.After(time.Second):
+		loop.close()
+		t.Fatal("no waiter received the Runtime notification")
+	}
+
+	loop.close()
+	for i := 1; i < waiterCount; i++ {
+		select {
+		case err := <-results:
+			if err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+				t.Fatalf("remaining waiter error = %v, want closed EventLoop error", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("remaining waiter %d did not wake after EventLoop close", i)
+		}
+	}
+}
