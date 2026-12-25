@@ -28035,12 +28035,14 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
 	}
-	stableDocument, stableURL := mainFrame.Document(), mainFrame.URL()
-	stableSession := mainFrame.parserSession
-	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || mainFrame.runtimeCancel == nil {
-		t.Fatal("main Frame did not retain its committed Document and Runtime")
+	stableDocument, stableURL := page.Document(), page.URL()
+	page.ownerMu.Lock()
+	stableOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if stableDocument == nil || stableOwner == nil {
+		t.Fatal("Page did not retain its committed Document and Runtime owner")
 	}
-	ownerDone := stableSession.owner.done
+	ownerDone := stableOwner.done
 
 	navigationResult := make(chan error, 1)
 	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/redirect-candidate") }()
@@ -28064,16 +28066,19 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after redirected request cancellation")
 	}
-	if mainFrame.Document() != stableDocument || mainFrame.URL() != stableURL {
-		t.Fatal("canceled redirected navigation replaced the committed main Frame snapshot")
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Fatal("canceled redirected navigation replaced the committed Page snapshot")
 	}
 	select {
 	case <-ownerDone:
 	case <-time.After(3 * time.Second):
 		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
 	}
-	if mainFrame.parserSession != nil || mainFrame.runtimeCancel != nil {
-		t.Fatal("closed main Frame retained its previous Runtime")
+	page.ownerMu.Lock()
+	remainingOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingOwner != nil {
+		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
 
@@ -28110,12 +28115,14 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
 	}
-	stableDocument, stableURL := mainFrame.Document(), mainFrame.URL()
-	stableSession := mainFrame.parserSession
-	if stableDocument == nil || stableSession == nil || stableSession.owner == nil {
-		t.Fatal("main Frame did not retain its committed Document and parser Runtime")
+	stableDocument, stableURL := page.Document(), page.URL()
+	page.ownerMu.Lock()
+	stableOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if stableDocument == nil || stableOwner == nil {
+		t.Fatal("Page did not retain its committed Document and Runtime owner")
 	}
-	ownerDone := stableSession.owner.done
+	ownerDone := stableOwner.done
 
 	navigationResult := make(chan error, 1)
 	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/candidate") }()
@@ -28138,15 +28145,18 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after parser-blocking script cancellation")
 	}
-	if mainFrame.Document() != stableDocument || mainFrame.URL() != stableURL {
-		t.Fatal("canceled parser-blocking script navigation replaced the committed main Frame snapshot")
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Fatal("canceled parser-blocking script navigation replaced the committed Page snapshot")
 	}
 	select {
 	case <-ownerDone:
 	case <-time.After(3 * time.Second):
 		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
 	}
-	if mainFrame.parserSession != nil || mainFrame.runtimeCancel != nil {
-		t.Fatal("closed main Frame retained its previous Runtime")
+	page.ownerMu.Lock()
+	remainingOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingOwner != nil {
+		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
