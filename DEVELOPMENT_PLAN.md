@@ -21163,8 +21163,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing JavaScript/event-loop test module where dispatch reports the `unhandledrejection` event as canceled.
 - [x] Verify the host fallback reporter is not called, while the Promise remains in the reported/unhandled lifecycle state until a later handled transition.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s`. The user reports the full suite passed after the Stage 3338 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commits `ed2d580` and `ec46bd2` add `TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState` to the existing `javascript_test.go`. The regression checks that a canceled dispatch suppresses host fallback reporting, retains the reported Promise/reason, and still queues a later handled transition. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commits `ed2d580` and `ec46bd2` add `TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState` to the existing `javascript_test.go`. The regression checks cancellation, fallback suppression, retained reported state, and the subsequent handled transition. No production code or new test file was added.
 
 **Acceptance:** A canceled `unhandledrejection` dispatch suppresses the host fallback reporter but retains the reported Promise record needed to process a subsequent `rejectionhandled` transition.
+
+
+## Stage 3339 — Deduplicate repeated Promise rejection tracker callbacks
+
+- [ ] Add a regression in the existing `javascript_test.go` that sends repeated reject notifications for the same Promise.
+- [ ] Verify one pending rejection/order entry is retained, and a handler attached before the checkpoint removes it without dispatching an unhandled event.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. Tracker callbacks can be repeated by host/runtime integration paths. Pin idempotency and the reject-then-handle-before-flush boundary so duplicate callbacks cannot create duplicate observable events or retain stale Promise references. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** Repeated reject notifications for one Promise produce at most one pending entry, and a handle notification before flush cancels that pending rejection completely.
