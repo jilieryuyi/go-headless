@@ -946,10 +946,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit background-image snapshot cloning for nil and non-nil empty slice preservation.
 - [x] Preserve nil and non-nil empty per-node image-layer slices in `backgroundImageResourcesSnapshot`.
 - [x] Add a focused regression for nil, empty, populated, and mutation-isolated snapshot slices in the existing `document_test.go`.
-- [ ] Run the focused snapshot regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the implementation and regression commits.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The previous `append([]image.Image(nil), decoded...)` snapshot clone converted a non-nil empty layer slice into nil. Commit `8a6f36eb` now allocates and copies only for non-nil source slices, retaining nil/empty distinctions and independent slice storage. Commit `2cd5a582` adds `TestBackgroundImageResourceSnapshotPreservesNilAndEmptySlices` to the existing document resource tests. The latest user-reported full-suite pass predates these Stage 3631 commits and does not validate them. CI is excluded.
+**Progress:** The previous `append([]image.Image(nil), decoded...)` snapshot clone converted a non-nil empty layer slice into nil. Commit `8a6f36eb` now allocates and copies only for non-nil source slices, retaining nil/empty distinctions and independent slice storage. Commit `2cd5a582` adds `TestBackgroundImageResourceSnapshotPreservesNilAndEmptySlices` to the existing document resource tests. The user subsequently reports the full local Go test suite passes, validating this change and regression. CI is excluded.
 
 **Acceptance:** Background-image resource snapshots preserve nil versus non-nil empty per-node layer slices and isolate mutations to the returned slice without claiming to deep-copy arbitrary `image.Image` implementations.
+
+
+## Stage 3632 — Verify deep-copy ownership of CSS rule snapshot maps and pointers
+
+- [x] Audit `cloneCSSRules` map and pointer fields beyond its slice handling.
+- [x] Add regression coverage for selector and rule namespace maps, declaration maps, and default-namespace pointers.
+- [ ] Run the focused clone regression and full local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** `cloneCSSRules` already copies selector/rule namespace maps, declaration maps, and default-namespace string pointers. The existing regression focused on nil/empty slices and did not verify those other mutable fields. Stage 3632 adds mutation-isolation assertions in the existing `css_test.go`; no production behavior is changed. The latest user-reported full-suite pass predates this test-only change. CI is excluded.
+
+**Acceptance:** Mutating cloned selector/rule namespace maps, declaration maps, or default-namespace pointers cannot mutate the source CSS rule graph.
