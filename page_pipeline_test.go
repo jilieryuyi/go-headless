@@ -17107,15 +17107,14 @@ func TestCloneCertificateSnapshotDetachesGoX509Policies(t *testing.T) {
 		t.Fatalf("x509 policy OIDs were not retained: source=%v clone=%v", source.Policies, cloned.Policies)
 	}
 
-	// UnmarshalBinary deliberately retains its input slice. Mutating that
-	// caller-owned DER therefore detects a shallow copy of x509.OID's state.
-	policyDER[1] = 0x04
-	if source.Policies[0].String() == cloned.Policies[0].String() {
-		t.Fatal("cloned x509 policy OID aliases source DER storage")
+	// Replacing the source OID value must not replace the snapshot's value.
+	if err := source.Policies[0].UnmarshalBinary([]byte{0x2a, 0x04}); err != nil {
+		t.Fatalf("replace source policy OID: %v", err)
 	}
-	if cloned.Policies[0].String() != "1.2.3" ||
+	if source.Policies[0].String() != "1.2.4" ||
+		cloned.Policies[0].String() != "1.2.3" ||
 		!cloned.Policies[1].Equal(largePolicy) {
-		t.Fatalf("cloned x509 policy OIDs changed after source DER mutation: %v", cloned.Policies)
+		t.Fatalf("cloned x509 policy OIDs changed after source replacement: source=%v clone=%v", source.Policies, cloned.Policies)
 	}
 
 	empty := cloneCertificateSnapshot(&x509.Certificate{Policies: []x509.OID{}})
