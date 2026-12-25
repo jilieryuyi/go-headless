@@ -321,8 +321,9 @@ type uncatchableException interface {
 }
 
 type Exception struct {
-	val   Value
-	stack []StackFrame
+	val      Value
+	stack    []StackFrame
+	position file.Position
 }
 
 type baseUncatchableException struct {
@@ -435,6 +436,15 @@ func (e *Exception) Unwrap() error {
 
 func (e *Exception) Stack() []StackFrame {
 	return e.stack
+}
+
+// Position returns the source position associated with a compile-time
+// exception. Runtime exceptions use Stack instead.
+func (e *Exception) Position() file.Position {
+	if e == nil {
+		return file.Position{}
+	}
+	return e.position
 }
 
 func (r *Runtime) createIterProto(val *Object) objectImpl {
@@ -1351,12 +1361,12 @@ func MustCompile(name, src string, strict bool) *Program {
 func Parse(name, src string, options ...parser.Option) (prg *js_ast.Program, err error) {
 	prg, err1 := parser.ParseFile(nil, name, src, 0, options...)
 	if err1 != nil {
-		// FIXME offset
-		err = &CompilerSyntaxError{
-			CompilerError: CompilerError{
-				Message: err1.Error(),
-			},
+		compilerErr := CompilerError{Message: err1.Error()}
+		if list, ok := err1.(parser.ErrorList); ok && len(list) > 0 {
+			position := list[0].Position
+			compilerErr.Position = &position
 		}
+		err = &CompilerSyntaxError{CompilerError: compilerErr}
 	}
 	return
 }
@@ -1395,9 +1405,13 @@ func (r *Runtime) compile(name, src string, strict, inGlobal bool, evalVm *vm) (
 	if err != nil {
 		switch x1 := err.(type) {
 		case *CompilerSyntaxError:
-			err = &Exception{
+			exception := &Exception{
 				val: r.builtin_new(r.getSyntaxError(), []Value{newStringValue(x1.Error())}),
 			}
+			if x1.Position != nil {
+				exception.position = *x1.Position
+			}
+			err = exception
 		case *CompilerReferenceError:
 			err = &Exception{
 				val: r.newError(r.getReferenceError(), x1.Message),
