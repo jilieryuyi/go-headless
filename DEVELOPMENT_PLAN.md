@@ -19247,21 +19247,23 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3189 — Verify standard public-key snapshot isolation
 
-- [x] Audit PKIX round-trip cloning for standard RSA, ECDSA, and Ed25519 public keys.
+- [x] Audit standard RSA, ECDSA, and Ed25519 public-key snapshot ownership.
 - [x] Add `TestCloneCertificateSnapshotDetachesStandardPublicKeys` with mutation-isolation checks for each supported key representation.
-- [ ] Re-run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` after correcting the Ed25519 fixture; resolve any failures before completion. CI is ignored.
+- [x] Replace PKIX round-trip cloning with explicit deep copies for RSA modulus, ECDSA coordinates, and Ed25519 key bytes after the reported Ed25519 retention failure.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). The first full validation exposed an invalid Ed25519 fixture: five arbitrary bytes are not a valid Ed25519 public key, so PKIX marshaling correctly rejected it. The test now derives a valid 32-byte public key from a deterministic seed and verifies its complete length and mutation isolation. Corrective test change: `2b05d8c`. Awaiting fresh local validation; CI ignored.
+**Status:** IN_PROGRESS. The latest local test report showed that the valid deterministic Ed25519 fixture was still dropped by the PKIX round-trip fallback. `page.go` now clones the three standard public-key representations directly, preserving key values while detaching mutable big integers and byte storage. Unsupported custom implementations remain omitted. Production commits: `0d33532`, `eae1d05`. Fresh local validation is still required; CI ignored.
 
-**Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive snapshot cloning with their values preserved and mutable backing data detached from the source.
+**Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive synthetic-certificate snapshot cloning with their values preserved and mutable backing data detached from the source.
 
 
 ## Stage 3190 — Verify unsupported synthetic public-key handling
 
-- [x] Audit the fallback behavior when a custom public-key implementation cannot be PKIX-encoded.
+- [x] Audit the fallback behavior when a custom public-key implementation cannot be safely cloned.
 - [x] Add `TestCloneCertificateSnapshotDropsUnsupportedPublicKey` to verify unsupported mutable keys are omitted rather than aliased.
+- [x] Keep unsupported-key behavior explicit in the direct standard-key clone switch.
 - [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
 
-**Status:** IN_PROGRESS (70%). Standard RSA, ECDSA, and Ed25519 key cloning is covered; this stage separately asserts that unsupported custom key implementations are dropped by the snapshot fallback instead of retaining a mutable interface alias. Test change: `bd431a2`. Local validation pending; CI ignored.
+**Status:** IN_PROGRESS. The unsupported-key regression remains part of the same snapshot contract; the implementation now retains only explicitly supported standard key types and drops unknown implementations. Fresh local validation is pending. CI ignored.
 
-**Acceptance:** Unsupported custom public-key implementations never remain aliased in synthetic certificate snapshots; supported standard key implementations remain preserved by PKIX round-tripping.
+**Acceptance:** Unsupported custom public-key implementations never remain aliased in synthetic certificate snapshots; supported standard key implementations remain independently cloned.
