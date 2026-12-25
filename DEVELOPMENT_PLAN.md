@@ -22100,11 +22100,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3416 — Isolate concurrent notifier callback panics
 
-- [ ] Add a deterministic regression where one concurrent notifier callback panics while another callback completes normally.
-- [ ] Verify the panic propagates only to the producer goroutine invoking the failing callback.
-- [ ] Verify both queued async jobs remain available and execute exactly once after notifier detachment.
+- [x] Add a deterministic regression where one concurrent notifier callback panics while another callback completes normally.
+- [x] Verify the panic propagates only to the producer goroutine invoking the failing callback.
+- [x] Verify both queued async jobs remain available and execute exactly once after notifier detachment.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. The notifier is invoked synchronously by each enqueue after releasing the queue mutex. A callback panic should therefore unwind only its calling producer; it must not corrupt the shared async queue or prevent another producer's callback from completing.
+**Progress:** 75%. Commit `0537172` adds `TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks`. The test blocks the first callback, confirms the second callback's producer returns normally before releasing the first, then verifies the original panic reaches only its producer and both queued jobs drain exactly once. Validation of this new regression is pending.
 
 **Acceptance:** A panic in one concurrent notifier invocation is isolated to that invocation's caller; independently captured callbacks can complete, and all successfully enqueued work remains drainable exactly once.
