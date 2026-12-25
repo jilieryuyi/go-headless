@@ -16236,3 +16236,51 @@ func TestCloneCertificateSnapshotPreservesEmptyByteCollections(t *testing.T) {
 		t.Fatalf("nil certificate byte collections changed during clone: %#v", cloned)
 	}
 }
+
+
+func TestCloneCertificateSnapshotPreservesEmptyExtensionCollections(t *testing.T) {
+	certificate := &x509.Certificate{
+		Extensions:      []pkix.Extension{},
+		ExtraExtensions: []pkix.Extension{},
+		UnknownExtKeyUsage: []asn1.ObjectIdentifier{
+			{},
+			{1, 2, 3, 4},
+			nil,
+		},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if cloned.Extensions == nil || len(cloned.Extensions) != 0 {
+		t.Errorf("Extensions = %#v, want non-nil empty slice", cloned.Extensions)
+	}
+	if cloned.ExtraExtensions == nil || len(cloned.ExtraExtensions) != 0 {
+		t.Errorf("ExtraExtensions = %#v, want non-nil empty slice", cloned.ExtraExtensions)
+	}
+	if len(cloned.UnknownExtKeyUsage) != 3 {
+		t.Fatalf("UnknownExtKeyUsage = %#v, want three OIDs", cloned.UnknownExtKeyUsage)
+	}
+	if cloned.UnknownExtKeyUsage[0] == nil || len(cloned.UnknownExtKeyUsage[0]) != 0 {
+		t.Errorf("empty UnknownExtKeyUsage OID = %#v, want non-nil empty OID", cloned.UnknownExtKeyUsage[0])
+	}
+	if cloned.UnknownExtKeyUsage[1] == nil || cloned.UnknownExtKeyUsage[2] != nil {
+		t.Fatalf("UnknownExtKeyUsage nil/empty entries not preserved: %#v", cloned.UnknownExtKeyUsage)
+	}
+	certificate.UnknownExtKeyUsage[1][0] = 9
+	certificate.UnknownExtKeyUsage[1] = nil
+	if !reflect.DeepEqual(cloned.UnknownExtKeyUsage[1], asn1.ObjectIdentifier{1, 2, 3, 4}) {
+		t.Fatalf("UnknownExtKeyUsage snapshot changed after source mutation: %#v", cloned.UnknownExtKeyUsage)
+	}
+	if cloned.UnknownExtKeyUsage[2] != nil {
+		t.Fatalf("nil UnknownExtKeyUsage entry changed during clone: %#v", cloned.UnknownExtKeyUsage[2])
+	}
+
+	certificate.Extensions = nil
+	certificate.ExtraExtensions = nil
+	certificate.UnknownExtKeyUsage = nil
+	cloned = cloneCertificateSnapshot(certificate)
+	if cloned.Extensions != nil || cloned.ExtraExtensions != nil || cloned.UnknownExtKeyUsage != nil {
+		t.Fatalf("nil extension collections changed during clone: %#v", cloned)
+	}
+}
