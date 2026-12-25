@@ -2313,15 +2313,18 @@ func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document, localStorag
 // domStringArgument applies Web IDL DOMString conversion to a required argument.
 // Symbol is rejected because implicit DOMString conversion uses ECMAScript ToString,
 // which throws for Symbol primitives (unlike Symbol.prototype.toString()).
-func (b *jsDOMBridge) domStringArgument(call headlessjs.FunctionCall, index int, method string) string {
-	if index < 0 || index >= len(call.Arguments) {
-		panic(b.runtime.NewTypeError(fmt.Sprintf("%s requires argument %d", method, index+1)))
-	}
-	value := call.Argument(index)
+func (b *jsDOMBridge) domString(value headlessjs.Value, method string) string {
 	if _, ok := value.(*headlessjs.Symbol); ok {
 		panic(b.runtime.NewTypeError("Cannot convert a Symbol value to a string"))
 	}
 	return value.ToString().String()
+}
+
+func (b *jsDOMBridge) domStringArgument(call headlessjs.FunctionCall, index int, method string) string {
+	if index < 0 || index >= len(call.Arguments) {
+		panic(b.runtime.NewTypeError(fmt.Sprintf("%s requires argument %d", method, index+1)))
+	}
+	return b.domString(call.Argument(index), method)
 }
 
 func (b *jsDOMBridge) install() error {
@@ -2841,7 +2844,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	constructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		eventType := ""
 		if len(call.Arguments) > 0 && !headlessjs.IsUndefined(call.Arguments[0]) {
-			eventType = call.Arguments[0].String()
+			eventType = b.domStringArgument(headlessjs.FunctionCall{Arguments: call.Arguments}, 0, "Event")
 		}
 		init := headlessjs.Undefined()
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
