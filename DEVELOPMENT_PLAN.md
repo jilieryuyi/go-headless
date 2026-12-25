@@ -20372,6 +20372,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert non-empty clones preserve ResourceResponse pointer identity while using independent slice storage.
 - [ ] Run the focused snapshot test and `go test ./... -json -timeout=300s` locally against this exact test commit; ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported the full suite passing after Stage 3277's production change and before this additional helper-level regression was committed. No local Go test execution is available from this GitHub editing session; do not treat the earlier pass as validation of this test-only commit.
+**Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after the helper-level nil/empty and detached-storage assertions were committed. No `go test -race` result was supplied.
 
 **Acceptance:** The shared resource-response clone helper has direct regression coverage for nil, non-nil empty, pointer preservation, and slice-storage detachment.
+
+
+## Stage 3279 — Document Page and Frame resource slice nil/empty contract
+
+- [x] Align the `Page.Resources` and `Frame.Resources` GoDoc with the behavior already enforced by `cloneResourceResponses` and the snapshot regression tests.
+- [x] Explicitly document that nil remains nil and non-nil empty remains non-nil empty for both accessors.
+- [x] Preserve the existing ownership statement: slice storage is copied while response pointers and referenced data remain shared and read-only.
+- [ ] Run focused resource snapshot tests and `go test ./... -json -timeout=300s` against this documentation commit; ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. This is a documentation-only clarification. The user's latest full-suite pass validates Stage 3278, not this subsequent documentation commit. No local Go test execution is available from this GitHub editing session.
+
+**Acceptance:** `go doc Page.Resources` and `go doc Frame.Resources` state the nil-versus-empty behavior consistently with the implementation.
