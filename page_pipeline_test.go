@@ -16729,10 +16729,11 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 		t.Fatalf("custom extension missing from parsed certificates: source=%#v clone=%#v", certificate.Extensions, cloned.Extensions)
 	}
 	if &certificate.Extensions[0].Value[0] == &cloned.Extensions[0].Value[0] ||
-		reflect.DeepEqual(certificate.Extensions[0].Id, nil) ||
-		reflect.DeepEqual(cloned.Extensions[0].Id, nil) {
+		!reflect.DeepEqual(certificate.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) ||
+		!reflect.DeepEqual(cloned.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
 		t.Fatal("parsed extension fields were not retained independently")
 	}
+	clonedX := new(big.Int).Set(clonedKey.X)
 
 	certificate.Raw[0] ^= 0xff
 	certificate.SerialNumber.SetInt64(999)
@@ -16745,7 +16746,7 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 		cloned.SerialNumber.Int64() != 101 ||
 		cloned.DNSNames[0] != "snapshot.example" ||
 		cloned.Subject.Organization[0] != "snapshot test" ||
-		clonedKey.X.Int64() == 999 ||
+		clonedKey.X.Cmp(clonedX) != 0 ||
 		!bytes.Equal(cloned.Extensions[0].Value, []byte{0x05, 0x00}) ||
 		!reflect.DeepEqual(cloned.Extensions[0].Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
 		t.Fatal("parsed snapshot changed after source certificate mutation")
