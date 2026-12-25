@@ -8934,10 +8934,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3088 — Audit Page.Close cancellation coverage for child-Frame document redirects (2026-12-25)
 
-- [ ] Review direct and redirected child-Frame document navigation cancellation tests.
-- [ ] Confirm Page.Close cancels active child document requests without replacing the committed child Frame snapshot or disturbing unrelated committed Frames.
-- [ ] Check child navigation termination and child Runtime owner retirement.
-- [ ] Add or refine coverage beside related tests in the existing `page_test.go` only if a concrete gap remains; do not create a new test file.
+- [x] Reviewed `TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot` and `TestPageCloseCancelsRedirectedChildFrameNavigationAndPreservesSnapshot`.
+- [x] Both direct and redirected cases wait for the active candidate request, assert server-side cancellation, and preserve the last committed child Document/URL. `TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots` additionally covers simultaneous child and grandchild navigations and preserves both snapshots.
+- [x] Both navigation paths return errors; the direct and redirected tests assert child Runtime/parser-session cleanup and owner termination. The nested test confirms both Frames detach.
+- [x] No concrete gap found; existing `page_test.go` coverage is sufficient, so no duplicate test or new file was added.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete. Direct, redirected, and concurrent nested child-Frame document cancellation are covered, including snapshot preservation, navigation termination, Runtime retirement, and detachment.
+
+
+## Stage 3089 — Audit Page.Close cancellation coverage for concurrent main/child document navigations (2026-12-25)
+
+- [ ] Review tests that overlap main-Frame and child-Frame document navigations when Page.Close is called.
+- [ ] Confirm every active request is canceled and each navigation returns without committing a candidate snapshot.
+- [ ] Verify committed main/child snapshots and Runtime owners are handled consistently during concurrent shutdown.
+- [ ] Add or refine coverage in the existing `page_test.go` only if a concrete gap remains; do not create a new test file.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
