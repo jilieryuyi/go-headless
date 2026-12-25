@@ -177,11 +177,14 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		for err := range errs { t.Error(err) }
 	}
 
-	exercise("Page", page.Resources, page.ResourceErrors, func(commit int) error {
-		return page.Navigate(context.Background(), fmt.Sprintf("%s/page/%d", server.URL, commit))
-	})
+	// Child Frame navigation depends on the iframe owner remaining in the
+	// current parent Document. Exercise it before replacing the main Document,
+	// which correctly detaches the old child browsing context.
 	exercise("child Frame", child.Resources, child.ResourceErrors, func(commit int) error {
 		return child.Navigate(context.Background(), fmt.Sprintf("%s/child/%d", server.URL, commit))
+	})
+	exercise("Page", page.Resources, page.ResourceErrors, func(commit int) error {
+		return page.Navigate(context.Background(), fmt.Sprintf("%s/page/%d", server.URL, commit))
 	})
 }
 
