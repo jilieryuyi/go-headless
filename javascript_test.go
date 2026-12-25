@@ -169,11 +169,8 @@ func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 }
 
 
-// Stage 2814: detaching a Runtime notifier waits for any callback that was
-// already copied by an asynchronous enqueue, and prevents later invocations.
-// TestRuntimeJobNotifierConcurrentSignalAndClose verifies that concurrent
-// signal and close calls serialize cleanly and that no callback starts after
-// close has returned.
+// Stage 3403: concurrent signal and close operations must serialize, and
+// no callback may begin after close has returned.
 func TestRuntimeJobNotifierConcurrentSignalAndClose(t *testing.T) {
 	const iterations = 64
 	const signalWorkers = 16
@@ -227,6 +224,8 @@ func TestRuntimeJobNotifierConcurrentSignalAndClose(t *testing.T) {
 	}
 }
 
+// Stage 2814: detaching a Runtime notifier waits for any callback that was
+// already copied by an asynchronous enqueue, and prevents later invocations.
 func TestRuntimeJobNotifierCloseWaitsForInFlightCallback(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
