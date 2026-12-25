@@ -491,11 +491,12 @@ func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing
 type closeTrackingRequestBody struct {
 	io.Reader
 	closeCalls int
+	closeErr   error
 }
 
 func (body *closeTrackingRequestBody) Close() error {
 	body.closeCalls++
-	return nil
+	return body.closeErr
 }
 
 func TestCloneRequestSnapshotClosesBodyReturnedWithGetBodyError(t *testing.T) {
@@ -515,6 +516,35 @@ func TestCloneRequestSnapshotClosesBodyReturnedWithGetBodyError(t *testing.T) {
 	}
 	if snapshot.Body != sourceBody {
 		t.Fatal("failed replay should retain the source Body fallback")
+	}
+	got, err := io.ReadAll(sourceBody)
+	if err != nil {
+		t.Fatalf("read source request Body: %v", err)
+	}
+	if string(got) != "source request body" {
+		t.Fatalf("source request Body = %q, want %q", got, "source request body")
+	}
+}
+
+func TestCloneRequestSnapshotFallsBackWhenRejectedBodyCloseFails(t *testing.T) {
+	sourceBody := io.NopCloser(strings.NewReader("source request body"))
+	rejectedBody := &closeTrackingRequestBody{
+		Reader:   strings.NewReader("rejected replay reader"),
+		closeErr: errors.New("close failed"),
+	}
+	request := &http.Request{
+		Body: sourceBody,
+		GetBody: func() (io.ReadCloser, error) {
+			return rejectedBody, errors.New("replay failed")
+		},
+	}
+
+	snapshot := cloneRequestSnapshot(request)
+	if rejectedBody.closeCalls != 1 {
+		t.Fatalf("rejected replay reader Close called %d times, want exactly once", rejectedBody.closeCalls)
+	}
+	if snapshot.Body != sourceBody {
+		t.Fatal("failed replay cleanup should retain the source Body fallback")
 	}
 	got, err := io.ReadAll(sourceBody)
 	if err != nil {
