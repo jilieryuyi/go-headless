@@ -613,3 +613,39 @@ func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 		t.Fatalf("post-interruption result = %#v, want 42", got)
 	}
 }
+
+
+func TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn(t *testing.T) {
+	runtime := New()
+	var completed []int
+	runtime.enqueueAsyncJob(func() {
+		completed = append(completed, 1)
+		runtime.Interrupt("interrupt requested by async completion")
+	})
+	runtime.enqueueAsyncJob(func() {
+		completed = append(completed, 2)
+	})
+
+	if _, err := runtime.RunString("1 + 1"); err != nil {
+		t.Fatalf("turn draining async completions: %v", err)
+	}
+	if len(completed) != 2 || completed[0] != 1 || completed[1] != 2 {
+		t.Fatalf("async completion order = %v, want [1 2]", completed)
+	}
+
+	_, err := runtime.RunString("globalThis.afterAsyncInterrupt = true")
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("next RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if interrupted.Value != "interrupt requested by async completion" {
+		t.Fatalf("interruption reason = %#v, want async completion reason", interrupted.Value)
+	}
+
+	if _, err := runtime.RunString("globalThis.afterAsyncInterrupt = true"); err != nil {
+		t.Fatalf("Runtime turn after interruption was consumed: %v", err)
+	}
+	if !runtime.Get("afterAsyncInterrupt").ToBoolean() {
+		t.Fatal("Runtime did not execute the turn after consuming async completion interruption")
+	}
+}
