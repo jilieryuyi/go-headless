@@ -16192,7 +16192,12 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 
 func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
+		switch r.URL.Path {
+		case "/first", "/second":
+			_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p><iframe id='nested-" + r.URL.Path[1:] + "'></iframe></body></html>"))
+		default:
+			_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
+		}
 	}))
 	defer server.Close()
 	browser, err := New()
@@ -16224,6 +16229,22 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 		t.Fatal("committed child frame has no owned parser Runtime")
 	}
 	firstOwnerDone := firstSession.owner.done
+	firstDescendants := child.Children()
+	if len(firstDescendants) != 1 {
+		t.Fatalf("first committed child descendants = %d, want 1", len(firstDescendants))
+	}
+	firstGrandchild := firstDescendants[0]
+	if firstGrandchild.Parent() != child || firstGrandchild.IsDetached() {
+		t.Fatal("first committed nested Frame has invalid ownership")
+	}
+	if err := firstGrandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate first nested Frame: %v", err)
+	}
+	grandchildSession := firstGrandchild.parserSession
+	if grandchildSession == nil || grandchildSession.owner == nil || firstGrandchild.runtimeCancel == nil {
+		t.Fatal("first nested Frame did not acquire its own Runtime")
+	}
+	grandchildOwnerDone := grandchildSession.owner.done
 	if err := child.Navigate(context.Background(), server.URL+"/second"); err != nil {
 		t.Fatalf("second child navigation: %v", err)
 	}
@@ -16234,6 +16255,27 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	case <-firstOwnerDone:
 	default:
 		t.Fatal("replaced child parser Runtime owner is still running")
+	}
+	select {
+	case <-grandchildOwnerDone:
+	default:
+		t.Fatal("replacing the child Document did not retire its nested Frame Runtime owner")
+	}
+	if !firstGrandchild.IsDetached() {
+		t.Fatal("replacing the child Document did not detach its previous nested Frame")
+	}
+	if firstGrandchild.parserSession != nil || firstGrandchild.runtimeCancel != nil {
+		t.Fatal("detached nested Frame retained its parser Runtime")
+	}
+	secondDescendants := child.Children()
+	if len(secondDescendants) != 1 || secondDescendants[0] == firstGrandchild {
+		t.Fatalf("replacement child Document did not publish a fresh nested Frame: %#v", secondDescendants)
+	}
+	if secondDescendants[0].Parent() != child || secondDescendants[0].IsDetached() {
+		t.Fatal("replacement nested Frame has invalid parent or attachment state")
+	}
+	if got := secondDescendants[0].Element().GetAttribute("id"); got != "nested-second" {
+		t.Fatalf("replacement nested Frame owner element id = %q, want nested-second", got)
 	}
 
 	// An unrelated parent-document mutation rebuilds the Frame tree. The
