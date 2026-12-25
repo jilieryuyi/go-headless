@@ -28003,3 +28003,76 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *test
 		t.Fatal("detached grandchild retained its committed Runtime")
 	}
 }
+
+
+// Stage 3074: Page.Close must cancel the main Frame navigation after its
+// document request has followed an HTTP redirect, preserving the committed snapshot.
+func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *testing.T) {
+	requestStarted := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title></head><body>stable</body></html>")
+		case "/redirect-candidate":
+			http.Redirect(w, r, "/blocked-candidate", http.StatusFound)
+		case "/blocked-candidate":
+			close(requestStarted)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	mainFrame := page.MainFrame()
+	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable main Frame Navigate: %v", err)
+	}
+	stableDocument, stableURL := mainFrame.Document(), mainFrame.URL()
+	stableSession := mainFrame.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || mainFrame.runtimeCancel == nil {
+		t.Fatal("main Frame did not retain its committed Document and Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/redirect-candidate") }()
+	select {
+	case <-requestStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not reach the redirected final endpoint")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected main Frame navigation: %v", err)
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected main Frame request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected request") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not return after redirected request cancellation")
+	}
+	if mainFrame.Document() != stableDocument || mainFrame.URL() != stableURL {
+		t.Fatal("canceled redirected navigation replaced the committed main Frame snapshot")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
+	}
+	if mainFrame.parserSession != nil || mainFrame.runtimeCancel != nil {
+		t.Fatal("closed main Frame retained its previous Runtime")
+	}
+}
