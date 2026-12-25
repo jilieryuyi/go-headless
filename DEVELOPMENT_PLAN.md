@@ -20961,8 +20961,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert that reading `contentWindow` through the retained iframe Element returns null while its owner is detached.
 - [x] Assert that reinsertion exposes a live WindowProxy distinct from the retired JavaScript proxy.
 - [x] Assert repeated `contentWindow` reads for the reinserted owner return the same JavaScript proxy within the new Frame generation.
-- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes against the Stage 3322 test commit. Ignore CI.
+- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** TEST IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `0cd7a05` extends the existing `page_test.go` regression only; no production code or new test file was added. The user's reported full-suite pass applies to the preceding Stage 3321 correction, not this new Stage 3322 assertion set.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `0cd7a05` extends the existing `page_test.go` regression with detached-owner null access and stable reinserted-proxy identity assertions. The user reports `go test ./... -json -timeout=300s` passes against this test commit. Focused `-count=20` repetition remains pending. No production code or new test file was added.
 
 **Acceptance:** A detached iframe Element cannot expose a live WindowProxy, and reinsertion yields a fresh proxy that remains identity-stable for subsequent reads in that generation.
+
+
+## Stage 3323 — Retire and renew the same iframe owner's WindowProxy across consecutive detach cycles
+
+- [ ] Extend the existing ancestor-removal regression to detach the reinserted outer iframe generation a second time.
+- [ ] Assert the second-generation JavaScript WindowProxy closes and the retained iframe Element exposes null `contentWindow` while detached.
+- [ ] Reinsert the same iframe Element again and assert a third-generation Go and JavaScript WindowProxy is live and distinct from both retired generations.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this commit. Ignore CI.
+
+**Task state:** NOT STARTED.
+
+**Acceptance:** Consecutive detach/reinsert cycles of one retained iframe owner retire every prior proxy and never revive or reuse a prior browsing-context generation.
