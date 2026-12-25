@@ -35678,6 +35678,10 @@ func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
 	var releaseActiveOnce sync.Once
 	unblockActive := func() { releaseActiveOnce.Do(func() { close(releaseActive) }) }
 	defer unblockActive()
+	defer func() {
+		unblockActive()
+		owner.close()
+	}()
 	activeResult := make(chan error, 1)
 	go func() {
 		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
