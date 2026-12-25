@@ -91,6 +91,9 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	fetcher := &lateNavigationDocumentFetcher{started: make(chan struct{}), release: make(chan struct{})}
+	var releaseOnce sync.Once
+	releaseFetcher := func() { releaseOnce.Do(func() { close(fetcher.release) }) }
+	defer releaseFetcher()
 	page.pipeline.fetcher = fetcher
 	navigationDone := make(chan error, 1)
 	go func() { navigationDone <- page.Navigate(context.Background(), "https://example.test/late") }()
@@ -117,7 +120,7 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	}
 	if !page.isClosed() { t.Fatal("Page.Close did not publish closed state") }
 
-	close(fetcher.release)
+	releaseFetcher()
 	select {
 	case navigationErr := <-navigationDone:
 		if navigationErr == nil { t.Fatal("late document response committed after Page.Close") }
