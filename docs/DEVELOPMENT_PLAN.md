@@ -349,3 +349,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST SOURCE REWRITTEN — VALIDATION PENDING
 
 **Progress:** The latest compiler diagnostic still identified the next top-level test declaration as malformed despite the preceding test text appearing locally balanced. To eliminate accumulated structural ambiguity, the complete end-of-file Stage 3591 test section has been rewritten as three compact, independently closed functions. The rewrite avoids the prior nested object-literal assertion blocks and retains the behavioral checks. Production implementation remains unchanged. No local Go compiler is available in this GitHub editing session, so syntax and test execution are not claimed as verified.
+
+
+## Stage 3599 — Simplify external classic-script regression parser surface
+
+- [x] Remove composite-literal range iteration from the external classic-script error test.
+- [x] Replace grouped assertions with explicit, sequential Eval checks for message, source URL, event count, source location, Error identity, Window target, microtask execution, and parser continuation.
+- [x] Keep the external test function self-contained and explicitly closed before the syntax-error test declaration.
+- [ ] Run gofmt and focused classic-script error tests locally.
+- [ ] Run the complete `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** TEST SOURCE SIMPLIFIED — VALIDATION PENDING
+
+**Progress:** The reported parser error continued to point at the next top-level function declaration. The external test's composite-literal range assertion was therefore removed entirely in favor of straight-line assertions, reducing grammar ambiguity and making function scope easier to audit. This is a source-level correction only; no Go test execution is available in this GitHub editing session.
