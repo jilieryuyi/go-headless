@@ -23273,3 +23273,20 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Added `TestPageRuntimeOwnerSlidingDedupWindowRejectsReappearingExpiredID` to the existing `page_test.go`. It advances the applied completion high-water mark from 500 to 756, verifies the exact in-window boundary at 501 remains accepted, and verifies that the reappearing ID 500 is rejected as invalid exactly once. The test is committed to `main` as `caa4623`. New-test local execution has not yet been performed; no CI result is used.
 
 **Acceptance:** The sliding 256-ID dedup window accepts IDs within the boundary, rejects IDs at or beyond the expired boundary even after their prior dedup entry is evicted, and never applies/discards an expired completion more than once. Focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3499 — Verify dedup-window arithmetic near maximum uint64
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Publish the maximum uint64 completion ID and a completion exactly 255 below it.
+- [x] Verify the in-window completion is applied without unsigned arithmetic wraparound.
+- [x] Verify the completion exactly 256 below the maximum is discarded as expired.
+- [x] Verify the shared completion sequence remains at maximum uint64 and does not wrap.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Added `TestPageRuntimeOwnerDedupWindowNearMaximumUint64` to the existing `page_test.go`. It exercises the 256-ID dedup boundary at the maximum uint64 value, checking that max-255 remains valid, max-256 is rejected, and the completion sequence remains exhausted without wrapping. The test is committed to `main` as `56e3963`. New-test local execution has not yet been performed; no CI result is used.
+
+**Acceptance:** Dedup-window boundary arithmetic remains correct at the maximum uint64 ID; no wraparound admits expired IDs or reuses sequence values. Focused 100-run repetition and the full local Go suite pass. CI results are excluded.
