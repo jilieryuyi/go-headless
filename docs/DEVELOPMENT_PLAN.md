@@ -259,3 +259,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Add tests for external-script source URLs and inline-script source locations, including syntax errors and runtime exceptions.
 - Review script exception classification for Goja compile/runtime errors versus owner cancellation, execution timeout, and resource-budget failures.
 - Then inspect Promise rejection lifecycle and ordinary callback exceptions for consistent error reporting and bounded diagnostics.
+
+## Stage 3592 compile-feedback correction — 2026-12-26
+
+- The user reported a package compile failure: tests referenced `page.parserSession`, which is not a field on `Page`.
+- Removed those invalid internal-field assertions from both classic and external script integration tests. The behavior under test remains observable through navigation completion, Window error state, listener Microtask execution, listener invocation count, and subsequent parser-script execution.
+- Also removed a misplaced external-error event counter assertion from the earlier inline classic-script test; that test does not install the corresponding counter listener.
+- Correction committed in `f0e50e10f855b2cd43fd8e4cad80d7606b9cd1b1`.
+- The reported failure is addressed in source, but the corrected checkout still requires `go test ./... -json -timeout=300s` to establish a passing result.
