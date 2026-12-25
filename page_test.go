@@ -39793,3 +39793,100 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessor
 	}
 }
 
+
+func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T) {
+	var documentRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		documentRequests.Add(1)
+		_, _ = io.WriteString(w, "<html><head><title>fragment</title></head><body><p id='target'>content</p></body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Navigate(initial): %v", err)
+	}
+	document := page.Document()
+	if _, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue = 42"); err != nil {
+		t.Fatalf("set Runtime sentinel: %v", err)
+	}
+
+	for _, fragment := range []string{"#first", "#second"} {
+		if err := page.Navigate(context.Background(), server.URL+"/page"+fragment); err != nil {
+			t.Fatalf("Navigate(%s): %v", fragment, err)
+		}
+		if page.Document() != document {
+			t.Fatalf("Navigate(%s) replaced the active Document", fragment)
+		}
+		if got, want := page.URL(), server.URL+"/page"+fragment; got != want {
+			t.Fatalf("URL after Navigate(%s) = %q, want %q", fragment, got, want)
+		}
+	}
+	if got := documentRequests.Load(); got != 1 {
+		t.Fatalf("document request count after fragment navigations = %d, want 1", got)
+	}
+	if len(page.history) != 3 || page.historyIndex != 2 {
+		t.Fatalf("history after fragment navigations = %#v index %d, want three entries at 2", page.history, page.historyIndex)
+	}
+	if page.history[1].kind != sessionHistoryFragment || page.history[2].kind != sessionHistoryFragment {
+		t.Fatalf("fragment history entry kinds = %v, %v; want fragment", page.history[1].kind, page.history[2].kind)
+	}
+	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != int64(42) {
+		t.Fatalf("Runtime sentinel after fragment navigation = %#v, %v; want 42", value, err)
+	}
+
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(second -> first fragment): %v", err)
+	}
+	if got, want := page.URL(), server.URL+"/page#first"; got != want {
+		t.Fatalf("URL after Back = %q, want %q", got, want)
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(first fragment -> base): %v", err)
+	}
+	if got, want := page.URL(), server.URL+"/page"; got != want {
+		t.Fatalf("URL after second Back = %q, want %q", got, want)
+	}
+	if err := page.Forward(context.Background()); err != nil {
+		t.Fatalf("Forward(base -> first fragment): %v", err)
+	}
+	if err := page.Forward(context.Background()); err != nil {
+		t.Fatalf("Forward(first -> second fragment): %v", err)
+	}
+	if page.Document() != document {
+		t.Fatal("fragment history traversal replaced the active Document")
+	}
+	if got := documentRequests.Load(); got != 1 {
+		t.Fatalf("document request count after fragment traversal = %d, want 1", got)
+	}
+	if value, err := page.Eval(context.Background(), "window.__fragmentRuntimeValue"); err != nil || value != int64(42) {
+		t.Fatalf("Runtime sentinel after fragment traversal = %#v, %v; want 42", value, err)
+	}
+
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back before forward-branch replacement: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/page#third"); err != nil {
+		t.Fatalf("Navigate(third fragment): %v", err)
+	}
+	if len(page.history) != 3 || page.historyIndex != 2 {
+		t.Fatalf("history after fragment branch replacement = %#v index %d, want three entries at 2", page.history, page.historyIndex)
+	}
+	if got, want := page.history[2].url, server.URL+"/page#third"; got != want {
+		t.Fatalf("replacement fragment history URL = %q, want %q", got, want)
+	}
+	if err := page.Forward(context.Background()); err == nil {
+		t.Fatal("Forward succeeded after fragment navigation truncated the forward branch")
+	}
+	if got := documentRequests.Load(); got != 1 {
+		t.Fatalf("document request count after fragment branch replacement = %d, want 1", got)
+	}
+}
