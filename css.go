@@ -183,37 +183,58 @@ func cssSupportsConditionApplies(condition string) bool {
 		negated = true
 		condition = trimCSSWhitespace(condition[4:])
 	}
-	supported := false
-	parsed := false
-	if len(condition) >= 2 && condition[0] == '(' && findCSSFunctionEnd(condition, 0) == len(condition)-1 {
-		declarations := parseCSSDeclarations(condition[1 : len(condition)-1])
-		if len(declarations) == 1 {
-			for property, declaration := range declarations {
-				value := trimCSSWhitespace(declaration.value)
-				if declaration.important || value == "" {
-					break
-				}
-				parsed = true
-				if strings.HasPrefix(property, "--") {
-					supported = isValidCSSCustomPropertyName(property)
-					break
-				}
-				if !isCSSSupportsKnownProperty(property) {
-					break
-				}
-				supported = validCSSPropertyValue(property, value)
-			}
-		}
-	}
-	// Negation applies to a well-formed declaration query only. Malformed
-	// syntax must remain false rather than becoming true under "not".
+	parsed, supported := parseCSSSupportsDeclarationCondition(condition)
 	if !parsed {
+		// Negation applies only to a well-formed declaration query. Malformed
+		// syntax must remain false rather than becoming true under "not".
 		return false
 	}
 	if negated {
 		return !supported
 	}
 	return supported
+}
+
+// parseCSSSupportsDeclarationCondition parses the declaration grammar used by
+// the supported @supports subset without routing through the stylesheet
+// declaration map. That map intentionally discards unsupported declarations;
+// feature queries must distinguish a syntactically valid but unsupported
+// declaration from malformed declaration syntax.
+func parseCSSSupportsDeclarationCondition(condition string) (parsed, supported bool) {
+	if len(condition) < 2 || condition[0] != '(' || findCSSFunctionEnd(condition, 0) != len(condition)-1 {
+		return false, false
+	}
+	inner := condition[1 : len(condition)-1]
+	if len(splitCSS(inner, ';')) != 1 {
+		return false, false
+	}
+	colon := findCSSDeclarationColon(inner)
+	if colon < 1 {
+		return false, false
+	}
+	rawProperty := trimCSSWhitespace(inner[:colon])
+	property, decoded := decodeCSSIdentifier(rawProperty)
+	if !decoded {
+		return false, false
+	}
+	if !strings.HasPrefix(property, "--") {
+		property = asciiLower(property)
+	}
+	if !validDecodedCSSPropertyName(property) {
+		return false, false
+	}
+	value := trimCSSWhitespace(inner[colon+1:])
+	if value == "" || findCSSImportantSuffix(value) >= 0 ||
+		!validCSSDeclarationValueForProperty(value, strings.HasPrefix(property, "--")) {
+		return false, false
+	}
+	if strings.HasPrefix(property, "--") {
+		return true, isValidCSSCustomPropertyName(property)
+	}
+	if !isCSSSupportsKnownProperty(property) {
+		return true, false
+	}
+	return true, validCSSPropertyValue(property, value)
 }
 
 // isCSSSupportsKnownProperty keeps feature queries aligned with the CSS
