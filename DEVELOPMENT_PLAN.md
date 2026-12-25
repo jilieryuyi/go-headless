@@ -19191,8 +19191,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Centralize extension cloning and OID cloning with explicit nil-preserving allocation.
 - [x] Route `Extensions`, `ExtraExtensions`, and `UnknownExtKeyUsage` through the dedicated clone helpers.
 - [x] Add `TestCloneCertificateSnapshotPreservesEmptyExtensionCollections` to the existing `page_pipeline_test.go`.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). The fallback used capacity-limited append expressions for extension records and unknown key usages. Although those expressions detach populated data, the nil/empty contract was implicit and duplicated. `cloneCertificateExtensions` and `cloneCertificateOID` now explicitly allocate non-nil empty collections and detach nested OIDs and extension payloads. `UnknownExtKeyUsage` now reuses `cloneCertificateOIDs`. Regression coverage verifies empty outer collections, empty and nil OID entries, source mutation isolation, and nil outer collections. Changes: `5040938`, `18c1ba0`, `2839b50`. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). `cloneCertificateExtensions` and `cloneCertificateOID` explicitly preserve nil-versus-empty state while detaching nested OIDs and extension payloads. `UnknownExtKeyUsage` reuses the same OID clone path. `TestCloneCertificateSnapshotPreservesEmptyExtensionCollections` covers empty outer collections, empty and nil OID entries, source mutation isolation, and nil outer collections. Production, test, and plan changes: `5040938`, `18c1ba0`, `2839b50`, `c15b6ad`. The user confirms successful full local validation.
 
 **Acceptance:** Extension and extra-extension slices, nested OIDs and byte values, and unknown extended-key-usage OIDs preserve nil-versus-empty semantics and cannot share mutable backing storage with the source.
+
+
+## Stage 3185 — Preserve nil-versus-empty semantics in distinguished-name attribute buffers
+
+- [x] Audit `pkix.AttributeTypeAndValue.Type` and mutable byte-backed interface values in `cloneNameAttributes`.
+- [x] Reuse nil-preserving byte and OID clone helpers for byte slices, IP values, OIDs, ASN.1 bit strings, and raw values.
+- [x] Preserve nil versus non-nil empty buffers in both value and pointer forms of ASN.1 raw values.
+- [x] Add `TestCloneNameAttributesPreservesEmptyBuffers` to the existing `page_pipeline_test.go`.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (80%). The name-attribute clone previously used append-to-nil expressions for OIDs and byte-backed ASN.1 values, which normalized non-nil empty buffers to nil. It now delegates to `cloneCertificateOID` and `cloneCertificateBytes` for attribute types, byte slices, IPs, OIDs, bit-string bytes, and both raw-value forms. The regression covers nil and empty distinctions across those representations. Changes: `40f6cac`, `9256d18`, `9355da2`. Local validation pending; CI ignored.
+
+**Acceptance:** Supported mutable distinguished-name attribute values are detached and retain their original nil-versus-empty buffer state, including ASN.1 RawValue value and pointer representations.
