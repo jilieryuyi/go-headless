@@ -895,3 +895,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `2f84e2f` (custom-property importance does not propagate through inheritance).
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passing on a `main` state containing this regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
+
+## Stage 3628 — Verify inline important custom-property cascade through var()
+
+- [x] Add an inline `!important` custom-property declaration competing with stylesheet important declarations.
+- [x] Verify the inline important value wins and is observed through `var()`.
+- [x] Verify an inline normal custom-property declaration does not override stylesheet `!important` declarations.
+- [ ] Run the focused inline custom-property cascade regression and complete local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestCSSImportantInlineCustomPropertyCascadeFeedsVar` to `css_test.go`. The test checks both inline important versus stylesheet important (expected `blue`) and inline normal versus stylesheet important (expected `green`). No production code or public API was changed; tests remain centralized in the existing CSS test file.
+
+**Commit:** `ca8f709` (inline important custom-property cascade coverage).
+
+**Validation boundary:** This regression has not been executed in the GitHub editing environment. The user's reported full-suite pass covers Stage 3627, not this Stage 3628 test. Run the focused test and full local suite before accepting Stage 3628. CI results are excluded.
