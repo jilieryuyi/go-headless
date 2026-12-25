@@ -7613,6 +7613,86 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 }
 
 
+func TestPageReloadUsesCommittedFinalURLAndPreservesSnapshotOnFailure(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			switch requests.Add(1) {
+			case 1:
+				_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body><p id='initial'>one</p></body></html>")
+			case 2:
+				_, _ = io.WriteString(w, "<html><head><title>reloaded</title></head><body><p id='reloaded'>two</p></body></html>")
+			default:
+				_, _ = io.WriteString(w, "<html><head><title>failed candidate</title><script src='/broken.js'></script></head><body></body></html>")
+			}
+		case "/broken.js":
+			http.Error(w, "script unavailable", http.StatusInternalServerError)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Reload(context.Background()); err == nil {
+		t.Fatal("Reload without a committed URL succeeded")
+	}
+	if err := page.Reload(nil); err == nil {
+		t.Fatal("Reload with a nil context succeeded")
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Navigate(initial): %v", err)
+	}
+	if title, err := page.Title(); err != nil || title != "initial" {
+		t.Fatalf("initial title = %q, err = %v", title, err)
+	}
+	initialURL := page.URL()
+	if err := page.Reload(context.Background()); err != nil {
+		t.Fatalf("Reload(success): %v", err)
+	}
+	if got := page.URL(); got != initialURL {
+		t.Fatalf("URL after successful Reload = %q, want %q", got, initialURL)
+	}
+	if title, err := page.Title(); err != nil || title != "reloaded" {
+		t.Fatalf("title after successful Reload = %q, err = %v; want reloaded", title, err)
+	}
+
+	committedDocument := page.Document()
+	committedTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	committedResources := page.Resources()
+	if err := page.Reload(context.Background()); err == nil {
+		t.Fatal("Reload with a failing external script succeeded")
+	}
+	if page.Document() != committedDocument {
+		t.Fatal("failed Reload replaced the committed Document")
+	}
+	if title, err := page.Title(); err != nil || title != committedTitle {
+		t.Fatalf("title after failed Reload = %q, err = %v; want %q", title, err, committedTitle)
+	}
+	if got := page.URL(); got != initialURL {
+		t.Fatalf("URL after failed Reload = %q, want %q", got, initialURL)
+	}
+	afterFailure := page.Resources()
+	if len(afterFailure) != len(committedResources) {
+		t.Fatalf("resource count after failed Reload = %d, want %d", len(afterFailure), len(committedResources))
+	}
+	if requests.Load() != 3 {
+		t.Fatalf("document request count = %d, want 3", requests.Load())
+	}
+}
+
 func TestPageStopCancelsActiveNavigationAndPreservesCommittedSnapshot(t *testing.T) {
 	bodyStarted := make(chan struct{})
 	handlerCanceled := make(chan struct{})
