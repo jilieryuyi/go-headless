@@ -18377,7 +18377,7 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
 			return
 		}
-		_, _ = io.WriteString(w, `<html><body><div id="child-document"></div></body></html>`)
+		_, _ = io.WriteString(w, `<html><body><iframe id="child-owned"></iframe></body></html>`)
 	}))
 	defer server.Close()
 
@@ -18419,14 +18419,35 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 		t.Fatalf("navigate outer child Frame: %v", err)
 	}
 	after := outer.Children()
-	if len(after) != 1 || after[0] != nested {
-		t.Fatalf("outer Frame children after child navigation = %#v, want preserved ancestor-owned Frame %p", after, nested)
+	if len(after) != 2 {
+		t.Fatalf("outer Frame children after child navigation = %#v, want preserved ancestor-owned and newly child-owned Frames", after)
+	}
+	var childOwned *Frame
+	for _, candidate := range after {
+		if candidate != nested {
+			childOwned = candidate
+		}
+	}
+	if childOwned == nil || childOwned.Element() == nil || childOwned.Element().document != outer.Document() {
+		t.Fatal("child Document's iframe was not reconciled alongside the preserved ancestor-owned Frame")
 	}
 	if nested.IsDetached() || nested.Parent() != outer {
 		t.Fatal("ancestor-Document-owned nested Frame was detached or reparented by child navigation")
 	}
 	if nested.Element() != nestedElement {
 		t.Fatal("ancestor-Document-owned nested Frame lost its original iframe owner element")
+	}
+
+	// Removing an iframe in the child Document must retire only its own
+	// browsing context and leave the ancestor-Document-owned branch intact.
+	if err := childOwned.Element().ParentElement().RemoveChild(childOwned.Element()); err != nil {
+		t.Fatalf("remove child-Document-owned iframe: %v", err)
+	}
+	if !childOwned.IsDetached() || childOwned.Parent() != nil {
+		t.Fatal("child Document removal did not detach its own nested Frame")
+	}
+	if got := outer.Children(); len(got) != 1 || got[0] != nested {
+		t.Fatalf("outer Frame children after child Document removal = %#v, want only ancestor-owned Frame", got)
 	}
 
 	// Preservation during child-Document reconciliation must not transfer
