@@ -10,6 +10,16 @@ package headlessjs
 // propagated to the invoking goroutine; work already queued remains pending.
 // Replacing or clearing the notifier affects future enqueue snapshots only; it
 // does not cancel or wait for callbacks that already captured the old function.
+// SetJobQueueAfterJob registers an owner-goroutine callback invoked after
+// each ECMAScript Promise/host job and before the next queued job is started.
+// The callback may run JavaScript; nested RunJobs calls are suppressed until
+// the outer job drain completes.
+func (r *Runtime) SetJobQueueAfterJob(callback func()) {
+	if r != nil {
+		r.jobQueueAfterJob = callback
+	}
+}
+
 func (r *Runtime) SetJobQueueNotifier(notifier func()) {
 	r.asyncJobsMu.Lock()
 	r.jobQueueNotifier = notifier
@@ -90,6 +100,9 @@ func (r *Runtime) RunJobs() {
 						}
 					}()
 					job()
+					if r.jobQueueAfterJob != nil {
+						r.jobQueueAfterJob()
+					}
 				}()
 			}
 			continue
@@ -103,39 +116,6 @@ func (r *Runtime) RunJobs() {
 	}
 }
 
-
-// RunOneJob executes at most one pending asynchronous completion/Promise job
-// sequence step on the Runtime owner goroutine. afterJob runs after a Promise
-// job and before the Runtime permits a nested RunJobs call to drain later jobs.
-// This lets hosts interleave per-job bookkeeping with ECMAScript job execution.
-func (r *Runtime) RunOneJob(afterJob func()) bool {
-	if r == nil || r.runJobsRunning {
-		return false
-	}
-	r.runJobsRunning = true
-	defer func() { r.runJobsRunning = false }()
-
-	for {
-		r.drainAsyncJobs()
-		if len(r.jobQueue) > 0 {
-			break
-		}
-		r.asyncJobsMu.Lock()
-		pending := len(r.asyncJobs) > 0
-		r.asyncJobsMu.Unlock()
-		if !pending {
-			return false
-		}
-	}
-	job := r.jobQueue[0]
-	r.jobQueue[0] = nil
-	r.jobQueue = r.jobQueue[1:]
-	job()
-	if afterJob != nil {
-		afterJob()
-	}
-	return true
-}
 
 // EnqueueJob adds a host-created job to the Runtime's ECMAScript job queue.
 // The job is executed by RunJobs on the Runtime owner goroutine, in FIFO order
