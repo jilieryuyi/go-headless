@@ -3653,6 +3653,7 @@ func cloneRequestMetadataSnapshot(request *http.Request) *http.Request {
 	snapshot := request.Clone(request.Context())
 	snapshot.Header = cloneHTTPHeader(request.Header)
 	snapshot.Trailer = cloneHTTPHeader(request.Trailer)
+	snapshot.TLS = cloneTLSConnectionState(request.TLS)
 	if request.TransferEncoding != nil {
 		snapshot.TransferEncoding = append(make([]string, 0, len(request.TransferEncoding)), request.TransferEncoding...)
 	}

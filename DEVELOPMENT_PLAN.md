@@ -19637,3 +19637,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The callback documentation now makes the shared multipart temporary-file lifetime explicit, preventing consumers from treating a detached FileHeader as independently owned storage.
 
 **Acceptance:** Public API documentation accurately distinguishes detached multipart metadata from shared backing-file lifetime and explains the RemoveAll restriction.
+
+## Stage 3223 — Detach nested Request TLS connection state
+
+- [x] Audit mutable metadata copied by `cloneRequestMetadataSnapshot`; identify `http.Request.TLS` as a pointer whose nested certificate and byte-slice fields were still shared.
+- [x] Extract ResourceResponse TLS cloning into `cloneTLSConnectionState` and reuse it for request snapshots.
+- [x] Add regression coverage in the existing `page_pipeline_test.go` for independent TLS state pointers, certificate objects, SCT/OCSP/TLSUnique byte slices, and nil-versus-empty collection preservation.
+- [ ] Run focused request/response TLS snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (85%). Request TLS state is deep-cloned through the shared helper; local validation remains to be confirmed.
+
+**Acceptance:** Mutating mutable TLS state reachable from one request snapshot cannot alter the source request or another snapshot; response TLS cloning retains its deep-copy behavior and nil/empty semantics.

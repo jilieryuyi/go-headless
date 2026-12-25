@@ -182,6 +182,54 @@ func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
 	}
 }
 
+
+func TestCloneRequestSnapshotDetachesTLSConnectionState(t *testing.T) {
+	certificate := &x509.Certificate{DNSNames: []string{"original.example"}}
+	request := &http.Request{TLS: &tls.ConnectionState{
+		PeerCertificates: []*x509.Certificate{certificate},
+		VerifiedChains: [][]*x509.Certificate{{certificate}},
+		SignedCertificateTimestamps: [][]byte{{1, 2}},
+		OCSPResponse: []byte{3, 4},
+		TLSUnique: []byte{5, 6},
+	}}
+	first, second := cloneRequestSnapshot(request), cloneRequestSnapshot(request)
+	if first.TLS == nil || second.TLS == nil || first.TLS == request.TLS || second.TLS == request.TLS || first.TLS == second.TLS {
+		t.Fatal("request TLS snapshots must own independent connection states")
+	}
+	if first.TLS.PeerCertificates[0] == certificate || first.TLS.VerifiedChains[0][0] == certificate {
+		t.Fatal("request TLS snapshots must detach certificate objects")
+	}
+	first.TLS.PeerCertificates[0].DNSNames[0] = "changed.example"
+	first.TLS.VerifiedChains[0][0].DNSNames[0] = "chain-changed.example"
+	first.TLS.SignedCertificateTimestamps[0][0] = 9
+	first.TLS.OCSPResponse[0] = 9
+	first.TLS.TLSUnique[0] = 9
+	if certificate.DNSNames[0] != "original.example" || second.TLS.PeerCertificates[0].DNSNames[0] != "original.example" {
+		t.Fatal("TLS certificate mutation escaped its request snapshot")
+	}
+	if second.TLS.SignedCertificateTimestamps[0][0] != 1 || request.TLS.SignedCertificateTimestamps[0][0] != 1 ||
+		second.TLS.OCSPResponse[0] != 3 || request.TLS.OCSPResponse[0] != 3 ||
+		second.TLS.TLSUnique[0] != 5 || request.TLS.TLSUnique[0] != 5 {
+		t.Fatal("TLS byte-slice mutation escaped its request snapshot")
+	}
+}
+
+func TestCloneTLSConnectionStatePreservesNilAndEmptyCollections(t *testing.T) {
+	empty := &tls.ConnectionState{
+		PeerCertificates: []*x509.Certificate{},
+		VerifiedChains: [][]*x509.Certificate{},
+		SignedCertificateTimestamps: [][]byte{},
+		OCSPResponse: []byte{},
+		TLSUnique: []byte{},
+	}
+	cloned := cloneTLSConnectionState(empty)
+	if cloned == nil || cloned.PeerCertificates == nil || cloned.VerifiedChains == nil ||
+		cloned.SignedCertificateTimestamps == nil || cloned.OCSPResponse == nil || cloned.TLSUnique == nil {
+		t.Fatalf("non-nil empty TLS collections were not preserved: %#v", cloned)
+	}
+	if cloneTLSConnectionState(nil) != nil { t.Fatal("nil TLS state must remain nil") }
+}
+
 type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 
 func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {

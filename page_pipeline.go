@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -343,55 +344,42 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 		}
 		response.Request = cloneRequestSnapshot(source.Response.Request)
 		response.Body = io.NopCloser(bytes.NewReader(cloned.Body))
-		if source.Response.TLS != nil {
-			state := *source.Response.TLS
-			state.PeerCertificates = append(source.Response.TLS.PeerCertificates[:0:0], source.Response.TLS.PeerCertificates...)
-			for i, certificate := range state.PeerCertificates {
-				if certificate != nil {
-					state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
-				}
-			}
-			if source.Response.TLS.VerifiedChains != nil {
-				state.VerifiedChains = make([][]*x509.Certificate, len(source.Response.TLS.VerifiedChains))
-				for i, chain := range source.Response.TLS.VerifiedChains {
-					// Assign nil explicitly: the outer slice is newly allocated, so
-					// its zero value already represents a nil chain, but spelling
-					// out the branch makes the nil/empty distinction invariant
-					// across future changes to the allocation strategy.
-					if chain == nil {
-						state.VerifiedChains[i] = nil
-						continue
-					}
-					clonedChain := make([]*x509.Certificate, len(chain))
-					for j, certificate := range chain {
-						if certificate != nil {
-							clonedChain[j] = cloneCertificateSnapshot(certificate)
-						}
-					}
-					state.VerifiedChains[i] = clonedChain
-				}
-			}
-			if source.Response.TLS.SignedCertificateTimestamps != nil {
-				state.SignedCertificateTimestamps = make([][]byte, len(source.Response.TLS.SignedCertificateTimestamps))
-				for i, timestamp := range source.Response.TLS.SignedCertificateTimestamps {
-					if timestamp != nil {
-						clonedTimestamp := make([]byte, len(timestamp))
-						copy(clonedTimestamp, timestamp)
-						state.SignedCertificateTimestamps[i] = clonedTimestamp
-					}
-				}
-			}
-			if source.Response.TLS.OCSPResponse != nil {
-				state.OCSPResponse = append(make([]byte, 0, len(source.Response.TLS.OCSPResponse)), source.Response.TLS.OCSPResponse...)
-			}
-			if source.Response.TLS.TLSUnique != nil {
-				state.TLSUnique = append(make([]byte, 0, len(source.Response.TLS.TLSUnique)), source.Response.TLS.TLSUnique...)
-			}
-			response.TLS = &state
-		}
+		response.TLS = cloneTLSConnectionState(source.Response.TLS)
 		cloned.Response = &response
 	}
 	return &cloned
+}
+
+
+// cloneTLSConnectionState detaches mutable TLS state while preserving nil-versus-empty collection shapes.
+func cloneTLSConnectionState(source *tls.ConnectionState) *tls.ConnectionState {
+	if source == nil { return nil }
+	state := *source
+	if source.PeerCertificates != nil {
+		state.PeerCertificates = make([]*x509.Certificate, len(source.PeerCertificates))
+		for i, certificate := range source.PeerCertificates {
+			if certificate != nil { state.PeerCertificates[i] = cloneCertificateSnapshot(certificate) }
+		}
+	}
+	if source.VerifiedChains != nil {
+		state.VerifiedChains = make([][]*x509.Certificate, len(source.VerifiedChains))
+		for i, chain := range source.VerifiedChains {
+			if chain == nil { continue }
+			state.VerifiedChains[i] = make([]*x509.Certificate, len(chain))
+			for j, certificate := range chain {
+				if certificate != nil { state.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate) }
+			}
+		}
+	}
+	if source.SignedCertificateTimestamps != nil {
+		state.SignedCertificateTimestamps = make([][]byte, len(source.SignedCertificateTimestamps))
+		for i, timestamp := range source.SignedCertificateTimestamps {
+			if timestamp != nil { state.SignedCertificateTimestamps[i] = append([]byte{}, timestamp...) }
+		}
+	}
+	if source.OCSPResponse != nil { state.OCSPResponse = append([]byte{}, source.OCSPResponse...) }
+	if source.TLSUnique != nil { state.TLSUnique = append([]byte{}, source.TLSUnique...) }
+	return &state
 }
 
 // closeResourceResponseBody releases the reader owned by a ResourceResponse.
