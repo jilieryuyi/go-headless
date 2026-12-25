@@ -22038,3 +22038,101 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 		t.Fatalf("replacement iframe id = %q, %v; want replacement", id, ok)
 	}
 }
+
+
+func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	releaseAncestor := make(chan struct{})
+	greatGrandchildStarted := make(chan struct{})
+	releaseGreatGrandchild := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/inner":
+			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
+		case "/grandchild":
+			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-releaseAncestor
+			_, _ = io.WriteString(w, `<html><body><iframe id="replacement"></iframe></body></html>`)
+		case "/great-grandchild-candidate":
+			close(greatGrandchildStarted)
+			<-releaseGreatGrandchild
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed before ancestor</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	grandchild := inner.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	greatGrandchildren := grandchild.Children()
+	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	greatGrandchild := greatGrandchildren[0]
+
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-candidate") }()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second): t.Fatal("ancestor candidate request did not start")
+	}
+	greatResult := make(chan error, 1)
+	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	select {
+	case <-greatGrandchildStarted:
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild candidate request did not start")
+	}
+	close(releaseGreatGrandchild)
+	select {
+	case err := <-greatResult:
+		if err != nil { t.Fatalf("great-grandchild navigation failed: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit")
+	}
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild did not commit a Document and Runtime")
+	}
+	ownerDone := committedSession.owner.done
+
+	close(releaseAncestor)
+	select {
+	case err := <-ancestorResult:
+		if err != nil { t.Fatalf("ancestor replacement navigation failed: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("ancestor replacement navigation did not commit")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(2 * time.Second): t.Fatal("ancestor commit did not retire great-grandchild Runtime")
+	}
+	for name, frame := range map[string]*Frame{"inner": inner, "grandchild": grandchild, "great-grandchild": greatGrandchild} {
+		if !frame.IsDetached() || frame.Parent() != nil { t.Errorf("%s Frame was not detached from its parent", name) }
+		if frame.parserSession != nil || frame.runtimeCancel != nil { t.Errorf("detached %s Frame retained parser Runtime state", name) }
+	}
+	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
+		t.Fatal("ancestor commit rewrote great-grandchild's last committed Document/URL snapshot")
+	}
+	if outer.URL() != server.URL+"/ancestor-candidate" { t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL()) }
+	children := outer.Children()
+	if len(children) != 1 || children[0] == inner { t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner) }
+	if owner := children[0].Element(); owner == nil {
+		t.Fatal("replacement child Frame has no owner element")
+	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
+		t.Fatalf("replacement iframe id = %q, %v; want replacement", id, ok)
+	}
+}
