@@ -16833,7 +16833,7 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 		case "/parent":
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 		case "/stable":
-			_, _ = w.Write([]byte(`<html><body><img src="/stable-missing.png"><p>stable child</p></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>stable child</title></head><body><img src="/stable-missing.png" width="1" height="1"><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`))
 		case "/child":
 			_, _ = w.Write([]byte(`<html><body><script>globalThis.candidateScriptRan = true</script></body></html>`))
 		case "/stable-missing.png":
