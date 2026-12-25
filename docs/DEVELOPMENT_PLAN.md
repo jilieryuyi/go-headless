@@ -482,13 +482,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Inspect the pinned dependency and confirm Source Map v3 generated and original columns are zero-based.
 - [x] Add focused regressions for ASCII, BMP, and supplementary-plane generated characters. Each fixture places a later mapping so an off-by-one lookup produces a different original column.
 - [x] Translate the public 1-based generated column to zero-based input for `Consumer.Source`, then translate the mapped original column back to 1-based for `Position.Column`.
-- [ ] Run the focused source-map regression and full Go test suite after the coordinate-boundary change.
+- [x] User reports `go test ./... -json -timeout=300s` passing after these changes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Finding and implementation:** `js/file.File.Position` now passes `col-1` to the source-map consumer and returns `mappedColumn+1`. This aligns the public 1-based `Position.Column` contract with Source Map v3's zero-based generated and original columns. ASCII, BMP, and supplementary-plane cases are covered in the existing `js/file/file_test.go` module. The user's full-suite pass was reported before these Stage 3608 changes and does not validate this exact main head.
+**Finding and implementation:** `js/file.File.Position` now passes `col-1` to the source-map consumer and returns `mappedColumn+1`. This aligns the public 1-based `Position.Column` contract with Source Map v3's zero-based generated and original columns. ASCII, BMP, and supplementary-plane cases are covered in the existing `js/file/file_test.go` module. Completion is based on the user's latest full-suite report; no CI information was consulted.
 
-**Validation note:** GitHub source editing cannot execute `gofmt` or `go test`. Local validation remains required. No CI information was consulted.
+**Validation boundary:** The report validates the source-map column conversion and its regression tests at the tested main head.
 
 
 ## Stage 3608 implementation update — 2026-12-26
@@ -501,3 +501,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Validation boundary:** The user's full-suite pass was reported before these Stage 3608 changes and does not validate them. The GitHub editing environment cannot execute Go tests or gofmt. Do not treat source inspection as a test pass.
+
+
+## Stage 3609 — Verify source-map line and original-position translation
+
+- [ ] Add a regression for a generated second-line position mapping to a different original source line and nonzero original column.
+- [ ] Cover line transition and UTF-16 generated-column lookup together, ensuring generated line numbers remain one-based at the consumer boundary.
+- [ ] Run focused source-map tests and the full Go suite after the new regression.
+
+**Status:** PLANNED — REGRESSION DESIGN REVIEW
+
+**Scope:** Stage 3608 validated generated-column and original-column base conversion. This stage verifies the independent generated-line/original-line contract, including a nonzero original column, without changing production behavior unless a regression demonstrates a defect.
