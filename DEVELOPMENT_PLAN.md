@@ -18503,3 +18503,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's successful `go test ./... -json -timeout=300s` result for the unified child-navigation reconciliation change; ignore all CI results.
 
 **Progress:** 100%. The user reports the full Go test suite passing after the shared reconciliation path was applied to child-navigation commits. CI results are ignored.
+
+
+## Stage 3133 — Preserve ancestor-Document-owned nested Frames during child navigation
+
+- [x] Audit the child-navigation reconciliation boundary and identify a cross-Document ownership case: a nested iframe can be a DOM descendant of an iframe owner element in the main Document, while the owning Frame navigates using its own separately committed Document.
+- [x] Change child-navigation reconciliation to rebuild from the active main Frame and its committed Document after the child commit. This lets the shared reconciler see both ancestor-Document DOM ownership and each browsing context's own Document before retiring Frames.
+- [x] Extend the existing `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go`: navigate the outer Frame to a Document without iframes and assert its ancestor-Document-owned nested Frame, parser session, and Runtime owner remain live. No new test file.
+- [ ] Run the focused Frame ownership and child-navigation Runtime tests, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The cross-Document ownership fix and targeted regression assertion are committed; validation is pending.
