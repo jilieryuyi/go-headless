@@ -9200,6 +9200,9 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	}
 	childBody := []byte("<html><head><title>child snapshot</title></head><body>child committed</body></html>")
 	expectedChildBody := append([]byte(nil), childBody...)
+	// childURL is intentionally reused by the fetcher-owned response fixture;
+	// retain the expected spelling before mutating that fixture below.
+	expectedChildURL := childURL.String()
 	childResponse := &ResourceResponse{
 		Request: ResourceRequest{URL: childURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
 		FinalURL: childURL,
@@ -9239,13 +9242,13 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	childResponse.Response.Header.Set("X-Http", "mutated")
 	childResponse.Response.Request.URL.Path = "/mutated"
 	childResponse.Response.Request.Header.Set("X-Response-Request", "mutated")
-	if snapshot.FinalURL.String() != childURL.String() ||
+	if snapshot.FinalURL.String() != expectedChildURL ||
 		snapshot.Header.Get("X-Resource") != "original" ||
 		string(snapshot.Body) != string(expectedChildBody) {
 		t.Fatalf("mutating fetcher-owned response changed Frame.Resources snapshot: finalURL=%v header=%#v body=%q", snapshot.FinalURL, snapshot.Header, snapshot.Body)
 	}
 	if snapshot.Response.Header.Get("X-Http") != "original" ||
-		snapshot.Response.Request.URL.String() != childURL.String() ||
+		snapshot.Response.Request.URL.String() != expectedChildURL ||
 		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
 		t.Fatalf("mutating fetcher-owned HTTP response changed committed Frame response metadata: header=%#v requestURL=%v requestHeader=%#v", snapshot.Response.Header, snapshot.Response.Request.URL, snapshot.Response.Request.Header)
 	}
