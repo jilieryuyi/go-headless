@@ -441,7 +441,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Define the exposed source-column convention as 1-based UTF-16 code units. Tabs count as one source unit; supplementary-plane characters count as two. This is not visual tab-stop expansion.
 - [x] Convert byte offsets to UTF-16 columns centrally in js/file/file.go, preserving byte offsets internally for tokenization and parsing. The conversion iterates runes without allocating an intermediate UTF-16 slice.
 - [x] Add focused js/file/file_test.go coverage for ASCII, BMP Unicode, supplementary Unicode, and tabs.
-- [x] Add a Window ErrorEvent regression in the existing javascript_test.go for syntax errors after tabs and Unicode, including original SyntaxError preservation.
+- [x] Add a Window ErrorEvent regression in the existing javascript_test.go for syntax errors after tabs and Unicode, asserting filename, positive line, UTF-16 column, and original SyntaxError identity.
 - [ ] Run gofmt, focused source-position/ErrorEvent tests, and go test ./... -json -timeout=300s on this exact main head.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED, LOCAL VALIDATION PENDING
