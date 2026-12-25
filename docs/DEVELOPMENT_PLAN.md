@@ -1096,10 +1096,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a deterministic gate proving the async classic-script fetch has completed and its request observer has received the response before DOMContentLoaded.
 - [x] Supersede the child navigation while its DOMContentLoaded handler is active and verify the already-fetched async script never executes.
 - [x] Verify the replacement Document and URL remain authoritative and the old committed Document is not mutated by stale async work.
-- [ ] Run focused and full local Go tests after the new regression.
+- [x] Run focused and full local Go tests after the new regression (user-reported `go test ./... -json -timeout=300s` passed).
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit b5c1680 adds a regression for the narrow completion-to-execution window. An OnRequest gate holds the completed async script response before candidate commit; after releasing it, the test waits until the old Document's DOMContentLoaded handler is running, then replaces the Frame. This distinguishes discarding an already-fetched completion from merely canceling a still-pending network request. CI is excluded.
+**Progress:** Commit b5c1680 adds a regression for the narrow completion-to-execution window. An OnRequest gate holds the completed async script response before candidate commit; after releasing it, the test waits until the old Document's DOMContentLoaded handler is running, then replaces the Frame. This distinguishes discarding an already-fetched completion from merely canceling a still-pending network request. The user subsequently reported that `go test ./... -json -timeout=300s` passes against the current `main` state. CI is excluded.
 
 **Acceptance:** An async classic-script response fetched for a committed child candidate must not execute after its Runtime is superseded, even when the response completed before DOMContentLoaded.
+
+
+## Stage 3643 — Retire child async work when the owning Page closes
+
+- [ ] Audit Page.Close cancellation and child-frame async script completion ownership.
+- [ ] Add deterministic coverage for closing the Page after a child async classic-script response has completed but before its Runtime callback executes.
+- [ ] Verify Page.Close prevents stale script execution, releases pending completion state, and leaves no live child Runtime work.
+- [ ] Run focused and full local Go tests against the exact change.
+
+**Status:** TODO
+
+**Progress:** This stage extends the completed child Runtime replacement boundary (Stage 3642) to the owning Page lifecycle. It must distinguish a response that is still in flight from a response already delivered to the async completion queue, and assert that closing the Page retires both forms of work without allowing post-close execution. Tests should be added to the existing Page lifecycle test file rather than creating a one-off test file. CI is excluded.
+
+**Acceptance:** Once Page.Close returns, child async classic-script work cannot execute against a closed Page, and completion bookkeeping and Runtime-owned resources are released consistently.
