@@ -1,4 +1,64 @@
-package goheadless
+pa
+
+// Stage 3349: attaching a handler from the unhandledrejection callback for
+// that same Promise must queue one handled notification after dispatch returns.
+func TestBrowserEventLoopHandlesCurrentRejectionDuringDispatch(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			promise: runtime.ToValue("reason"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+
+	var events []string
+	fallbackReports := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		if rejection.Promise != promise {
+			t.Fatalf("%s dispatched for an unexpected Promise", event)
+		}
+		if event == "unhandledrejection" {
+			loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+			return true
+		}
+		if event != "rejectionhandled" {
+			t.Fatalf("unexpected rejection event %q", event)
+		}
+		return false
+	}
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackReports++
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(events) != 2 || events[0] != "unhandledrejection" || events[1] != "rejectionhandled" {
+		t.Fatalf("rejection events = %#v, want unhandledrejection then rejectionhandled", events)
+	}
+	if fallbackReports != 0 {
+		t.Fatalf("fallback reports = %d, want 0 after canceled unhandled event", fallbackReports)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after handling during dispatch", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.handledPromiseSet) != 1 {
+		t.Fatalf("handled Promise set size = %d, want 1", len(loop.handledPromiseSet))
+	}
+	if len(loop.handledPromiseRejections) != 1 || loop.handledPromiseRejections[0].Promise != promise {
+		t.Fatal("handled rejection history does not contain exactly the current Promise")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handled notification remained queued after the same flush")
+	}
+
+	loop.flushPromiseRejections()
+	if len(events) != 2 {
+		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
+	}
+}
+ckage goheadless
 
 import (
 	"context"
