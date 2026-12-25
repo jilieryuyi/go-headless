@@ -31766,6 +31766,38 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 				ready <- struct{}{}
 				return
 			}
+			// Every accessor must return independent slice storage. Mutating a
+			// caller-owned snapshot must not alter the Page or any Frame's
+			// published errors, including the main Frame's delegated snapshot.
+			pageSnapshot := page.ResourceErrors()
+			mainSnapshot := mainFrame.ResourceErrors()
+			frameSnapshot := child.ResourceErrors()
+			grandchildSnapshot := grandchild.ResourceErrors()
+			callerMutation := errors.New("caller-mutated resource error snapshot")
+			pageSnapshot[0] = callerMutation
+			mainSnapshot[0] = callerMutation
+			frameSnapshot[0] = callerMutation
+			grandchildSnapshot[0] = callerMutation
+			if got := page.ResourceErrors(); len(got) != 1 || got[0] != pageErr {
+				errs <- errors.New("mutating a Page error snapshot changed its published value")
+				ready <- struct{}{}
+				return
+			}
+			if got := mainFrame.ResourceErrors(); len(got) != 1 || got[0] != pageErr {
+				errs <- errors.New("mutating a main Frame error snapshot changed its delegated Page value")
+				ready <- struct{}{}
+				return
+			}
+			if got := child.ResourceErrors(); len(got) != 1 || got[0] != frameErr {
+				errs <- errors.New("mutating a child Frame error snapshot changed its published value")
+				ready <- struct{}{}
+				return
+			}
+			if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildErr {
+				errs <- errors.New("mutating a grandchild Frame error snapshot changed its published value")
+				ready <- struct{}{}
+				return
+			}
 			ready <- struct{}{}
 			for {
 				select {
