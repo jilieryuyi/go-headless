@@ -21292,8 +21292,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] During the current Promise's `unhandledrejection` callback, attach its handler through the rejection tracker.
 - [x] Verify the event sequence is exactly `unhandledrejection` then `rejectionhandled`, with no fallback report and no retained reported/pending handled state.
 - [x] Verify a subsequent flush does not duplicate either event.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 75%. Commit `05ef4fd` adds the regression beside the existing EventLoop Promise lifecycle tests. It exercises the transition where a Promise becomes reported immediately before script dispatch, then is handled synchronously from that same dispatch callback. This verifies the tracker removes the reported record, queues exactly one handled notification, and suppresses the fallback reporter when dispatch is canceled. No production code or new test file was added. The user's full-suite pass report applies to the preceding Stage 3348 revision, not this new test.
+**Progress:** 100% for the user-reported full-suite acceptance gate; focused repetition remains pending. Commit `05ef4fd` adds the regression beside the existing EventLoop Promise lifecycle tests. It exercises the transition where a Promise becomes reported immediately before script dispatch, then is handled synchronously from that same dispatch callback. This verifies the tracker removes the reported record, queues exactly one handled notification, and suppresses the fallback reporter when dispatch is canceled. No production code or new test file was added. The user reports `go test ./... -json -timeout=300s` passes with this regression included; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** Handling the currently dispatched Promise from its own `unhandledrejection` callback produces one ordered `rejectionhandled` event, leaves no stale reported/handled queue state, and never invokes the fallback reporter after cancellation.
+
+## Stage 3350 — Preserve phase ordering for handled transitions queued during unhandled dispatch
+
+- [x] Add `TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes` to the existing `javascript_test.go`.
+- [x] During the first pending Promise's `unhandledrejection` callback, handle two other Promises that were already reported.
+- [x] Verify both `rejectionhandled` notifications are dispatched only after the current unhandled batch and in tracker transition order.
+- [x] Verify handled history and pending notification state contain each Promise exactly once, and a subsequent flush does not duplicate events.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+
+**Progress:** 75%. This stage covers ordering between the unhandled batch and reentrant handled transitions: the callback for one unhandled event handles two previously reported Promises, and the flush must finish the detached unhandled batch before draining the handled queue. No production code or new test file is planned. The user's full-suite pass report applies to Stage 3349, before this new regression.
+
+**Acceptance:** Reentrant handled transitions created during unhandled dispatch are delivered after the unhandled batch, in the order the tracker observed them, exactly once.
