@@ -21617,3 +21617,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. Commit `c9a6175` adds `TestBrowserEventLoopRuntimeJobsPanicAfterMicrotaskPreservesRemainingWork` to `javascript_test.go`. This complements Stage 3373, which covered a panic in the initial Runtime Jobs callback, by covering a panic between microtasks. Tests have not yet been run for this addition.
 
 **Acceptance:** A Runtime Jobs panic after a completed microtask propagates without replaying that microtask or losing later queued microtasks; a subsequent checkpoint completes the remaining work. Focused repeated and full local Go tests pass.
+## Stage 3375 — Release detached Promise rejection batches on every flush exit
+
+- [x] Reproduce the reported retention pattern from the existing regression tests: `close()` clears EventLoop fields but cannot reach the local backing arrays detached by `flushPromiseRejections()`.
+- [x] Update the flush cleanup defer to clear the complete detached unhandled and handled batch backing arrays on normal completion, early close, and panic.
+- [x] Preserve panic semantics by copying unprocessed FIFO tails into independent pending storage before clearing detached arrays; rethrow the original panic after resetting the reentrancy guard.
+- [x] Keep the fix in `javascript.go` and reuse the existing regressions in `javascript_test.go`; no new test file.
+- [ ] Run the three reported close/reentrancy regressions repeatedly (`-count=20`), then run `go test ./... -json -timeout=300s` locally.
+- [ ] Review the complete diff and record the local test outcome before marking this stage complete.
+
+**Progress:** 65%. Commit `b2246c8` adds unconditional cleanup for the detached unhandled and handled rejection batches. Panic recovery first copies the unprocessed tails into independent storage when the loop remains open, then clears the entire old backing arrays and rethrows the original panic. The user's four-test failure report is the baseline; this session cannot independently run the repository's Go test suite, so implementation validation remains pending.
+
+**Acceptance:** Closing during either rejection-dispatch path releases every Promise and reason retained anywhere in the detached batch, including the currently dispatched entry. Normal completion also releases consumed backing-array entries. Panic recovery preserves the unprocessed FIFO tail without aliasing the cleared detached arrays. Focused repeated tests and the complete local Go suite pass.
