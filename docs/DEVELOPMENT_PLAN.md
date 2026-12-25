@@ -400,3 +400,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE ALIGNED — VALIDATION PENDING
 
 **Progress:** A broader audit found one additional ancestor-preservation regression using an inline JavaScript exception as its simulated fatal navigation cause. That expectation also conflicts with recoverable classic-script semantics. The fixture now fails at the parser-blocking external resource transport boundary, keeping the test focused on descendant preservation after a genuinely fatal ancestor candidate failure. The dedicated classic-script tests continue to cover recoverable inline and external execution exceptions. No production code changed.
+
+
+## Stage 3603 — Align lifecycle regressions with navigation and observer semantics
+
+- [x] Replace the invalid-inline-JavaScript fixture in the Runtime lifecycle test with a fatal external classic-script resource load failure, preserving the test's actual purpose: a failed candidate must not replace the committed Document or Runtime owner.
+- [x] Make both recoverable-script lifecycle fixtures perform a real post-exception DOM mutation after the following parser script executes, so their expected single OnChange callback is backed by an observable Document change rather than a global-only assignment.
+- [ ] Run the focused Runtime lifecycle, recoverable-script commit, and navigation-supersession regressions together.
+- [ ] Run the complete `go test ./... -json -timeout=300s` suite and record the full failure list, if any.
+- Local Go validation remains pending; GitHub file editing cannot execute `go test` or `gofmt`.
