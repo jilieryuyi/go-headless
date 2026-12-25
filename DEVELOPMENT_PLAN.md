@@ -19216,8 +19216,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit IP SAN, permitted/excluded IP range address, and mask cloning for append-to-nil normalization.
 - [x] Reuse the nil-preserving byte clone helper for IP and mask buffers.
 - [x] Add `TestCloneCertificateSnapshotPreservesEmptyIPBuffers` beside existing IP snapshot regressions.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). IP SAN and IP range clones previously used append-to-nil expressions, collapsing non-nil empty `net.IP` and `net.IPMask` buffers to nil. They now use `cloneCertificateBytes`, retaining nil/empty distinctions and detaching populated buffers. The regression covers empty and nil SAN entries, empty and nil range IP/mask buffers, and mutation isolation. Changes: `c6c3417`, `5abfa63`. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). IP SAN and IP range clones use `cloneCertificateBytes`, retaining nil/empty distinctions and detaching populated buffers. `TestCloneCertificateSnapshotPreservesEmptyIPBuffers` covers empty and nil SAN entries, empty and nil range IP/mask buffers, and mutation isolation. Production, regression, and plan changes: `c6c3417`, `5abfa63`, `363245c`. The user confirms successful full local validation.
 
 **Acceptance:** Certificate IP SANs and permitted/excluded IP network ranges preserve nil-versus-empty semantics for every address and mask buffer and remain detached from source storage.
+
+
+## Stage 3187 — Verify URI subject-alternative-name snapshot isolation
+
+- [x] Audit URI SAN pointer cloning and nested `url.Userinfo` pointer handling.
+- [x] Add `TestCloneCertificateSnapshotDetachesURIPointers` to verify URI values, pointer isolation, nil entries, and credentials.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (70%). The production clone already copies each non-nil `url.URL` and reconstructs its `url.Userinfo`; this stage adds explicit regression coverage for those ownership boundaries, including both password-bearing and opaque URIs. Test change: `c815a67`. Local validation pending; CI ignored.
+
+**Acceptance:** URI SAN slices retain nil entries, each non-nil URL and nested user-info value is detached, and URI components and credentials remain unchanged after source mutation.
