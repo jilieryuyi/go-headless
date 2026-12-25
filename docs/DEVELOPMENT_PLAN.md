@@ -1340,4 +1340,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** TEST ASSERTION CORRECTED — LOCAL VALIDATION PENDING
 
-**Progress:** BrowserContext.NewPage initializes every Page with an about:blank Document before the first navigation. The previous regression incorrectly treated page.document != nil as proof that the canceled candidate committed, so it failed even when the original Document remained active. The test now captures the initial Document and verifies pointer identity after cancellation. This corrects the false-positive assertion without weakening the transactional requirement: a canceled candidate must not replace the already committed Document, and its late media response must not be retained. No local Go test execution is available in this session; do not mark the stage complete until the focused and full suites pass. CI is excluded.
+**Progress:** `BrowserContext.NewPage` initializes a Page with an `about:blank` Document, so the original nil check was invalid. The regression was first corrected to compare Document identity. Stage 3661 strengthens the fixture further by committing a non-blank baseline page before starting the cancellable media navigation. No local Go test execution is available in this session; do not mark this stage complete until focused and full suites pass. CI is excluded.
+
+## Stage 3661 — Preserve an existing committed page during media cancellation
+
+- [x] Commit a non-blank baseline Document before starting the media-fetch navigation.
+- [x] Assert cancellation preserves the exact baseline Document and committed URL.
+- [x] Assert cancellation preserves the previously committed resource snapshot size.
+- [x] Retain the late-media-response exclusion assertion.
+- [ ] Run the focused cancellation regression repeatedly and the full local Go test suite.
+
+**Status:** STRONGER TRANSACTION REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `d64a780f` upgrades `TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate` from an initial about:blank identity check to a realistic replacement-navigation scenario. The test first commits `/baseline.html`, then blocks `/slow.mp4` during a second navigation, cancels it, and checks that Document identity, URL, and committed resource count remain unchanged while the late media resource is absent. Production code is unchanged because the previous test failure was an invalid baseline assertion, not demonstrated production behavior. Local Go tests have not been run here. CI is excluded.
