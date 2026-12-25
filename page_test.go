@@ -7709,7 +7709,16 @@ func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *test
 		case "/next":
 			_, _ = io.WriteString(w, "<html><head><title>next</title></head><body>next</body></html>")
 		case "/failure":
-			http.Error(w, "unavailable", http.StatusInternalServerError)
+			// HTTP 500 is still a committed browser navigation. Close the
+			// transport to exercise the failed-candidate rollback path.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+				return
+			}
+			http.Error(w, "transport failure", http.StatusInternalServerError)
 		default:
 			http.NotFound(w, r)
 		}
@@ -7769,7 +7778,7 @@ func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *test
 			t.Fatalf("failed navigation changed history entry %d: got %#v, want %#v", i, page.history[i], beforeFailure[i])
 		}
 	}
-	if firstRequests.Load() != 2 {
+	if firstRequests.Load() != 1 {
 		t.Fatalf("final document request count = %d, want 1", firstRequests.Load())
 	}
 }
