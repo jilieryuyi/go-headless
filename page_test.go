@@ -21700,6 +21700,103 @@ func TestChildFrameReplacementCancelsNestedDescendantParserBlockingScriptRequest
 }
 
 
+
+func TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest(t *testing.T) {
+	scriptStarted := make(chan struct{})
+	scriptCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/nested":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable grandchild</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><script src='/redirect-grandchild-script.js'></script></head><body>candidate</body></html>")
+		case "/redirect-grandchild-script.js":
+			http.Redirect(w, r, "/blocked-grandchild-script-redirect-target.js", http.StatusFound)
+		case "/blocked-grandchild-script-redirect-target.js":
+			close(scriptStarted)
+			<-r.Context().Done()
+			close(scriptCanceled)
+		case "/main-replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement committed</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/nested"); err != nil {
+		t.Fatalf("nested child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+	stableSession := grandchild.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil {
+		t.Fatal("grandchild did not retain its committed Document and Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	descendantResult := make(chan error, 1)
+	go func() {
+		descendantResult <- grandchild.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-scriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not reach its redirected parser script fetch")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/main-replacement"); err != nil {
+		t.Fatalf("main Frame replacement Navigate: %v", err)
+	}
+	select {
+	case err := <-descendantResult:
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after the main Frame Document was replaced")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not stop after main Frame replacement")
+	}
+	select {
+	case <-scriptCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame replacement did not cancel the grandchild parser script request")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil {
+		t.Fatal("main Frame replacement did not detach the grandchild Frame")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame replacement did not retire the grandchild's committed Runtime")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("main Frame replacement changed the grandchild's last committed Document or URL snapshot")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("detached grandchild retained its previous Runtime")
+	}
+}
+
 func TestChildFrameReplacementCancelsNestedDescendantCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
