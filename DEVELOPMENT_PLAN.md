@@ -8808,3 +8808,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the two corrected focused regressions and the full suite after this change; record only user-reported local results. Ignore all CI results.
 
 **Progress:** 75%. The invalid child-Frame Runtime assumptions are corrected in both main-Frame tests; post-fix execution remains pending.
+
+
+## Stage 3077 — Initialize a real Page Runtime in stable main-Frame shutdown fixtures (2026-12-25)
+
+- [x] Diagnose the follow-up failure: a static HTML document with no scripts does not create a JavaScript Runtime owner, so asserting a non-nil Page.jsOwner after that navigation was invalid.
+- [x] Add a minimal inline script to the stable-document fixtures in both Stage 3074 and Stage 3075, ensuring the committed Page has an actual Runtime owner before testing Page.Close.
+- [x] Keep the changes in the existing `page_test.go`; no new test file.
+- [ ] Run both focused regressions and the full suite after this fixture correction; record only user-reported local results. Ignore all CI results.
+
+**Progress:** 75%. Both tests now establish the precondition they assert: a committed main document with an initialized JavaScript Runtime owner. Post-fix execution remains pending.
