@@ -21747,6 +21747,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Exercise post-shutdown notification calls to ensure they remain harmless.
 - [ ] Run the focused race regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commits `8ca922d` and `357217d` add 100 synchronized cancellation/close races to the existing module test file and correct the test's aliased time-package reference. The test accepts either documented terminal error because the cancellation and shutdown events are intentionally concurrent. Local execution of this new regression is pending.
+**Progress:** 75%. Commits `8ca922d`, `357217d`, and `a689814` add 100 synchronized cancellation/close races and correct all remaining `time.Second` references to the file's `timepkg` alias after the user's compile report. The test accepts either documented terminal error because the cancellation and shutdown events are intentionally concurrent. The new regression still requires local execution.
 
 **Acceptance:** Concurrent cancellation and shutdown never strand the waiter or panic; each iteration returns a valid terminal error within the deadline. Focused repeated and full local Go tests pass.
