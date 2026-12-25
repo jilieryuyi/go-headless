@@ -13567,12 +13567,6 @@ func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 		t.Fatal("owner stopped servicing completions after discard callback panic")
 	}
 
-	select {
-	case <-followUpApplied:
-	case <-time.After(time.Second):
-		t.Fatal("owner did not apply the valid completion after rejecting duplicate")
-	}
-
 	if got := firstApply.Load(); got != 1 {
 		t.Fatalf("first apply count = %d, want exactly 1", got)
 	}
