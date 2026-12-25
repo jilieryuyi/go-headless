@@ -21926,7 +21926,7 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRu
 		grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("superseding and canceling ancestor navigation changed an ancestor snapshot")
 	}
-	if grandchild.Document() != greatGrandchildDocument || grandchild.URL() != greatGrandchildURL ||
+	if greatGrandchild.Document() != greatGrandchildDocument || greatGrandchild.URL() != greatGrandchildURL ||
 		greatGrandchild.parserSession != session || greatGrandchild.runtimeCancel == nil {
 		t.Fatal("superseding and canceling ancestor navigation changed great-grandchild committed state")
 	}
