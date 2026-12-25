@@ -7634,3 +7634,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The supersession-plus-cancellation regression is committed. The user's full-suite pass applies to the state before this new Stage 2969 test was added; this new test still requires focused and full-suite execution.
 
 **Test commit:** `ba78f55119d08681b7f07e9de1683e1292d215d6`.
+
+
+## Stage 2970 — Preserve committed deep-descendant Runtime when an ancestor candidate fails at transport (2026-12-25)
+
+- [x] Add `TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime` beside the existing ancestor failure regressions in `page_test.go`; no new test file.
+- [x] Hold an ancestor candidate request, let a grandchild commit a fresh Document and Runtime, then fail the ancestor candidate by closing its HTTP connection.
+- [x] Assert the transport failure leaves all nested Frames attached, preserves ancestor snapshots and parent links, and retains the deep descendant's exact Document, URL, parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The deep-descendant transport-failure regression is committed. The user's last full-suite pass predates this new Stage 2970 test; it still requires focused and full-suite execution.
+
+**Test commit:** `afa86f6690da43820033c3df7a7429eda65e0943`.
