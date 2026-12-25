@@ -1692,6 +1692,7 @@ func executeChildFrameParserScripts(
 				},
 			)
 			if commitErr != nil {
+				closeResourceResponseBody(fetched.resource)
 				if execCtx.Err() != nil { return resources, execCtx.Err() }
 				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil { return resources, err }
 				goto deferSettled
