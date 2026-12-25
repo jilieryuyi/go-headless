@@ -41,6 +41,8 @@ type Document struct {
 	root *xhtml.Node
 	onChange func()
 	observerMu sync.RWMutex
+	elementMu sync.Mutex
+	elements map[*xhtml.Node]*Element
 	resourceMu sync.RWMutex
 	mutationObserver func()
 	externalStyleSheets map[*xhtml.Node]string
@@ -164,7 +166,34 @@ func (d *Document) CreateElement(tagName string) (*Element, error) {
 		DataAtom: atom.Lookup([]byte(tagName)),
 		Data: tagName,
 	}
-	return &Element{node: node, document: d}, nil
+	element := &Element{node: node, document: d}
+	d.elementMu.Lock()
+	if d.elements == nil {
+		d.elements = make(map[*xhtml.Node]*Element)
+	}
+	d.elements[node] = element
+	d.elementMu.Unlock()
+	return element, nil
+}
+
+// elementForNode returns the canonical Element wrapper for a DOM node in this
+// Document. Keeping wrappers stable preserves handles returned before later
+// DOM mutation and Frame-tree reconciliation.
+func (d *Document) elementForNode(node *xhtml.Node) *Element {
+	if d == nil || node == nil {
+		return nil
+	}
+	d.elementMu.Lock()
+	defer d.elementMu.Unlock()
+	if d.elements == nil {
+		d.elements = make(map[*xhtml.Node]*Element)
+	}
+	if element := d.elements[node]; element != nil {
+		return element
+	}
+	element := &Element{node: node, document: d}
+	d.elements[node] = element
+	return element
 }
 
 // Title returns the normalized text content of the first title element.
@@ -1609,7 +1638,7 @@ func collectElements(root *xhtml.Node, includeRoot bool, document *Document, pre
 			return
 		}
 		if predicate(node) {
-			result = append(result, &Element{node: node, document: document})
+			result = append(result, document.elementForNode(node))
 		}
 	})
 	return result
