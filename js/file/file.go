@@ -9,7 +9,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"unicode/utf16"
 
 	"github.com/go-sourcemap/sourcemap"
 )
@@ -166,7 +165,13 @@ func (fl *File) Position(offset int) Position {
 	} else if end > len(fl.src) {
 		end = len(fl.src)
 	}
-	col := len(utf16.Encode([]rune(fl.src[lineStart:end]))) + 1
+	col := 1
+	for _, r := range fl.src[lineStart:end] {
+		col++
+		if r > 0xFFFF {
+			col++
+		}
+	}
 
 	if fl.sourceMap != nil {
 		if source, _, row, col, ok := fl.sourceMap.Source(row, col); ok {
