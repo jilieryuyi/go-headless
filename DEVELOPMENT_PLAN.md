@@ -18785,3 +18785,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] No production change or additional test was justified: callback invocation occurs outside observer/Page locks, and stale structural callbacks are guarded by identity and lifecycle checks.
 
 **Progress:** 100%. Mutation observer dispatch uses a lock-protected callback snapshot and invokes callbacks outside the observer lock. Page-level callback dispatch similarly avoids holding Page locks across user code and revalidates lifecycle state between callbacks.
+
+
+## Stage 3155 — Audit concurrent DOM mutation and Frame reconciliation consistency
+
+- [x] Trace all structural and attribute mutation entry points (`AppendChild`, `RemoveChild`, `PrependChild`, `ReplaceChild`, `Remove`, `SetTextContent`, `SetInnerHTML`, `SetAttribute`, and `RemoveAttribute`) and confirm each successful connected-tree mutation reaches the owning Document notification path.
+- [x] Verify the Page structural observer does not traverse or publish Frame-tree changes without lifecycle and identity revalidation; reconciliation acquires `navigation.mu` before `frameMu`, and the actual tree rebuild is serialized by those locks.
+- [x] Verify same-Document Runtime DOM operations are executed through that Document's Runtime owner, while Page mutation notification delivery uses the existing shared drainer to serialize user callback dispatch and safely queue reentrant notifications.
+- [x] Distinguish Frame-tree synchronization from general DOM synchronization: the Frame locks protect Frame ownership and publication, but the underlying `xhtml.Node` graph and Element attributes have no Document-wide mutation lock. The public Element mutation methods therefore must not be represented as generally safe for simultaneous direct calls from arbitrary goroutines; adding a lock only around reconciliation would not make concurrent DOM readers/writers safe and could introduce callback reentrancy deadlocks.
+- [x] Review existing regression coverage for child Document nested-Frame insertion/removal, detached observer cleanup, Runtime-owner lock independence, notification-drainer serialization, callback reentrancy, and panic recovery. These tests cover the supported Runtime/Page lifecycle paths; no duplicate tests were added.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the current code. This is user-reported local validation; ignore all CI results.
+- [x] No production change was justified in this stage: Frame reconciliation is serialized, while arbitrary concurrent direct DOM access is not established as a supported concurrency contract. A correct general guarantee would require coordinated synchronization across DOM mutation, traversal, query, serialization, and callback reentrancy—not a partial observer-only mutex.
+
+**Progress:** 100%. Frame reconciliation and Page notification dispatch have defined serialization boundaries. General concurrent direct access to the mutable DOM graph remains outside the demonstrated safety guarantee and is explicitly recorded rather than incorrectly treating Frame locks as DOM locks.
