@@ -9099,9 +9099,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The regression creates a four-level Frame tree and holds the great-grandchild navigation mutex from parser-script execution, forcing Page.Close to mark the Page closed while the deepest candidate is poised to commit.
 - [x] Assertions verify the candidate navigation fails, all committed Document/URL snapshots remain unchanged, and all descendant Frames detach.
 - [x] Reused `page_test.go`; no new test file or production-code change.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the tree containing this regression. Ignore all CI results.
+
+**Progress:** 100%. Deep commit-boundary regression and user-reported full-suite verification complete.
+
+## Stage 3105 — Audit deep descendant commit-lock boundary during ancestor Frame replacement
+
+- [x] Inspected `TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument`; its commit-lock race covers only a direct child Frame.
+- [x] Added `TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement` to the existing `page_test.go`.
+- [x] The regression holds the great-grandchild navigation mutex at its final commit boundary while its ancestor Frame commits a replacement document.
+- [x] Assertions verify the stale great-grandchild candidate fails, the ancestor replacement commits, the main and prior descendant snapshots remain stable, and the removed descendant subtree is detached with parser Runtime state cleared.
+- [x] Reused `page_test.go`; no new test file or production-code change.
 - [ ] Await user-reported focused and full-suite test results after this addition. Ignore all CI results.
 
-**Progress:** 75%. Deep commit-boundary regression implemented; validation pending.
+**Progress:** 75%. Deep ancestor-replacement commit-boundary regression implemented; validation pending.
 ## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
 
 - [ ] Inspect the boundary where a descendant response has completed but candidate parsing/commit is pending while Page.Close starts.
