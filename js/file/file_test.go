@@ -2,6 +2,8 @@ package file
 
 import (
 	"testing"
+
+	"github.com/go-sourcemap/sourcemap"
 )
 
 func TestPosition(t *testing.T) {
@@ -81,6 +83,50 @@ func TestPositionUsesUTF16ColumnsAcrossLineTerminators(t *testing.T) {
 			t.Errorf("Position(%d) = %d:%d, want %d:%d",
 				test.offset, position.Line, position.Column, test.line, test.column)
 		}
+	}
+}
+
+
+func TestPositionTranslatesSourceMapColumns(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		offset        int
+		mappings      string
+		wantColumn    int
+	}{
+		{
+			name:       "BMP character",
+			source:     "a界z",
+			offset:     4, // after the BMP character: generated UTF-16 column 2 (zero-based)
+			mappings:   "AAAA,GAAU", // mapping at generated column 3 must not be selected
+			wantColumn: 1,
+		},
+		{
+			name:       "supplementary character",
+			source:     "a😀z",
+			offset:     5, // after the supplementary character: generated UTF-16 column 3 (zero-based)
+			mappings:   "AAAA,IAAU", // mapping at generated column 4 must not be selected
+			wantColumn: 1,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			mappingJSON := []byte(`{"version":3,"sources":["original.js"],"names":[],"mappings":"` + test.mappings + `"}`)
+			sourceMap, err := sourcemap.Parse("", mappingJSON)
+			if err != nil {
+				t.Fatalf("parse source map: %v", err)
+			}
+			file := NewFile("generated.js", test.source, 0)
+			file.SetSourceMap(sourceMap)
+			position := file.Position(test.offset)
+			if position.Filename != "original.js" {
+				t.Errorf("Position(%d).Filename = %q, want %q", test.offset, position.Filename, "original.js")
+			}
+			if position.Column != test.wantColumn {
+				t.Errorf("Position(%d).Column = %d, want %d", test.offset, position.Column, test.wantColumn)
+			}
+		})
 	}
 }
 
