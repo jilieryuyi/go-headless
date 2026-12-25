@@ -21795,7 +21795,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify EventLoop close releases the final waiter with the closed-loop error.
 - [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes.
 
-**Progress:** 75%. Commit `ceef952` adds a multi-waiter regression that sends notifications one at a time, expects a distinct successful waiter result for each, and confirms shutdown releases the final waiter. The user reports the complete local test suite passes on the current `main` revision.
+**Progress:** 100%. Commit `ceef952` adds a multi-waiter regression that sends notifications one at a time, expects a distinct successful waiter result for each, and confirms shutdown releases the final waiter. The user reports the complete local test suite passes on the current `main` revision.
 
 **Acceptance:** Each independent Runtime notification wakes exactly one waiter; shutdown wakes all remaining waiters. Focused repeated and full local Go tests pass.
 
