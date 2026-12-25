@@ -58,7 +58,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 | ID | Task | Status | Acceptance / evidence |
 |---|---|---|---|
 | P3-01 | Complete frame-local classic async/defer scheduling (shared with P0-05) | COMPLETED | Parser-blocking/defer order, async completion order, async HTTP failure dispatch, aggregate budgets, observer cancellation and lifecycle ordering are implemented and the full suite was user-reported passing. Additional detach/Close race coverage remains under P0-06. |
-| P3-02 | Task/microtask checkpoints, timers and rejection lifecycle | TODO | Deterministic scheduler tests; no reliance on wall-clock sleeps. |
+| P3-02 | Task/microtask checkpoints, timers and rejection lifecycle | IN_PROGRESS | The navigation-owned event loop now provides FIFO task turns, quiescent microtask checkpoints, Runtime Promise-job draining, bounded microtask execution, cancellation-preserving queues, and deferred `unhandledrejection`/`rejectionhandled` lifecycle dispatch. `javascript_test.go` contains deterministic ordering, cancellation, budget, close/reentrancy and rejection-lifecycle regressions. Timers (`setTimeout`/`clearTimeout`/intervals), a deterministic clock/host wake contract, and surfaced reporting of ordinary microtask callback exceptions remain outstanding; do not claim browser event-loop completeness until those are implemented and validated. |
 | P3-03 | Module script graph | DEFERRED | Requires a defined module loader, origin policy and graph budget. |
 
 ### P4–P10 — Follow-on product milestones
