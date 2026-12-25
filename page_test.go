@@ -40658,3 +40658,71 @@ func TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation(t *
 		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
 	}
 }
+
+
+// TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation verifies that
+// a cached Frame-tree entry cannot authorize a new navigation after its iframe
+// owner has already left the parent Document.
+func TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation(t *testing.T) {
+	var childRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			childRequests.Add(1)
+			_, _ = io.WriteString(w, "<html><body>child</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	parentDocument := page.Document()
+	owner := child.Element()
+	body := parentDocument.QuerySelector("body")
+	if owner == nil || body == nil {
+		t.Fatal("parent body or iframe owner is missing")
+	}
+
+	page.jsMu.Lock()
+	// Defer structural reconciliation to expose the interval in which the
+	// cached Frame tree still contains a child whose owner is no longer live.
+	parentDocument.setMutationObserver(nil)
+	body.node.RemoveChild(owner.node)
+	page.jsMu.Unlock()
+
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err == nil {
+		t.Fatal("child navigation succeeded after its iframe owner was removed")
+	}
+	if got := childRequests.Load(); got != 0 {
+		t.Fatalf("child navigation issued %d network requests after owner removal, want 0", got)
+	}
+	if child.IsDetached() {
+		t.Fatal("Frame detached before deferred Frame-tree reconciliation")
+	}
+
+	page.jsMu.Lock()
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !child.IsDetached() {
+		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
+	}
+}
