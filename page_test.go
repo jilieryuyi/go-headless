@@ -10440,6 +10440,41 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 	if got := page.Document().Title(); got != "converted title" { t.Fatalf("Document.title = %q, want converted title", got) }
 }
 
+// Stage 823b: Element string-taking methods share the Document DOMString conversion contract.
+func TestPageEvalElementMethodsUseDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><div id="target" data-value="present"></div></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const root = document.getElementById("root");
+		const target = document.getElementById("target");
+		const name = { toString() { return "data-value"; } };
+		const selector = { toString() { return "#target"; } };
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		const convertedRead = target.getAttribute(name) === "present";
+		const convertedQuery = root.querySelector(selector) === target && root.matches({ toString() { return "main"; } });
+		target.setAttribute({ toString() { return "data-next"; } }, { toString() { return "value"; } });
+		const convertedWrite = target.getAttribute("data-next") === "value";
+		return convertedRead && convertedQuery && convertedWrite &&
+			expectTypeError(() => target.getAttribute(Symbol("data-value"))) &&
+			expectTypeError(() => target.setAttribute("data-bad", Symbol("value"))) &&
+			expectTypeError(() => root.querySelector(Symbol("#target")));
+	})()`)
+	if err != nil { t.Fatalf("Eval Element DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("Element DOMString conversion result = %#v, want true", value) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
