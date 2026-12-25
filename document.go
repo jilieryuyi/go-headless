@@ -182,7 +182,15 @@ func (d *Document) backgroundImageResourcesSnapshot() map[*xhtml.Node][]image.Im
 	result := make(map[*xhtml.Node][]image.Image)
 	if d == nil { return result }
 	d.resourceMu.RLock()
-	for node, decoded := range d.backgroundImageResources { result[node] = append([]image.Image(nil), decoded...) }
+	for node, decoded := range d.backgroundImageResources {
+		if decoded == nil {
+			result[node] = nil
+				continue
+		}
+			cloned := make([]image.Image, len(decoded))
+			copy(cloned, decoded)
+			result[node] = cloned
+	}
 	d.resourceMu.RUnlock()
 	return result
 }
