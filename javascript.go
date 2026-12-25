@@ -665,9 +665,16 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 			panic(runtime.NewTypeError("queueMicrotask callback must be a function"))
 		}
 		runtime.EnqueueJob(func() {
+			if loop.closed {
+				return
+			}
 			if _, err := callback(headlessjs.Undefined()); err != nil {
 				loop.reportScriptError(fmt.Errorf("queueMicrotask callback: %w", err))
 			}
+			// Report this job's exception before the runtime advances to the
+			// next queued microtask. Error listeners may enqueue more jobs;
+			// Runtime.RunJobs keeps those behind jobs already in its FIFO.
+			_ = loop.flushScriptErrors()
 		})
 		return headlessjs.Undefined()
 	}); err != nil {
