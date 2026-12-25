@@ -9083,12 +9083,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3103 — Audit Page.Close against deep descendant candidate commit after resource loading
 
-- [ ] Inspect the ordering where a descendant's document response and asynchronous subresources complete, but candidate commit/notification is pending as Page.Close starts.
-- [ ] Check whether existing tests cover a late resource completion after close, not only a late parser-script result.
-- [ ] Add focused coverage in `page_test.go` only if a concrete gap exists; otherwise record the existing invariant and avoid duplicate tests.
-- [ ] Record the user's local test result after any new change. Ignore all CI results.
+- [x] Inspected existing nested image and CSS background-image close regressions. They verify cancellation of in-flight resource requests and preservation of committed snapshots, but do not exercise a resource loader that returns a successful response after cancellation.
+- [x] Added `lateSuccessfulImageResourceFetcher` and `TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion` to the existing `page_test.go`.
+- [x] The regression builds a four-level Frame tree, blocks a great-grandchild candidate image fetch, completes Page.Close, then releases a deliberately late successful image response.
+- [x] Assertions verify the candidate navigation fails, all four committed snapshots remain unchanged, all committed Runtime owners retire, and descendant Frames detach.
+- [x] Reused `page_test.go`; no new test file or production-code change.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this test addition. The user's latest passing report predates this commit. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 75%. Audit and regression implementation are complete; local validation of the new late-resource completion case remains pending.
 ## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
 
 - [ ] Inspect the boundary where a descendant response has completed but candidate parsing/commit is pending while Page.Close starts.
