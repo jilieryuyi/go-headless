@@ -20405,10 +20405,11 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3281 — Correct winning-navigation resource snapshot assertions
 
 - [x] Investigate the two reported failures in `TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded` and `TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded`.
-- [x] Replace the invalid assumption that the winning document has no resources with a deterministic winning stylesheet fixture (`/winner.css`).
-- [x] Assert that each winning Page/Frame snapshot contains exactly the winning document's stylesheet, not an empty slice; retain the old-snapshot identity checks.
-- [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against this correction. Ignore CI.
+- [x] Keep a deterministic winning stylesheet fixture (`/winner.css`) for both Page and child Frame navigation.
+- [x] Assert the complete winning resource snapshot contains both the winning Document response (`/winner`) and stylesheet response (`/winner.css`); reject stale `/stable.css` and `/stale.css` entries.
+- [x] Retain caller-held snapshot identity checks and verify the winning resource entries have non-nil response/request/URL metadata.
+- [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against the corrected assertions. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported that the previous assertions failed because the winning navigation legitimately published a non-empty resource collection. The fixture and assertions are corrected in commit `22d150c`; no Go tests have been executed in this GitHub editing session.
+**Status:** IMPLEMENTED; VALIDATION PENDING. The earlier assertion incorrectly treated `Page.Resources()` and `Frame.Resources()` as stylesheet-only collections. Both APIs expose the full set of successfully loaded navigation resources, including the Document response. The corrected Page and child Frame assertions are committed in `5aa6f4f`. No Go tests have been executed in this GitHub editing session; do not mark this stage validated until the user reports a local run or a local checkout is available.
 
-**Acceptance:** The Page and child Frame tests verify the exact `/winner.css` resource is published by the winning navigation while caller-held prior snapshots remain unchanged and the superseded candidate cannot overwrite the committed result.
+**Acceptance:** Each winning snapshot contains exactly the winning Document and its stylesheet, excludes both superseded and previously committed stylesheet resources, and leaves caller-held pre-navigation snapshots unchanged.
