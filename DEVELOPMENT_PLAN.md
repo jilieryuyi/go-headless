@@ -7990,9 +7990,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3003 — Cancel a superseded child candidate during parser-script execution (2026-12-25)
 
-- [ ] Review child navigation sequence cancellation and parser-script executor lifecycle.
-- [ ] Add a regression beside existing child navigation supersession tests in `page_test.go`; do not create a new test file.
-- [ ] Block the first candidate inside parser-script execution, start a replacement navigation, and verify the first candidate exits while only the replacement Document/Runtime/URL/DOM commits.
+- [x] Review child navigation sequence cancellation and parser-script executor lifecycle; each navigation sequence cancels the previous attempt context.
+- [x] Add a regression beside existing child navigation supersession tests in `page_test.go`; no new test file.
+- [x] Block the first candidate inside parser-script execution, start a replacement navigation, and verify the first candidate exits while only the replacement Document/Runtime/URL/DOM commits.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 0%. Scope selected to cover supersession after resource preparation has completed and parser-script execution is in flight; implementation and runtime verification are pending.
+**Progress:** 75%. The in-flight parser-script supersession regression is committed. Local focused and full-suite verification is pending.
