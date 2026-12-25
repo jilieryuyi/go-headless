@@ -20308,3 +20308,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** IN_PROGRESS. Test coverage is committed in `d6bce28`. The user-reported passing full suite applies to Stage 3272's strengthened regression and predates this Stage 3273 extension. No test result for the new assertions has been supplied; race-detector status is also unreported.
 
 **Acceptance:** A child Frame's last committed ResourceResponse collection remains stable and caller-held snapshots remain intact when an in-flight navigation is canceled by detachment, including after the iframe is reinserted and its replacement Frame navigates.
+
+
+## Stage 3274 — Correct the committed baseline for Page resource-error stress readers
+
+- [x] Trace the reported empty Page resource-error snapshots to the stress-test fixture's setup state rather than to an intermediate publication state: the /parent setup navigation committed a Document with no failed resources immediately before the Page reader goroutines started.
+- [x] Make the /parent fixture load the same deliberately missing 1×1 image used by the stress navigation fixtures, so the previous committed Page snapshot remains non-empty until a replacement commit publishes its own snapshot.
+- [x] Add an explicit setup assertion that the parent navigation committed a non-empty, non-nil resource-error snapshot before starting concurrent readers.
+- [x] Keep all regression coverage in the existing page_test.go; no production synchronization changes or new test files are justified by this fixture defect.
+- [ ] Run the focused TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits test and go test ./... -json -timeout=300s locally against this exact commit. Do not use CI results.
+
+**Status:** IN_PROGRESS. The failing test was caused by a valid observation of the previously committed clean /parent Document: the concurrent reader contract requires every visible committed state to contain a resource error, but the setup fixture did not satisfy that precondition. The test now establishes and asserts a non-empty baseline before launching readers. Production accessors and commit locking remain unchanged. Local verification is still required.
+
+**Commit:** d63ebb2 (non-empty committed Page baseline for concurrent resource-error readers).
+
+**Acceptance:** During the Page stress phase, both the previous committed Document and each replacement candidate's committed Document contain a missing-image error; every observed snapshot is therefore expected to be non-empty without imposing an invalid requirement on a clean committed Document.
