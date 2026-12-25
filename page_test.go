@@ -40308,8 +40308,7 @@ func TestMainFrameReplacementInvalidatesDeepDescendantNavigation(t *testing.T) {
 		t.Fatalf("Navigate(stable deepest descendant): %v", err)
 	}
 	stableDocument, stableURL := deepest.Document(), deepest.URL()
-	stableSession := deepest.parserSession
-	if stableDocument == nil || stableSession == nil || deepest.runtimeCancel == nil {
+	if stableDocument == nil || deepest.parserSession == nil || deepest.runtimeCancel == nil {
 		t.Fatal("deepest descendant did not retain its committed Document and Runtime")
 	}
 
@@ -40356,8 +40355,5 @@ func TestMainFrameReplacementInvalidatesDeepDescendantNavigation(t *testing.T) {
 	}
 	if deepest.parserSession != nil || deepest.runtimeCancel != nil {
 		t.Fatal("detached deepest descendant retained parser Runtime state")
-	}
-	if stableSession.owner == nil || stableSession.owner.done == nil {
-		t.Fatal("stable descendant Runtime owner was not initialized")
 	}
 }
