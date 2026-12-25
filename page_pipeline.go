@@ -587,7 +587,10 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		return nil, err
 	}
 	resp, err := l.Client.Do(req)
-	if err != nil { return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err) }
+	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil { return nil, ctxErr }
+		return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err)
+	}
 	defer resp.Body.Close()
 	if resp.Request != nil && resp.Request.URL != nil { req.URL = resp.Request.URL }
 

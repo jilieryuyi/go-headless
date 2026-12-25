@@ -20115,3 +20115,30 @@ func TestHTTPResourceLoaderSkipsTransportWhenAlreadyCanceled(t *testing.T) {
 		t.Fatalf("RoundTrip calls = %d, want 0 for an already-canceled context", transportCalls)
 	}
 }
+
+
+func TestHTTPResourceLoaderPrefersCancellationOverTransportFailure(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/cancel-during-roundtrip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	transportErr := errors.New("transport failed after cancellation")
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			cancel()
+			return nil, transportErr
+		}),
+	}}
+
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{URL: requestURL, Kind: ResourceKindMedia}, 1024, NewResourceBudget(1024))
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled (transport error: %v)", fetchErr, transportErr)
+	}
+	if errors.Is(fetchErr, transportErr) {
+		t.Fatalf("fetch error = %v, unexpectedly preserves transport error over cancellation", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("fetch response = %#v, want nil", response)
+	}
+}

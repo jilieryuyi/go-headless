@@ -24903,11 +24903,29 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the regression asserts context.Canceled, no response, and zero RoundTrip calls.
 - [ ] Run the focused HTTPResourceLoader cancellation tests.
 - [ ] Run the resource-loader tests with the race detector.
-- [ ] Run go test ./... -json -timeout=300s locally after this change.
+- [x] User reports go test ./... -json -timeout=300s passes on the commit containing this change.
+
+**Status:** COMPLETED — FULL SUITE PASS REPORTED BY USER; FOCUSED STRESS/RACE VALIDATION REMAINS OPTIONAL
+
+**Progress:** 100%. A custom RoundTripper is application-supplied code and may not honor the request context. Even when the caller passes an already-canceled context, HTTPResourceLoader previously proceeded into Client.Do and could invoke that transport. The loader now checks cancellation immediately before Client.Do and returns the context error without entering transport code. The regression is added to the existing resource pipeline test file. The user-reported full-suite pass applies to Stage 3605; this new change still requires local validation. CI results are excluded.
+
+**Acceptance:** An already-canceled HTTP resource fetch returns the context error, publishes no response, and does not invoke the configured RoundTripper.
+
+
+
+## Stage 3607 — Preserve cancellation when a custom transport fails concurrently
+
+- [x] Recheck the request context when Client.Do returns an error.
+- [x] Return the context's terminal error in preference to a transport error when cancellation has occurred.
+- [x] Add TestHTTPResourceLoaderPrefersCancellationOverTransportFailure to the existing page_pipeline_test.go module test file.
+- [x] Assert cancellation wins, the transport error does not leak as the primary result, and no response is published.
+- [ ] Run focused transport/cancellation tests repeatedly.
+- [ ] Run resource-loader cancellation tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s after this change.
 
 **Status:** IMPLEMENTATION COMMITTED — VALIDATION PENDING
 
-**Progress:** 80%. A custom RoundTripper is application-supplied code and may not honor the request context. Even when the caller passes an already-canceled context, HTTPResourceLoader previously proceeded into Client.Do and could invoke that transport. The loader now checks cancellation immediately before Client.Do and returns the context error without entering transport code. The regression is added to the existing resource pipeline test file. The user-reported full-suite pass applies to Stage 3605; this new change still requires local validation. CI results are excluded.
+**Progress:** 80%. HTTPResourceLoader already gives context cancellation precedence over body-read errors and final-EOF races. Review found the equivalent Client.Do error path did not do so: a custom RoundTripper can cancel the request and return a distinct error, which previously obscured the caller's cancellation. The loader now checks ctx.Err() before wrapping a Client.Do error. The regression uses a deterministic custom RoundTripper that cancels and returns a sentinel error. The user's full-suite pass report applies to Stage 3606, not this new change. CI results are excluded.
 
-**Acceptance:** An already-canceled HTTP resource fetch returns the context error, publishes no response, and does not invoke the configured RoundTripper.
+**Acceptance:** If the request context is canceled before Client.Do returns an error, Fetch returns ctx.Err(), no response, and does not expose the transport failure as the primary error.
 
