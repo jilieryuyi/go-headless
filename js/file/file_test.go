@@ -179,7 +179,7 @@ func TestGetSourceFilename(t *testing.T) {
 
 
 func TestPositionTranslatesSourceMapLines(t *testing.T) {
-	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AACC;EAAI"}`)
+	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AAAC;EACI"}`)
 	sourceMap, err := sourcemap.Parse("", mappingJSON)
 	if err != nil {
 		t.Fatalf("parse source map: %v", err)
