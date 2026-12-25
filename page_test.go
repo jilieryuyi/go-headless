@@ -14600,9 +14600,9 @@ func TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingComplet
 		kind := kind
 		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: generation,
-			kind: kind,
-			apply: func(*headlessjs.Runtime, any, error) {},
-			discard: func(discardErr error) { discarded <- discardResult{kind: kind, err: discardErr} },
+			kind:       kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard:    func(discardErr error) { discarded <- discardResult{kind: kind, err: discardErr} },
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", kind, err)
 		}
