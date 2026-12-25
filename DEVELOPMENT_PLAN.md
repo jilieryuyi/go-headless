@@ -20638,3 +20638,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** EXPANDED REGRESSION IMPLEMENTED; VALIDATION PENDING. The existing regression now exercises both ownership domains and independent retirement; no production behavior changed in Stage 3299.
 
 **Acceptance:** Child-Document reconciliation preserves ancestor-owned iframe branches, while subsequent mutations to the ancestor Document remain authoritative and retire those branches.
+
+## Stage 3300 — Distinguish true ancestor-owned Frames from replaced-Document descendants
+
+- [x] Trace the reported deep-descendant navigation failures to Stage 3298's preservation predicate: it treated every owner Document different from the newly committed root Document as ancestor-owned, including the root Frame's replaced previous Document.
+- [x] Restrict preservation to owner elements whose Document belongs to an actual ancestor Frame in the current browsing-context parent chain.
+- [x] Keep preservation of iframe branches owned by a true ancestor Document, while allowing descendants owned by the replaced Document to enter the retirement/cancellation path.
+- [ ] Run the three reported great-grandchild cancellation/commit regressions and the Stage 3298/3299 ownership regression against this exact production commit.
+- [ ] Run the related Frame replacement/navigation lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI.
+
+**Status:** PRODUCTION FIX COMMITTED; VALIDATION PENDING. Commit `482c06d` narrows preservation to actual ancestor browsing-context Documents. No local Go execution is available in this GitHub editing session; no test pass is claimed.
+
+**Acceptance:** Replacing a Frame Document retires every descendant whose owner element belonged to the replaced Document and cancels its in-flight navigation, while nested Frames whose owner elements belong to a true ancestor Document remain attached and ancestor-managed.
+
