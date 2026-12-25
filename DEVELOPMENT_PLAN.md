@@ -7922,3 +7922,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the two focused regressions, related child-frame script failure tests, and `go test ./... -json -timeout=300s` locally. Record the tested `main` commit SHA; ignore all CI results.
 
 **Progress:** 80%. The test fixture's impossible late-response wait is corrected, transport failure injection is deterministic, and the child-frame parser-blocking fetch policy now preserves the candidate commit boundary. Runtime validation is pending; no test pass is claimed.
+
+
+**Implementation commits:** `1d7fa1234100eec2cf20e2f18fabe4260504a7db` (race fixtures), `24de7264b85fd5b9ee3aed4ac83b21e41cce8427` (child-frame parser-blocking transport failure), `074c8700a7bba17c19fbaa23f147b14456a4f72f` (truncated HTTP response fixture).
