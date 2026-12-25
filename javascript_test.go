@@ -4444,6 +4444,10 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 			globalThis.errorType = event.type;
 			globalThis.errorCancelable = event.cancelable;
 			globalThis.errorTargetIsWindow = event.target === window;
+			globalThis.errorFilename = event.filename;
+			globalThis.errorLine = event.lineno;
+			globalThis.errorColumn = event.colno;
+			globalThis.errorValue = event.error;
 			event.preventDefault();
 		});
 		window.addEventListener("error", () => { throw new Error("error listener failure") });
@@ -4461,6 +4465,10 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 	if got := runtime.Get("errorEventCount").ToInteger(); got != 1 { t.Fatalf("error event count = %d, want 1", got) }
 	if got := runtime.Get("errorType").String(); got != "error" { t.Fatalf("error event type = %q, want error", got) }
 	if got := runtime.Get("errorMessage").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error message = %q", got) }
+	if got := runtime.Get("errorFilename").String(); got != "" { t.Fatalf("error filename = %q, want empty", got) }
+	if got := runtime.Get("errorLine").ToInteger(); got != 0 { t.Fatalf("error line = %d, want 0", got) }
+	if got := runtime.Get("errorColumn").ToInteger(); got != 0 { t.Fatalf("error column = %d, want 0", got) }
+	if got := runtime.Get("errorValue").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error value = %q", got) }
 	if len(loop.pendingScriptErrors) != 0 { t.Fatalf("pending script errors = %d, want 0", len(loop.pendingScriptErrors)) }
 	if len(loop.reportedErrors) != 1 || !strings.Contains(loop.reportedErrors[0].Error(), "error listener failure") {
 		t.Fatalf("error-listener diagnostics = %v, want one isolated listener exception", loop.reportedErrors)
