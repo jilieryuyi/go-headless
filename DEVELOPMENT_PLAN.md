@@ -19900,8 +19900,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm that `resourceFrames` is already the independent four-level resource-snapshot collection and must remain unchanged.
 - [x] Restore local Runtime-owner frame-list declarations in both affected tests, then rename the identifier to `runtimeFrames` to make its distinct purpose explicit and remove ambiguity with the resource snapshot collection.
 - [x] Fetch the committed file again and verify both `runtimeFrames := []*Frame{child, grandchild, greatGrandchild}` declarations and all iteration references are consistent.
-- [ ] Run the focused affected tests and `go test ./... -json -timeout=300s` on this commit; record the user's actual local result. Do not infer success from source inspection and ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after updating to the `runtimeFrames` declarations. CI is ignored.
 
-**Status:** SOURCE FIXED; VERIFICATION PENDING. Commits: `9355283` and `e4cc273`. The user repeated the same undefined-identifier diagnostics after the earlier fix. The current `main` file at `9355283` already contained valid `frames :=` declarations; the new commit renames the list to `runtimeFrames` in both tests and verifies every reference against the committed source. This repeated diagnostic therefore also suggests the test workspace may not be using the latest `main` commit. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). The user confirmed the full local test suite passes after the two affected tests were updated to use explicit `runtimeFrames` declarations. The earlier repeated compiler diagnostics are resolved in the verified `main` source. No CI result was used.
 
-**Acceptance:** Both affected tests use independent `resourceFrames` and `runtimeFrames` slices, with no unresolved references, and the focused plus full local test runs pass.
+**Acceptance:** Both affected tests compile with independent `resourceFrames` and `runtimeFrames` slices, and the full local test suite passes.
