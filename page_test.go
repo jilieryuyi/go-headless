@@ -928,6 +928,9 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	if reinserted[0].Element() == nil {
 		t.Fatal("reinserted iframe Frame lost its owner element")
 	}
+	if reinserted[0].Element() != retiredFrame.Element() {
+		t.Fatal("reinserted iframe Frame did not retain the original canonical owner Element wrapper")
+	}
 	if _, err := page.Eval(context.Background(), `document.body.removeChild(savedFrameElement); true`); err != nil {
 		t.Fatalf("remove reinserted iframe element: %v", err)
 	}
