@@ -8890,10 +8890,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3084 — Audit Page.Close cancellation coverage for module-script requests (2026-12-25)
 
-- [ ] Trace module-script discovery, fetch scheduling, and cancellation ownership during main Frame navigation.
-- [ ] Review existing Page.Close tests for module-script fetch cancellation, including redirected requests.
+- [x] Confirm `DiscoverResources` classifies external `type=module` scripts as `ResourceKindModuleScript` and schedules them as deferred unless `async` is present.
+- [x] Search the existing `page_test.go` Page.Close cancellation coverage: no module-script-specific cancellation or redirected module-script request regression is currently present.
 - [ ] If a coverage gap exists, add a focused regression beside the related tests in the existing `page_test.go`; do not create a new test file.
 - [ ] Assert cancellation, navigation termination, committed snapshot preservation, and Runtime owner retirement as applicable to the actual module-script lifecycle.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 40%. Module-script discovery is confirmed and direct Page.Close regression coverage is absent; fetch scheduling and cancellation ownership still need tracing before selecting a safe test seam.
