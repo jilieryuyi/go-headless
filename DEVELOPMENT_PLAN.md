@@ -23355,7 +23355,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The user subsequently reported the same nil-error assertion failure. The callback parameter and forwarding were corrected in `b62ac6e` and `d1e2610`; to eliminate the forwarding layer entirely, the first callback now increments its own counter and the completion uses `discard: item.discard` directly (commit `735b4cc`). The user confirms `go test ./... -json -timeout=300s` passes on commit `35291b3`. Focused 100-run repetition remains outstanding. No production change was justified because the failure was in test assertion plumbing. CI results are excluded. No production change is justified because the failure was in the test assertion plumbing, not Runtime Owner behavior. CI results are excluded.
+**Progress:** 65%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The user subsequently reported the same nil-error assertion failure. The callback parameter and forwarding were corrected in `b62ac6e` and `d1e2610`; to eliminate the forwarding layer entirely, the first callback now increments its own counter and the completion uses `discard: item.discard` directly (commit `735b4cc`). The user confirms `go test ./... -json -timeout=300s` passes on commit `35291b3`. Focused 100-run repetition remains outstanding. No production change was justified because the failure was in test assertion plumbing. CI results are excluded.
 
 **Acceptance:** Shutdown detaches the queue before invoking host discard callbacks; reentrant publication is rejected without deadlock, and a panic in one discard callback cannot skip later queued discards or block owner shutdown. Focused repetition and the full local Go suite pass. CI results are excluded.
 
@@ -23375,3 +23375,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. Added `TestPageRuntimeOwnerShutdownDiscardRequestReentryPanicStillDrainsQueue` to exercise synchronous request reentry from a shutdown discard callback; the test is committed as `af72e49`. The callback must observe the already-published shutdown state and return the closed-owner error immediately, rather than attempting to hand work to the owner goroutine that is currently draining the queue. It then panics to verify the next discard still executes. The user confirms the full suite passes on commit `35291b3`; focused 100-run repetition remains outstanding. No production change is justified without a failing regression. CI results are excluded.
 
 **Acceptance:** A shutdown discard callback can synchronously re-enter the Runtime request API without deadlocking; the request is rejected as closed, and a subsequent discard still runs after the callback panics. Focused repetition and the full local Go suite pass. CI results are excluded.
+
+## Stage 3505 — Reject synchronous Runtime requests from cleanup callbacks
+
+- [x] Add regressions to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] During explicit-close cleanup, synchronously re-enter `doForGeneration` and verify it returns `errPageRuntimeOwnerClosed`.
+- [x] During parent-cancellation cleanup, synchronously re-enter `doForGeneration` and verify parent cancellation retains precedence as `context.Canceled`.
+- [x] Verify neither reentrant request callback executes and each cleanup callback runs exactly once.
+- [ ] Run both focused regressions 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Added `TestPageRuntimeOwnerCloseCleanupRejectsReentrantRuntimeRequest` and `TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest` in commit `db9e573`. These extend the existing cleanup reentry coverage from completion publication to synchronous Runtime requests. Explicit close must reject with the closed-owner sentinel; parent cancellation must preserve `context.Canceled` precedence. Both tests assert the reentrant Runtime callback never runs and cleanup completes exactly once. The tests have not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
+
+**Acceptance:** Cleanup callbacks cannot synchronously hand new work to the Runtime owner goroutine that is currently shutting down; the correct shutdown error is returned without deadlock, and cleanup completes exactly once. Focused repetition and the full local Go suite pass. CI results are excluded.
