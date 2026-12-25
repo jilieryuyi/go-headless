@@ -20140,3 +20140,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Commit:** `26c6a74` (caller-owned nested resource-error snapshot isolation test).
 
 **Acceptance:** Mutating any returned `[]error` never mutates the Page/Frame's published snapshot, and Page.Close does not change the identity of any retained error value.
+
+## Stage 3262 — Preserve child Frame resource errors after iframe detach
+
+- [x] Add an integration regression to the existing `page_test.go` module test file.
+- [x] Navigate a child Frame to a document with a failed image request and capture its committed resource-error snapshot.
+- [x] Remove the iframe from its parent Document and assert the Frame is detached while `ResourceErrors()` still returns the exact committed error value.
+- [x] Verify the caller-held pre-detach snapshot remains unchanged.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression is committed as `265a5f9`. It exercises the public DOM removal path rather than directly mutating Frame internals. Runtime verification remains pending.
+
+**Acceptance:** Removing an iframe revokes its active browsing-context membership but does not erase the detached Frame handle's last committed resource-error snapshot.
