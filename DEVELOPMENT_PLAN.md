@@ -20073,10 +20073,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Commit a real child Document through `child.Navigate` before exercising the retained Frame handle.
 - [x] Isolate the Frame snapshot contract from child-document image discovery by seeding a wrapped diagnostic error into the committed child Frame state under `page.frameMu`; assert stable interface identity, original unwrap cause, and parent/Page isolation.
 - [x] Assert caller-owned slice mutation cannot alter the retained error and that iframe removal preserves the child Document and last committed diagnostic snapshot.
-- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the revised fixture; record the actual local result. Ignore CI.
+- [x] Verify the revised fixture with the full `go test ./... -json -timeout=300s` suite; user reports all tests pass. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). Two reported runs failed because the fixture's child image request never produced a child resource error, even after explicit child navigation. The revised regression no longer assumes child image discovery behavior: it commits the child Document, seeds a known wrapped error into the child's committed diagnostic state under the Frame-tree lock, and tests the snapshot/accessor/detachment contract directly. This keeps the regression deterministic and scoped to Frame snapshot lifecycle. The revised test is committed as `817e3ae` (with the deterministic child-document fixture correction); local execution is still required.
+**Status:** COMPLETED (100%). The regression commits a real child Document, then seeds a known wrapped diagnostic error into the child's committed state to isolate snapshot lifecycle from child image discovery. It verifies stable error interface identity, `errors.Is`/`errors.Unwrap`, caller-owned slice isolation, parent/Page separation, and retention of Document plus diagnostics after iframe removal. The user reports the full local Go test suite passes on the revised `main` checkout; this is a user-reported result, not a test run performed in this environment.
 
-**Commits:** `ccbc9e4` (initial detach assertions), `77bcdb2` (explicit child navigation attempt), `dc6e154` (isolate snapshot lifecycle from image discovery), `817e3ae` (serve the child document in the fixture).
+**Commits:** `ccbc9e4` (initial detach assertions), `77bcdb2` (explicit child navigation attempt), `dc6e154` (isolate snapshot lifecycle from image discovery), `817e3ae` (serve the child document in the fixture), `66c612b` (record fixture correction).
 
 **Acceptance:** A child Frame remains a stable handle to its last committed Document and resource-error snapshot after detachment; repeated reads preserve the published error interface value and caller-owned slice changes remain isolated.
+
+---
+
+## Stage 3258 — Preserve child resource-error snapshots when Page closes
+
+- [x] Extend the existing `TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot` in `page_test.go`; do not create a new test file.
+- [x] Make the stable child Document commit one non-fatal image-loading error before starting a blocked replacement navigation.
+- [x] Capture the committed child error interface value before Page.Close and assert the same value remains observable after Page.Close cancels the in-flight candidate.
+- [ ] Run the focused Page-close child-frame snapshot regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). This stage extends the existing Page.Close lifecycle regression so it checks the child Frame's resource-error snapshot as well as its Document and URL. The stable child page now references a missing image; the test captures the resulting committed error value and checks that closing the Page and canceling an uncommitted replacement navigation do not replace it. The code change is committed as `0261d5f`; local execution is still required.
+
+**Commit:** `0261d5f` (preserve child resource errors after Page.Close).
+
+**Acceptance:** Page.Close cancels pending child navigation and retires its Runtime without discarding or replacing the child's last committed Document, URL, or resource-error values.
