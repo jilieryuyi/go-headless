@@ -25094,3 +25094,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 100%. `computeNodeStyleCached` seeds authored candidates before expanding variable-backed shorthands, then routes each generated longhand through `applyCandidate` with the original priority metadata. Invalid substitutions generate `unset` longhand candidates with that same metadata, preventing an earlier/lower-priority declaration from reappearing. Existing tests include `TestCSSVarBackedShorthandPreservesCascadeMetadata`, `TestCSSVarBackedShorthandPreservesImportantPriority`, `TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder`, `TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition`, `TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth`, and additional box-model/border/overflow variants. No production change or duplicate regression was justified. The user reports the full local suite passes; this session did not execute Go tests locally.
 
 **Acceptance:** Variable-backed shorthand expansion retains original cascade priority for generated longhands, and invalid computed values do not expose declarations that lost during the cascade.
+
+
+## Stage 3618 — Cover stylesheet cache invalidation when link attributes are removed
+
+- [x] Trace the `RemoveAttribute` → `notifyChange` → `invalidateStylesheetForMutation` path for connected stylesheet links.
+- [x] Add a regression for removing `href` from a cached external stylesheet link.
+- [x] Add a regression for removing `rel` from a cached external stylesheet link.
+- [x] Assert computed styles no longer consume the stale cached rules and that parsed-rule, source, and base-URL cache entries are cleared.
+- [x] Keep coverage in the existing `css_test.go` module test file.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after this change when a local Go workspace is available.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING
+
+**Progress:** Implementation and regression authoring are complete. Commit `2b6e6006` adds `TestRemovingStylesheetLinkAttributesInvalidatesCachedResources`, covering both `href` and `rel` removal, computed-style fallback, and all three stylesheet cache maps. The implementation path already invalidates stylesheet resources through the connected-node mutation notification, so no production change was needed. The user's reported full-suite pass preceded this new test and is not counted as validation of this stage. This GitHub editing session has no local Go workspace; CI is intentionally excluded.
+
+**Acceptance:** Removing a stylesheet link's resource-defining attributes cannot leave parsed rules, source snapshots, or base-URL cache state available to subsequent computed-style collection.
