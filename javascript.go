@@ -72,6 +72,7 @@ func (n *runtimeJobNotifier) close() {
 // remains serialized by the caller. Resource workers must enqueue completion
 // work and let the navigation goroutine drain it.
 type browserEventLoop struct {
+	runtime *headlessjs.Runtime
 	tasks      []func(context.Context) error
 	timers     *browserTimerScheduler
 	microtasks []func(context.Context) error
@@ -271,6 +272,10 @@ func (l *browserEventLoop) close() {
 	}
 	l.microtasks = nil
 	l.runRuntimeJobs = nil
+	if l.runtime != nil {
+		l.runtime.SetJobQueueAfterJob(nil)
+		l.runtime = nil
+	}
 	if l.timers != nil { l.timers.pending = nil; l.timers = nil }
 	for i := range l.reportedErrors {
 		l.reportedErrors[i] = nil
@@ -616,6 +621,7 @@ func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
 // exceptions are reported independently and do not become Promise rejections.
 func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
+	loop.runtime = runtime
 	loop.runRuntimeJobs = runtime.RunJobs
 	runtime.SetJobQueueAfterJob(func() { _ = loop.flushScriptErrors() })
 	if loop.timers == nil { loop.timers = newBrowserTimerScheduler(nil) }
