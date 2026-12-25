@@ -22187,16 +22187,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** After a Promise panic, async completions retain phase priority while restored Promise work preserves FIFO order ahead of reentrant Promise submissions.
 
-## Stage 3424 — Drain reentrant async completions before entering the Promise phase
+## Stage 3424 — Preserve the initial async batch boundary before Promise jobs
 
 - [x] Add a regression where an async completion enqueues another async completion while Promise jobs are already pending.
-- [x] Verify both async completions run in FIFO order before any Promise reaction.
-- [x] Verify Promise jobs execute in FIFO order after the async queue reaches quiescence.
-- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
+- [x] Verify the initial detached async batch completes before the first Promise batch.
+- [x] Verify async work enqueued during that initial batch runs after the current Promise batch and before the next Promise batch.
+- [ ] Re-run the focused regression and full local Go test suite after correcting the expected phase order.
 
-**Progress:** 100%. Commit `6c7743a` adds `TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs`. It verifies that an async completion submitted by another async completion runs before pending Promise jobs, and that reentrant Promise work remains FIFO. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
+**Progress:** 75%. The initial test expectation incorrectly assumed reentrant async work interrupts the transition into the already-pending Promise batch. The user's failure report exposed the actual scheduler contract: RunJobs drains the detached async batch, executes the current detached Promise batch, then returns to async work before starting the next Promise batch. Commit `45d59e3` renames the regression to `TestRuntimeRunJobsDrainsInitialAsyncBatchBeforePromiseJobs` and corrects its expected order to `async-first, promise-first, async-reentrant, promise-reentrant`. This correction still requires local validation.
 
-**Acceptance:** RunJobs fully drains async completions, including reentrant async submissions, before executing pending Promise jobs.
+**Acceptance:** The initial detached async batch precedes Promise work; async work enqueued during that batch runs after the current Promise batch but before subsequent Promise batches.
 
 ## Stage 3425 — Preserve detached Promise batch boundaries when async work is enqueued
 
