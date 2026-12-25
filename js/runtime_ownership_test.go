@@ -2274,3 +2274,54 @@ func TestRuntimeAsyncPanicNilDoesNotRunNestedDrain(t *testing.T) {
 		t.Fatalf("post-panic result = %#v, want 42", got)
 	}
 }
+
+func TestRuntimePromisePanicNilDoesNotRunNestedDrain(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-panics")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-reentrant")
+		})
+		runtime.RunJobs()
+		panic(nil)
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-detached-tail")
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered == nil {
+		t.Fatal("RunJobs did not propagate panic(nil) from Promise job")
+	}
+	if len(order) != 1 || order[0] != "promise-panics" {
+		t.Fatalf("jobs executed before panic returned = %v, want [promise-panics]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{"promise-panics", "async-from-promise", "promise-detached-tail", "promise-reentrant"}
+	if len(order) != len(want) {
+		t.Fatalf("job order after panic(nil) recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order after panic(nil) recovery = %v, want %v", order, want)
+		}
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after panic(nil): %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-panic result = %#v, want 42", got)
+	}
+}
