@@ -19943,3 +19943,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes after adding the readiness barrier; no CI result was used.
 
 **Acceptance:** Every worker has entered the accessor path before shutdown starts, concurrent loops remain active during Page.Close, and the post-close assertions continue to verify retained snapshots and detachment.
+
+---
+
+## Stage 3248 — Verify defensive Page and Frame resource-error accessors
+
+- [x] Add coverage that mutating the returned Page.ResourceErrors slice does not alter the retained Page snapshot.
+- [x] Add equivalent coverage for child Frame.ResourceErrors and the main-frame delegation path.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `0e09988`. The accessors already return copied slices; this regression test locks in the ownership boundary for all three public call paths without implying that error values themselves are cloned. No local Go test execution was available in this turn.
+
+**Acceptance:** Callers can replace entries in returned resource-error slices without changing the Page or Frame retained collections; main-frame delegation preserves the same behavior.
