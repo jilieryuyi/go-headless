@@ -1092,6 +1092,54 @@ func TestBrowserEventLoopPreservesUnhandledRejectionQueuedDuringFallbackReporter
 	}
 }
 
+
+// Stage 3356: a fallback-queued rejection handled before the next flush is canceled.
+func TestBrowserEventLoopFallbackReporterCanCancelNewlyQueuedRejection(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	firstReason := runtime.ToValue("first")
+	secondReason := runtime.ToValue("second")
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{first: firstReason},
+		pendingPromiseRejectionOrder: []*js.Promise{first},
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+		fallbackCalls++
+		if rejection.Promise != first {
+			return
+		}
+		loop.trackPromiseRejection(second, js.PromiseRejectionReject)
+		if _, pending := loop.pendingPromiseRejections[second]; !pending || len(loop.pendingPromiseRejectionOrder) != 1 {
+			t.Fatal("fallback reporter failed to queue the second rejection")
+		}
+		loop.trackPromiseRejection(second, js.PromiseRejectionHandle)
+	}
+
+	loop.flushPromiseRejections()
+	if fallbackCalls != 1 || len(dispatched) != 1 || dispatched[0] != first {
+		t.Fatalf("first flush: fallback calls=%d, dispatched=%#v; want first only", fallbackCalls, dispatched)
+	}
+	if _, pending := loop.pendingPromiseRejections[second]; pending || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("handled fallback-queued rejection remained pending")
+	}
+
+	loop.flushPromiseRejections()
+	if fallbackCalls != 1 || len(dispatched) != 1 {
+		t.Fatalf("later flush dispatched canceled rejection: fallback calls=%d, dispatched=%#v", fallbackCalls, dispatched)
+	}
+}
+
 // Stage 3354: closing from the host fallback reporter stops handled dispatch.
 func TestBrowserEventLoopCloseDuringFallbackReporterStopsHandledDispatch(t *testing.T) {
 	runtime := js.New()
