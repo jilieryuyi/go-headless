@@ -1040,10 +1040,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the resource-retirement audit beyond direct subtree removal to RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
 - [x] Add table-driven regressions in the existing document_test.go; keep the cases grouped in one module test.
 - [x] Verify image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL entries are all released for removed descendants.
-- [x] User reports go test ./... -json -timeout=300s passing after the regression commit.
+- [x] Add table-driven regressions in the existing document_test.go for RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
+- [x] Ensure image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL resources are attached to nodes actually removed by each operation.
+- [ ] Re-run focused and full local Go tests against the corrected regression.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+**Status:** IN PROGRESS — TEST FIX COMMITTED, VALIDATION PENDING
 
-**Progress:** Stage 3637 fixed the shared subtree invalidation helper and covered Element.Remove. The follow-up regression exercises the other public DOM mutation paths that remove descendants: direct RemoveChild, replacement through ReplaceChild, and bulk child replacement through SetTextContent and SetInnerHTML. Each subtest seeds all resource maps on the affected subtree and asserts that no stale entries remain. The test is appended to the existing document_test.go; no new test file or production code change was needed because all four paths already call invalidateResourcesInSubtree. The user subsequently reports go test ./... -json -timeout=300s passing, so this stage is accepted as validated by user-reported local testing. CI is excluded.
+**Progress:** The reported failure was caused by the test fixture, not the resource invalidation implementation. It registered the background-image resource on the container element itself, then expected SetTextContent and SetInnerHTML to delete it even though those operations retain the container and replace only its children. The fixture now registers the background-image resource on the descendant image element, which is removed in all four mutation cases. This preserves the intended assertion without changing production semantics. Commit b034b6b contains the correction. The latest reported full-suite result includes the fixture defect, so it cannot validate the corrected test. CI is excluded.
 
 **Acceptance:** Every supported DOM mutation path that removes a subtree invalidates cached image and stylesheet resources for removed descendants, without leaving stale resource-map entries.
