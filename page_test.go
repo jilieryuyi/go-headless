@@ -32736,14 +32736,14 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertTransportFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
+	assertTransportFailure := func(name, documentPath, loadDescription string, resources []*ResourceResponse, resourceErrors []error) {
 		t.Helper()
 		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
 			t.Fatalf("%s resource errors = %v, want one image transport error", name, resourceErrors)
 		}
-		if !strings.Contains(resourceErrors[0].Error(), "load image") ||
+		if !strings.Contains(resourceErrors[0].Error(), loadDescription) ||
 			!strings.Contains(resourceErrors[0].Error(), "/disconnected-image.png") {
-			t.Fatalf("%s resource error = %v, want transport failure for /disconnected-image.png", name, resourceErrors[0])
+			t.Fatalf("%s resource error = %v, want %s transport failure for /disconnected-image.png", name, resourceErrors[0], loadDescription)
 		}
 		if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil ||
 			resources[0].Request.URL.Path != documentPath {
@@ -32754,7 +32754,7 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
 		t.Fatalf("Page navigation with disconnected image request: %v", err)
 	}
-	assertTransportFailure("Page", "/page", page.Resources(), page.ResourceErrors())
+	assertTransportFailure("Page", "/page", "load image", page.Resources(), page.ResourceErrors())
 
 	iframe, err := page.Document().CreateElement("iframe")
 	if err != nil {
@@ -32771,7 +32771,7 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Frame navigation with disconnected image request: %v", err)
 	}
-	assertTransportFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
+	assertTransportFailure("child Frame", "/child", "load child frame image", child.Resources(), child.ResourceErrors())
 }
 
 
