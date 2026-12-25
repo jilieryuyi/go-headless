@@ -1267,6 +1267,7 @@ func (r *resourceBodyDataAndEOF) Close() error { return nil }
 
 type resourceBodyReadError struct {
 	done bool
+	closed bool
 }
 
 func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
@@ -1277,7 +1278,7 @@ func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
 	return copy(buffer, []byte("partial")), errors.New("injected response-body read failure")
 }
 
-func (r *resourceBodyReadError) Close() error { return nil }
+func (r *resourceBodyReadError) Close() error { r.closed = true; return nil }
 
 type cancelOnBodyReadError struct {
 	cancel context.CancelFunc
@@ -1408,12 +1409,13 @@ func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	body := &resourceBodyReadError{}
 	loader := &HTTPResourceLoader{Client: &http.Client{
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Header: make(http.Header),
-				Body: &resourceBodyReadError{},
+				Body: body,
 				Request: request,
 			}, nil
 		}),
@@ -1425,6 +1427,9 @@ func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 	}, 16, resourceClass)
 	if fetchErr == nil || !strings.Contains(fetchErr.Error(), "injected response-body read failure") {
 		t.Fatalf("fetch error = %v, want injected body read failure", fetchErr)
+	}
+	if !body.closed {
+		t.Error("HTTP response body was not closed after a read failure")
 	}
 	const consumed = int64(len("partial"))
 	if got := resourceClass.Used(); got != consumed {

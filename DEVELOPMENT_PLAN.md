@@ -23815,10 +23815,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a deterministic response body reader that returns `0, nil`.
 - [x] Assert Fetch returns `io.ErrNoProgress`, publishes no partial response, and leaves child and navigation budgets unchanged.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on commit `415b1f9`.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. The production read loop already rejects a body reader that returns no bytes and no error, preventing an unbounded read loop. This regression protects that failure behavior and confirms it cannot publish a response or consume resource budget. Production code is unchanged. The user reports the full Go suite passes on commit `415b1f9`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** Fetch must return an error matching `io.ErrNoProgress`, return a nil response, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3534 — Verify response bodies close after read failures
+
+- [x] Review HTTPResourceLoader's response-body lifetime and existing partial-read failure coverage.
+- [x] Extend the deterministic partial-read-error body to record whether Close was called.
+- [x] Assert Fetch closes the response body on the read-error path while preserving accounting for bytes already consumed at child and navigation levels.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. The production read loop already rejects a body reader that returns no bytes and no error, preventing an unbounded read loop. This regression protects that failure behavior and confirms it cannot publish a response or consume resource budget. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. Fetch already defers closing the response body after a successful HTTP round trip, including when body reading fails. The existing partial-read test checked the returned error and budget accounting but did not protect resource cleanup. This change adds a close assertion without altering production behavior. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** Fetch must return an error matching `io.ErrNoProgress`, return a nil response, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A body that returns partial data and then a non-EOF read error must be closed before Fetch returns; the fetch must still report the read error and retain exact partial-byte accounting at the resource-class and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
