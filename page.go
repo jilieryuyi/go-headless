@@ -1475,6 +1475,35 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 	retained := make(map[*Frame]struct{}, len(existing))
 	childrenByParent := make(map[*Frame][]*Frame)
 	visited := make(map[*Frame]struct{})
+
+	// A child Frame can also own descendant iframe elements that live in an
+	// ancestor browsing context's Document (for example, DOM descendants of
+	// the iframe owner element). Reconciling the child's own Document must not
+	// retire or replace those ancestor-Document-owned branches. Preserve those
+	// branches as-is; their owning Document's reconciliation pass remains
+	// responsible for their lifecycle.
+	var preserveAncestorOwnedBranch func(*Frame)
+	preserveAncestorOwnedBranch = func(frame *Frame) {
+		if frame == nil {
+			return
+		}
+		if _, ok := retained[frame]; ok {
+			return
+		}
+		retained[frame] = struct{}{}
+		childrenByParent[frame] = append(childrenByParent[frame], frame.children...)
+		for _, child := range frame.children {
+			preserveAncestorOwnedBranch(child)
+		}
+	}
+	for _, child := range root.children {
+		if child != nil && child.ownerElement != nil &&
+			child.ownerElement.document != nil && child.ownerElement.document != rootDocument {
+			preserveAncestorOwnedBranch(child)
+			childrenByParent[root] = append(childrenByParent[root], child)
+		}
+	}
+
 	var reconcile func(*Frame, *Document)
 	reconcile = func(frame *Frame, frameDocument *Document) {
 		if frame == nil || frameDocument == nil {
