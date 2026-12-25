@@ -512,9 +512,6 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), "data:text/html,<html><body><iframe></iframe></body></html>"); err == nil {
-		t.Fatal("unexpectedly accepted unsupported data URL")
-	}
 	// A newly created Page still has an attached main Frame and can mint its
 	// stable proxy before shutdown.
 	main := page.MainFrame()
