@@ -925,6 +925,73 @@ func TestBrowserEventLoopHandlesCurrentRejectionDuringDispatch(t *testing.T) {
 }
 
 
+
+// Stage 3352: handling the current and another reported Promise during the
+// same unhandledrejection callback preserves tracker order after the batch.
+func TestBrowserEventLoopPreservesMixedHandledTransitionsDuringUnhandledDispatch(t *testing.T) {
+	runtime := js.New()
+	current, _, _ := runtime.NewPromise()
+	other, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			current: runtime.ToValue("current"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{current},
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			other: runtime.ToValue("other"),
+		},
+	}
+
+	var events []string
+	var handledOrder []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		switch event {
+		case "unhandledrejection":
+			if rejection.Promise != current {
+				t.Fatal("unhandledrejection dispatched for an unexpected Promise")
+			}
+			// The other Promise's transition precedes the current Promise's
+			// transition, even though the current Promise is being dispatched.
+			loop.trackPromiseRejection(other, js.PromiseRejectionHandle)
+			loop.trackPromiseRejection(current, js.PromiseRejectionHandle)
+			return true
+		case "rejectionhandled":
+			handledOrder = append(handledOrder, rejection.Promise)
+			return false
+		default:
+			t.Fatalf("unexpected rejection event %q", event)
+			return false
+		}
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(events) != 3 || events[0] != "unhandledrejection" ||
+		events[1] != "rejectionhandled" || events[2] != "rejectionhandled" {
+		t.Fatalf("rejection event order = %#v, want unhandledrejection then two rejectionhandled events", events)
+	}
+	if len(handledOrder) != 2 || handledOrder[0] != other || handledOrder[1] != current {
+		t.Fatalf("handled notification order = %#v, want other then current by tracker order", handledOrder)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after both Promises are handled", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handled notifications remained queued after the same flush")
+	}
+	if len(loop.handledPromiseRejections) != 2 ||
+		loop.handledPromiseRejections[0].Promise != other ||
+		loop.handledPromiseRejections[1].Promise != current {
+		t.Fatal("handled rejection history did not preserve tracker transition order")
+	}
+
+	loop.flushPromiseRejections()
+	if len(events) != 3 {
+		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
+	}
+}
+
 // Stage 3350: handled transitions created during unhandled dispatch are
 // delivered only after the detached unhandled batch has completed.
 func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(t *testing.T) {
