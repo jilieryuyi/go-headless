@@ -750,8 +750,10 @@ func (f *Frame) Document() *Document {
 	return f.document
 }
 
-// Resources returns the resources successfully loaded by this frame's
-// most recently committed navigation. The returned slice is a snapshot.
+// Resources returns a copy of the slice of resources successfully loaded by
+// this frame's most recently committed navigation. The ResourceResponse pointers
+// are shared; callers must treat the responses and their referenced data as
+// read-only.
 func (f *Frame) Resources() []*ResourceResponse {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.Resources() }
@@ -3042,8 +3044,10 @@ func (p *Page) ResponseHeaders() http.Header {
 
 // ResourceErrors returns a snapshot of non-fatal subresource loading errors
 // from the active page's most recent successful navigation.
-// Resources returns a snapshot of resources successfully loaded by the
-// most recently committed main-frame navigation.
+// Resources returns a copy of the slice of resources successfully loaded by
+// the most recently committed main-frame navigation. The ResourceResponse
+// pointers are shared; callers must treat the responses and their referenced
+// data as read-only.
 func (p *Page) Resources() []*ResourceResponse {
 	if p == nil { return nil }
 	p.jsMu.Lock()
