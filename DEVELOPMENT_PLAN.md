@@ -23152,10 +23152,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the first queued completion's discard callback panic.
 - [x] Verify a subsequent queued completion is still discarded and the owner exits only after that drain completes.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Extended `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` so that, after the in-flight apply and discard callbacks panic, the first queued discard callback also panics and a second queued completion must nevertheless be discarded. This exercises panic containment at both the in-flight and queued-drain layers. Test change committed to `main` as `432daa1`. The latest change has not yet been run locally; no CI result is used.
+**Progress:** 90%. Extended `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` so that, after the in-flight apply and discard callbacks panic, the first queued discard callback also panics and a second queued completion must nevertheless be discarded. This exercises panic containment at both the in-flight and queued-drain layers. Test change committed to `main` as `432daa1`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** A panic from an in-flight discard and a later queued discard cannot abort parent-cancellation queue draining; every queued discard runs once and the owner exits only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
