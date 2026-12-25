@@ -4469,6 +4469,50 @@ func TestQueueMicrotaskPreservesFIFOWithPromiseReactions(t *testing.T) {
 }
 
 
+// Stage 3597: closing the EventLoop from a Window error listener retires
+// the Runtime completion hook and prevents later queued queueMicrotask jobs.
+func TestQueueMicrotaskErrorListenerCloseStopsRemainingJobs(t *testing.T) {
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if err := runtime.Set("closeEventLoop", func() { loop.close() }); err != nil {
+		t.Fatalf("install EventLoop close callback: %v", err)
+	}
+
+	if _, err := runtime.RunString(`
+		globalThis.followingMicrotaskRanAfterClose = false;
+		window.addEventListener("error", event => {
+			event.preventDefault();
+			closeEventLoop();
+		});
+		queueMicrotask(() => { throw new Error("close during error dispatch") });
+		queueMicrotask(() => { followingMicrotaskRanAfterClose = true });
+	`); err != nil {
+		t.Fatalf("run script and drain Runtime jobs: %v", err)
+	}
+	if !loop.closed {
+		t.Fatal("Window error listener did not close the EventLoop")
+	}
+	if runtime.Get("followingMicrotaskRanAfterClose").ToBoolean() {
+		t.Fatal("a queued queueMicrotask callback ran after EventLoop close")
+	}
+	if loop.runtime != nil || loop.runRuntimeJobs != nil || loop.dispatchScriptError != nil {
+		t.Fatal("closed EventLoop retained Runtime or script-error callbacks")
+	}
+}
+
 // Stage 3594: Window error listeners may enqueue microtasks without
 // disturbing the FIFO order of jobs already queued at the checkpoint.
 func TestQueueMicrotaskErrorListenerEnqueuesMicrotaskAfterExistingJobs(t *testing.T) {
