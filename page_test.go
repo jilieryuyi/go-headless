@@ -525,6 +525,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	proxy := main.WindowProxy()
 	if proxy == nil { t.Fatal("active main Frame did not return a WindowProxy") }
 	if proxy.Closed() { t.Fatal("main Frame WindowProxy was already closed") }
+	if got := proxy.URL(); got != server.URL {
+		t.Fatalf("active WindowProxy URL = %q, want %q", got, server.URL)
+	}
 	if !proxy.SameOrigin(proxy) { t.Fatal("active main Frame WindowProxy was not same-origin with itself") }
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
 		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
@@ -545,6 +548,12 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
+	if got := proxy.URL(); got != "" {
+		t.Fatalf("closed Page WindowProxy URL = %q, want empty", got)
+	}
+	if err := proxy.Navigate(context.Background(), server.URL); err == nil {
+		t.Fatal("closed Page WindowProxy unexpectedly started navigation")
+	}
 	if got := main.WindowProxy(); got != nil {
 		t.Fatal("closed Page returned a WindowProxy for its stable main Frame handle")
 	}
