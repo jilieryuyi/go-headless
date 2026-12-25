@@ -23032,10 +23032,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Start 16 concurrent explicit close callers and verify none returns while cleanup is blocked.
 - [x] Release the cleanup callback, allow its panic to be contained, and assert all close callers return.
 - [x] Assert cleanup executes exactly once after all concurrent close calls complete.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against this commit.
+- [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports the complete suite passes on the revision containing the close-attribution assertion.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 70%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. The test composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. It now waits for the explicit-close stop signal (rather than relying only on goroutine start notifications), asserts the first explicit close caller is visible through `closedError()` while cleanup is still blocked (and preserves `errors.Is` compatibility), then verifies close does not return before cleanup finishes; cleanup remains exactly once. The user reports `go test ./... -json -timeout=300s` passes on the revision preceding this additional caller-attribution assertion; this newest assertion still requires local validation. The user reported that the full suite passed before this regression was added; validation of the new test is pending. No CI result is used.
-
-**Acceptance:** Concurrent explicit close callers all wait for parent-cancellation cleanup to finish even when cleanup panics; cleanup executes once, the owner terminates, and the focused and full local test suites pass. CI results are excluded.
+**Progress:** 85%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. It composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. The test waits for the explicit-close stop signal, verifies `closedError()` exposes the first explicit close caller while cleanup remains blocked and preserves `errors.Is(err, errPageRuntimeOwnerClosed)`, then verifies no close caller returns before cleanup finishes, all callers return afterward, and cleanup runs exactly once. The user now confirms the full local Go suite passes on the revision containing this assertion. Only the focused 100-run stress repetition remains outstanding; local execution is not available through the repository editing interface. No CI result is used.
+ 
+**Acceptance:** Concurrent explicit close callers all wait for parent-cancellation cleanup to finish even when cleanup panics; cleanup executes once, the owner terminates, the focused regression is stable under 100 repeated runs, and the full local Go suite passes. CI results are excluded.
