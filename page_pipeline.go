@@ -3259,6 +3259,26 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				}
 				result.Scripts = append(result.Scripts, record)
 				order++
+			case "audio", "video":
+				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
+					if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
+						result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: tag, Order: order, node: node})
+						order++
+					}
+				}
+			case "track":
+				parentTag := ""
+				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+					parentTag = strings.ToLower(node.Parent.Data)
+				}
+				if parentTag == "audio" || parentTag == "video" {
+					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
+						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
+							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: "track", Order: order, node: node})
+							order++
+						}
+					}
+				}
 			case "img":
 				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 					if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
