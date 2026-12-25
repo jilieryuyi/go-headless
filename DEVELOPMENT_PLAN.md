@@ -24419,11 +24419,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert the candidate navigation fails and the previously committed Document, URL, and parser session remain unchanged.
 - [x] Reconcile afterward and verify the retained child Frame becomes detached.
 - [ ] Run `go test ./... -run '^TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the in-flight commit regression.
+- [x] Run `go test ./... -json -timeout=300s` after adding the in-flight commit regression; the user reports all tests passed.
 - [ ] Run focused child navigation/owner-removal tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED VALIDATION PENDING
+
+**Progress:** 85%. Commit `fcb82a25ece11978589df26590e36b5fa58dd603` adds `TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution` to the existing `page_test.go`. It holds a candidate after network fetch and during script execution, removes its iframe owner while preserving the cached Frame-tree entry, then verifies the commit callback rejects the candidate and preserves the last committed child browsing context. The user reports `go test ./... -json -timeout=300s` passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** An in-flight child navigation cannot commit after its iframe owner has left the parent Document, even when the Frame tree has not yet reconciled and a parser executor returns successfully after delayed execution.
+
+
+## Stage 3573 — Report nested Frames detached when any ancestor iframe owner leaves the DOM
+
+- [x] Reuse the existing live owner-chain invariant in `Frame.IsDetached` instead of checking only the target Frame's immediate owner node.
+- [x] Preserve historical tree-membership behavior for synthetic child Frames that have no iframe owner.
+- [x] Add `TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation` to the existing `page_test.go`, keeping the cached nested Frame tree intact while checking immediate detached state.
+- [ ] Run `go test ./... -run '^TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after the Stage 3573 production and regression changes.
+- [ ] Run focused nested Frame lifecycle tests with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `fcb82a25ece11978589df26590e36b5fa58dd603` adds `TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution` to the existing `page_test.go`. It holds a candidate after network fetch and during script execution, removes its iframe owner while preserving the cached Frame-tree entry, then verifies the commit callback rejects the candidate and preserves the last committed child browsing context. Stage 3571's full-suite pass was reported before this new regression; it does not validate Stage 3572. No local execution is claimed. CI results are excluded.
+**Progress:** 80%. Commit `38db18341dc0d2fbb9a04d8435721d4f1aec26c5` updates `Frame.IsDetached` to validate the complete live iframe owner chain. Commit `8481b0cebff6e65e730aa2164334f86317899939` adds the nested-owner-removal regression to the existing module test file. The test removes an ancestor iframe while deliberately deferring mutation-observer reconciliation, confirms both the ancestor and descendant remain in the cached tree, and requires both retained handles to report detached immediately. The new code has not yet been locally tested in this execution environment; the user's preceding full-suite pass applies to Stage 3572, not this change. CI results are excluded.
 
-**Acceptance:** An in-flight child navigation cannot commit after its iframe owner has left the parent Document, even when the Frame tree has not yet reconciled and a parser executor returns successfully after delayed execution.
+**Acceptance:** Every owner-backed Frame reports detached as soon as any iframe owner in its active ancestry leaves its owning Document, even before cached Frame-tree reconciliation. Connected nested Frames and ownerless synthetic Frames retain their existing behavior.
