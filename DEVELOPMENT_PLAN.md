@@ -25045,3 +25045,22 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 100%. Frame reconciliation is serialized with Page.Close using navigation.mu -> frameMu, and child-document reconciliation additionally verifies the root is still attached and still owns the exact Document being reconciled. The reconciliation algorithm preserves iframe Frame identity for retained owner nodes, protects descendants owned by ancestor Documents while reconciling nested child Documents, and marks only branches absent from the final tree as detached. Child resource snapshot publication checks Page openness, active tree membership and owner chain, exact Document identity, and parser-session identity under the frame-tree lock. Existing tests cover structural detach and observer disconnection, late publication rejection after detach/close, nested ancestor replacement, and concurrent resource snapshot readers during commits. No production change was justified. The user reports go test ./... -json -timeout=300s passes on the current main commit; this is user-provided validation, not independently executed here. CI results are excluded.
 
 **Acceptance:** Reconciliation cannot resurrect stale Documents or retire retained ancestor-owned branches, and asynchronous child resource completion cannot mutate a snapshot after its Frame/document/session ownership has ended.
+
+
+## Stage 3615 — Release stylesheet resource caches when DOM subtrees are replaced or detached
+
+- [x] Trace stylesheet cache ownership for inline `style` and external `link` nodes across subtree removal and replacement.
+- [x] Invalidate descendant stylesheet resources before `SetTextContent` and `SetInnerHTML` detach their existing child subtrees.
+- [x] Cover cache release for `Remove`, `RemoveChild`, and `ReplaceChild` paths in the existing `css_test.go` module test file.
+- [x] Cover detached-subtree reinsertion: inline stylesheets must be reparsed from their current text, while detached external stylesheet snapshots must not be reused.
+- [x] Verify cleanup includes parsed stylesheet entries, external stylesheet source entries, and stylesheet base-URL entries.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the checkout containing these changes. This is user-provided local validation, not an independent run in this GitHub editing session. Ignore CI results.
+- [ ] Optional follow-up: run the focused stylesheet cache lifecycle group repeatedly and with the race detector when a local Go workspace is available.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — FULL SUITE PASS REPORTED BY USER
+
+**Progress:** 100% for the functional acceptance criteria; optional stress/race follow-up remains. The production fix in `document.go` clears stylesheet-resource ownership for each old child subtree before `SetTextContent` or `SetInnerHTML` removes it. Regression coverage in the existing `css_test.go` now exercises direct subtree removal, `RemoveChild`, `ReplaceChild`, replacement through both content setters, and reinsertion of detached inline/external stylesheet subtrees. Reinsertion confirms that changed inline text is parsed afresh and that detached external stylesheet cache entries are not resurrected. No new test file was created. The user reports the complete local Go test suite passes after these changes; this is not represented as an independently executed test in this GitHub editing session. CI results are excluded.
+
+**Implementation commits:** `b76c6cc` (subtree replacement cache invalidation), `bda6a76`, `024092f`, `da1da08`, `2586ab3`, `6c6870e` (module regression coverage).
+
+**Acceptance:** Removing or replacing a DOM subtree releases all stylesheet cache state owned by descendant stylesheet nodes; reinserting the detached subtree cannot reuse stale parsed/source/base-URL cache entries.
