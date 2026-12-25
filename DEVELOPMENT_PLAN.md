@@ -8675,21 +8675,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
 - [x] User initially reported `go test ./... -json -timeout=300s` passing after this regression was added; a later local compile report exposed a duplicate `package` declaration in the file, so that earlier pass did not validate the malformed current tree.
 - [x] Remove the accidentally appended second copy of `page_test.go`, retaining the complete newer copy (including the redirected nested parser-blocking script regression) with exactly one package declaration.
-- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after the duplicate-content correction; record only confirmed local results and ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the duplicate-content correction and checkout reconciliation; record this as user-reported local validation and ignore CI.
 
 **Progress:** 90%. The duplicate package/file content is corrected and committed; compilation and full-suite validation after the correction remain pending.
 
 
 ## Stage 3067 — Repeat the nested Frame cancellation regressions under stress (2026-12-25)
 
-- [ ] Run the Stage 3064 main-Frame replacement redirected nested image regression repeatedly.
-- [ ] Run the Stage 3066 Page.Close redirected nested parser-blocking script regression repeatedly.
-- [ ] Repeat the existing nested stylesheet-import and parser-blocking-script cancellation tests for child-Frame and main-Frame replacement; keep the related cases grouped in `page_test.go`.
-- [ ] Check each run for request cancellation, navigation completion, committed snapshot preservation, Runtime retirement, and Frame detachment; investigate any intermittent failure before adding further coverage.
-- [ ] After any code or test changes, run `go test ./... -json -timeout=300s` and record the local result. Ignore CI.
+- [ ] Repeat the main-Frame replacement redirected nested image case: `TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest`.
+- [ ] Repeat the Page.Close redirected nested parser-blocking script case: `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest`.
+- [ ] Repeat the nested stylesheet-import and parser-blocking-script cases for both child-Frame replacement and main-Frame replacement: `TestChildFrameReplacementCancelsNestedDescendantStylesheetImport`, `TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport`, `TestChildFrameReplacementCancelsNestedDescendantParserBlockingScriptRequest`, and `TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest`.
+- [ ] Run the focused cluster repeatedly (suggested local command: `go test . -run '^(TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest|TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest|TestChildFrameReplacementCancelsNestedDescendantStylesheetImport|TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport|TestChildFrameReplacementCancelsNestedDescendantParserBlockingScriptRequest|TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest)$' -count=25 -timeout=300s`); inspect any intermittent failure before changing implementation.
+- [ ] After any resulting code/test change, run `go test ./... -json -timeout=300s` and record the local result. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the corrected current `main`; this full-suite checkpoint does not substitute for the focused repeated run.
 
-**Progress:** 0%. This stage consolidates timing-sensitive validation across the nested Frame cancellation cases; no additional production change is planned unless stress execution exposes a defect.
-
+**Progress:** 25%. The corrected source passes the user-reported full suite; focused repetition remains unverified.
 ## Stage 3068 — Repair duplicated page_test.go package content (2026-12-25)
 
 - [x] Trace the reported compiler error at the second `package goheadless` declaration in `page_test.go` to an accidentally appended second full-file copy.
@@ -8701,4 +8701,4 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The duplicate package content is repaired and committed, the current `main` source has one package declaration, and the user confirms the full test suite passes. Repeated focused stress validation remains tracked in Stage 3067.
 
 - [x] Re-check the current `main` branch after the repeated compiler report: `page_test.go` now has exactly one `package goheadless` declaration (line 1); line 24147 is the `TestPageCloseCancelsNestedFrameParserBlockingScriptRequest` function declaration, not a package declaration.
-- [ ] Reconcile the user's local checkout with current `main` (`7725e48` / file blob `d43e0cd`) and rerun the full test command; if the same diagnostic persists, capture the exact local `git rev-parse HEAD` and `page_test.go` lines 24140–24152 to identify a stale checkout or different worktree.
+- [x] User's passing full-suite report after the repair confirms the local checkout was reconciled sufficiently to compile and test the corrected source.
