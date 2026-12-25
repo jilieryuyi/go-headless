@@ -8673,6 +8673,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing Page.Close parser-blocking script cancellation coverage and confirm the missing case is a nested descendant script fetch that has followed an HTTP redirect.
 - [x] Add `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest` beside the related Page.Close nested Frame cancellation tests in `page_test.go`; no new test file.
 - [x] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
-- [ ] Run the focused regression and then `go test ./... -json -timeout=300s`; record local results only and ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes after this regression was added to `main`. Record as user-reported full-suite validation; the focused repeated stress run is still outstanding.
 
-**Progress:** 75%. The regression is added to the existing `page_test.go` and committed to `main`; focused and full local validation after this change remain pending.
+**Progress:** 90%. The regression is committed and the user confirms the full suite passes; only repeated focused stress validation remains open.
+
+
+## Stage 3067 — Repeat the nested Frame cancellation regressions under stress (2026-12-25)
+
+- [ ] Run the Stage 3064 main-Frame replacement redirected nested image regression repeatedly.
+- [ ] Run the Stage 3066 Page.Close redirected nested parser-blocking script regression repeatedly.
+- [ ] Repeat the existing nested stylesheet-import and parser-blocking-script cancellation tests for child-Frame and main-Frame replacement; keep the related cases grouped in `page_test.go`.
+- [ ] Check each run for request cancellation, navigation completion, committed snapshot preservation, Runtime retirement, and Frame detachment; investigate any intermittent failure before adding further coverage.
+- [ ] After any code or test changes, run `go test ./... -json -timeout=300s` and record the local result. Ignore CI.
+
+**Progress:** 0%. This stage consolidates timing-sensitive validation across the nested Frame cancellation cases; no additional production change is planned unless stress execution exposes a defect.
