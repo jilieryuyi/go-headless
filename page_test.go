@@ -10405,6 +10405,41 @@ func TestPageEvalDocumentMethodsRequireArguments(t *testing.T) {
 	if changes != 0 { t.Fatalf("detached createElement emitted %d changes, want 0", changes) }
 }
 
+// Stage 823a: Document string arguments use ECMAScript DOMString conversion.
+func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><head><title>initial</title></head><body><div id="target"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const asString = { toString() { return "target"; } };
+		const tagName = { toString() { return "section"; } };
+		const titleValue = { toString() { return "converted title"; } };
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		const found = document.getElementById(asString);
+		const created = document.createElement(tagName);
+		document.title = titleValue;
+		return found !== null && created.tagName === "SECTION" &&
+			document.title === "converted title" &&
+			expectTypeError(() => document.createElement(Symbol("section"))) &&
+			expectTypeError(() => document.getElementById(Symbol("target"))) &&
+			expectTypeError(() => document.querySelector(Symbol("#target")));
+	})()`)
+	if err != nil { t.Fatalf("Eval Document DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("Document DOMString conversion result = %#v, want true", value) }
+	if got := page.Document().Title(); got != "converted title" { t.Fatalf("Document.title = %q, want converted title", got) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
