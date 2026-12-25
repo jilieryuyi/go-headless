@@ -28401,3 +28401,85 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapsho
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
+
+
+// Stage 3081: Page.Close must cancel a redirected CSS background image
+// during main Frame navigation without replacing its committed snapshot.
+func TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapshot(t *testing.T) {
+	imageStarted := make(chan struct{})
+	imageCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title><script>window.stableMain = true;</script></head><body>stable</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/candidate.css'></head><body>candidate</body></html>")
+		case "/candidate.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/redirect-background.png'); }")
+		case "/redirect-background.png":
+			http.Redirect(w, r, "/blocked-background-target.png", http.StatusFound)
+		case "/blocked-background-target.png":
+			close(imageStarted)
+			<-r.Context().Done()
+			close(imageCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	mainFrame := page.MainFrame()
+	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable main Frame Navigate: %v", err)
+	}
+	stableDocument, stableURL := page.Document(), page.URL()
+	page.ownerMu.Lock()
+	stableOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if stableDocument == nil || stableOwner == nil {
+		t.Fatal("Page did not retain its committed Document and Runtime owner")
+	}
+	ownerDone := stableOwner.done
+
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- mainFrame.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not reach the redirected CSS background image")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected main Frame CSS background image fetch: %v", err)
+	}
+	select {
+	case <-imageCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the redirected main Frame CSS background image")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its CSS background image") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame navigation did not return after CSS background image cancellation")
+	}
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Fatal("canceled CSS background image navigation replaced the committed Page snapshot")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the main Frame's committed Runtime")
+	}
+	page.ownerMu.Lock()
+	remainingOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingOwner != nil {
+		t.Fatal("closed Page retained its previous Runtime owner")
+	}
+}
