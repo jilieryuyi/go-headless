@@ -16479,7 +16479,7 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 		X: ecdsaX,
 		Y: ecdsaY,
 	}
-	ed25519Key := ed25519.PublicKey([]byte{1, 2, 3, 4, 5})
+	ed25519Key := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{1}, ed25519.SeedSize)).Public().(ed25519.PublicKey)
 	rsaKey := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
 	cases := []struct {
 		name string
@@ -16518,11 +16518,12 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 				}
 			case ed25519.PublicKey:
 				got, ok := cloned.PublicKey.(ed25519.PublicKey)
-				if !ok || len(got) == 0 || &got[0] == &source[0] {
+				if !ok || len(got) != ed25519.PublicKeySize || &got[0] == &source[0] {
 					t.Fatalf("Ed25519 key was not detached: %#v", cloned.PublicKey)
 				}
+				originalFirstByte := source[0]
 				source[0] = 99
-				if got[0] != 1 {
+				if got[0] != originalFirstByte {
 					t.Fatalf("cloned Ed25519 key changed after source mutation: %v", got)
 				}
 			default:
