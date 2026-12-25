@@ -16833,7 +16833,9 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 		case "/parent":
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 		case "/child":
-			_, _ = w.Write([]byte("<html><body><script>globalThis.candidateScriptRan = true</script></body></html>"))
+			_, _ = w.Write([]byte(`<html><body><img src="/stable-missing.png"><script>globalThis.candidateScriptRan = true</script></body></html>`))
+		case "/stable-missing.png":
+			http.NotFound(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -16855,6 +16857,11 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 	child := page.MainFrame().Children()[0]
 	initialDocument := child.Document()
 	initialURL := child.URL()
+	initialErrors := child.ResourceErrors()
+	if len(initialErrors) != 1 || initialErrors[0] == nil {
+		t.Fatalf("initial child resource errors = %v, want one missing-image error", initialErrors)
+	}
+	initialError := initialErrors[0]
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		enterOnce.Do(func() { close(scriptEntered) })
 		select {
@@ -16916,6 +16923,12 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 	}
 	if child.Document() != initialDocument || child.URL() != initialURL {
 		t.Fatal("child candidate changed the active Frame document or URL after Page.Close")
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != initialError {
+		t.Fatalf("Page.Close changed committed child resource errors: got %v, want retained error %v", got, initialError)
+	}
+	if len(initialErrors) != 1 || initialErrors[0] != initialError {
+		t.Fatalf("caller-held child resource-error snapshot changed after Page.Close: %v", initialErrors)
 	}
 	if !child.IsDetached() {
 		t.Fatal("child Frame remained attached after Page.Close")
