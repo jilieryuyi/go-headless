@@ -16655,6 +16655,101 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 }
 
+
+// TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement verifies that
+// repeated Close callers join the first teardown until nested Frame Runtime
+// owners have actually exited.
+func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	childSession := child.parserSession
+	if childSession == nil || childSession.owner == nil {
+		t.Fatal("child frame has no committed Runtime owner")
+	}
+	childOwnerDone := childSession.owner.done
+
+	// Page.Close must acquire this lock before retiring the child's Runtime.
+	// Holding it creates a deterministic teardown boundary without a test hook.
+	child.navigation.mu.Lock()
+	firstClose := make(chan error, 1)
+	go func() { firstClose <- page.Close() }()
+
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		page.navigation.mu.Lock()
+		closed := page.closed
+		page.navigation.mu.Unlock()
+		if closed {
+			break
+		}
+		if time.Now().After(deadline) {
+			child.navigation.mu.Unlock()
+			t.Fatal("first Page.Close did not publish its closed state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	secondClose := make(chan error, 1)
+	go func() { secondClose <- page.Close() }()
+	select {
+	case err := <-secondClose:
+		child.navigation.mu.Unlock()
+		t.Fatalf("concurrent Page.Close returned before nested Runtime retirement: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	select {
+	case <-childOwnerDone:
+		child.navigation.mu.Unlock()
+		t.Fatal("child Runtime exited before its navigation teardown lock was released")
+	default:
+	}
+
+	child.navigation.mu.Unlock()
+	for name, result := range map[string]<-chan error{
+		"first Page.Close": firstClose,
+		"second Page.Close": secondClose,
+	} {
+		select {
+		case err := <-result:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("%s did not finish after nested Runtime teardown was unblocked", name)
+		}
+	}
+	select {
+	case <-childOwnerDone:
+	default:
+		t.Fatal("concurrent Page.Close callers returned before the child Runtime owner exited")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("Page.Close retained the nested child Runtime")
+	}
+	if !child.IsDetached() || child.Parent() != nil {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+}
+
 // TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest verifies
 // that a Runtime-owner request cannot bypass a synchronous host-side notification.
 // TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops verifies that
