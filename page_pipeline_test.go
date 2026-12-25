@@ -20629,6 +20629,8 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case "/baseline.html":
+			_, _ = w.Write([]byte(`<html><body><main>committed baseline</main></body></html>`))
 		case "/index.html":
 			_, _ = w.Write([]byte(`<html><body><video src="/slow.mp4"></video></body></html>`))
 		case "/slow.mp4":
@@ -20650,12 +20652,19 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 	}()
 
 	page := newInitializedPipelineTestPage(t, server.Client(), "media-cancel-test")
-	// NewPage starts with an initial about:blank Document. Cancellation must
-	// preserve that exact committed Document rather than leave page.document nil.
+	if err := page.Navigate(context.Background(), server.URL+"/baseline.html"); err != nil {
+		t.Fatalf("Navigate baseline: %v", err)
+	}
+	// A canceled candidate must leave an already committed, non-blank page intact.
 	initialDocument := page.document
 	if initialDocument == nil {
-		t.Fatal("new page has no initial Document")
+		t.Fatal("baseline navigation did not commit a Document")
 	}
+	initialURL := page.current.String()
+	if initialURL != server.URL+"/baseline.html" {
+		t.Fatalf("baseline URL = %q, want %q", initialURL, server.URL+"/baseline.html")
+	}
+	initialResourceCount := len(page.resources)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	navigateDone := make(chan error, 1)
@@ -20684,6 +20693,12 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 	}
 	if page.document != initialDocument {
 		t.Fatal("canceled candidate replaced the previously committed Document")
+	}
+	if page.current == nil || page.current.String() != initialURL {
+		t.Fatalf("canceled candidate changed committed URL: got %v, want %q", page.current, initialURL)
+	}
+	if len(page.resources) != initialResourceCount {
+		t.Fatalf("canceled candidate changed committed resource count: got %d, want %d", len(page.resources), initialResourceCount)
 	}
 	for _, resource := range page.resources {
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/slow.mp4" {
