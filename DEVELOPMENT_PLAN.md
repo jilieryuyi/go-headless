@@ -19545,8 +19545,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression test for nil/empty/populated value slices in `http.Response.Header` and `http.Response.Trailer`.
 - [x] Verify cloned Header and Trailer backing arrays are independent from the source.
-- [ ] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `8f4509a`. Validation is pending.
+**Status:** COMPLETED (100%). Regression commit: `8f4509a`. The user confirms the full local suite passes for nested Header/Trailer value-slice shape and mutation isolation.
 
 **Acceptance:** Nested HTTP Response Header and Trailer retain nil/empty value-slice distinctions and remain detached from source mutation.
+
+
+## Stage 3215 — Verify nested HTTP Response Header and Trailer map shapes
+
+- [x] Extend `TestCloneResourceResponsePreservesHTTPResponseHeaderShapes` to verify nil maps remain nil and explicitly empty maps remain non-nil and empty for both Header and Trailer.
+- [ ] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression commit: `6089354`. Validation is pending.
+
+**Acceptance:** Nested HTTP Response Header and Trailer preserve both map-level and value-slice-level nil/empty distinctions.
