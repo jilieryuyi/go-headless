@@ -19109,8 +19109,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `x509.Certificate.URIs` cloning for nested pointers inside `url.URL`.
 - [x] Reconstruct `url.Userinfo` while cloning each URI so the snapshot does not retain its internal pointer.
 - [x] Add regression coverage for URI and userinfo pointer independence plus username/password preservation.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** A shallow `url.URL` struct copy retained the `User` pointer. The clone now rebuilds userinfo with `url.User` / `url.UserPassword`; regression coverage is committed in `page_pipeline_test.go` (`70fa9a8`, `430c48c`). Local verification pending. CI is ignored.
+**Progress:** 100%. A shallow `url.URL` struct copy retained the `User` pointer. The clone now rebuilds userinfo with `url.User` / `url.UserPassword`; regression coverage is committed in `page_pipeline_test.go` (`70fa9a8`, `430c48c`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** No nested pointer in a synthetic certificate URI is shared through `url.URL.User`, while its credential semantics remain unchanged.
+
+
+## Stage 3178 — Audit certificate IP range snapshot detachment
+
+- [ ] Review `cloneCertificateIPRanges` for independent `IP` and `Mask` storage, including nil entries.
+- [ ] Add or strengthen regression coverage for source mutation of both network address and mask bytes.
+- [ ] Confirm malformed or partially nil synthetic ranges remain safe to clone.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** Stages 3176 and 3177 are accepted based on the user's full-suite pass report. The next audit checks the remaining nested mutable network data in synthetic certificate name constraints. Local verification pending. CI is ignored.
+
+**Acceptance:** Certificate IP range snapshots do not share mutable address or mask bytes with their source and safely preserve nil entries.
