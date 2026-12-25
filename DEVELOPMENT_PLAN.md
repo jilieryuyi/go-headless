@@ -20525,9 +20525,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3291 — Preserve CSS background resource errors on detached child Frames
 
-- [ ] Extend `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot` with a committed stylesheet that references a missing CSS background image.
-- [ ] Verify detachment and iframe reinsertion preserve both committed image errors on the retired Frame.
-- [ ] Verify the newly created browsing context starts with an independent empty error snapshot and later navigation does not mutate the retired snapshot.
+- [x] Extend `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot` with a committed stylesheet that references a missing CSS background image.
+- [x] Verify detachment and iframe reinsertion preserve both committed image errors on the retired Frame.
+- [x] Verify the newly created browsing context starts with an independent empty error snapshot and later navigation does not mutate the retired snapshot.
 - [ ] Run the focused detached-Frame regression and `go test ./... -json -timeout=300s` locally against the resulting commit. Ignore CI.
 
-**Status:** PLANNED. No production behavior change is expected; this stage targets detached Frame snapshot isolation.
+**Status:** IMPLEMENTED; VALIDATION PENDING. The regression now covers both inline-image and CSS-background-image failures. No production behavior was changed.
