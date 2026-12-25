@@ -8194,7 +8194,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reclassify fetch results at the post-fetch boundary so late ordinary errors or successes cannot bypass an already-started Runtime shutdown.
 - [x] Publish owner-closed outcomes directly rather than attempting a completion handoff to an owner that is already closing.
 - [x] Reuse the same shutdown classification for jobs drained by the coordinator after workers exit; retain the existing queued-job regression test.
+- [x] Extend the concurrent fetcher test double with an opt-in cancellation-ignoring mode and add a regression proving a late transport error is overridden after Runtime shutdown.
 - [ ] Run the focused async-fetch shutdown tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
-**Progress:** 90%. Worker-claimed, late-returning, and coordinator-drained jobs now share the same Runtime-shutdown classification. Local validation is pending.
+**Progress:** 95%. Worker-claimed, late-returning, and coordinator-drained jobs now share the same Runtime-shutdown classification. Local validation is pending.
 
