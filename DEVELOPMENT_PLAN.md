@@ -21964,9 +21964,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Hold one notification callback in flight while eight goroutines call `close()`.
 - [x] Verify no close caller returns before the callback is released.
 - [x] Verify all close callers complete afterward and later signals do not invoke the callback.
-- [ ] Run focused notifier lifecycle tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+- [x] Run focused notifier lifecycle tests and `go test ./... -json -timeout=300s`; the user reports all tests passed on the revision containing this regression.
 
-**Progress:** 75%. Commit `5972298` adds concurrent-close coverage for the in-flight callback barrier. This complements the single-close wait test and the concurrent signal/close stress test by verifying every concurrent close caller observes the same quiescence guarantee. Local verification is pending.
+**Progress:** 100%. Commit `5972298` adds concurrent-close coverage for the in-flight callback barrier. The user reports that the full local test suite passes after this regression was committed. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** All concurrent close callers wait until the active callback exits; after close returns, no new callback starts. Focused and full local Go test suites pass.
+**Acceptance:** All concurrent close callers wait until the active callback exits; after close returns, no new callback starts. The user-reported full local Go test suite passes.
+
+## Stage 3405 — Verify Runtime job notifier callbacks can detach themselves
+
+- [x] Add `TestRuntimeJobQueueNotifierCanDetachItself` to `js/runtime_ownership_test.go`.
+- [x] Register a notifier while async work is pending so registration invokes the callback synchronously.
+- [x] Detach the notifier from inside its callback and verify registration returns without deadlock.
+- [x] Enqueue another async job and verify the detached callback is not invoked again.
+- [ ] Run the focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+
+**Progress:** 75%. Commit `8d5497f` adds reentrant notifier-detachment coverage. The test protects the invariant that callbacks are invoked outside `asyncJobsMu`, allowing a callback to replace or detach the notifier without self-deadlocking. Local verification is pending.
+
+**Acceptance:** A notifier callback can detach itself safely; later async enqueues do not invoke the detached callback. Focused and full local Go test suites pass.
 
