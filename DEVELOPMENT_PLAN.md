@@ -18303,9 +18303,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The initial implementation attempted to make `Frame.Document()` return nil after detachment or Page.Close. User-reported full-suite failures exposed an existing API contract: retained child Frame handles preserve their last committed Document snapshot even after the Frame is detached.
 - [x] Corrected `Frame.Document()` to return the retained child Document under `frameMu`; liveness remains independently observable through `Frame.IsDetached()`. The main Frame continues to follow the Page Document lifecycle.
 - [x] Updated the existing lifecycle test to assert that a closed child Frame retains its committed Document snapshot. No new test file.
-- [ ] Verify with the focused descendant-navigation and Page.Close lifecycle tests, then the full local suite.
+- [x] Verify with the focused descendant-navigation and Page.Close lifecycle tests, then the full local suite.
 
-**Progress:** 80%. Snapshot-preserving behavior and regression expectations are committed; verification pending.
+**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
 
 
 ## Stage 3113 — Guard child Frame liveness without erasing committed metadata snapshots (2026-12-25)
@@ -18313,9 +18313,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited child Frame accessors and identified the distinction between Frame liveness and retained committed state: `URL()`, `Resources()`, and `ResourceErrors()` must remain readable on retained handles after detachment/close.
 - [x] Reverted the incorrect empty-on-detach behavior for child metadata accessors; they now return copied/locked last-committed snapshots. `IsDetached()` remains serialized against Page.Close and reports true once shutdown is published.
 - [x] Extended the existing Page.Close lifecycle test to verify retained child Document, URL, resources, and resource-error snapshots while separately asserting detached status. No new test file.
-- [ ] Run the focused lifecycle regressions repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] Run the focused lifecycle regressions repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Snapshot semantics and liveness separation are corrected; local verification remains pending.
+**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
 
 
 ## Stage 3114 — Keep detached descendants distinct from the stable main Frame (2026-12-25)
@@ -18323,9 +18323,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Root-caused the repeated retained-snapshot failures: `syncFrameTreeLocked()` clears `parent` on retired descendants, while `IsMainFrame()` incorrectly required both pointer identity and `parent == nil`. Detached descendants therefore became false main-frame matches and delegated Document/URL reads to the Page snapshot.
 - [x] Changed main-frame identity checks to use the stable identity invariant `page.mainFrame == frame` only. Applied consistently to `Frame.IsMainFrame()`, Runtime URL selection, WindowProxy main-frame handling, and detached-state handling.
 - [x] Extended the existing descendant-replacement and Page.Close tests to assert detached descendants never become the Page main Frame. No new test file.
-- [ ] Run the three reported lifecycle regressions repeatedly, then run `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] Run the three reported lifecycle regressions repeatedly, then run `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Root cause fix and regression assertions are committed; local verification remains pending.
+**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
 
 
 ## Stage 3115 — Preserve empty URL semantics for synthetic child Frames (2026-12-25)
@@ -18333,6 +18333,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Investigated the remaining `TestPageFrameTreeOwnershipAndSnapshots` failure. Synthetic child Frames created through the internal frame-tree helper have no owning iframe element and have not committed an independent navigation; their internal initial `about:blank` must not be exposed as a committed URL.
 - [x] Updated `Frame.URL()` to return an empty string whenever a child Frame has no owning iframe element, matching the existing Runtime URL behavior.
 - [x] Corrected `newChildFrame()` itself to initialize its uncommitted URL as empty rather than storing the internal `about:blank` placeholder. This prevents the placeholder from leaking through any direct snapshot path.
-- [ ] Re-run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
+- [x] Re-run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
 
-**Progress:** 90%. The direct URL accessor guard and the synthetic-frame initializer are now both corrected; local verification remains pending.
+**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
