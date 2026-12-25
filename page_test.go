@@ -35307,6 +35307,26 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 			panic("cleanup panic while concurrent Close waits for completion drain")
 		},
 	)
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseActiveOnce sync.Once
+	unblockActive := func() { releaseActiveOnce.Do(func() { close(releaseActive) }) }
+	defer unblockActive()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
 	}
@@ -35343,6 +35363,20 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	}
 
 	cancelParent()
+	select {
+	case <-parent.Done():
+	case <-time.After(time.Second):
+		t.Fatal("parent context cancellation was not observable")
+	}
+	unblockActive()
+	select {
+	case requestErr := <-activeResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after parent cancellation")
+	}
 	select {
 	case <-cleanupStarted:
 	case <-time.After(time.Second):
