@@ -31768,6 +31768,47 @@ func TestMutatingStylesheetElementsInvalidatesParsedRules(t *testing.T) {
 }
 
 
+func TestRemovingStylesheetLinkAttributesInvalidatesCachedResources(t *testing.T) {
+	for _, attribute := range []string{"href", "rel"} {
+		t.Run(attribute, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><link id="external" rel="stylesheet" href="theme.css"></head><body><div id="target">target</div></body></html>`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			link := doc.GetElementByID("external")
+			if link == nil {
+				t.Fatal("external stylesheet link was not found")
+			}
+			doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), nil)
+			style, err := doc.ComputedStyle("#target")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := style.Get("color"); got != "green" {
+				t.Fatalf("cached external stylesheet color = %q, want green", got)
+			}
+
+			link.RemoveAttribute(attribute)
+			style, err = doc.ComputedStyle("#target")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := style.Get("color"); got != "black" {
+				t.Errorf("color after removing %s = %q, want default black after cache invalidation", attribute, got)
+			}
+
+			doc.resourceMu.RLock()
+			_, parsed := doc.parsedStyleSheets[link.node]
+			_, source := doc.externalStyleSheets[link.node]
+			_, base := doc.stylesheetBaseURLs[link.node]
+			doc.resourceMu.RUnlock()
+			if parsed || source || base {
+				t.Errorf("removed %s retained external stylesheet cache: parsed=%v source=%v base=%v", attribute, parsed, source, base)
+			}
+		})
+	}
+}
+
 func TestRemovingSubtreeReleasesStylesheetCaches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><div id="container"><style id="inline">#target { color: red; }</style><link id="external" rel="stylesheet" href="theme.css"></div></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
