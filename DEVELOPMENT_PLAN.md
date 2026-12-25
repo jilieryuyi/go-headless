@@ -20921,8 +20921,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Retain each descendant Frame's Go WindowProxy and committed Document before removing the outer iframe owner.
 - [x] Assert ancestor removal detaches every descendant Frame, clears parent links, closes every retained WindowProxy, and makes each detached Frame return nil from `WindowProxy()`.
 - [x] Assert the last committed Document snapshot remains available on every detached descendant Frame.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `4a603d2`. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `4a603d2` adds descendant WindowProxy retirement coverage to `page_test.go`; no production code or new test file was added.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `4a603d2` adds descendant WindowProxy retirement coverage to `page_test.go`; the user reports the full suite passes. Focused repetition remains pending.
 
 **Acceptance:** Removing one ancestor iframe retires the entire descendant browsing-context subtree without leaving any live Go WindowProxy or discarding committed Document snapshots.
+
+
+## Stage 3320 — Verify JavaScript WindowProxy closure throughout ancestor iframe removal
+
+- [x] Retain JavaScript `contentWindow` references for each nested descendant browsing context before removing the outer iframe owner.
+- [x] Assert all retained JavaScript WindowProxy references are open before removal and closed afterward.
+- [x] Keep the Go WindowProxy, detached Frame, parent-link, and committed Document snapshot assertions in the same regression.
+- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+
+**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `1c3ab43` adds JavaScript WindowProxy closure assertions to the ancestor-removal regression in `page_test.go`; no production code or new test file was added.
+
+**Acceptance:** Ancestor removal closes every descendant's retained JavaScript and Go WindowProxy while preserving the detached Frames' committed Document snapshots.
