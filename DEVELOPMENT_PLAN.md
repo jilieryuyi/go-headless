@@ -7781,3 +7781,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
 **Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+
+
+## Stage 2983 — Preserve great-grandchild navigation when a superseded ancestor replacement fails at transport (2026-12-25)
+
+- [x] Add `TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch` beside the related four-level ancestor replacement regressions in `page_test.go`; no new test file.
+- [x] Supersede an in-flight ancestor candidate, start a great-grandchild navigation while the replacement is pending, then force the replacement request's HTTP transport to fail.
+- [x] Assert the failed replacement does not cancel the great-grandchild request, the great-grandchild can commit and install a live Runtime, the prior Runtime is retired by that successful navigation, and the committed ancestor/descendant Frame tree remains intact.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+
+**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
