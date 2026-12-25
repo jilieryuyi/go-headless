@@ -432,6 +432,12 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 		t.Fatalf("child frame count = %d, want 1", len(children))
 	}
 	child := children[0]
+	// Frame-tree synchronization creates the child Frame handle, but the
+	// child document is navigated independently by this API. Explicitly
+	// navigate it so the image request and its error belong to this Frame.
+	if err := child.Navigate(context.Background(), "https://example.test/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
 	if child.Document() == nil {
 		t.Fatal("child frame did not commit its document")
 	}
