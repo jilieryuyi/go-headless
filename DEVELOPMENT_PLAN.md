@@ -18354,6 +18354,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Found that `Frame.IsDetached()` checked the closed-Page guard before checking main-frame identity, so it incorrectly reported the stable main Frame as detached after Page.Close, contrary to its API comment and `IsMainFrame()` identity contract.
 - [x] Updated `Frame.IsDetached()` to recognize the stable main Frame before checking child-frame attachment or Page shutdown. Child Frames still report detached after Page.Close.
 - [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` in `page_test.go` to assert the main Frame remains non-detached after shutdown, while its saved WindowProxy is closed and new proxy lookup is rejected. No new test file.
-- [ ] Run the focused Page.Close / Frame lifecycle tests and `go test ./... -json -timeout=300s` locally after this change. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after this change. Ignore all CI results.
 
-**Progress:** 80%. The identity/liveness inconsistency is corrected and covered by a regression assertion; local validation of this new production change is pending.
+**Progress:** 100%. Stable main-frame identity after Page.Close is now covered alongside the existing child-frame detachment and WindowProxy shutdown assertions.
+
+
+## Stage 3118 — Verify defensive child Frame resource snapshots
+
+- [x] Audited the public Frame snapshot accessors. `Children()`, `Resources()`, and `ResourceErrors()` return copied slices under the frame-tree lock; callers must not be able to overwrite the Frame's retained state by mutating a returned slice.
+- [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` lifecycle test to mutate a non-empty committed child `Resources()` result and verify a subsequent read still contains the original resource. The test re-reads the snapshot before Page.Close so the existing post-close retention checks remain meaningful.
+- [x] Kept the regression in `page_test.go`; no new test file and no production change was needed because the accessor already returns a defensive copy.
+- [ ] Run the focused Frame snapshot / Page.Close tests and `go test ./... -json -timeout=300s` locally after this assertion. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The existing defensive-copy contract now has direct regression coverage for child resource snapshots; local verification is pending.
