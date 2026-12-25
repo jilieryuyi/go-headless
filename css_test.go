@@ -154,6 +154,65 @@ func TestCSSSupportsBooleanConditions(t *testing.T) {
 	}
 }
 
+func TestCSSSupportsSelectorConditions(t *testing.T) {
+	tests := []struct {
+		name      string
+		condition string
+		want      bool
+	}{
+		{name: "class selector", condition: "selector(.target)", want: true},
+		{name: "compound selector", condition: "selector(main > .target)", want: true},
+		{name: "selector list", condition: "selector(.target, #other)", want: true},
+		{name: "functional pseudo-class", condition: "selector(:is(.target, #other))", want: true},
+		{name: "case-insensitive function", condition: "SeLeCtOr(.target)", want: true},
+		{name: "boolean composition", condition: "selector(.target) and (display: grid)", want: true},
+		{name: "unsupported pseudo-class", condition: "selector(:unknown)", want: false},
+		{name: "unforgiving selector list", condition: "selector(.target, :unknown)", want: false},
+		{name: "empty selector", condition: "selector()", want: false},
+		{name: "trailing tokens", condition: "selector(.target) trailing", want: false},
+		{name: "unclosed function", condition: "selector(.target", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := cssSupportsConditionApplies(tt.condition); got != tt.want {
+				t.Errorf("cssSupportsConditionApplies(%q) = %v, want %v", tt.condition, got, tt.want)
+			}
+		})
+	}
+
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: black; }
+		@supports selector(.target) {
+			#target { color: red; --supports-selector: yes; }
+		}
+		@supports selector(:unknown) {
+			#target { --supports-unknown-selector: yes; }
+		}
+		@supports selector(.target, :unknown) {
+			#target { --supports-partial-selector-list: yes; }
+		}
+	</style></head><body><div class="target" id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+	style := computeNodeStyle(target, collectCSSRules(doc))
+	if got := style["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red", got)
+	}
+	if got := style["--supports-selector"]; got != "yes" {
+		t.Errorf("--supports-selector = %q, want yes", got)
+	}
+	for _, property := range []string{"--supports-unknown-selector", "--supports-partial-selector-list"} {
+		if _, ok := style[property]; ok {
+			t.Errorf("unsupported selector() condition unexpectedly applied %s", property)
+		}
+	}
+}
+
 func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 	if !cssSupportsConditionApplies("(overflow: clip)") {
 		t.Fatal("overflow: clip supports condition was rejected")
