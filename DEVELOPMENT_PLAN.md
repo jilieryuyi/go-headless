@@ -24235,11 +24235,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Start and commit a newer navigation before releasing the older parser executor.
 - [x] Verify the superseded candidate returns an error and cannot replace the newer Document, URL, or history entry.
 - [ ] Run `go test ./... -run '^TestSupersededMainFrameCandidateCannotCommitAfterParserScriptIgnoresCancellation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression.
 - [ ] Run focused main-frame supersession/commit-boundary tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** VALIDATION PARTIAL
 
-**Progress:** 75%. Commit `7e3af27c4f88edaeebb382b4fb81df459198d9c0` adds a deterministic main-frame counterpart to the child-frame late-parser-success and Page.Close regressions. It verifies that a superseded candidate whose parser executor returns success after cancellation cannot replace the newer committed Document or append a stale history entry. No local test execution is claimed in this environment. CI results are excluded.
+**Progress:** 85%. Commit `7e3af27c4f88edaeebb382b4fb81df459198d9c0` adds a deterministic main-frame counterpart to the child-frame late-parser-success and Page.Close regressions. The user reports the complete local Go suite passes after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A newer navigation remains authoritative even if an older main-frame parser executor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
