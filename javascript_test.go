@@ -3464,3 +3464,60 @@ func TestBrowserEventLoopConcurrentCloseIsIdempotent(t *testing.T) {
 		loop.close()
 	}
 }
+
+func TestBrowserEventLoopConcurrentCloseInitializesWakeChannel(t *testing.T) {
+	const closerCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		start := make(chan struct{})
+		completed := make(chan struct{}, closerCount)
+		for closer := 0; closer < closerCount; closer++ {
+			go func() {
+				<-start
+				loop.close()
+				completed <- struct{}{}
+			}()
+		}
+		close(start)
+
+		for closer := 0; closer < closerCount; closer++ {
+			select {
+			case <-completed:
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: closer %d did not finish", iteration, closer)
+			}
+		}
+
+		loop.wakeMu.Lock()
+		closed := loop.closed
+		wake := loop.wake
+		loop.wakeMu.Unlock()
+		if !closed {
+			t.Fatalf("iteration %d: EventLoop remained open", iteration)
+		}
+		if wake == nil {
+			t.Fatalf("iteration %d: close did not initialize the wake channel", iteration)
+		}
+
+		// A late notifier must not recreate or reopen the channel after close.
+		loop.notifyRuntimeJobs()
+		loop.wakeMu.Lock()
+		wakeAfterNotify := loop.wake
+		loop.wakeMu.Unlock()
+		if wakeAfterNotify != wake {
+			t.Fatalf("iteration %d: late notification replaced the closed wake channel", iteration)
+		}
+		select {
+		case _, open := <-wake:
+			if open {
+				t.Fatalf("iteration %d: late notification delivered on the closed wake channel", iteration)
+			}
+		default:
+			t.Fatalf("iteration %d: wake channel was not closed", iteration)
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+			t.Fatalf("iteration %d: wait error = %v, want closed-loop error", iteration, err)
+		}
+	}
+}
