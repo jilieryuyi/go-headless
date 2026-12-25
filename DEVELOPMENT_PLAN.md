@@ -24509,16 +24509,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Acceptance:** Page.Close is idempotent under concurrent callers; every caller that returns observes completed Runtime-owner retirement, Frame-tree cleanup, observer disconnection, and Page deregistration. Stable main-frame identity and detached child snapshot semantics remain unchanged.
 
 
-## Stage 3578 — Audit BrowserContext shutdown against concurrent Page.Close
+## Stage 3578 — Make BrowserContext.Close completion observable to concurrent callers
 
-- [ ] Trace BrowserContext.Close page snapshotting, cancellation, and deregistration lock ordering.
-- [ ] Check concurrent BrowserContext.Close and Page.Close for lock inversion or early-return gaps.
-- [ ] Add a deterministic regression only if the audit finds a distinct uncovered behavior.
-- [ ] Run focused BrowserContext/Page shutdown tests repeatedly and with the race detector.
-- [ ] Run the full local test suite after any production change.
+- [x] Trace BrowserContext.Close page snapshotting, cancellation, and deregistration lock ordering.
+- [x] Confirm repeated BrowserContext.Close previously returned immediately after observing `closed`, even while the first caller could still be closing owned Pages.
+- [x] Add a `closeDone` completion signal; repeated calls now wait for the first close operation to finish.
+- [x] Integrate Browser.Close with context completion signals: it initializes and completes signals for contexts it closes, and waits for contexts whose close operation was already in progress.
+- [x] Add `TestBrowserContextConcurrentCloseWaitsForCleanupCompletion` to hold the first context close at the final Browser registry update and assert that a second caller waits.
+- [ ] Run focused BrowserContext/Page close tests repeatedly.
+- [ ] Run focused Browser/BrowserContext/Page shutdown tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` after these changes.
 
-**Status:** IN PROGRESS — AUDIT
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 25%. Stage 3577's concurrent Page.Close regression now passes as part of the user's reported full-suite run. The next adjacent shutdown boundary is BrowserContext.Close racing with Page.Close, especially the interaction between each object's page registry and the shared Page close-completion signal. No local execution is claimed; CI results are excluded.
+**Progress:** 85%. Commit `c909e9da56a82da7b8b318ab531ee123a1323f43` adds BrowserContext close completion tracking and coordinates it with Browser.Close. Commit `9790a23f999f04ed90290fa2c17b80fb4de74638` adds the concurrent-close regression; `c24e881a5bc130449252626b991aeac988e98c69` synchronizes the test's Page closed-state assertion with the Page navigation mutex. The latest user-reported full-suite pass predates Stage 3578 and is not counted as validation for these changes. No local test execution is claimed; CI results are excluded.
 
-**Acceptance:** Concurrent BrowserContext and Page shutdown cannot deadlock, return before a Page's close cleanup is complete, or leave a closed Page registered in either owner.
+**Acceptance:** Concurrent BrowserContext.Close callers wait until all owned Pages have completed Page.Close and the context has completed Browser deregistration. Browser.Close safely coordinates with contexts whose close operation is already in progress, without double-closing completion channels or returning before context cleanup.
