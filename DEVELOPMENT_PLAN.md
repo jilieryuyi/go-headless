@@ -18192,7 +18192,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 100%. Audit, regression, and user-reported full-suite verification complete.
 
-## Stage 3101 — Audit close/replacement completion ordering and idempotent cleanup
+## Stage 3103 — Audit close/replacement completion ordering at ancestor Frame commit boundary
 
 - [x] Audited the Frame commit path and Page.Close ordering: both serialize through the Frame navigation mutex, Page navigation mutex, and Frame-tree mutex; the commit attachment check includes `!page.closed`, while Close publishes `closed` before detaching Frames. No production-code gap was identified in this boundary.
 - [x] Added `TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary` to the existing `page_test.go`. The parser executor holds the ancestor Frame commit mutex while Page.Close publishes shutdown and detaches the nested Frame tree, then releases the lock to exercise the cancellation/commit race.
