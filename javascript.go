@@ -771,8 +771,8 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingParserBlocking {
-		return fmt.Errorf("goheadless: parser execution session only accepts parser-blocking classic scripts")
+	if record.Kind != ScriptKindClassic {
+		return fmt.Errorf("goheadless: parser execution session only accepts classic scripts")
 	}
 	if len(source) > maxScriptBytes || s.totalBytes > maxTotalScriptBytes-len(source) {
 		return fmt.Errorf("%w: parser script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
