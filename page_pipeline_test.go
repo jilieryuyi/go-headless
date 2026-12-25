@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"context"
+	"encoding/asn1"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -15640,5 +15641,112 @@ func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing
 		got.OCSPServer[0] != "https://ocsp.original.example" ||
 		got.CRLDistributionPoints[0] != "https://crl.original.example/list" {
 		t.Fatalf("synthetic certificate snapshot changed after source mutation: %+v", got)
+	}
+}
+
+
+func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testing.T) {
+	certificate := &x509.Certificate{
+		Raw: []byte{1, 2, 3},
+		RawTBSCertificate: []byte{4, 5, 6},
+		RawSubjectPublicKeyInfo: []byte{7, 8, 9},
+		RawSubject: []byte{10, 11},
+		RawIssuer: []byte{12, 13},
+		Signature: []byte{14, 15},
+		SubjectKeyId: []byte{16, 17},
+		AuthorityKeyId: []byte{18, 19},
+		Extensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 3}, Value: []byte{20, 21}}},
+		ExtraExtensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 4}, Value: []byte{22, 23}}},
+		Subject: pkix.Name{
+			Names: []pkix.AttributeTypeAndValue{{
+				Type: asn1.ObjectIdentifier{2, 5, 4, 10},
+				Value: []byte{24, 25},
+			}},
+			ExtraNames: []pkix.AttributeTypeAndValue{{
+				Type: asn1.ObjectIdentifier{2, 5, 4, 11},
+				Value: asn1.ObjectIdentifier{1, 2, 3, 4},
+			}},
+		},
+		UnknownExtKeyUsage: []asn1.ObjectIdentifier{{1, 2, 3, 5}},
+		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{{1, 2, 3, 6}},
+		PolicyIdentifiers: []asn1.ObjectIdentifier{{1, 2, 3, 7}},
+		PermittedIPRanges: []*net.IPNet{
+			{IP: net.ParseIP("192.0.2.0"), Mask: net.CIDRMask(24, 32)},
+			nil,
+		},
+		ExcludedIPRanges: []*net.IPNet{
+			{IP: net.ParseIP("198.51.100.0"), Mask: net.CIDRMask(25, 32)},
+		},
+	}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate, nil}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
+		t.Fatal("cloneResourceResponse did not retain synthetic TLS metadata")
+	}
+	if len(cloned.Response.TLS.PeerCertificates) != 2 || cloned.Response.TLS.PeerCertificates[1] != nil {
+		t.Fatalf("nil peer certificate entry was not preserved: %#v", cloned.Response.TLS.PeerCertificates)
+	}
+	got := cloned.Response.TLS.PeerCertificates[0]
+	if got == certificate {
+		t.Fatal("peer certificate pointer is shared with the source")
+	}
+
+	certificate.Raw[0]++
+	certificate.RawTBSCertificate[0]++
+	certificate.RawSubjectPublicKeyInfo[0]++
+	certificate.RawSubject[0]++
+	certificate.RawIssuer[0]++
+	certificate.Signature[0]++
+	certificate.SubjectKeyId[0]++
+	certificate.AuthorityKeyId[0]++
+	certificate.Extensions[0].Id[0]++
+	certificate.Extensions[0].Value[0]++
+	certificate.ExtraExtensions[0].Id[0]++
+	certificate.ExtraExtensions[0].Value[0]++
+	certificate.Subject.Names[0].Type[0]++
+	certificate.Subject.Names[0].Value.([]byte)[0]++
+	certificate.Subject.ExtraNames[0].Type[0]++
+	certificate.Subject.ExtraNames[0].Value.(asn1.ObjectIdentifier)[0]++
+	certificate.UnknownExtKeyUsage[0][0]++
+	certificate.UnhandledCriticalExtensions[0][0]++
+	certificate.PolicyIdentifiers[0][0]++
+	certificate.PermittedIPRanges[0].IP[0]++
+	certificate.PermittedIPRanges[0].Mask[0]++
+	certificate.ExcludedIPRanges[0].IP[0]++
+	certificate.ExcludedIPRanges[0].Mask[0]++
+
+	if !bytes.Equal(got.Raw, []byte{1, 2, 3}) ||
+		!bytes.Equal(got.RawTBSCertificate, []byte{4, 5, 6}) ||
+		!bytes.Equal(got.RawSubjectPublicKeyInfo, []byte{7, 8, 9}) ||
+		!bytes.Equal(got.RawSubject, []byte{10, 11}) ||
+		!bytes.Equal(got.RawIssuer, []byte{12, 13}) ||
+		!bytes.Equal(got.Signature, []byte{14, 15}) ||
+		!bytes.Equal(got.SubjectKeyId, []byte{16, 17}) ||
+		!bytes.Equal(got.AuthorityKeyId, []byte{18, 19}) {
+		t.Fatal("raw certificate byte slices changed after source mutation")
+	}
+	if got.Extensions[0].Id[2] != 4 || !bytes.Equal(got.Extensions[0].Value, []byte{20, 21}) ||
+		got.ExtraExtensions[0].Id[2] != 4 || !bytes.Equal(got.ExtraExtensions[0].Value, []byte{22, 23}) {
+		t.Fatal("certificate extension metadata changed after source mutation")
+	}
+	if got.Subject.Names[0].Type[2] != 4 || !bytes.Equal(got.Subject.Names[0].Value.([]byte), []byte{24, 25}) ||
+		got.Subject.ExtraNames[0].Type[2] != 4 ||
+		!reflect.DeepEqual(got.Subject.ExtraNames[0].Value, asn1.ObjectIdentifier{1, 2, 3, 4}) {
+		t.Fatal("distinguished-name attribute metadata changed after source mutation")
+	}
+	if !reflect.DeepEqual(got.UnknownExtKeyUsage, []asn1.ObjectIdentifier{{1, 2, 3, 5}}) ||
+		!reflect.DeepEqual(got.UnhandledCriticalExtensions, []asn1.ObjectIdentifier{{1, 2, 3, 6}}) ||
+		!reflect.DeepEqual(got.PolicyIdentifiers, []asn1.ObjectIdentifier{{1, 2, 3, 7}}) {
+		t.Fatal("certificate OID collections changed after source mutation")
+	}
+	if got.PermittedIPRanges[0].IP.String() != "192.0.2.0" ||
+		!bytes.Equal(got.PermittedIPRanges[0].Mask, net.CIDRMask(24, 32)) ||
+		got.PermittedIPRanges[1] != nil ||
+		got.ExcludedIPRanges[0].IP.String() != "198.51.100.0" ||
+		!bytes.Equal(got.ExcludedIPRanges[0].Mask, net.CIDRMask(25, 32)) {
+		t.Fatal("certificate IP range metadata changed after source mutation")
 	}
 }
