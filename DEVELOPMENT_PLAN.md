@@ -19401,10 +19401,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the Go 1.23 `x509.Certificate` fields beyond the legacy `PolicyIdentifiers` representation; identify `Policies []x509.OID` as a separately stored DER-backed OID collection.
 - [x] Deep-clone each non-zero policy OID by reparsing its canonical string, preserving nil and empty policy slices and zero-value OIDs.
 - [x] Add `TestCloneCertificateSnapshotDetachesGoX509Policies` covering ordinary and large policy OIDs and caller-owned DER mutation.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Production commits: `fde4a2b`, `ecd6865`; regression commit: `0697eb5`. The audit found that the synthetic fallback copied the newly introduced `Policies` slice only as part of the certificate struct assignment, leaving each `x509.OID`'s private DER byte slice aliased. The clone now reparses canonical OID strings into independent values. Validation is pending; the user's preceding passing run predates this production fix and test.
+**Status:** COMPLETED (100%). Production commits: `fde4a2b`, `ecd6865`; regression commits: `0697eb5`, `3caa576`. The synthetic fallback now reparses canonical policy OID strings into independent values. The user confirms the complete local suite passes on the updated `main` checkout.
 
 **Acceptance:** Synthetic certificate snapshots retain all Go 1.23 policy OID values, including large components, without sharing the OID DER storage with the source certificate.
+
+
+## Stage 3203 — Verify deep isolation of supported distinguished-name attribute value types
+
+- [x] Audit `cloneNameAttributes` handling for mutable dynamic values: byte slices, `net.IP`, ASN.1 OIDs, BitString, RawValue (value and pointer), and `big.Int` (value and pointer).
+- [x] Add `TestCloneNameAttributesDetachesSupportedMutableValues` covering independent backing storage, source mutation, and typed-nil pointer preservation; retain existing unsupported-custom-value coverage.
+- [ ] Run focused certificate/name-attribute tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression commit: `c3a408e`. Existing tests covered only a subset of mutable attribute forms; this test directly exercises every supported mutable representation and verifies the snapshot remains unchanged after mutating each source value. Validation is pending; the user's preceding passing run predates this test.
+
+**Acceptance:** Every supported mutable distinguished-name attribute value is independently cloned, typed-nil pointers retain their nil state, and no supported source mutation changes the snapshot.
 
 
