@@ -31916,10 +31916,10 @@ func TestRemovingSubtreeReleasesStylesheetCaches(t *testing.T) {
 		t.Fatal("stylesheet subtree was not parsed")
 	}
 	baseURL, err := url.Parse("https://example.test/cache/testremovingsubtreereleasesstylesheetcaches.css")
-		if err != nil {
-			t.Fatal(err)
-		}
-doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
 	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
@@ -31958,10 +31958,10 @@ func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 				t.Fatal("nested stylesheet subtree was not parsed")
 			}
 			baseURL, err := url.Parse("https://example.test/cache/testreplacingsubtreereleasesdescendantstylesheetcaches.css")
-				if err != nil {
-					t.Fatal(err)
-				}
-doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 			doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 			doc.resourceMu.RLock()
 			cachedBaseURL := doc.stylesheetBaseURLs[external.node]
@@ -32093,10 +32093,10 @@ func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 		t.Fatal("replacement fixture was not parsed")
 	}
 	baseURL, err := url.Parse("https://example.test/cache/testreplacechildreleasesremovedstylesheetsubtreecaches.css")
-		if err != nil {
-			t.Fatal(err)
-		}
-doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
 	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
@@ -32136,10 +32136,10 @@ func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 		t.Fatal("removal fixture was not parsed")
 	}
 	baseURL, err := url.Parse("https://example.test/cache/testremovechildreleasesstylesheetsubtreecaches.css")
-		if err != nil {
-			t.Fatal(err)
-		}
-doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
 	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
 	doc.resourceMu.RLock()
 	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
