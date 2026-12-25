@@ -678,6 +678,9 @@ func (f *Frame) Element() *Element {
 	// after detachment so the original iframe node can be reinserted. Resolve
 	// the canonical wrapper from the owning Document on every read: DOM query
 	// APIs may have produced transient wrappers for the same iframe node.
+	if f.ownerElement == nil {
+		return nil
+	}
 	if f.ownerElement.document != nil && f.ownerElement.node != nil {
 		return f.ownerElement.document.elementForNode(f.ownerElement.node)
 	}
