@@ -8302,3 +8302,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused late-response regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 85%. Production handling and deterministic sequential/concurrent regressions are committed; validation on the exact updated `main` SHA is pending.
+
+## Stage 3034 — Reject HTTP resource completion when cancellation races final EOF (2026-12-25)
+
+- [x] Audit `HTTPResourceLoader.Fetch` and identify the narrow race where the body reader returns EOF while the caller context is canceled, after the loop's last context check but before response snapshot publication.
+- [x] Recheck the context after the body read loop and before constructing/publishing the response snapshot.
+- [x] Add `TestHTTPResourceLoaderRejectsCancellationAtFinalEOF` using a deterministic response body that cancels the context as it returns EOF.
+- [x] Keep the regression in the existing `page_pipeline_test.go` HTTP resource loader test group.
+- [ ] Run the focused loader and batch cancellation tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. The final-EOF cancellation guard and deterministic regression are committed; local validation is pending.
