@@ -2405,6 +2405,48 @@ func TestBrowserEventLoopRuntimeJobCancellationAfterMicrotaskPreservesPendingWor
 	}
 }
 
+// Stage 3522: cancellation during Promise rejection event dispatch must
+// be returned by the enclosing microtask checkpoint after the FIFO batch.
+func TestBrowserEventLoopPromiseRejectionDispatchCancellationIsReturned(t *testing.T) {
+	runtime := js.New()
+	first, _, rejectFirst := runtime.NewPromise()
+	second, _, rejectSecond := runtime.NewPromise()
+	rejectFirst(runtime.ToValue("first"))
+	rejectSecond(runtime.ToValue("second"))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first: runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{first, second},
+	}
+	var order []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		order = append(order, rejection.Promise)
+		if rejection.Promise == first {
+			cancel()
+		}
+		return true
+	}
+
+	err := loop.performMicrotaskCheckpoint(ctx)
+	if err != context.Canceled {
+		t.Fatalf("checkpoint error = %v, want context.Canceled", err)
+	}
+	if len(order) != 2 || order[0] != first || order[1] != second {
+		t.Fatalf("rejection dispatch order = %#v, want [first second]", order)
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("completed rejection batch remains queued after checkpoint")
+	}
+}
+
 // Stage 3369: a canceled context must prevent Runtime jobs from starting,
 // and cancellation during a microtask must preserve the unexecuted queue.
 func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing.T) {
