@@ -35664,3 +35664,138 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	}
 }
 
+
+
+func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
+	const generation = 366
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseActiveOnce sync.Once
+	unblockActive := func() { releaseActiveOnce.Do(func() { close(releaseActive) }) }
+	defer unblockActive()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("active owner request did not start")
+	}
+
+	discarded := make(chan uint64, 129)
+	makeCompletion := func(id uint64) pageRuntimeHostCompletion {
+		return pageRuntimeHostCompletion{
+			generation: generation,
+			id:         id,
+			kind:       "explicit-close-publish-race",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard: func(error) {
+			discarded <- id
+			},
+		}
+	}
+	if err := owner.enqueueHostCompletion(makeCompletion(1)); err != nil {
+		t.Fatalf("enqueue baseline completion: %v", err)
+	}
+
+	const producers = 128
+	start := make(chan struct{})
+	type publishResult struct {
+		id  uint64
+		err error
+	}
+	results := make(chan publishResult, producers)
+	var producerWG sync.WaitGroup
+	producerWG.Add(producers)
+	for i := 0; i < producers; i++ {
+		id := uint64(i + 2)
+		go func() {
+			defer producerWG.Done()
+			<-start
+			results <- publishResult{id: id, err: owner.enqueueHostCompletion(makeCompletion(id))}
+		}()
+	}
+	closeStarted := make(chan struct{})
+	closeDone := make(chan struct{})
+	go func() {
+		<-start
+		close(closeStarted)
+		owner.close()
+		close(closeDone)
+	}()
+	close(start)
+
+	accepted := map[uint64]bool{1: true}
+	for i := 0; i < producers; i++ {
+		result := <-results
+		if result.err == nil {
+			accepted[result.id] = true
+			continue
+		}
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) &&
+			!errors.Is(result.err, errPageRuntimeOwnerCompletionQueueFull) {
+			t.Errorf("producer %d enqueue error = %v, want closed or queue-full", result.id, result.err)
+		}
+	}
+	producerWG.Wait()
+	select {
+	case <-closeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("explicit Close did not start")
+	}
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("explicit Close did not publish shutdown")
+	}
+
+	unblockActive()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request error = %v, want nil after callback release", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after explicit Close")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not finish explicit-close completion drain")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after completion drain")
+	}
+
+	seen := make(map[uint64]int, len(accepted))
+	for range accepted {
+		select {
+		case id := <-discarded:
+			seen[id]++
+		case <-time.After(time.Second):
+			t.Fatalf("received %d/%d discard callbacks", len(seen), len(accepted))
+		}
+	}
+	for id := range accepted {
+		if seen[id] != 1 {
+			t.Errorf("accepted completion %d discard count = %d, want exactly 1", id, seen[id])
+		}
+	}
+	if got := len(discarded); got != 0 {
+		t.Fatalf("unexpected extra discard callbacks: %d", got)
+	}
+}
