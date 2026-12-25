@@ -159,6 +159,16 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	if !bytes.Equal(gotResources[0].Body, stableBody) {
 		t.Errorf("Page.Close changed committed resource body: got %q, want %q", gotResources[0].Body, stableBody)
 	}
+	if gotResources[0].Response == nil || gotResources[0].Response.Body == nil {
+		t.Fatal("Page.Close detached the committed response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(gotResources[0].Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response-body snapshot after Page.Close: %v", readErr)
+	}
+	if !bytes.Equal(retainedBody, stableBody) {
+		t.Errorf("Page.Close changed readable response-body snapshot: got %q, want %q", retainedBody, stableBody)
+	}
 }
 
 func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *testing.T) {
