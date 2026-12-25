@@ -15591,6 +15591,78 @@ func TestCloneResourceResponseDetachesTLSMetadata(t *testing.T) {
 }
 
 
+func TestCloneResourceResponsePreservesTLSNilAndEmptyCollections(t *testing.T) {
+	source := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{
+			PeerCertificates: []*x509.Certificate{},
+			VerifiedChains: [][]*x509.Certificate{
+				nil,
+				{},
+				{nil},
+			},
+			SignedCertificateTimestamps: [][]byte{
+				nil,
+				{},
+				{1, 2, 3},
+			},
+			OCSPResponse: []byte{},
+			TLSUnique: []byte{},
+		},
+	}}
+	cloned := cloneResourceResponse(source)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
+		t.Fatal("TLS connection state was not cloned")
+	}
+	got := cloned.Response.TLS
+	if got.PeerCertificates == nil || len(got.PeerCertificates) != 0 {
+		t.Fatalf("empty PeerCertificates changed: %#v", got.PeerCertificates)
+	}
+	if got.VerifiedChains == nil || len(got.VerifiedChains) != 3 ||
+		got.VerifiedChains[0] != nil ||
+		got.VerifiedChains[1] == nil || len(got.VerifiedChains[1]) != 0 ||
+		got.VerifiedChains[2] == nil || len(got.VerifiedChains[2]) != 1 ||
+		got.VerifiedChains[2][0] != nil {
+		t.Fatalf("VerifiedChains nil/empty shape changed: %#v", got.VerifiedChains)
+	}
+	if got.SignedCertificateTimestamps == nil ||
+		len(got.SignedCertificateTimestamps) != 3 ||
+		got.SignedCertificateTimestamps[0] != nil ||
+		got.SignedCertificateTimestamps[1] == nil ||
+		len(got.SignedCertificateTimestamps[1]) != 0 ||
+		!bytes.Equal(got.SignedCertificateTimestamps[2], []byte{1, 2, 3}) {
+		t.Fatalf("SignedCertificateTimestamps nil/empty shape changed: %#v", got.SignedCertificateTimestamps)
+	}
+	if got.OCSPResponse == nil || len(got.OCSPResponse) != 0 {
+		t.Fatalf("empty OCSPResponse changed: %#v", got.OCSPResponse)
+	}
+	if got.TLSUnique == nil || len(got.TLSUnique) != 0 {
+		t.Fatalf("empty TLSUnique changed: %#v", got.TLSUnique)
+	}
+
+	source.Response.TLS.PeerCertificates = nil
+	source.Response.TLS.VerifiedChains = nil
+	source.Response.TLS.SignedCertificateTimestamps = nil
+	source.Response.TLS.OCSPResponse = nil
+	source.Response.TLS.TLSUnique = nil
+	if got.PeerCertificates == nil || got.VerifiedChains == nil ||
+		got.SignedCertificateTimestamps == nil ||
+		got.OCSPResponse == nil || got.TLSUnique == nil {
+		t.Fatal("cloned TLS empty collections changed after source fields were replaced")
+	}
+	if empty := cloneResourceResponse(&ResourceResponse{Response: &http.Response{
+		TLS: &tls.ConnectionState{},
+	}}).Response.TLS; empty.PeerCertificates != nil ||
+		empty.VerifiedChains != nil || empty.SignedCertificateTimestamps != nil ||
+		empty.OCSPResponse != nil || empty.TLSUnique != nil {
+		t.Fatalf("nil TLS collections changed during clone: %#v", empty)
+	}
+	if nilTLS := cloneResourceResponse(&ResourceResponse{Response: &http.Response{}}); nilTLS.Response.TLS != nil {
+		t.Fatalf("nil TLS state changed during clone: %#v", nilTLS.Response.TLS)
+	}
+}
+
+
 func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing.T) {
 	uri, err := url.Parse("https://original.example/certificate")
 	if err != nil {
