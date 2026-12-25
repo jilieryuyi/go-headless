@@ -732,11 +732,15 @@ func (f *Frame) Document() *Document {
 	if f == nil || f.page == nil {
 		return nil
 	}
-	if f.IsMainFrame() {
-		return f.page.Document()
+	page := f.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return nil
 	}
-	f.page.frameMu.Lock()
-	defer f.page.frameMu.Unlock()
+	defer unlock()
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
+		return nil
+	}
 	return f.document
 }
 
