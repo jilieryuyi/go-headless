@@ -32021,6 +32021,8 @@ func TestCloneCSSRulesPreservesNilAndEmptySlices(t *testing.T) {
 			}},
 			supports: nil,
 		},
+		{selectors: []cssSelector{}},
+		{selectors: nil},
 	}
 	cloned := cloneCSSRules(rules)
 	if len(cloned) != len(rules) {
@@ -32034,7 +32036,16 @@ func TestCloneCSSRulesPreservesNilAndEmptySlices(t *testing.T) {
 	if cloned[1].selectors[0].parts != nil ||
 		cloned[1].selectors[0].combinators != nil ||
 		cloned[1].supports != nil {
-		t.Fatal("cloneCSSRules did not preserve nil slices")
+		t.Fatal("cloneCSSRules did not preserve nil nested slices")
+	}
+	if cloned[2].selectors == nil || cloned[3].selectors != nil {
+		t.Fatal("cloneCSSRules did not preserve nil versus empty selector lists")
+	}
+	if cloneCSSRules(nil) != nil {
+		t.Fatal("cloneCSSRules converted nil rules to non-nil")
+	}
+	if empty := cloneCSSRules([]cssRule{}); empty == nil || len(empty) != 0 {
+		t.Fatal("cloneCSSRules did not preserve a non-nil empty rule list")
 	}
 	cloned[0].selectors[0].parts = append(cloned[0].selectors[0].parts, "mutated")
 	cloned[0].selectors[0].combinators = append(cloned[0].selectors[0].combinators, '>')
