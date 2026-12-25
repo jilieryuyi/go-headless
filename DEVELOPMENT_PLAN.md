@@ -19284,10 +19284,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Identify the compatibility edge case left by replacing PKIX round-tripping: synthetic Ed25519 values that are not exactly the standard public-key length.
 - [x] Add `TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey` to the existing `page_pipeline_test.go` file, verifying byte-for-byte retention and independent storage.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed.
 
-**Status:** IN_PROGRESS. Direct byte-slice cloning should preserve synthetic callback metadata without imposing key validation during snapshotting. The regression test covers a short non-canonical Ed25519 payload and mutation isolation. Test commit: `38901cd`. Local validation is pending.
+**Status:** COMPLETED (100%). Direct byte-slice cloning preserves synthetic callback metadata without imposing key validation during snapshotting. The regression test covers a short non-canonical Ed25519 payload and mutation isolation. Test commit: `38901cd`. The user confirms the full local suite passes.
 
 **Acceptance:** Snapshotting preserves the exact Ed25519 public-key payload supplied by a synthetic certificate, including non-canonical lengths, while ensuring the cloned bytes do not alias the source.
+
+
+## Stage 3193 — Preserve typed-nil standard public-key interface values
+
+- [x] Audit typed-nil RSA, ECDSA, and Ed25519 values stored in the `crypto/x509` public-key interface.
+- [x] Add `TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys` to the existing `page_pipeline_test.go` module test file.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. The regression verifies that typed-nil standard key values retain their dynamic interface types and nil payloads through synthetic certificate snapshotting. Test commit: `d2143e8`. Local validation is pending.
+
+**Acceptance:** Typed-nil RSA, ECDSA, and Ed25519 public-key interface values retain their dynamic type and nil state without panics or accidental conversion to a nil interface.
 
 
