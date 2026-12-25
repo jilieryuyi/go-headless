@@ -36652,6 +36652,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 		{
 			kind: "reentrant-panic",
 			discard: func(discardErr error) {
+				firstDiscard.Add(1)
 				if !errors.Is(discardErr, errPageRuntimeOwnerClosed) {
 					t.Errorf("shutdown discard error = %v, want %v", discardErr, errPageRuntimeOwnerClosed)
 				}
@@ -36684,12 +36685,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 			generation: generation,
 			kind:       item.kind,
 			apply:      func(*headlessjs.Runtime, any, error) {},
-			discard: func(discardErr error) {
-				if item.kind == "reentrant-panic" {
-					firstDiscard.Add(1)
-				}
-				item.discard(discardErr)
-			},
+			discard: item.discard,
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
 		}
