@@ -19869,9 +19869,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure` in `page_test.go`; reuse its four-level Frame tree, active child navigation, malformed great-grandchild redirect, and concurrent Page.Close sequence.
 - [x] Capture the committed main, child, grandchild, and great-grandchild resource pointers and immutable body bytes before starting the failing/active navigation paths.
 - [x] Assert ancestor Page.Close preserves every committed resource identity, response reader, and byte snapshot across all four Frame levels.
-- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the four-level resource assertions were added. CI is ignored.
+- [x] Record the user's prior confirmation that `go test ./... -json -timeout=300s` passed after the four-level resource assertions were added. CI is ignored.
+- [x] Fix duplicate local Frame-slice declarations exposed by the subsequent package-level compile failure; use a distinct `resourceFrames` variable for resource snapshot checks.
 
-**Status:** COMPLETED (100%). The user's full test run passed with four-level resource snapshot assertions in place. Ancestor Page.Close, an active child navigation, and a failed great-grandchild redirect leave the committed resource objects and body bytes intact across the full Frame tree.
+**Status:** IMPLEMENTATION FIXED; VERIFICATION PENDING. The four-level resource assertions remain in place, and the duplicate declaration reported by the user has been corrected. The latest reported test run failed at compile time, so this stage must be revalidated before it can be considered verified.
 
 **Acceptance:** Ancestor Page.Close and descendant navigation failure cannot invalidate resources from any previously committed document in a deep Frame tree.
 
@@ -19882,9 +19883,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation` in `page_test.go`; reuse its four-level Frame tree, pending child replacement, great-grandchild redirected navigation, and Page.Close sequence.
 - [x] Capture committed resource pointers and immutable body bytes for the main, child, grandchild, and great-grandchild Frames before starting either candidate navigation.
 - [x] Assert Page.Close preserves every committed resource identity, response reader, and byte snapshot after canceling both the middle-ancestor replacement and great-grandchild navigation.
-- [ ] Run the focused middle-ancestor/deep-descendant close test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded these new four-level resource assertions. Ignore CI results.
+- [x] Use a separate `resourceFrames` slice to avoid colliding with the existing Frame slice used for Runtime-owner assertions.
+- [ ] Run the focused middle-ancestor/deep-descendant close test and `go test ./... -json -timeout=300s` after the compile fix. The latest user report was a package-level compile failure. Ignore CI results.
 - [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
 
-**Status:** IN_PROGRESS (75%). The existing middle-ancestor replacement regression now checks resource identity and response-body byte retention across all four Frame levels while a great-grandchild redirect is pending. Latest verification remains pending.
+**Status:** IN_PROGRESS (80%). Both four-level tests now keep resource-snapshot iteration separate from their existing Runtime-owner Frame lists, resolving the duplicate `:=` declarations. The compile fix itself still requires user test verification.
 
 **Acceptance:** Closing a Page while a middle Frame replacement and a deep descendant navigation are in flight cannot invalidate any previously committed resource snapshot.
