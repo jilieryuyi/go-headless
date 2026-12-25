@@ -267,6 +267,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					}
 				}
 			}
+			if o.discardCompletions.Load() {
+				discard(errPageRuntimeOwnerClosed)
+				continue
+			}
 			if completion.apply != nil {
 				completionCtx, cancelCompletion := context.WithTimeout(ctx, scriptExecutionLimit)
 				completionFinished := make(chan struct{})
@@ -418,9 +422,15 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 // not stop the owner: Frame teardown still controls the order in which Runtime
 // owners are retired.
 func (o *pageRuntimeOwner) markClosing() {
-	if o != nil {
-		o.discardCompletions.Store(true)
+	if o == nil {
+		return
 	}
+	// Serialize the barrier with completion publication so every completion
+	// accepted before this point is guaranteed to be observed by the owner-side
+	// discard path, and every later publication is rejected.
+	o.completionMu.Lock()
+	o.discardCompletions.Store(true)
+	o.completionMu.Unlock()
 }
 
 // enqueueHostCompletion transfers a host-owned completion without blocking
