@@ -16764,7 +16764,14 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 		clonedKey.X.Cmp(clonedX) != 0 ||
 		!bytes.Equal(clonedExtension.Value, []byte{0x05, 0x00}) ||
 		!reflect.DeepEqual(clonedExtension.Id, asn1.ObjectIdentifier{1, 2, 3, 4}) {
-		t.Fatal("parsed snapshot changed after source certificate mutation")
+		t.Fatalf("parsed snapshot changed after source mutation: rawEqual=%t serial=%v dns=%q organization=%q publicKeyX=%s extensionValue=%x extensionOID=%v",
+			bytes.Equal(cloned.Raw, expectedRaw),
+			cloned.SerialNumber,
+			cloned.DNSNames[0],
+			cloned.Subject.Organization[0],
+			clonedKey.X,
+			clonedExtension.Value,
+			clonedExtension.Id)
 	}
 }
 
