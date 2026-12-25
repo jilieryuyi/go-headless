@@ -2295,6 +2295,25 @@ func (p *Page) navigationOwnerIsActive(doc *Document, owner *pageRuntimeOwner, g
 // returns a supersession/cancellation error and does not commit its candidate. Failed
 // candidates do not emit OnChange or OnLoad. Caller cancellation errors wrap ctx.Err(),
 // so errors.Is can identify Canceled or DeadlineExceeded.
+// Stop cancels the currently active main-frame navigation, if any.
+// It leaves the last committed Document and its runtime intact. The cancellation
+// function is invoked after releasing the navigation mutex so transport and
+// Runtime cancellation hooks cannot run while navigation state is locked.
+// Stop returns true when an active navigation cancellation was requested.
+func (p *Page) Stop() bool {
+	if p == nil {
+		return false
+	}
+	p.navigation.mu.Lock()
+	cancel := p.navigation.cancel
+	p.navigation.mu.Unlock()
+	if cancel == nil {
+		return false
+	}
+	cancel()
+	return true
+}
+
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
