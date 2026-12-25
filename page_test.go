@@ -23530,6 +23530,15 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 		t.Fatal("expected committed child and grandchild Documents")
 	}
 
+	childErrors, grandchildErrors := child.ResourceErrors(), grandchild.ResourceErrors()
+	if len(childErrors) != 1 || childErrors[0] == nil {
+		t.Fatalf("committed child resource errors = %v, want one missing-image error", childErrors)
+	}
+	if len(grandchildErrors) != 1 || grandchildErrors[0] == nil {
+		t.Fatalf("committed grandchild resource errors = %v, want one missing-image error", grandchildErrors)
+	}
+	childError, grandchildError := childErrors[0], grandchildErrors[0]
+
 	results := []chan error{make(chan error, 1), make(chan error, 1)}
 	go func() { results[0] <- child.Navigate(context.Background(), server.URL+"/child-pending") }()
 	go func() { results[1] <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-pending") }()
@@ -23572,6 +23581,12 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("Page.Close or canceled navigation replaced the grandchild snapshot")
 	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != childError {
+		t.Fatalf("child resource-error snapshot changed after nested Page.Close: %v", got)
+	}
+	if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildError {
+		t.Fatalf("grandchild resource-error snapshot changed after nested Page.Close: %v", got)
+	}
 	childErrors, grandchildErrors := child.ResourceErrors(), grandchild.ResourceErrors()
 	if len(childErrors) != 1 || childErrors[0] == nil {
 		t.Fatalf("committed child resource errors = %v, want one missing-image error", childErrors)
@@ -23580,12 +23595,6 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 		t.Fatalf("committed grandchild resource errors = %v, want one missing-image error", grandchildErrors)
 	}
 	childError, grandchildError := childErrors[0], grandchildErrors[0]
-	if got := child.ResourceErrors(); len(got) != 1 || got[0] != childError {
-		t.Fatalf("child resource-error snapshot changed after nested Page.Close: %v", got)
-	}
-	if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildError {
-		t.Fatalf("grandchild resource-error snapshot changed after nested Page.Close: %v", got)
-	}
 	assertRetainedResource := func(name string, frame *Frame, want *ResourceResponse, wantBytes []byte) {
 		t.Helper()
 		resources := frame.Resources()
