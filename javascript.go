@@ -75,7 +75,7 @@ type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	timers     *browserTimerScheduler
 	microtasks []func(context.Context) error
-	runRuntimeJobs func()
+	runRuntimeJob func(func()) bool
 	reportedErrors []error
 	pendingScriptErrors []error
 	dispatchScriptError func(error) bool
@@ -270,7 +270,7 @@ func (l *browserEventLoop) close() {
 		l.microtasks[i] = nil
 	}
 	l.microtasks = nil
-	l.runRuntimeJobs = nil
+	l.runRuntimeJob = nil
 	if l.timers != nil { l.timers.pending = nil; l.timers = nil }
 	for i := range l.reportedErrors {
 		l.reportedErrors[i] = nil
@@ -347,6 +347,28 @@ func (l *browserEventLoop) flushScriptErrors() error {
 	return nil
 }
 
+// runRuntimeJobsUntilIdle executes ECMAScript jobs one at a time so script
+// errors are dispatched between jobs, without allowing nested JavaScript calls
+// from an error listener to drain and overtake the remaining FIFO queue.
+func (l *browserEventLoop) runRuntimeJobsUntilIdle(ctx context.Context) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	for {
+		if err := ctx.Err(); err != nil { return err }
+		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+		if l.runRuntimeJob == nil {
+			return l.flushScriptErrors()
+		}
+		var flushErr error
+		ran := l.runRuntimeJob(func() { flushErr = l.flushScriptErrors() })
+		if flushErr != nil { return flushErr }
+		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+		if err := ctx.Err(); err != nil { return err }
+		if !ran {
+			return l.flushScriptErrors()
+		}
+	}
+}
+
 // performMicrotaskCheckpoint drains to quiescence, including microtasks queued
 // by other microtasks. The cap prevents an accidental self-replenishing queue
 // from monopolizing navigation forever.
@@ -355,8 +377,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	if err := ctx.Err(); err != nil { return err }
-	if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
-	if err := l.flushScriptErrors(); err != nil { return err }
+	if err := l.runRuntimeJobsUntilIdle(ctx); err != nil { return err }
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	if err := ctx.Err(); err != nil { return err }
 	for count := 0; len(l.microtasks) > 0; count++ {
@@ -370,8 +391,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 		if err := task(ctx); err != nil { return fmt.Errorf("goheadless: execute microtask: %w", err) }
 		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 		if err := ctx.Err(); err != nil { return err }
-		if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
-		if err := l.flushScriptErrors(); err != nil { return err }
+		if err := l.runRuntimeJobsUntilIdle(ctx); err != nil { return err }
 		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
 	}
 	if err := l.flushScriptErrors(); err != nil { return err }
@@ -616,7 +636,7 @@ func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
 // exceptions are reported independently and do not become Promise rejections.
 func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
-	loop.runRuntimeJobs = runtime.RunJobs
+	loop.runRuntimeJob = runtime.RunOneJob
 	if loop.timers == nil { loop.timers = newBrowserTimerScheduler(nil) }
 	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
 	runtime.SetPromiseRejectionTracker(loop.trackPromiseRejection)
@@ -664,17 +684,14 @@ func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserE
 		if !ok {
 			panic(runtime.NewTypeError("queueMicrotask callback must be a function"))
 		}
-		if err := loop.enqueueMicrotask(func(context.Context) error {
+		runtime.EnqueueJob(func() {
 			if loop.closed {
-				return nil
+				return
 			}
 			if _, callbackErr := callback(headlessjs.Undefined()); callbackErr != nil {
 				loop.reportScriptError(fmt.Errorf("queueMicrotask callback: %w", callbackErr))
 			}
-			return nil
-		}); err != nil {
-			panic(runtime.NewTypeError(err.Error()))
-		}
+		})
 		return headlessjs.Undefined()
 	}); err != nil {
 		return fmt.Errorf("goheadless: install queueMicrotask: %w", err)
