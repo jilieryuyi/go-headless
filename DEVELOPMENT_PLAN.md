@@ -19341,10 +19341,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add `TestCloneCertificateSnapshotParsesAndDetachesValidRawDER` using a generated self-signed ECDSA certificate.
 - [x] Verify parsed certificate metadata remains intact and cloned Raw DER storage is independent.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Added a valid-DER regression test to the existing `page_pipeline_test.go` file. It verifies the parse-based path retains certificate values and detaches the DER byte slice. Test commit: `8c5a2ea`. Local validation is pending.
+**Status:** COMPLETED (100%). Added a valid-DER regression test using a generated self-signed ECDSA certificate. It verifies the parse-based path retains certificate values and detaches the DER byte slice. Test commit: `8c5a2ea`. The user confirms the full local test suite passes.
 
 **Acceptance:** Valid DER snapshots preserve parsed certificate metadata and never share the source DER backing array.
+
+
+## Stage 3198 — Verify deep detachment of parsed valid-DER certificate fields
+
+- [x] Extend valid-DER coverage to include an encoded custom extension and parsed ECDSA public-key coordinates.
+- [x] Mutate source Raw DER, serial number, DNS names, subject organization, extension OID/value, and ECDSA X coordinate after cloning.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Expanded `TestCloneCertificateSnapshotParsesAndDetachesValidRawDER` in the existing `page_pipeline_test.go` file to verify the parse-based clone independently owns parsed metadata, extension storage, and ECDSA coordinates. Commits: `d21242d`, `4f81914`. Local validation is pending.
+
+**Acceptance:** Mutating any tested parsed source field after snapshot creation cannot change the cloned valid-DER certificate.
 
 
