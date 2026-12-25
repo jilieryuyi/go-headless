@@ -23540,7 +23540,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Commits `fdfdaed` and `e8f14bb` add Promise-microtask ordering assertions to the concurrent-fetch and sequential async fallback regressions. Commit `497d884` fixes the stale expected script-source trace exposed by the first user-reported run. Commit `0526a16` strengthens both lifecycle regressions with a nested Promise reaction, requiring the checkpoint to drain chained microtasks before late async scripts. The user now reports that `go test ./... -json -timeout=300s` passes in full after commit `daa91a2`. The focused repeated-run stress check remains outstanding; it must not be inferred from the full-suite result.
+**Progress:** 85%. Commits `fdfdaed` and `e8f14bb` add Promise-microtask ordering assertions to the concurrent-fetch and sequential async fallback regressions. Commit `497d884` fixes the stale expected script-source trace exposed by the first user-reported run. Commit `0526a16` strengthens both lifecycle regressions with a nested Promise reaction, requiring the checkpoint to drain chained microtasks before late async scripts. The user reports `go test ./... -json -timeout=300s` passes on the current `main` revision (after plan commit `5dc7b96`). The focused repeated-run stress check remains outstanding; it must not be inferred from the full-suite result.
 
 **Acceptance:** The concurrent path must observe `inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|slow`, and the sequential fallback must observe `deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|async`. Both focused regressions and the full local Go suite must pass. CI results are excluded.
 
@@ -23554,7 +23554,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. The existing concurrent-fetch regression now requires the fast async script's Promise reaction to run before the slow async sibling executes. This verifies the event-loop task boundary between independently fetched async scripts, complementing Stage 3514's DOMContentLoaded checkpoint assertions. The user reports `go test ./... -json -timeout=300s` passes on this revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
+**Progress:** 75%. The existing concurrent-fetch regression now requires the fast async script's Promise reaction to run before the slow async sibling executes. This verifies the event-loop task boundary between independently fetched async scripts, complementing Stage 3514's DOMContentLoaded checkpoint assertions. The user again reports `go test ./... -json -timeout=300s` passes on the current `main` revision (after plan commit `5dc7b96`). The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** When the fast async script completes before its blocked sibling, its Promise microtask must be drained before the slower async script runs. The focused repeated regression and full local Go suite must pass. CI results are excluded.
 
@@ -23568,6 +23568,6 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user reports the complete Go suite passes on the current revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
+**Progress:** 75%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user again reports the complete Go suite passes on the current `main` revision (after plan commit `5dc7b96`). The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The concurrent async lifecycle must observe `...|fast|fast-microtask|fast-nested-microtask|slow`, with both Promise reactions drained before the slower async script executes. The focused repeated regression and full local Go suite must pass. CI results are excluded.
