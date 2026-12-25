@@ -1635,6 +1635,12 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		case <-fetchCtx.Done():
 		}
 	}()
+	ownerShutdownError := func() error {
+		if isClosed(owner.stop) || isClosed(owner.done) {
+			return owner.closedError()
+		}
+		return nil
+	}
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
 	var acceptedMu sync.Mutex
@@ -1661,12 +1667,21 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					// already ready. Recheck before starting network work so a
 					// canceled pool cannot begin another fetch after handoff failure.
 					if err := fetchCtx.Err(); err != nil {
+						if ownerErr := ownerShutdownError(); ownerErr != nil {
+							err = ownerErr
+						}
 						results <- completedScriptFetch{script: job.script, completedAt: time.Now(), err: err}
 						return
 					}
 					var fetched *fetchedScriptResource
 					err := job.err
 					if err == nil { fetched, err = p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes) }
+					// A fetcher may finish with an ordinary transport error (or even
+					// success) after shutdown begins. Runtime closure takes precedence:
+					// no result from that point can be committed to the closed owner.
+					if ownerErr := ownerShutdownError(); ownerErr != nil {
+						err = ownerErr
+					}
 					completedAt := time.Now()
 					if err == nil && fetched != nil && fetched.resource != nil &&
 						(fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices) {
@@ -1688,6 +1703,10 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					// goroutine will dispatch the element error event on the
 					// owner at its normal scheduler boundary. This also keeps a
 					// transient network failure independent of owner handoff.
+					if errors.Is(err, errPageRuntimeOwnerClosed) {
+						publish(completed)
+						continue
+					}
 					if err != nil && isRecoverableClassicScriptFailure(err) {
 						publish(completed)
 						continue
@@ -1737,8 +1756,8 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 			// worker-pool cancellation for jobs that never reached a worker.
 			// The owner-closed error is the terminal outcome for every script
 			// whose Runtime handoff can no longer be performed.
-			if isClosed(owner.stop) || isClosed(owner.done) {
-				terminalErr = owner.closedError()
+			if ownerErr := ownerShutdownError(); ownerErr != nil {
+				terminalErr = ownerErr
 			}
 			if terminalErr == nil {
 				terminalErr = context.Canceled
