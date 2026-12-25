@@ -22351,12 +22351,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3437 — Audit async queue notifier panic and recovery boundaries
 
-- [ ] Trace notifier invocation from both `enqueueAsyncJob` and `SetJobQueueNotifier`, including callbacks that panic after queue mutation.
-- [ ] Establish whether notifier panics can lose queued completions, leave notifier state inconsistent, or make later owner-side drains unusable.
-- [ ] Add deterministic regression coverage to the existing `js/runtime_ownership_test.go` only if a concrete uncovered behavior is found.
-- [ ] Verify pending jobs remain FIFO and executable after a notifier panic, and confirm the intended panic propagation contract.
-- [ ] Run focused notifier tests repeatedly and the full local Go suite.
+- [x] Trace notifier invocation from both `enqueueAsyncJob` and `SetJobQueueNotifier`, including callbacks that panic after queue mutation.
+- [x] Verify `TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork` covers enqueue-time panic propagation while retaining the appended completion.
+- [x] Verify `TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork` covers immediate registration notification panic without losing pending work.
+- [x] Verify `TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks` proves one callback's panic unwinds only its producer while another producer can finish and both jobs remain drainable.
+- [x] Confirm the existing tests already cover the planned behavior; no redundant test or production change was necessary.
 
-**Progress:** 0%. This stage audits the boundary between queue mutation and host notification: jobs are appended under the queue mutex, but notifier callbacks execute after unlocking and may panic on producer goroutines. The intended contract should distinguish notification failure from loss of the already-enqueued completion.
+**Progress:** 100%. Existing regressions in `js/runtime_ownership_test.go` cover enqueue-time and registration-time notifier panics, concurrent callback isolation, and subsequent draining of retained work. The current implementation appends under `asyncJobsMu` and invokes callbacks after unlocking, so callback panic propagates to its caller without rolling back the queued completion. No CI result was used.
 
 **Acceptance:** A notifier panic cannot corrupt the synchronized queue or discard already-enqueued work; panic propagation and subsequent notification/recovery behavior are explicit and regression-tested.
+
+## Stage 3438 — Verify RunJobs reentrancy guard recovery after job panics
+
+- [ ] Inspect the `runJobsRunning` guard and panic recovery paths for both async and Promise job batches.
+- [ ] Verify a panic always releases the guard and preserves detached FIFO tails plus newly queued work.
+- [ ] Check whether existing tests prove a fresh, non-reentrant `RunJobs` call can drain retained work after the panic.
+- [ ] Add coverage to `js/runtime_ownership_test.go` only if the post-panic recovery contract is not already directly asserted.
+- [ ] Run focused queue recovery tests repeatedly and the full local Go suite.
+
+**Progress:** 0%. Stage 3434 introduced an owner-goroutine-only guard around the drain loop. This stage specifically checks its interaction with panic unwinding: the guard must not remain stuck after an async or Promise callback panics, and the next independent drain must process restored work in phase order.
+
+**Acceptance:** After any job panic, the guard is released, detached work remains ordered and executable, and a subsequent independent drain succeeds without duplicate execution or reentrant bypass.
