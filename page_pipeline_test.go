@@ -4795,6 +4795,7 @@ type concurrentScriptTestFetcher struct {
 	delays map[string]time.Duration
 	bodies map[string][]byte
 	failures map[string]error
+	ignoreCancellation map[string]bool
 	statusCodes map[string]int
 	fetchStarted chan struct{}
 	fetchStartedOnce sync.Once
@@ -4825,17 +4826,26 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 		f.fetchStartedOnce.Do(func() { close(f.fetchStarted) })
 	}
 	release := f.fetchReleaseByPath[request.URL.Path]
+	ignoreCancellation := f.ignoreCancellation[request.URL.Path]
 	if release != nil {
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-release:
+		if ignoreCancellation {
+			<-release
+		} else {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-release:
+			}
 		}
 	} else if f.fetchRelease != nil {
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-f.fetchRelease:
+		if ignoreCancellation {
+			<-f.fetchRelease
+		} else {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-f.fetchRelease:
+			}
 		}
 	} else {
 		select {
@@ -4844,8 +4854,10 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 		case <-time.After(delay):
 		}
 	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
+	if !ignoreCancellation {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 	}
 	if failure := f.failures[request.URL.Path]; failure != nil {
 		return nil, failure
@@ -11834,6 +11846,70 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 	fetcher.mu.Unlock()
 	if len(started) != 0 || active != 0 {
 		t.Fatalf("fetches started after Runtime owner shutdown: paths=%v active=%d", started, active)
+	}
+}
+
+func TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchRelease: make(chan struct{}),
+		ignoreCancellation: map[string]bool{"/late-error.js": true},
+		failures: map[string]error{"/late-error.js": errors.New("late transport failure")},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1021, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner,
+		[]pageScript{{src: "/late-error.js", order: 0}},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if err != nil {
+		owner.close()
+		t.Fatalf("start async fetches: %v", err)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+	case <-time.After(time.Second):
+		owner.close()
+		close(fetcher.fetchRelease)
+		t.Fatal("late-error fetch did not start")
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		close(fetcher.fetchRelease)
+		owner.close()
+		t.Fatal("Runtime owner did not close while fetcher ignored cancellation")
+	}
+	// Let the fetcher return an ordinary error only after Runtime shutdown.
+	close(fetcher.fetchRelease)
+
+	select {
+	case result := <-results:
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("late fetch result error = %v, want Runtime owner closed", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("late fetch did not publish a terminal owner-closed result")
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator error = %v, want nil", err)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("active fetch workers after late return = %d, want 0", active)
 	}
 }
 
