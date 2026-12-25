@@ -31915,8 +31915,19 @@ func TestRemovingSubtreeReleasesStylesheetCaches(t *testing.T) {
 	if inline == nil || external == nil || container == nil {
 		t.Fatal("stylesheet subtree was not parsed")
 	}
-	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
-	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), nil)
+		baseURL, err := url.Parse("https://example.test/cache/testremovingsubtreereleasesstylesheetcaches.css")
+			if err != nil {
+				t.Fatal(err)
+			}
+			
+doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
+	doc.resourceMu.RLock()
+	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
+	doc.resourceMu.RUnlock()
+	if cachedBaseURL == nil || cachedBaseURL.String() != baseURL.String() {
+		t.Fatalf("external stylesheet base URL was not seeded: got %v, want %q", cachedBaseURL, baseURL)
+	}
 
 	if err := container.Remove(); err != nil {
 		t.Fatal(err)
@@ -31947,8 +31958,19 @@ func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 			if container == nil || inline == nil || external == nil {
 				t.Fatal("nested stylesheet subtree was not parsed")
 			}
-			doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
-			doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), nil)
+						baseURL, err := url.Parse("https://example.test/cache/testreplacingsubtreereleasesdescendantstylesheetcaches.css")
+					if err != nil {
+						t.Fatal(err)
+					}
+					
+doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+			doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
+			doc.resourceMu.RLock()
+			cachedBaseURL := doc.stylesheetBaseURLs[external.node]
+			doc.resourceMu.RUnlock()
+			if cachedBaseURL == nil || cachedBaseURL.String() != baseURL.String() {
+				t.Fatalf("external stylesheet base URL was not seeded: got %v, want %q", cachedBaseURL, baseURL)
+			}
 
 			if operation == "textContent" {
 				err = container.SetTextContent("replacement")
@@ -32072,8 +32094,19 @@ func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 	if parent == nil || old == nil || inline == nil || external == nil {
 		t.Fatal("replacement fixture was not parsed")
 	}
-	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
-	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), nil)
+		baseURL, err := url.Parse("https://example.test/cache/testreplacechildreleasesremovedstylesheetsubtreecaches.css")
+			if err != nil {
+				t.Fatal(err)
+			}
+			
+doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
+	doc.resourceMu.RLock()
+	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
+	doc.resourceMu.RUnlock()
+	if cachedBaseURL == nil || cachedBaseURL.String() != baseURL.String() {
+		t.Fatalf("external stylesheet base URL was not seeded: got %v, want %q", cachedBaseURL, baseURL)
+	}
 	replacement, err := doc.CreateElement("article")
 	if err != nil {
 		t.Fatal(err)
@@ -32105,8 +32138,19 @@ func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 	if parent == nil || child == nil || inline == nil || external == nil {
 		t.Fatal("removal fixture was not parsed")
 	}
-	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
-	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), nil)
+		baseURL, err := url.Parse("https://example.test/cache/testremovechildreleasesstylesheetsubtreecaches.css")
+			if err != nil {
+				t.Fatal(err)
+			}
+			
+doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), baseURL)
+	doc.resourceMu.RLock()
+	cachedBaseURL := doc.stylesheetBaseURLs[external.node]
+	doc.resourceMu.RUnlock()
+	if cachedBaseURL == nil || cachedBaseURL.String() != baseURL.String() {
+		t.Fatalf("external stylesheet base URL was not seeded: got %v, want %q", cachedBaseURL, baseURL)
+	}
 	if err := parent.RemoveChild(child); err != nil {
 		t.Fatal(err)
 	}
