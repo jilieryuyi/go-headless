@@ -10540,6 +10540,44 @@ func TestPageEvalEventTargetUsesDOMStringConversion(t *testing.T) {
 	if value != true { t.Fatalf("EventTarget DOMString conversion result = %#v, want true", value) }
 }
 
+// Stage 823e: Element accessors and DOMTokenList methods apply Web IDL DOMString conversion.
+func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target" class="base"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const el = document.getElementById("target");
+		const asString = value => ({ toString() { return value; } });
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		el.id = asString("renamed");
+		el.className = asString("first");
+		el.textContent = asString("hello");
+		el.classList.add(asString("second"));
+		const converted = el.id === "renamed" && el.className === "first" &&
+			el.textContent === "hello" && el.classList.contains("second");
+		const rejected = expectTypeError(() => { el.id = Symbol("id"); }) &&
+			expectTypeError(() => { el.textContent = Symbol("text"); }) &&
+			expectTypeError(() => el.classList.add(Symbol("token"))) &&
+			expectTypeError(() => el.classList.toggle(Symbol("token"))) &&
+			expectTypeError(() => el.classList.replace("first", Symbol("token"))) &&
+			expectTypeError(() => el.classList.value = Symbol("value"));
+		return converted && rejected;
+	})()`)
+	if err != nil { t.Fatalf("Eval Element accessor/ClassList DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("Element accessor/ClassList DOMString conversion result = %#v, want true", value) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
