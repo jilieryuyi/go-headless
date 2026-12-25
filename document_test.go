@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"image"
+	"net/url"
 	"reflect"
 	"strings"
 	"sync"
@@ -1315,6 +1316,17 @@ func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 }
 
 
+
+// stylesheetResourcesSnapshotBaseURLForTest returns the stored stylesheet URL
+// path through the public snapshot boundary for defensive-copy assertions.
+func (d *Document) stylesheetResourcesSnapshotBaseURLForTest(node *xhtml.Node) string {
+	_, _, bases := d.stylesheetResourcesSnapshot()
+	if bases[node] == nil {
+		return ""
+	}
+	return bases[node].Path
+}
+
 func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
 	doc := newDocument()
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "style"}
@@ -1323,12 +1335,21 @@ func TestDocumentResourceSnapshotsAreDefensiveCopies(t *testing.T) {
 
 	doc.setImageResource(imageNode, decoded)
 	doc.setBackgroundImageResource(imageNode, decoded)
-	doc.setParsedStylesheet(node, []cssRule{{}}, nil)
-	doc.setExternalStylesheet(node, "a { color: red }", []cssRule{{}}, nil)
+	baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/assets/site.css"}
+	doc.setParsedStylesheet(node, []cssRule{{}}, baseURL)
+	doc.setExternalStylesheet(node, "a { color: red }", []cssRule{{}}, baseURL)
+	baseURL.Path = "/assets/caller-mutated.css"
 
-	sources, parsed, _ := doc.stylesheetResourcesSnapshot()
+	sources, parsed, bases := doc.stylesheetResourcesSnapshot()
 	delete(sources, node)
 	parsed[node][0] = cssRule{}
+	if bases[node] == nil || bases[node] == baseURL || bases[node].Path != "/assets/site.css" {
+		t.Fatalf("stylesheet base URL snapshot = %#v, want independent original URL", bases[node])
+	}
+	bases[node].Path = "/assets/snapshot-mutated.css"
+	if got := doc.stylesheetResourcesSnapshotBaseURLForTest(node); got != "/assets/site.css" {
+		t.Fatalf("mutating stylesheet base URL snapshot changed stored URL path: %q", got)
+	}
 	parsed[node] = append(parsed[node], cssRule{})
 	images := doc.imageResourcesSnapshot()
 	delete(images, imageNode)
