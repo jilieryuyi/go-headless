@@ -7677,8 +7677,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch` beside the existing ancestor-commit retirement regressions in `page_test.go`; no new test file.
 - [x] Build a four-level Frame tree, hold an ancestor candidate, and let the great-grandchild commit a fresh Document and Runtime before the ancestor commits a replacement Document.
 - [x] Assert the successful ancestor commit detaches every old descendant Frame, retires their parser Runtime state, preserves the great-grandchild's last committed Document/URL snapshot, and creates a distinct replacement child Frame.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2973 regression. Ignore all CI results.
 
-**Progress:** 80%. The four-level ancestor-commit retirement regression is committed. The user's latest full-suite pass predates this new Stage 2973 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the four-level ancestor-commit retirement regression. CI results are ignored.
 
 **Test commit:** `b50bc24972898e1484972561060c94ba2fc378ee`.
+
+
+## Stage 2974 — Preserve committed great-grandchild Runtime when an ancestor external script fails (2026-12-25)
+
+- [x] Add `TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor external-script failure regression in `page_test.go`; no new test file.
+- [x] Hold an ancestor parser-blocking external script, let a great-grandchild commit a fresh Document and Runtime, then release the script to throw.
+- [x] Assert the failed ancestor candidate preserves all four Frame attachments and parent links, ancestor Document/URL snapshots, and the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The four-level external-script failure regression is committed. The user's latest full-suite pass predates this new Stage 2974 test; it still requires focused and full-suite execution.
+
+**Test commit:** `f44e0e236e2c2898cabc8ba60169432ce5e290f5`.
