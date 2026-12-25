@@ -18164,6 +18164,72 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 // TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess
 // verifies that an executor ignoring cancellation cannot commit an older candidate after a
 // newer child navigation has already committed.
+// TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError
+// verifies that a delayed parser-executor error from an obsolete candidate is
+// classified as supersession and cannot disturb the newer committed Runtime.
+func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	sentinelErr := errors.New("late stale parser executor failure")
+	var executionCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><p id="state">stable</p></body></html>`)
+		case "/first-candidate":
+			_, _ = io.WriteString(w, `<html><body><p id="state">stale candidate</p><script>window.staleCandidate = true</script></body></html>`)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<html><body><p id="state">replacement</p><script>window.replacementCandidate = true</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatalf("establish stable child context: %v", err) }
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		if executionCalls.Add(1) == 1 {
+			close(scriptEntered)
+			<-releaseScript // Ignore supersession cancellation and fail only after replacement commits.
+			return sentinelErr
+		}
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/first-candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second): t.Fatal("first child candidate did not enter parser-script execution")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil { t.Fatalf("replacement child navigation: %v", err) }
+	replacementDocument := child.Document()
+	replacementSession := child.parserSession
+	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
+
+	close(releaseScript)
+	select {
+	case err := <-firstResult:
+		if err == nil { t.Fatal("superseded candidate unexpectedly succeeded after late executor error") }
+		if errors.Is(err, sentinelErr) { t.Fatalf("late stale executor error escaped instead of supersession classification: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("superseded parser-script execution did not finish after release")
+	}
+	if got := executionCalls.Load(); got != 2 { t.Fatalf("parser script executor calls = %d, want 2", got) }
+	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" { t.Fatal("late stale executor error replaced the newer committed Document or URL") }
+	if child.parserSession != replacementSession || child.runtimeCancel == nil { t.Fatal("late stale executor error replaced the newer committed Runtime") }
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" { t.Fatal("newer replacement Document was mutated by the stale candidate") }
+}
+
 func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess(t *testing.T) {
 	scriptEntered := make(chan struct{})
 	releaseScript := make(chan struct{})
