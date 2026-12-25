@@ -3763,7 +3763,7 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	if certificate.IPAddresses != nil {
 		cloned.IPAddresses = make([]net.IP, len(certificate.IPAddresses))
 		for i, ip := range certificate.IPAddresses {
-			cloned.IPAddresses[i] = append(net.IP(nil), ip...)
+			cloned.IPAddresses[i] = net.IP(cloneCertificateBytes(ip))
 		}
 	}
 	if certificate.URIs != nil {
@@ -3897,8 +3897,8 @@ func cloneCertificateIPRanges(source []*net.IPNet) []*net.IPNet {
 	for i, network := range source {
 		if network != nil {
 			cloned[i] = &net.IPNet{
-				IP: append(net.IP(nil), network.IP...),
-				Mask: append(net.IPMask(nil), network.Mask...),
+				IP:   net.IP(cloneCertificateBytes(network.IP)),
+				Mask: net.IPMask(cloneCertificateBytes(network.Mask)),
 			}
 		}
 	}
