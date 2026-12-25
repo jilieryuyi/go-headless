@@ -18587,9 +18587,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace child Runtime asynchronous notification dispatch through Page close, parent Document replacement, and nested Frame detachment. Closed Pages reject reconciliation; detached or replaced Documents cannot be resolved to an active Frame under frameMu.
 - [x] Add `TestDetachedChildDocumentMutationCannotReconcileReplacementTree` to `page_test.go`, proving a retained stale child Document cannot change the replacement parent's active Frame tree after navigation.
 - [ ] Keep child-Document reconciliation scoped to the exact active Frame identity and preserve the existing nonblocking Runtime-owner shutdown invariant.
-- [ ] Run the focused lifecycle regressions and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
+- [x] Keep child-Document reconciliation scoped to the exact active Frame/Document identity; stale callbacks revalidate attachment and Document ownership under frameMu before reconciling.
+- [x] Preserve nonblocking Runtime-owner shutdown: detached Frame navigation cancellation and Runtime retirement occur only after frameMu is released; Page.Close publishes closed state before taking frameMu and retires descendant owners after releasing it.
+- [x] Run the focused stale-Document/child-mutation lifecycle regressions and `go test ./... -json -timeout=300s`; the user reports the complete suite passed. Ignore CI results.
 
-**Progress:** 60%. Static lifecycle review and stale-Document regression coverage are committed; the new regression and full local suite still require user validation.
+**Progress:** 100%. The stale child-Document regression, Frame-bound observer identity checks, and lifecycle review are committed. Lock inspection confirms reconciliation validates the active Frame/Document pair under frameMu and performs cancellation/Runtime retirement outside that lock. The user confirms the complete local suite passed; CI results are ignored.
 
 
 ### Stage 3138 follow-up — Install mutation observers on committed child Documents
@@ -18599,7 +18601,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Clear the previous child Document's structural observer when the Frame commits a replacement Document, preventing retained stale Documents from invoking the old hook.
 - [ ] Re-run `TestChildFrameDocumentMutationReconcilesItsNestedFrames`, `TestDetachedChildDocumentMutationCannotReconcileReplacementTree`, related child Frame lifecycle tests, and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
 
-**Progress:** 75%. Fix committed as 2a929cb; local validation pending.
+**Progress:** 100%. Fix committed as 2a929cb and hardened by the Frame-identity follow-up. The user reports `go test ./... -json -timeout=300s` passing after the observer installation and identity checks; CI results are ignored.
 
 
 ### Stage 3138 follow-up — Bind child mutation observers to Frame identity
@@ -18608,4 +18610,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep stale callback rejection based on Frame/Document identity; avoid reading Page close state under `frameMu` (Page close state is synchronized separately, while detachment is revalidated under the tree lock).
 - [ ] Re-run `TestChildFrameDocumentMutationReconcilesItsNestedFrames`, `TestDetachedChildDocumentMutationCannotReconcileReplacementTree`, related child Frame lifecycle tests, and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
 
-**Progress:** 85%. Observer routing now captures the committing Frame identity directly; the repeated regression still requires local validation.
+**Progress:** 100%. Observer routing captures the committing Frame identity directly, rejects stale/detached ownership, and avoids reading Page close state while holding frameMu. The user reports the complete `go test ./... -json -timeout=300s` suite passed; CI results are ignored.
+
+
+## Stage 3140 — Audit concurrent child-Document mutation reconciliation across Frame replacement
+
+- [ ] Trace the interleavings between a child Document's structural mutation callback, replacement navigation of that same Frame, and ancestor navigation that detaches the Frame.
+- [ ] Verify stale callback rejection at each boundary: Page closed state, Frame attachment, exact Document identity, and current tree membership.
+- [ ] Verify reconciliation cannot publish descendants from an obsolete Document after a replacement commit, and cannot retire Frames contributed by a different active browsing-context Document.
+- [ ] Review lock ordering among Page navigation.mu, Frame navigation.mu, jsMu, frameMu, and Document mutation-observer synchronization; preserve the rule that callbacks/cancellation/Runtime retirement run outside frameMu.
+- [ ] Add only a deterministic regression if the audit identifies an uncovered interleaving; place it beside existing Frame mutation/navigation lifecycle tests in page_test.go, with no new test file.
+- [ ] Validate focused Frame mutation/navigation lifecycle coverage and `go test ./... -json -timeout=300s`; record the user's actual local result and ignore CI.
+
+**Progress:** 0%. Stage 3138/3139 are now validated by the user's latest full-suite pass. The next risk-focused task is to prove that a callback captured by an older child Document cannot race a same-Frame or ancestor replacement and publish stale descendants.
