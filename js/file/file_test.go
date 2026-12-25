@@ -96,6 +96,13 @@ func TestPositionTranslatesSourceMapColumns(t *testing.T) {
 		wantColumn    int
 	}{
 		{
+			name:       "ASCII character",
+			source:     "abz",
+			offset:     1, // after ASCII: generated UTF-16 column 1 (zero-based)
+			mappings:   "AAAA,EAAU", // mapping at generated column 2 must not be selected
+			wantColumn: 1,
+		},
+		{
 			name:       "BMP character",
 			source:     "a界z",
 			offset:     4, // after the BMP character: generated UTF-16 column 2 (zero-based)
