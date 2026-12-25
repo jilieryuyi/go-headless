@@ -20639,7 +20639,11 @@ func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 // repeated Close callers join the first teardown until nested Frame Runtime
 // owners have actually exited.
 func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe><iframe></iframe></body></html>")
+			return
+		}
 		_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 	}))
 	defer server.Close()
@@ -20656,7 +20660,11 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
-	child := page.MainFrame().Children()[0]
+	rootChildren := page.MainFrame().Children()
+	if len(rootChildren) != 2 {
+		t.Fatalf("root frame has %d children, want 2", len(rootChildren))
+	}
+	child, sibling := rootChildren[0], rootChildren[1]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Navigate: %v", err)
 	}
@@ -20668,15 +20676,23 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
 		t.Fatalf("grandchild Navigate: %v", err)
 	}
-	grandchildSession := grandchild.parserSession
-	if grandchildSession == nil || grandchildSession.owner == nil {
-		t.Fatal("grandchild frame has no committed Runtime owner")
+	if err := sibling.Navigate(context.Background(), server.URL+"/sibling"); err != nil {
+		t.Fatalf("sibling Navigate: %v", err)
 	}
-	grandchildOwnerDone := grandchildSession.owner.done
+	ownerDone := make(map[string]<-chan struct{})
+	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild, "sibling": sibling} {
+		session := frame.parserSession
+		if session == nil || session.owner == nil {
+			t.Fatalf("%s frame has no committed Runtime owner", name)
+		}
+		ownerDone[name] = session.owner.done
+	}
 
-	// Page.Close must acquire this lock before retiring the grandchild Runtime.
-	// Holding it creates a deterministic teardown boundary without a test hook.
-	grandchild.navigation.mu.Lock()
+	// Page.Close retires descendants before their ancestor and then proceeds
+	// to the next sibling. Hold the final sibling's navigation lock to prove
+	// earlier nested owners are already stopped while Close still waits for
+	// the last sibling Runtime retirement.
+	sibling.navigation.mu.Lock()
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- page.Close() }()
 
@@ -20689,7 +20705,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 			break
 		}
 		if time.Now().After(deadline) {
-			grandchild.navigation.mu.Unlock()
+			sibling.navigation.mu.Unlock()
 			t.Fatal("first Page.Close did not publish its closed state")
 		}
 		time.Sleep(time.Millisecond)
@@ -20699,18 +20715,29 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	go func() { secondClose <- page.Close() }()
 	select {
 	case err := <-secondClose:
-		grandchild.navigation.mu.Unlock()
+		sibling.navigation.mu.Unlock()
 		t.Fatalf("concurrent Page.Close returned before grandchild Runtime retirement: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 	select {
-	case <-grandchildOwnerDone:
-		grandchild.navigation.mu.Unlock()
-		t.Fatal("grandchild Runtime exited before its navigation teardown lock was released")
+	case <-ownerDone["sibling"]:
+		sibling.navigation.mu.Unlock()
+		t.Fatal("sibling Runtime exited before its navigation teardown lock was released")
+	default:
+	}
+	for _, name := range []string{"child", "grandchild"} {
+		select {
+		case <-ownerDone[name]:
+		default:
+			sibling.navigation.mu.Unlock()
+			t.Fatalf("%s Runtime was not retired before Page.Close reached the final sibling", name)
+		}
+	}
+	
 	default:
 	}
 
-	grandchild.navigation.mu.Unlock()
+	sibling.navigation.mu.Unlock()
 	for name, result := range map[string]<-chan error{
 		"first Page.Close": firstClose,
 		"second Page.Close": secondClose,
@@ -20725,15 +20752,17 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 		}
 	}
 	select {
-	case <-grandchildOwnerDone:
+	case <-ownerDone["grandchild"]:
 	default:
 		t.Fatal("concurrent Page.Close callers returned before the grandchild Runtime owner exited")
 	}
-	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
-		t.Fatal("Page.Close retained the grandchild Runtime")
-	}
-	if !grandchild.IsDetached() || grandchild.Parent() != nil {
-		t.Fatal("Page.Close did not detach the grandchild Frame")
+	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild, "sibling": sibling} {
+		if frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("Page.Close retained the %s Runtime", name)
+		}
+		if !frame.IsDetached() || frame.Parent() != nil {
+			t.Errorf("Page.Close did not detach the %s Frame", name)
+		}
 	}
 }
 
