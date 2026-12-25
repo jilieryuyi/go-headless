@@ -7787,6 +7787,87 @@ func TestPageSessionHistorySupersededTraversalDoesNotCommit(t *testing.T) {
 	}
 }
 
+func TestPageSessionHistorySupersededForwardDoesNotCommit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, "<html><head><title>%s</title></head><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"), r.URL.Path)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second", "/third", "/fourth"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(fourth -> third): %v", err)
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(third -> second): %v", err)
+	}
+	if page.historyIndex != 1 || page.URL() != server.URL+"/second" {
+		t.Fatalf("history before Forward = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+
+	delegate := page.pipeline.fetcher
+	traversalStarted := make(chan struct{})
+	var blockTraversal atomic.Bool
+	blockTraversal.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil &&
+			request.URL.Path == "/third" && blockTraversal.CompareAndSwap(true, false) {
+			close(traversalStarted)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	forwardResult := make(chan error, 1)
+	go func() {
+		forwardResult <- page.Forward(context.Background())
+	}()
+	select {
+	case <-traversalStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Forward traversal did not reach the blocked history fetch")
+	}
+
+	// The new navigation truncates the old forward entries. The canceled
+	// Forward candidate must not restore or commit its stale target.
+	if err := page.Navigate(context.Background(), server.URL+"/fifth"); err != nil {
+		t.Fatalf("Navigate(fifth) while Forward is blocked: %v", err)
+	}
+	select {
+	case err := <-forwardResult:
+		if err == nil {
+			t.Fatal("superseded Forward traversal succeeded")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded Forward traversal did not return")
+	}
+
+	if got, want := page.URL(), server.URL+"/fifth"; got != want {
+		t.Fatalf("URL after superseded Forward = %q, want %q", got, want)
+	}
+	if page.historyIndex != 2 || len(page.history) != 3 {
+		t.Fatalf("history after superseded Forward = %#v index %d; want three entries at 2", page.history, page.historyIndex)
+	}
+	for i, path := range []string{"/first", "/second", "/fifth"} {
+		if got, want := page.history[i].url, server.URL+path; got != want {
+			t.Fatalf("history[%d] URL = %q, want %q", i, got, want)
+		}
+	}
+}
+
 func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *testing.T) {
 	var firstRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
