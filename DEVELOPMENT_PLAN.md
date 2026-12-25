@@ -8670,9 +8670,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3066 — Verify Page.Close cancels redirected nested descendant parser-blocking script requests (2026-12-25)
 
-- [ ] Review existing Page.Close parser-blocking script cancellation coverage and confirm the missing case is a nested descendant script fetch that has followed an HTTP redirect.
-- [ ] Add `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest` beside the related Page.Close nested Frame cancellation tests in `page_test.go`; do not create a new test file.
-- [ ] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
+- [x] Review existing Page.Close parser-blocking script cancellation coverage and confirm the missing case is a nested descendant script fetch that has followed an HTTP redirect.
+- [x] Add `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest` beside the related Page.Close nested Frame cancellation tests in `page_test.go`; no new test file.
+- [x] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
 - [ ] Run the focused regression and then `go test ./... -json -timeout=300s`; record local results only and ignore CI.
 
-**Progress:** 0%. This fills the remaining redirect-specific Page.Close gap for parser-blocking scripts alongside the existing nested stylesheet and image cancellation coverage.
+**Progress:** 75%. The regression is added to the existing `page_test.go` and committed to `main`; focused and full local validation after this change remain pending.
