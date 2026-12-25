@@ -32128,6 +32128,8 @@ func TestPageClosePreservesResourceErrorsDuringInFlightResourceLoad(t *testing.T
 // removing an iframe from its owner Document retires the browsing context
 // without discarding the last committed resource-error snapshot.
 func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
+	candidateStarted := make(chan struct{})
+	var candidateStartOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -32136,6 +32138,11 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			_, _ = io.WriteString(w, `<html><body><img src="/missing.png"><p>child</p></body></html>`)
 		case "/child-clean":
 			_, _ = io.WriteString(w, `<html><body><p>clean child</p></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><img src="/blocking.png"><p>candidate</p></body></html>`)
+		case "/blocking.png":
+			candidateStartOnce.Do(func() { close(candidateStarted) })
+			<-r.Context().Done()
 		case "/missing.png":
 			http.NotFound(w, r)
 		default:
@@ -32170,11 +32177,26 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		t.Fatalf("child resource errors before detach = %v, want one missing-image error", beforeDetach)
 	}
 	committedError := beforeDetach[0]
+	candidateResult := make(chan error, 1)
+	go func() { candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-candidateStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate image request did not start")
+	}
 	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 		t.Fatalf("detach child iframe: %v", err)
 	}
 	if !child.IsDetached() {
 		t.Fatal("child Frame remained attached after its iframe was removed")
+	}
+	select {
+	case navigationErr := <-candidateResult:
+		if navigationErr == nil {
+			t.Fatal("candidate child navigation succeeded after its Frame was detached")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate child navigation did not stop after Frame detachment")
 	}
 	afterDetach := child.ResourceErrors()
 	if len(afterDetach) != 1 || afterDetach[0] != committedError {
