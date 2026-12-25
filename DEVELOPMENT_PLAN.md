@@ -8783,7 +8783,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot` beside the related Page.Close navigation cancellation tests in the existing `page_test.go`; no new test file.
 - [x] Block the final redirect endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
 - [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot$' -count=25 -timeout=300s`).
-- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree after Stage 3074 was committed. Record as user-reported local validation; ignore all CI results.
+- [ ] Re-run `go test ./... -json -timeout=300s` after correcting the invalid main-Frame Runtime ownership assertions in Stage 3076; the previously reported pass is superseded by the subsequent failure report.
 
 **Progress:** 75%. The regression is committed and included in the user-reported passing full suite; focused `-count=25` repetition remains pending.
 
