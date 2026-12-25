@@ -23351,10 +23351,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Panic after the reentrant publication attempt and verify the next queued discard callback still runs.
 - [x] Verify both shutdown discard callbacks receive the closed-owner error, no reentrant completion is applied, and the completion sequence is unchanged.
 - [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all packages pass on commit `cf55e7a`.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The first discard callback attempts to publish another completion after shutdown has detached the pending queue, confirms publication is rejected, and panics. The next queued discard must still execute and shutdown must complete. The test is committed as `c5292f6`. The user confirms the full local Go suite passes against the latest commit `cf55e7a`; the focused 100-run repetition remains outstanding. No production change is justified without a failing regression. CI results are excluded.
+
+**Acceptance:** Shutdown detaches the queue before invoking host discard callbacks; reentrant publication is rejected without deadlock, and a panic in one discard callback cannot skip later queued discards or block owner shutdown. Focused repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3504 — Reject synchronous Runtime requests from shutdown discard callbacks
+
+- [x] Extend the existing Runtime owner lifecycle tests in `page_test.go`; do not create a new test file.
+- [x] Queue multiple completions while an owner request is active, then initiate shutdown.
+- [x] In the first shutdown discard callback, synchronously call `doForGeneration` for the same owner.
+- [x] Verify the reentrant request returns `errPageRuntimeOwnerClosed` without running its callback or blocking the owner goroutine.
+- [x] Panic after the rejected request and verify a later queued discard still runs.
+- [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The first discard callback attempts to publish another completion after shutdown has detached the pending queue, confirms publication is rejected, and panics. The next queued discard must still execute and shutdown must complete. The test is committed as `c5292f6`; it has not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
+**Progress:** 50%. Added `TestPageRuntimeOwnerShutdownDiscardRequestReentryPanicStillDrainsQueue` to exercise synchronous request reentry from a shutdown discard callback. The callback must observe the already-published shutdown state and return the closed-owner error immediately, rather than attempting to hand work to the owner goroutine that is currently draining the queue. It then panics to verify the next discard still executes. The test has not yet been executed locally. No production change is justified without a failing regression. CI results are excluded.
 
-**Acceptance:** Shutdown detaches the queue before invoking host discard callbacks; reentrant publication is rejected without deadlock, and a panic in one discard callback cannot skip later queued discards or block owner shutdown. Focused repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** A shutdown discard callback can synchronously re-enter the Runtime request API without deadlocking; the request is rejected as closed, and a subsequent discard still runs after the callback panics. Focused repetition and the full local Go suite pass. CI results are excluded.
