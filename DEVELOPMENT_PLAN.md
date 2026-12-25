@@ -24556,3 +24556,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. The regression covers the complementary ordering to Stage 3579: Browser.Close first publishes the Browser and context closing signals while Page.Close is held at its JavaScript lock; a subsequent BrowserContext.Close must wait for the Browser-owned context completion signal. After releasing Page cleanup, both calls must return, both completion channels must be closed, and the Page must be closed. The test is added to the existing module test file; no new test file is introduced. Local Go execution is unavailable in the current environment and is not claimed. CI results are excluded.
 
 **Acceptance:** Browser-first and context-first overlapping shutdown both complete without premature return, deadlock, or an unclosed completion signal.
+
+
+## Stage 3581 — Verify Browser.Close waits for every concurrent context
+
+- [x] Review the single-context close-order regressions and identify the missing multi-context completion barrier.
+- [x] Add `TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup` to the existing `page_test.go`; block two independent Page cleanup paths, start both context closes, then ensure Browser.Close remains blocked after only the first context completes.
+- [ ] Run the new multi-context regression repeatedly (50 iterations).
+- [ ] Run focused Browser/BrowserContext/Page shutdown tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** 70%. This test exercises Browser.Close's wait across multiple contexts already in their own Close paths. It independently gates two Page cleanup operations, verifies Browser.Close cannot return while both contexts are active, releases the first context and verifies Browser.Close still waits for the second, then releases the second and checks both context completion signals and Page states. The test is added to the existing `page_test.go`; no additional test file is introduced. Local Go execution is unavailable in the current environment and is not claimed. CI results are excluded.
+
+**Acceptance:** Browser.Close does not return until every BrowserContext whose Close began first has completed its Page cleanup and closed its context completion signal.

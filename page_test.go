@@ -41287,3 +41287,120 @@ func TestBrowserContextCloseWaitsForConcurrentBrowserClose(t *testing.T) {
 		t.Fatal("Browser.Close returned before Page shutdown completed")
 	}
 }
+
+
+// Stage 3581: Browser.Close must wait for every concurrently closing context.
+func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+
+	contexts := make([]*BrowserContext, 2)
+	pages := make([]*Page, 2)
+	for i := range contexts {
+		contexts[i], err = browser.NewContext()
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages[i], err = contexts[i].NewPage()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Keep both context-owned Page cleanup paths in flight independently.
+	for _, page := range pages {
+		page.jsMu.Lock()
+	}
+	var unlockOnce [2]sync.Once
+	unlockPage := func(i int) { unlockOnce[i].Do(pages[i].jsMu.Unlock) }
+	defer func() {
+		unlockPage(0)
+		unlockPage(1)
+	}()
+
+	contextCloses := make([]chan error, len(contexts))
+	contextDone := make([]<-chan struct{}, len(contexts))
+	for i, browserContext := range contexts {
+		contextCloses[i] = make(chan error, 1)
+		go func(done chan<- error, ctx *BrowserContext) {
+			done <- ctx.Close()
+		}(contextCloses[i], browserContext)
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for i, browserContext := range contexts {
+		for {
+			browserContext.mu.Lock()
+			closed := browserContext.closed
+			contextDone[i] = browserContext.closeDone
+			browserContext.mu.Unlock()
+			if closed && contextDone[i] != nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("BrowserContext %d did not publish its closing state", i)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+
+	select {
+	case err := <-browserClose:
+		t.Fatalf("Browser.Close returned while both contexts were still cleaning up: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	// Completing the first context must not let Browser.Close pass the
+	// second context's still-blocked cleanup barrier.
+	unlockPage(0)
+	select {
+	case err := <-contextCloses[0]:
+		if err != nil {
+			t.Errorf("first BrowserContext.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("first BrowserContext.Close did not finish after its Page was released")
+	}
+	select {
+	case err := <-browserClose:
+		t.Fatalf("Browser.Close returned before the second context finished cleanup: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	unlockPage(1)
+	for i, done := range contextCloses {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("BrowserContext %d.Close: %v", i, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("BrowserContext %d.Close did not finish after its Page was released", i)
+		}
+	}
+	select {
+	case err := <-browserClose:
+		if err != nil {
+			t.Errorf("Browser.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Browser.Close did not finish after all contexts completed cleanup")
+	}
+
+	for i, done := range contextDone {
+		select {
+		case <-done:
+		default:
+			t.Errorf("BrowserContext %d completion signal remained open", i)
+		}
+		if !pages[i].isClosed() {
+			t.Errorf("BrowserContext %d Page remained open after Browser.Close", i)
+		}
+	}
+}
