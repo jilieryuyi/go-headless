@@ -3246,20 +3246,23 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 	}
 	posterBytes := append([]byte(nil), poster.Bytes()...)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/index.html":
+		if r.URL.Path == "/index.html" {
 			_, _ = w.Write([]byte(`<html><body><video poster="/poster.png" src="/movie.mp4"></video></body></html>`))
-		case "/poster.png":
+			return
+		}
+		if r.URL.Path == "/poster.png" {
 			posterHits.Add(1)
 			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write(posterBytes)
-		case "/movie.mp4":
+			return
+		}
+		if r.URL.Path == "/movie.mp4" {
 			mediaHits.Add(1)
 			w.Header().Set("Content-Type", "video/mp4")
 			_, _ = w.Write([]byte("media-bytes"))
-		default:
-			http.NotFound(w, r)
+			return
 		}
+		http.NotFound(w, r)
 	}))
 	defer server.Close()
 
