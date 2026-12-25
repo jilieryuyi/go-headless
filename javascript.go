@@ -127,6 +127,12 @@ func (l *browserEventLoop) waitForRuntimeJobs(ctx context.Context) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	case <-wake:
+		// A select may choose wake even when the context is already canceled.
+		// Return the cancellation and put the notification back for an active waiter.
+		if err := ctx.Err(); err != nil {
+			l.notifyRuntimeJobs()
+			return err
+		}
 		l.wakeMu.Lock()
 		closed := l.closed
 		l.wakeMu.Unlock()
