@@ -1197,3 +1197,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** The latest user-reported full-suite run regressed with nine failures. The three visible failures all concern close-caller attribution: a direct helper call was attributed to the enclosing test function, while concurrent Close tests recorded runtime.goexit. The previous frame-name filtering depended on compiler/inlining behavior. Commit b303fa0 changes capture to runtime.Callers(3) and adds //go:noinline to the capture helper, requestClose, and close; commit 5a177e9 removes the now-unused strings import. An independent Go 1.23.2 probe verified that a helper call records the helper and concurrent Close records the goroutine call frame. This probe is not a go-headless project test. The user subsequently reported a passing full-suite run on current main, so no remaining failures were reported. CI is excluded.
+
+
+## Stage 3650 — Discover declared audio, video, and text-track resources
+
+- [x] Classify explicit `audio[src]` and `video[src]` URLs as `ResourceKindMedia` requests in document order.
+- [x] Discover `track[src]` only when it is a direct child of an audio or video element; ignore orphan tracks and inert template descendants.
+- [x] Add focused coverage for media kind, initiator, URL resolution, document order, orphan tracks, and template inertness.
+- [ ] Run focused resource-discovery tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
+
+**Scope:** This increment adds resource discovery only. It does not claim media source selection, media decoding/playback, text-track parsing, or a Media Source implementation. In particular, `source[src]` candidate selection is deferred rather than downloading every candidate indiscriminately. CI is excluded.
