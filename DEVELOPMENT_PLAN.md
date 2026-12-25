@@ -7595,6 +7595,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the failed ancestor candidate leaves the descendant Frame attached and preserves its exact committed Document, URL, parser session, Runtime owner, and cancellation handle; also verify the ancestor retains its previous committed URL.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
 
-**Progress:** 80%. The external-script regression is committed. It waits for the external script request and descendant commit before checking rollback isolation, avoiding an ordering-dependent assertion. Focused and full-suite execution of this newly added test remain outstanding; the user's prior full-suite pass validates Stage 2965, not this new test.
+**Progress:** 80%. The external-script regression is committed. The server holds the external script response until the descendant has committed, then releases the throwing script; this forces the failure to occur after the descendant commit and avoids an ordering-dependent assertion. Focused and full-suite execution of this newly added test remain outstanding; the user's prior full-suite pass validates Stage 2965, not this new test.
 
-**Test commit:** `b2d3c8a4ac75d7bfd7e438f4613391895dfe9aba`.
+**Test commits:** `b2d3c8a4ac75d7bfd7e438f4613391895dfe9aba` (initial regression), `2ea3ce3b1930c09b9e4a96b4c0213411be105aed` (deterministic response gate).
