@@ -18006,3 +18006,72 @@ func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing
 		t.Fatal("cloned MultipartForm File mutation changed source")
 	}
 }
+
+
+func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
+	sourceFileHeader := &multipart.FileHeader{
+		Filename: "source.txt",
+		Header: textproto.MIMEHeader{
+			"Content-Type": {"text/plain"},
+			"X-File":       {"source"},
+		},
+		Size: 12,
+	}
+	sourceRequest := &http.Request{
+		MultipartForm: &multipart.Form{
+			Value: url.Values{"field": {"source-value"}},
+			File: map[string][]*multipart.FileHeader{
+				"upload": {sourceFileHeader},
+			},
+		},
+	}
+	cloned := cloneResourceResponse(&ResourceResponse{
+		Response: &http.Response{Request: sourceRequest},
+	})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil ||
+		cloned.Response.Request.MultipartForm == nil {
+		t.Fatal("nested Request MultipartForm was not cloned")
+	}
+	gotForm := cloned.Response.Request.MultipartForm
+	if gotForm == sourceRequest.MultipartForm {
+		t.Fatal("nested MultipartForm pointer is shared with source")
+	}
+	if !reflect.DeepEqual(gotForm.Value, sourceRequest.MultipartForm.Value) {
+		t.Fatalf("MultipartForm Value = %#v, want %#v", gotForm.Value, sourceRequest.MultipartForm.Value)
+	}
+	gotFiles := gotForm.File["upload"]
+	if len(gotFiles) != 1 || gotFiles[0] == nil {
+		t.Fatalf("cloned upload entries = %#v, want one FileHeader", gotFiles)
+	}
+	gotFile := gotFiles[0]
+	if gotFile == sourceFileHeader {
+		t.Fatal("nested FileHeader pointer is shared with source")
+	}
+	if gotFile.Filename != sourceFileHeader.Filename || gotFile.Size != sourceFileHeader.Size ||
+		!reflect.DeepEqual(gotFile.Header, sourceFileHeader.Header) {
+		t.Fatalf("cloned FileHeader metadata = %#v, want %#v", gotFile, sourceFileHeader)
+	}
+	if &gotForm.Value["field"][0] == &sourceRequest.MultipartForm.Value["field"][0] {
+		t.Fatal("nested MultipartForm Value backing array is shared with source")
+	}
+	if &gotFile.Header["Content-Type"][0] == &sourceFileHeader.Header["Content-Type"][0] {
+		t.Fatal("nested FileHeader Header backing array is shared with source")
+	}
+
+	gotForm.Value.Set("field", "clone-value")
+	gotFile.Filename = "clone.txt"
+	gotFile.Header.Set("Content-Type", "application/octet-stream")
+	gotFile.Header.Set("X-Clone", "clone-only")
+	if sourceRequest.MultipartForm.Value.Get("field") != "source-value" {
+		t.Fatal("cloned MultipartForm Value mutation changed source")
+	}
+	if sourceFileHeader.Filename != "source.txt" {
+		t.Fatalf("cloned FileHeader filename mutation changed source: %q", sourceFileHeader.Filename)
+	}
+	if sourceFileHeader.Header.Get("Content-Type") != "text/plain" {
+		t.Fatalf("cloned FileHeader Header mutation changed source: %#v", sourceFileHeader.Header)
+	}
+	if sourceFileHeader.Header.Get("X-Clone") != "" {
+		t.Fatal("cloned FileHeader Header map mutation changed source")
+	}
+}
