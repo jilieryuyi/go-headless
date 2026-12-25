@@ -3273,10 +3273,36 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 							}
 						}
 					}
-					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
-						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
-							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: tag, Order: order, node: node})
+					if hasAttribute(node, "src") {
+						// An explicit media src takes precedence over child source
+						// candidates, even when its value cannot be fetched.
+						if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
+							if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
+								result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: tag, Order: order, node: node})
+								order++
+							}
+						}
+					} else {
+						// This engine has no media decoder capability table, so it
+						// cannot negotiate MIME types or codecs. Select only the
+						// first direct HTML source child with a valid HTTP(S) URL;
+						// never fetch every alternative candidate.
+						for child := node.FirstChild; child != nil; child = child.NextSibling {
+							if child.Type != xhtml.ElementNode || child.Namespace != "" ||
+								!strings.EqualFold(child.Data, "source") {
+								continue
+							}
+							raw := strings.TrimSpace(attributeValue(child, "src"))
+							if raw == "" {
+								continue
+							}
+							resolved := resolveResourceURL(baseURL, raw)
+							if resolved == nil {
+								continue
+							}
+							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: "source", Order: order, node: child})
 							order++
+							break
 						}
 					}
 				}
