@@ -32447,15 +32447,18 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		case "/parent":
 			_, _ = io.WriteString(w, `<html><body><iframe id="child"></iframe></body></html>`)
 		case "/child":
-			_, _ = io.WriteString(w, `<html><body><img src="/missing.png"><p>child</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/child.css"></head><body><img src="/missing.png"><p>child</p></body></html>`)
 		case "/child-clean":
 			_, _ = io.WriteString(w, `<html><body><p>clean child</p></body></html>`)
+		case "/child.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/missing-background.png'); }")
 		case "/candidate":
 			_, _ = io.WriteString(w, `<html><body><img src="/blocking.png"><p>candidate</p></body></html>`)
 		case "/blocking.png":
 			candidateStartOnce.Do(func() { close(candidateStarted) })
 			<-r.Context().Done()
-		case "/missing.png":
+		case "/missing.png", "/missing-background.png":
 			http.NotFound(w, r)
 		default:
 			http.NotFound(w, r)
@@ -32485,10 +32488,14 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	}
 
 	beforeDetach := child.ResourceErrors()
-	if len(beforeDetach) != 1 || beforeDetach[0] == nil {
-		t.Fatalf("child resource errors before detach = %v, want one missing-image error", beforeDetach)
+	if len(beforeDetach) != 2 || beforeDetach[0] == nil || beforeDetach[1] == nil {
+		t.Fatalf("child resource errors before detach = %v, want two image errors", beforeDetach)
 	}
-	committedError := beforeDetach[0]
+	committedErrors := append([]error(nil), beforeDetach...)
+	messages := strings.Join([]string{committedErrors[0].Error(), committedErrors[1].Error()}, " ")
+	if !strings.Contains(messages, "/missing.png") || !strings.Contains(messages, "/missing-background.png") {
+		t.Fatalf("child resource errors before detach = %v, want both image URLs", beforeDetach)
+	}
 	beforeDetachResources := child.Resources()
 	if len(beforeDetachResources) == 0 || beforeDetachResources[0] == nil {
 		t.Fatalf("child resources before detach = %v, want committed resources", beforeDetachResources)
@@ -32516,8 +32523,13 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		t.Fatal("candidate child navigation did not stop after Frame detachment")
 	}
 	afterDetach := child.ResourceErrors()
-	if len(afterDetach) != 1 || afterDetach[0] != committedError {
-		t.Fatalf("child resource errors after detach = %v, want retained committed error %v", afterDetach, committedError)
+	if len(afterDetach) != len(committedErrors) {
+		t.Fatalf("child resource errors after detach = %v, want retained errors %v", afterDetach, committedErrors)
+	}
+	for index := range committedErrors {
+		if afterDetach[index] != committedErrors[index] {
+			t.Fatalf("child resource errors after detach changed: %v", afterDetach)
+		}
 	}
 	afterDetachResources := child.Resources()
 	if len(afterDetachResources) == 0 || afterDetachResources[0] != committedResource {
@@ -32526,8 +32538,13 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if len(beforeDetachResources) == 0 || beforeDetachResources[0] != committedResource {
 		t.Fatalf("caller-held pre-detach resource snapshot changed: %v", beforeDetachResources)
 	}
-	if len(beforeDetach) != 1 || beforeDetach[0] != committedError {
+	if len(beforeDetach) != len(committedErrors) {
 		t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
+	}
+	for index := range committedErrors {
+		if beforeDetach[index] != committedErrors[index] {
+			t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
+		}
 	}
 
 	// Reinserting the same iframe element creates a new browsing context.
@@ -32547,8 +32564,14 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if got := newChild.ResourceErrors(); got != nil {
 		t.Fatalf("new Frame inherited retired resource errors: %v", got)
 	}
-	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
-		t.Fatalf("retired Frame resource errors changed after reinsertion: %v", got)
+	if got := child.ResourceErrors(); len(got) != len(committedErrors) {
+		t.Fatalf("retired Frame resource errors changed: %v", got)
+	} else {
+		for index := range committedErrors {
+			if got[index] != committedErrors[index] {
+				t.Fatalf("retired Frame resource errors changed: %v", got)
+			}
+		}
 	}
 	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
 		t.Fatalf("retired Frame resources changed after reinsertion: %v", got)
@@ -32560,8 +32583,14 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if got := newChild.ResourceErrors(); len(got) != 0 {
 		t.Fatalf("reinserted Frame resource errors after clean navigation = %v, want empty", got)
 	}
-	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
-		t.Fatalf("new Frame navigation changed retired Frame snapshot: %v", got)
+	if got := child.ResourceErrors(); len(got) != len(committedErrors) {
+		t.Fatalf("retired Frame resource errors changed: %v", got)
+	} else {
+		for index := range committedErrors {
+			if got[index] != committedErrors[index] {
+				t.Fatalf("retired Frame resource errors changed: %v", got)
+			}
+		}
 	}
 	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
 		t.Fatalf("new Frame navigation changed retired Frame resources: %v", got)
