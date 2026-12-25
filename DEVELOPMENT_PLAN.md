@@ -19238,8 +19238,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit scalar and value-typed metadata copied by the synthetic-certificate fallback path.
 - [x] Add `TestCloneCertificateSnapshotPreservesScalarMetadata` for version, algorithms, key usage, validity times, and basic-constraints/path-length fields.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (70%). The synthetic-certificate fallback begins with a value copy, which should preserve scalar metadata without aliasing; explicit regression coverage now guards the complete set of relevant value-typed metadata fields. Test change pending commit. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). The synthetic-certificate fallback begins with a value copy, preserving scalar metadata without aliasing. `TestCloneCertificateSnapshotPreservesScalarMetadata` guards version, signature/public-key algorithms, key usage, validity timestamps, and basic-constraints/path-length metadata. Test change: `e3e9ec6` (plan) and its preceding test commit. The user confirms successful full local validation.
 
 **Acceptance:** Synthetic certificate snapshots preserve scalar metadata exactly while continuing to deep-copy reference-bearing fields independently.
+
+
+## Stage 3189 — Verify standard public-key snapshot isolation
+
+- [x] Audit PKIX round-trip cloning for standard RSA, ECDSA, and Ed25519 public keys.
+- [x] Add `TestCloneCertificateSnapshotDetachesStandardPublicKeys` with mutation-isolation checks for each supported key representation.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (70%). The synthetic-certificate path uses PKIX marshal/parse to detach standard public keys. Regression coverage now checks RSA modulus, ECDSA coordinates, and Ed25519 key bytes independently, using a valid P-256 point fixture. Test changes: `a58e3e4`, `95999ad`. Local validation pending; CI ignored.
+
+**Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive snapshot cloning with their values preserved and mutable backing data detached from the source.
