@@ -7520,8 +7520,17 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add `TestAncestorFrameRemovalCancelsDeepDescendantNavigation` in `page_test.go`, creating a three-level iframe subtree and starting a navigation in the deepest Frame after it has committed a Runtime.
 - [x] Assert removal of the top-level iframe detaches every Frame in the subtree, cancels the deepest request, retires its committed Runtime, preserves its last committed Document/URL, and clears parent links.
-- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run after the regression commit. Ignore all CI results.
 
-**Progress:** 50%. The deeper recursive-detach regression is committed; execution and full-suite validation remain outstanding.
+**Progress:** 100%. The three-level recursive-detach regression is committed and covered by the user's reported full-suite pass.
 
 **Test commit:** `c7497a6a53d825ee6234d83f9bd4e397130c1c0e`.
+
+## Stage 2960 — Cancel deep descendant navigation when a top-level ancestor commits a replacement Document (2026-12-25)
+
+- [ ] Add a regression in `page_test.go` with a three-level iframe subtree and an in-flight navigation in the deepest Frame.
+- [ ] Navigate the top-level iframe ancestor to a replacement Document and verify every old descendant Frame detaches, the deepest request is canceled, and its committed Runtime owner exits.
+- [ ] Verify the ancestor commits the replacement Document and creates a fresh child Frame identity; preserve the deepest Frame's last committed Document/URL snapshot.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 0%. This combines deep recursive teardown with the navigation-driven ancestor replacement path, complementing Stage 2959's DOM-removal path.
