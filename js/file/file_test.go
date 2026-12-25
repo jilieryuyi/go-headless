@@ -112,7 +112,7 @@ func TestPositionTranslatesSourceMapColumns(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			mappingJSON := []byte(\`{"version":3,"sources":["original.js"],"mappings":"\` + test.mappings + \`"}\`)
+			mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"` + test.mappings + `"}`)
 			sourceMap, err := sourcemap.Parse("", mappingJSON)
 			if err != nil {
 				t.Fatalf("parse source map: %v", err)
