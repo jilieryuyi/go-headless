@@ -7514,4 +7514,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Verify the ancestor navigation commits its replacement Document and exposes a fresh child Frame handle where the replacement document contains an iframe.
 - [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Progress:** 0%. This covers the navigation-driven ancestor replacement path, complementing Stage 2957's explicit DOM subtree removal path.
+- [x] Add `TestAncestorFrameNavigationCancelsNestedInFlightNavigation` in `page_test.go`. It starts a nested request, commits a replacement Document in the ancestor Frame, and asserts cancellation, Runtime retirement, snapshot preservation, and creation of a fresh replacement child Frame.
+
+**Progress:** 50%. The navigation-driven ancestor replacement regression is committed; focused repeated execution and full-suite validation remain outstanding.
+
+**Test commit:** `09d481c32ccee246203f93d596f5c4a03629f647`.
