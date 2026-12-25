@@ -19000,10 +19000,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3168 — Resource snapshot immutability and concurrent read contract
 
-- [ ] Audit public resource accessors and response metadata for mutable aliases into committed snapshots.
-- [ ] Verify concurrent independent reads of committed response bodies do not race or interfere with each other.
-- [ ] Verify caller mutation of returned resource collections or metadata cannot corrupt Page/Frame committed state; preserve documented API semantics.
-- [ ] Add focused regression tests in existing resource and page test files.
+- [x] Audit public resource accessors and response metadata for mutable aliases into committed snapshots; accessors intentionally share immutable-by-convention resource pointers, while collection slices are copied.
+- [x] Add `ResourceResponse.OpenBody()` to create an independent reader over the canonical immutable byte snapshot, avoiding shared `Response.Body` cursor interference for concurrent/repeated reads.
+- [x] Confirm Page/Frame resource accessors return defensive slice copies and fetch-time snapshots clone mutable response metadata; document shared resource fields as read-only.
+- [x] Add `TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders` covering 16 simultaneous independent readers and nil receiver behavior.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Progress:** A `ResourceResponse` pointer intentionally remains shared and its exported fields remain immutable-by-convention; a new `OpenBody()` API supplies a fresh read cursor per caller without copying the canonical bytes. Local validation is pending. CI is ignored.
 
 **Acceptance:** Concurrent readers remain independent, and public accessors do not accidentally expose mutable aliases that can corrupt committed resource state. CI is ignored.
