@@ -18832,3 +18832,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The user reports `go test ./... -json -timeout=300s` passing. This GoDoc-only change does not alter executable code; no CI results are used.
 
 **Progress:** 100%. Exported GoDoc now communicates the concurrency restriction where callers encounter the public DOM types. Documentation commit: `8a34dc0`.
+
+
+## Stage 3159 — Clarify Document handle lifecycle across Page and Frame replacement
+
+- [x] Trace `Page.Document` and `Frame.Document` ownership: Page returns its currently committed Document; child Frame handles retain their last committed Document after detachment, while successful same-Frame navigation replaces the Document associated with that Frame.
+- [x] Verify retained Documents are live mutable DOM handles, not immutable snapshots. Existing `TestPageDetachedDocumentDoesNotAffectActiveLifecycle` covers mutation of a retained pre-navigation Document without dispatching active-Page change notifications or changing the replacement Document; existing detached-child lifecycle regressions cover retained child Documents and structural-observer teardown.
+- [x] Identify and correct misleading Frame GoDoc that described detached Frame handles as immutable snapshots. Clarify that detachment preserves the Document handle but does not freeze its DOM; reference the Document concurrency contract.
+- [x] Clarify `Page.Document` and `Frame.Document` GoDoc so callers can distinguish the currently committed Document from a retained handle to an earlier Document.
+- [x] Reuse the existing lifecycle regressions; no redundant tests or new test files were added. No runtime behavior or API signatures changed.
+- [x] The user reports `go test ./... -json -timeout=300s` passing. This documentation-only change does not alter executable code; no CI results are consulted.
+
+**Progress:** 100%. Page/Frame Document accessor documentation now accurately distinguishes active ownership from retained live DOM handles. The earlier “immutable snapshot” wording is removed. Documentation commit: `48e18f6`.
