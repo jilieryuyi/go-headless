@@ -50,7 +50,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 | ID | Task | Status | Acceptance / evidence |
 |---|---|---|---|
 | P2-01 | Engine-owned Node contract and coherent DOM mutation semantics | COMPLETED | `SetInnerHTML` replaces parsed child nodes while suppressing render-change notifications for equivalent serialized or identical input markup. No-op and changed-content regressions are covered; the user reports the full `go test ./... -json -timeout=300s` suite passing. |
-| P2-02 | DOM event propagation and form-control behavior | IN_PROGRESS | The JavaScript host bridge provides EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration. Added an end-to-end regression for capture/target/bubble order and stopPropagation across Window/Document/Element. Local verification of this latest test is pending. |
+| P2-02 | DOM event propagation and form-control behavior | COMPLETED | The JavaScript host bridge provides EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration. `TestPageDOMEventPropagationCaptureTargetBubbleOrder` covers capture/target/bubble ordering and verifies that stopPropagation at an ancestor capture listener prevents reaching the target. The user reports `go test ./... -json -timeout=300s` passing, including this regression. |
 | P2-03 | Broader Web IDL conversions and host exception behavior | TODO | Shared conversion/error rules exercised across Window/Document/Element bindings. |
 
 ### P3 — JavaScript scheduling and realms
@@ -85,4 +85,4 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 ## Immediate next action
 
-P2-02 is the active vertical slice. The EventTarget bridge supports listener registration and propagation, but the integration contract needs explicit coverage for capture/target/bubble ordering and propagation cancellation. `TestPageDOMEventPropagationCaptureTargetBubbleOrder` covers the complete path and verifies that stopPropagation at an ancestor capture listener prevents reaching the target. Run this test and the full suite before expanding event semantics or marking P2-02 complete.
+P2-02 is complete: EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration are covered by `TestPageDOMEventPropagationCaptureTargetBubbleOrder`; the user reports the full `go test ./... -json -timeout=300s` suite passing. Next, advance P2-03 with a focused, shared Web IDL conversion/error contract across Window/Document/Element bindings. Start by inventorying existing conversion helpers and host exception paths, then add integration coverage in the existing JS/DOM test modules before broadening API surface.
