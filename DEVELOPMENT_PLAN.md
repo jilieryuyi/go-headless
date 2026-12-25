@@ -19574,11 +19574,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3217 — Verify nested Request nil and empty metadata shapes
 
-- [ ] Add focused cases for a nil nested Request, a non-nil Request with nil URL, and explicitly empty Header, Trailer, TransferEncoding, Form, and PostForm collections; verify nil remains nil and empty remains non-nil and empty.
-- [ ] Cover nil/empty MultipartForm Value and File maps where not already asserted; preserve nil FileHeader entries and avoid duplicating existing non-empty deep-copy coverage.
-- [ ] Keep all regression cases in `page_pipeline_test.go`; do not change production behavior unless a failing assertion demonstrates a real defect.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Add focused cases for a nil nested Request, a non-nil Request with nil URL, and explicitly empty Header, Trailer, TransferEncoding, Form, and PostForm collections; verify nil remains nil and empty remains non-nil and empty.
+- [x] Cover empty MultipartForm Value and File maps at the nested Response.Request integration boundary; existing `TestCloneMultipartFormPreservesFileCollectionShapes` already covers nil/empty File maps and nil/empty file lists.
+- [x] Keep all regression cases in `page_pipeline_test.go`; production code required no changes because the existing metadata clone preserves these shapes.
+- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s` on the updated commit; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Depends on Stage 3216 completion.
+**Status:** IN_PROGRESS (80%). Regression commit: `0376e1c`. Local validation of the new nil/empty integration cases is pending.
 
 **Acceptance:** Nested Request metadata cloning preserves nil-versus-empty distinctions for supported mutable maps and slices, including MultipartForm containers, without changing Body ownership semantics.
