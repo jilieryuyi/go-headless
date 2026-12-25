@@ -23189,3 +23189,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` so two consecutive queued discard callbacks panic during explicit shutdown, while a third queued completion must still be discarded. Both concurrent Close callers remain required to wait for the final drain. Test change committed to `main` as `5ef4e9a`. The latest change has not yet been run locally; no CI result is used.
 
 **Acceptance:** Multiple consecutive queued discard callback panics do not abort explicit-close draining; subsequent completions are discarded exactly once; all concurrent Close callers wait for the complete drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3494 — Keep Close callers blocked through the final discard after repeated queued panics
+
+- [x] Extend the existing explicit-close completion regression in `page_test.go`; do not create a new test file.
+- [x] Preserve the two consecutive queued discard callback panics from Stage 3493.
+- [x] Block the final queued discard callback after both panics and assert every concurrent `Close()` caller remains blocked.
+- [x] Release the final callback and verify both close callers return only after it completes.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`: after two consecutive queued discard callbacks panic, the final queued discard callback now signals that it has started and blocks on an explicit release channel. Both concurrent `Close()` callers are checked for premature return while that final callback is blocked, then are required to return after it is released. The change is committed to `main`; local Go execution is unavailable in this repository-editing environment, so focused repeated and full-suite validation remain pending. No CI result is used.
+
+**Acceptance:** Two consecutive queued discard callback panics do not interrupt draining; the final callback still runs; all concurrent `Close()` callers remain blocked until it returns; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
