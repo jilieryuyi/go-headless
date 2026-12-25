@@ -18446,3 +18446,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame reconciliation/lifecycle tests, and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Production reconciliation now recursively preserves nested browsing contexts and their active navigation sequences across unrelated ancestor mutations. Full local validation is pending.
+
+
+## Stage 3127 — Apply recursive Frame reconciliation at the direct DOM mutation boundary
+
+- [x] Trace the repeated failure after Stage 3126: the failing mutation path is `reconcileFrameTreeAfterDOMMutation`, invoked directly by the Document mutation observer before the normal `notifyChangeSync` queue. Stage 3126 updated `syncFrameTreeLocked` but left this independent fast-path implementation unchanged.
+- [x] Update the direct mutation reconciliation path to recursively reconcile each retained Frame against its own committed Document, preserving nested Frame identities and in-flight navigations while still retiring truly removed frames.
+- [ ] Run the focused regression, related Frame detach/reinsert and navigation lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Both reconciliation entry points now use recursive semantics. Validation is pending.
