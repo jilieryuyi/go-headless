@@ -17064,6 +17064,12 @@ func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 	if !child.IsDetached() || len(page.MainFrame().Children()) != 0 {
 		t.Fatal("Page.Close did not detach and clear the child Frame tree")
 	}
+	childDocument.observerMu.RLock()
+	observerAfterClose := childDocument.mutationObserver
+	childDocument.observerMu.RUnlock()
+	if observerAfterClose != nil {
+		t.Fatal("Page.Close retained the child Document's structural mutation observer")
+	}
 
 	staleObserver()
 
