@@ -40715,8 +40715,11 @@ func TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation(t *testing.T
 	if got := childRequests.Load(); got != 0 {
 		t.Fatalf("child navigation issued %d network requests after owner removal, want 0", got)
 	}
-	if child.IsDetached() {
-		t.Fatal("Frame detached before deferred Frame-tree reconciliation")
+	page.frameMu.Lock()
+	stillCached := page.containsFrameLocked(page.mainFrame, child) && !child.detached
+	page.frameMu.Unlock()
+	if !stillCached {
+		t.Fatal("test did not preserve the cached Frame-tree entry before reconciliation")
 	}
 
 	page.jsMu.Lock()
