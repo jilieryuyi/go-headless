@@ -22588,12 +22588,12 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3456 — Preserve detached job tails when a job panics with nil
 
 - [x] Add focused async-completion and Promise-job regressions for `panic(nil)` using the repository's Go 1.23 language baseline.
-- [ ] Verify each panic is observable through `recover` and is not mistaken for normal job completion.
-- [ ] Verify the detached async and Promise batch tails remain queued and execute on a subsequent independent drain.
-- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing these regressions.
+- [x] Verify each panic is observable through `recover` and is not mistaken for normal job completion.
+- [x] Verify the detached async and Promise batch tails remain queued and execute on a subsequent independent drain.
+- [x] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing these regressions.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 25%. Commit 0a7e571 adds `TestRuntimeAsyncAndPromiseJobPanicNilPreserveDetachedTails` to the existing `js/runtime_ownership_test.go`. The test covers both async completions and Promise jobs, asserting `panic(nil)` is observable and the detached batch tail remains drainable on the next `RunJobs` call. The regression has not yet been independently executed. The module declares Go 1.23, where `recover` returns a non-nil panic value for `panic(nil)`; no production change is assumed necessary pending validation. No CI result is used.
+**Progress:** 100%. Commit 0a7e571 adds `TestRuntimeAsyncAndPromiseJobPanicNilPreserveDetachedTails` to the existing `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. The test covers both async completions and Promise jobs, asserting `panic(nil)` is observable and the detached batch tail remains drainable on the next `RunJobs` call. The module declares Go 1.23, where `recover` returns a non-nil panic value for `panic(nil)`. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** Both queue phases propagate `panic(nil)` rather than silently continuing, retain all unexecuted detached work, and allow a subsequent owner-side drain to complete the retained tail.
