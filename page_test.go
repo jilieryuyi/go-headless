@@ -17229,7 +17229,9 @@ func TestChildFrameExternalScriptTransportFailurePreservesCommittedDocumentAndRu
 		case "/parent":
 			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
 		case "/stable":
-			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><img src="/stable-missing.png"><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+		case "/stable-missing.png":
+			http.NotFound(w, r)
 		case "/candidate":
 			_, _ = io.WriteString(w, `<html><body><script src="/reset.js"></script><p>candidate</p></body></html>`)
 		case "/reset.js":
@@ -17271,6 +17273,11 @@ func TestChildFrameExternalScriptTransportFailurePreservesCommittedDocumentAndRu
 	stableDocument := child.Document()
 	stableSession := child.parserSession
 	stableURL := child.URL()
+	stableResourceErrors := child.ResourceErrors()
+	if len(stableResourceErrors) != 1 || stableResourceErrors[0] == nil {
+		t.Fatalf("stable child resource errors = %v, want one missing-image error", stableResourceErrors)
+	}
+	stableResourceError := stableResourceErrors[0]
 	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child navigation did not commit its Document and Runtime")
 	}
@@ -17290,6 +17297,12 @@ func TestChildFrameExternalScriptTransportFailurePreservesCommittedDocumentAndRu
 	}
 	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
 		t.Fatal("committed child DOM was not preserved after external script transport failure")
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != stableResourceError {
+		t.Fatalf("external script transport failure changed committed child resource errors: got %v, want retained error %v", got, stableResourceError)
+	}
+	if len(stableResourceErrors) != 1 || stableResourceErrors[0] != stableResourceError {
+		t.Fatalf("caller-held child resource-error snapshot changed: %v", stableResourceErrors)
 	}
 }
 
