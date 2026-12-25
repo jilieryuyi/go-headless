@@ -18390,9 +18390,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3121 — Preserve child Frame snapshots on stylesheet and script candidate failures
 
-- [ ] Extend the existing stylesheet-import and parser-script execution failure tests to verify the committed resource response and resource-error snapshots remain unchanged.
-- [ ] Verify the previously committed Runtime owner remains live after both candidate failures.
-- [ ] Keep coverage in the existing tests in `page_test.go`; do not add a new test file.
+- [x] Extended the existing stylesheet-import and parser-script execution failure tests to capture the previously committed child resource responses and resource errors, then assert both snapshots remain unchanged after the candidate fails.
+- [x] Added a Runtime owner liveness assertion after stylesheet-import failure. The script-execution test already checks that its committed Runtime owner remains live.
+- [x] Kept all coverage in the existing tests in `page_test.go`; no new test file or production change.
 - [ ] Run the focused regressions and `go test ./... -json -timeout=300s` locally after the new assertions. Record the user's actual result; ignore all CI results.
 
-**Progress:** 20%. Existing tests already prove Document, URL, DOM, and parser-session retention for these failure stages; resource snapshot and owner-liveness assertions are the remaining gaps.
+**Progress:** 80%. Both failure paths now verify committed resource snapshot retention; the stylesheet path additionally verifies the committed Runtime owner is not retired. Latest assertions are awaiting local test verification.
