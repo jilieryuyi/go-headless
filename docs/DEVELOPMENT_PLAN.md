@@ -747,27 +747,48 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a regression that seeds cached external stylesheet source and parsed rules, detaches the owning subtree, and reinserts it.
 - [x] Verify the detached external stylesheet's old cached rules do not reappear after reinsertion.
-- [ ] Run the focused external reinsertion regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3618 external reinsertion regression.
 
-**Status:** TEST ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestReinsertedExternalStylesheetSubtreeDoesNotReuseDetachedResources`. It first proves the seeded external rule applies, removes the containing subtree (which should clear parsed rules, source text, and base URL), reinserts it, and verifies the old external rule no longer affects computed style. The test deliberately does not assume a network refetch; it isolates stale-cache reuse.
 
 **Commits:** `da1da08` (external stylesheet reinsertion regression).
 
-**Validation boundary:** Stage 3618 adds only a regression test after the user's Stage 3617 full-suite pass. It requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass on the Stage 3618 external stylesheet reinsertion regression. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
 
 
 ## Stage 3619 — Verify stylesheet cache cleanup on `ReplaceChild`
 
 - [x] Add a regression that seeds parsed inline rules and external stylesheet source/rules/base URL in a child subtree.
 - [x] Replace that child with a new element and assert every stylesheet cache entry belonging to the removed subtree is released.
-- [ ] Run the focused replacement regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3619 `ReplaceChild` cleanup regression.
 
-**Status:** TEST ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestReplaceChildReleasesRemovedStylesheetSubtreeCaches`. The fixture places both a `style` and `link` below the child being replaced, seeds their resource maps, calls `ReplaceChild`, and verifies the old nodes no longer have parsed rules, external source text, or base URL entries. This directly exercises the replacement-specific cleanup path rather than inferring it from `Remove` coverage.
 
 **Commits:** `2586ab3` (replacement cleanup regression).
 
-**Validation boundary:** Stage 3619 adds only a regression test after the user's Stage 3617 full-suite pass. Stage 3618's external stylesheet reinsertion test and this Stage 3619 replacement test both remain unvalidated by a subsequent user-reported test run. No Go tests were executed in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass covering the Stage 3619 replacement regression and the preceding Stage 3618 test. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
+
+
+## Stage 3618–3619 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing both the Stage 3618 external stylesheet reinsertion regression and the Stage 3619 `ReplaceChild` cleanup regression.
+- Stages 3618 and 3619 are accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- This result predates the Stage 3620 direct `RemoveChild` regression below and does not validate that later test addition.
+
+## Stage 3620 — Verify stylesheet cache cleanup through direct `RemoveChild`
+
+- [x] Add a regression that seeds inline parsed rules and external stylesheet source/rules/base URL in a child subtree.
+- [x] Exercise `Element.RemoveChild` directly and assert all stylesheet cache entries for the removed subtree are released.
+- [ ] Run the focused `RemoveChild` regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** TEST ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestRemoveChildReleasesStylesheetSubtreeCaches`. Unlike the existing `Element.Remove` coverage, this test invokes the parent element's direct-child removal API and verifies cleanup of both inline and external stylesheet resource maps.
+
+**Commits:** `6c6870e` (direct `RemoveChild` regression).
+
+**Validation boundary:** Stage 3620 adds only a regression test after the user's Stage 3618–3619 full-suite pass. It requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
