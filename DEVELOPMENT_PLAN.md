@@ -24822,3 +24822,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. The public `Browser.NewPage` method snapshots the default context before delegating to `BrowserContext.NewPage`; this test exercises that facade path while Browser shutdown races with eight creators over 50 iterations. Successful creations must be fully closed and removed from the Browser registries; calls that lose the shutdown race must be rejected. The GitHub editing session cannot execute the local Go toolchain, so this newly added test has not been independently run here. CI results are excluded.
 
 **Acceptance:** Every concurrent `Browser.NewPage` call is either rejected during Browser shutdown or returns a Page that Browser.Close fully closes before returning; Browser registries retain no Page or Context afterward.
+
+## Stage 3602 — Make async-script lifecycle regression barriers observe completed checkpoints
+
+- [x] Inspect the reported failure in `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded`.
+- [x] Trace the test's synchronization signals to the script-executor callback.
+- [x] Move the deferred/fast completion signals until after `headlessJSScriptExecutor.Execute` returns, so they represent completed script execution rather than executor entry.
+- [x] Add an explicit Runtime-observed `DOMContentLoaded` barrier before releasing the fast async response.
+- [ ] Run the focused lifecycle regression test repeatedly.
+- [ ] Run `go test ./... -json -timeout=300s` after the test synchronization change.
+- [ ] Run the focused test with the race detector.
+
+**Status:** TEST SYNCHRONIZATION FIX COMMITTED — VALIDATION PENDING
+
+**Progress:** 80%. The reported order placed the fast async script before `DOMContentLoaded`. Inspection found that the test released the fast response as soon as the deferred script executor was entered; its signal was emitted before the deferred JavaScript had actually run. The fast-script signal had the same entry-versus-completion weakness. The test now publishes both barriers after the executor and task checkpoint return, and it waits until the Runtime observes the actual `DOMContentLoaded` listener before releasing the fast response. This makes the intended assertion deterministic: a still-pending async fetch must not delay `DOMContentLoaded`, and its script must execute afterward. No production scheduler change was made because the supplied failure is explained by the test's premature release barrier. The GitHub editing session cannot execute the local Go toolchain, so this change remains unverified here. CI results are excluded.
+
+**Acceptance:** With async responses deliberately held, the test observes the completed deferred script and `DOMContentLoaded` event before releasing async work; it then verifies async script and Promise microtask ordering without relying on executor-entry timing.
