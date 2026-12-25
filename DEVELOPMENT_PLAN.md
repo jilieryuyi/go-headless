@@ -19295,10 +19295,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit typed-nil RSA, ECDSA, and Ed25519 values stored in the `crypto/x509` public-key interface.
 - [x] Add `TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys` to the existing `page_pipeline_test.go` module test file.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. The regression verifies that typed-nil standard key values retain their dynamic interface types and nil payloads through synthetic certificate snapshotting. Test commit: `d2143e8`. Local validation is pending.
+**Status:** COMPLETED (100%). The regression verifies that typed-nil standard key values retain their dynamic interface types and nil payloads through synthetic certificate snapshotting. Test commit: `d2143e8`. The user confirms the full local suite passes.
 
 **Acceptance:** Typed-nil RSA, ECDSA, and Ed25519 public-key interface values retain their dynamic type and nil state without panics or accidental conversion to a nil interface.
+
+
+## Stage 3194 — Avoid aliasing mutable custom ECDSA curve implementations
+
+- [x] Audit the `ecdsa.PublicKey.Curve` interface for custom implementations with mutable state.
+- [x] Restrict synthetic ECDSA snapshot retention to the standard Go elliptic curves; omit unknown custom curve implementations rather than aliasing their state.
+- [x] Add `TestCloneCertificateSnapshotDropsMutableCustomECDSACurve` to the existing `page_pipeline_test.go` file.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. The ECDSA clone now checks the concrete curve implementation type against the standard P-224, P-256, P-384, and P-521 curve types before retaining the key. Unknown implementations are dropped to preserve snapshot isolation. Production commit: `3c65437`; regression commit: `dbfaf57`. Local validation is pending.
+
+**Acceptance:** Synthetic ECDSA snapshots never retain an unknown mutable curve implementation; standard supported curves remain eligible for deep-copied key snapshots.
 
 
