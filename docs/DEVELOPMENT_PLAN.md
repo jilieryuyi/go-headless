@@ -1027,9 +1027,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend subtree invalidation to remove image and background-image entries for every element in the removed subtree.
 - [x] Preserve stylesheet cache invalidation for `style` and `link` elements.
 - [x] Add a regression covering image, background-image, parsed stylesheet, and base URL cleanup.
-- [ ] Run the focused removal regression and full local Go test suite against this exact `main` state.
+- [x] Run the focused removal regression and full local Go test suite against this exact `main` state (user-reported full-suite pass on current `main`).
 
-**Status:** FIX AND REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Subtree removal already invalidated stylesheet caches, but image and background-image maps retained entries keyed by detached DOM nodes. This could keep decoded image data and detached nodes reachable for the lifetime of the Document, and expose stale resources through snapshots. The shared helper is now named `invalidateResourcesInSubtree`; it traverses all element descendants, removes image and background-image entries, and continues removing stylesheet source/rule/base-URL entries only for `style` and `link` elements. Commit `413a16b2` contains the production fix and `7035fd83` adds `TestRemovingSubtreeReleasesCachedResources`. The latest user-reported full-suite pass predates these changes. CI is excluded.
 
@@ -1125,7 +1125,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert shutdown invokes the completion's discard callback with the owner-closed error, not its apply callback.
 - [x] Assert the child Runtime owner has fully stopped before Page.Close returns.
 - [x] Assert completion publication is rejected after shutdown.
-- [ ] Run focused and full local Go tests against the exact change.
+- [x] Run focused and full local Go tests against the exact change (user-reported full-suite pass on current `main`).
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
@@ -1151,9 +1151,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the nested child completion-drain regression to create two sibling child Frames alongside a nested grandchild Frame.
 - [x] Queue independent completions on the first child, its grandchild, and the sibling child Runtime owners.
 - [x] Hold each owner at a deterministic request boundary until Page.Close publishes shutdown, preventing queued completions from applying before teardown.
-- [ ] Run the focused regression and full local Go test suite against the exact change.
+- [x] Run the focused regression and full local Go test suite against the exact change (user-reported full-suite pass on current `main`).
 
-**Status:** IN_PROGRESS — SIBLING-FRAME COVERAGE ADDED, LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit 23dd3d7 extends `TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime` in `page_test.go`. The test now creates a root with two child Frames, navigates one child to create a grandchild, and queues separate host completions on the first child, grandchild, and sibling child Runtime owners. All three owner loops are held at controlled host-request boundaries until Page.Close publishes its closing state. The test then releases them and asserts that each completion is discarded with the owner-closed error, no apply callback runs, all owners exit before Page.Close returns, and every child Frame is detached. The first local run showed that the deliberately blocked owner requests can return `context.Canceled` because Frame navigation cancellation races with Runtime owner shutdown; this is a valid interruption outcome and is distinct from the queued host completions, whose discard callbacks must still receive `errPageRuntimeOwnerClosed`. Commit c03b8d8 updates only the blocking-request assertion to accept either `context.Canceled` or `errPageRuntimeOwnerClosed`; it does not weaken the completion-discard assertions. The corrected regression and full suite still require local execution. CI is excluded.
 
@@ -1169,8 +1169,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a concurrent Page.Close caller waits until the final sibling Runtime is retired and all child Frames are detached.
 - [ ] Run the focused regression and full local Go test suite against the exact change.
 
-**Status:** IN PROGRESS — SIBLING RETIREMENT ORDER COVERAGE ADDED, LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit 0aff6d2 extends `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in the existing `page_test.go`. The fixture now has two root children, with one child owning a grandchild and the other acting as the final sibling in Page.Close's post-order retirement traversal. The test holds the sibling's navigation lock, then checks that the child and grandchild owners have exited while the sibling owner has not. A second concurrent Page.Close caller must remain blocked until the sibling teardown lock is released; both callers must then return only after all three child Runtime owners have exited and all Frames are detached. Commit 91b8f12 corrects the initial test edit's assertion block, and e3b967c explicitly checks the done signal for each of the three Runtime owners after both Close calls return. The first direct-stop implementation failed this contract by stopping the sibling before its navigation lock was released. Commits b437d84 and d2a271f replace eager owner shutdown with a Page-wide completion fence while leaving actual owner retirement in the existing post-order per-Frame loop. The sibling-lock assertion and the nested completion-discard regression both require local reruns; CI is excluded.
+**Progress:** Commit 0aff6d2 extends `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in the existing `page_test.go`. The fixture now has two root children, with one child owning a grandchild and the other acting as the final sibling in Page.Close's post-order retirement traversal. The test holds the sibling's navigation lock, then checks that the child and grandchild owners have exited while the sibling owner has not. A second concurrent Page.Close caller must remain blocked until the sibling teardown lock is released; both callers must then return only after all three child Runtime owners have exited and all Frames are detached. Commit 91b8f12 corrects the initial test edit's assertion block, and e3b967c explicitly checks the done signal for each of the three Runtime owners after both Close calls return. The first direct-stop implementation failed this contract by stopping the sibling before its navigation lock was released. Commits b437d84 and d2a271f replace eager owner shutdown with a Page-wide completion fence while leaving actual owner retirement in the existing post-order per-Frame loop. The user has now reported that `go test ./... -json -timeout=300s` passes against the current `main` state, validating the sibling-lock and nested completion-discard regressions. CI is excluded.
 
 **Acceptance:** Concurrent Page.Close callers cannot return while the final sibling Runtime owner remains active, even after earlier nested owners have already been retired.
