@@ -39,7 +39,7 @@ func (s ComputedStyle) Properties() map[string]string {
 
 type cssDeclaration struct { value string; important bool; order int }
 type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
-type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; media string; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
+type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; media string; supports []string; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
 type cssSpecificity struct {
 	inline int
 	ids int
@@ -157,15 +157,74 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 	}
 	filtered := rules[:0]
 	for _, rule := range rules {
-		if rule.media == "" {
-			filtered = append(filtered, rule)
+		if rule.media != "" && (width <= 0 || height <= 0 || !stylesheetMediaAppliesForViewport(rule.media, width, height)) {
 			continue
 		}
-		if width > 0 && height > 0 && stylesheetMediaAppliesForViewport(rule.media, width, height) {
+		supported := true
+		for _, condition := range rule.supports {
+			if !cssSupportsConditionApplies(condition) {
+				supported = false
+				break
+			}
+		}
+		if supported {
 			filtered = append(filtered, rule)
 		}
 	}
 	return filtered
+}
+
+// cssSupportsConditionApplies evaluates the supported declaration-condition
+// subset of @supports. Unsupported boolean-expression forms fail closed.
+func cssSupportsConditionApplies(condition string) bool {
+	condition = trimCSSWhitespace(removeCSSComments(condition))
+	negated := false
+	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
+		negated = true
+		condition = trimCSSWhitespace(condition[4:])
+	}
+	supported := false
+	if len(condition) >= 2 && condition[0] == '(' && findCSSFunctionEnd(condition, 0) == len(condition)-1 {
+		declarations := parseCSSDeclarations(condition[1 : len(condition)-1])
+		if len(declarations) == 1 {
+			for property, declaration := range declarations {
+				value := trimCSSWhitespace(declaration.value)
+				if declaration.important || value == "" {
+					break
+				}
+				if strings.HasPrefix(property, "--") {
+					supported = isValidCSSCustomPropertyName(property)
+					break
+				}
+				if !isCSSSupportsKnownProperty(property) {
+					break
+				}
+				supported = validCSSPropertyValue(property, value)
+			}
+		}
+	}
+	if negated {
+		return !supported
+	}
+	return supported
+}
+
+// isCSSSupportsKnownProperty keeps feature queries aligned with the CSS
+// declaration surface this engine actually recognizes. The value validator
+// remains responsible for rejecting malformed values in constrained grammars.
+func isCSSSupportsKnownProperty(property string) bool {
+	if _, ok := initialCSSValues[property]; ok {
+		return true
+	}
+	switch property {
+	case "background-position", "background-size", "background-repeat",
+		"border", "border-width", "border-top", "border-right",
+		"border-bottom", "border-left", "border-top-width",
+		"border-right-width", "border-bottom-width", "border-left-width":
+		return true
+	default:
+		return false
+	}
 }
 
 // cssStylesheetProcessor adapts the existing CSS parser to the navigation
@@ -319,13 +378,12 @@ func cssImportURLClose(source string) int {
 }
 
 func parseCSS(source string, baseOrder int) []cssRule {
-	return parseCSSWithMedia(source, baseOrder, "", nil, nil)
+	return parseCSSWithConditions(source, baseOrder, "", nil, nil, nil)
 }
 
-// parseCSSWithMedia parses nested rule lists while retaining the active media
-// condition and namespace environment. Media conditions are evaluated later,
-// when the caller has the actual layout viewport.
-func parseCSSWithMedia(source string, baseOrder int, activeMedia string, inheritedNamespaces map[string]string, inheritedDefaultNamespace *string) []cssRule {
+// parseCSSWithConditions parses nested rule lists while retaining active media
+// and feature-support conditions together with the namespace environment.
+func parseCSSWithConditions(source string, baseOrder int, activeMedia string, activeSupports []string, inheritedNamespaces map[string]string, inheritedDefaultNamespace *string) []cssRule {
 	var rules []cssRule
 	order := baseOrder
 	namespaces := make(map[string]string, len(inheritedNamespaces))
@@ -389,11 +447,19 @@ func parseCSSWithMedia(source string, baseOrder int, activeMedia string, inherit
 			importPrelude = false
 			namespacePrelude = false
 			name, nameEnd := cssAtRuleNameToken(header)
-			if name == "media" {
-				condition := trimCSSWhitespace(header[nameEnd:])
+			condition := trimCSSWhitespace(header[nameEnd:])
+			switch name {
+			case "media":
 				if condition != "" {
 					combined := combineCSSMediaConditions(activeMedia, condition)
-					nested := parseCSSWithMedia(body, order, combined, namespaces, defaultNamespace)
+					nested := parseCSSWithConditions(body, order, combined, activeSupports, namespaces, defaultNamespace)
+					rules = append(rules, nested...)
+					order += len(nested)
+				}
+			case "supports":
+				if condition != "" {
+					combined := append(append([]string(nil), activeSupports...), condition)
+					nested := parseCSSWithConditions(body, order, activeMedia, combined, namespaces, defaultNamespace)
 					rules = append(rules, nested...)
 					order += len(nested)
 				}
@@ -414,7 +480,7 @@ func parseCSSWithMedia(source string, baseOrder int, activeMedia string, inherit
 			selectors[index].namespaces = bindings
 			selectors[index].defaultNamespace = defaultBinding
 		}
-		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, media: activeMedia, namespaces: bindings, defaultNamespace: defaultBinding})
+		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, media: activeMedia, supports: append([]string(nil), activeSupports...), namespaces: bindings, defaultNamespace: defaultBinding})
 		order++
 	}
 	return rules
