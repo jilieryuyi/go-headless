@@ -24496,13 +24496,14 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 ## Stage 3577 — Audit Page.Close concurrency and stable Frame-handle semantics
 
 - [x] Review Page.Close lock ordering, repeated-close waiting, main-frame identity, and child-frame Runtime retirement.
-- [x] Confirm existing coverage for concurrent close, late child navigation commits, retained child resource snapshots, and Frame/resource accessors racing shutdown.
-- [ ] Identify and add a deterministic regression for any uncovered shutdown boundary found during the audit.
-- [ ] Run focused Page.Close/Frame lifecycle tests with repetition.
-- [ ] Run the full local test suite after any production change.
+- [x] Confirm existing coverage for deep descendant navigation racing shutdown, late resource publication rejection, and Frame/resource accessors racing shutdown.
+- [x] Add `TestPageConcurrentCloseWaitsForCleanupCompletion`, which holds the Browser registry lock to pause the first Close near deregistration and proves a second Close caller does not return before `closeDone` is closed.
+- [ ] Run the focused concurrent-close regression repeatedly.
+- [ ] Run focused Page.Close/Frame lifecycle tests with the race detector.
+- [ ] Run the full local test suite after the new regression.
 
-**Status:** IN PROGRESS — AUDIT
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 50%. The current implementation deliberately keeps the main Frame handle stable and reports it as not detached after Page.Close, while child Frames become detached and retain their last committed snapshots. Existing tests cover deep descendant navigation racing shutdown, late resource publication rejection, and resource accessor races. The remaining audit is to inspect repeated/concurrent Page.Close completion semantics and verify every caller observes completed cleanup rather than only the early `closed` flag. No local test execution is claimed; CI results are excluded.
+**Progress:** 75%. The implementation deliberately keeps the main Frame handle stable and reports it as not detached after Page.Close, while child Frames become detached and retain their last committed snapshots. Commit `892e4035b34ae1056bb85e7d5f0569ff031ce8b5` adds a deterministic concurrent-Close regression: the first caller is held at the Browser registry cleanup boundary, and the second caller must wait for the first caller's `closeDone` signal. No local test execution is claimed; CI results are excluded.
 
 **Acceptance:** Page.Close is idempotent under concurrent callers; every caller that returns observes completed Runtime-owner retirement, Frame-tree cleanup, observer disconnection, and Page deregistration. Stable main-frame identity and detached child snapshot semantics remain unchanged.
