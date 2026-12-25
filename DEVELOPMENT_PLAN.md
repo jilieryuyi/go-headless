@@ -21174,8 +21174,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` that sends repeated reject notifications for the same Promise.
 - [x] Verify one pending rejection/order entry is retained, and a handler attached before the checkpoint removes it without dispatching an unhandled event.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s`. The user reports the full suite passed after the Stage 3339 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commit `62d4d09` adds `TestBrowserEventLoopDeduplicatesPendingPromiseRejection` to the existing `javascript_test.go`. It rejects one Promise, repeats the reject tracker callback, attaches a handler before flush, repeats the reject callback again, and verifies the pending map/order are empty and no unhandled/fallback notification is emitted. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `62d4d09` adds `TestBrowserEventLoopDeduplicatesPendingPromiseRejection` to the existing `javascript_test.go`. It verifies duplicate reject callback idempotency and that a pre-checkpoint handled transition removes the pending record without dispatch. No production code or new test file was added.
 
 **Acceptance:** Repeated reject notifications for one Promise produce at most one pending entry, and a handle notification before flush cancels that pending rejection completely.
+
+
+## Stage 3340 — Bound pending Promise rejection tracking under pressure
+
+- [ ] Add a regression in the existing `javascript_test.go` that submits more unique rejected Promises than the configured tracking limit.
+- [ ] Verify pending map/order storage remains capped, overflow is counted, and flushing reports only retained entries.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. The tracker already caps pending rejection records at `maxReportedMicrotaskErrors`. Pin the capacity and overflow contract so future changes cannot allow unbounded Promise retention. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** Pending rejection state never exceeds its configured limit, overflow is accounted for, and flush only dispatches retained records.
