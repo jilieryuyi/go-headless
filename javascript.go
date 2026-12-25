@@ -3071,7 +3071,7 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("addEventListener requires an event type and listener"))
 		}
-		eventType, listener := call.Argument(0).String(), call.Argument(1)
+		eventType, listener := b.domStringArgument(call, 0, "EventTarget listener registration"), call.Argument(1)
 		if headlessjs.IsNull(listener) || headlessjs.IsUndefined(listener) { return headlessjs.Undefined() }
 		if _, ok := headlessjs.AssertFunction(listener); !ok {
 			// EventListener objects are resolved at dispatch time. Do not read
