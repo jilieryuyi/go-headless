@@ -19955,3 +19955,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes with the defensive resource-error slice tests; no CI result was used.
 
 **Acceptance:** Callers can replace entries in returned resource-error slices without changing the Page or Frame retained collections; main-frame delegation preserves the same behavior.
+
+---
+
+## Stage 3249 — Exercise Page and Frame resource-error accessors during shutdown
+
+- [x] Add concurrent Page.ResourceErrors, main Frame delegation, and child Frame.ResourceErrors reads while Page.Close executes.
+- [x] Synchronize worker readiness and verify retained error snapshots after close and child-frame detachment.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commits: `dbc15d8`, `08a8066`. The regression uses a minimal Page/Frame tree with committed error snapshots, forces each worker through all three accessor paths before shutdown, and continues reading until Close returns. No local Go test execution was available in this turn.
+
+**Acceptance:** Concurrent resource-error reads do not lose committed Page or Frame snapshots during shutdown; the child is detached and both retained error collections remain accessible afterward.
