@@ -40527,3 +40527,61 @@ func TestDetachedFrameRejectsLateResourceSnapshotPublication(t *testing.T) {
 		t.Fatalf("detached child resource snapshot changed to %#v after late completion", got)
 	}
 }
+
+
+// TestClosedPageRejectsLateFrameResourceSnapshotPublication verifies that
+// Page.Close prevents a still-referenced child Frame from publishing resource
+// completions after shutdown has begun.
+func TestClosedPageRejectsLateFrameResourceSnapshotPublication(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><p>committed child</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("Navigate(child): %v", err)
+	}
+	document, session := child.Document(), child.parserSession
+	if document == nil || session == nil {
+		t.Fatal("child navigation did not commit its Document and parser session")
+	}
+	committedResources := []*ResourceResponse{{}}
+	if !page.publishFrameResourcesIfActive(child, document, session, committedResources) {
+		t.Fatal("active child Frame rejected initial resource snapshot publication")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after Page.Close")
+	}
+	lateResources := []*ResourceResponse{{}, {}}
+	if page.publishFrameResourcesIfActive(child, document, session, lateResources) {
+		t.Fatal("closed Page accepted a late child resource snapshot publication")
+	}
+	got := child.Resources()
+	if len(got) != 1 || got[0] != committedResources[0] {
+		t.Fatalf("child resource snapshot after Page.Close = %#v, want retained committed snapshot", got)
+	}
+}
