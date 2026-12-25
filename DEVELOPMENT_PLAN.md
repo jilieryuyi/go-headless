@@ -24616,3 +24616,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. Browser.NewContext takes Browser.mu and rejects creation after observing Browser.closed. The regression exercises the interval after Browser.Close publishes that state but before it can finish closing an existing Page. It verifies no context is returned or registered, then releases Page cleanup and waits for Browser.Close completion. The test is added to the existing module test file; no new test file is introduced. The user-reported full-suite pass for Stage 3583 is recorded separately and does not validate this new regression. Local Go execution is unavailable in this environment; focused repetition and race validation remain pending. CI results are excluded.
 
 **Acceptance:** Once Browser.Close publishes the closed state, Browser.NewContext must fail and must not register a context, even while Browser.Close is still waiting for existing Page cleanup.
+
+
+## Stage 3585 — Reject Browser.NewPage during Browser shutdown
+
+- [x] Trace Browser.NewPage through defaultContext lookup and BrowserContext.NewPage lifecycle checks.
+- [x] Add TestBrowserNewPageRejectsCreationDuringBrowserShutdown to the existing page_test.go; hold an existing Page cleanup, wait for Browser.Close to publish closed, and verify the public Browser.NewPage entry point rejects creation.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run focused Browser/BrowserContext/Page lifecycle tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s after this regression.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 72%. Browser.NewPage reads the default context under Browser.mu, then delegates creation to BrowserContext.NewPage, which rechecks Browser.closed under the same Browser.mu before registering a Page. The new regression covers this public entry point during the shutdown interval while an existing Page is still blocked in cleanup. It checks that no additional Page is admitted and that Browser.Close completes after the gate is released. The regression is added to the existing page_test.go; no additional test file is introduced. The user-reported full-suite pass for Stage 3583 does not validate this new test or Stage 3584. Local Go execution is unavailable in this environment; focused repetition, race validation, and the latest full suite remain pending. CI results are excluded.
+
+**Acceptance:** Browser.NewPage must reject creation once Browser.Close publishes the closed state, even before existing Page cleanup completes.

@@ -41578,3 +41578,66 @@ func TestBrowserCloseRejectsNewContextAfterShutdownBegins(t *testing.T) {
 		t.Error("Browser completion signal remained open")
 	}
 }
+
+// TestBrowserNewPageRejectsCreationDuringBrowserShutdown verifies the public
+// Browser.NewPage entry point cannot create a page after Browser.Close starts.
+func TestBrowserNewPageRejectsCreationDuringBrowserShutdown(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	page.jsMu.Lock()
+	var unlockOnce sync.Once
+	unlockPage := func() { unlockOnce.Do(page.jsMu.Unlock) }
+	defer unlockPage()
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		browser.mu.Lock()
+		closed := browser.closed
+		done := browser.closeDone
+		browser.mu.Unlock()
+		if closed && done != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Browser.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	if newPage, err := browser.NewPage(); err == nil {
+		if newPage != nil {
+			_ = newPage.Close()
+		}
+		t.Fatal("Browser.NewPage succeeded after Browser.Close published the closed state")
+	}
+
+	browser.mu.Lock()
+	defaultContext := browser.defaultContext
+	browser.mu.Unlock()
+	if defaultContext == nil {
+		t.Fatal("Browser lost its default context before shutdown completed")
+	}
+	if count := defaultContext.PageCount(); count != 0 {
+		t.Errorf("default context retained %d pages after Browser.Close took ownership", count)
+	}
+
+	unlockPage()
+	select {
+	case err := <-browserClose:
+		if err != nil {
+			t.Errorf("Browser.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Browser.Close did not finish after Page cleanup was released")
+	}
+}
