@@ -1420,3 +1420,74 @@ func TestRuntimePromisePanicPreservesConcurrentAsyncEnqueueOrder(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRuntimeAsyncPanicPreservesConcurrentEnqueueAndPromisePhaseOrder verifies
+// a concurrent host enqueue cannot overtake a restored async batch after panic,
+// and Promise jobs remain deferred until all pending async completions finish.
+func TestRuntimeAsyncPanicPreservesConcurrentEnqueueAndPromisePhaseOrder(t *testing.T) {
+	runtime := New()
+	firstStarted := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	concurrentEnqueueDone := make(chan struct{})
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-panic")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-from-panic")
+		})
+		close(firstStarted)
+		<-releaseFirst
+		panic("async completion failed")
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-detached-tail")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-existing")
+	})
+
+	go func() {
+		<-firstStarted
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-host")
+		})
+		close(concurrentEnqueueDone)
+		close(releaseFirst)
+	}()
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered != "async completion failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "async completion failed")
+	}
+	select {
+	case <-concurrentEnqueueDone:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent async enqueue did not finish")
+	}
+	if len(order) != 1 || order[0] != "async-panic" {
+		t.Fatalf("jobs executed before panic returned = %v, want [async-panic]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{
+		"async-panic",
+		"async-detached-tail",
+		"async-from-host",
+		"promise-existing",
+		"promise-from-panic",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order after recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order after recovery = %v, want %v", order, want)
+		}
+	}
+}
