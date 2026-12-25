@@ -15776,3 +15776,34 @@ func TestCloneResourceResponseDetachesSyntheticCertificatePublicKey(t *testing.T
 		t.Fatalf("cloned RSA modulus changed after source mutation: %v", got.N)
 	}
 }
+
+
+type mutableSyntheticPublicKey struct {
+	value []byte
+}
+
+func TestCloneResourceResponseDropsUnsupportedSyntheticPublicKey(t *testing.T) {
+	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{
+			{PublicKey: key},
+			{},
+		}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
+		len(cloned.Response.TLS.PeerCertificates) != 2 {
+		t.Fatal("cloneResourceResponse did not retain synthetic peer certificates")
+	}
+	if got := cloned.Response.TLS.PeerCertificates[0].PublicKey; got != nil {
+		t.Fatalf("unsupported mutable public key must not be aliased into snapshot: %#v", got)
+	}
+	if got := cloned.Response.TLS.PeerCertificates[1].PublicKey; got != nil {
+		t.Fatalf("nil public key changed during cloning: %#v", got)
+	}
+	key.value[0] = 9
+	if cloned.Response.TLS.PeerCertificates[0].PublicKey != nil {
+		t.Fatal("snapshot unexpectedly retained unsupported public key")
+	}
+}
