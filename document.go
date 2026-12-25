@@ -1069,9 +1069,6 @@ func (e *Element) SetInnerHTML(markup string) error {
 			return err
 		}
 	}
-	if current.String() == replacement.String() {
-		return nil
-	}
 	for e.node.FirstChild != nil {
 		e.node.RemoveChild(e.node.FirstChild)
 	}
