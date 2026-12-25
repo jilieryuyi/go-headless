@@ -830,8 +830,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION ADDED — VALIDATION PENDING
 
-**Implementation:** Added `TestCSSInterleavedConditionalRulesPreserveSourceOrder` to the existing `css_test.go`. It verifies the cascade for same-specificity `#target` declarations across a base rule, a nested `@media → @supports` rule, a later declaration in the enclosing media block, and a final top-level rule. It also checks that custom-property markers from conditional declarations appear only when their enclosing media condition matches. No production code or public API was changed, and no new test file was created.
+**Implementation:** Added `TestCSSInterleavedConditionalRulesPreserveSourceOrder` to the existing `css_test.go`. It verifies the cascade for same-specificity declarations across a base rule, a nested `@media → @supports` rule, a later declaration in the enclosing media block, and a final top-level rule. Separate targets make both ordering boundaries observable: the target without a later override must resolve to the later enclosing-media declaration, while the target with a later top-level declaration must resolve to that final declaration. It also checks that custom-property markers from conditional declarations appear only when their enclosing media condition matches. No production code or public API was changed, and no new test file was created.
 
-**Commit:** `0629f05` (conditional CSS source-order regression).
+**Commits:** `0629f05` (initial regression) and `0d322f9` (strengthen assertions so nested and top-level source-order outcomes are independently observable).
 
 **Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3622, not this Stage 3623 test. Run the focused test and full local suite before accepting Stage 3623. CI results are excluded.
