@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/rsa"
 	"crypto/ecdsa"
 	"crypto/ed25519"
@@ -16671,6 +16672,50 @@ func TestCloneCertificateSnapshotRetainsStandardECDSACurves(t *testing.T) {
 				t.Fatalf("standard %s coordinates changed after source mutation: X=%s Y=%s", tt.name, got.X, got.Y)
 			}
 		})
+	}
+}
+
+
+func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate certificate key: %v", err)
+	}
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(101),
+		Subject: pkix.Name{
+			CommonName:   "snapshot.example",
+			Organization: []string{"snapshot test"},
+		},
+		DNSNames:  []string{"snapshot.example", "www.snapshot.example"},
+		NotBefore: time.Date(2025, time.January, 1, 0, 0, 0, 0, time.UTC),
+		NotAfter:  time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+		KeyUsage:  x509.KeyUsageDigitalSignature,
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	if err != nil {
+		t.Fatalf("create certificate DER: %v", err)
+	}
+	certificate, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatalf("parse source certificate: %v", err)
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil || cloned == certificate {
+		t.Fatal("valid DER certificate was not cloned")
+	}
+	if !bytes.Equal(cloned.Raw, certificate.Raw) ||
+		cloned.SerialNumber.Cmp(certificate.SerialNumber) != 0 ||
+		cloned.Subject.CommonName != "snapshot.example" ||
+		!reflect.DeepEqual(cloned.DNSNames, []string{"snapshot.example", "www.snapshot.example"}) {
+		t.Fatalf("parsed certificate values changed during snapshot: %#v", cloned)
+	}
+	if len(cloned.Raw) == 0 || &cloned.Raw[0] == &certificate.Raw[0] {
+		t.Fatal("parsed certificate Raw bytes alias the source")
+	}
+	certificate.Raw[0] ^= 0xff
+	if !bytes.Equal(cloned.Raw, der) {
+		t.Fatal("snapshot Raw bytes changed after source DER mutation")
 	}
 }
 
