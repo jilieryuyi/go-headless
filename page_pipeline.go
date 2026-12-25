@@ -280,7 +280,9 @@ type ResourceResponse struct {
 // fields (for example, credentials stripped by redirect policy). Leave it false when
 // request metadata is unavailable so observer snapshots can fill missing Method and
 // Header values from ResourceResponse.Request. The zero value preserves the fallback
-// behavior for existing custom fetcher implementations.
+// behavior for existing custom fetcher implementations. Fetch receives an isolated
+// copy of the request URL, headers, and internal node slice; mutating those fields
+// does not mutate the caller's ResourceRequest.
 type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
