@@ -18244,6 +18244,70 @@ func TestChildFrameNavigationSupersedesCandidateDuringScriptExecution(t *testing
 // TestAncestorFrameReplacementCancelsDescendantParserScriptExecution verifies
 // that detaching a descendant while its parser-blocking script is executing
 // cancels the candidate before it can commit or retain a Runtime.
+// TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation
+// verifies a late successful executor return cannot revive a detached descendant candidate.
+func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/outer":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/outer-replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement ancestor</p></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable descendant</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.stale = true</script><p>stale descendant</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	descendant := outer.Children()[0]
+	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	stableDocument, stableURL := descendant.Document(), descendant.URL()
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		close(scriptEntered)
+		<-releaseScript // Deliberately ignore the detached navigation's cancellation.
+		return nil
+	})
+	descendantResult := make(chan error, 1)
+	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	}
+
+	if err := outer.Navigate(context.Background(), server.URL+"/outer-replacement"); err != nil {
+		t.Fatalf("replacement ancestor Navigate: %v", err)
+	}
+	if !descendant.IsDetached() { t.Fatal("ancestor replacement did not detach the descendant Frame") }
+	close(releaseScript)
+	select {
+	case err := <-descendantResult:
+		if err == nil { t.Fatal("late successful parser executor allowed detached descendant candidate to commit") }
+	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not exit after parser executor was released")
+	}
+	if descendant.Document() != stableDocument || descendant.URL() != stableURL {
+		t.Fatal("late parser executor success replaced the detached descendant's committed snapshot")
+	}
+	if descendant.parserSession != nil || descendant.runtimeCancel != nil {
+		t.Fatal("detached descendant retained candidate parser Runtime state")
+	}
+}
 func TestAncestorFrameReplacementCancelsDescendantParserScriptExecution(t *testing.T) {
 	scriptEntered := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
