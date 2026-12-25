@@ -21081,7 +21081,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes with the async rejection assertion included. Ignore CI.
 - [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3331.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user subsequently reported the full suite passing on the branch containing Stage 3331 and the Stage 3332 deterministic-fetch fix.
 
 **Acceptance:** The Runtime checkpoint after async script execution must flush pending Promise rejection notifications before Window load. The event must preserve its `PromiseRejectionEvent` type and original reason.
 
