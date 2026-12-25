@@ -2201,7 +2201,7 @@ func TestChildFrameScriptObserverCancellationKeepsPreviousDocument(t *testing.T)
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe id='child'></iframe></body></html>")
 		case "/child":
-			_, _ = io.WriteString(w, "<html><head><script src='/child.js'></script></head><body>candidate</body></html>")
+			_, _ = io.WriteString(w, "<html><head><script async src='/child.js'></script></head><body>candidate</body></html>")
 		case "/child.js":
 			_, _ = io.WriteString(w, "globalThis.childScriptRan = true")
 		default:
