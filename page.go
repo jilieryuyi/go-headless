@@ -2848,6 +2848,13 @@ func (p *Page) Close() error {
 	}
 	p.frameMu.Unlock()
 	for _, frame := range closingFrames {
+		// Page shutdown retires every child browsing context, not just the
+		// main Document. Clear each retained child Document's structural
+		// observer as well so stable Frame/Document handles cannot keep the
+		// closed Page reachable through observer closures.
+		if document := frame.document; document != nil {
+			document.setMutationObserver(nil)
+		}
 		frame.navigation.mu.Lock()
 		cancel := frame.navigation.cancel
 		if cancel != nil {
