@@ -556,6 +556,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if childProxy == nil || childProxy.Closed() {
 		t.Fatal("active child Frame did not return an open WindowProxy")
 	}
+	if got := childProxy.URL(); got != server.URL+"/child" && got != server.URL+"/child/" {
+		t.Fatalf("active child WindowProxy URL = %q, want %q (allowing a trailing slash)", got, server.URL+"/child")
+	}
 	if !childProxy.SameOrigin(proxy) {
 		t.Fatal("same-origin child and main WindowProxy were not same-origin")
 	}
@@ -578,6 +581,12 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
 	if got := proxy.URL(); got != "" {
 		t.Fatalf("closed Page WindowProxy URL = %q, want empty", got)
+	}
+	if !childProxy.Closed() {
+		t.Fatal("saved child Frame WindowProxy remained open after Page.Close")
+	}
+	if got := childProxy.URL(); got != "" {
+		t.Fatalf("closed child WindowProxy URL = %q, want empty", got)
 	}
 	if err := proxy.Navigate(context.Background(), server.URL+"/parent"); err == nil {
 		t.Fatal("closed Page WindowProxy unexpectedly started navigation")
