@@ -3740,18 +3740,21 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	}
 	// Distinguished-name string slices are mutable on synthetic certificates.
 	for _, name := range []*pkix.Name{&cloned.Subject, &cloned.Issuer} {
-		name.Country = append([]string(nil), name.Country...)
-		name.Organization = append([]string(nil), name.Organization...)
-		name.OrganizationalUnit = append([]string(nil), name.OrganizationalUnit...)
-		name.Locality = append([]string(nil), name.Locality...)
-		name.Province = append([]string(nil), name.Province...)
-		name.StreetAddress = append([]string(nil), name.StreetAddress...)
-		name.PostalCode = append([]string(nil), name.PostalCode...)
+		name.Country = cloneCertificateStrings(name.Country)
+		name.Organization = cloneCertificateStrings(name.Organization)
+		name.OrganizationalUnit = cloneCertificateStrings(name.OrganizationalUnit)
+		name.Locality = cloneCertificateStrings(name.Locality)
+		name.Province = cloneCertificateStrings(name.Province)
+		name.StreetAddress = cloneCertificateStrings(name.StreetAddress)
+		name.PostalCode = cloneCertificateStrings(name.PostalCode)
 		// Attribute values can also contain mutable OIDs or byte strings.
 		name.Names = cloneNameAttributes(name.Names)
 		name.ExtraNames = cloneNameAttributes(name.ExtraNames)
 	}
-	cloned.ExtKeyUsage = append([]x509.ExtKeyUsage(nil), certificate.ExtKeyUsage...)
+	if certificate.ExtKeyUsage != nil {
+		cloned.ExtKeyUsage = make([]x509.ExtKeyUsage, len(certificate.ExtKeyUsage))
+		copy(cloned.ExtKeyUsage, certificate.ExtKeyUsage)
+	}
 	cloned.UnknownExtKeyUsage = append(cloned.UnknownExtKeyUsage[:0:0], certificate.UnknownExtKeyUsage...)
 	for i := range cloned.UnknownExtKeyUsage {
 		cloned.UnknownExtKeyUsage[i] = append(cloned.UnknownExtKeyUsage[i][:0:0], certificate.UnknownExtKeyUsage[i]...)
@@ -3768,12 +3771,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.ExcludedIPRanges = cloneCertificateIPRanges(certificate.ExcludedIPRanges)
 	cloned.DNSNames = cloneCertificateStrings(certificate.DNSNames)
 	cloned.EmailAddresses = cloneCertificateStrings(certificate.EmailAddresses)
-	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
-	for i, ip := range cloned.IPAddresses {
-		cloned.IPAddresses[i] = append(net.IP(nil), ip...)
+	if certificate.IPAddresses != nil {
+		cloned.IPAddresses = make([]net.IP, len(certificate.IPAddresses))
+		for i, ip := range certificate.IPAddresses {
+			cloned.IPAddresses[i] = append(net.IP(nil), ip...)
+		}
 	}
-	cloned.URIs = append([]*url.URL(nil), certificate.URIs...)
-	for i, uri := range cloned.URIs {
+	if certificate.URIs != nil {
+		cloned.URIs = make([]*url.URL, len(certificate.URIs))
+	}
+	for i, uri := range certificate.URIs {
 		if uri != nil {
 			copyURI := *uri
 			if uri.User != nil {
