@@ -591,6 +591,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if err := proxy.Navigate(context.Background(), server.URL+"/parent"); err == nil {
 		t.Fatal("closed Page WindowProxy unexpectedly started navigation")
 	}
+	if err := childProxy.Navigate(context.Background(), server.URL+"/child"); err == nil {
+		t.Fatal("closed child WindowProxy unexpectedly started navigation")
+	}
 	if got := main.WindowProxy(); got != nil {
 		t.Fatal("closed Page returned a WindowProxy for its stable main Frame handle")
 	}
