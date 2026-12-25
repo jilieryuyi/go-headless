@@ -31799,3 +31799,195 @@ func TestPageAndFrameResourceErrorsPreserveNilAndEmptySnapshots(t *testing.T) {
 		t.Fatalf("child Frame.ResourceErrors() = %#v, want nil", got)
 	}
 }
+
+
+// TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded verifies
+// that a candidate which has already collected resource failures cannot
+// publish them after a newer navigation wins the commit race.
+func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.T) {
+	staleScriptStarted := make(chan struct{})
+	releaseStaleScript := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
+		case "/stale":
+			_, _ = io.WriteString(w, `<html><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+		case "/winner":
+			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
+		case "/stable-missing.png", "/stale-missing.png":
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial navigation: %v", err)
+	}
+	previousErrors := page.ResourceErrors()
+	if len(previousErrors) != 1 || previousErrors[0] == nil {
+		t.Fatalf("initial resource errors = %v, want one missing-image error", previousErrors)
+	}
+	previousMessage := previousErrors[0].Error()
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		close(staleScriptStarted)
+		<-releaseStaleScript
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+	staleResult := make(chan error, 1)
+	go func() { staleResult <- page.Navigate(context.Background(), server.URL+"/stale") }()
+	select {
+	case <-staleScriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("stale candidate did not reach parser execution after collecting its image failure")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/winner"); err != nil {
+		t.Fatalf("winning navigation: %v", err)
+	}
+	close(releaseStaleScript)
+	if err := <-staleResult; err == nil || !strings.Contains(err.Error(), "superseded") {
+		t.Fatalf("stale navigation error = %v, want superseded", err)
+	}
+	if got := page.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("winning navigation resource errors = %v, want empty", got)
+	}
+	if len(previousErrors) != 1 || previousErrors[0] == nil || previousErrors[0].Error() != previousMessage {
+		t.Fatalf("caller-held pre-navigation error snapshot changed: %v", previousErrors)
+	}
+}
+
+// TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded
+// exercises the equivalent publication boundary for an independently
+// navigating child Frame.
+func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.T) {
+	staleScriptStarted := make(chan struct{})
+	releaseStaleScript := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
+		case "/stale":
+			_, _ = io.WriteString(w, `<html><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+		case "/winner":
+			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
+		case "/stable-missing.png", "/stale-missing.png":
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent navigation: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial child navigation: %v", err)
+	}
+	previousErrors := child.ResourceErrors()
+	if len(previousErrors) != 1 || previousErrors[0] == nil {
+		t.Fatalf("initial child resource errors = %v, want one missing-image error", previousErrors)
+	}
+	previousMessage := previousErrors[0].Error()
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		close(staleScriptStarted)
+		<-releaseStaleScript
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+	staleResult := make(chan error, 1)
+	go func() { staleResult <- child.Navigate(context.Background(), server.URL+"/stale") }()
+	select {
+	case <-staleScriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("stale child candidate did not reach parser execution after collecting its image failure")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/winner"); err != nil {
+		t.Fatalf("winning child navigation: %v", err)
+	}
+	close(releaseStaleScript)
+	if err := <-staleResult; err == nil || !strings.Contains(err.Error(), "superseded") {
+		t.Fatalf("stale child navigation error = %v, want superseded", err)
+	}
+	if got := child.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("winning child resource errors = %v, want empty", got)
+	}
+	if len(previousErrors) != 1 || previousErrors[0] == nil || previousErrors[0].Error() != previousMessage {
+		t.Fatalf("caller-held child error snapshot changed: %v", previousErrors)
+	}
+}
+
+// TestPageClosePreservesResourceErrorsDuringInFlightResourceLoad verifies
+// that closing a Page while a candidate image request is blocked leaves the
+// previously committed resource-error snapshot intact.
+func TestPageClosePreservesResourceErrorsDuringInFlightResourceLoad(t *testing.T) {
+	imageStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><img src="/blocking.png"><p>candidate</p></body></html>`)
+		case "/stable-missing.png":
+			http.NotFound(w, r)
+		case "/blocking.png":
+			close(imageStarted)
+			<-r.Context().Done()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial navigation: %v", err)
+	}
+	previousErrors := page.ResourceErrors()
+	if len(previousErrors) != 1 || previousErrors[0] == nil {
+		t.Fatalf("initial resource errors = %v, want one missing-image error", previousErrors)
+	}
+	previousMessage := previousErrors[0].Error()
+
+	candidateResult := make(chan error, 1)
+	go func() { candidateResult <- page.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-imageStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate image request did not start")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during candidate image load: %v", err)
+	}
+	if err := <-candidateResult; err == nil {
+		t.Fatal("candidate navigation unexpectedly succeeded after Page.Close")
+	}
+	if got := page.ResourceErrors(); len(got) != 1 || got[0] == nil || got[0].Error() != previousMessage {
+		t.Fatalf("resource errors after Page.Close = %v, want previous committed error", got)
+	}
+	if len(previousErrors) != 1 || previousErrors[0] == nil || previousErrors[0].Error() != previousMessage {
+		t.Fatalf("caller-held error snapshot changed after Page.Close: %v", previousErrors)
+	}
+}
