@@ -81,8 +81,14 @@ func cloneCSSRules(rules []cssRule) []cssRule {
 		}
 		for j, selector := range rule.selectors {
 			clonedSelector := selector
-			clonedSelector.parts = append([]string(nil), selector.parts...)
-			clonedSelector.combinators = append([]byte(nil), selector.combinators...)
+			if selector.parts != nil {
+				clonedSelector.parts = make([]string, len(selector.parts))
+				copy(clonedSelector.parts, selector.parts)
+			}
+			if selector.combinators != nil {
+				clonedSelector.combinators = make([]byte, len(selector.combinators))
+				copy(clonedSelector.combinators, selector.combinators)
+			}
 			if selector.namespaces != nil {
 				clonedSelector.namespaces = make(map[string]string, len(selector.namespaces))
 				for prefix, namespace := range selector.namespaces {
@@ -101,7 +107,10 @@ func cloneCSSRules(rules []cssRule) []cssRule {
 				cloned[i].declarations[property] = declaration
 			}
 		}
-		cloned[i].supports = append([]string(nil), rule.supports...)
+		if rule.supports != nil {
+			cloned[i].supports = make([]string, len(rule.supports))
+			copy(cloned[i].supports, rule.supports)
+		}
 		if rule.namespaces != nil {
 			cloned[i].namespaces = make(map[string]string, len(rule.namespaces))
 			for prefix, namespace := range rule.namespaces {
