@@ -20420,8 +20420,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_test.go` for a 200 OK image response whose payload cannot be decoded.
 - [x] Verify the committed Page and independently navigating child Frame each publish one decode-specific resource error naming the invalid image URL.
 - [x] Verify each committed resource snapshot retains exactly its own Document response and the successfully fetched invalid-image response; assert the expected Document path separately for Page and child Frame.
-- [ ] Run the focused decode-error regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+- [x] Run the focused decode-error regression and `go test ./... -json -timeout=300s` against the latest `main`; the user reports the full suite passes. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Test coverage is committed in `36a953e` and its document-path assertion refinement in `67e2e62`. No local Go test execution is claimed in this GitHub editing session.
+**Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the latest `main`. The Page and child Frame regression verifies HTTP 200 with undecodable image bytes, the committed decode-specific error, and retention of the Document plus fetched image response.
 
 **Acceptance:** A successful image fetch with undecodable bytes is represented as a committed decode error without dropping the fetched response, for both Page and child Frame navigation.
