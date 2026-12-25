@@ -213,7 +213,7 @@ func TestParseCSSImageURLsRejectsMalformedURLTokens(t *testing.T) {
 	}
 }
 
-func TestParseCSSSkipsNestedAtRulesAndContinues(t *testing.T) {
+func TestParseCSSParsesNestedConditionalAtRulesAndContinues(t *testing.T) {
 	source := `
 		@media screen {
 			p { color: red; }
@@ -222,11 +222,17 @@ func TestParseCSSSkipsNestedAtRulesAndContinues(t *testing.T) {
 		span { color: green; }
 	`
 	rules := parseCSS(source, 0)
-	if len(rules) != 1 {
-		t.Fatalf("parseCSS returned %d rules, want only the top-level span rule", len(rules))
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want media, nested supports, and top-level rules", len(rules))
 	}
-	if got := rules[0].declarations["color"].value; got != "green" {
-		t.Fatalf("retained color = %q, want green", got)
+	if rules[0].media != "screen" || rules[0].declarations["color"].value != "red" {
+		t.Errorf("first conditional rule = %#v, want screen p rule", rules[0])
+	}
+	if len(rules[1].supports) != 1 || rules[1].declarations["color"].value != "blue" {
+		t.Errorf("nested supports rule = %#v, want display:grid conditional div rule", rules[1])
+	}
+	if rules[2].media != "" || len(rules[2].supports) != 0 || rules[2].declarations["color"].value != "green" {
+		t.Errorf("following top-level rule = %#v, want unconditional span rule", rules[2])
 	}
 }
 
@@ -9857,22 +9863,31 @@ func TestCSSNamespaceImportPreludeOrdering(t *testing.T) {
 
 func TestCSSNamespaceBlockAtRulesCloseNamespacePrelude(t *testing.T) {
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
-	for _, atRule := range []string{"@media screen", "@supports (display: grid)", "@layer components"} {
-		t.Run(atRule, func(t *testing.T) {
-			source := atRule + ` {
+	for _, tc := range []struct {
+		atRule string
+		wantRules int
+	}{
+		{atRule: "@media screen", wantRules: 2},
+		{atRule: "@supports (display: grid)", wantRules: 2},
+		{atRule: "@layer components", wantRules: 1},
+	} {
+		t.Run(tc.atRule, func(t *testing.T) {
+			source := tc.atRule + ` {
 				m|rect { color: red; }
 			}
 			@namespace m "urn:math";
 			m|rect { color: blue; }`
 			rules := parseCSS(source, 0)
-			if len(rules) != 1 {
-				t.Fatalf("parseCSS returned %d top-level rules, want 1", len(rules))
+			if len(rules) != tc.wantRules {
+				t.Fatalf("parseCSS returned %d rules, want %d", len(rules), tc.wantRules)
 			}
-			if len(rules[0].namespaces) != 0 {
-				t.Errorf("namespace declared after %s became active: %#v", atRule, rules[0].namespaces)
-			}
-			if got := rules[0].selectors[0].matches(math); got {
-				t.Errorf("selector after %s unexpectedly matched namespace-qualified element", atRule)
+			for index, rule := range rules {
+				if len(rule.namespaces) != 0 {
+					t.Errorf("rule %d activated namespace declared after %s: %#v", index, tc.atRule, rule.namespaces)
+				}
+				if got := rule.selectors[0].matches(math); got {
+					t.Errorf("rule %d selector after %s unexpectedly matched namespace-qualified element", index, tc.atRule)
+				}
 			}
 		})
 	}
