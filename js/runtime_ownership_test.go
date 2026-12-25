@@ -385,3 +385,61 @@ func TestRuntimeJobQueueNotifierCanBeDetached(t *testing.T) {
 	case <-time.After(25 * time.Millisecond):
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierCanEnqueueAfterSelfDetachment verifies a
+// notifier can unregister itself and enqueue follow-up work from its callback.
+func TestRuntimeJobQueueNotifierCanEnqueueAfterSelfDetachment(t *testing.T) {
+	runtime := New()
+	var initialJobsRun atomic.Int32
+	var followUpJobsRun atomic.Int32
+	var laterJobsRun atomic.Int32
+	var notifierCalls atomic.Int32
+	callbackDone := make(chan struct{})
+
+	runtime.enqueueAsyncJob(func() {
+		initialJobsRun.Add(1)
+	})
+	runtime.SetJobQueueNotifier(func() {
+		notifierCalls.Add(1)
+		runtime.SetJobQueueNotifier(nil)
+		runtime.enqueueAsyncJob(func() {
+			followUpJobsRun.Add(1)
+		})
+		close(callbackDone)
+	})
+
+	select {
+	case <-callbackDone:
+	case <-time.After(time.Second):
+		t.Fatal("notifier callback could not detach and enqueue follow-up work")
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("notifier callback count after self-detachment = %d, want 1", got)
+	}
+	if got := initialJobsRun.Load(); got != 0 {
+		t.Fatalf("initial async jobs executed before owner drain = %d, want 0", got)
+	}
+	if got := followUpJobsRun.Load(); got != 0 {
+		t.Fatalf("follow-up async jobs executed inline = %d, want 0", got)
+	}
+
+	runtime.RunJobs()
+	if got := initialJobsRun.Load(); got != 1 {
+		t.Fatalf("initial async jobs executed = %d, want 1", got)
+	}
+	if got := followUpJobsRun.Load(); got != 1 {
+		t.Fatalf("follow-up async jobs executed = %d, want 1", got)
+	}
+
+	runtime.enqueueAsyncJob(func() {
+		laterJobsRun.Add(1)
+	})
+	runtime.RunJobs()
+	if got := laterJobsRun.Load(); got != 1 {
+		t.Fatalf("later async jobs executed = %d, want 1", got)
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("detached notifier callback count after later enqueue = %d, want 1", got)
+	}
+}
