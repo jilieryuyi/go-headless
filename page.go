@@ -904,17 +904,14 @@ func (f *Frame) IsDetached() bool {
 	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
 		return true
 	}
-	if owner := f.ownerElement; owner != nil && owner.node != nil {
-		if owner.document == nil || owner.document.root == nil {
-			return true
-		}
-		for node := owner.node; node != nil; node = node.Parent {
-			if node == owner.document.root {
-				return false
-			}
-		}
-		return true
+	// A descendant can still have a connected owner node in its own
+	// Document after an ancestor iframe has already left the active tree.
+	// Validate the complete owner chain rather than only this Frame's owner.
+	if f.ownerElement != nil {
+		return !page.frameOwnerChainActiveLocked(f)
 	}
+	// Synthetic child Frames without iframe owners retain the historical
+	// tree-membership semantics.
 	return f.detached
 }
 
