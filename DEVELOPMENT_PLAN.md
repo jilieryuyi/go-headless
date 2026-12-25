@@ -24322,12 +24322,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert the main-frame replacement detaches both nested Frames and preserves the deepest Frame's last committed Document and URL.
 - [x] Assert the late candidate fails and the detached Frame no longer retains candidate Runtime state.
 - [ ] Run `go test ./... -run '^TestMainFrameReplacementInvalidatesDeepDescendantNavigation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression; no CI result is used.
 - [ ] Run focused nested Frame teardown/navigation commit-boundary tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
 
-**Progress:** 70%. Commit `fb82c0818a4bda6a3368b2f302bcf00796ffb432` adds `TestMainFrameReplacementInvalidatesDeepDescendantNavigation` to the existing `page_test.go`. This extends the one-level ancestor replacement coverage by blocking a navigation in a deeper descendant while replacing the main Document, then checking recursive detachment, preservation of the last committed descendant snapshot, and rejection of late parser success. The user's full-suite pass report predates this new regression; no local execution is claimed for it. CI results are excluded.
+**Progress:** 85%. Commit `fb82c0818a4bda6a3368b2f302bcf00796ffb432` adds `TestMainFrameReplacementInvalidatesDeepDescendantNavigation` to the existing `page_test.go`. This extends the one-level ancestor replacement coverage by blocking a navigation in a deeper descendant while replacing the main Document, then checking recursive detachment, preservation of the last committed descendant snapshot, and rejection of late parser success. The user reports the complete local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** Replacing the main Document must invalidate in-flight candidates at every depth of the old Frame subtree. A cancellation-insensitive parser executor must not revive or commit a detached descendant. The focused repeated run and complete local Go test suite must pass.
 
