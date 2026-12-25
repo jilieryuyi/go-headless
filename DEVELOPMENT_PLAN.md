@@ -19778,10 +19778,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the top-level navigation commit: the Page publishes a fresh shallow resource slice only after the candidate is ready to commit; candidate cleanup releases response bodies only when the candidate did not reach the committed phase.
 - [x] Verify that replacing `Page.resources` does not mutate previously returned `ResourceResponse` objects: the prior response body is a detached reader over its immutable byte snapshot, and the old response is not included in abandoned-candidate cleanup.
 - [x] Add `TestPageResourcesSnapshotRemainsReadableAfterNavigationReplacement` beside the existing Page lifecycle/resource tests in `page_test.go`; assert the new navigation publishes a distinct current resource while the caller-held prior response body and byte snapshot remain readable.
-- [ ] Run the focused resource/Page lifecycle tests and `go test ./... -json -timeout=300s` locally after this regression test commit. The user's last passing report predates this new test. Ignore CI results.
-- [ ] Document any resulting ownership/lifetime contract if further API changes prove necessary; do not close previously committed readers without an explicit public ownership rule.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with the regression test present. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). Source inspection confirms committed resources are shallow-published to callers and their detached response readers are not part of abandoned-candidate cleanup. The regression test is committed; local validation is pending. No production behavior was changed.
+**Status:** COMPLETED (100%). The successful-navigation replacement regression is committed and included in the user's reported passing full local test run. A caller-held resource snapshot remains readable after a later successful navigation publishes a distinct current resource set. No production behavior change was needed.
 
 **Acceptance:** A caller-held resource snapshot from a successful navigation remains readable after a later successful navigation replaces the Page's current resource slice, while `Page.Resources()` reports the new committed resource set.
+
+---
+
+## Stage 3236 — Preserve committed resource snapshots when candidate navigation fails
+
+- [x] Extend the existing `TestPageExternalScriptHTTPErrorPreservesPreviousDocument` in `page_test.go` rather than creating a separate test file.
+- [x] Capture the previously committed resource pointer, byte snapshot, and response-body reader before starting a navigation whose parser-blocking external script returns HTTP 404.
+- [x] Assert the failed candidate leaves `Page.Resources()` pointing at the original committed resource and that its response reader and byte snapshot remain readable and unchanged.
+- [ ] Run the focused failed-navigation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this additional regression. Ignore CI results.
+- [ ] If verification exposes a production defect, fix it and add the narrowest regression assertion without weakening existing failure semantics.
+
+**Status:** IN_PROGRESS (75%). The regression now covers the failed parser-blocking external-script path and verifies that abandoned candidate cleanup cannot invalidate the previously committed resource response. Local validation of this latest edit remains pending.
+
+**Acceptance:** When a later navigation fails before commit, the prior committed resource collection, response-body reader, and immutable body bytes remain intact and readable.
 
