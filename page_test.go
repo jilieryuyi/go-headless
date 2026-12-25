@@ -41780,6 +41780,7 @@ window.addEventListener("error", function () {
 		t.Fatal(err)
 	}
 	defer browser.Close()
+
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -41789,27 +41790,45 @@ window.addEventListener("error", function () {
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	for expression, want := range map[string]string{
-		"externalErrorMessage": "external classic script exploded",
-		"externalErrorFilename": "/broken.js",
-		"externalErrorEventCount": "1",
-	} {
-		value, err := page.Eval(context.Background(), "window."+expression)
-		if err != nil || !strings.Contains(fmt.Sprint(value), want) {
-			t.Fatalf("%s = %v, err = %v; want containing %q", expression, value, err, want)
-		}
+
+	message, err := page.Eval(context.Background(), "window.externalErrorMessage")
+	if err != nil || !strings.Contains(fmt.Sprint(message), "external classic script exploded") {
+		t.Fatalf("externalErrorMessage = %v, err = %v", message, err)
 	}
-	for _, expression := range []string{
-		"externalErrorLine > 0 && externalErrorColumn > 0",
-		"externalErrorValueIsError",
-		"externalErrorTargetIsWindow",
-		"externalErrorMicrotaskRan",
-		"afterExternalScriptExceptionRan",
-	} {
-		value, err := page.Eval(context.Background(), expression)
-		if err != nil || value != true {
-			t.Fatalf("%s = %v, err = %v; want true", expression, value, err)
-		}
+
+	filename, err := page.Eval(context.Background(), "window.externalErrorFilename")
+	if err != nil || !strings.Contains(fmt.Sprint(filename), "/broken.js") {
+		t.Fatalf("externalErrorFilename = %v, err = %v", filename, err)
+	}
+
+	eventCount, err := page.Eval(context.Background(), "window.externalErrorEventCount")
+	if err != nil || fmt.Sprint(eventCount) != "1" {
+		t.Fatalf("externalErrorEventCount = %v, err = %v; want 1", eventCount, err)
+	}
+
+	locationValid, err := page.Eval(context.Background(), "window.externalErrorLine > 0 && window.externalErrorColumn > 0")
+	if err != nil || locationValid != true {
+		t.Fatalf("external error location valid = %v, err = %v", locationValid, err)
+	}
+
+	errorIsError, err := page.Eval(context.Background(), "window.externalErrorValueIsError")
+	if err != nil || errorIsError != true {
+		t.Fatalf("external error value is Error = %v, err = %v", errorIsError, err)
+	}
+
+	targetIsWindow, err := page.Eval(context.Background(), "window.externalErrorTargetIsWindow")
+	if err != nil || targetIsWindow != true {
+		t.Fatalf("external error target is Window = %v, err = %v", targetIsWindow, err)
+	}
+
+	microtaskRan, err := page.Eval(context.Background(), "window.externalErrorMicrotaskRan")
+	if err != nil || microtaskRan != true {
+		t.Fatalf("external error microtask ran = %v, err = %v", microtaskRan, err)
+	}
+
+	laterScriptRan, err := page.Eval(context.Background(), "window.afterExternalScriptExceptionRan")
+	if err != nil || laterScriptRan != true {
+		t.Fatalf("later parser script ran = %v, err = %v", laterScriptRan, err)
 	}
 }
 
