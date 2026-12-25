@@ -23487,10 +23487,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify `context.DeadlineExceeded` takes precedence over callback error, parent cancellation, and Close.
 - [x] Verify the callback value is discarded and Close waits for request and owner completion.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+- [x] Run `go test ./... -json -timeout=300s` after the regression commit; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown` to the existing `page_test.go` in commit `1afacfb`. This complements Stage 3510's callback-panic case by exercising an ordinary callback error and non-nil value after the request deadline has expired and both parent cancellation and explicit Close have been published. It asserts deadline precedence and result discard, while ensuring Close waits for the active callback and owner shutdown. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+**Progress:** 80%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown` to the existing `page_test.go` in commit `1afacfb`. This complements Stage 3510's callback-panic case by exercising an ordinary callback error and non-nil value after the request deadline has expired and both parent cancellation and explicit Close have been published. It asserts deadline precedence and result discard, while ensuring Close waits for the active callback and owner shutdown. The user confirms the full Go suite passes after this regression commit. Focused 100-run repetition remains outstanding. CI results are excluded.
 
 **Acceptance:** An in-flight request whose deadline expires before callback completion must return `context.DeadlineExceeded`, even if the callback later returns a distinct error and value while parent cancellation and explicit Close are also observable. The value must be discarded and Close must wait for shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
