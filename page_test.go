@@ -1111,6 +1111,29 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	inner := innerFrames[0]
 	innerElement := inner.Element()
 	if innerElement == nil { t.Fatal("nested iframe has no owner Element") }
+	if _, err := page.Eval(context.Background(), `(() => {
+		globalThis.outerWindowProxy = document.getElementById("outer").contentWindow;
+		globalThis.innerWindowProxy = outerWindowProxy.document.getElementById("inner").contentWindow;
+		return true;
+	})()`); err != nil {
+		t.Fatalf("capture outer and descendant WindowProxy identities: %v", err)
+	}
+	assertWindowProxies := func(stage string) {
+		t.Helper()
+		value, err := page.Eval(context.Background(), `JSON.stringify([
+			outerWindowProxy === document.getElementById("outer").contentWindow,
+			outerWindowProxy.closed,
+			innerWindowProxy === outerWindowProxy.document.getElementById("inner").contentWindow,
+			innerWindowProxy.closed
+		])`)
+		if err != nil {
+			t.Fatalf("%s inspect WindowProxy identities: %v", stage, err)
+		}
+		if got := fmt.Sprint(value); got != `[true,false,true,false]` {
+			t.Fatalf("%s WindowProxy state = %s, want [true,false,true,false]", stage, got)
+		}
+	}
+	assertWindowProxies("before moving outer iframe")
 	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
 		t.Fatalf("move outer iframe within the main Document: %v", err)
 	}
@@ -1124,11 +1147,13 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	if inner.IsDetached() || inner.Parent() != outer || inner.Element() != innerElement {
 		t.Fatal("moving outer iframe detached or replaced its descendant Frame or owner Element")
 	}
+	assertWindowProxies("after initial outer iframe move")
 	for _, destination := range []string{"left", "right", "left", "right"} {
 		script := `document.getElementById("` + destination + `").appendChild(document.getElementById("outer")); true`
 		if _, err := page.Eval(context.Background(), script); err != nil {
 			t.Fatalf("move outer iframe to %s container: %v", destination, err)
 		}
+		assertWindowProxies("after moving outer iframe to " + destination)
 		gotOuter = page.MainFrame().Children()
 		if len(gotOuter) != 1 || gotOuter[0] != outer || outer.IsDetached() ||
 			outer.Parent() != page.MainFrame() || outer.Element() != outerElement {
