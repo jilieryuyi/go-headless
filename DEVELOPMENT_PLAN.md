@@ -20127,3 +20127,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Commit:** `86b8246` (race nested Frame error snapshots with Page.Close).
 
 **Acceptance:** Concurrent snapshot reads across a nested Frame tree remain stable during Page.Close, and every descendant retains its own published error value after detachment.
+
+## Stage 3261 — Verify caller-owned error slices remain isolated during Page.Close
+
+- [x] Extend the existing `TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose` in `page_test.go`; do not add a test file.
+- [x] For Page, main Frame, child Frame, and grandchild Frame, mutate each returned error-slice element and verify a fresh accessor call still returns that owner's original published error interface value.
+- [x] Perform the mutation-isolation checks alongside the existing Page.Close race, covering the main Frame's delegated Page snapshot as well as independently stored descendant snapshots.
+- [ ] Run the focused accessor regression (preferably with `-race -count=20`) and `go test ./... -json -timeout=300s` on the updated checkout; record actual local output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression now checks concurrent snapshot stability and caller-owned slice isolation at every level of the nested Frame tree. No production change is justified unless the new local run exposes aliasing or a race. Runtime verification remains pending; do not infer it from static inspection.
+
+**Commit:** `26c6a74` (caller-owned nested resource-error snapshot isolation test).
+
+**Acceptance:** Mutating any returned `[]error` never mutates the Page/Frame's published snapshot, and Page.Close does not change the identity of any retained error value.
