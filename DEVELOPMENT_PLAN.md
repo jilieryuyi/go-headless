@@ -18722,3 +18722,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Treat this as user-reported local validation and ignore all CI results.
 
 **Progress:** 100%. Static review confirms the three owner-thread snapshot APIs repeat the relevant browsing-context and generation checks on the Runtime owner before accessing the Document, and return detached Go-owned data. No additional production change was justified by this audit; the user reports the full Go test suite passed.
+
+
+## Stage 3150 — Synchronize child Frame lifecycle checks with Page.Close
+
+- [x] Audit child navigation's post-commit DOMContentLoaded/window-load activity checks against the ownership of Page and Frame lifecycle state.
+- [x] Confirm `Page.closed` is guarded by `navigation.mu` (as documented on navigationController and enforced by Page.Close), while the prior `frameIsActive` closure read it with only `frameMu` held.
+- [x] Fix the lock-order violation by using `lockOpenFrameTree` for the lifecycle activity check. This acquires `navigation.mu` before `frameMu`, rejects a closed Page, and checks Frame attachment, Document identity, generation, and parser-session identity atomically.
+- [x] Reuse the existing consolidated lifecycle regressions in `page_test.go`: `TestPageCloseInterruptsChildFrameDOMContentLoadedHandler`, `TestChildFrameRemovalInterruptsDOMContentLoadedAndSkipsLoad`, `TestPageCloseInterruptsChildFrameWindowLoadHandler`, and `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler`.
+- [ ] Obtain a fresh user-reported `go test ./... -json -timeout=300s` result after this code change. The user's latest all-pass report preceded this commit and is not treated as validation of the fix.
+- [x] Ignore all CI results.
+
+**Progress:** 85%. The lock ownership defect is fixed and the existing tests cover the lifecycle behavior; post-change full-suite validation is pending.
