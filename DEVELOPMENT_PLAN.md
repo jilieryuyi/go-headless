@@ -18242,6 +18242,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Applied the helper both before Runtime-owner dispatch and again inside each owner callback, so shutdown is checked at both authorization boundaries.
 - [x] Extended `TestPageClosePreventsMainFrameWindowProxyLookup` to verify all three snapshot APIs work while the Page is active and reject access after Page.Close.
 - [x] Kept the regression in the existing `page_test.go`; no new test file.
-- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the Runtime-backed snapshot shutdown guards. No CI result is used.
 
-**Progress:** 80%. Runtime-backed snapshot guards and regression coverage are committed; local verification remains pending.
+**Progress:** 100%. Runtime-backed snapshot guards, regression coverage, and user-reported full-suite verification complete.
