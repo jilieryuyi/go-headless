@@ -24698,11 +24698,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the Window error listener runs at the script-error reporting boundary and that its newly queued microtask remains behind work already present in the queue.
 - [ ] Run the new ordering regression repeatedly (50 iterations).
 - [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
-- [x] Triage the user's failing full-suite report: observed order was `already-queued,error,queued-by-error-listener`, exposing deferred error dispatch.
+- [x] Triage both user-reported failures showing `already-queued` before the Window error event, including the first attempted per-callback flush fix.
 
-**Status:** REGRESSION FAILURE REPRODUCED BY USER — PRODUCTION FIX COMMITTED; VALIDATION PENDING
+**Status:** SECOND ROOT-CAUSE FIX COMMITTED — LOCAL VALIDATION PENDING
 
-**Progress:** 85%. The microtask checkpoint flushes pending script errors after each job. Error listeners can themselves enqueue microtasks during that flush. The new regression begins with a throwing microtask followed by an already-queued job; the error listener queues a third job. It asserts the observable order is error dispatch, pre-existing job, then listener-enqueued job. This protects FIFO semantics across the script-error reporting callback without changing production behavior. The subsequent user run failed this regression: the pre-existing microtask ran before the Window error event. Root cause was that the queueMicrotask binding only accumulated exceptions while `Runtime.RunJobs` drained the entire queue, then dispatched them at the outer checkpoint boundary. Production code now flushes each queueMicrotask job's script error before the runtime advances to the next queued job. An error listener's newly queued work is therefore appended behind already queued jobs. The earlier full-suite pass report is superseded by this failure; the fix has been committed, but focused, repeated, race, and full-suite validation are pending. The GitHub file interface cannot execute Go tests. CI results are excluded.
+**Progress:** 90%. The microtask checkpoint flushes pending script errors after each job. Error listeners can themselves enqueue microtasks during that flush. The new regression begins with a throwing microtask followed by an already-queued job; the error listener queues a third job. It asserts the observable order is error dispatch, pre-existing job, then listener-enqueued job. This protects FIFO semantics across the script-error reporting callback without changing production behavior. The subsequent user run failed this regression: the pre-existing microtask ran before the Window error event. Root cause was that the queueMicrotask binding only accumulated exceptions while `Runtime.RunJobs` drained the entire queue, then dispatched them at the outer checkpoint boundary. The first attempted fix called `flushScriptErrors` inside the queueMicrotask wrapper, but the user reported the same ordering failure again. Inspection of `Runtime.RunJobs` showed that it detaches a whole FIFO batch before executing it, and `RunString` drains that batch from its leave hook before the browser checkpoint. The durable fix adds a Runtime job-completion hook invoked after each job while `runJobsRunning` remains set. The browser event loop uses that hook to dispatch script errors before the detached batch advances; nested `RunJobs` calls from error listeners cannot drain and overtake the batch tail. Listener-enqueued jobs remain behind the already detached jobs. The prior production attempt is superseded. The new hook and event-loop integration are committed; focused, repeated, race, and full-suite validation remain pending. The GitHub file interface cannot execute Go tests. The GitHub file interface cannot execute Go tests. CI results are excluded.
 
 **Acceptance:** Microtasks enqueued by Window error listeners do not jump ahead of jobs already queued in the active checkpoint, and the checkpoint still drains to quiescence.
 
@@ -24720,6 +24720,26 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
 
-**Progress:** 85%. Stage 3594 covered a listener-enqueued successful microtask. This stage extends the scenario so the listener-enqueued job throws a second exception. The expected observable sequence is first error dispatch, the pre-existing queued microtask, then the second error dispatch. It also checks that both events are cancelable and that the checkpoint leaves no pending script errors or unhandled diagnostics. Production behavior is now adjusted so each queueMicrotask exception is dispatched before the runtime advances to the next job; this should make the expected `error-1,already-queued,error-2` order consistent with FIFO semantics. This is an implementation hypothesis pending local validation, not a claimed pass. The user's latest failure predates this fix. The GitHub file interface cannot execute Go tests; repeated, race, and full-suite validation for Stage 3595 remain pending. CI results are excluded.
+**Progress:** 90%. Stage 3594 covered a listener-enqueued successful microtask. This stage extends the scenario so the listener-enqueued job throws a second exception. The expected observable sequence is first error dispatch, the pre-existing queued microtask, then the second error dispatch. It also checks that both events are cancelable and that the checkpoint leaves no pending script errors or unhandled diagnostics. The Runtime job-completion hook now flushes each queueMicrotask exception while the Runtime's detached FIFO batch is still protected from nested drains. This is intended to produce `error-1,already-queued,error-2` even though the error listener queues another throwing microtask. The user's two failures occurred before this hook-based fix. No local test execution is available here; repeated, race, and full-suite validation for Stage 3595 remain pending. CI results are excluded.
 
 **Acceptance:** A script error raised by a microtask queued during Window error dispatch is reported exactly once at the next checkpoint turn; pre-existing FIFO work is preserved, and the checkpoint reaches quiescence.
+
+
+
+## Stage 3596 — Interleave Window error reporting with ECMAScript FIFO jobs
+
+- [x] Add a Runtime job-completion hook that runs after each Promise/host job while nested `RunJobs` drains remain suppressed.
+- [x] Connect the browser event loop's script-error flush to the per-job hook so `queueMicrotask` exceptions are reported before the detached job batch advances.
+- [x] Keep `queueMicrotask` in the Runtime's shared ECMAScript job queue rather than moving it to a separate browser queue.
+- [x] Clear the Runtime hook when the browser event loop closes to avoid retaining the closed loop.
+- [x] Add `TestQueueMicrotaskPreservesFIFOWithPromiseReactions` to protect ordering between `queueMicrotask` and Promise reactions.
+- [ ] Verify both previously failing Window error-listener ordering tests.
+- [ ] Run the focused queueMicrotask/ErrorEvent tests repeatedly (50 iterations).
+- [ ] Run the focused tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** 85%. The prior approach tried to flush errors inside the queueMicrotask callback wrapper, but the user's subsequent run still observed both queued callbacks before the error event. The key integration point is the Runtime's own `RunJobs` batch drain, which is invoked automatically when `RunString` leaves and detaches the entire current job batch. A completion hook now runs after each job while the Runtime still marks the outer drain as active. Error listeners can enqueue new jobs, but nested drains cannot run them ahead of the detached batch tail. The queueMicrotask callback remains in the same FIFO queue as Promise reactions; a new test protects their interleaving. These changes are committed but not executed in a local Go environment. CI results are excluded.
+
+**Acceptance:** A throwing queueMicrotask dispatches its Window error event before the next already-queued ECMAScript job; listener-enqueued jobs remain behind the detached batch tail; Promise and queueMicrotask jobs retain their shared FIFO order.
