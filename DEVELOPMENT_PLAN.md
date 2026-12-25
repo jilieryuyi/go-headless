@@ -19249,8 +19249,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit PKIX round-trip cloning for standard RSA, ECDSA, and Ed25519 public keys.
 - [x] Add `TestCloneCertificateSnapshotDetachesStandardPublicKeys` with mutation-isolation checks for each supported key representation.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (70%). The synthetic-certificate path uses PKIX marshal/parse to detach standard public keys. Regression coverage now checks RSA modulus, ECDSA coordinates, and Ed25519 key bytes independently, using a valid P-256 point fixture. Test changes: `a58e3e4`, `95999ad`. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). The synthetic-certificate path uses PKIX marshal/parse to detach standard public keys. `TestCloneCertificateSnapshotDetachesStandardPublicKeys` checks RSA modulus, ECDSA coordinates, and Ed25519 key bytes independently, using a valid P-256 point fixture. Test changes: `a58e3e4`, `95999ad`. The user confirms successful full local validation.
 
 **Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive snapshot cloning with their values preserved and mutable backing data detached from the source.
+
+
+## Stage 3190 — Verify unsupported synthetic public-key handling
+
+- [x] Audit the fallback behavior when a custom public-key implementation cannot be PKIX-encoded.
+- [x] Add `TestCloneCertificateSnapshotDropsUnsupportedPublicKey` to verify unsupported mutable keys are omitted rather than aliased.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (70%). Standard RSA, ECDSA, and Ed25519 key cloning is covered; this stage separately asserts that unsupported custom key implementations are dropped by the snapshot fallback instead of retaining a mutable interface alias. Test change: `bd431a2`. Local validation pending; CI ignored.
+
+**Acceptance:** Unsupported custom public-key implementations never remain aliased in synthetic certificate snapshots; supported standard key implementations remain preserved by PKIX round-tripping.
