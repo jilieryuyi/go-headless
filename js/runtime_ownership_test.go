@@ -644,3 +644,58 @@ func TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork(t *testing.T) 
 		t.Fatalf("notifier calls after drain = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierCallbacksMayOverlap verifies async producers can
+// invoke the same notifier concurrently and callbacks run outside asyncJobsMu.
+func TestRuntimeJobQueueNotifierCallbacksMayOverlap(t *testing.T) {
+	runtime := New()
+	firstEntered := make(chan struct{})
+	secondEntered := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	var calls atomic.Int32
+
+	runtime.SetJobQueueNotifier(func() {
+		switch calls.Add(1) {
+		case 1:
+			close(firstEntered)
+			<-releaseFirst
+		case 2:
+			// Replacing the notifier from inside a callback must not deadlock.
+			runtime.SetJobQueueNotifier(nil)
+			close(secondEntered)
+		default:
+			t.Errorf("notifier invoked more than twice")
+		}
+	})
+
+	enqueueDone := make(chan struct{}, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			runtime.enqueueAsyncJob(func() {})
+			enqueueDone <- struct{}{}
+		}()
+	}
+
+	select {
+	case <-firstEntered:
+	case <-time.After(time.Second):
+		t.Fatal("first notifier callback did not start")
+	}
+	select {
+	case <-secondEntered:
+	case <-time.After(time.Second):
+		close(releaseFirst)
+		t.Fatal("second notifier callback could not overlap the blocked first callback")
+	}
+	close(releaseFirst)
+
+	for i := 0; i < 2; i++ {
+		select {
+		case <-enqueueDone:
+		case <-time.After(time.Second):
+			t.Fatal("concurrent async enqueue did not return")
+		}
+	}
+	runtime.RunJobs()
+}
