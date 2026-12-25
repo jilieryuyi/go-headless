@@ -24410,3 +24410,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 90%. Commit `8b651b13f8532dec0861e4cb0b9ad3f49f3397dd` updates `Frame.navigateChild` to validate the live owner chain before starting a navigation. Commit `5b7bddee9606e29e4e8bd6aacd397b533b8f2440` adds `TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation` to the existing `page_test.go`. The regression proves a retained Frame handle cannot initiate a network request after its iframe owner leaves the DOM, even while the cached Frame tree still contains the Frame. The user reports the complete local suite passes after this production change and regression. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A child Frame may begin a navigation only while it remains attached to the Page tree and its complete iframe owner chain is live. Owner removal must reject navigation before network work begins, independently of delayed Mutation Observer reconciliation.
+
+## Stage 3572 — Reject an in-flight child navigation when its iframe owner disappears
+
+- [x] Identify the commit-boundary invariant: a child navigation may start while attached but must revalidate the live owner chain before replacing the committed child Document.
+- [x] Add a deterministic regression that pauses candidate script execution after the child request has completed.
+- [x] Remove the iframe owner while deferring Mutation Observer/Frame-tree reconciliation, then release the cancellation-ignoring script executor.
+- [x] Assert the candidate navigation fails and the previously committed Document, URL, and parser session remain unchanged.
+- [x] Reconcile afterward and verify the retained child Frame becomes detached.
+- [ ] Run `go test ./... -run '^TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the in-flight commit regression.
+- [ ] Run focused child navigation/owner-removal tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `fcb82a25ece11978589df26590e36b5fa58dd603` adds `TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution` to the existing `page_test.go`. It holds a candidate after network fetch and during script execution, removes its iframe owner while preserving the cached Frame-tree entry, then verifies the commit callback rejects the candidate and preserves the last committed child browsing context. Stage 3571's full-suite pass was reported before this new regression; it does not validate Stage 3572. No local execution is claimed. CI results are excluded.
+
+**Acceptance:** An in-flight child navigation cannot commit after its iframe owner has left the parent Document, even when the Frame tree has not yet reconciled and a parser executor returns successfully after delayed execution.
