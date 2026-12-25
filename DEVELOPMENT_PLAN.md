@@ -21677,8 +21677,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a task callback that calls `close()` executes exactly once.
 - [x] Verify `runNextTask` reports the closed EventLoop and does not start Runtime Jobs or queued microtasks.
 - [x] Verify shutdown leaves both task and microtask queues empty.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing Stage 3379.
+
+**Progress:** 100%. Commit `a19e9a1` adds task-triggered shutdown coverage. The user reports the full local suite passes on the current `main` revision. This is user-reported verification; no independent local execution was available in this session.
+
+**Acceptance:** A task that synchronously closes the EventLoop is consumed once; no Runtime Jobs, microtasks, or later tasks run, and `runNextTask` returns the closed-loop error. The user-reported full local suite passes.
+
+## Stage 3380 — Discard reentrant tasks when a task closes the EventLoop
+
+- [x] Add `TestBrowserEventLoopCloseDuringTaskDiscardsReentrantTasks` to the existing `javascript_test.go`.
+- [x] Verify the closing task can enqueue another task before shutdown.
+- [x] Verify both a previously queued task and the reentrant task are discarded by `close()`.
+- [x] Verify no queued task executes on a subsequent `runNextTask` call.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally.
 
-**Progress:** 50%. Commit `a19e9a1` adds task-triggered shutdown coverage. The existing `runNextTask` delegates to the checkpoint after a successful task; the checkpoint's closed-state guard should stop all post-task work. Validation is pending.
+**Progress:** 50%. Commit `adc7c21` adds regression coverage for shutdown clearing the pre-existing task tail and work appended reentrantly by the active callback. Validation is pending.
 
-**Acceptance:** A task that synchronously closes the EventLoop is consumed once; no Runtime Jobs, microtasks, or later tasks run, and `runNextTask` returns the closed-loop error. Focused repeated and full local Go tests pass.
+**Acceptance:** Closing during a task clears all pending and reentrantly appended tasks; only the active callback executes, and later turns cannot revive discarded work. Focused repeated and full local Go tests pass.
