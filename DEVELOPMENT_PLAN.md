@@ -23729,6 +23729,21 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. Commit `cc5d365` updates the existing test in `page_pipeline_test.go` to gate async responses until the defer script's executor callback confirms that the required resource has been committed and executed. This removes the previous 5 ms versus 100 ms timing assumption. The user reports the full suite passes on the Stage 3527 revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
+**Progress:** 75%. Commit `cc5d365` updates the existing test in `page_pipeline_test.go` to gate async responses until the defer script's executor callback confirms that the required resource has been committed and executed. This removes the previous 5 ms versus 100 ms timing assumption. The user reports the full suite passes on the Stage 3527 revision, which predates the exact-identity assertion added in `8e39ea5`. The focused repeated-run check and validation of that latest assertion remain outstanding. CI results are excluded.
 
 **Acceptance:** The required defer resource must deterministically win the budget race, exactly three async resources must subsequently commit, the fourth async resource must fail with `errResourceBudgetExceeded`, and all fetch workers must settle before return. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3528 — Assert exact async winners when the required script wins the budget race
+
+- [x] Extend the required-first budget regression to track committed async resource paths.
+- [x] Require each of the first three async resources to commit exactly once.
+- [x] Explicitly reject commitment of the fourth async resource after the defer resource consumes part of the aggregate budget.
+- [ ] Run the focused required-first budget regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after the exact-identity assertion change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `8e39ea5` strengthens the existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` test with an exact async winner set, duplicate detection, and an explicit rejection check for `/async-4.js`. The user's full-suite report applies to the preceding Stage 3527 revision, not this latest assertion change. CI results are excluded.
+
+**Acceptance:** The test must prove that the defer resource and exactly the first three async resources commit once, that the fourth async resource is rejected, and that the navigation returns `errResourceBudgetExceeded`. The focused repeated-run test and full Go suite must pass. CI results are excluded.
