@@ -21259,3 +21259,118 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 		t.Fatalf("outer URL after external script failure = %q, want previous committed URL", outer.URL())
 	}
 }
+
+
+func TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	ancestorCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-r.Context().Done()
+			close(ancestorCanceled)
+		case "/descendant-candidate":
+			close(descendantStarted)
+			<-releaseDescendant
+			_, _ = io.WriteString(w, "<html><body><p>descendant committed</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	initialAncestorDocument, initialAncestorURL := outer.Document(), outer.URL()
+
+	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
+	defer cancelAncestor()
+	ancestorResult := make(chan error, 1)
+	go func() {
+		ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate")
+	}()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
+	}
+
+	descendantResult := make(chan error, 1)
+	go func() {
+		descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant candidate request did not start")
+	}
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil {
+			t.Fatalf("descendant navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not commit")
+	}
+	committedDocument, committedURL := inner.Document(), inner.URL()
+	session := inner.parserSession
+	if committedDocument == nil || session == nil || session.owner == nil {
+		t.Fatal("descendant did not retain a committed Document and Runtime")
+	}
+	ownerDone := session.owner.done
+
+	cancelAncestor()
+	select {
+	case err := <-ancestorResult:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
+	}
+	select {
+	case <-ancestorCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor request did not observe cancellation")
+	}
+	select {
+	case <-ownerDone:
+		t.Fatal("canceling the ancestor candidate retired the committed descendant Runtime")
+	default:
+	}
+	if outer.IsDetached() || inner.IsDetached() || inner.Parent() != outer {
+		t.Fatal("canceling the ancestor candidate detached the committed descendant Frame")
+	}
+	if outer.Document() != initialAncestorDocument || outer.URL() != initialAncestorURL {
+		t.Fatal("canceled ancestor candidate changed the committed ancestor Document or URL")
+	}
+	if inner.Document() != committedDocument || inner.URL() != committedURL {
+		t.Fatal("canceled ancestor candidate changed descendant's committed Document or URL")
+	}
+	if inner.parserSession != session || inner.runtimeCancel == nil {
+		t.Fatal("canceled ancestor candidate changed descendant's Runtime ownership")
+	}
+}
