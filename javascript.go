@@ -331,12 +331,16 @@ func (l *browserEventLoop) flushScriptErrors() error {
 	l.pendingScriptErrors = nil
 	for _, err := range pending {
 		if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+		unhandled := true
 		if l.dispatchScriptError != nil {
-			l.dispatchScriptError(err)
-		} else if len(l.reportedErrors) < maxReportedMicrotaskErrors {
-			l.reportedErrors = append(l.reportedErrors, err)
-		} else {
-			l.droppedReportedErrors++
+			unhandled = l.dispatchScriptError(err)
+		}
+		if unhandled {
+			if len(l.reportedErrors) < maxReportedMicrotaskErrors {
+				l.reportedErrors = append(l.reportedErrors, err)
+			} else {
+				l.droppedReportedErrors++
+			}
 		}
 	}
 	return nil
