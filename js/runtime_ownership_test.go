@@ -759,3 +759,82 @@ func TestRuntimeJobQueueNotifierDetachDoesNotWaitForInflightCallback(t *testing.
 
 	runtime.RunJobs()
 }
+
+
+// TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks verifies
+// a callback panic unwinds only the producer that invoked that callback.
+func TestRuntimeJobQueueNotifierPanicIsIsolatedAcrossConcurrentCallbacks(t *testing.T) {
+	runtime := New()
+	firstEntered := make(chan struct{})
+	secondEntered := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseFirst) }) }
+	defer release()
+
+	var calls atomic.Int32
+	var jobsRun atomic.Int32
+	runtime.SetJobQueueNotifier(func() {
+		switch calls.Add(1) {
+		case 1:
+			close(firstEntered)
+			<-releaseFirst
+			panic("notifier callback panic")
+		case 2:
+			close(secondEntered)
+		default:
+			t.Errorf("notifier invoked more than twice")
+		}
+	})
+
+	type enqueueResult struct{ recovered any }
+	results := make(chan enqueueResult, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			result := enqueueResult{}
+			func() {
+				defer func() { result.recovered = recover() }()
+				runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+			}()
+			results <- result
+		}()
+	}
+
+	select {
+	case <-firstEntered:
+	case <-time.After(time.Second):
+		t.Fatal("first notifier callback did not start")
+	}
+	select {
+	case <-secondEntered:
+	case <-time.After(time.Second):
+		t.Fatal("second notifier callback did not overlap the blocked first callback")
+	}
+
+	// The non-panicking callback's producer must return while the first
+	// callback remains blocked.
+	select {
+	case result := <-results:
+		if result.recovered != nil {
+			t.Fatalf("second notifier callback unexpectedly panicked: %v", result.recovered)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("non-panicking notifier producer did not return independently")
+	}
+
+	release()
+	select {
+	case result := <-results:
+		if result.recovered != "notifier callback panic" {
+			t.Fatalf("panicking notifier producer recovered %v, want %q", result.recovered, "notifier callback panic")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("panicking notifier producer did not return after callback release")
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 2 {
+		t.Fatalf("executed async jobs = %d, want 2", got)
+	}
+}
