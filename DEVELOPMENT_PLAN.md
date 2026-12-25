@@ -19602,6 +19602,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep coverage in `page_pipeline_test.go`; avoid duplicating helper-level FileHeader field-copy cases.
 - [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Regression commit: `2d0bdab`. Local validation of the File map and slice integration assertions is pending.
+**Status:** IN_PROGRESS (80%). Regression commit: `f8bdf83`. A compile-time test error was corrected: `multipart.Form.Value` is a plain `map[string][]string`, so the regression now mutates and reads it with map indexing. Local validation of the File map and slice integration assertions is pending.
 
 **Acceptance:** Nested MultipartForm File map and per-field slices are detached, in addition to their FileHeader objects and nested MIME headers.
