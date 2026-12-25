@@ -15936,3 +15936,38 @@ func TestCloneResourceResponseDetachesSyntheticCertificateURIUserinfo(t *testing
 		t.Fatalf("certificate URI userinfo changed during clone: %v", got.User)
 	}
 }
+
+
+func TestCloneCertificateSnapshotDetachesIPRangeBytes(t *testing.T) {
+	ip := net.IP{10, 20, 30, 40}
+	mask := net.IPMask{255, 255, 255, 0}
+	network := &net.IPNet{IP: ip, Mask: mask}
+	certificate := &x509.Certificate{
+		PermittedIPRanges: []*net.IPNet{network, nil},
+		ExcludedIPRanges:  []*net.IPNet{network},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil || len(cloned.PermittedIPRanges) != 2 ||
+		cloned.PermittedIPRanges[0] == nil || cloned.PermittedIPRanges[1] != nil {
+		t.Fatalf("permitted IP ranges were not preserved: %#v", cloned)
+	}
+	if cloned.PermittedIPRanges[0] == network ||
+		cloned.PermittedIPRanges[0].IP[0] != 10 ||
+		!bytes.Equal(cloned.PermittedIPRanges[0].Mask, []byte{255, 255, 255, 0}) {
+		t.Fatalf("permitted IP range was not detached: %#v", cloned.PermittedIPRanges[0])
+	}
+	if cloned.ExcludedIPRanges[0] == network {
+		t.Fatal("excluded IP range pointer was not detached")
+	}
+
+	ip[0] = 99
+	mask[0] = 0
+	network.IP[1] = 98
+	network.Mask[1] = 0
+	for _, got := range []*net.IPNet{cloned.PermittedIPRanges[0], cloned.ExcludedIPRanges[0]} {
+		if !bytes.Equal(got.IP, []byte{10, 20, 30, 40}) ||
+			!bytes.Equal(got.Mask, []byte{255, 255, 255, 0}) {
+			t.Fatalf("cloned IP range changed after source mutation: %#v", got)
+		}
+	}
+}
