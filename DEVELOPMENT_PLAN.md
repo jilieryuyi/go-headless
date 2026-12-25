@@ -22092,8 +22092,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeJobQueueNotifierDetachDoesNotWaitForInflightCallback`, holding a callback in flight while another goroutine clears the notifier.
 - [x] Verify notifier clearing returns without waiting for the in-flight callback, and that the captured callback can finish normally.
 - [x] Verify subsequent enqueues do not invoke the cleared notifier.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 80%. Commit `83d8865` documents the detachment contract in `js/async_jobs.go`; commit `c573175` adds a channel-coordinated test. It holds the captured callback, clears the registered notifier, confirms a later enqueue does not invoke it, and then releases the original callback. Validation of this new regression is pending.
+**Progress:** 100%. Commit `83d8865` documents the detachment contract in `js/async_jobs.go`; commit `c573175` adds a channel-coordinated test. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** Clearing a notifier prevents later enqueues from capturing it, but does not cancel or wait for a callback already captured by an enqueue; in-flight callbacks complete normally.
+
+## Stage 3416 — Isolate concurrent notifier callback panics
+
+- [ ] Add a deterministic regression where one concurrent notifier callback panics while another callback completes normally.
+- [ ] Verify the panic propagates only to the producer goroutine invoking the failing callback.
+- [ ] Verify both queued async jobs remain available and execute exactly once after notifier detachment.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. The notifier is invoked synchronously by each enqueue after releasing the queue mutex. A callback panic should therefore unwind only its calling producer; it must not corrupt the shared async queue or prevent another producer's callback from completing.
+
+**Acceptance:** A panic in one concurrent notifier invocation is isolated to that invocation's caller; independently captured callbacks can complete, and all successfully enqueued work remains drainable exactly once.
