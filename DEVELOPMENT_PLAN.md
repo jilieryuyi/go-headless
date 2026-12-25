@@ -22526,4 +22526,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 80%. Commits 19f5f0e and 4d146ce add TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn. The test captures the existing VM contract: Interrupt sets a pending VM flag, which is observed at the next JavaScript execution boundary; leaveAbrupt consumes it, allowing a subsequent turn. Local validation is pending user confirmation; no CI result is used.
 
-**Acceptance:** An interruption requested by an async completion does not truncate the active Go completion batch, is surfaced on the next JavaScript turn with its original reason, and does not prevent later Runtime reuse.\n
+**Acceptance:** An interruption requested by an async completion does not truncate the active Go completion batch, is surfaced on the next JavaScript turn with its original reason, and does not prevent later Runtime reuse.
