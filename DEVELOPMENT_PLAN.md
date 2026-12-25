@@ -21432,9 +21432,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity` to the existing `javascript_test.go`.
 - [x] Verify pending rejection records and FIFO order stop at `maxReportedMicrotaskErrors`.
 - [x] Verify overflow increments the dropped-event counter exactly once and duplicate pending notifications do not consume capacity.
+- [x] Use genuinely rejected Promises and verify the overflow Promise's rejection reason is retained when capacity becomes available.
+- [x] Verify handling a Promise prevents a duplicate reject notification from re-enqueuing it.
 - [x] Verify handling the oldest pending Promise releases a slot and a later rejection enters at the FIFO tail without reordering survivors.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
 
-**Progress:** 50%. Commit `c5c4bfc` adds the capacity-boundary regression in the existing module test file; no production code or new test file was added. The user's reported full-suite pass preceded this new test, so it does not validate Stage 3360. A local checkout is not available in this execution environment; validation of the new regression remains pending.
+**Progress:** 75%. Commits `c5c4bfc`, `dfe070f`, and `1ed13f5` add and strengthen the capacity-boundary regression in the existing `javascript_test.go`; no production code or new test file was added. The test now exercises actual rejected Promises, overflow recovery, rejection-reason retention, duplicate pending notifications, and handled-Promise deduplication. The user's reported full-suite pass preceded these changes and does not validate Stage 3360. A local checkout is not available in this execution environment; validation of the new regression remains pending.
 
-**Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order is preserved. The focused repeated test and full local Go test suite pass.
+**Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order and rejection reasons are preserved. The focused repeated test and full local Go test suite pass.
