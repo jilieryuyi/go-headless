@@ -17439,3 +17439,44 @@ func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 		t.Fatal("snapshot unexpectedly retained unsupported public key after source mutation")
 	}
 }
+
+// TestCloneResourceResponsePreservesTransferEncodingSliceShape verifies that
+// HTTP response snapshots retain nil-versus-empty transfer-encoding metadata.
+func TestCloneResourceResponsePreservesTransferEncodingSliceShape(t *testing.T) {
+	tests := []struct {
+		name string
+		input []string
+		wantNil bool
+	}{
+		{name: "nil", input: nil, wantNil: true},
+		{name: "empty", input: []string{}, wantNil: false},
+		{name: "populated", input: []string{"chunked", "identity"}, wantNil: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := &ResourceResponse{Response: &http.Response{
+				TransferEncoding: tt.input,
+			}}
+			cloned := cloneResourceResponse(source)
+			if cloned == nil || cloned.Response == nil {
+				t.Fatal("cloneResourceResponse did not retain HTTP response")
+			}
+			got := cloned.Response.TransferEncoding
+			if (got == nil) != tt.wantNil {
+				t.Fatalf("TransferEncoding nil shape = %t, want %t (got %#v)", got == nil, tt.wantNil, got)
+			}
+			if len(got) != len(tt.input) {
+				t.Fatalf("TransferEncoding = %#v, want %#v", got, tt.input)
+			}
+			if len(tt.input) > 0 {
+				if &got[0] == &tt.input[0] {
+					t.Fatal("TransferEncoding backing array is shared with source")
+				}
+				tt.input[0] = "mutated"
+				if got[0] != "chunked" {
+					t.Fatalf("cloned TransferEncoding changed after source mutation: %#v", got)
+				}
+			}
+		})
+	}
+}
