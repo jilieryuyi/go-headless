@@ -993,6 +993,103 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	}
 }
 
+func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><iframe id="first"></iframe><iframe id="second"></iframe></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	value, err := page.Eval(context.Background(), `(() => {
+		globalThis.firstFrameElement = document.getElementById("first");
+		globalThis.secondFrameElement = document.getElementById("second");
+		globalThis.firstFrameWindow = firstFrameElement.contentWindow;
+		globalThis.secondFrameWindow = secondFrameElement.contentWindow;
+		return JSON.stringify([
+			firstFrameWindow.closed,
+			secondFrameWindow.closed,
+			firstFrameElement !== secondFrameElement
+		]);
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[false,false,true]` {
+		t.Fatalf("initial sibling WindowProxy state = %s, want [false,false,true]", got)
+	}
+
+	initial := page.MainFrame().Children()
+	if len(initial) != 2 {
+		t.Fatalf("initial Frame tree has %d children, want two", len(initial))
+	}
+	first, second := initial[0], initial[1]
+	firstElement, secondElement := first.Element(), second.Element()
+	if firstElement == nil || secondElement == nil || firstElement == secondElement {
+		t.Fatal("sibling Frames did not expose distinct canonical owner Elements")
+	}
+
+	if _, err := page.Eval(context.Background(), `document.body.removeChild(firstFrameElement); true`); err != nil {
+		t.Fatalf("remove first iframe: %v", err)
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify([firstFrameWindow.closed, secondFrameWindow.closed])`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[true,false]` {
+		t.Fatalf("WindowProxy state after first sibling removal = %s, want [true,false]", got)
+	}
+	remaining := page.MainFrame().Children()
+	if len(remaining) != 1 || remaining[0] != second {
+		t.Fatalf("removing first iframe changed the surviving sibling Frame: children=%d, second retained=%v", len(remaining), len(remaining) == 1 && remaining[0] == second)
+	}
+	if second.IsDetached() || second.Parent() != page.MainFrame() || second.Element() != secondElement {
+		t.Fatal("unmodified sibling Frame lost its attachment or canonical owner Element")
+	}
+	if !first.IsDetached() || first.Parent() != nil || first.Element() != firstElement {
+		t.Fatal("removed sibling Frame did not retain its detached owner handle")
+	}
+
+	if _, err := page.Eval(context.Background(), `document.body.insertBefore(firstFrameElement, secondFrameElement); true`); err != nil {
+		t.Fatalf("reinsert first iframe before surviving sibling: %v", err)
+	}
+	reinserted := page.MainFrame().Children()
+	if len(reinserted) != 2 {
+		t.Fatalf("Frame tree after first iframe reinsertion has %d children, want two", len(reinserted))
+	}
+	if reinserted[0] == first || reinserted[0] == second || reinserted[1] != second {
+		t.Fatal("reinsertion did not create a fresh first Frame while preserving the second Frame")
+	}
+	if reinserted[0].Element() != firstElement || reinserted[1].Element() != secondElement {
+		t.Fatal("sibling Frame reconciliation changed canonical iframe Element identity")
+	}
+	if reinserted[0].IsDetached() || reinserted[0].Parent() != page.MainFrame() || second.IsDetached() {
+		t.Fatal("sibling Frame attachment state is inconsistent after reinsertion")
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify([
+		firstFrameWindow.closed,
+		secondFrameWindow.closed,
+		firstFrameElement.contentWindow !== firstFrameWindow,
+		firstFrameElement.contentWindow.closed
+	])`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[true,false,true,false]` {
+		t.Fatalf("WindowProxy generations after sibling reinsertion = %s, want [true,false,true,false]", got)
+	}
+}
+
 func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
