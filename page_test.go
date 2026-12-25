@@ -117,7 +117,7 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		readsPerReader = 40
 		commits = 8
 	)
-	exercise := func(name string, read func() []*ResourceResponse, navigate func(int) error) {
+	exercise := func(name string, read func() []*ResourceResponse, readErrors func() []error, navigate func(int) error) {
 		t.Helper()
 		start := make(chan struct{})
 		errs := make(chan error, readers)
@@ -146,6 +146,22 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 						select { case errs <- fmt.Errorf("mutating %s snapshot corrupted the published collection", name): default: }
 						return
 					}
+					// Exercise the error-snapshot accessor across the same commit boundary.
+					errorSnapshot := readErrors()
+					for index, resourceErr := range errorSnapshot {
+						if resourceErr == nil {
+							select { case errs <- fmt.Errorf("%s returned nil resource error at index %d", name, index): default: }
+							return
+						}
+					}
+					if len(errorSnapshot) > 0 {
+						errorSnapshot[0] = nil
+						freshErrors := readErrors()
+						if len(freshErrors) > 0 && freshErrors[0] == nil {
+							select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
+							return
+						}
+					}
 				}
 			}()
 		}
@@ -161,10 +177,10 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		for err := range errs { t.Error(err) }
 	}
 
-	exercise("Page.Resources()", page.Resources, func(commit int) error {
+	exercise("Page", page.Resources, page.ResourceErrors, func(commit int) error {
 		return page.Navigate(context.Background(), fmt.Sprintf("%s/page/%d", server.URL, commit))
 	})
-	exercise("child Frame.Resources()", child.Resources, func(commit int) error {
+	exercise("child Frame", child.Resources, child.ResourceErrors, func(commit int) error {
 		return child.Navigate(context.Background(), fmt.Sprintf("%s/child/%d", server.URL, commit))
 	})
 }
