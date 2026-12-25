@@ -31389,3 +31389,64 @@ func TestCSSBorderWidthValueValidation(t *testing.T) {
 		}
 	}
 }
+
+
+func TestMutatingStylesheetElementsInvalidatesParsedRules(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+		<style id="inline">#target { color: black; }</style>
+		<link id="external" rel="stylesheet" href="old.css">
+	</head><body><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inline := doc.GetElementByID("inline")
+	if inline == nil {
+		t.Fatal("inline stylesheet element was not found")
+	}
+	inlineNode := inline.node
+	doc.setParsedStylesheet(inlineNode, parseCSS("#target { color: red; }", 0), nil)
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Fatalf("cached inline stylesheet color = %q, want red", got)
+	}
+
+	if err := inline.SetTextContent("#target { color: blue; }"); err != nil {
+		t.Fatal(err)
+	}
+	style, err = doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("color after inline stylesheet mutation = %q, want blue", got)
+	}
+
+	external := doc.GetElementByID("external")
+	if external == nil {
+		t.Fatal("external stylesheet link was not found")
+	}
+	externalNode := external.node
+	doc.setExternalStylesheet(externalNode, "#target { color: green; }", parseCSS("#target { color: green; }", 0), nil)
+	style, err = doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "green" {
+		t.Fatalf("cached external stylesheet color = %q, want green", got)
+	}
+
+	if err := external.SetAttribute("href", "new.css"); err != nil {
+		t.Fatal(err)
+	}
+	style, err = doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("color after external stylesheet link mutation = %q, want blue", got)
+	}
+}
