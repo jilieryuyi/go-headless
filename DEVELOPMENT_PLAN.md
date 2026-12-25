@@ -8892,8 +8892,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Confirm `DiscoverResources` classifies external `type=module` scripts as `ResourceKindModuleScript` and schedules them as deferred unless `async` is present.
 - [x] Search the existing `page_test.go` Page.Close cancellation coverage: no module-script-specific cancellation or redirected module-script request regression is currently present.
-- [ ] If a coverage gap exists, add a focused regression beside the related tests in the existing `page_test.go`; do not create a new test file.
-- [ ] Assert cancellation, navigation termination, committed snapshot preservation, and Runtime owner retirement as applicable to the actual module-script lifecycle.
+- [x] Trace main-frame scheduling: `DiscoverResources` records external module scripts, but the main navigation resource loader only queues `ResourceKindStylesheet` and tracks `ResourceKindImage`; module-script requests are not fetched.
+- [x] Confirm no actual module-script network request exists in the current main-frame pipeline to cancel; avoid adding a speculative Page.Close test or changing unrelated behavior.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete. External module scripts are classified during discovery but are not fetched/executed by the current main-frame resource pipeline; no speculative test or production change was added.
+
+
+## Stage 3085 — Audit Page.Close cancellation coverage for async/defer classic scripts (2026-12-25)
+
+- [ ] Trace whether external classic scripts marked `async` or `defer` are fetched by main-frame and child-frame navigation pipelines.
+- [ ] Identify whether any supported async/defer classic-script fetch can remain in flight independently when Page.Close is called.
+- [ ] Compare actual fetch behavior with existing Page.Close parser-blocking script cancellation tests.
+- [ ] Add a focused regression beside related tests in the existing `page_test.go` only if an actual uncovered request lifecycle exists; do not create a new test file.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
-**Progress:** 40%. Module-script discovery is confirmed and direct Page.Close regression coverage is absent; fetch scheduling and cancellation ownership still need tracing before selecting a safe test seam.
+**Progress:** 0%. Audit not started.
