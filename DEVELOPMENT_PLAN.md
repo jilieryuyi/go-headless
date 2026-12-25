@@ -19041,6 +19041,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Mutate synthetic certificate Subject organization, IP address bytes, URI values, permitted DNS domains, OCSP URLs, and CRL distribution URLs after cloning; assert the retained certificate remains unchanged.
 - [ ] Run the focused certificate snapshot tests and `go test ./... -json -timeout=300s` on the local main checkout; resolve any failures before marking this stage complete.
 
-**Progress:** The regression is committed in `page_pipeline_test.go` (commits `d0f3816`, `08ea148`). The test specifically exercises the synthetic-certificate fallback path, complementing the existing parsed-DER and TLS byte-slice coverage. Local verification is pending; no test result is claimed from the GitHub editing environment. CI is ignored.
+**Progress:** The regression is committed in `page_pipeline_test.go` (commits `d0f3816`, `08ea148`, `a920bd3`). The test specifically exercises the synthetic-certificate fallback path, complementing the existing parsed-DER and TLS byte-slice coverage. Local verification is pending; no test result is claimed from the GitHub editing environment. CI is ignored.
 
 **Acceptance:** Mutable nested fields of synthetic X.509 certificates and the scalar TLS handshake metadata are preserved/detached correctly by `cloneResourceResponse`.
