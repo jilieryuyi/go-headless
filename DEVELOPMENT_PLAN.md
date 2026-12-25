@@ -18436,3 +18436,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused iframe reinsertion and Frame lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the actual result; ignore all CI results.
 
 **Progress:** 80%. The regression and documentation are committed; validation of the latest test changes is pending.
+
+
+## Stage 3126 — Preserve nested Frame subtrees during Page-level DOM reconciliation
+
+- [x] Reproduce the reported `TestChildFrameNavigationOwnsAndRetiresParserRuntime` failure: a top-level Document mutation rebuilt only the main Document's direct iframe list, clearing the retained child Frame's descendants and canceling the in-flight grandchild navigation.
+- [x] Change `syncFrameTreeLocked` to reconcile iframe descendants recursively against each retained Frame's own committed Document. Keep the existing Frame handle keyed by its owner iframe node, and let the existing post-reconciliation retirement pass cancel only Frames that remain detached from the published tree.
+- [x] Keep the regression in the existing `page_test.go` child-frame lifecycle test; no additional test file.
+- [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame reconciliation/lifecycle tests, and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Production reconciliation now recursively preserves nested browsing contexts and their active navigation sequences across unrelated ancestor mutations. Full local validation is pending.
