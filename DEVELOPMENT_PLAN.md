@@ -18643,6 +18643,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited observerMu semantics: notifyChange snapshots the callback under RLock and invokes it after unlocking. Clearing the observer outside Page navigation/frame locks avoids lock inversion; already-captured callbacks remain guarded by reconciliation's identity/attachment checks.
 - [x] Added TestDetachedChildFrameDisconnectsDocumentMutationObserver in existing page_test.go. It verifies installation before detach, disconnection after detach, and harmless subsequent mutation of the retained Document.
 - [x] Updated cancelDetachedFrameNavigations to clear the detached Frame's committed Document observer after rechecking that the Frame is still detached, and before retiring its Runtime.
-- [ ] Run focused observer lifecycle tests and `go test ./... -json -timeout=300s` after this observer teardown fix; record user-reported results and ignore CI.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after the detached-child observer teardown fix and its regression. Record this as user-reported validation; ignore CI.
 
-**Progress:** 80%. The audit found and fixed observer retention on detached child Documents; a deterministic regression is committed. Validation after this change is pending.
+**Progress:** 100%. Detached child Document observer teardown is implemented and covered by a deterministic regression; the user reports the full test suite passed.
+
+
+## Stage 3143 — Complete child Document observer teardown during Page shutdown
+
+- [x] Audit Page.Close's frame retirement path and identify that it clears the main Document observer but not observers attached to child Frame Documents.
+- [x] Clear each child Frame Document's structural mutation observer while Page.Close retires the detached child Frames.
+- [x] Extend the existing captured-observer Page.Close regression to assert the child Document observer slot is cleared, while an already-captured callback remains harmless.
+- [ ] Run the focused Page.Close observer regression and `go test ./... -json -timeout=300s` after this shutdown-path fix; record user-reported results and ignore CI.
+
+**Progress:** 75%. The shutdown-path omission is fixed and the existing regression is extended; post-change validation remains pending.
