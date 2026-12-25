@@ -150,3 +150,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Progress:** `queueMicrotask` callback exceptions now enter a bounded pending-error queue. The event loop drains this queue at checkpoint boundaries and the DOM bridge dispatches cancelable Window `ErrorEvent` instances. Both `window.addEventListener("error", ...)` and `window.onerror` are supported by this path. Listener and handler exceptions remain diagnostic errors and do not recursively enter the pending script-error queue. Shutdown clears queued errors and detaches the dispatch callback. Tests were added to the existing `javascript_test.go` module file. The user's latest full-suite PASS was reported before these Stage 3589 commits and must not be attributed to them. No local Go test command or CI result is claimed.
+
+## Stage 3589 implementation refinement — 2026-12-26
+
+- The pending script-error queue now honors the dispatch result: an unhandled/non-canceled global error is retained in the bounded diagnostic report, while `preventDefault()` or a truthy `window.onerror` return suppresses that default report.
+- If an error listener closes the EventLoop during dispatch, the checkpoint stops without repopulating state after shutdown.
+- The ErrorEvent regression now asserts `message`, `filename`, `lineno`, `colno`, and `error`, in addition to target, type, cancelability, and listener exception isolation.
+- Validation remains pending for the current Stage 3589 head; the user's reported full-suite pass occurred before these changes.
+
+## Next execution slice
+
+- Route timer callback exceptions through the same bounded Window `error` event pipeline.
+- Preserve timer task completion and microtask checkpoint ordering when an error listener schedules more work.
+- Add timer error-event integration tests in `javascript_test.go`.
+- Then review ordinary script execution failures and source-location metadata before expanding to other callback APIs.
