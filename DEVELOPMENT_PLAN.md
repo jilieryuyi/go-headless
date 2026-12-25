@@ -21954,7 +21954,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify all workers finish within a bounded timeout and callbacks remain disabled after close returns.
 - [ ] Run the focused notifier lifecycle regressions and `go test ./... -json -timeout=300s` locally on the commit containing this test.
 
-**Progress:** 75%. Commit `c93eda1` adds concurrent signal/close coverage for `runtimeJobNotifier`. Existing coverage verifies that close waits for an in-flight callback; this test extends that contract to concurrent callers and ensures post-close signals cannot invoke the callback. Local verification is pending.
+**Progress:** 75%. Commit `c93eda1` adds concurrent signal/close coverage for `runtimeJobNotifier`; follow-up commit `49ab200` restores the original Stage 2814 comment to its in-flight-callback test and labels the new test as Stage 3403. Commit `42877ff` removes a duplicated Stage 3402 checklist that had been appended beneath this section. Existing coverage verifies that close waits for an in-flight callback; this test extends that contract to concurrent callers and ensures post-close signals cannot invoke the callback. Local verification is pending.
 
 **Acceptance:** Concurrent signal and close operations complete without deadlock or panic; once close returns, no subsequent signal invokes the detached callback. Focused and full local Go test suites pass.
 
