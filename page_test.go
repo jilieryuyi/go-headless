@@ -20424,6 +20424,11 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 	observerEntered := make(chan struct{})
 	releaseObserver := make(chan struct{})
 	var observerOnce sync.Once
+	var releaseObserverOnce sync.Once
+	releaseBlockedObserver := func() {
+		releaseObserverOnce.Do(func() { close(releaseObserver) })
+	}
+	defer releaseBlockedObserver()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -20487,11 +20492,11 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 		case err := <-closeResults:
 			if err != nil { t.Fatalf("concurrent Page.Close while request observer was blocked: %v", err) }
 		case <-time.After(2 * time.Second):
-			close(releaseObserver)
+			releaseBlockedObserver()
 			t.Fatal("concurrent Page.Close calls did not both complete while a child request observer was blocked")
 		}
 	}
-	close(releaseObserver)
+	releaseBlockedObserver()
 
 	select {
 	case err := <-navigationResult:
