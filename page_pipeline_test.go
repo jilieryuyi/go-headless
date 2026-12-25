@@ -464,6 +464,20 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 	if len(got) != 1 || got[0] == nil || !errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
 		t.Fatalf("mutating caller-owned child snapshot changed the published error value: %v", got)
 	}
+
+	if _, err := page.Eval(context.Background(), `document.body.removeChild(document.querySelector("iframe"))`); err != nil {
+		t.Fatalf("remove child iframe: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after its owner iframe was removed")
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] == nil ||
+		!errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
+		t.Fatalf("detaching child Frame discarded its last committed resource errors: %v", got)
+	}
+	if child.Document() == nil {
+		t.Fatal("detaching child Frame discarded its last committed Document snapshot")
+	}
 }
 
 
