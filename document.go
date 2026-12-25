@@ -1067,7 +1067,7 @@ func (e *Element) SetInnerHTML(markup string) error {
 	if err != nil {
 		return err
 	}
-	changed := current != replacement.String()
+	changed := current != replacement.String() && current != markup
 	// Assigning innerHTML always installs the newly parsed nodes, even when
 	// their serialization is equivalent. Only notify rendering observers when
 	// the serialized content actually changes.
