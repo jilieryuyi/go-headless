@@ -19376,10 +19376,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a real DER certificate fixture with CA constraints, key usage, extended key usage, unknown extended-key-usage OIDs, and permitted/excluded DNS, email, URI, and IP name constraints.
 - [x] Add `TestCloneCertificateSnapshotDetachesParsedNameConstraints` to the existing `page_pipeline_test.go` module test file; assert the parsed policy metadata is retained and mutable strings, OIDs, IP addresses, and IP masks do not alias the source.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression test committed in `f83c01a`; fixture cleanup committed in `a317746`. It exercises the valid-DER parse path with CA and name-constraint extensions, then mutates source constraint strings, OID arcs, and nested IPNet buffers. Validation is pending; the user's preceding full-suite pass predates this new test.
+**Status:** COMPLETED (100%). Regression commit: `f83c01a`; fixture cleanup: `a317746`. The test exercises the valid-DER parse path with CA and name-constraint extensions, then mutates source constraint strings, OID arcs, and nested IPNet buffers. The user confirms the complete local suite passes on the updated `main` checkout.
 
 **Acceptance:** Valid-DER snapshots retain CA/name-constraint semantics while detaching all mutable parsed name-constraint storage from the source certificate.
+
+---
+
+## Stage 3201 — Preserve nil and empty nested values in synthetic certificate snapshots
+
+- [x] Add a synthetic certificate fixture containing nil and non-nil empty nested extension OIDs, policy OIDs, IP addresses, URI pointers, and IP network fields.
+- [x] Add `TestCloneCertificateSnapshotPreservesNilNestedCertificateValues` to the existing `page_pipeline_test.go` module test file; verify nil/empty distinctions, nil entries, and mutable backing-storage detachment.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Test commit: `2306ac2`. The regression exercises the synthetic fallback path, including nil elements inside non-nil collections and nil versus empty byte/OID/IP/mask values. Validation is pending; the user's preceding passing run predates this test.
+
+**Acceptance:** Synthetic certificate snapshots preserve nil entries and nil-versus-empty nested values without panics or mutable backing-storage aliases.
 
 
