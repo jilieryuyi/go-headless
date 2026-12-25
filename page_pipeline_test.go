@@ -20178,3 +20178,41 @@ func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *
 		t.Fatalf("resource budget used = %d, want 0 because response body was never read", got)
 	}
 }
+
+
+type zeroProgressResourceReader struct{}
+
+func (zeroProgressResourceReader) Read([]byte) (int, error) { return 0, nil }
+
+func TestHTTPResourceLoaderStopsOnZeroProgressResponseBody(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/zero-progress")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &closeTrackingResourceBody{Reader: zeroProgressResourceReader{}}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: body,
+				Request: request,
+			}, nil
+		}),
+	}}
+
+	budget := NewResourceBudget(128)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{URL: requestURL, Kind: ResourceKindMedia}, 128, budget)
+	if !errors.Is(fetchErr, io.ErrNoProgress) {
+		t.Fatalf("fetch error = %v, want io.ErrNoProgress", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("fetch response = %#v, want nil", response)
+	}
+	if body.closeCalls != 1 {
+		t.Fatalf("response body Close calls = %d, want 1", body.closeCalls)
+	}
+	if got := budget.Used(); got != 0 {
+		t.Fatalf("resource budget used = %d, want 0", got)
+	}
+}

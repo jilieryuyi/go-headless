@@ -24957,11 +24957,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Confirm ancestor rejection leaves descendant usage unchanged in nested-budget tests.
 - [x] Confirm concurrent sibling reservations cannot exceed the shared navigation limit.
 - [x] Keep the existing production implementation unchanged: the lock order is acyclic and current tests cover the identified invariants.
-- [ ] Optionally run the focused resource-budget concurrency tests repeatedly and under the race detector.
+- [x] User reports go test ./... -json -timeout=300s passes on the current main commit.
 
-**Status:** REVIEW COMPLETE — EXISTING IMPLEMENTATION AND REGRESSIONS COVER THE AUDITED INVARIANTS
+**Status:** COMPLETED — REVIEW AND FULL SUITE PASS REPORTED BY USER
 
-**Progress:** 100%. The audit found no demonstrated correctness defect. ResourceBudget.Reserve acquires locks only from a child toward its parent; parent reservations never acquire child locks, preventing a lock-order cycle. Reservations publish child usage only after the parent accepts the same amount, so ancestor rejection does not partially charge descendants. Existing tests cover overflow, negative values, nested rollback, concurrent parent/child reservations, and shared sibling limits. No speculative code changes were made. CI results are excluded.
+**Progress:** 100%. The audit found no demonstrated correctness defect. ResourceBudget.Reserve acquires locks only from a child toward its parent; parent reservations never acquire child locks, preventing a lock-order cycle. Reservations publish child usage only after the parent accepts the same amount, so ancestor rejection does not partially charge descendants. Existing tests cover overflow, negative values, nested rollback, concurrent parent/child reservations, and shared sibling limits. No speculative production changes were made. The user reports the full suite passes on the reviewed main commit; this is user-provided validation, not independently executed here. CI results are excluded.
 
 **Acceptance:** The hierarchical budget remains bounded under concurrent reservations, rejects invalid/overflowing values, and preserves ancestor/descendant accounting consistency.
 
+
+
+## Stage 3610 — Stop HTTP resource reads when a response body makes no progress
+
+- [x] Add a deterministic response body reader that repeatedly returns (0, nil).
+- [x] Verify HTTPResourceLoader.Fetch terminates with io.ErrNoProgress instead of looping.
+- [x] Verify the response is not published, the body is closed exactly once, and no bytes are charged to the resource budget.
+- [ ] Run the focused zero-progress and HTTPResourceLoader lifecycle tests repeatedly.
+- [ ] Run the focused loader tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s after this change.
+
+**Status:** IMPLEMENTATION COMMITTED — VALIDATION PENDING
+
+**Progress:** 80%. The loader already has an explicit no-progress guard after a body read returns neither bytes nor an error. This regression protects that termination guarantee and the associated cleanup/accounting behavior from future changes. No production modification is required. The user's full-suite pass report applies to the previous main commit, not this newly added test. CI results are excluded.
+
+**Acceptance:** A response body returning (0, nil) causes Fetch to return io.ErrNoProgress promptly, publish no response, close the body once, and leave the resource budget unchanged.
