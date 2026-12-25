@@ -7145,9 +7145,26 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 		}
 		t.Fatalf("committed resources = %d (%v), want only four async resources", len(candidate.loadedResources), paths)
 	}
+	committedAsync := make(map[string]bool, 4)
 	for _, resource := range candidate.loadedResources {
-		if resource.FinalURL != nil && resource.FinalURL.Path == "/defer.js" {
+		if resource == nil || resource.FinalURL == nil {
+			t.Fatalf("committed async resource has no final URL: %#v", resource)
+		}
+		path := resource.FinalURL.Path
+		if path == "/defer.js" {
 			t.Fatal("deferred resource was committed after async scripts exhausted the aggregate budget")
+		}
+		if !completedAsync[path] {
+			t.Fatalf("committed unexpected resource %q; completed async fetches = %v", path, completedAsync)
+		}
+		if committedAsync[path] {
+			t.Fatalf("async resource %q was committed more than once", path)
+		}
+		committedAsync[path] = true
+	}
+	for path := range completedAsync {
+		if !committedAsync[path] {
+			t.Fatalf("completed async resource %q was not committed; committed = %v", path, committedAsync)
 		}
 	}
 }
