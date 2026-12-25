@@ -3853,7 +3853,7 @@ func cloneCertificateExtensions(source []pkix.Extension) []pkix.Extension {
 	cloned := make([]pkix.Extension, len(source))
 	for i, extension := range source {
 		cloned[i] = pkix.Extension{
-			Id:    cloneCertificateOIDs([]asn1.ObjectIdentifier{extension.Id})[0],
+			Id:    cloneCertificateOID(extension.Id),
 			Value: cloneCertificateBytes(extension.Value),
 		}
 	}
@@ -3866,8 +3866,17 @@ func cloneCertificateOIDs(source []asn1.ObjectIdentifier) []asn1.ObjectIdentifie
 	}
 	cloned := make([]asn1.ObjectIdentifier, len(source))
 	for i, oid := range source {
-		cloned[i] = append(oid[:0:0], oid...)
+		cloned[i] = cloneCertificateOID(oid)
 	}
+	return cloned
+}
+
+func cloneCertificateOID(source asn1.ObjectIdentifier) asn1.ObjectIdentifier {
+	if source == nil {
+		return nil
+	}
+	cloned := make(asn1.ObjectIdentifier, len(source))
+	copy(cloned, source)
 	return cloned
 }
 
