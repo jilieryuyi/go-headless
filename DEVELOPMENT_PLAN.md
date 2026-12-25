@@ -22391,8 +22391,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts to js/runtime_interrupt_test.go.
 - [x] Assert the cleared interrupt reason is not reported and the next JavaScript execution proceeds normally.
 - [x] Verify a later idle interrupt is delivered with its own reason and the Runtime remains reusable afterward.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite on this revision.
+- [x] Record user confirmation that go test ./... -json -timeout=300s passes on the latest revision.
 
-**Progress:** 80%. Commit 9cd4a53 adds deterministic coverage for the documented externally synchronized idle Interrupt → ClearInterrupt → reuse sequence, followed by a distinct interrupt to detect stale flag or reason state. The user confirms the previous revision passed the full suite; validation of this new regression remains pending.
+**Progress:** 100%. Commit 9cd4a53 adds deterministic coverage for the documented externally synchronized idle Interrupt → ClearInterrupt → reuse sequence, followed by a distinct interrupt to detect stale flag or reason state. The user confirms the full local Go suite passes on the resulting revision. No CI result was used.
 
 **Acceptance:** An idle interrupt can be explicitly cleared before the next owner-side run, the stale reason is not observed, and subsequent interrupt delivery still works correctly.
+
+## Stage 3441 — Verify interruption requested synchronously from a host callback
+
+- [ ] Add TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch to js/runtime_interrupt_test.go.
+- [ ] Verify a host callback can request interruption while JavaScript is executing and the VM observes it immediately after the callback returns.
+- [ ] Assert the uncatchable interruption cannot be swallowed by JavaScript try/catch and later statements do not execute.
+- [ ] Verify the Runtime remains reusable after this callback-originated interruption.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+
+**Progress:** 80%. Commit 996f369 adds a deterministic regression for an interrupt requested synchronously from a Go host callback, including an uncatchable try/catch boundary, a continuation sentinel, the exact interruption reason, and post-interruption Runtime reuse. Validation is pending.
+
+**Acceptance:** Host callbacks can request interruption without requiring a separate producer goroutine; the next VM interruption check aborts the current turn, JavaScript cannot catch or continue past it, and the Runtime can be reused.
+
