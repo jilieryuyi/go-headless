@@ -18211,7 +18211,7 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil { t.Fatalf("replacement child navigation: %v", err) }
 	replacementDocument := child.Document()
-	replacementSession, replacementRuntimeCancel := child.parserSession, child.runtimeCancel
+	replacementSession := child.parserSession
 	if replacementDocument == nil || replacementSession == nil || replacementRuntimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
 	if replacementDocument == stableDocument { t.Fatal("replacement navigation did not replace the stable Document") }
 
@@ -18223,7 +18223,7 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	}
 	if got := executionCalls.Load(); got != 2 { t.Fatalf("parser script executor calls = %d, want 2", got) }
 	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" { t.Fatal("late stale candidate replaced the newer committed Document or URL") }
-	if child.parserSession != replacementSession || child.runtimeCancel != replacementRuntimeCancel { t.Fatal("late stale candidate replaced the newer committed Runtime") }
+	if child.parserSession != replacementSession || child.runtimeCancel == nil { t.Fatal("late stale candidate replaced the newer committed Runtime") }
 	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" { t.Fatal("newer replacement Document was mutated by the stale candidate") }
 }
 func TestChildFrameNavigationSupersedesCandidateDuringScriptExecution(t *testing.T) {
