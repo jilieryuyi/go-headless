@@ -19474,6 +19474,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Correct the clone to preserve non-nil empty value slices without changing nil-header behavior.
 - [ ] Run the focused header snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO. This extends the verified response snapshot work to nested HTTP header value collections, which are copied by the same ownership boundary.
+**Status:** IN_PROGRESS. The clone now explicitly preserves nil and non-nil empty value slices, and the regression covers nil/empty maps and values plus map/backing-array isolation. Production commit: `e56cbe4`; test commit: `3c6de86`. Validation is pending.
 
 **Acceptance:** Nil and empty Header maps remain distinguishable; nil and non-nil empty value slices remain distinguishable; populated value slices and maps are detached from their source.
+
+
+## Stage 3209 — Preserve request snapshot transfer-encoding and form-value shapes
+
+- [ ] Audit `cloneRequestMetadataSnapshot` and `cloneURLValues` for nil versus non-nil empty TransferEncoding, Form, and PostForm collections.
+- [ ] Add a focused regression to the existing `page_pipeline_test.go` verifying nil/empty value shape and source-mutation isolation for request metadata snapshots.
+- [ ] Fix only demonstrated nil/empty shape loss in the request metadata clone helpers.
+- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO. This continues the response ownership audit into the adjacent request metadata snapshot helper, which copies the same classes of mutable slices and maps.
+
+**Acceptance:** Request TransferEncoding, Form, and PostForm preserve nil/empty distinctions and are independent of subsequent source mutation.
