@@ -21498,8 +21498,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Track a new rejection and invoke recursive flush from the first dispatch callback.
 - [x] Close the EventLoop before the detached outer batch resumes; verify no fallback or later event dispatch occurs.
 - [x] Verify the outer detached FIFO backing array is cleared and the recursion guard resets after unwinding.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `4ebbda6`, including the shutdown-during-recursive-flush regression.
+
+**Progress:** 100%. Commit `ab62e26` adds the shutdown-during-recursive-flush regression. The user reports the full suite passed on `4ebbda6`, which includes the Stage 3365 test. This is user-reported verification; no local Go test execution was available in this session.
+
+**Acceptance:** Reentrant shutdown during a guarded flush stops the outer batch, releases detached Promise references and all EventLoop-owned rejection state, invokes no fallback or subsequent dispatch, and resets the guard after the call unwinds. The user reports the full suite passing.
+
+## Stage 3366 — Preserve handled-rejection FIFO across reentrant flush
+
+- [x] Add `TestBrowserEventLoopReentrantHandledRejectionFlushPreservesFIFO`.
+- [x] Queue a third handled transition from the first dispatch callback and invoke a recursive flush.
+- [x] Verify the detached first/second batch completes before the newly queued third transition.
+- [x] Verify the third transition retains its reason and drains on the next checkpoint.
 - [ ] Run the focused regressions repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
 
-**Progress:** 50%. Commit `ab62e26` adds the shutdown-during-recursive-flush regression. The user's latest full-suite pass on `b4d46eb` predates this new test, so Stage 3365 remains unverified.
+**Progress:** 50%. Commit `4fb8d76` adds the handled-transition FIFO regression. The user's latest full-suite pass on `4ebbda6` predates this test, so Stage 3366 remains unverified.
 
-**Acceptance:** Reentrant shutdown during a guarded flush stops the outer batch, releases detached Promise references and all EventLoop-owned rejection state, invokes no fallback or subsequent dispatch, and resets the guard after the call unwinds. Focused repeated and full-suite Go tests pass.
+**Acceptance:** A recursive flush from a `rejectionhandled` dispatch cannot overtake the currently detached handled-transition batch. Newly queued handled transitions remain FIFO-ordered for the next checkpoint, with their Promise and reason intact. Focused repeated and full-suite Go tests pass.
