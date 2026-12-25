@@ -23239,7 +23239,15 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	}
 	select {
 	case <-ownerDone:
-		t.Fatal("canceled ancestor replacement retired the committed great-grandchild Runtime")
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	}
+	newSession := greatGrandchild.parserSession
+	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild navigation did not install a replacement Runtime")
+	}
+	select {
+	case <-newSession.owner.done:
+		t.Fatal("great-grandchild replacement Runtime was unexpectedly retired")
 	default:
 	}
 	if greatGrandchild.IsDetached() || greatGrandchild.Parent() != grandchild {
