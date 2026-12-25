@@ -11807,6 +11807,36 @@ func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) 
 		t.Fatalf("completion apply count = %d, want 3 (maximum-256, maximum-1, maximum)", got)
 	}
 }
+func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1024, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.close()
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner,
+		[]pageScript{{src: "/must-not-fetch.js", order: 0}},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("start async fetches with closed owner error = %v, want owner-closed", err)
+	}
+	if results != nil || done != nil {
+		t.Fatalf("closed-owner start returned channels (%v, %v), want nil channels", results, done)
+	}
+	fetcher.mu.Lock()
+	started := append([]string(nil), fetcher.fetchStartedPaths...)
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if len(started) != 0 || active != 0 {
+		t.Fatalf("fetches started after Runtime owner shutdown: paths=%v active=%d", started, active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
