@@ -8024,3 +8024,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
 **Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
+
+## Stage 3007 — Reject late child parser-script success after Page shutdown (2026-12-25)
+
+- [x] Review the child navigation commit boundary: it rechecks the navigation context after parser-script execution and again while holding the Frame/Page commit locks.
+- [x] Add `TestPageCloseDoesNotCommitChildCandidateAfterParserScriptIgnoresCancellation` beside the Page-close child Frame tests in `page_test.go`; no new test file.
+- [x] Hold the injected script executor past Page.Close, then return success and assert the late candidate cannot replace the committed child Document/URL.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
+
+**Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
