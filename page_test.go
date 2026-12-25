@@ -171,6 +171,73 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	}
 }
 
+func TestPageResourcesSnapshotRemainsReadableAfterNavigationReplacement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		switch r.URL.Path {
+		case "/first":
+			_, _ = io.WriteString(w, "<!doctype html><html><body>first committed snapshot</body></html>")
+		case "/second":
+			_, _ = io.WriteString(w, "<!doctype html><html><body>second committed snapshot</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatalf("navigate to first document: %v", err)
+	}
+	previousResources := page.Resources()
+	if len(previousResources) == 0 || previousResources[0] == nil {
+		t.Fatal("first navigation did not publish a resource snapshot")
+	}
+	previous := previousResources[0]
+	if previous.Response == nil || previous.Response.Body == nil {
+		t.Fatal("first resource has no response-body snapshot")
+	}
+	previousBytes := append([]byte(nil), previous.Body...)
+
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatalf("navigate to second document: %v", err)
+	}
+	currentResources := page.Resources()
+	if len(currentResources) == 0 || currentResources[0] == nil {
+		t.Fatal("second navigation did not publish a resource snapshot")
+	}
+	if currentResources[0] == previous {
+		t.Fatal("second navigation retained the previous resource as its current snapshot")
+	}
+	if !bytes.Contains(currentResources[0].Body, []byte("second committed snapshot")) {
+		t.Fatalf("current resource body = %q, want second navigation payload", currentResources[0].Body)
+	}
+
+	if previous.Response.Body == nil {
+		t.Fatal("successful navigation replacement detached the caller-held response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(previous.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read previous response-body snapshot after navigation replacement: %v", readErr)
+	}
+	if !bytes.Equal(retainedBody, previousBytes) {
+		t.Errorf("previous response-body snapshot = %q, want %q", retainedBody, previousBytes)
+	}
+	if !bytes.Equal(previous.Body, previousBytes) {
+		t.Errorf("previous resource byte snapshot changed: got %q, want %q", previous.Body, previousBytes)
+	}
+}
+
 func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *testing.T) {
 	var seenCookies []string
 	var seenCookiesMu sync.Mutex
