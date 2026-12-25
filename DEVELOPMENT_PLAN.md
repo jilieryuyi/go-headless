@@ -18798,3 +18798,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] No production change was justified in this stage: Frame reconciliation is serialized, while arbitrary concurrent direct DOM access is not established as a supported concurrency contract. A correct general guarantee would require coordinated synchronization across DOM mutation, traversal, query, serialization, and callback reentrancy—not a partial observer-only mutex.
 
 **Progress:** 100%. Frame reconciliation and Page notification dispatch have defined serialization boundaries. General concurrent direct access to the mutable DOM graph remains outside the demonstrated safety guarantee and is explicitly recorded rather than incorrectly treating Frame locks as DOM locks.
+
+
+## Stage 3156 — Audit DOM handle semantics versus defensive resource snapshots
+
+- [x] Verify `Document.QuerySelectorAll`, `Element.QuerySelectorAll`, and `GetElementByID` return Element handles backed by the original mutable `xhtml.Node` objects, not immutable copies.
+- [x] Verify DOM read paths (`GetAttribute`, `TextContent`, `HTML`, `InnerHTML`, selector traversal, and tag lookup) directly traverse or read mutable node fields without a shared Document read lock.
+- [x] Contrast resource metadata APIs: resource maps use their own synchronization and snapshot methods return defensive map/slice copies; `TestDocumentResourceMapsConcurrentAccess` and `TestDocumentResourceSnapshotsAreDefensiveCopies` cover those guarantees.
+- [x] Verify the README does not currently promise general concurrent safety for direct DOM Element handles. Do not infer such a guarantee from the independently synchronized resource maps or Frame tree.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the current code. This is user-reported local validation; ignore all CI results.
+- [x] No production change was made: retrofitting read/write locks across DOM handles would require a coherent policy for every traversal, mutation, serialization, and callback reentrancy path; a partial lock would imply a false safety guarantee.
+
+**Progress:** 100%. The API distinction is explicit: resource snapshots are independently synchronized defensive copies, whereas Element handles are live views over the mutable DOM tree and require caller-side serialization when shared across goroutines.
