@@ -19708,9 +19708,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3229 — Preserve request snapshot fallback when replay-reader cleanup fails
 
-- [ ] Audit the cleanup-error path when a custom `GetBody` returns both a reader and an error and that reader's `Close` also fails.
-- [ ] Keep replay failure as the primary outcome; cleanup errors must not replace the established source-Body fallback or cause repeated Close calls.
-- [ ] Add regression coverage in the existing `page_pipeline_test.go` for exactly-once Close attempts, ignored cleanup errors, and source Body readability.
+- [x] Audit the cleanup-error path when a custom `GetBody` returns both a reader and an error and that reader's `Close` also fails.
+- [x] Keep replay failure as the primary outcome; cleanup errors must not replace the established source-Body fallback or cause repeated Close calls.
+- [x] Add regression coverage in the existing `page_pipeline_test.go` for exactly-once Close attempts, ignored cleanup errors, and source Body readability.
 - [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
 **Status:** IN_PROGRESS (75%). The implementation already ignores the rejected reader's Close error and preserves fallback semantics. A regression test now exercises a failing Close implementation and checks exactly-once cleanup and source Body readability; local validation is pending.
