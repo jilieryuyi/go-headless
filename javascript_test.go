@@ -201,3 +201,67 @@ func TestRuntimeJobNotifierCloseWaitsForInFlightCallback(t *testing.T) {
 		t.Fatalf("notifier callback count = %d, want 1", got)
 	}
 }
+
+
+// Stage 3336: closing the EventLoop from a rejectionhandled dispatch must
+// stop the current handled-notification batch and release retained Promise state.
+func TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first:  runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			first:  runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		handledPromiseSet: map[*js.Promise]struct{}{
+			first:  {},
+			second: {},
+		},
+		unhandledPromiseRejections: []browserPromiseRejection{
+			{Promise: first, Reason: runtime.ToValue("first")},
+		},
+		handledPromiseRejections: []browserPromiseRejection{
+			{Promise: first, Reason: runtime.ToValue("first")},
+			{Promise: second, Reason: runtime.ToValue("second")},
+		},
+		pendingHandledPromiseRejections: []browserPromiseRejection{
+			{Promise: first, Reason: runtime.ToValue("first")},
+			{Promise: second, Reason: runtime.ToValue("second")},
+		},
+	}
+
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, _ browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		dispatches++
+		if dispatches == 1 {
+			loop.close()
+		}
+		return false
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("rejectionhandled dispatches = %d, want 1 after reentrant close", dispatches)
+	}
+	if !loop.closed {
+		t.Fatal("dispatch callback did not close the EventLoop")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 ||
+		len(loop.handledPromiseRejections) != 0 ||
+		len(loop.unhandledPromiseRejections) != 0 ||
+		len(loop.pendingPromiseRejections) != 0 ||
+		len(loop.reportedPromiseRejections) != 0 ||
+		len(loop.handledPromiseSet) != 0 {
+		t.Fatal("EventLoop retained Promise lifecycle state after reentrant close")
+	}
+}
