@@ -18987,10 +18987,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3167 — Audit committed resource retention and snapshot memory lifetime
 
-- [ ] Trace resource retention across Page, Frame, navigation candidates, stylesheet imports, and public resource snapshots.
-- [ ] Identify duplicate byte buffers/readers or references retained after failed, superseded, or committed navigations.
-- [ ] Ensure public committed snapshots remain stable while temporary candidate and batch references are released promptly.
-- [ ] Add focused tests for resource ownership transfer and cleanup after commit/rollback using existing module test files.
+- [x] Trace resource retention across Page, Frame, navigation candidates, stylesheet imports, and public resource snapshots.
+- [x] Confirm retained snapshots use one canonical `Body` byte slice, with `Response.Body` as an independent reader over that slice; candidate rollback drops its resource slice, while committed Page/Frame snapshots intentionally retain shared resource pointers.
+- [x] Confirm public `Page.Resources()` / `Frame.Resources()` return defensive slice copies while resource objects remain read-only shared snapshots; candidate cleanup closes only uncommitted readers.
+- [x] Extend the existing candidate lifecycle regression to read `Response.Body` and verify canonical `Body` bytes after committed candidate cleanup.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Progress:** No additional production change was justified by this audit: the retained response reader references the same canonical copied byte slice as `ResourceResponse.Body`, and committed Page/Frame resource collections intentionally own those snapshots. Added a regression proving candidate cleanup does not close or invalidate a committed response reader. Local validation is pending. CI is ignored.
 
 **Acceptance:** Committed resources remain readable and immutable from prior snapshots; abandoned candidates and temporary batch state do not retain unnecessary response bodies. CI is ignored.
