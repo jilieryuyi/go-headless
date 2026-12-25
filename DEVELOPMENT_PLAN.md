@@ -23536,7 +23536,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the existing sequential async fallback regression to assert the DOMContentLoaded listener's Promise microtask runs before the sequential async script.
 - [x] Strengthen both existing regressions with a nested Promise reaction, proving that the lifecycle checkpoint drains chained microtasks to quiescence before late async execution.
 - [ ] Run both focused lifecycle regressions repeatedly (for example, `-count=50`) and confirm the event/microtask/async ordering.
-- [x] Run `go test ./... -json -timeout=300s` after this test change; the user reports the complete local suite passed after commit `daa91a2`.
+- [x] Run `go test ./... -json -timeout=300s` after this test change; the user reports the complete local suite passed again after the latest plan update (`df37a06`); the earlier full-suite pass after `daa91a2` is also recorded.
 
 **Status:** IN_PROGRESS
 
