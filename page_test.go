@@ -41764,8 +41764,8 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
 	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
 	if state["laterScript"] != true { t.Fatalf("later parser script = %#v, want true", state["laterScript"]) }
-	if state["errorEventCount"] != int64(1) && state["errorEventCount"] != float64(1) {
-		t.Fatalf("error event count = %#v, want exactly one (listener exception must not recurse)", state["errorEventCount"])
+	if got := fmt.Sprint(state["errorEventCount"]); got != "1" {
+		t.Fatalf("error event count = %s, want exactly one (listener exception must not recurse)", got)
 	}
 	if session := page.parserSession; session == nil {
 		t.Fatal("committed parser session is unavailable")
