@@ -23535,11 +23535,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Queue a Promise microtask from the DOMContentLoaded listener in the concurrent-fetch regression and assert it runs before remaining async scripts.
 - [x] Extend the existing sequential async fallback regression to assert the DOMContentLoaded listener's Promise microtask runs before the sequential async script.
 - [x] Strengthen both existing regressions with a nested Promise reaction, proving that the lifecycle checkpoint drains chained microtasks to quiescence before late async execution.
-- [ ] Run both focused lifecycle regressions repeatedly and confirm the event/microtask/async ordering.
-- [ ] Run `go test ./... -json -timeout=300s` after this test change.
+- [ ] Run both focused lifecycle regressions repeatedly (for example, `-count=50`) and confirm the event/microtask/async ordering.
+- [x] Run `go test ./... -json -timeout=300s` after this test change; the user reports the complete local suite passed after commit `daa91a2`.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. Commit `fdfdaed` adds the Promise-microtask assertion to the deterministic concurrent async-script lifecycle regression. Commit `e8f14bb` adds the same ordering guarantee to the existing sequential async fallback regression. The user-reported full-suite run then failed at the concurrent test's script-source trace assertion: the listener source in the expected trace still used the pre-microtask string. Commit `497d884` updates that stale expected source; the failure did not reach the lifecycle-order assertion, so it does not establish whether the new microtask ordering passes. Both focused regressions and the full local suite must be rerun; no passing result is inferred.
+**Progress:** 85%. Commits `fdfdaed` and `e8f14bb` add Promise-microtask ordering assertions to the concurrent-fetch and sequential async fallback regressions. Commit `497d884` fixes the stale expected script-source trace exposed by the first user-reported run. Commit `0526a16` strengthens both lifecycle regressions with a nested Promise reaction, requiring the checkpoint to drain chained microtasks before late async scripts. The user now reports that `go test ./... -json -timeout=300s` passes in full after commit `daa91a2`. The focused repeated-run stress check remains outstanding; it must not be inferred from the full-suite result.
 
 **Acceptance:** The concurrent path must observe `inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|slow`, and the sequential fallback must observe `deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|async`. Both focused regressions and the full local Go suite must pass. CI results are excluded.
