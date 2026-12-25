@@ -418,3 +418,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run the focused script rollback and recoverable-script lifecycle tests locally.
 - [ ] Run the full Go test suite and collect every failure, not only the last three.
 - Local Go validation remains pending; remote GitHub editing cannot execute `gofmt` or `go test`.
+
+
+## Stage 3605 — Preserve microtask exception source locations
+
+- [x] Update the queueMicrotask exception regression to require a positive JavaScript source line instead of zero. The runtime exception carries a structured engine stack position (observed line 16); Window ErrorEvent should preserve available source metadata rather than discard it.
+- [x] Reconfirm the previous-document rollback regression is already updated on main to use an external script HTTP 404, not invalid inline JavaScript. The latest reported failure therefore indicates the local checkout still contains an older page_test.go revision.
+- [ ] Run focused microtask error-event and previous-document rollback tests after synchronizing the local checkout.
+- [ ] Run the complete Go test suite and capture all failures.
+- Local Go validation remains pending; GitHub file editing cannot execute `gofmt` or `go test`.
