@@ -1475,6 +1475,7 @@ func TestElementSetInnerHTMLReplacesEquivalentSerializedChildren(t *testing.T) {
 func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
 	mutations := []struct {
 		name string
+		wantRetainedContainerBackground bool
 		apply func(parent, container, replacement *Element) error
 	}{
 		{
@@ -1491,12 +1492,14 @@ func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
 		},
 		{
 			name: "set-text-content",
+			wantRetainedContainerBackground: true,
 			apply: func(_, container, _ *Element) error {
 				return container.SetTextContent("replacement")
 			},
 		},
 		{
 			name: "set-inner-html",
+			wantRetainedContainerBackground: true,
 			apply: func(_, container, _ *Element) error {
 				return container.SetInnerHTML("<em>replacement</em>")
 			},
@@ -1521,6 +1524,7 @@ func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
 			decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
 			baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/style.css"}
 			doc.setImageResource(imageElement.node, decoded)
+			doc.setBackgroundImageResource(container.node, decoded)
 			doc.setBackgroundImageResource(imageElement.node, decoded)
 			doc.setParsedStylesheet(styleElement.node, parseCSS("img { color: red }", 0), baseURL)
 			doc.setExternalStylesheet(styleElement.node, "img { color: red }", parseCSS("img { color: red }", 0), baseURL)
@@ -1531,8 +1535,16 @@ func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
 			if got := len(doc.imageResourcesSnapshot()); got != 0 {
 				t.Fatalf("image resources after %s = %d, want 0", mutation.name, got)
 			}
-			if got := len(doc.backgroundImageResourcesSnapshot()); got != 0 {
-				t.Fatalf("background image resources after %s = %d, want 0", mutation.name, got)
+			backgroundResources := doc.backgroundImageResourcesSnapshot()
+			wantBackgroundResources := 0
+			if mutation.wantRetainedContainerBackground {
+				wantBackgroundResources = 1
+				if _, ok := backgroundResources[container.node]; !ok {
+					t.Fatalf("background image resource for retained container was removed after %s", mutation.name)
+				}
+			}
+			if got := len(backgroundResources); got != wantBackgroundResources {
+				t.Fatalf("background image resources after %s = %d, want %d", mutation.name, got, wantBackgroundResources)
 			}
 			sources, parsed, baseURLs := doc.stylesheetResourcesSnapshot()
 			if len(sources) != 0 || len(parsed) != 0 || len(baseURLs) != 0 {
