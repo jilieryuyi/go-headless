@@ -22463,8 +22463,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the remainder of the active finally block does not execute.
 - [x] Assert enclosing catch and finally handlers do not intercept an uncatchable interruption.
 - [x] Assert the interruption reason is preserved and the Runtime remains reusable.
-- [ ] Run the focused interruption regression and full local Go test suite.
+- [x] Run the focused interruption regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 80%. Commit a09e4e6 adds TestRuntimeInterruptDuringFinallySkipsRemainingHandlers, covering interruption initiated after a finally block has already begun. Local validation of this new regression is pending user confirmation; no CI result is used.
+**Progress:** 100%. Commit a09e4e6 adds TestRuntimeInterruptDuringFinallySkipsRemainingHandlers, covering interruption initiated after a finally block has already begun. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** An interruption raised during a finally block immediately aborts the current JavaScript turn, skips the remaining finally statements and enclosing handlers, preserves the reason, and leaves the Runtime reusable.
+
+
+## Stage 3447 — Verify interruption propagation through nested calls from finally
+
+- [x] Add a regression where a finally block calls a JavaScript function that invokes a host callback which interrupts the Runtime.
+- [x] Assert the nested JavaScript function does not return normally after the interruption.
+- [x] Assert remaining statements in the finally block and enclosing catch/finally handlers are skipped.
+- [x] Assert the original interruption reason is preserved and the Runtime remains reusable.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 80%. Commit 663ee96 adds TestRuntimeInterruptInNestedCallFromFinallySkipsOuterHandlers. This covers interruption propagation through a nested JavaScript frame while a finally block is active. Local validation is pending user confirmation; no CI result is used.
+
+**Acceptance:** An uncatchable interruption originating in a host callback nested beneath a finally block unwinds every active JavaScript frame without running subsequent statements or enclosing handlers, and leaves the Runtime reusable.
