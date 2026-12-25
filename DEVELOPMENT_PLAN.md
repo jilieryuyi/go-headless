@@ -20350,3 +20350,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). This is a documentation-only correction; the latest user-reported full-suite pass validates the preceding code and regression changes. No behavior changed in this stage.
 
 **Acceptance:** The exported `Page.Resources` documentation accurately describes the method and does not carry a stale ResourceErrors heading.
+
+
+## Stage 3277 — Preserve nil-versus-empty resource slices at navigation publication
+
+- [x] Audit Page and child Frame resource snapshot publication assignments against the documented nil-versus-empty accessor contract.
+- [x] Replace append-to-nil publication copies with the existing `cloneResourceResponses` helper for both main-frame Page commits and child Frame commits.
+- [x] Keep ResourceResponse pointer identity and caller isolation unchanged while preserving a non-nil empty source collection as non-nil empty after publication.
+- [x] Reuse the existing snapshot helper and `page_test.go` nil/empty regression coverage; no new test file or duplicate clone implementation.
+- [ ] Run focused resource snapshot tests and `go test ./... -json -timeout=300s` against this exact commit locally. The user's passing result predates this change; do not claim it validates this commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported the full suite passing immediately before this publication-path correction. No local test execution is available from this GitHub editing session; the new commit must be tested on the updated checkout.
+
+**Acceptance:** Main Page and child Frame navigation commits preserve nil source slices as nil and non-nil empty source slices as non-nil empty, matching `Resources()` snapshot semantics.
