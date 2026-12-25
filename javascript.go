@@ -1680,6 +1680,7 @@ type completedScriptFetch struct {
 	fetched *fetchedScriptResource
 	completedAt time.Time
 	err error
+	observed bool
 }
 
 // startAsyncScriptResourceFetches streams each completed fetch through a bounded
