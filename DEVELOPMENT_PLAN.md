@@ -23607,10 +23607,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the active task and microtask are consumed while both reentrant callbacks remain queued.
 - [x] Verify a subsequent live-context turn executes the reentrant task before its microtask.
 - [ ] Run `TestBrowserEventLoopMicrotaskCancellationPreservesReentrantWork` repeatedly (for example, `-count=100`).
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Commit `d4938ad` adds a focused regression in `javascript_test.go`. It covers cancellation from inside a microtask after that callback has enqueued both task-queue and microtask-queue work. The user reports that the full Go suite passes after this regression change. The focused repeated-run stress check remains outstanding. CI results are excluded.
+
+**Acceptance:** A microtask that enqueues a task and another microtask, then cancels its context, causes the active turn to return `context.Canceled` while preserving both newly enqueued callbacks. A later live-context turn executes the task and then drains the microtask. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+## Stage 3520 — Preserve event-loop work when Runtime jobs cancel their context
+
+- [x] Add a regression to the existing `javascript_test.go` for Runtime jobs that enqueue a task and microtask before canceling the active context.
+- [x] Verify cancellation stops the checkpoint before pending microtasks execute and preserves both queues.
+- [x] Verify a later live-context turn runs the queued task and drains preexisting and Runtime-enqueued microtasks in FIFO order.
+- [ ] Run `TestBrowserEventLoopRuntimeJobCancellationPreservesReentrantWork` repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change and record the result reported for this revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `d4938ad` adds a focused regression in `javascript_test.go`. It covers cancellation from inside a microtask after that callback has enqueued both task-queue and microtask-queue work. Validation is outstanding; the user's latest full-suite pass predates this new regression. CI results are excluded.
+**Progress:** 60%. Commit `33f450e` adds a focused regression in `javascript_test.go`. It covers cancellation from the Runtime-job phase of a microtask checkpoint, including preservation and FIFO recovery of both task-queue and microtask-queue work. Validation is outstanding; the user's latest full-suite pass predates this new regression. CI results are excluded.
 
-**Acceptance:** A microtask that enqueues a task and another microtask, then cancels its context, causes the active turn to return `context.Canceled` while preserving both newly enqueued callbacks. A later live-context turn executes the task and then drains the microtask. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** Runtime jobs enqueue one task and one microtask, then cancel the active context. The checkpoint returns `context.Canceled` without running queued microtasks or losing either queue. A later live-context task turn runs the queued task, then drains microtasks in FIFO order. The focused repeated-run test and full Go suite must pass. CI results are excluded.
