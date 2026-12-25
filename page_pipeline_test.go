@@ -17518,3 +17518,43 @@ func TestCloneResourceResponsePreservesBodySliceShape(t *testing.T) {
 		})
 	}
 }
+
+func TestCloneHTTPHeaderPreservesNilAndEmptyValueSlices(t *testing.T) {
+	if got := cloneHTTPHeader(nil); got != nil {
+		t.Fatalf("nil Header cloned as non-nil: %#v", got)
+	}
+	if got := cloneHTTPHeader(http.Header{}); got == nil || len(got) != 0 {
+		t.Fatalf("empty Header shape changed: %#v", got)
+	}
+
+	source := http.Header{
+		"X-Nil":     nil,
+		"X-Empty":   {},
+		"X-Populated": {"first", "second"},
+	}
+	cloned := cloneHTTPHeader(source)
+	if cloned == nil || len(cloned) != len(source) {
+		t.Fatalf("Header map was not independently retained: %#v", cloned)
+	}
+	if cloned["X-Nil"] != nil {
+		t.Fatalf("nil header value slice changed: %#v", cloned["X-Nil"])
+	}
+	if cloned["X-Empty"] == nil || len(cloned["X-Empty"]) != 0 {
+		t.Fatalf("non-nil empty header value slice changed: %#v", cloned["X-Empty"])
+	}
+	if !reflect.DeepEqual(cloned["X-Populated"], []string{"first", "second"}) {
+		t.Fatalf("populated header values changed: %#v", cloned["X-Populated"])
+	}
+	if &cloned["X-Populated"][0] == &source["X-Populated"][0] {
+		t.Fatal("header value backing array is shared with source")
+	}
+
+	source["X-Populated"][0] = "mutated"
+	source["X-Added"] = []string{"source only"}
+	if cloned["X-Populated"][0] != "first" {
+		t.Fatalf("cloned header value changed after source mutation: %#v", cloned["X-Populated"])
+	}
+	if _, ok := cloned["X-Added"]; ok {
+		t.Fatal("cloned Header map changed after source mutation")
+	}
+}
