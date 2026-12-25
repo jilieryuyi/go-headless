@@ -509,6 +509,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover a supplementary-plane character on the generated second line, checking UTF-16 generated-column lookup together with one-based generated line numbering.
 - [ ] Run focused source-map tests and the full Go suite after the new regression.
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** REGRESSION REVISED — VALIDATION PENDING
 
-**Scope:** Stage 3608 validated generated-column and original-column base conversion. This stage now exercises a generated second-line position after an emoji, mapping to original line 2, column 6, using Source Map v3's zero-based mapping coordinates. No production behavior was changed in Stage 3609.
+**Validation note:** The user reported three failures in the Stage 3608 column cases: the source map was not selected, so positions remained in `generated.js`. The fixtures have been revised to place mappings exactly at the queried UTF-16 generated column and the immediately following column, with distinct original columns, making the off-by-one distinction explicit. The Stage 3609 second-line fixture was also corrected so its mapping at generated column 2 points to original column 5 (public column 6). No production behavior has been changed pending a reproducible focused test result.
