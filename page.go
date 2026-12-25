@@ -718,9 +718,13 @@ func (f *Frame) URL() string {
 	if f.IsMainFrame() {
 		return f.page.URL()
 	}
-	f.page.frameMu.Lock()
-	defer f.page.frameMu.Unlock()
-	if f.ownerElement == nil {
+	page := f.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return ""
+	}
+	defer unlock()
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) || f.ownerElement == nil {
 		return ""
 	}
 	return f.url
@@ -749,8 +753,11 @@ func (f *Frame) Document() *Document {
 func (f *Frame) Resources() []*ResourceResponse {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.Resources() }
-	f.page.frameMu.Lock()
-	defer f.page.frameMu.Unlock()
+	page := f.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open { return nil }
+	defer unlock()
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) { return nil }
 	return append([]*ResourceResponse(nil), f.resources...)
 }
 
@@ -759,8 +766,11 @@ func (f *Frame) Resources() []*ResourceResponse {
 func (f *Frame) ResourceErrors() []error {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.ResourceErrors() }
-	f.page.frameMu.Lock()
-	defer f.page.frameMu.Unlock()
+	page := f.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open { return nil }
+	defer unlock()
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) { return nil }
 	return append([]error(nil), f.resourceErrors...)
 }
 
@@ -770,12 +780,16 @@ func (f *Frame) IsDetached() bool {
 	if f == nil || f.page == nil {
 		return true
 	}
-	if f.IsMainFrame() {
-		return f.page.isClosed()
+	page := f.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return true
 	}
-	f.page.frameMu.Lock()
-	defer f.page.frameMu.Unlock()
-	if f.detached || !f.page.containsFrameLocked(f.page.mainFrame, f) {
+	defer unlock()
+	if f == page.mainFrame && f.parent == nil {
+		return false
+	}
+	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
 		return true
 	}
 	if owner := f.ownerElement; owner != nil && owner.node != nil {
