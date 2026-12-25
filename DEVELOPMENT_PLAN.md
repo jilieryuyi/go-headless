@@ -22517,13 +22517,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** After an async completion panic is propagated and retained jobs are successfully drained, the same Runtime accepts and correctly executes a subsequent JavaScript turn.
 
 
-## Stage 3451 — Verify async completion interruption preserves queue and Runtime state
+## Stage 3451 — Verify async completion interruption applies at the next JavaScript turn
 
-- [ ] Add a regression where an async completion requests Runtime interruption while a job batch is being drained.
-- [ ] Assert interruption is surfaced at the correct JavaScript execution boundary and remaining queued work is not silently lost.
-- [ ] Assert the Runtime can execute a subsequent turn after the interruption is cleared/consumed.
+- [x] Add a regression where an async completion requests Runtime interruption during the normal owner-side drain.
+- [x] Assert the current turn completes its async batch in FIFO order.
+- [x] Assert the next JavaScript turn receives the interruption reason and the following turn succeeds after the interruption is consumed.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. Existing tests cover interruption during JavaScript execution and async completion retention across an interrupted turn. This stage investigates the distinct case where a retained completion itself requests interruption during the owner-side drain. No CI result is used.
+**Progress:** 80%. Commits 19f5f0e and 4d146ce add TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn. The test captures the existing VM contract: Interrupt sets a pending VM flag, which is observed at the next JavaScript execution boundary; leaveAbrupt consumes it, allowing a subsequent turn. Local validation is pending user confirmation; no CI result is used.
 
-**Acceptance:** An interruption requested by an async completion has deterministic propagation semantics, preserves unrelated pending work, and leaves the Runtime reusable after the interruption is handled.
+**Acceptance:** An interruption requested by an async completion does not truncate the active Go completion batch, is surfaced on the next JavaScript turn with its original reason, and does not prevent later Runtime reuse.\n
