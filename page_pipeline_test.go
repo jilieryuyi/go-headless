@@ -3350,6 +3350,66 @@ func TestNavigateFetchesOnlySelectedMediaSourceCandidates(t *testing.T) {
 	}
 }
 
+func TestNavigateRetainsTextTrackResponsesWithoutParsingThem(t *testing.T) {
+	var validHits, malformedHits atomic.Int32
+	validBody := "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"
+	malformedBody := "not a WebVTT document"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body>
+<video><track src="/captions.vtt" kind="captions"></video>
+<audio><track src="/malformed.vtt" kind="subtitles"></audio>
+</body></html>`))
+		case "/captions.vtt":
+			validHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = w.Write([]byte(validBody))
+		case "/malformed.vtt":
+			malformedHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = w.Write([]byte(malformedBody))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "text-track-retention-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := validHits.Load(); got != 1 {
+		t.Errorf("valid track requests = %d, want 1", got)
+	}
+	if got := malformedHits.Load(); got != 1 {
+		t.Errorf("malformed track requests = %d, want 1", got)
+	}
+	found := map[string]bool{}
+	for _, resource := range page.resources {
+		if resource.FinalURL == nil {
+			continue
+		}
+		switch resource.FinalURL.Path {
+		case "/captions.vtt", "/malformed.vtt":
+			found[resource.FinalURL.Path] = true
+			if resource.Request.Kind != ResourceKindTextTrack {
+				t.Errorf("%s kind = %s, want text-track", resource.FinalURL.Path, resource.Request.Kind)
+			}
+			want := validBody
+			if resource.FinalURL.Path == "/malformed.vtt" {
+				want = malformedBody
+			}
+			if string(resource.Body) != want {
+				t.Errorf("%s retained body = %q, want %q", resource.FinalURL.Path, resource.Body, want)
+			}
+		}
+	}
+	if !found["/captions.vtt"] || !found["/malformed.vtt"] {
+		t.Fatalf("track responses not both retained: %#v", found)
+	}
+}
+
 
 // TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers covers the supported
 // media-type grammar while keeping viewport feature queries inactive.
