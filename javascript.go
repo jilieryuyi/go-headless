@@ -77,6 +77,7 @@ type browserEventLoop struct {
 	reportedErrors []error
 	droppedReportedErrors uint64
 	pendingPromiseRejections map[*headlessjs.Promise]headlessjs.Value
+	flushingPromiseRejections bool
 	pendingPromiseRejectionOrder []*headlessjs.Promise
 	pendingHandledPromiseRejections []browserPromiseRejection
 	reportedPromiseRejections map[*headlessjs.Promise]headlessjs.Value
@@ -275,9 +276,16 @@ func (l *browserEventLoop) trackPromiseRejection(promise *headlessjs.Promise, op
 }
 
 func (l *browserEventLoop) flushPromiseRejections() {
-	if l == nil || l.closed {
+	if l == nil || l.closed || l.flushingPromiseRejections {
 		return
 	}
+	// Reentrant checkpoints must not overtake the detached FIFO batch that
+	// is currently dispatching. Newly tracked rejections remain queued for
+	// the next outer checkpoint.
+	l.flushingPromiseRejections = true
+	defer func() {
+		l.flushingPromiseRejections = false
+	}()
 	// Preserve tracker notification order. A map alone would make the
 	// observable unhandledrejection event order nondeterministic.
 	pendingOrder := l.pendingPromiseRejectionOrder
