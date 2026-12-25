@@ -14626,11 +14626,15 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 	}
 
 	var discarded atomic.Int32
+	discardEntered := make(chan struct{}, 1)
 	reentrantResult := make(chan error, 1)
 	for _, kind := range []string{"reentrant", "following"} {
 		kind := kind
 		discard := func(error) {
 			discarded.Add(1)
+			if kind == "reentrant" {
+				discardEntered <- struct{}{}
+			}
 			if kind != "reentrant" {
 				return
 			}
