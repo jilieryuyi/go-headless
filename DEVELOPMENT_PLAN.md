@@ -19918,3 +19918,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes after adding the defensive-slice and detached-Frame resource-retention coverage. No CI result was used.
 
 **Acceptance:** Mutating a returned Page or Frame resource slice cannot mutate internal resource ownership, and Page.Close does not discard the detached child's last committed resource snapshot.
+
+---
+
+## Stage 3246 — Exercise Page and Frame resource accessors during concurrent shutdown
+
+- [x] Add an integration test that commits resources in the main Frame and a child Frame, then runs concurrent `Page.Resources()` and `Frame.Resources()` calls while `Page.Close()` recursively detaches the child.
+- [x] Mutate each caller-owned returned slice during the race and verify the committed resource collections remain available afterward.
+- [x] Verify the child Frame is detached and both Page and detached Frame still expose their committed resource snapshots after shutdown.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `f000540`. This adds concurrent API-level coverage for the accessor locks and the shutdown/detachment boundary. No local Go test execution was available in this turn.
+
+**Acceptance:** Concurrent resource collection reads and caller-side slice mutation do not lose committed snapshots or fail while Page.Close completes; the detached child retains its last committed resource collection.
