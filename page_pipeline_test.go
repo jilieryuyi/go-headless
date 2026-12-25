@@ -7125,7 +7125,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			switch {
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js":
 				fastExecuted <- struct{}{}
-				execution.Source = `order.push("fast")`
+				execution.Source = `order.push("fast"); Promise.resolve().then(function() { order.push("fast-microtask"); });`
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
 				execution.Source = `order.push("slow")`
 			}
@@ -7228,7 +7228,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read async lifecycle order: %v", err) }
-	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|slow"
+	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|fast-microtask|slow"
 	if got := value.(string); got != wantLifecycle { t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle) }
 	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
 }
