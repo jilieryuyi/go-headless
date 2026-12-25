@@ -9083,14 +9083,25 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3103 — Audit Page.Close against deep descendant candidate commit after resource loading
 
-- [x] Inspected existing nested image and CSS background-image close regressions. They verify cancellation of in-flight resource requests and preservation of committed snapshots, but do not exercise a resource loader that returns a successful response after cancellation.
+- [x] Inspected existing nested image and CSS background-image close regressions. They verify cancellation of in-flight resource requests, but did not exercise a resource loader that returns a successful response after cancellation.
 - [x] Added `lateSuccessfulImageResourceFetcher` and `TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion` to the existing `page_test.go`.
 - [x] The regression builds a four-level Frame tree, blocks a great-grandchild candidate image fetch, completes Page.Close, then releases a deliberately late successful image response.
 - [x] Assertions verify the candidate navigation fails, all four committed snapshots remain unchanged, all committed Runtime owners retire, and descendant Frames detach.
 - [x] Reused `page_test.go`; no new test file or production-code change.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this test addition. The user's latest passing report predates this commit. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the tree containing the regression. Ignore all CI results.
 
-**Progress:** 75%. Audit and regression implementation are complete; local validation of the new late-resource completion case remains pending.
+**Progress:** 100%. Audit, regression, and user-reported full-suite verification complete.
+
+## Stage 3104 — Audit deep descendant commit-lock boundary during Page.Close
+
+- [x] Inspected the existing `TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary`; it covers only a direct child Frame at the final commit-lock boundary.
+- [x] Added `TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary` to the existing `page_test.go`.
+- [x] The regression creates a four-level Frame tree and holds the great-grandchild navigation mutex from parser-script execution, forcing Page.Close to mark the Page closed while the deepest candidate is poised to commit.
+- [x] Assertions verify the candidate navigation fails, all committed Document/URL snapshots remain unchanged, and all descendant Frames detach.
+- [x] Reused `page_test.go`; no new test file or production-code change.
+- [ ] Await user-reported focused and full-suite test results after this addition. Ignore all CI results.
+
+**Progress:** 75%. Deep commit-boundary regression implemented; validation pending.
 ## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
 
 - [ ] Inspect the boundary where a descendant response has completed but candidate parsing/commit is pending while Page.Close starts.
