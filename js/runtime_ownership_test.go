@@ -236,19 +236,19 @@ func TestRuntimeAsyncJobsConcurrentDrainAndEnqueue(t *testing.T) {
 	var jobsRun atomic.Int64
 	var producersDone sync.WaitGroup
 	producersDone.Add(producers)
+	producersFinished := make(chan struct{})
+	go func() {
+		producersDone.Wait()
+		close(producersFinished)
+	}()
 
 	drainDone := make(chan struct{})
 	go func() {
 		defer close(drainDone)
 		for {
 			runtime.RunJobs()
-			done := make(chan struct{})
-			go func() {
-				producersDone.Wait()
-				close(done)
-			}()
 			select {
-			case <-done:
+			case <-producersFinished:
 				runtime.RunJobs()
 				return
 			default:
