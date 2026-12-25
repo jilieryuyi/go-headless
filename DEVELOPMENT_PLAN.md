@@ -8783,7 +8783,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot` beside the related Page.Close navigation cancellation tests in the existing `page_test.go`; no new test file.
 - [x] Block the final redirect endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
 - [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot$' -count=25 -timeout=300s`).
-- [ ] Re-run `go test ./... -json -timeout=300s` after correcting the invalid main-Frame Runtime ownership assertions in Stage 3076; the previously reported pass is superseded by the subsequent failure report.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3076/3077 ownership and fixture corrections; record as user-reported local validation. Focused `-count=25` remains pending.
 
 **Progress:** 75%. The regression is committed and included in the user-reported passing full suite; focused `-count=25` repetition remains pending.
 
@@ -8794,7 +8794,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreservesSnapshot` beside related Page.Close parser-blocking script tests in the existing `page_test.go`; no new test file.
 - [x] Block the redirected script endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
 - [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreservesSnapshot$' -count=25 -timeout=300s`).
-- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3075 change and record the local result. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3077 fixture correction; record as user-reported local validation. Focused `-count=25` remains pending. Ignore all CI results.
 
 **Progress:** 50%. The redirected main Frame parser-blocking script cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
 
@@ -8805,7 +8805,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Correct Stage 3074 to capture and verify Page.Document, Page.URL, and Page.jsOwner; verify Page.Close retires and clears the Page Runtime owner.
 - [x] Apply the same ownership correction to Stage 3075 before its first reported test run.
 - [x] Keep both regressions in the existing `page_test.go`; no new test file.
-- [ ] Run the two corrected focused regressions and the full suite after this change; record only user-reported local results. Ignore all CI results.
+- [ ] Run both corrected focused regressions with `-count=25`.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3077 fixture correction. Ignore all CI results.
 
 **Progress:** 75%. The invalid child-Frame Runtime assumptions are corrected in both main-Frame tests; post-fix execution remains pending.
 
@@ -8815,6 +8816,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Diagnose the follow-up failure: a static HTML document with no scripts does not create a JavaScript Runtime owner, so asserting a non-nil Page.jsOwner after that navigation was invalid.
 - [x] Add a minimal inline script to the stable-document fixtures in both Stage 3074 and Stage 3075, ensuring the committed Page has an actual Runtime owner before testing Page.Close.
 - [x] Keep the changes in the existing `page_test.go`; no new test file.
-- [ ] Run both focused regressions and the full suite after this fixture correction; record only user-reported local results. Ignore all CI results.
+- [ ] Run both focused regressions with `-count=25`.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the corrected `main` tree. Ignore all CI results.
 
 **Progress:** 75%. Both tests now establish the precondition they assert: a committed main document with an initialized JavaScript Runtime owner. Post-fix execution remains pending.
