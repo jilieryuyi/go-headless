@@ -37864,3 +37864,117 @@ func TestChildFrameDOMContentLoadedDoesNotWaitForAsyncClassicScripts(t *testing.
 		}
 	}
 }
+
+
+// TestChildFrameDetachCancelsOutstandingAsyncClassicScriptFetch verifies that
+// detaching a child frame while DOMContentLoaded is running also cancels an
+// async classic-script request that has not completed yet.
+func TestChildFrameDetachCancelsOutstandingAsyncClassicScriptFetch(t *testing.T) {
+	asyncRequestStarted := make(chan struct{})
+	asyncRequestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, `<html><body><div id="marker"></div>
+				<script>
+					document.addEventListener('DOMContentLoaded', function() {
+						document.getElementById('marker').setAttribute('data-dcl', 'started');
+						while (true) {}
+					});
+					window.addEventListener('load', function() {
+						document.getElementById('marker').setAttribute('data-load', 'ran');
+					});
+				</script>
+				<script async src="/slow.js"></script>
+			</body></html>`)
+		case "/slow.js":
+			close(asyncRequestStarted)
+			<-r.Context().Done()
+			close(asyncRequestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/child")
+	}()
+
+	select {
+	case <-asyncRequestStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("async classic-script request did not start")
+	}
+
+	deadline := time.After(3 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("child DOMContentLoaded handler did not start")
+		default:
+			if marker := child.Document().GetElementByID("marker"); marker != nil {
+				if value, ok := marker.GetAttribute("data-dcl"); ok && value == "started" {
+					goto handlerStarted
+				}
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+handlerStarted:
+	parentDocument := page.Document()
+	page.jsMu.Lock()
+	body := parentDocument.QuerySelector("body")
+	if body == nil {
+		page.jsMu.Unlock()
+		t.Fatal("parent Document body is missing")
+	}
+	body.node.RemoveChild(child.Element().node)
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+
+	select {
+	case <-asyncRequestCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("detaching the child Frame did not cancel its outstanding async script request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err != nil {
+			t.Fatalf("committed child navigation returned an error after detach: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after detach canceled the async script request")
+	}
+	if !child.IsDetached() {
+		t.Fatal("removing the iframe did not detach the child Frame")
+	}
+	marker := child.Document().GetElementByID("marker")
+	if marker == nil {
+		t.Fatal("committed child Document was not preserved after detach")
+	}
+	if _, ok := marker.GetAttribute("data-load"); ok {
+		t.Fatal("window load handler ran after the child Frame was detached")
+	}
+	if _, ok := marker.GetAttribute("data-async"); ok {
+		t.Fatal("async classic script ran after its request was canceled by detach")
+	}
+}
