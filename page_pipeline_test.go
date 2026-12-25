@@ -21000,6 +21000,71 @@ func TestNavigateMediaObserverPanicWithoutErrorHandlerPreservesCommittedState(t 
 		}
 	}
 }
+func TestNavigateMediaObserverErrorHandlerPanicPreservesCommittedState(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/baseline.html":
+			_, _ = io.WriteString(w, `<html><body><main>baseline committed</main></body></html>`)
+		case "/candidate.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			_, _ = io.WriteString(w, "media-payload")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-error-handler-panic-test")
+	if err := page.Navigate(context.Background(), server.URL+"/baseline.html"); err != nil {
+		t.Fatalf("Navigate baseline: %v", err)
+	}
+	baselineDocument := page.document
+	baselineURL := page.current.String()
+	baselineResources := len(page.resources)
+	var observerCalls atomic.Int32
+	var errorHandlerCalls atomic.Int32
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/movie.mp4" {
+			observerCalls.Add(1)
+			panic("trigger observer panic")
+		}
+	})
+	page.OnRequestError(func(request *http.Request, err error) {
+		if request.URL.Path != "/movie.mp4" {
+			t.Errorf("error handler request path = %q, want /movie.mp4", request.URL.Path)
+		}
+		if err == nil || !strings.Contains(err.Error(), "trigger observer panic") {
+			t.Errorf("error handler error = %v, want observer panic", err)
+		}
+		errorHandlerCalls.Add(1)
+		panic("unhandled request error handler panic")
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		_ = page.Navigate(context.Background(), server.URL+"/candidate.html")
+	}()
+	if recovered != "unhandled request error handler panic" {
+		t.Fatalf("Navigate panic = %v, want original error-handler panic", recovered)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("media observer calls = %d, want 1", got)
+	}
+	if got := errorHandlerCalls.Load(); got != 1 {
+		t.Fatalf("request error handler calls = %d, want 1", got)
+	}
+	if page.document != baselineDocument {
+		t.Fatal("error-handler panic allowed candidate Document to replace committed baseline")
+	}
+	if page.current == nil || page.current.String() != baselineURL {
+		t.Fatalf("committed URL = %v, want baseline URL %q", page.current, baselineURL)
+	}
+	if len(page.resources) != baselineResources {
+		t.Fatalf("committed resource count = %d, want baseline count %d", len(page.resources), baselineResources)
+	}
+}
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
