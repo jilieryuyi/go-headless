@@ -19872,7 +19872,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's prior confirmation that `go test ./... -json -timeout=300s` passed after the four-level resource assertions were added. CI is ignored.
 - [x] Fix duplicate local Frame-slice declarations exposed by the subsequent package-level compile failure; use a distinct `resourceFrames` variable for resource snapshot checks.
 
-**Status:** IMPLEMENTATION FIXED; VERIFICATION PENDING. The four-level resource assertions remain in place, and the duplicate declaration reported by the user has been corrected. The latest reported test run failed at compile time, so this stage must be revalidated before it can be considered verified.
+**Status:** COMPLETED (100%). The user confirmed `go test ./... -json -timeout=300s` passes after the duplicate local declaration fix. The four-level regression preserves committed resource identities, response readers, and body bytes while Page.Close cancels active navigation and a malformed deep redirect has failed.
 
 **Acceptance:** Ancestor Page.Close and descendant navigation failure cannot invalidate resources from any previously committed document in a deep Frame tree.
 
@@ -19884,9 +19884,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Capture committed resource pointers and immutable body bytes for the main, child, grandchild, and great-grandchild Frames before starting either candidate navigation.
 - [x] Assert Page.Close preserves every committed resource identity, response reader, and byte snapshot after canceling both the middle-ancestor replacement and great-grandchild navigation.
 - [x] Use a separate `resourceFrames` slice to avoid colliding with the existing Frame slice used for Runtime-owner assertions.
-- [ ] Run the focused middle-ancestor/deep-descendant close test and `go test ./... -json -timeout=300s` after the compile fix. The latest user report was a package-level compile failure. Ignore CI results.
-- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+- [x] Run the focused middle-ancestor/deep-descendant close test and `go test ./... -json -timeout=300s`; the user confirms the full local suite passes after the declaration fix. Ignore CI results.
+- [x] Confirm no production lifecycle change was needed: cancellation and recursive detachment preserve the committed resource snapshots under this scenario.
 
-**Status:** IN_PROGRESS (80%). Both four-level tests now keep resource-snapshot iteration separate from their existing Runtime-owner Frame lists, resolving the duplicate `:=` declarations. The compile fix itself still requires user test verification.
+**Status:** COMPLETED (100%). The user's full test run passes with four-level resource identity, response-reader, and byte-snapshot assertions in place during middle-ancestor replacement and great-grandchild navigation cancellation.
 
 **Acceptance:** Closing a Page while a middle Frame replacement and a deep descendant navigation are in flight cannot invalidate any previously committed resource snapshot.
