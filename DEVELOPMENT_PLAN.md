@@ -20088,10 +20088,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot` in `page_test.go`; do not create a new test file.
 - [x] Make the stable child Document commit one non-fatal image-loading error before starting a blocked replacement navigation.
 - [x] Capture the committed child error interface value before Page.Close and assert the same value remains observable after Page.Close cancels the in-flight candidate.
-- [ ] Run the focused Page-close child-frame snapshot regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+- [x] Verify the change with the full `go test ./... -json -timeout=300s` suite; user reports all tests pass. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). This stage extends the existing Page.Close lifecycle regression so it checks the child Frame's resource-error snapshot as well as its Document and URL. The stable child page now references a missing image; the test captures the resulting committed error value and checks that closing the Page and canceling an uncommitted replacement navigation do not replace it. The code change is committed as `0261d5f`; local execution is still required.
+**Status:** COMPLETED (100%). The Page.Close lifecycle regression now verifies the child Frame's resource-error snapshot as well as its Document and URL. The stable child page references a missing image; the test captures the committed error value and checks that closing the Page and canceling an uncommitted replacement navigation do not replace it. The user reports the full local Go test suite passes on the updated checkout; this is a user-reported result, not a test run performed in this environment.
 
 **Commit:** `0261d5f` (preserve child resource errors after Page.Close).
 
 **Acceptance:** Page.Close cancels pending child navigation and retires its Runtime without discarding or replacing the child's last committed Document, URL, or resource-error values.
+
+---
+
+## Stage 3259 — Preserve nested Frame resource-error snapshots when Page closes
+
+- [x] Extend the existing `TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots` in `page_test.go`; do not create a new test file.
+- [x] Make the stable child and grandchild Documents each commit one non-fatal missing-image error.
+- [x] Capture each Frame's committed error interface value before starting concurrent pending navigations.
+- [x] After Page.Close cancels both pending navigations, assert child and grandchild still expose their respective original error values.
+- [ ] Run the focused nested-frame Page-close regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The existing nested Page.Close regression already verifies retention of main/child/grandchild resource-response snapshots and cancellation of concurrent child and grandchild navigations. This stage adds missing-image failures to both stable descendant documents, captures their committed error interface values before the pending navigations begin, and checks identity after Page.Close. The test change is committed as `b095960`; local execution is still required.
+
+**Commits:** `5c1f5d3` (add nested resource failures), `b095960` (assert error identity across Page.Close).
+
+**Acceptance:** Closing a Page while nested Frame navigations are in flight preserves the last committed resource-error values independently at each descendant Frame, just as it preserves their Documents, URLs, and resource-response snapshots.
