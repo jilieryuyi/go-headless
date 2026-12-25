@@ -1092,3 +1092,45 @@ func TestRuntimeAsyncCompletionPanicPreservesPromisePhaseOrdering(t *testing.T) 
 		}
 	}
 }
+
+
+// TestRuntimePromisePanicPreservesAsyncBeforePromisePhaseOrdering verifies async work queued by a panicking Promise job runs before
+// the restored Promise batch tail on the next owner-side drain.
+func TestRuntimePromisePanicPreservesAsyncBeforePromisePhaseOrdering(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-panic")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+		panic("promise job failed")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-tail")
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered != "promise job failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "promise job failed")
+	}
+	if len(order) != 1 || order[0] != "promise-panic" {
+		t.Fatalf("jobs executed before panic returned = %v, want [promise-panic]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{"promise-panic", "async-from-promise", "promise-tail"}
+	if len(order) != len(want) {
+		t.Fatalf("job order after recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order after recovery = %v, want %v", order, want)
+		}
+	}
+}
