@@ -23291,6 +23291,107 @@ func TestPageCloseCancelsAllInFlightNestedFrameImageRequests(t *testing.T) {
 }
 
 
+func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing.T) {
+	imageStarted := make(chan string, 2)
+	imageCanceled := make(chan string, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe><iframe></iframe></body></html>")
+		case "/child-with-frame":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable</body></html>")
+		case "/child-candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/child-image.png'></body></html>")
+		case "/grandchild-candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/grandchild-image.png'></body></html>")
+		case "/child-image.png", "/grandchild-image.png":
+			imageStarted <- r.URL.Path
+			<-r.Context().Done()
+			imageCanceled <- r.URL.Path
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 2 {
+		t.Fatalf("parent child Frames = %d, want 2", len(children))
+	}
+	child, sibling := children[0], children[1]
+	if err := child.Navigate(context.Background(), server.URL+"/child-with-frame"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	if err := sibling.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("sibling Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child grandchild Frames = %d, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("grandchild stable Navigate: %v", err)
+	}
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+
+	childResult := make(chan error, 1)
+	grandchildResult := make(chan error, 1)
+	go func() { childResult <- child.Navigate(context.Background(), server.URL+"/child-candidate") }()
+	go func() { grandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	started := map[string]bool{}
+	for len(started) < 2 {
+		select {
+		case path := <-imageStarted:
+			started[path] = true
+		case <-time.After(3 * time.Second):
+			t.Fatalf("only %d of 2 nested image requests started", len(started))
+		}
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during concurrent nested image navigations: %v", err)
+	}
+	canceled := map[string]bool{}
+	for len(canceled) < 2 {
+		select {
+		case path := <-imageCanceled:
+			canceled[path] = true
+		case <-time.After(3 * time.Second):
+			t.Fatalf("only %d of 2 nested image requests observed cancellation", len(canceled))
+		}
+	}
+	for name, result := range map[string]<-chan error{"child": childResult, "grandchild": grandchildResult} {
+		select {
+		case err := <-result:
+			if err == nil { t.Fatalf("%s navigation succeeded after Page.Close", name) }
+		case <-time.After(3 * time.Second):
+			t.Fatalf("%s navigation did not return after Page.Close", name)
+		}
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Fatal("canceled child image navigation replaced the committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("canceled grandchild image navigation replaced the committed snapshot")
+	}
+	if !child.IsDetached() || !grandchild.IsDetached() || !sibling.IsDetached() {
+		t.Fatal("Page.Close did not detach every descendant Frame")
+	}
+}
+
+
 func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	descendantStarted := make(chan struct{})
