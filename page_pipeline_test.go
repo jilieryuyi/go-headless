@@ -303,6 +303,35 @@ func TestCloseResourceResponseBodyDetachesBeforeClosing(t *testing.T) {
 	}
 }
 
+type errorResourceResponseBody struct {
+	closeCalls int
+	closeErr error
+}
+
+func (body *errorResourceResponseBody) Read([]byte) (int, error) {
+	return 0, io.EOF
+}
+
+func (body *errorResourceResponseBody) Close() error {
+	body.closeCalls++
+	return body.closeErr
+}
+
+func TestCloseResourceResponseBodyDoesNotRetryCloseErrors(t *testing.T) {
+	closeErr := errors.New("body close failed")
+	body := &errorResourceResponseBody{closeErr: closeErr}
+	response := &ResourceResponse{Response: &http.Response{Body: body}}
+
+	closeResourceResponseBody(response)
+	closeResourceResponseBody(response)
+	if body.closeCalls != 1 {
+		t.Errorf("response Body Close calls = %d, want exactly 1 after Close error", body.closeCalls)
+	}
+	if response.Response.Body != nil {
+		t.Error("response Body remained attached after Close returned an error")
+	}
+}
+
 func TestCloseResourceResponsesReleasesEachBodyOnlyOnce(t *testing.T) {
 	body := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
 	response := &ResourceResponse{Response: &http.Response{Body: body}}
