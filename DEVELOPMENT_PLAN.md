@@ -22416,18 +22416,29 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm the documented external synchronization requirement is honored by the test sequence.
 - [x] Record user confirmation that go test ./... -json -timeout=300s passes on the pre-follow-up revision.
 
-**Progress:** 100%. Existing TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts already verifies the cleared interrupt is not delivered and a subsequent interrupt reports only its newly supplied reason. The user's full-suite confirmation validates that regression. No redundant test was added for already-covered behavior.
+**Progress:** 100%. Existing TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts verifies the cleared interrupt is not delivered and a subsequent interrupt reports only its newly supplied reason. The user's full-suite confirmation validates that regression. No redundant test was added.
 
 **Acceptance:** After an externally synchronized idle ClearInterrupt, a later Interrupt publishes a fresh reason that is the one reported by the next interrupted run; no stale interrupt reason leaks across the reset boundary.
 
 ## Stage 3443 — Release retained interrupt reasons when clearing interruption state
 
-- [ ] Clear the stored interruptVal under interruptLock when ClearInterrupt resets the interrupt flag.
-- [ ] Extend TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts to assert that ClearInterrupt releases the previously stored reason.
-- [ ] Preserve the documented synchronization contract and ensure reason reads/writes remain serialized.
+- [x] Clear the stored interruptVal under interruptLock when ClearInterrupt resets the interrupt flag.
+- [x] Extend TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts to assert that ClearInterrupt releases the previously stored reason.
+- [x] Preserve the documented synchronization contract and ensure reason reads/writes remain serialized.
+- [x] Record user confirmation that go test ./... -json -timeout=300s passes on the latest revision.
+
+**Progress:** 100%. Commits 3446a67 and 9687f2b update ClearInterrupt to clear interruptVal while holding interruptLock and add an assertion that no stale reason remains retained. The user confirms the full local Go suite passes on the resulting revision. No CI result was used.
+
+**Acceptance:** ClearInterrupt resets the pending flag and releases the stored reason under the same lock used by Interrupt and InterruptedError construction; subsequent interrupts report their own reason.
+
+## Stage 3444 — Verify repeated interruption cycles do not leak prior reasons
+
+- [ ] Add a deterministic regression that interrupts a Runtime, reuses it successfully, then interrupts it again with a different reason.
+- [ ] Assert each InterruptedError reports the reason for its own interruption cycle.
+- [ ] Assert successful execution between interruption cycles remains unaffected.
 - [ ] Run focused interruption tests repeatedly and the full local Go suite.
 
-**Progress:** 80%. Commits 3446a67 and 9687f2b update ClearInterrupt to clear interruptVal while holding interruptLock and add an assertion that no stale reason remains retained. The change avoids keeping an arbitrary host-provided reason value reachable after the interrupt has been cleared. Validation is pending.
+**Progress:** 0%. Existing tests cover interruption recovery and idle ClearInterrupt separately. This stage combines automatic abrupt-turn cleanup, successful reuse, and a second distinct interruption on the same Runtime to guard against stale reason leakage across consecutive interruption cycles.
 
-**Acceptance:** ClearInterrupt atomically resets the pending flag and releases the stored reason under the same lock used by Interrupt and InterruptedError construction; subsequent interrupts report their own reason.
+**Acceptance:** A Runtime can complete multiple interruption/recovery cycles, and each InterruptedError contains only the reason associated with that cycle.
 
