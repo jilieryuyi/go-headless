@@ -426,7 +426,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 		return results
 	}
 	concurrent, ok := fetcher.(ConcurrentResourceFetcher)
-	if !ok || !concurrent.SupportsConcurrentFetch() || len(requests) == 1 {
+	if !ok || len(requests) == 1 || !concurrent.SupportsConcurrentFetch() {
 		for i, request := range requests {
 			if err := ctx.Err(); err != nil {
 				results[i].err = err
