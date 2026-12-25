@@ -239,6 +239,16 @@ type ResourceRequest struct {
 	nodes []*xhtml.Node
 }
 
+// cloneResourceRequest isolates mutable request metadata before handing a
+// request to an extensible ResourceFetcher. Internal DOM node references are
+// intentionally preserved because they identify parser-owned resource nodes.
+func cloneResourceRequest(request ResourceRequest) ResourceRequest {
+	request.URL = cloneURL(request.URL)
+	request.Header = request.Header.Clone()
+	request.nodes = append([]*xhtml.Node(nil), request.nodes...)
+	return request
+}
+
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
 // Resource slice accessors copy only the slice, not the pointed-to responses or
 // their fields. Consumers must treat this value and its referenced data (including
