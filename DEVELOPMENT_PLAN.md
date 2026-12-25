@@ -21205,10 +21205,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3342 — Preserve pending rejection order when handled tracking is full
 
-- [ ] Add a regression in the existing `javascript_test.go` that fills the handled-Promise deduplication set, then handles a Promise already in the pending rejection queue.
-- [ ] Verify the handled Promise is removed, its queue slot is cleared, and remaining unhandled Promises dispatch in original FIFO order.
+- [x] Add a regression in the existing `javascript_test.go` that fills the handled-Promise deduplication set, then handles a Promise already in the pending rejection queue.
+- [x] Verify the handled Promise is removed, its queue slot is cleared, and remaining unhandled Promises dispatch in original FIFO order.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. This covers the interaction between the bounded handled set and pending rejection cancellation. Even when the deduplication set cannot retain another Promise, handling must still remove its pending record without leaving a stale pointer in the order slice or disturbing neighboring notifications. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `0ba336d` adds `TestBrowserEventLoopCancelsPendingRejectionWhenHandledSetIsFull` to the existing `javascript_test.go`. It fills the handled set, cancels the middle pending rejection, checks map/order removal and backing-array tail clearing, and verifies the remaining two notifications dispatch in FIFO order. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** A full handled deduplication set does not prevent pending cancellation; the order slice contains no stale tail reference and remaining rejection events preserve FIFO order.
