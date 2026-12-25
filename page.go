@@ -2865,7 +2865,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 	if historyMode == navigationHistoryTraverse {
 		p.jsMu.Lock()
-		validTarget := p.historyIndex == expectedIndex && targetIndex >= 0 && targetIndex < len(p.history) && p.history[targetIndex].url == finalURL.String()
+		validTarget := p.historyIndex == expectedIndex && targetIndex >= 0 && targetIndex < len(p.history) && p.history[targetIndex].url == rawURL
 		p.jsMu.Unlock()
 		if !validTarget {
 			p.navigation.mu.Unlock()
@@ -2893,6 +2893,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	p.current = finalURL
 	if historyMode == navigationHistoryTraverse {
 		p.historyIndex = targetIndex
+		p.history[targetIndex].url = finalURL.String()
 	} else {
 		p.commitHistoryEntry(finalURL.String(), historyMode)
 	}
