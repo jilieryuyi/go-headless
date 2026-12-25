@@ -7478,7 +7478,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reinsert the iframe subtree and assert its nested iframe receives a fresh Frame handle rather than reusing the detached handle.
 - [ ] Run the focused `TestPageFrameTreeTracksActiveDocumentMutations` regression and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
 
-**Progress:** 75%. The nested detach/retirement/reinsertion assertions are committed in the existing Frame-tree test. The user's full-suite pass on `fb8ca28ad54b1dbf6c9d443944d0a657b13930fc` validates Stage 2954 only, not these new assertions. This session did not independently execute Go tests.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the current `main` after the nested detach/retirement/reinsertion assertions. The regression verifies both Frame handles detach, the nested Runtime owner terminates, parser/runtime references are released, and reinsertion creates a fresh nested Frame identity. CI results are ignored.
 
 **Test commit:** `724a312d48e4d3b29c4f7441187af4a104479f9f`.
 
@@ -7491,7 +7491,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Synchronize the inline executor on both fetches having started and the async Runtime-owner completion being queued, avoiding a scheduler-dependent early return.
 - [ ] Run `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` repeatedly and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
 
-**Progress:** 75%. The regression setup now deterministically tests cancellation of the observed `/async.js` response while its sibling is still in flight. The latest user-reported run exposed two fixture coordination defects: the ready-result test did not release its shared fetch gate, and the observer-cancellation fixture needed a non-nil shared gate for `/async.js` while keeping `/sibling.js` on its separate path gate. Both fixtures now release `/async.js` explicitly before waiting for Runtime-owner handoff; the sibling remains blocked until context cancellation. The user reported the prior full-suite run failed in these two tests. A follow-up user run still failed because polling `owner.completions` is not a stable readiness signal: the Runtime owner consumes that queue itself. The ready-result fixture now waits for the fetcher's explicit `fetchCompleted` notification, verifies the response path and that the fetch worker has exited, then cancels navigation. This confirms a complete response exists without depending on internal queue occupancy. The updated fixture still requires targeted repeated and full-suite verification; this session did not independently execute Go tests.
+**Progress:** 100%. The latest test fixture waits for the fetcher's explicit `fetchCompleted` notification and worker exit rather than observing the Runtime owner's private completion queue. The user reports `go test ./... -json -timeout=300s` passes on the current `main`, validating both async cancellation regressions after the synchronization changes. CI results are ignored.
 
 **Test commits:** `44d48291e98f31f93954177f736956a18621b47e`, `a794ea7f30d9f64791dc0fbcb0cedd00cadc7224`, `5f33af3afad6be0998b91a725372ef8a65826b4a`, `887b13a9da09fca8e1d9f2c7a3709b761c031b04`, `679c2baec91544b7e999c75ae66b1e19cb9d486a` (the ready-result test synchronizes on fetch completion and worker exit rather than Runtime-owner queue length).
 
+
+
+## Stage 2957 — Audit child-frame ancestor detach during in-flight navigation (2026-12-25)
+
+- [ ] Trace cancellation propagation when an ancestor iframe subtree is detached while a nested child Frame is fetching a navigation resource.
+- [ ] Verify the nested navigation cannot commit a Document or parser Runtime after the ancestor subtree is detached; distinguish detach cancellation from caller cancellation and superseding navigation.
+- [ ] Add the regression beside the existing Frame-tree mutation/navigation tests in `page_test.go`; do not create a separate test file.
+- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 0%. Planned next: cover the in-flight navigation boundary for nested descendants, complementing Stage 2955's committed-runtime detach and reinsertion coverage.
