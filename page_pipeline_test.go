@@ -232,6 +232,97 @@ func TestCloneTLSConnectionStatePreservesNilAndEmptyCollections(t *testing.T) {
 
 type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 
+func TestPageResourceErrorsPreserveDiscoveryOrderAcrossConcurrentFetches(t *testing.T) {
+	slowRelease := make(chan struct{})
+	fastRelease := make(chan struct{})
+	slowFailure := errors.New("slow image failure")
+	fastFailure := errors.New("fast image failure")
+	fetcher := &concurrentScriptTestFetcher{
+		bodies: map[string][]byte{
+			"/document": []byte(`<html><body><img src="/slow.png"><img src="/fast.png"></body></html>`),
+		},
+		failures: map[string]error{
+			"/slow.png": slowFailure,
+			"/fast.png": fastFailure,
+		},
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/slow.png": slowRelease,
+			"/fast.png": fastRelease,
+		},
+	}
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = fetcher
+
+	navigateDone := make(chan error, 1)
+	go func() {
+		navigateDone <- page.Navigate(context.Background(), "https://example.test/document")
+	}()
+
+	deadline := time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			close(fastRelease)
+			close(slowRelease)
+			t.Fatalf("active image fetches = %d, want both requests started", active)
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	// Complete the later-discovered image first, then release the first image.
+	close(fastRelease)
+	deadline = time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			close(slowRelease)
+			t.Fatal("fast image fetch did not finish before the slow image was released")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	close(slowRelease)
+
+	select {
+	case err := <-navigateDone:
+		if err != nil {
+			t.Fatalf("Navigate: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("navigation did not finish after image fetches were released")
+	}
+
+	got := page.ResourceErrors()
+	if len(got) != 2 {
+		t.Fatalf("resource error count = %d, want 2: %v", len(got), got)
+	}
+	if !errors.Is(got[0], slowFailure) || !strings.Contains(got[0].Error(), "/slow.png") {
+		t.Errorf("first resource error = %v, want the first-discovered slow image failure", got[0])
+	}
+	if !errors.Is(got[1], fastFailure) || !strings.Contains(got[1].Error(), "/fast.png") {
+		t.Errorf("second resource error = %v, want the second-discovered fast image failure", got[1])
+	}
+}
+
+
 func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 	fetchCause := errors.New("custom image fetch failure")
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
