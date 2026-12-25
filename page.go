@@ -3758,16 +3758,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	}
 	cloned.UnhandledCriticalExtensions = cloneCertificateOIDs(certificate.UnhandledCriticalExtensions)
 	cloned.PolicyIdentifiers = cloneCertificateOIDs(certificate.PolicyIdentifiers)
-	cloned.PermittedDNSDomains = append([]string(nil), certificate.PermittedDNSDomains...)
-	cloned.ExcludedDNSDomains = append([]string(nil), certificate.ExcludedDNSDomains...)
-	cloned.PermittedEmailAddresses = append([]string(nil), certificate.PermittedEmailAddresses...)
-	cloned.ExcludedEmailAddresses = append([]string(nil), certificate.ExcludedEmailAddresses...)
-	cloned.PermittedURIDomains = append([]string(nil), certificate.PermittedURIDomains...)
-	cloned.ExcludedURIDomains = append([]string(nil), certificate.ExcludedURIDomains...)
+	cloned.PermittedDNSDomains = cloneCertificateStrings(certificate.PermittedDNSDomains)
+	cloned.ExcludedDNSDomains = cloneCertificateStrings(certificate.ExcludedDNSDomains)
+	cloned.PermittedEmailAddresses = cloneCertificateStrings(certificate.PermittedEmailAddresses)
+	cloned.ExcludedEmailAddresses = cloneCertificateStrings(certificate.ExcludedEmailAddresses)
+	cloned.PermittedURIDomains = cloneCertificateStrings(certificate.PermittedURIDomains)
+	cloned.ExcludedURIDomains = cloneCertificateStrings(certificate.ExcludedURIDomains)
 	cloned.PermittedIPRanges = cloneCertificateIPRanges(certificate.PermittedIPRanges)
 	cloned.ExcludedIPRanges = cloneCertificateIPRanges(certificate.ExcludedIPRanges)
-	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
-	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
+	cloned.DNSNames = cloneCertificateStrings(certificate.DNSNames)
+	cloned.EmailAddresses = cloneCertificateStrings(certificate.EmailAddresses)
 	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
 	for i, ip := range cloned.IPAddresses {
 		cloned.IPAddresses[i] = append(net.IP(nil), ip...)
@@ -3787,9 +3787,9 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 			cloned.URIs[i] = &copyURI
 		}
 	}
-	cloned.OCSPServer = append([]string(nil), certificate.OCSPServer...)
-	cloned.IssuingCertificateURL = append([]string(nil), certificate.IssuingCertificateURL...)
-	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
+	cloned.OCSPServer = cloneCertificateStrings(certificate.OCSPServer)
+	cloned.IssuingCertificateURL = cloneCertificateStrings(certificate.IssuingCertificateURL)
+	cloned.CRLDistributionPoints = cloneCertificateStrings(certificate.CRLDistributionPoints)
 	return &cloned
 }
 
@@ -3849,6 +3849,15 @@ func cloneCertificateOIDs(source []asn1.ObjectIdentifier) []asn1.ObjectIdentifie
 	for i, oid := range source {
 		cloned[i] = append(oid[:0:0], oid...)
 	}
+	return cloned
+}
+
+func cloneCertificateStrings(source []string) []string {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]string, len(source))
+	copy(cloned, source)
 	return cloned
 }
 
