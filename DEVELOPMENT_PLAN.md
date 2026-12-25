@@ -23762,3 +23762,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 50%. User-reported failure at `page_pipeline_test.go:7175` showed zero committed resources despite four fetcher-side completion notifications. The test helper sends those notifications immediately after reserving bytes, before the navigation goroutine necessarily processes and commits the results. Commit `5c56a84` changes the synchronization point to async script executor callbacks, which occur after commit, and validates all four expected paths before releasing the defer response. This is a test synchronization correction; the new revision has not yet been executed. CI results are excluded.
 
 **Acceptance:** All four async resources must be committed and executed before the deferred response is released; the deferred response must then fail aggregate-budget revalidation, with exactly four async resources remaining in the candidate. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3530 — Reject negative resource-budget reservations
+
+- [x] Review the exported `ResourceBudget.Reserve(int64)` contract and identify the negative-byte input guard as an important public API invariant.
+- [x] Add a regression covering negative and large-negative reservations on both a navigation budget and a child resource-class budget.
+- [x] Assert invalid reservations do not mutate either budget and zero-byte reservations remain valid no-ops.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after the regression change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. The production implementation already rejects negative reservation sizes before accounting; Stage 3530 makes this public API invariant explicit and protects both parent and child accounting from regressions. No production code change is needed. Local Go execution remains outstanding; CI results are excluded.
+
+**Acceptance:** Negative reservations at any tested budget level must return false and leave child and ancestor usage unchanged; zero-byte reservations must return true without changing usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.

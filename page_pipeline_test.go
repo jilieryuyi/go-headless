@@ -1414,6 +1414,32 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 
 
 
+// TestResourceBudgetRejectsNegativeReservations verifies invalid negative
+// byte counts cannot reduce usage in a budget or any of its ancestors.
+func TestResourceBudgetRejectsNegativeReservations(t *testing.T) {
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(24, navigation)
+
+	for _, budget := range []*ResourceBudget{navigation, resourceClass} {
+		if budget.Reserve(-1) {
+			t.Fatal("budget accepted a negative reservation")
+		}
+		if budget.Reserve(-32) {
+			t.Fatal("budget accepted a large negative reservation")
+		}
+		if !budget.Reserve(0) {
+			t.Fatal("budget rejected a zero-byte reservation")
+		}
+	}
+
+	if got := resourceClass.Used(); got != 0 {
+		t.Fatalf("resource-class usage after invalid reservations = %d, want 0", got)
+	}
+	if got := navigation.Used(); got != 0 {
+		t.Fatalf("navigation usage after invalid reservations = %d, want 0", got)
+	}
+}
+
 func TestResourceBudgetRejectsUsageOverflow(t *testing.T) {
 	unlimited := NewResourceBudget(0)
 	maxInt64 := int64(^uint64(0) >> 1)
