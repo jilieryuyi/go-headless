@@ -18207,6 +18207,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Removed the unused `childURL` binding from `TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement`, retaining its child Document snapshot and existing assertions.
 - [x] Follow-up local test report exposed a second compile error: unused `grandchildURL` in `TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement`; removed that binding while retaining the grandchild Document snapshot and all existing assertions.
 - [x] Kept both corrections in the existing `page_test.go`; no new test file and no production-code change.
-- [ ] Re-run `go test ./... -json -timeout=300s` on the updated local `main` tree and report the result. Ignore all CI results.
+- [x] Re-inspected the current GitHub `main` file after a subsequent user report of the same error: current blob `dfbfe4745a3d82e8bd7eb1df273def555ad2f2ec` contains `grandchildDocument := grandchild.Document()` and no `grandchildURL` declaration or use in the target test. The repeated report therefore does not match the current committed `main` source; likely the test was run against an older local checkout or before the fix was pulled.
+- [ ] Synchronize the local checkout to the latest `main`, confirm the target declaration is `grandchildDocument := grandchild.Document()`, then rerun `go test ./... -json -timeout=300s`. Record the actual local result; ignore all CI results.
 
-**Progress:** 85%. Both reported unused-variable compile errors are corrected and committed to `main`; full-suite verification remains pending.
+**Progress:** 90%. Both reported compile errors are fixed in the current remote `main`; local checkout synchronization and full-suite verification remain pending.
