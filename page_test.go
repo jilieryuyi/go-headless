@@ -21579,6 +21579,8 @@ func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.
 			_, _ = io.WriteString(w, `<html><body><iframe id="old"></iframe></body></html>`)
 		case "/child":
 			_, _ = io.WriteString(w, `<html><body><div id="host"></div></body></html>`)
+		case "/child-replacement":
+			_, _ = io.WriteString(w, `<html><body><p>new child document</p></body></html>`)
 		case "/replacement":
 			_, _ = io.WriteString(w, `<html><body><iframe id="new"></iframe></body></html>`)
 		default:
@@ -21612,10 +21614,19 @@ func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.
 	if staleObserver == nil {
 		t.Fatal("committed child Document has no structural mutation observer")
 	}
+	if err := oldFrame.Navigate(context.Background(), server.URL+"/child-replacement"); err != nil {
+		t.Fatalf("replace child Document: %v", err)
+	}
+	staleObserver()
+	if oldFrame.IsDetached() || oldFrame.Document() == staleDocument {
+		t.Fatal("same-Frame navigation did not retain the Frame with a replacement Document")
+	}
+	if got := len(oldFrame.Children()); got != 0 {
+		t.Fatalf("delayed stale callback published %d descendants into the replacement child Frame", got)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatal(err)
 	}
-	staleObserver()
 	if !oldFrame.IsDetached() {
 		t.Fatal("replaced child Frame was not detached")
 	}
