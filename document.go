@@ -81,9 +81,11 @@ func cloneCSSRules(rules []cssRule) []cssRule {
 			clonedSelector := selector
 			clonedSelector.parts = append([]string(nil), selector.parts...)
 			clonedSelector.combinators = append([]byte(nil), selector.combinators...)
-			clonedSelector.namespaces = make(map[string]string, len(selector.namespaces))
-			for prefix, namespace := range selector.namespaces {
-				clonedSelector.namespaces[prefix] = namespace
+			if selector.namespaces != nil {
+				clonedSelector.namespaces = make(map[string]string, len(selector.namespaces))
+				for prefix, namespace := range selector.namespaces {
+					clonedSelector.namespaces[prefix] = namespace
+				}
 			}
 			if selector.defaultNamespace != nil {
 				value := *selector.defaultNamespace
@@ -91,14 +93,18 @@ func cloneCSSRules(rules []cssRule) []cssRule {
 			}
 			cloned[i].selectors[j] = clonedSelector
 		}
-		cloned[i].declarations = make(map[string]cssDeclaration, len(rule.declarations))
-		for property, declaration := range rule.declarations {
-			cloned[i].declarations[property] = declaration
+		if rule.declarations != nil {
+			cloned[i].declarations = make(map[string]cssDeclaration, len(rule.declarations))
+			for property, declaration := range rule.declarations {
+				cloned[i].declarations[property] = declaration
+			}
 		}
 		cloned[i].supports = append([]string(nil), rule.supports...)
-		cloned[i].namespaces = make(map[string]string, len(rule.namespaces))
-		for prefix, namespace := range rule.namespaces {
-			cloned[i].namespaces[prefix] = namespace
+		if rule.namespaces != nil {
+			cloned[i].namespaces = make(map[string]string, len(rule.namespaces))
+			for prefix, namespace := range rule.namespaces {
+				cloned[i].namespaces[prefix] = namespace
+			}
 		}
 		if rule.defaultNamespace != nil {
 			value := *rule.defaultNamespace
