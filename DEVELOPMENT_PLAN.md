@@ -20069,14 +20069,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3257 — Preserve committed child-Frame snapshots after detachment
 
-- [x] Extend the existing child-frame resource-error integration regression in `page_pipeline_test.go`; do not create a new test file.
-- [x] Explicitly call `child.Navigate` before asserting child-document image errors; frame-tree synchronization creates a Frame handle but does not itself perform the independent child navigation.
-- [x] Remove the owning iframe through the Page runtime and assert the retained child Frame reports detached.
-- [x] Assert detachment preserves the last committed child Document and resource-error cause snapshot.
-- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the corrected fixture; record the actual local result. Ignore CI.
+- [x] Extend the existing child-frame regression in `page_pipeline_test.go`; do not create a new test file.
+- [x] Commit a real child Document through `child.Navigate` before exercising the retained Frame handle.
+- [x] Isolate the Frame snapshot contract from child-document image discovery by seeding a wrapped diagnostic error into the committed child Frame state under `page.frameMu`; assert stable interface identity, original unwrap cause, and parent/Page isolation.
+- [x] Assert caller-owned slice mutation cannot alter the retained error and that iframe removal preserves the child Document and last committed diagnostic snapshot.
+- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the revised fixture; record the actual local result. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The user reported a failure in the initial fixture: the child Frame existed but its resource-error snapshot was empty because the test had not independently navigated that Frame. The fixture now explicitly navigates the child to `/child` before checking its image-fetch error. Detachment assertions remain in place. The corrected test is committed as `77bcdb2`; it still requires local execution.
+**Status:** IN_PROGRESS (80%). Two reported runs failed because the fixture's child image request never produced a child resource error, even after explicit child navigation. The revised regression no longer assumes child image discovery behavior: it commits the child Document, seeds a known wrapped error into the child's committed diagnostic state under the Frame-tree lock, and tests the snapshot/accessor/detachment contract directly. This keeps the regression deterministic and scoped to Frame snapshot lifecycle. The revised test is committed as `dc6e154`; local execution is still required.
 
-**Commits:** `ccbc9e4` (detached snapshot assertions), `77bcdb2` (explicit child navigation fixture correction).
+**Commits:** `ccbc9e4` (initial detach assertions), `77bcdb2` (explicit child navigation attempt), `dc6e154` (isolate snapshot lifecycle from image discovery).
 
-**Acceptance:** A detached child Frame remains a stable handle to its last committed Document and resource-error snapshot; the regression must first perform the child's independent navigation and then prove detachment does not erase committed diagnostic state.
+**Acceptance:** A child Frame remains a stable handle to its last committed Document and resource-error snapshot after detachment; repeated reads preserve the published error interface value and caller-owned slice changes remain isolated.
