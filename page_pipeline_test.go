@@ -1283,6 +1283,7 @@ func (r *resourceBodyReadError) Close() error { r.closed = true; return nil }
 type cancelOnBodyReadError struct {
 	cancel context.CancelFunc
 	done bool
+	closed bool
 }
 
 func (r *cancelOnBodyReadError) Read(buffer []byte) (int, error) {
@@ -1293,7 +1294,7 @@ func (r *cancelOnBodyReadError) Read(buffer []byte) (int, error) {
 	return n, errors.New("injected response-body read failure")
 }
 
-func (r *cancelOnBodyReadError) Close() error { return nil }
+func (r *cancelOnBodyReadError) Close() error { r.closed = true; return nil }
 
 // TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure verifies that
 // response bytes consumed before a transport body error remain charged to
@@ -1307,12 +1308,13 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 	if err != nil { t.Fatal(err) }
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	body := &cancelOnBodyReadError{cancel: cancel}
 	loader := &HTTPResourceLoader{Client: &http.Client{
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Header: make(http.Header),
-				Body: &cancelOnBodyReadError{cancel: cancel},
+				Body: body,
 				Request: request,
 			}, nil
 		}),
@@ -1322,6 +1324,7 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 		URL: requestURL, Kind: ResourceKindStylesheet,
 	}, 16, budget)
 	if response != nil { t.Fatalf("response = %#v, want nil after cancellation", response) }
+	if !body.closed { t.Fatal("HTTP response body was not closed after cancellation") }
 	if !errors.Is(fetchErr, context.Canceled) {
 		t.Fatalf("fetch error = %v, want context.Canceled to take precedence over body read error", fetchErr)
 	}

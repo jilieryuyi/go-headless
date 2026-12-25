@@ -23830,10 +23830,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the deterministic partial-read-error body to record whether Close was called.
 - [x] Assert Fetch closes the response body on the read-error path while preserving accounting for bytes already consumed at child and navigation levels.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on commit `c7c1174`.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Fetch already defers closing the response body after a successful HTTP round trip, including when body reading fails. The existing partial-read test checked the returned error and budget accounting but did not protect resource cleanup. This change adds a close assertion without altering production behavior. The user reports the full Go suite passes on commit `c7c1174`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** A body that returns partial data and then a non-EOF read error must be closed before Fetch returns; the fetch must still report the read error and retain exact partial-byte accounting at the resource-class and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3535 — Verify response body cleanup when cancellation wins
+
+- [x] Review the cancellation-versus-body-read-error regression and its byte-accounting assertions.
+- [x] Extend the deterministic canceling response body to record its Close call.
+- [x] Assert cancellation remains the returned error, consumed bytes remain charged, and the response body is closed before Fetch returns.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Fetch already defers closing the response body after a successful HTTP round trip, including when body reading fails. The existing partial-read test checked the returned error and budget accounting but did not protect resource cleanup. This change adds a close assertion without altering production behavior. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. The loader already defers response-body closure after receiving a response, and the existing cancellation race test verifies cancellation precedence and consumed-byte accounting. This stage adds explicit cleanup verification for that cancellation path. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** A body that returns partial data and then a non-EOF read error must be closed before Fetch returns; the fetch must still report the read error and retain exact partial-byte accounting at the resource-class and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** When the body reader consumes bytes, cancels the request context, and returns a read error, Fetch must return `context.Canceled`, close the body, return no response, and retain the exact consumed-byte budget charge. The focused repeated-run test and full Go suite must pass. CI results are excluded.
