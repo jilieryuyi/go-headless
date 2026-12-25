@@ -18428,6 +18428,19 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 	if nested.Element() != nestedElement {
 		t.Fatal("ancestor-Document-owned nested Frame lost its original iframe owner element")
 	}
+
+	// Preservation during child-Document reconciliation must not transfer
+	// lifecycle ownership away from the ancestor Document. Removing the
+	// owner element there must still retire the nested browsing context.
+	if err := owner.RemoveChild(nestedElement); err != nil {
+		t.Fatalf("remove ancestor-owned nested iframe: %v", err)
+	}
+	if got := outer.Children(); len(got) != 0 {
+		t.Fatalf("outer Frame children after ancestor Document removes owner = %#v, want none", got)
+	}
+	if !nested.IsDetached() || nested.Parent() != nil {
+		t.Fatal("ancestor Document removal did not detach its nested Frame")
+	}
 }
 
 func TestChildFrameDocumentMutationReconcilesItsNestedFrames(t *testing.T) {
