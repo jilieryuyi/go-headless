@@ -20236,9 +20236,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Explicitly commit a stable child Document containing a real failed-image resource error before starting the candidate navigation; give the fixture image explicit 1x1 intrinsic dimensions so viewport-based resource discovery cannot depend on inferred image sizing.
 - [x] Close the owning Page while a candidate child navigation is blocked in script execution.
 - [x] Assert the detached child Frame retains the original resource-error object and caller-held snapshot.
-- [ ] Run the corrected focused regression and `go test ./... -json -timeout=300s`; the user's previous passing run preceded the stable-child setup correction. Ignore CI.
+- [x] User reports the corrected checkout passes `go test ./... -json -timeout=300s`; the full suite includes this focused regression. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The original regression was committed as `518788a`; review found that its error snapshot was captured before an explicit stable child navigation. The setup was corrected in `5d85d7d`, then hardened in `90b8dfd` with an explicit 1x1 image size and the same stable-document shape used by the neighboring resource-error retention regressions. This remains pending a fresh focused and full local test run; no passing result is claimed.
+**Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the checkout containing the corrected stable-child fixture. The fixture now has explicit 1x1 image dimensions and verifies the previously committed error object and caller-held snapshot survive Page.Close.
 
 **Acceptance:** Closing a Page while a child candidate navigation is in flight does not clear or replace the last committed resource-error snapshot on the retained detached Frame handle.
 
@@ -20250,8 +20250,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Start a replacement navigation whose image request remains in flight.
 - [x] Detach the iframe while the candidate resource request is blocked and verify the candidate navigation stops.
 - [x] Assert the detached Frame and caller-held snapshot retain the original error object, including after reinsertion and navigation of the replacement Frame.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the updated checkout; the full suite includes this detach/reinsert regression. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The existing detach regression is extended in `1755a72` to exercise detachment during an active child resource load rather than only detachment after navigation has settled.
+**Status:** COMPLETED (100%). The existing detach regression was extended in `1755a72` to exercise detachment during an active child resource load; the user reports the complete `go test ./... -json -timeout=300s` suite passes.
 
 **Acceptance:** Detaching a child Frame during a candidate resource load cannot clear or replace its last committed resource-error snapshot, and a reinserted Frame starts with independent resource state.
+
+## Stage 3270 — Audit resource snapshot access and concurrency contracts
+
+- [ ] Review the synchronization and publication paths for main-frame Page resource snapshots and child Frame resource snapshots.
+- [ ] Verify that Resources() and ResourceErrors() return detached slice storage consistently while preserving documented nil-versus-empty semantics.
+- [ ] Add focused concurrency and lifecycle regression coverage to the existing module test files; do not create per-feature test files.
+- [ ] Run focused tests, the race detector where practical, and go test ./... -json -timeout=300s; record actual local results. Ignore CI.
+
+**Status:** TODO (0%). Stage 3268 and 3269 are complete based on the user's report that the full Go test suite passes. The next task is to audit snapshot synchronization across Page and Frame APIs without changing their documented pointer/error identity semantics.
+
+**Acceptance:** Resource snapshot access is race-safe under supported concurrent navigation/lifecycle operations, returned slice storage is caller-owned, and nil/empty behavior remains covered by tests.
