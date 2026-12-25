@@ -21013,9 +21013,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Remove the third-generation ancestor and assert its JavaScript WindowProxy closes and the retained iframe Element exposes a null `contentWindow` while detached.
 - [x] Assert the third-generation outer and descendant Frames detach, clear parent links, expose no live Go WindowProxy, and close every retained proxy.
 - [x] Assert every third-generation descendant retains its last committed Document handle after recursive detach.
-- [ ] Run the focused ancestor-removal regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the branch containing this regression. Ignore CI.
+- [ ] Run the focused ancestor-removal regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit `aef842d` completes the third-generation half of the repeated ancestor detach/reinsert lifecycle matrix. It reuses the existing `page_test.go` regression and adds no production files or new test files. No local test execution is claimed in this environment.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Test commit `aef842d` completes the third-generation half of the repeated ancestor detach/reinsert lifecycle matrix. It reuses the existing `page_test.go` regression and adds no production files or new test files. The user reports the full suite passes on the branch containing this regression.
 
 **Acceptance:** The third-generation ancestor removal has the same recursive retirement guarantees as the first two generations: every descendant Frame is detached, every retained Go/JavaScript WindowProxy is closed, and every committed descendant Document remains available from its detached Frame handle.
 
@@ -21031,3 +21032,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `79409d9` moves the final checkpoint from before deferred fetch to the execution boundary after fetch. The deferred-fetch pump can apply async completions while waiting; those tasks must have their Promise jobs drained before the deferred script is allowed to execute. The user reports the full suite passes against this fix. No new test file was added and the existing regression assertion remains unchanged.
 
 **Acceptance:** Any async script completion processed while a deferred resource is being fetched has its queued Runtime Promise jobs drained on the Runtime owner before the corresponding deferred script begins execution. Existing cancellation, error-reporting, and task ordering behavior remains intact.
+
+
+## Stage 3328 — Verify async microtask ordering during a later deferred fetch
+
+- [x] Extend the existing `page_pipeline_test.go` module with a deterministic scenario containing multiple async scripts and multiple external defer scripts.
+- [x] Hold a later async fetch until the second deferred fetch is confirmed in flight, then release it so its completion is pumped by that fetch rather than by the pre-loop drain.
+- [x] Assert the async script's Promise microtask runs before the second deferred script executes, and assert external execution plus DOMContentLoaded ordering.
+- [ ] Run `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** REGRESSION TEST COMMITTED; VALIDATION PENDING. Commits `2e483f1`, `598a473`, and `63adcea` add and refine the test in the existing `page_pipeline_test.go`; no test file was added. The test explicitly gates the third async fetch until the second defer fetch has started, then verifies that the async script and its Promise microtask complete before the later defer script. No local test execution is claimed.
+
+**Acceptance:** For every external deferred script, async completions processed while its resource is being fetched have their Runtime Promise jobs drained before that deferred script executes. The regression must be deterministic and preserve the expected script and lifecycle ordering.
