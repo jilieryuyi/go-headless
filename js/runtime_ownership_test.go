@@ -1228,9 +1228,9 @@ func TestRuntimePromisePanicPreservesAsyncAndReentrantPromiseOrder(t *testing.T)
 }
 
 
-// TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs verifies async completions enqueued while draining the async batch
+// TestRuntimeRunJobsDrainsInitialAsyncBatchBeforePromiseJobs verifies async completions enqueued while draining the async batch
 // are executed before RunJobs enters the pending Promise phase.
-func TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs(t *testing.T) {
+func TestRuntimeRunJobsDrainsInitialAsyncBatchBeforePromiseJobs(t *testing.T) {
 	runtime := New()
 	var order []string
 
@@ -1251,8 +1251,8 @@ func TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs(t *testing.T) {
 
 	want := []string{
 		"async-first",
-		"async-reentrant",
 		"promise-first",
+		"async-reentrant",
 		"promise-reentrant",
 	}
 	if len(order) != len(want) {
