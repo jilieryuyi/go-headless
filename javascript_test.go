@@ -4354,3 +4354,35 @@ func TestBrowserEventLoopTimerBindingsClearTimeoutAndInterval(t *testing.T) {
 		t.Fatalf("cleared timer callback count = %d, want 0", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerWakesForJavaScriptTimerDeadline(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	loop := &browserEventLoop{}
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1, func(runtime *js.Runtime) error {
+		return installBrowserEventLoopBindings(runtime, loop)
+	})
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	defer owner.close()
+	owner.setTimerHooks(
+		func() (time.Time, bool) { return loop.timers.nextDeadline() },
+		func(runtime *js.Runtime) {
+			if _, runErr := loop.runNextTask(ctx); runErr != nil {
+				t.Errorf("run timer task on owner: %v", runErr)
+			}
+		},
+	)
+	fired := make(chan struct{})
+	_, err = owner.doForGeneration(ctx, 1, func(runtime *js.Runtime) (any, error) {
+		if err := runtime.Set("timerSignal", func() { close(fired) }); err != nil { return nil, err }
+		_, err := runtime.RunString(`setTimeout(() => timerSignal(), 20)`)
+		return nil, err
+	})
+	if err != nil { t.Fatalf("schedule JavaScript timer: %v", err) }
+	select {
+	case <-fired:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime owner did not wake for the timer deadline")
+	}
+}
