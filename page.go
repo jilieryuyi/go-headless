@@ -146,21 +146,53 @@ func (f *Frame) WindowProxy() *WindowProxy {
 	return proxy
 }
 
-// Closed reports whether the represented Frame is no longer attached.
+// Closed reports whether the represented Frame is no longer attached or
+// its Page has begun shutdown. The Page lock makes this check linearizable
+// with Close, including while Close is waiting to detach child Frames.
 func (w *WindowProxy) Closed() bool {
 	if w == nil || w.frame == nil || w.frame.page == nil {
 		return true
 	}
-	return w.frame.IsDetached()
+	page := w.frame.page
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return true
+	}
+	defer unlock()
+	frame := w.frame
+	if frame.detached || !page.containsFrameLocked(page.mainFrame, frame) {
+		return true
+	}
+	if frame == page.mainFrame && frame.parent == nil {
+		return false
+	}
+	if owner := frame.ownerElement; owner != nil && owner.node != nil {
+		if owner.document == nil || owner.document.root == nil {
+			return true
+		}
+		for node := owner.node; node != nil; node = node.Parent {
+			if node == owner.document.root {
+				return false
+			}
+		}
+		return true
+	}
+	return frame.detached
 }
 
 // URL returns the represented Frame's committed URL, or an empty string once
-// the Frame has been detached.
+// the Frame has been detached or its Page has begun shutdown.
 func (w *WindowProxy) URL() string {
 	if w.Closed() {
 		return ""
 	}
-	return w.frame.URL()
+	value := w.frame.URL()
+	// Close can publish shutdown between the initial liveness check and URL
+	// lookup. Recheck so an overlapping close cannot leak a stale URL.
+	if w.Closed() {
+		return ""
+	}
+	return value
 }
 
 // SameOrigin reports whether this proxy and another proxy currently represent
