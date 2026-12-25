@@ -24243,3 +24243,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. Commit `7e3af27c4f88edaeebb382b4fb81df459198d9c0` adds a deterministic main-frame counterpart to the child-frame late-parser-success and Page.Close regressions. The user reports the complete local Go suite passes after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A newer navigation remains authoritative even if an older main-frame parser executor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
+
+
+## Stage 3562 — Reject late stylesheet-processor success after a newer main-frame navigation supersedes the candidate
+
+- [x] Establish a stable committed main-frame Document and begin a candidate containing an inline stylesheet.
+- [x] Block the stylesheet processor while it deliberately ignores context cancellation.
+- [x] Commit a newer main-frame navigation while the old candidate remains blocked.
+- [x] Release the old processor and verify the superseded candidate cannot replace the newer Document, URL, or session-history entry.
+- [ ] Run `go test ./... -run '^TestSupersededMainFrameCandidateCannotCommitAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run focused navigation supersession/stylesheet commit-boundary tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The test requires a newer navigation to remain authoritative when the old stylesheet processor returns success after cancellation. No local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** A superseded main-frame candidate must not commit after a stylesheet processor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
