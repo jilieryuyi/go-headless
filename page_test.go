@@ -32512,6 +32512,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if committedResources[0].Request.URL.Path != "/child" || committedResources[1].Request.URL.Path != "/child.css" {
 		t.Fatalf("committed resource order = [%v %v], want document then stylesheet", committedResources[0].Request.URL, committedResources[1].Request.URL)
 	}
+	assertCallerOwnedResourceSlices(child, committedResources, "attached child Frame")
 	assertRetiredResources := func(stage string) {
 		got := child.Resources()
 		if len(got) != len(committedResources) {
@@ -32520,6 +32521,39 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		for index := range committedResources {
 			if got[index] != committedResources[index] {
 				t.Fatalf("%s retired resource %d identity/order changed: got %p, want %p", stage, index, got[index], committedResources[index])
+			}
+		}
+	}
+	assertCallerOwnedResourceSlices := func(frame *Frame, expected []*ResourceResponse, stage string) {
+		first := frame.Resources()
+		second := frame.Resources()
+		if len(first) != len(expected) || len(second) != len(expected) {
+			t.Fatalf("%s resource snapshot lengths = %d and %d, want %d", stage, len(first), len(second), len(expected))
+		}
+		for index := range expected {
+			if first[index] != expected[index] || second[index] != expected[index] {
+				t.Fatalf("%s resource snapshot %d = (%p, %p), want %p", stage, index, first[index], second[index], expected[index])
+			}
+		}
+		if len(first) > 1 {
+			first[0], first[1] = first[1], first[0]
+		} else {
+			first[0] = nil
+		}
+		for index := range expected {
+			if second[index] != expected[index] {
+				t.Fatalf("%s mutating one returned slice changed another snapshot at index %d", stage, index)
+			}
+		}
+		second[0] = nil
+		second = second[:0]
+		fresh := frame.Resources()
+		if len(fresh) != len(expected) {
+			t.Fatalf("%s internal resource snapshot changed after caller slice mutation: got %d entries, want %d", stage, len(fresh), len(expected))
+		}
+		for index := range expected {
+			if fresh[index] != expected[index] {
+				t.Fatalf("%s internal resource snapshot changed at index %d: got %p, want %p", stage, index, fresh[index], expected[index])
 			}
 		}
 	}
@@ -32564,6 +32598,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		}
 	}
 	assertRetiredResources("after detach")
+	assertCallerOwnedResourceSlices(child, committedResources, "detached child Frame")
 	if len(beforeDetachResources) != len(committedResources) {
 		t.Fatalf("caller-held pre-detach resource snapshot changed: %v", beforeDetachResources)
 	}
@@ -32626,6 +32661,11 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	}
 	assertRetiredResources("after replacement Frame navigation")
 	assertIndependentResources("after replacement Frame navigation")
+	replacementResources := newChild.Resources()
+	if len(replacementResources) != 1 || replacementResources[0] == nil || replacementResources[0].Request.URL == nil || replacementResources[0].Request.URL.Path != "/child-clean" {
+		t.Fatalf("replacement Frame committed resources = %v, want its clean document response", replacementResources)
+	}
+	assertCallerOwnedResourceSlices(newChild, replacementResources, "replacement child Frame")
 }
 
 
