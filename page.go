@@ -1436,49 +1436,52 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 		}
 		visited[frame] = struct{}{}
 
-		// An iframe element nested inside another iframe element in this
-		// Document belongs to that iframe's Frame, not to the Document's
-		// root Frame. Keep those DOM-owned descendants while also walking
-		// each Frame's separately committed Document below.
-		created := make(map[*xhtml.Node]*Frame)
-		var documentFrames []*Frame
-		for _, element := range frameDocument.GetElementsByTagName("iframe") {
-			parent := frame
-			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-				if ancestor.node == nil || ancestor.node.Data != "iframe" {
-					continue
-				}
-				if candidate := created[ancestor.node]; candidate != nil {
-					parent = candidate
-				}
-				break
-			}
+		elements := frameDocument.GetElementsByTagName("iframe")
+		framesByNode := make(map[*xhtml.Node]*Frame, len(elements))
+		framesInDocument := make([]*Frame, 0, len(elements))
+
+		// First establish a Frame for every iframe in this Document. Parent
+		// assignment is a separate pass so it never depends on traversal order.
+		for _, element := range elements {
 			child := existing[element.node]
 			if child == nil {
 				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
 			}
 			child.page = p
-			child.parent = parent
-			if child.url == "" || child.url == "about:blank" {
-				child.origin = cloneURL(parent.origin)
-			}
 			child.ownerElement = element
 			child.detached = false
+			if child.url == "" || child.url == "about:blank" {
+				child.origin = cloneURL(frame.origin)
+			}
 			retained[child] = struct{}{}
-			childrenByParent[parent] = append(childrenByParent[parent], child)
-			created[element.node] = child
-			documentFrames = append(documentFrames, child)
+			framesByNode[element.node] = child
+			framesInDocument = append(framesInDocument, child)
 		}
-		for _, child := range documentFrames {
+
+		for _, element := range elements {
+			child := framesByNode[element.node]
+			parent := frame
+			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+				if ancestor.node == nil || ancestor.node.Data != "iframe" {
+					continue
+				}
+				if candidate := framesByNode[ancestor.node]; candidate != nil {
+					parent = candidate
+				}
+				break
+			}
+			child.parent = parent
+			childrenByParent[parent] = append(childrenByParent[parent], child)
+		}
+		for _, child := range framesInDocument {
 			reconcile(child, child.document)
 		}
 	}
 	reconcile(root, rootDocument)
 
-	// Publish complete child slices only after every active browsing context
-	// has contributed its iframe elements. This prevents a child's own
-	// Document walk from erasing nested iframe ownership discovered in its
-	// ancestor Document.
+	// Publish only after every browsing context has contributed its iframe
+	// elements, so a child Document cannot erase DOM-owned descendants found
+	// in an ancestor Document.
 	var publish func(*Frame)
 	published := make(map[*Frame]struct{})
 	publish = func(frame *Frame) {
