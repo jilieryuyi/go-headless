@@ -31677,7 +31677,8 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 	frameErr := errors.New("frame resource error")
 	page := &Page{resourceErrors: []error{pageErr}}
 	mainFrame := &Frame{page: page}
-	child := &Frame{page: page, resourceErrors: []error{frameErr}}
+	child := &Frame{page: page, parent: mainFrame, resourceErrors: []error{frameErr}}
+	mainFrame.children = []*Frame{child}
 	page.mainFrame = mainFrame
 
 	const workers = 4
