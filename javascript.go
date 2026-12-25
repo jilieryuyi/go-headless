@@ -2319,7 +2319,7 @@ func (b *jsDOMBridge) domString(value headlessjs.Value, method string) string {
 	// toString may therefore produce a Symbol even when the original argument
 	// itself was not a Symbol.
 	if _, ok := converted.(*headlessjs.Symbol); ok {
-		panic(b.runtime.NewTypeError("Cannot convert a Symbol value to a string"))
+		panic(b.runtime.NewTypeError(fmt.Sprintf("%s: cannot convert a Symbol value to a string", method)))
 	}
 	return converted.String()
 }
