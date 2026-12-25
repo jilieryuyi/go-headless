@@ -19453,3 +19453,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
 
 **Acceptance:** A nil `TransferEncoding` remains nil, a non-nil empty slice remains non-nil and empty, and populated values are detached from the source.
+
+
+## Stage 3207 — Preserve nil and empty canonical resource-body snapshots
+
+- [x] Audit `ResourceResponse.Body` cloning for nil, non-nil empty, and populated byte slices.
+- [x] Add `TestCloneResourceResponsePreservesBodySliceShape` to the existing `page_pipeline_test.go`, covering nil/empty distinctions and source-byte detachment.
+- [x] Preserve a non-nil empty body by allocating the destination only when the source body is non-nil. Production commit: `942fe25`; regression commit: `d16e77c`.
+- [ ] Run focused response-snapshot regressions and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
+
+**Acceptance:** A nil canonical body remains nil, a non-nil empty body remains non-nil and empty, and populated body bytes are independently owned by the snapshot.
