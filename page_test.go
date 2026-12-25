@@ -1198,6 +1198,35 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		t.Errorf("outer JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxy", got)
 	}
 
+	if err := reinsertedChild.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("second-generation child navigation: %v", err)
+	}
+	secondGrandchildren := reinsertedChild.Children()
+	if len(secondGrandchildren) != 1 {
+		t.Fatalf("second-generation child Frame children = %d, want one", len(secondGrandchildren))
+	}
+	secondGrandchild := secondGrandchildren[0]
+	if err := secondGrandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("second-generation grandchild navigation: %v", err)
+	}
+	secondGreatGrandchildren := secondGrandchild.Children()
+	if len(secondGreatGrandchildren) != 1 {
+		t.Fatalf("second-generation grandchild Frame children = %d, want one", len(secondGreatGrandchildren))
+	}
+	secondGreatGrandchild := secondGreatGrandchildren[0]
+	if err := secondGreatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("second-generation great-grandchild navigation: %v", err)
+	}
+	secondDescendants := []*Frame{secondGrandchild, secondGreatGrandchild}
+	secondDescendantProxies := make([]*WindowProxy, len(secondDescendants))
+	secondDescendantDocuments := make([]*Document, len(secondDescendants))
+	for i, frame := range secondDescendants {
+		secondDescendantProxies[i] = frame.WindowProxy()
+		secondDescendantDocuments[i] = frame.Document()
+		if secondDescendantProxies[i] == nil || secondDescendantProxies[i].Closed() || secondDescendantDocuments[i] == nil {
+			t.Fatalf("second-generation descendant depth %d lacks a live proxy or committed Document", i+2)
+		}
+	}
 	secondProxy := reinsertedChild.WindowProxy()
 	if _, err := page.Eval(context.Background(), `globalThis.savedSecondOuterWindow = document.getElementById("outer").contentWindow; true`); err != nil {
 		t.Fatalf("retain second-generation JavaScript WindowProxy: %v", err)
@@ -1214,6 +1243,17 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	}
 	if !reinsertedChild.IsDetached() || reinsertedChild.WindowProxy() != nil || secondProxy == nil || !secondProxy.Closed() {
 		t.Error("second-generation Go Frame or WindowProxy remained live after the second removal")
+	}
+	for i, frame := range secondDescendants {
+		if !frame.IsDetached() || frame.Parent() != nil || frame.WindowProxy() != nil {
+			t.Errorf("second-generation descendant depth %d remained attached or exposed a live proxy", i+2)
+		}
+		if !secondDescendantProxies[i].Closed() {
+			t.Errorf("second-generation descendant depth %d retained an open WindowProxy", i+2)
+		}
+		if frame.Document() != secondDescendantDocuments[i] {
+			t.Errorf("second-generation descendant depth %d lost its committed Document snapshot", i+2)
+		}
 	}
 	if _, err := page.Eval(context.Background(), `document.body.appendChild(savedOuterFrameElement); true`); err != nil {
 		t.Fatalf("reinsert outer iframe owner for third generation: %v", err)
