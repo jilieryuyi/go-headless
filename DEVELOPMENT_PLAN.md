@@ -21952,9 +21952,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeJobNotifierConcurrentSignalAndClose` beside the existing Runtime notifier lifecycle tests in `javascript_test.go`.
 - [x] Race 16 signal workers and eight close workers over 64 iterations.
 - [x] Verify all workers finish within a bounded timeout and callbacks remain disabled after close returns.
-- [ ] Run the focused notifier lifecycle regressions and `go test ./... -json -timeout=300s` locally on the commit containing this test.
+- [x] Run the focused notifier lifecycle regressions and `go test ./... -json -timeout=300s`; the user reports all tests passed on the updated `main` revision.
 
-**Progress:** 75%. Commit `c93eda1` adds concurrent signal/close coverage for `runtimeJobNotifier`; follow-up commit `49ab200` restores the original Stage 2814 comment to its in-flight-callback test and labels the new test as Stage 3403. Commit `42877ff` removes a duplicated Stage 3402 checklist that had been appended beneath this section. Existing coverage verifies that close waits for an in-flight callback; this test extends that contract to concurrent callers and ensures post-close signals cannot invoke the callback. Local verification is pending.
+**Progress:** 100%. Commit `c93eda1` adds concurrent signal/close coverage for `runtimeJobNotifier`; follow-up commit `49ab200` restores the original Stage 2814 comment to its in-flight-callback test and labels the new test as Stage 3403. Commit `42877ff` removes a duplicated Stage 3402 checklist that had been appended beneath this section. The user reports that the focused and full local test suites pass after the concurrent signal/close regression was committed. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** Concurrent signal and close operations complete without deadlock or panic; once close returns, no subsequent signal invokes the detached callback. Focused and full local Go test suites pass.
+**Acceptance:** Concurrent signal and close operations complete without deadlock or panic; once close returns, no subsequent signal invokes the detached callback. The user-reported full local Go test suite passes.
+
+## Stage 3404 — Verify concurrent Runtime notifier close callers wait for in-flight callbacks
+
+- [x] Add `TestRuntimeJobNotifierConcurrentCloseWaitsForCallback` beside the existing notifier lifecycle tests in `javascript_test.go`.
+- [x] Hold one notification callback in flight while eight goroutines call `close()`.
+- [x] Verify no close caller returns before the callback is released.
+- [x] Verify all close callers complete afterward and later signals do not invoke the callback.
+- [ ] Run focused notifier lifecycle tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+
+**Progress:** 75%. Commit `5972298` adds concurrent-close coverage for the in-flight callback barrier. This complements the single-close wait test and the concurrent signal/close stress test by verifying every concurrent close caller observes the same quiescence guarantee. Local verification is pending.
+
+**Acceptance:** All concurrent close callers wait until the active callback exits; after close returns, no new callback starts. Focused and full local Go test suites pass.
 
