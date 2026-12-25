@@ -25012,3 +25012,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 100%. The batch implementation checks cancellation before and after concurrency negotiation, drains worker jobs, stores results in distinct indexed slots, and performs a final cancellation sweep that closes any retained response bodies before clearing results. Existing tests cover cancellation before negotiation, cancellation while negotiation is blocked, late responses from cancellation-ignoring fetchers, completed versus pending work, unstarted slots, bounded concurrency, and stable result ordering. No production change was justified. The user reports the full Go test suite passes on the current code; this is user-provided validation, not independently executed here. CI results are excluded.
 
 **Acceptance:** Once batch cancellation wins, no response remains exposed, every owned response body is released, all result slots report cancellation, and normal non-canceled batches retain deterministic request order.
+
+## Stage 3613 — Audit navigation candidate commit linearization and post-commit retirement
+
+- [x] Verify candidate sequence validation and context cancellation occur under the navigation commit lock before publishing state.
+- [x] Verify history traversal snapshots are revalidated before commit.
+- [x] Verify document, Runtime owner, URL, history cursor, frame tree, status, headers, resources, and resource errors publish within the coordinated navigation/JS state lock boundary.
+- [x] Verify detached-frame cancellation and previous Runtime retirement happen after releasing Page navigation locks.
+- [x] Verify candidate phase becomes committed before parser mutation and load lifecycle callbacks are dispatched.
+- [x] Cross-check regressions for Page.Close and replacement navigation at commit boundaries, ignored cancellation in parser/script/style work, and post-commit Runtime retirement.
+- [x] Record the audit without speculative production changes because no demonstrated defect was found.
+
+**Status:** REVIEW COMPLETE — COMMIT LINEARIZATION, STATE PUBLICATION, AND RETIREMENT ORDER ARE COVERED
+
+**Progress:** 100%. Navigation commit validates the candidate sequence, history traversal snapshot, and context while holding navigation.mu; it then acquires jsMu and ownerMu in the established order to publish the new document and associated page state atomically. Detached-frame cancellation and previous Runtime shutdown occur after the Page navigation locks are released, avoiding callback/owner shutdown work inside the commit critical section. The candidate is marked committed before parser mutation notifications and load lifecycle callbacks run. Existing regressions cover close/replacement at commit boundaries, stale history traversals, cancellation-ignoring parser/script/style work, and post-commit lifecycle retirement. No production change was justified. The user reports go test ./... -json -timeout=300s passes on the current main commit; this is user-provided validation, not independently executed here. CI results are excluded.
+
+**Acceptance:** A stale, canceled, or closed candidate cannot publish page state; a successful commit publishes a coherent snapshot, then retires detached/previous owners outside the commit locks.
