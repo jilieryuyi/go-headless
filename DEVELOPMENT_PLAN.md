@@ -20771,3 +20771,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `61a106a` adds sibling-isolation coverage without production changes or additional test files. The user reports `go test ./... -json -timeout=300s` passes after this regression was committed. Focused `-count=20` repetition remains pending.
 
 **Acceptance:** A mutation to one iframe owner node retires only its browsing-context generation; unaffected sibling Frame and WindowProxy identities remain stable, and reinsertion creates a fresh generation for the changed node while preserving both canonical DOM Element wrappers.
+
+
+## Stage 3311 — Preserve iframe browsing-context identity when moving within one Document
+
+- [x] Add `TestIframeMoveWithinDocumentPreservesFrameGeneration` to the existing `page_test.go` module test file.
+- [x] Move an existing iframe DOM node between two containers in its current Document without removing it from the Document tree.
+- [x] Assert its JavaScript WindowProxy remains the same live object.
+- [x] Assert the Go Frame pointer, parent membership, attached state, and canonical owner `*Element` wrapper remain unchanged.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `c15461b` adds same-Document move coverage in `page_test.go`; no production code or new test files were added. Local validation is pending for this change. Stage 3310's full-suite pass was reported by the user separately and is recorded above.
+
+**Acceptance:** Reparenting an iframe DOM node within the same active Document is treated as continuity, not browsing-context destruction: the existing Frame and WindowProxy remain live and retain their identities.
