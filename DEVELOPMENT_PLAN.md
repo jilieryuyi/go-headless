@@ -9020,21 +9020,40 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3097 — Audit Page.Close cancellation and Runtime retirement across four-level Frame trees (2026-12-25)
 
-- [x] Reviewed the existing lifecycle regressions: they cover nested Frame cancellation through grandchild depth, but did not combine a deep great-grandchild redirect failure with an active navigation in an ancestor Frame.
+- [x] Reviewed existing lifecycle regressions: they covered nested Frame cancellation through grandchild depth, but did not combine a deep great-grandchild redirect failure with an active navigation in an ancestor Frame.
 - [x] Added `TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure` to the existing `page_test.go`.
-- [x] The regression builds a committed main/child/grandchild/great-grandchild tree, holds a child navigation in flight, triggers a malformed redirect at the great-grandchild, and then closes the Page.
-- [x] Assertions cover cancellation/return of the active request, preservation of all four committed Document/URL snapshots, retirement of all four Runtime owners, and recursive detachment/Runtime cleanup of every child Frame.
-- [x] Kept the related coverage in `page_test.go`; no new test file and no production-code change.
-- [ ] Run the focused regression repeatedly and then run `go test ./... -json -timeout=300s` after this Stage 3097 addition. The user's passing report was received before this test was committed, so it does not validate this addition. Ignore all CI results.
+- [x] Verified in the regression the four-level committed tree, active child request cancellation, preservation of all four committed Document/URL snapshots, retirement of all four Runtime owners, and recursive Frame detachment.
+- [x] Kept coverage in `page_test.go`; no new test file and no production-code change.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3097 and 3098 changes were committed. CI results ignored.
 
-**Progress:** 75%. Audit and regression implementation are complete; local validation of the new test remains pending.
+**Progress:** 100%. Implementation and user-reported full-suite verification complete.
 
 ## Stage 3098 — Review Page.Close idempotence while deep Frame navigation cancellation is in progress (2026-12-25)
 
-- [x] Audited existing coverage: concurrent Page.Close completion and nested Runtime retirement were already tested independently, but not alongside a deep redirect failure and a still-active ancestor navigation.
-- [x] Extended `TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure` in `page_test.go` to issue two concurrent Page.Close calls while the child request is active and after the great-grandchild redirect failure.
-- [x] The combined regression asserts both Close calls finish, the active request is canceled and returns, committed snapshots remain stable, and all four Runtime owners exit with child Frames detached.
+- [x] Audited existing coverage: concurrent Page.Close completion and nested Runtime retirement were tested independently, but not alongside a deep redirect failure and a still-active ancestor navigation.
+- [x] Extended `TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure` in `page_test.go` to issue two concurrent Page.Close calls.
+- [x] Verified both Close calls finish, the active request is canceled and returns, committed snapshots remain stable, and all four Runtime owners exit with child Frames detached.
 - [x] Reused the existing lifecycle test file; no additional file or production-code change.
-- [ ] Run the updated focused regression repeatedly and run `go test ./... -json -timeout=300s`. The user's last passing report predates the Stage 3097/3098 additions. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3098 change was committed. CI results ignored.
 
-**Progress:** 75%. The audit and combined regression are implemented; local validation remains pending.
+**Progress:** 100%. Audit, regression, and user-reported full-suite verification complete.
+
+## Stage 3099 — Audit middle-ancestor replacement against active great-grandchild redirected navigation (2026-12-25)
+
+- [x] Reviewed existing ancestor-replacement tests: main-to-grandchild and child-to-grandchild redirected cancellation were covered, but replacement at a middle ancestor with an active great-grandchild navigation was not.
+- [x] Added `TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation` to the existing `page_test.go`.
+- [x] The regression builds a four-level Frame tree, holds a great-grandchild request after HTTP redirect, replaces the child Document, and verifies the deep request is canceled and returns.
+- [x] Assertions cover unchanged main snapshot, committed replacement child snapshot, preserved detached descendant snapshots, retirement of child/grandchild/great-grandchild Runtime owners, and cleanup/detachment of the replaced subtree.
+- [x] Kept the test in `page_test.go`; no new file and no production-code change.
+- [ ] Run the focused regression repeatedly and execute `go test ./... -json -timeout=300s` after this Stage 3099 addition. The user's passing report predates this new test. Ignore all CI results.
+
+**Progress:** 75%. Audit and implementation are complete; local validation remains pending.
+
+## Stage 3100 — Review replacement/close race after a deep descendant navigation is canceled (2026-12-25)
+
+- [ ] Inspect whether a middle-ancestor replacement racing Page.Close can cause a detached deep Frame navigation to commit or retain Runtime resources.
+- [ ] Add narrowly scoped coverage to `page_test.go` only if this ordering is not already exercised.
+- [ ] Verify deterministic cancellation, stable committed snapshots, owner retirement, and close/replacement completion.
+- [ ] Record the user's local full-suite result after changes. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
