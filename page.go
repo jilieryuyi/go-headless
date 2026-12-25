@@ -3804,6 +3804,20 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 			cloned[i].Value = append(asn1.ObjectIdentifier(nil), value...)
 		case asn1.BitString:
 			cloned[i].Value = asn1.BitString{Bytes: append([]byte(nil), value.Bytes...), BitLength: value.BitLength}
+		case asn1.RawValue:
+			cloned[i].Value = asn1.RawValue{
+				Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
+				Bytes: append([]byte(nil), value.Bytes...),
+				FullBytes: append([]byte(nil), value.FullBytes...),
+			}
+		case *asn1.RawValue:
+			if value != nil {
+				cloned[i].Value = &asn1.RawValue{
+					Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
+					Bytes: append([]byte(nil), value.Bytes...),
+					FullBytes: append([]byte(nil), value.FullBytes...),
+				}
+			}
 		case *big.Int:
 			if value != nil {
 				cloned[i].Value = new(big.Int).Set(value)
