@@ -24402,11 +24402,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression that removes an iframe owner while deferring Frame-tree reconciliation, then attempts child navigation through the retained Frame handle.
 - [x] Assert navigation is rejected before the child endpoint receives a request, while the cached Frame-tree entry is still present.
 - [ ] Run `go test ./... -run '^TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the navigation-admission regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding the navigation-admission regression; no CI result is used.
 - [ ] Run focused Frame navigation/owner-removal tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
 
-**Progress:** 75%. Commit `8b651b13f8532dec0861e4cb0b9ad3f49f3397dd` updates `Frame.navigateChild` to validate the live owner chain before starting a navigation. Commit `5b7bddee9606e29e4e8bd6aacd397b533b8f2440` adds `TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation` to the existing `page_test.go`. The regression proves a retained Frame handle cannot initiate a network request after its iframe owner leaves the DOM, even while the cached Frame tree still contains the Frame. Stage 3570's full-suite pass was reported before this new production change and regression; it does not validate Stage 3571. No local execution is claimed. CI results are excluded.
+**Progress:** 90%. Commit `8b651b13f8532dec0861e4cb0b9ad3f49f3397dd` updates `Frame.navigateChild` to validate the live owner chain before starting a navigation. Commit `5b7bddee9606e29e4e8bd6aacd397b533b8f2440` adds `TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation` to the existing `page_test.go`. The regression proves a retained Frame handle cannot initiate a network request after its iframe owner leaves the DOM, even while the cached Frame tree still contains the Frame. The user reports the complete local suite passes after this production change and regression. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A child Frame may begin a navigation only while it remains attached to the Page tree and its complete iframe owner chain is live. Owner removal must reject navigation before network work begins, independently of delayed Mutation Observer reconciliation.
