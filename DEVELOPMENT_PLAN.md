@@ -23800,10 +23800,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a deterministic response body reader that returns its final non-empty byte slice together with `io.EOF` in the same call.
 - [x] Verify the loader returns the complete body successfully and charges exactly those bytes to both the resource-class and navigation budgets.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on commit `591f628`.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Go's `io.Reader` contract permits returning both data and `io.EOF` in one call. The production read loop appears to handle this correctly by processing positive bytes before interpreting EOF; this regression protects that behavior and exact hierarchical accounting. Production code is unchanged. The user reports the full Go suite passes on commit `591f628`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** The fetch must succeed with the complete returned body, both child and parent budgets must be charged exactly once for every returned byte, and the fetch must not require a subsequent empty EOF read. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3533 — Reject HTTP response body reads that make no progress
+
+- [x] Review the HTTP resource loader's response-body read loop and identify its zero-byte, nil-error guard.
+- [x] Add a deterministic response body reader that returns `0, nil`.
+- [x] Assert Fetch returns `io.ErrNoProgress`, publishes no partial response, and leaves child and navigation budgets unchanged.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Go's `io.Reader` contract permits returning both data and `io.EOF` in one call. The production read loop appears to handle this correctly by processing positive bytes before interpreting EOF; this regression protects that behavior and exact hierarchical accounting. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. The production read loop already rejects a body reader that returns no bytes and no error, preventing an unbounded read loop. This regression protects that failure behavior and confirms it cannot publish a response or consume resource budget. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** The fetch must succeed with the complete returned body, both child and parent budgets must be charged exactly once for every returned byte, and the fetch must not require a subsequent empty EOF read. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** Fetch must return an error matching `io.ErrNoProgress`, return a nil response, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.

@@ -1245,6 +1245,11 @@ func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 }
 
 
+type resourceBodyNoProgress struct{}
+
+func (resourceBodyNoProgress) Read([]byte) (int, error) { return 0, nil }
+func (resourceBodyNoProgress) Close() error { return nil }
+
 type resourceBodyDataAndEOF struct {
 	data []byte
 	done bool
@@ -1326,6 +1331,42 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 
 // TestHTTPResourceLoaderAcceptsDataReturnedWithEOF verifies the legal
 // io.Reader behavior of returning the final bytes and io.EOF in one Read call.
+// TestHTTPResourceLoaderRejectsResponseBodyWithoutProgress ensures a
+// broken body reader cannot make Fetch spin forever or publish a partial result.
+func TestHTTPResourceLoaderRejectsResponseBodyWithoutProgress(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/no-progress")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: resourceBodyNoProgress{},
+				Request: request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(64)
+	resourceClass := newChildResourceBudget(32, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, 32, resourceClass)
+	if !errors.Is(fetchErr, io.ErrNoProgress) {
+		t.Fatalf("fetch error = %v, want io.ErrNoProgress", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("fetch returned response %#v after a body read made no progress", response)
+	}
+	if got := resourceClass.Used(); got != 0 {
+		t.Errorf("resource-class budget used = %d, want 0", got)
+	}
+	if got := navigation.Used(); got != 0 {
+		t.Errorf("navigation budget used = %d, want 0", got)
+	}
+}
+
 func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/data-and-eof")
 	if err != nil {
