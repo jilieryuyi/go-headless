@@ -20674,6 +20674,17 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** A detached iframe's previously returned Element remains a stable handle; the active Frame tree accurately reflects connected iframe nodes, and reinserted nodes produce behavior consistent with the documented Frame lifecycle contract.
 
+## Stage 3308 — Verify Frame ownership and iframe wrapper behavior across DOM detach/reinsert
+
+- [x] Confirm Stage 3307 full-suite validation from the user's latest report.
+- [x] Locate the existing `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` regression, which already proves detached Frames retain their owner Element, removed Frames leave the active tree, reinsertion creates a fresh Frame generation, and repeated detach/reinsert cycles close prior WindowProxy generations.
+- [x] Strengthen that existing test to assert that the new Frame generation resolves to the exact same canonical `*Element` wrapper retained by the retired Frame.
+- [ ] Run the focused JavaScript remove/reinsert regression repeatedly and `go test ./... -json -timeout=300s` against the latest commit. Ignore CI.
+
+**Status:** TEST COVERAGE STRENGTHENED; VALIDATION PENDING. Test commit `69cc27b`. The existing lifecycle test already established the expected distinction: Frame handles are generation-specific, while the underlying iframe DOM node and its canonical Element wrapper survive removal/reinsertion.
+
+**Acceptance:** Removing/reinserting one iframe creates a new active Frame and closes the old WindowProxy, while both Frame generations' `Element()` accessors resolve to the same canonical owner wrapper.
+
 ## Stage 3307 — Bound iframe wrapper canonicalization to actual iframe element nodes and verify reinsertion identity
 
 - [x] Re-audit every `elementForNode` call site in Document lookup and Element traversal APIs; callers route element nodes through the resolver, and nil Document receivers safely return nil.
