@@ -3010,7 +3010,7 @@ func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 		loadCalls++
 		target := loaded.Document().GetElementByID("target")
 		if got := target.TextContent(); got != "42" {
-			t.Errorf("OnLoad observed textContent %q, want preserved", got)
+			t.Errorf("OnLoad observed textContent %q, want 42", got)
 		}
 		if got, ok := target.GetAttribute("data-executed"); !ok || got != "true" {
 			t.Errorf("OnLoad observed data-executed = %q, %v; want true", got, ok)
@@ -3362,7 +3362,7 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
 	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want preserved", value, value) }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want 42", value, value) }
 
 	value, err = page.Eval(context.Background(), "fromExternalScript")
 	if err != nil { t.Fatal(err) }
@@ -3423,7 +3423,7 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 	}
 	value, err := page.Eval(context.Background(), "6 * 7")
 	if err != nil { t.Fatalf("Eval after runtime exception: %v", err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want preserved", value) }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want 42", value) }
 }
 
 
@@ -3495,7 +3495,7 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 		t.Fatalf("Eval after cancellation: %v", recovered.err)
 	}
 	if got := fmt.Sprint(recovered.value); got != "42" {
-		t.Fatalf("Eval after cancellation = %v, want preserved", recovered.value)
+		t.Fatalf("Eval after cancellation = %v, want 42", recovered.value)
 	}
 }
 
@@ -4574,7 +4574,7 @@ func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
 		t.Fatalf("Eval returned an error after its OnChange callback navigated: %v", evalErr)
 	}
 	if fmt.Sprint(value) != "42" {
-		t.Fatalf("Eval result = %v, want preserved", value)
+		t.Fatalf("Eval result = %v, want 42", value)
 	}
 	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
 	if title, err := page.Title(); err != nil || title != "replacement" {
@@ -11510,7 +11510,7 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 		t.Fatalf("snapshot response headers = %#v, want top-level resource headers", got.Header)
 	}
 	if got.Trailer.Get("X-Trailer") != "preserved" {
-		t.Fatalf("snapshot trailer = %#v, want preserved trailer", got.Trailer)
+		t.Fatalf("snapshot trailer = %#v, want 42 trailer", got.Trailer)
 	}
 	if len(got.TransferEncoding) != 1 || got.TransferEncoding[0] != "chunked" {
 		t.Fatalf("snapshot transfer encoding = %#v, want cloned transfer encoding", got.TransferEncoding)
@@ -20949,7 +20949,7 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 	}
 	after := outer.Children()
 	if len(after) != 2 {
-		t.Fatalf("outer Frame children after child navigation = %#v, want preserved ancestor-owned and newly child-owned Frames", after)
+		t.Fatalf("outer Frame children after child navigation = %#v, want 42 ancestor-owned and newly child-owned Frames", after)
 	}
 	var childOwned *Frame
 	for _, candidate := range after {
@@ -38948,7 +38948,7 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 		}
 	}
 	if got := page.Document().QuerySelector("body").TextContent(); got != bodyBefore {
-		t.Fatalf("Document body after failed Reload = %q, want preserved %q", got, bodyBefore)
+		t.Fatalf("Document body after failed Reload = %q, want 42 %q", got, bodyBefore)
 	}
 }
 
