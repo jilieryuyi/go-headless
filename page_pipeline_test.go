@@ -1302,6 +1302,23 @@ func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
 func (r *resourceBodyReadError) Close() error { r.closed = true; return nil }
 
 
+
+type cancelOnNoProgressReadCloser struct {
+	cancel context.CancelFunc
+	closed bool
+}
+
+func (r *cancelOnNoProgressReadCloser) Read([]byte) (int, error) {
+	r.cancel()
+	return 0, nil
+}
+
+func (r *cancelOnNoProgressReadCloser) Close() error {
+	r.closed = true
+	return nil
+}
+
+
 type cancelOnBodyDataEOF struct {
 	data []byte
 	cancel context.CancelFunc
@@ -1348,6 +1365,44 @@ func (r *cancelOnBodyReadError) Close() error { r.closed = true; return nil }
 // TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure
 // verifies cancellation wins when a body reader returns a transport error
 // after the request context has been canceled, without refunding consumed bytes.
+
+
+func TestHTTPResourceLoaderPrefersCancellationOverNoProgress(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/canceled-no-progress")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	body := &cancelOnNoProgressReadCloser{cancel: cancel}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	budget := NewResourceBudget(32)
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet,
+	}, 16, budget)
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled to take precedence over io.ErrNoProgress", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("canceled no-progress read returned response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after cancellation")
+	}
+	if got := budget.Used(); got != 0 {
+		t.Errorf("budget used = %d, want 0 because no response bytes were consumed", got)
+	}
+}
+
 
 func TestHTTPResourceLoaderPreservesAccountingWhenCanceledWithDataAndEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/canceled-data-and-eof")
