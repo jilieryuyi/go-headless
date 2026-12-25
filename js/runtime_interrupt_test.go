@@ -352,6 +352,9 @@ func TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts(t *testing
 
 	runtime.Interrupt("stale idle interruption")
 	runtime.ClearInterrupt()
+	if got := runtime.vm.interruptVal; got != nil {
+		t.Fatalf("interrupt reason retained after ClearInterrupt: %#v", got)
+	}
 
 	value, err := runtime.RunString("20 + 22")
 	if err != nil {
