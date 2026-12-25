@@ -22134,11 +22134,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3419 — Preserve async FIFO order when concurrent enqueue races with a panicking completion
 
-- [ ] Add a channel-coordinated regression in `js/runtime_ownership_test.go`: pause the first detached async completion, enqueue another job from a host goroutine, then let the first completion panic.
-- [ ] Verify the unexecuted detached batch tail stays ahead of jobs concurrently appended to the live async queue.
-- [ ] Verify the original panic propagates and a subsequent owner-side drain executes all retained jobs exactly once in FIFO order.
+- [x] Add a channel-coordinated regression in `js/runtime_ownership_test.go`: pause the first detached async completion, enqueue another job from a host goroutine, then let the first completion panic.
+- [x] Verify the unexecuted detached batch tail stays ahead of jobs concurrently appended to the live async queue.
+- [x] Verify the original panic propagates and a subsequent owner-side drain executes all retained jobs exactly once in FIFO order.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. Existing tests verify FIFO restoration after a completion panic and concurrent enqueue/drain separately, but do not combine the two conditions. This stage covers their interaction.
+**Progress:** 75%. Commit `64d0dd1` adds `TestRuntimeAsyncJobsPanicRestoresDetachedTailBeforeConcurrentEnqueue`. The test blocks the first detached completion, waits until a host producer has appended a later job, then releases the first completion to panic. It verifies panic propagation and the subsequent order `detached-tail` before `concurrent`. This new regression still requires local validation.
 
 **Acceptance:** If an async completion panics while producers append new work, the detached batch tail is restored before concurrently queued work, with no loss, duplication, or reordering.
