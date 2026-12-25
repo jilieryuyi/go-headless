@@ -3506,40 +3506,7 @@ func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Re
 		responseSnapshot.Header = cloneHTTPHeader(response.Header)
 		responseSnapshot.Trailer = cloneHTTPHeader(response.Trailer)
 		responseSnapshot.TransferEncoding = append([]string(nil), response.TransferEncoding...)
-		if response.TLS != nil {
-			tlsSnapshot := *response.TLS
-			tlsSnapshot.PeerCertificates = append(response.TLS.PeerCertificates[:0:0], response.TLS.PeerCertificates...)
-			for i, certificate := range tlsSnapshot.PeerCertificates {
-				if certificate != nil { tlsSnapshot.PeerCertificates[i] = cloneCertificateSnapshot(certificate) }
-			}
-			tlsSnapshot.VerifiedChains = append(response.TLS.VerifiedChains[:0:0], response.TLS.VerifiedChains...)
-			for i, chain := range tlsSnapshot.VerifiedChains {
-				if chain == nil {
-					tlsSnapshot.VerifiedChains[i] = nil
-					continue
-				}
-				clonedChain := make([]*x509.Certificate, len(chain))
-				for j, certificate := range chain {
-					if certificate != nil {
-						clonedChain[j] = cloneCertificateSnapshot(certificate)
-					}
-				}
-				tlsSnapshot.VerifiedChains[i] = clonedChain
-			}
-			tlsSnapshot.SignedCertificateTimestamps = append(response.TLS.SignedCertificateTimestamps[:0:0], response.TLS.SignedCertificateTimestamps...)
-			for i, timestamp := range tlsSnapshot.SignedCertificateTimestamps {
-				if timestamp == nil {
-					tlsSnapshot.SignedCertificateTimestamps[i] = nil
-					continue
-				}
-				clonedTimestamp := make([]byte, len(timestamp))
-				copy(clonedTimestamp, timestamp)
-				tlsSnapshot.SignedCertificateTimestamps[i] = clonedTimestamp
-			}
-			tlsSnapshot.OCSPResponse = append(response.TLS.OCSPResponse[:0:0], response.TLS.OCSPResponse...)
-			tlsSnapshot.TLSUnique = append(response.TLS.TLSUnique[:0:0], response.TLS.TLSUnique...)
-			responseSnapshot.TLS = &tlsSnapshot
-		}
+		responseSnapshot.TLS = cloneTLSConnectionState(response.TLS)
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		var panicValue any
 		panicked := false

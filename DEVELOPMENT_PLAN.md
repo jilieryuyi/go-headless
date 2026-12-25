@@ -19643,8 +19643,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit mutable metadata copied by `cloneRequestMetadataSnapshot`; identify `http.Request.TLS` as a pointer whose nested certificate and byte-slice fields were still shared.
 - [x] Extract ResourceResponse TLS cloning into `cloneTLSConnectionState` and reuse it for request snapshots.
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for independent TLS state pointers, certificate objects, SCT/OCSP/TLSUnique byte slices, and nil-versus-empty collection preservation.
-- [ ] Run focused request/response TLS snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused request/response TLS snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). Request TLS state is deep-cloned through the shared helper; local validation remains to be confirmed.
+**Status:** COMPLETED (100%). Request TLS state is deep-cloned through the shared helper, with regression coverage for cross-snapshot mutation and nil/empty semantics. The user confirms the full local test suite passes.
 
 **Acceptance:** Mutating mutable TLS state reachable from one request snapshot cannot alter the source request or another snapshot; response TLS cloning retains its deep-copy behavior and nil/empty semantics.
+
+## Stage 3224 — Unify OnRequest response TLS snapshot cloning
+
+- [x] Audit the observer dispatch path and find the remaining inline TLS clone in `notifyRequestWithCurrent`, separate from the shared ResourceResponse/request TLS clone helper.
+- [x] Replace the duplicate implementation with `cloneTLSConnectionState` so observer response snapshots preserve the same deep-copy and nil/empty semantics.
+- [x] Add a regression test in the existing `page_pipeline_test.go` that mutates certificates, verified chains, SCTs, OCSP data, and TLSUnique in one callback and verifies a later callback and source response remain unchanged.
+- [ ] Run focused observer TLS tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (85%). All three response/request snapshot paths now share one TLS clone implementation; validation of this observer-dispatch integration remains.
+
+**Acceptance:** Each OnRequest callback receives independent mutable TLS metadata, and observer mutation cannot affect the source response or subsequent observers.

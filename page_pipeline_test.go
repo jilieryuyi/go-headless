@@ -6740,6 +6740,53 @@ func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 	}
 }
 
+
+func TestNotifyRequestDetachesTLSConnectionStatePerObserver(t *testing.T) {
+	certificate := &x509.Certificate{DNSNames: []string{"original.example"}}
+	sourceTLS := &tls.ConnectionState{
+		PeerCertificates: []*x509.Certificate{certificate},
+		VerifiedChains: [][]*x509.Certificate{{certificate}},
+		SignedCertificateTimestamps: [][]byte{{1, 2}},
+		OCSPResponse: []byte{3, 4},
+		TLSUnique: []byte{5, 6},
+	}
+	page := &Page{}
+	request := &http.Request{Method: http.MethodGet, URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/"}}
+	response := &http.Response{StatusCode: http.StatusOK, TLS: sourceTLS}
+	var callbacks int
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(_ *http.Request, observed *http.Response) {
+			callbacks++
+			if observed.TLS == nil || observed.TLS == sourceTLS {
+				t.Fatal("observer did not receive an independent TLS state")
+			}
+			observed.TLS.PeerCertificates[0].DNSNames[0] = "mutated.example"
+			observed.TLS.VerifiedChains[0][0].DNSNames[0] = "mutated-chain.example"
+			observed.TLS.SignedCertificateTimestamps[0][0] = 9
+			observed.TLS.OCSPResponse[0] = 9
+			observed.TLS.TLSUnique[0] = 9
+		},
+		func(_ *http.Request, observed *http.Response) {
+			callbacks++
+			if observed.TLS.PeerCertificates[0].DNSNames[0] != "original.example" ||
+				observed.TLS.VerifiedChains[0][0].DNSNames[0] != "original.example" ||
+				observed.TLS.SignedCertificateTimestamps[0][0] != 1 ||
+				observed.TLS.OCSPResponse[0] != 3 || observed.TLS.TLSUnique[0] != 5 {
+				t.Fatal("TLS mutation from a previous observer leaked into this observer")
+			}
+		},
+	}
+	page.notifyRequestWithCurrent(request, response, nil, func() bool { return true })
+	if callbacks != 2 {
+		t.Fatalf("observer callbacks = %d, want 2", callbacks)
+	}
+	if certificate.DNSNames[0] != "original.example" ||
+		sourceTLS.SignedCertificateTimestamps[0][0] != 1 ||
+		sourceTLS.OCSPResponse[0] != 3 || sourceTLS.TLSUnique[0] != 5 {
+		t.Fatal("observer TLS mutation escaped into the source response")
+	}
+}
+
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
