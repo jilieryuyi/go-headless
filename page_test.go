@@ -1089,6 +1089,24 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		}
 	}
 
+	value, err := page.Eval(context.Background(), `(() => {
+		const outer = document.getElementById("outer");
+		const middle = outer.contentDocument.getElementById("middle");
+		const inner = middle.contentDocument.getElementById("inner");
+		globalThis.savedDescendantWindows = [
+			outer.contentWindow,
+			middle.contentWindow,
+			inner.contentWindow
+		];
+		return JSON.stringify(savedDescendantWindows.map(window => window.closed));
+	})()`)
+	if err != nil {
+		t.Fatalf("capture descendant JavaScript WindowProxy references: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "[false,false,false]" {
+		t.Fatalf("descendant JavaScript WindowProxy states before removal = %s, want all open", got)
+	}
+
 	body := page.Document().QuerySelector("body")
 	if body == nil {
 		t.Fatal("main Document has no body")
@@ -1098,6 +1116,13 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	}
 	if children := page.MainFrame().Children(); len(children) != 0 {
 		t.Fatalf("main Frame children after ancestor removal = %d, want zero", len(children))
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify(savedDescendantWindows.map(window => window.closed))`)
+	if err != nil {
+		t.Fatalf("inspect descendant JavaScript WindowProxy references after ancestor removal: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "[true,true,true]" {
+		t.Errorf("descendant JavaScript WindowProxy states after removal = %s, want all closed", got)
 	}
 	for i, frame := range frames {
 		if !frame.IsDetached() || frame.Parent() != nil {
