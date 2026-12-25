@@ -1608,6 +1608,7 @@ func executeChildFrameParserScripts(
 				},
 			)
 			if err != nil {
+				closeResourceResponseBody(fetched.resource)
 				if execCtx.Err() != nil {
 					return resources, execCtx.Err()
 				}
@@ -1782,6 +1783,7 @@ func executeChildFrameParserScripts(
 				func(_ *url.URL, cause error) error { return fmt.Errorf("goheadless: frame navigation canceled: %w", cause) },
 			)
 			if commitErr != nil {
+				closeResourceResponseBody(fetched.resource)
 				if execCtx.Err() != nil { return resources, execCtx.Err() }
 				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil { return resources, err }
 				continue
