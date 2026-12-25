@@ -22768,3 +22768,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 42b8209. This reported full-suite pass covers the automatic-shutdown diagnostic regression. It is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Automatic parent-context shutdown retains the original `errPageRuntimeOwnerClosed` sentinel without misleading first-explicit-close attribution.
+---
+
+## Stage 3468 — Preserve explicit close attribution when parent cancellation races shutdown
+
+- [x] Add a synchronized race between parent-context cancellation and an explicit Runtime owner close call.
+- [x] Assert the explicit close caller is recorded even when context cancellation may be observed first by the owner loop.
+- [x] Verify the closed sentinel remains discoverable and the diagnostic stays stable after repeated close calls.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Commit 6a517b8 adds `TestPageRuntimeOwnerConcurrentParentCancellationRetainsExplicitCloseCaller`. The test releases cancellation and explicit close from a shared start gate, then checks that the explicit caller's attribution is retained whichever shutdown signal wins the owner-loop race. The latest user-reported full-suite pass predates this new test. No CI result is used.
+
+**Acceptance:** Concurrent parent cancellation and explicit close produce a completed shutdown with stable explicit-caller attribution and unchanged sentinel error compatibility.
