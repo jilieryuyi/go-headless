@@ -8633,3 +8633,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused redirected nested stylesheet-import regression repeatedly; repeated stress validation has not been separately reported.
 
 **Progress:** 90%. The redirected nested stylesheet-import regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
+
+
+## Stage 3063 — Verify main Frame replacement cancels redirected nested descendant parser-blocking scripts (2026-12-25)
+
+- [x] Review nested descendant parser-blocking script coverage: child Frame replacement cancels a directly blocked script request, but main Frame replacement during a redirected grandchild parser-blocking script fetch is not directly covered.
+- [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest` beside the related nested descendant cancellation tests in `page_test.go`; no new test file.
+- [x] Redirect the grandchild's parser-blocking external script request to a blocked endpoint, replace the main Frame Document, and assert request cancellation, grandchild navigation failure, committed Document/URL preservation, Runtime retirement, and Frame detachment.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+
+**Progress:** 70%. The redirected nested parser-blocking script regression is committed to `main`; focused and full local validation remain pending.
