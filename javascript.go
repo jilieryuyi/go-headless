@@ -287,14 +287,46 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// is currently dispatching. Newly tracked rejections remain queued for
 	// the next outer checkpoint.
 	l.flushingPromiseRejections = true
+	pendingOrder := l.pendingPromiseRejectionOrder
+	l.pendingPromiseRejectionOrder = nil
+	var handledQueue []browserPromiseRejection
+	pendingIndex, handledIndex := -1, -1
 	defer func() {
 		l.flushingPromiseRejections = false
+		if recovered := recover(); recovered != nil {
+			// A host callback may panic while dispatching an event. The current
+			// notification has already transitioned; restore only later entries
+			// ahead of notifications queued reentrantly during the callback.
+			if !l.closed {
+				remaining := pendingOrder[pendingIndex+1:]
+				if len(remaining) > 0 {
+					restored := make([]*headlessjs.Promise, 0, len(remaining)+len(l.pendingPromiseRejectionOrder))
+					restored = append(restored, remaining...)
+					restored = append(restored, l.pendingPromiseRejectionOrder...)
+					l.pendingPromiseRejectionOrder = restored
+				}
+				if handledQueue != nil {
+					handledRemaining := handledQueue[handledIndex+1:]
+					if len(handledRemaining) > 0 {
+						restored := make([]browserPromiseRejection, 0, len(handledRemaining)+len(l.pendingHandledPromiseRejections))
+						restored = append(restored, handledRemaining...)
+						restored = append(restored, l.pendingHandledPromiseRejections...)
+						l.pendingHandledPromiseRejections = restored
+					}
+				}
+			}
+			for i := range pendingOrder {
+				pendingOrder[i] = nil
+			}
+			for i := range handledQueue {
+				handledQueue[i] = browserPromiseRejection{}
+			}
+			panic(recovered)
+		}
 	}()
 	// Preserve tracker notification order. A map alone would make the
 	// observable unhandledrejection event order nondeterministic.
-	pendingOrder := l.pendingPromiseRejectionOrder
-	l.pendingPromiseRejectionOrder = nil
-	for _, promise := range pendingOrder {
+	for pendingIndex, promise := range pendingOrder {
 		// Dispatch can synchronously retire this Runtime. Do not repopulate
 		// diagnostics or dispatch further notifications after close cleared
 		// the event loop's retained state. This queue is detached from the
@@ -345,9 +377,9 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// The handled transition is queued rather than dispatched from Goja's
 	// rejection tracker callback. This avoids re-entering page script while
 	// Promise internals are still processing the handler attachment.
-	handledQueue := l.pendingHandledPromiseRejections
+	handledQueue = l.pendingHandledPromiseRejections
 	l.pendingHandledPromiseRejections = nil
-	for _, rejection := range handledQueue {
+	for handledIndex, rejection := range handledQueue {
 		if l.closed {
 			for i := range handledQueue {
 				handledQueue[i] = browserPromiseRejection{}
