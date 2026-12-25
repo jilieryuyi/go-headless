@@ -16349,3 +16349,51 @@ func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
 		t.Errorf("nil raw value buffers changed during clone: %#v", cloned[10].Value)
 	}
 }
+
+
+func TestCloneCertificateSnapshotPreservesEmptyIPBuffers(t *testing.T) {
+	certificate := &x509.Certificate{
+		IPAddresses: []net.IP{net.IP{}, nil},
+		PermittedIPRanges: []*net.IPNet{
+			{IP: net.IP{}, Mask: net.IPMask{}},
+			{IP: nil, Mask: nil},
+		},
+		ExcludedIPRanges: []*net.IPNet{
+			{IP: net.IP{192, 0, 2, 1}, Mask: net.IPMask{}},
+		},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if len(cloned.IPAddresses) != 2 || cloned.IPAddresses[0] == nil ||
+		len(cloned.IPAddresses[0]) != 0 || cloned.IPAddresses[1] != nil {
+		t.Fatalf("IPAddresses nil/empty state changed: %#v", cloned.IPAddresses)
+	}
+	permitted := cloned.PermittedIPRanges
+	if len(permitted) != 2 || permitted[0] == nil || permitted[1] == nil {
+		t.Fatalf("permitted IP ranges changed: %#v", permitted)
+	}
+	if permitted[0].IP == nil || len(permitted[0].IP) != 0 ||
+		permitted[0].Mask == nil || len(permitted[0].Mask) != 0 ||
+		permitted[1].IP != nil || permitted[1].Mask != nil {
+		t.Fatalf("permitted IP range buffers changed nil/empty state: %#v", permitted)
+	}
+	excluded := cloned.ExcludedIPRanges
+	if len(excluded) != 1 || excluded[0] == nil ||
+		!bytes.Equal(excluded[0].IP, []byte{192, 0, 2, 1}) ||
+		excluded[0].Mask == nil || len(excluded[0].Mask) != 0 {
+		t.Fatalf("excluded IP range buffers changed nil/empty state: %#v", excluded)
+	}
+
+	certificate.IPAddresses[0] = []byte{1}
+	certificate.PermittedIPRanges[0].IP = []byte{2}
+	certificate.PermittedIPRanges[0].Mask = []byte{3}
+	certificate.ExcludedIPRanges[0].IP[0] = 4
+	if cloned.IPAddresses[0] == nil || len(cloned.IPAddresses[0]) != 0 ||
+		cloned.PermittedIPRanges[0].IP == nil || len(cloned.PermittedIPRanges[0].IP) != 0 ||
+		cloned.PermittedIPRanges[0].Mask == nil || len(cloned.PermittedIPRanges[0].Mask) != 0 ||
+		!bytes.Equal(cloned.ExcludedIPRanges[0].IP, []byte{192, 0, 2, 1}) {
+		t.Fatalf("IP snapshot changed after source mutation: %#v", cloned)
+	}
+}
