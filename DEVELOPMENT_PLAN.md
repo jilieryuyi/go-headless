@@ -19051,7 +19051,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Mutate the original nested values after cloning and verify the retained certificate remains unchanged, including nil peer-certificate and IP-range entries.
 - [ ] Run focused certificate regressions and the full `go test ./... -json -timeout=300s`; fix failures before completion.
 
-**Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commit `0a37b1a`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. Local verification pending. CI is ignored.
+**Progress:** Added `TestCloneResourceResponseDetachesSyntheticCertificateNestedFields` to the existing module test file (commits `0a37b1a`, `60672d4`). It exercises the synthetic-certificate fallback path across raw byte slices, nested extension/name OIDs and values, policy collections, and IP ranges. Local verification pending. CI is ignored.
 
 **Acceptance:** Every mutable nested field handled by the synthetic X.509 fallback is covered by regression assertions or explicitly documented as immutable/scalar; no accidental aliases remain.
 
