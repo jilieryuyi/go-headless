@@ -3776,6 +3776,14 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	for i, uri := range cloned.URIs {
 		if uri != nil {
 			copyURI := *uri
+			if uri.User != nil {
+				username := uri.User.Username()
+				if password, ok := uri.User.Password(); ok {
+					copyURI.User = url.UserPassword(username, password)
+				} else {
+					copyURI.User = url.User(username)
+				}
+			}
 			cloned.URIs[i] = &copyURI
 		}
 	}
