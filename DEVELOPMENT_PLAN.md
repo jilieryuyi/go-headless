@@ -20461,3 +20461,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** IMPLEMENTED; VALIDATION PENDING. Coverage is committed in `6248bbf`. No local Go test execution is claimed in this GitHub editing session.
 
 **Acceptance:** CSS background images use the same committed resource error and response snapshot guarantees as inline images for both Page and child Frame navigations.
+
+
+## Stage 3286 — Match transport-error assertions to Page and child Frame context
+
+- [x] Reproduce the reported failure against the committed error strings: Page image failures are wrapped as `load image`, while child Frame failures intentionally retain the more specific `load child frame image` context.
+- [x] Correct the existing `TestPageAndChildFrameImageTransportErrorsAreCommitted` helper to assert the expected wrapper for each navigation scope rather than requiring the Page-only wording for both.
+- [x] Preserve the meaningful assertions: exactly one committed error, the failed image URL is present, and no response is fabricated for a request that received no HTTP response.
+- [ ] Run the focused transport-error regression and `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
+ 
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The reported failure is an assertion mismatch, not evidence that EOF was dropped: child Frame navigation wraps the fetch error with the intentional `load child frame image` context. The test now checks that scope-specific message while retaining URL and snapshot assertions. No production behavior was changed.
+
+**Acceptance:** Both Page and child Frame transport failures remain committed as resource errors with their respective contextual wrappers, and neither creates a fabricated ResourceResponse.
