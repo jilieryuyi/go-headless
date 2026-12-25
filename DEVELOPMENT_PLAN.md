@@ -7701,8 +7701,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime` beside the existing ancestor-cancellation regression in `page_test.go`; no new test file.
 - [x] Cancel an ancestor candidate only after a great-grandchild has committed a fresh Document and Runtime.
 - [x] Assert cancellation preserves all four Frame attachments and parent links, committed ancestor snapshots, and the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2975 regression. Ignore all CI results.
 
-**Progress:** 80%. The four-level ancestor-cancellation regression is committed. The user's latest full-suite pass predates this new Stage 2975 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports the complete local Go test suite passes on the updated `main`, including the four-level ancestor-cancellation regression. This validation status is based on the user's explicit test result; no CI result is used.
 
 **Test commit:** `ae300347548881e86f46705ddf6c3112e06192b6`.
+
+
+## Stage 2976 — Preserve committed great-grandchild Runtime when an ancestor candidate fails at transport (2026-12-25)
+
+- [ ] Add `TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; keep all related Frame navigation regressions together and do not add a new test file.
+- [ ] Build a four-level Frame tree, hold an ancestor candidate request open, let the great-grandchild commit a fresh Document and Runtime, then fail the ancestor candidate by terminating its response connection.
+- [ ] Assert the transport failure leaves all four Frames attached with unchanged parent links and committed ancestor snapshots, and preserves the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`; ignore all CI results.
+
+**Progress:** 0%. Planned; implementation and validation have not started.
