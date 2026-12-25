@@ -35063,3 +35063,74 @@ func TestPageRuntimeOwnerParentCancellationOverridesRequestPanic(t *testing.T) {
 		t.Fatalf("cleanup handler calls after repeated close = %d, want exactly once", got)
 	}
 }
+
+// TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic
+// verifies concurrent explicit close callers wait for cleanup even when parent
+// cancellation initiated shutdown and the cleanup callback subsequently panics.
+func TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		363,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			close(cleanupStarted)
+			<-releaseCleanup
+			panic("cleanup panic during concurrent parent-cancellation close")
+		},
+	)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancel()
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		close(releaseCleanup)
+		owner.close()
+		t.Fatal("cleanup handler did not start after parent cancellation")
+	}
+
+	const closeCallers = 16
+	closeResults := make(chan struct{}, closeCallers)
+	for i := 0; i < closeCallers; i++ {
+		go func() {
+			owner.close()
+			closeResults <- struct{}{}
+		}()
+	}
+
+	// Every explicit close must remain blocked while the owner is still inside
+	// cleanup, regardless of whether it won stopOnce or observed shutdown.
+	select {
+	case <-closeResults:
+		close(releaseCleanup)
+		t.Fatal("close caller returned before the panicking cleanup handler finished")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(releaseCleanup)
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic stranded Runtime owner shutdown")
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+		case <-time.After(time.Second):
+			t.Fatalf("only %d/%d close callers returned after cleanup", i, closeCallers)
+		}
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls after concurrent close = %d, want exactly once", got)
+	}
+}
