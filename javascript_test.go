@@ -1520,10 +1520,6 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleSta
 	handled, _, _ := runtime.NewPromise()
 	handledSecond, _, _ := runtime.NewPromise()
 	pendingOrder := []*js.Promise{first, second}
-	handledQueue := []browserPromiseRejection{
-		{Promise: handled, Reason: runtime.ToValue("handled")},
-		{Promise: handledSecond, Reason: runtime.ToValue("handled-second")},
-	}
 	rejectFirst(runtime.ToValue("first"))
 	rejectSecond(runtime.ToValue("second"))
 
@@ -1533,7 +1529,10 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleSta
 			second: runtime.ToValue("second"),
 		},
 		pendingPromiseRejectionOrder: pendingOrder,
-		pendingHandledPromiseRejections: handledQueue,
+		pendingHandledPromiseRejections: []browserPromiseRejection{
+			{Promise: handled, Reason: runtime.ToValue("handled")},
+			{Promise: handledSecond, Reason: runtime.ToValue("handled-second")},
+		},
 		reportedPromiseRejections: map[*js.Promise]js.Value{
 			handled: runtime.ToValue("reported"),
 		},
@@ -1585,11 +1584,6 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleSta
 	for i, promise := range pendingOrder {
 		if promise != nil {
 			t.Fatalf("detached unhandled queue retained Promise at index %d", i)
-		}
-	}
-	for i, rejection := range handledQueue {
-		if rejection != (browserPromiseRejection{}) {
-			t.Fatalf("detached handled queue retained rejection at index %d: %#v", i, rejection)
 		}
 	}
 }
@@ -1663,5 +1657,47 @@ func TestBrowserEventLoopCloseIsIdempotentAfterRuntimeWakeInitialization(t *test
 		}
 	default:
 		t.Fatal("Runtime wake channel was not closed after repeated close")
+	}
+}
+
+
+// Stage 3363: closing from rejectionhandled must clear the detached batch's
+// backing array, not only the EventLoop field that previously referenced it.
+func TestBrowserEventLoopCloseClearsDetachedHandledRejectionQueue(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	handledQueue := []browserPromiseRejection{
+		{Promise: first, Reason: runtime.ToValue("first")},
+		{Promise: second, Reason: runtime.ToValue("second")},
+	}
+	loop := &browserEventLoop{
+		pendingHandledPromiseRejections: handledQueue,
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		dispatches++
+		if event != "rejectionhandled" || rejection.Promise != first {
+			t.Fatalf("dispatch %d = %q for Promise %p, want first rejectionhandled", dispatches, event, rejection.Promise)
+		}
+		loop.close()
+		return false
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("rejectionhandled dispatches = %d, want 1", dispatches)
+	}
+	if !loop.closed || loop.pendingHandledPromiseRejections != nil {
+		t.Fatal("reentrant close did not clear EventLoop handled queue")
+	}
+	for i, rejection := range handledQueue {
+		if rejection != (browserPromiseRejection{}) {
+			t.Fatalf("detached handled queue retained rejection at index %d: %#v", i, rejection)
+		}
+	}
+	if loop.dispatchPromiseRejection != nil || loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("reentrant close retained rejection callbacks")
 	}
 }
