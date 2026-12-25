@@ -122,6 +122,44 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	}
 }
 
+
+func TestCSSNestedMediaQueryListsPreserveORIntersection(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: black; }
+		@media screen, print {
+			@media (min-width: 700px), (orientation: landscape) {
+				#target { color: red; }
+			}
+		}
+	</style></head><body><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	tests := []struct {
+		name          string
+		width, height int
+		want          string
+	}{
+		{name: "portrait below minimum width", width: 500, height: 800, want: "black"},
+		{name: "landscape alternative matches", width: 500, height: 300, want: "red"},
+		{name: "minimum width alternative matches", width: 800, height: 1000, want: "red"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rules := collectCSSRules(doc, tt.width, tt.height)
+			style := computeNodeStyle(target, rules)
+			if got := style["color"]; got != tt.want {
+				t.Errorf("computed color at %dx%d = %q, want %q", tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name string
