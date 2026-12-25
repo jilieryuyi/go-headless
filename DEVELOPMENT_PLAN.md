@@ -8323,3 +8323,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the focused cancellation tests and the full Go test suite locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 90%. The stale expectation is aligned with the established cancellation contract; runtime validation remains pending.
+
+### Stage 3034 follow-up — Make cancellation body satisfy io.ReadCloser (2026-12-25)
+
+- [x] Fix the test-only `cancelOnEOFReadCloser` helper by implementing `Close() error`, satisfying the `io.ReadCloser` contract required by `http.Response.Body`.
+- [x] Keep the correction local to the existing HTTP loader regression helper; production code is unchanged.
+- [ ] Re-run the focused final-EOF test and full Go suite on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 90%. The compile-time interface mismatch is fixed and committed; runtime validation remains pending.
