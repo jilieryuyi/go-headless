@@ -69,12 +69,52 @@ func (d *Document) hasParsedStylesheet(node *xhtml.Node) bool {
 	return ok
 }
 
+func cloneCSSRules(rules []cssRule) []cssRule {
+	if rules == nil {
+		return nil
+	}
+	cloned := make([]cssRule, len(rules))
+	for i, rule := range rules {
+		cloned[i] = rule
+		cloned[i].selectors = make([]cssSelector, len(rule.selectors))
+		for j, selector := range rule.selectors {
+			clonedSelector := selector
+			clonedSelector.parts = append([]string(nil), selector.parts...)
+			clonedSelector.combinators = append([]byte(nil), selector.combinators...)
+			clonedSelector.namespaces = make(map[string]string, len(selector.namespaces))
+			for prefix, namespace := range selector.namespaces {
+				clonedSelector.namespaces[prefix] = namespace
+			}
+			if selector.defaultNamespace != nil {
+				value := *selector.defaultNamespace
+				clonedSelector.defaultNamespace = &value
+			}
+			cloned[i].selectors[j] = clonedSelector
+		}
+		cloned[i].declarations = make(map[string]cssDeclaration, len(rule.declarations))
+		for property, declaration := range rule.declarations {
+			cloned[i].declarations[property] = declaration
+		}
+		cloned[i].supports = append([]string(nil), rule.supports...)
+		cloned[i].namespaces = make(map[string]string, len(rule.namespaces))
+		for prefix, namespace := range rule.namespaces {
+			cloned[i].namespaces[prefix] = namespace
+		}
+		if rule.defaultNamespace != nil {
+			value := *rule.defaultNamespace
+			cloned[i].defaultNamespace = &value
+		}
+		cloned[i].sourceURL = cloneURL(rule.sourceURL)
+	}
+	return cloned
+}
+
 func (d *Document) setParsedStylesheet(node *xhtml.Node, rules []cssRule, baseURL *url.URL) {
 	if d == nil || node == nil { return }
 	d.resourceMu.Lock()
 	defer d.resourceMu.Unlock()
 	if d.parsedStyleSheets == nil { d.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
-	d.parsedStyleSheets[node] = append([]cssRule(nil), rules...)
+	d.parsedStyleSheets[node] = cloneCSSRules(rules)
 	if baseURL != nil {
 		if d.stylesheetBaseURLs == nil { d.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
 		d.stylesheetBaseURLs[node] = cloneURL(baseURL)
@@ -106,7 +146,7 @@ func (d *Document) stylesheetResourcesSnapshot() (map[*xhtml.Node]string, map[*x
 	if d == nil { return sources, parsed, bases }
 	d.resourceMu.RLock()
 	for node, source := range d.externalStyleSheets { sources[node] = source }
-	for node, rules := range d.parsedStyleSheets { parsed[node] = append([]cssRule(nil), rules...) }
+	for node, rules := range d.parsedStyleSheets { parsed[node] = cloneCSSRules(rules) }
 	for node, base := range d.stylesheetBaseURLs { bases[node] = cloneURL(base) }
 	d.resourceMu.RUnlock()
 	return sources, parsed, bases
