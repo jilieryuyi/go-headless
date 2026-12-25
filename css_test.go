@@ -38,6 +38,12 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 			@media (min-width: 750px) {
 				#target { color: green; }
 			}
+			@media screen and (min-width: 750px) {
+				#target { --same-media-type: yes; }
+			}
+			@media print {
+				#target { --conflicting-media-type: yes; }
+			}
 		}
 		@media (max-width: 600px) {
 			#target { color: blue; }
@@ -70,8 +76,17 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			rules := collectCSSRules(doc, tt.width, tt.height)
-			if got := computeNodeStyle(target, rules)["color"]; got != tt.want {
+			style := computeNodeStyle(target, rules)
+			if got := style["color"]; got != tt.want {
 				t.Errorf("computed color at %dx%d = %q, want %q", tt.width, tt.height, got, tt.want)
+			}
+			if tt.width == 800 {
+				if got := style["--same-media-type"]; got != "yes" {
+					t.Errorf("nested same-media-type condition = %q, want yes", got)
+				}
+				if _, ok := style["--conflicting-media-type"]; ok {
+					t.Error("nested conflicting media types unexpectedly matched")
+				}
 			}
 		})
 	}
