@@ -446,3 +446,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO — SOURCE CONTRACT AUDIT REQUIRED
 
 **Progress:** Stage 3605's runtime microtask exception source-line regression is now user-reported as covered by a passing full-suite run. The remaining source-attribution gap is specifically compile-time syntax-error column semantics for tabs and non-ASCII input. This stage is deliberately limited to establishing and testing the parser's real coordinate convention before changing conversion logic. Keep tests in existing module files; do not create a new test file for this slice. CI results remain excluded.
+
+
+## Stage 3606 progress update — 2026-12-26
+
+- [x] Trace the position path: parser/compiler offsets are UTF-8 byte offsets; js/file.File.Position converts those offsets into source coordinates used by parser/compiler errors and runtime stack positions.
+- [x] Define the exposed source-column convention as 1-based UTF-16 code units. Tabs count as one source unit; supplementary-plane characters count as two. This is not visual tab-stop expansion.
+- [x] Convert byte offsets to UTF-16 columns centrally in js/file/file.go, preserving byte offsets internally for tokenization and parsing.
+- [x] Add focused js/file/file_test.go coverage for ASCII, BMP Unicode, supplementary Unicode, and tabs.
+- [x] Add a Window ErrorEvent regression in the existing javascript_test.go for syntax errors after tabs and Unicode, including original SyntaxError preservation.
+- [ ] Run gofmt, focused source-position/ErrorEvent tests, and go test ./... -json -timeout=300s on this exact main head.
+- The user reported the full suite passing before this increment; that report is not treated as validation of these new changes.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED, LOCAL VALIDATION PENDING
+
+**Progress:** The source-position contract is now explicit and the conversion occurs at the shared file-position boundary, avoiding per-error string parsing or changes to parser byte offsets. Tests are grouped into the existing file and JavaScript test modules. No CI results were consulted. GitHub editing alone does not execute Go tests; do not mark this stage complete until the exact updated head is locally verified.
