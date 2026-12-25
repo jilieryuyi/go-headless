@@ -525,29 +525,34 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		if readyState != "" {
 			s.bridge.readyState = readyState
 		}
-		targetObject := s.bridge.documentTarget
+		eventTarget := s.bridge.documentTarget
 		if target == "window" {
-			targetObject = s.bridge.windowTarget
+			eventTarget = s.bridge.windowTarget
 		} else if target != "document" {
 			return nil, fmt.Errorf("goheadless: unsupported lifecycle event target %q", target)
 		}
-		dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
-		if !ok {
-			return nil, fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
-		}
-		eventTypes := make([]string, 0, 2)
-		if readyState != "" {
-			eventTypes = append(eventTypes, "readystatechange")
-		}
-		if eventType != "" {
-			eventTypes = append(eventTypes, eventType)
-		}
-		for _, name := range eventTypes {
+		dispatchEvent := func(targetObject headlessjs.Value, name string) error {
+			dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
+			if !ok {
+				return fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
+			}
 			event, err := runtime.New(runtime.Get("Event"), runtime.ToValue(name))
 			if err != nil {
+				return err
+			}
+			_, err = dispatch(targetObject, event)
+			return err
+		}
+		// Document.readyState belongs to the Document, so its transition event
+		// must always target document even when the associated lifecycle event
+		// (for example window load) targets the Window.
+		if readyState != "" {
+			if err := dispatchEvent(s.bridge.documentTarget, "readystatechange"); err != nil {
 				return nil, err
 			}
-			if _, err := dispatch(targetObject, event); err != nil {
+		}
+		if eventType != "" {
+			if err := dispatchEvent(eventTarget, eventType); err != nil {
 				return nil, err
 			}
 		}
