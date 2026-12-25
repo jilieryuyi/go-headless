@@ -23548,6 +23548,153 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 
 }
 
+func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch(t *testing.T) {
+	firstStarted := make(chan struct{})
+	firstCanceled := make(chan struct{})
+	replacementStarted := make(chan struct{})
+	externalScriptRequested := make(chan struct{})
+	releaseExternalScript := make(chan struct{})
+	greatGrandchildResponse := make(chan struct{})
+	greatGrandchildStarted := make(chan struct{})
+	greatGrandchildRequestCompleted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/inner":
+			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
+		case "/grandchild":
+			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/ancestor-first":
+			close(firstStarted)
+			<-r.Context().Done()
+			close(firstCanceled)
+		case "/ancestor-replacement":
+			close(replacementStarted)
+			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
+		case "/ancestor-failure.js":
+			close(externalScriptRequested)
+			<-releaseExternalScript
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, err := hijacker.Hijack()
+				if err == nil { _ = conn.Close() }
+			}
+		case "/great-grandchild-slow":
+			close(greatGrandchildStarted)
+			<-greatGrandchildResponse
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived external script transport failure</p></body></html>")
+			close(greatGrandchildRequestCompleted)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	grandchild := inner.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	greatGrandchildren := grandchild.Children()
+	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	greatGrandchild := greatGrandchildren[0]
+
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
+	select {
+	case <-firstStarted:
+	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	}
+	replacementResult := make(chan error, 1)
+	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
+	select {
+	case <-replacementStarted:
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	}
+	select {
+	case <-externalScriptRequested:
+	case <-time.After(2 * time.Second): t.Fatal("replacement parser-blocking script was not requested")
+	}
+	select {
+	case <-firstCanceled:
+	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	}
+	select {
+	case err := <-firstResult:
+		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
+	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+	}
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild did not retain its committed Document and Runtime")
+	}
+	ownerDone := committedSession.owner.done
+	greatResult := make(chan error, 1)
+	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	select {
+	case <-greatGrandchildStarted:
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
+}
+	close(releaseExternalScript)
+	select {
+	case err := <-replacementResult:
+		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after external script transport failure") }
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script failure")
+	}
+
+	select {
+	case <-greatGrandchildRequestCompleted:
+		t.Fatal("great-grandchild response completed before it was released")
+	default:
+	}
+	close(greatGrandchildResponse)
+	select {
+	case err := <-greatResult:
+		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor script failure: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor script failure")
+	}
+	select {
+	case <-greatGrandchildRequestCompleted:
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild request did not complete")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	}
+	newSession := greatGrandchild.parserSession
+	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild navigation did not install a replacement Runtime")
+	}
+	select {
+	case <-newSession.owner.done:
+		t.Fatal("great-grandchild replacement Runtime was unexpectedly retired")
+	default:
+	}
+	if greatGrandchild.IsDetached() || greatGrandchild.Parent() != grandchild {
+		t.Fatal("script-failed ancestor replacement detached the great-grandchild Frame")
+	}
+	if greatGrandchild.Document() == committedDocument || greatGrandchild.URL() == committedURL {
+		t.Fatal("great-grandchild navigation did not publish its new committed Document/URL")
+	}
+	if outer.URL() != server.URL+"/outer" {
+		t.Fatalf("outer URL = %q, want previously committed URL", outer.URL())
+	}
+	if len(outer.Children()) != 1 || outer.Children()[0] != inner {
+		t.Fatal("failed ancestor replacement changed the committed descendant Frame tree")
+	}
+
+}
+
 
 func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
