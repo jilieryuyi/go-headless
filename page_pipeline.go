@@ -308,6 +308,14 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 				results[i].err = errResourceFetcherEmptyResponse
 			}
 		}
+		// A fetcher may return a late response even after its context is canceled.
+		// Do not expose any batch result once cancellation wins the completion race.
+		if err := ctx.Err(); err != nil {
+			for i := range results {
+				results[i].response = nil
+				results[i].err = err
+			}
+		}
 		return results
 	}
 
@@ -348,9 +356,8 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 
 	if err := ctx.Err(); err != nil {
 		for i := range results {
-			if results[i].response == nil && results[i].err == nil {
-				results[i].err = err
-			}
+			results[i].response = nil
+			results[i].err = err
 		}
 	}
 	return results
