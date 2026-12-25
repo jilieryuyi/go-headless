@@ -23435,10 +23435,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the cleanup reentrant request returns the request context's `context.Canceled`, without executing its callback.
 - [x] Verify cleanup executes exactly once and Close waits for owner shutdown.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+- [x] Run `go test ./... -json -timeout=300s` after the regression commit; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence` to the existing `page_test.go` in commit `0e3a171`. Unlike Stage 3507's already-expired context, this regression cancels the request context only after parent-cancellation cleanup has started and a concurrent explicit Close has published shutdown. It then releases cleanup to re-enter the owner and asserts request cancellation precedence, no callback execution, exactly-once cleanup, and Close waiting for shutdown. Focused repetition and the full local Go suite remain outstanding. No CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence` to the existing `page_test.go` in commit `0e3a171`. Unlike Stage 3507's already-expired context, this regression cancels the request context only after parent-cancellation cleanup has started and a concurrent explicit Close has published shutdown. It then releases cleanup to re-enter the owner and asserts request cancellation precedence, no callback execution, exactly-once cleanup, and Close waiting for shutdown. Focused repetition and the full local Go suite remain outstanding. No CI result is used.
+The user confirms `go test ./... -json -timeout=300s` passes after the regression commit. The focused 100-run repetition remains outstanding; CI results are excluded.
 
 **Acceptance:** Request-context cancellation that occurs during blocked parent-cancellation cleanup must remain the error returned by a later cleanup reentrant request, even after explicit Close publishes shutdown. The callback must not execute, cleanup must run once, Close must wait for owner completion, and focused repetition plus the full local Go suite must pass. CI results are excluded.
