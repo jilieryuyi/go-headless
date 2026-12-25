@@ -31967,6 +31967,27 @@ func TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers(t *testing.T) {
 	}
 }
 
+func TestCloneCSSRulesCopiesSourceURL(t *testing.T) {
+	sourceURL := &url.URL{
+		Scheme:   "https",
+		Host:     "example.test",
+		Path:     "/styles/main.css",
+		RawQuery: "theme=dark",
+	}
+	cloned := cloneCSSRules([]cssRule{{sourceURL: sourceURL}})
+	if cloned[0].sourceURL == nil || cloned[0].sourceURL == sourceURL {
+		t.Fatal("cloneCSSRules did not create an independent source URL")
+	}
+	if !reflect.DeepEqual(cloned[0].sourceURL, sourceURL) {
+		t.Fatalf("cloned source URL = %#v, want %#v", cloned[0].sourceURL, sourceURL)
+	}
+	cloned[0].sourceURL.Path = "/styles/changed.css"
+	cloned[0].sourceURL.RawQuery = "theme=light"
+	if sourceURL.Path != "/styles/main.css" || sourceURL.RawQuery != "theme=dark" {
+		t.Fatalf("mutating cloned source URL changed original: %#v", sourceURL)
+	}
+}
+
 func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style id="sheet"></style></head><body></body></html>`))
 	if err != nil {
