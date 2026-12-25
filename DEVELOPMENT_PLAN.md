@@ -7710,9 +7710,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2976 — Preserve committed great-grandchild Runtime when an ancestor candidate fails at transport (2026-12-25)
 
-- [ ] Add `TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; keep all related Frame navigation regressions together and do not add a new test file.
-- [ ] Build a four-level Frame tree, hold an ancestor candidate request open, let the great-grandchild commit a fresh Document and Runtime, then fail the ancestor candidate by terminating its response connection.
-- [ ] Assert the transport failure leaves all four Frames attached with unchanged parent links and committed ancestor snapshots, and preserves the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`; ignore all CI results.
+- [x] Add `TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; keep all related Frame navigation regressions together and do not add a new test file.
+- [x] Build a four-level Frame tree, hold an ancestor candidate request open, let the great-grandchild commit a fresh Document and Runtime, then fail the ancestor candidate by terminating its response connection.
+- [x] Assert the transport failure leaves all four Frames attached with unchanged parent links and committed ancestor snapshots, and preserves the great-grandchild's committed Document, URL, parser session, and Runtime owner.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the updated `main`. Ignore all CI results.
+
+**Progress:** 100%. The user reports the complete local Go test suite passes on the updated `main`, including the four-level ancestor transport-failure regression. This status is based only on the user's explicit test result; CI results are ignored.
+
+**Test commits:** `c3627d2cbe165d6a2f0772c3e8210e603cc609d4` (regression), `0b0d004ec168e828ee60cd4c05ea27f57dd3e126` (test result channel naming).
+
+
+## Stage 2977 — Preserve committed great-grandchild Runtime across superseded ancestor candidates (2026-12-25)
+
+- [ ] Add `TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime` beside the existing superseded/canceled ancestor navigation regressions in `page_test.go`; do not create a new test file.
+- [ ] Start an ancestor candidate, supersede it with a replacement candidate, then let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
+- [ ] Cancel the replacement candidate and assert both ancestor candidates retire while all four committed Frame snapshots, parent links, great-grandchild Document/URL, parser session, Runtime owner, and cancellation state remain intact.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
 **Progress:** 0%. Planned; implementation and validation have not started.
