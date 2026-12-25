@@ -21420,8 +21420,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue four new rejections from one fallback callback, then cancel a middle entry followed by the head of the remaining queue.
 - [x] Verify the surviving entries retain FIFO order and removed slots in the pending-order backing array are cleared.
 - [x] Verify the next flush dispatches only the surviving entries, exactly once.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `03a5bd5`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing commit `03a5bd5`.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 80%. Commit `03a5bd5` covers repeated in-place queue compaction, including cancellation of a middle item followed by the head, and checks that removed Promise references are cleared from the backing array. Local validation on this exact revision remains outstanding.
+**Progress:** 90%. Commit `03a5bd5` covers repeated in-place queue compaction, including cancellation of a middle item followed by the head, and checks that removed Promise references are cleared from the backing array. The user reports the full local suite passes on this revision; focused repetition remains outstanding. This is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** Repeated handling of fallback-queued rejections preserves survivor order, clears removed references, and produces no canceled notifications or duplicates; focused repeated and full local test suites pass.
+
+## Stage 3360 — Bound pending Promise rejection storage and verify capacity recovery
+
+- [x] Add `TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity` to the existing `javascript_test.go`.
+- [x] Verify pending rejection records and FIFO order stop at `maxReportedMicrotaskErrors`.
+- [x] Verify overflow increments the dropped-event counter exactly once and duplicate pending notifications do not consume capacity.
+- [x] Verify handling the oldest pending Promise releases a slot and a later rejection enters at the FIFO tail without reordering survivors.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
+
+**Progress:** 50%. Commit `c5c4bfc` adds the capacity-boundary regression in the existing module test file; no production code or new test file was added. The user's reported full-suite pass preceded this new test, so it does not validate Stage 3360. A local checkout is not available in this execution environment; validation of the new regression remains pending.
+
+**Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order is preserved. The focused repeated test and full local Go test suite pass.
