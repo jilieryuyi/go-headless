@@ -16166,3 +16166,73 @@ func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
 		t.Fatalf("nil certificate collections changed during clone: %#v", cloned)
 	}
 }
+
+
+func TestCloneCertificateSnapshotPreservesEmptyByteCollections(t *testing.T) {
+	certificate := &x509.Certificate{
+		Raw:                     []byte{},
+		RawTBSCertificate:       []byte{},
+		RawSubjectPublicKeyInfo: []byte{},
+		RawSubject:              []byte{},
+		RawIssuer:               []byte{},
+		Signature:               []byte{},
+		SubjectKeyId:            []byte{},
+		AuthorityKeyId:          []byte{},
+		Extensions: []pkix.Extension{{
+			Id:    asn1.ObjectIdentifier{},
+			Value: []byte{},
+		}},
+		ExtraExtensions: []pkix.Extension{{
+			Id:    asn1.ObjectIdentifier{},
+			Value: []byte{},
+		}},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	for name, value := range map[string][]byte{
+		"Raw":                     cloned.Raw,
+		"RawTBSCertificate":       cloned.RawTBSCertificate,
+		"RawSubjectPublicKeyInfo": cloned.RawSubjectPublicKeyInfo,
+		"RawSubject":              cloned.RawSubject,
+		"RawIssuer":               cloned.RawIssuer,
+		"Signature":               cloned.Signature,
+		"SubjectKeyId":            cloned.SubjectKeyId,
+		"AuthorityKeyId":          cloned.AuthorityKeyId,
+		"Extensions[0].Value":     cloned.Extensions[0].Value,
+		"ExtraExtensions[0].Value": cloned.ExtraExtensions[0].Value,
+	} {
+		if value == nil || len(value) != 0 {
+			t.Errorf("%s = %#v, want non-nil empty byte slice", name, value)
+		}
+	}
+	if cloned.Extensions[0].Id == nil || len(cloned.Extensions[0].Id) != 0 {
+		t.Errorf("Extensions[0].Id = %#v, want non-nil empty OID", cloned.Extensions[0].Id)
+	}
+	if cloned.ExtraExtensions[0].Id == nil || len(cloned.ExtraExtensions[0].Id) != 0 {
+		t.Errorf("ExtraExtensions[0].Id = %#v, want non-nil empty OID", cloned.ExtraExtensions[0].Id)
+	}
+
+	certificate.Raw = nil
+	certificate.RawTBSCertificate = nil
+	certificate.RawSubjectPublicKeyInfo = nil
+	certificate.RawSubject = nil
+	certificate.RawIssuer = nil
+	certificate.Signature = nil
+	certificate.SubjectKeyId = nil
+	certificate.AuthorityKeyId = nil
+	certificate.Extensions[0].Value = nil
+	certificate.ExtraExtensions[0].Value = nil
+	certificate.Extensions[0].Id = nil
+	certificate.ExtraExtensions[0].Id = nil
+	cloned = cloneCertificateSnapshot(certificate)
+	if cloned.Raw != nil || cloned.RawTBSCertificate != nil ||
+		cloned.RawSubjectPublicKeyInfo != nil || cloned.RawSubject != nil ||
+		cloned.RawIssuer != nil || cloned.Signature != nil ||
+		cloned.SubjectKeyId != nil || cloned.AuthorityKeyId != nil ||
+		cloned.Extensions[0].Value != nil || cloned.ExtraExtensions[0].Value != nil ||
+		cloned.Extensions[0].Id != nil || cloned.ExtraExtensions[0].Id != nil {
+		t.Fatalf("nil certificate byte collections changed during clone: %#v", cloned)
+	}
+}
