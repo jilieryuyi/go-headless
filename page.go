@@ -2314,6 +2314,25 @@ func (p *Page) Stop() bool {
 	return true
 }
 
+// Reload navigates to the currently committed final URL using a fresh navigation candidate.
+// The existing committed page remains active unless the reload candidate commits successfully.
+func (p *Page) Reload(ctx context.Context) error {
+	if p == nil {
+		return errors.New("goheadless: page is not initialized")
+	}
+	if ctx == nil {
+		return errors.New("goheadless: context must not be nil")
+	}
+	p.jsMu.Lock()
+	if p.current == nil {
+		p.jsMu.Unlock()
+		return errors.New("goheadless: page has no committed URL to reload")
+	}
+	rawURL := p.current.String()
+	p.jsMu.Unlock()
+	return p.Navigate(ctx, rawURL)
+}
+
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
