@@ -1264,3 +1264,41 @@ func TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch verifies async work queued during a detached Promise batch runs
+// after that batch completes, before any later Promise batch is started.
+func TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-first")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+			runtime.enqueuePromiseJob(func() {
+				order = append(order, "promise-from-async")
+			})
+		})
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-tail")
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"promise-first",
+		"promise-tail",
+		"async-from-promise",
+		"promise-from-async",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+}
