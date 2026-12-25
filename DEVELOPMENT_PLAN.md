@@ -23096,3 +23096,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Extended `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain` so the second pending discard callback also blocks. The test now proves that a panic in the first discard does not merely allow the next callback to start: all concurrent explicit Close callers must continue waiting until that final callback returns and owner shutdown completes. The change is committed to `main` as `170a6f4`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** After the first discard callback panics, the second callback still executes; every concurrent explicit Close caller remains blocked until the second callback is released and the owner terminates; cleanup executes exactly once; the focused regression is stable under 100 repetitions; and the full local suite passes. CI results are excluded.
+
+
+## Stage 3488 — Keep explicit Close callers blocked through discard panic recovery
+
+- [x] Extend the explicit-close discard-panic regression in the existing `page_test.go` Runtime owner lifecycle group.
+- [x] Make the first pending discard panic and block the next discard callback.
+- [x] Start two concurrent explicit Close callers and verify neither returns while the post-panic callback remains blocked.
+- [x] Release the blocked callback and verify the final queued discard still runs in FIFO order before both Close callers return.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Strengthened `TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic` to cover the explicit-stop path with two concurrent Close callers. The first discard panics, the second callback blocks, and the test asserts neither Close caller returns until that callback is released; the final callback must then run before both callers return. This complements Stage 3487's parent-cancellation path and checks that panic recovery does not weaken the explicit Close wait guarantee. Test change committed as `53a01e3`. The latest test change has not yet been run locally; no CI result is used.
+
+**Acceptance:** Explicit Close continues draining in FIFO order after a discard panic; concurrent Close callers remain blocked until every pending discard callback returns and owner shutdown completes; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
