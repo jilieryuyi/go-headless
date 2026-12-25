@@ -22871,10 +22871,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Attempt `enqueueNextHostCompletion` from inside the cleanup handler.
 - [x] Assert the attempt returns `errPageRuntimeOwnerClosed` promptly and cleanup runs exactly once.
 - [x] Verify the owner reaches completion and subsequent publication remains rejected.
+- [x] Run the focused regression and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the cleanup reentrancy regression. This user-reported local validation covers prompt closed-sentinel rejection, exactly-once cleanup, and post-cleanup publication rejection. No CI result is used.
+
+**Acceptance:** Cleanup callbacks cannot publish work into a shutting-down owner, and reentrant publication rejection does not deadlock or cause duplicate cleanup.
+
+---
+
+## Stage 3475 — Reject completion publication during parent-cancellation cleanup
+
+- [x] Add a regression in the existing `page_test.go` lifecycle group using a cancelable parent context.
+- [x] Cancel the parent and attempt completion publication from the cleanup handler.
+- [x] Assert publication is rejected with `errPageRuntimeOwnerClosed` and no queued completion is discarded later.
+- [x] Update the publication gate to treat an already-canceled owner context as closed while holding the completion mutex.
 - [ ] Run the focused regression and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Added coverage for the cleanup callback boundary: explicit shutdown has already closed the stop signal, so completion publication attempted reentrantly by cleanup must fail immediately rather than be accepted into a queue that is about to be drained. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`; no CI result is used.
+**Progress:** 85%. Inspection found that explicit close rejects publication during cleanup because the stop signal is already closed, but parent-context cancellation enters cleanup before the completion queue is marked closed. The publication gate did not check the owner context, allowing a cleanup callback to enqueue work that would immediately be drained. Added a regression and a context-cancellation guard; validation is pending user confirmation. Changes remain in the existing `runtime_owner.go` and `page_test.go`.
 
-**Acceptance:** Cleanup callbacks cannot publish work into a shutting-down owner, and reentrant publication rejection does not deadlock or cause duplicate cleanup.
+**Acceptance:** Once the parent context is canceled, cleanup callbacks cannot publish new completions, and rejected work does not enter the queue or trigger a later discard callback.

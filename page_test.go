@@ -14402,6 +14402,56 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	owner.close()
 }
 
+func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	cleanupResult := make(chan error, 1)
+	var discardCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		357,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupResult <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 357,
+				kind:       "published-after-parent-cancel",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+				discard:    func(error) { discardCalls.Add(1) },
+			})
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancel()
+	select {
+	case publishErr := <-cleanupResult:
+		if !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("cleanup publication error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", publishErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("parent-cancellation cleanup did not attempt completion publication")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after parent cancellation")
+	}
+	if got := discardCalls.Load(); got != 0 {
+		t.Fatalf("discard callback count = %d, want 0 for rejected publication", got)
+	}
+	if publishErr := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 357,
+		kind:       "after-parent-cancel",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("publication after parent cancellation error = %v, want closed sentinel", publishErr)
+	}
+}
+
 func TestPageRuntimeOwnerCleanupCannotReenterCompletionPublication(t *testing.T) {
 	var cleanupCalls atomic.Int32
 	cleanupResult := make(chan error, 1)

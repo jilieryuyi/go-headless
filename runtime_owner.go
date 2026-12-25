@@ -400,7 +400,7 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 	// completion that would otherwise fail its shape or generation checks.
 	// Serialize validation, ID allocation, enqueue, and shutdown draining.
 	o.completionMu.Lock()
-	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) {
+	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) || (o.ctx != nil && o.ctx.Err() != nil) {
 		o.completionMu.Unlock()
 		return errPageRuntimeOwnerClosed
 	}
