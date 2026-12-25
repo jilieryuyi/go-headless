@@ -7219,7 +7219,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	mu.Lock()
 	got := append([]string(nil), executed...)
 	mu.Unlock()
-	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
+	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
 	if !reflect.DeepEqual(got, want) { t.Fatalf("script execution order = %#v, want %#v", got, want) }
 	owner := candidate.runtimeOwner
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
