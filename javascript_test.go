@@ -2006,3 +2006,68 @@ func TestBrowserEventLoopPreservesTaskTurnsAndMicrotaskQuiescence(t *testing.T) 
 		t.Fatalf("final event-loop order = %v, want %v", order, want)
 	}
 }
+
+
+// Stage 3369: a canceled context must prevent Runtime jobs from starting,
+// and cancellation during a microtask must preserve the unexecuted queue.
+func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing.T) {
+	t.Run("already canceled", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var runtimeJobs, microtasks int
+		loop.runRuntimeJobs = func() { runtimeJobs++ }
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			microtasks++
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue microtask: %v", err)
+		}
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		err := loop.performMicrotaskCheckpoint(ctx)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("checkpoint error = %v, want context.Canceled", err)
+		}
+		if runtimeJobs != 0 || microtasks != 0 {
+			t.Fatalf("callbacks after pre-cancellation: Runtime jobs=%d microtasks=%d, want 0 and 0", runtimeJobs, microtasks)
+		}
+		if len(loop.microtasks) != 1 {
+			t.Fatalf("pending microtasks = %d, want 1 preserved callback", len(loop.microtasks))
+		}
+	})
+
+	t.Run("canceled by running microtask", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		var runtimeJobs, firstCalls, secondCalls int
+		loop.runRuntimeJobs = func() { runtimeJobs++ }
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			firstCalls++
+			cancel()
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue first microtask: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			secondCalls++
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue second microtask: %v", err)
+		}
+
+		err := loop.performMicrotaskCheckpoint(ctx)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("checkpoint error = %v, want context.Canceled", err)
+		}
+		if firstCalls != 1 || secondCalls != 0 {
+			t.Fatalf("microtask calls = (%d, %d), want (1, 0)", firstCalls, secondCalls)
+		}
+		if runtimeJobs != 1 {
+			t.Fatalf("Runtime job callbacks = %d, want only the initial callback", runtimeJobs)
+		}
+		if len(loop.microtasks) != 1 {
+			t.Fatalf("pending microtasks = %d, want 1 preserved callback", len(loop.microtasks))
+		}
+	})
+}
