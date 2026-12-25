@@ -19388,10 +19388,23 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a synthetic certificate fixture containing nil and non-nil empty nested extension OIDs, policy OIDs, IP addresses, URI pointers, and IP network fields.
 - [x] Add `TestCloneCertificateSnapshotPreservesNilNestedCertificateValues` to the existing `page_pipeline_test.go` module test file; verify nil/empty distinctions, nil entries, and mutable backing-storage detachment.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Test commit: `2306ac2`. The regression exercises the synthetic fallback path, including nil elements inside non-nil collections and nil versus empty byte/OID/IP/mask values. Validation is pending; the user's preceding passing run predates this test.
+**Status:** COMPLETED (100%). Test commit: `2306ac2`. The regression exercises the synthetic fallback path, including nil elements inside non-nil collections and nil versus empty byte/OID/IP/mask values. The user confirms the complete local suite passes on the updated `main` checkout.
 
 **Acceptance:** Synthetic certificate snapshots preserve nil entries and nil-versus-empty nested values without panics or mutable backing-storage aliases.
+
+---
+
+## Stage 3202 — Deep-clone Go 1.23 x509 policy OIDs in synthetic certificate snapshots
+
+- [x] Audit the Go 1.23 `x509.Certificate` fields beyond the legacy `PolicyIdentifiers` representation; identify `Policies []x509.OID` as a separately stored DER-backed OID collection.
+- [x] Deep-clone each non-zero policy OID by reparsing its canonical string, preserving nil and empty policy slices and zero-value OIDs.
+- [x] Add `TestCloneCertificateSnapshotDetachesGoX509Policies` covering ordinary and large policy OIDs and caller-owned DER mutation.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Production commits: `fde4a2b`, `ecd6865`; regression commit: `0697eb5`. The audit found that the synthetic fallback copied the newly introduced `Policies` slice only as part of the certificate struct assignment, leaving each `x509.OID`'s private DER byte slice aliased. The clone now reparses canonical OID strings into independent values. Validation is pending; the user's preceding passing run predates this production fix and test.
+
+**Acceptance:** Synthetic certificate snapshots retain all Go 1.23 policy OID values, including large components, without sharing the OID DER storage with the source certificate.
 
 
