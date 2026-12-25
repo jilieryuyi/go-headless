@@ -7047,8 +7047,8 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 			deferCommitted = true
 		}
 		if strings.HasPrefix(path, "/async-") {
-			if path == "/async-4.js" {
-				t.Fatal("fourth async resource committed despite aggregate budget exhaustion")
+			if path != "/async-1.js" && path != "/async-2.js" && path != "/async-3.js" && path != "/async-4.js" {
+				t.Fatalf("unexpected async resource committed: %q", path)
 			}
 			if committedAsync[path] {
 				t.Fatalf("async resource %q committed more than once", path)
@@ -7057,10 +7057,8 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 		}
 		committedBytes += len(resource.Body)
 	}
-	for _, path := range []string{"/async-1.js", "/async-2.js", "/async-3.js"} {
-		if !committedAsync[path] {
-			t.Fatalf("expected async resource %q was not committed; committed set = %v", path, committedAsync)
-		}
+	if len(committedAsync) != 3 {
+		t.Fatalf("committed async resources = %d (%v), want exactly three of four concurrent requests", len(committedAsync), committedAsync)
 	}
 	if !deferCommitted {
 		t.Fatal("fast required defer resource was not committed before slower async siblings")
