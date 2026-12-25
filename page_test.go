@@ -42614,6 +42614,15 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		{name: "child", owner: child.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 		{name: "grandchild", owner: grandchild.parserSession.owner, started: make(chan struct{}), release: make(chan struct{}), busyResult: make(chan error, 1), discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 	}
+	var releaseOnce sync.Once
+	releaseOwners := func() {
+		releaseOnce.Do(func() {
+			for _, item := range pending {
+				close(item.release)
+			}
+		})
+	}
+	defer releaseOwners()
 	// Hold both owner loops inside interruptible-by-test host callbacks so the
 	// queued completions cannot race ahead and apply before Page.Close starts.
 	for _, item := range pending {
@@ -42665,9 +42674,7 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 			time.Sleep(time.Millisecond)
 		}
 	}
-	for _, item := range pending {
-		close(item.release)
-	}
+	releaseOwners()
 	if err := <-closeStarted; err != nil {
 		t.Fatalf("Page.Close: %v", err)
 	}
