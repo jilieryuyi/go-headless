@@ -22314,12 +22314,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3434 — Audit Runtime RunJobs reentrancy and owner-goroutine contract
 
-- [ ] Trace every production call site of `RunJobs` and determine whether nested invocation can occur on the Runtime owner goroutine.
-- [ ] Inspect async-completion and Promise-job callbacks for paths that can re-enter `RunJobs`, including host callbacks and panic recovery.
-- [ ] Establish the intended behavior for a reentrant drain from an executing job; compare it with the documented owner-goroutine requirement and existing async-before-Promise/FIFO guarantees.
-- [ ] Add a regression to `js/runtime_ownership_test.go` only if a reachable contract ambiguity or ordering defect is demonstrated; avoid a test-only production hook.
-- [ ] Run focused Runtime job-queue tests and the full local Go test suite after any code/test change.
+- [x] Inspect the public contract and production call sites. `RunJobs` is an owner-goroutine API and is not called internally by production packages, but host-provided async and Promise callbacks can call it reentrantly.
+- [x] Reproduce the ordering hazard by tracing detached async and Promise batches: a nested drain could observe newly queued work while the outer batch tail remained detached, allowing the new work to overtake that tail.
+- [x] Add an owner-goroutine-only reentrancy guard. Nested `RunJobs` calls now return immediately; the outer drain processes newly queued work after finishing its current detached batch.
+- [x] Document the reentrant-call behavior on `Runtime.RunJobs`.
+- [x] Add `TestRuntimeRunJobsReentrantAsyncDrainPreservesDetachedBatch` and `TestRuntimeRunJobsReentrantPromiseDrainPreservesDetachedBatch` to the existing `js/runtime_ownership_test.go`.
+- [ ] Run the focused reentrant/job-queue regressions and `go test ./... -json -timeout=300s` against these new commits. The user's passing report predates this change set; do not mark validation complete until the updated revision is tested.
 
-**Progress:** 0%. This audit follows completion of notifier clear/re-registration panic coverage. The immediate goal is to determine whether nested owner-side drains can violate detached-batch ordering or whether existing call sites already prevent reentrancy.
+**Progress:** 80%. Commits `e6e21f9` and `d31ffef` add the owner-only guard and defer nested drains to the outer invocation; `9385a42` adds async- and Promise-batch FIFO regressions; `b7bbf8b` documents the contract. The two new tests assert that the detached batch tail completes before reentrant async/Promise work. Updated-revision local validation remains pending.
 
-**Acceptance:** Reentrant `RunJobs` behavior is explicitly understood and covered where externally reachable; no speculative synchronization or behavior change is introduced.
+**Acceptance:** Reentrant `RunJobs` calls cannot bypass detached FIFO batches or violate async-before-Promise phase ordering; nested calls defer work to the active outer drain, and panic unwinding always releases the guard.
