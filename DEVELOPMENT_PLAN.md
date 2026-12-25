@@ -7871,3 +7871,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The observer callback now has a guaranteed test-cleanup release path even when an earlier assertion fails. This removes a concrete teardown deadlock hazard but does not establish the root cause of the reported full-suite timeout.
 
 **Implementation commit:** `d88a33dc22527f036fc424bd84657f6726c30fa4`.
+
+## Stage 2992 — Establish a committed great-grandchild Runtime before superseding-ancestor failure regressions (2026-12-25)
+
+- [x] Trace the three reported failures to their common setup: each test created the great-grandchild Frame from an iframe but never navigated it, then incorrectly asserted that its initial inherited/blank state already had a parser Runtime owner and cancellation handle.
+- [x] Add a stable baseline response and explicitly navigate the great-grandchild to it before starting the competing ancestor and descendant navigations in all three affected regressions.
+- [ ] Run the three focused regressions and the full `go test ./... -json -timeout=300s` suite locally; runtime validation remains pending. Ignore all CI results.
+
+**Progress:** 80%. The tests now establish the committed Document and live Runtime that their assertions intend to preserve or replace. This corrects a test-fixture precondition, not a production navigation change; validation is pending.
+
+**Implementation commit:** `f3b907d43549b292ea54eb59195749b5397f099e`.
