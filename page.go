@@ -1554,7 +1554,7 @@ func executeChildFrameParserScripts(
 		source := script.code
 		if script.src != "" {
 			parsed, _ := url.Parse(script.src)
-			remaining := int64(maxTotalScriptBytes-session.totalBytes) - int64(asyncBudget.Used())
+			remaining := int64(maxTotalScriptBytes-session.totalBytes) - (asyncBudget.Used() - int64(asyncCommittedBytes))
 			if remaining <= 0 {
 				return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 			}
@@ -1615,7 +1615,7 @@ func executeChildFrameParserScripts(
 			return resources, err
 		}
 		parsed, _ := url.Parse(script.src)
-		remaining := int64(maxTotalScriptBytes-session.totalBytes) - asyncBudget.Used() - int64(asyncCommittedBytes)
+		remaining := int64(maxTotalScriptBytes-session.totalBytes) - (asyncBudget.Used() - int64(asyncCommittedBytes))
 		if remaining <= 0 {
 			return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 		}
@@ -1671,7 +1671,7 @@ func executeChildFrameParserScripts(
 			}
 		}
 		{
-			pending := int64(asyncBudget.Used() - asyncCommittedBytes)
+			pending := asyncBudget.Used() - int64(asyncCommittedBytes)
 			if pending < 0 { pending = 0 }
 			if int64(session.totalBytes)+pending+int64(len(fetched.resource.Body)) > int64(maxTotalScriptBytes) {
 				closeResourceResponseBody(fetched.resource)
