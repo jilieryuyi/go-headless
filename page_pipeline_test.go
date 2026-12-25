@@ -187,6 +187,24 @@ func (body *closeTrackingResourceBody) Close() error {
 	return nil
 }
 
+func TestCloseResourceFetchResultsReleasesUnclaimedResponses(t *testing.T) {
+	body := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
+	results := []resourceFetchResult{
+		{response: &ResourceResponse{Response: &http.Response{Body: body}}},
+		{err: errors.New("fetch failed")},
+	}
+	closeResourceFetchResults(results)
+	if body.closeCalls != 1 {
+		t.Errorf("unclaimed response Body Close calls = %d, want 1", body.closeCalls)
+	}
+	if results[0].response != nil {
+		t.Errorf("unclaimed response remains reachable after cleanup: %#v", results[0].response)
+	}
+	if results[1].err == nil {
+		t.Error("cleanup unexpectedly changed the fetch error")
+	}
+}
+
 func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) {
 	uncommittedBody := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
 	uncommitted := &navigationCandidate{
