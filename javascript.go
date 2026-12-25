@@ -293,31 +293,36 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	pendingRemaining := pendingOrder
 	var handledRemaining []browserPromiseRejection
 	defer func() {
-		l.flushingPromiseRejections = false
-		if recovered := recover(); recovered != nil {
+		recovered := recover()
+		if recovered != nil && !l.closed {
 			// The current notification is consumed before invoking host code.
-			// Copy the unprocessed tail so clearing the detached batch below
-			// cannot erase the restored queue through a shared backing array.
-			if !l.closed {
-				if len(pendingRemaining) > 0 {
-					restored := make([]*headlessjs.Promise, 0, len(pendingRemaining)+len(l.pendingPromiseRejectionOrder))
-					restored = append(restored, pendingRemaining...)
-					restored = append(restored, l.pendingPromiseRejectionOrder...)
-					l.pendingPromiseRejectionOrder = restored
-				}
-				if len(handledRemaining) > 0 {
-					restored := make([]browserPromiseRejection, 0, len(handledRemaining)+len(l.pendingHandledPromiseRejections))
-					restored = append(restored, handledRemaining...)
-					restored = append(restored, l.pendingHandledPromiseRejections...)
-					l.pendingHandledPromiseRejections = restored
-				}
+			// Copy the unprocessed tails before clearing the detached backing
+			// arrays, because the restored queues must own independent storage.
+			if len(pendingRemaining) > 0 {
+				restored := make([]*headlessjs.Promise, 0, len(pendingRemaining)+len(l.pendingPromiseRejectionOrder))
+				restored = append(restored, pendingRemaining...)
+				restored = append(restored, l.pendingPromiseRejectionOrder...)
+				l.pendingPromiseRejectionOrder = restored
 			}
-			for i := range pendingOrder {
-				pendingOrder[i] = nil
+			if len(handledRemaining) > 0 {
+				restored := make([]browserPromiseRejection, 0, len(handledRemaining)+len(l.pendingHandledPromiseRejections))
+				restored = append(restored, handledRemaining...)
+				restored = append(restored, l.pendingHandledPromiseRejections...)
+				l.pendingHandledPromiseRejections = restored
 			}
-			for i := range handledQueue {
-				handledQueue[i] = browserPromiseRejection{}
-			}
+		}
+		// close() cannot reach batches detached into these local slices.
+		// Clear the complete backing arrays on every exit, including normal
+		// completion and reentrant shutdown, so consumed entries are released
+		// along with the unprocessed tail.
+		for i := range pendingOrder {
+			pendingOrder[i] = nil
+		}
+		for i := range handledQueue {
+			handledQueue[i] = browserPromiseRejection{}
+		}
+		l.flushingPromiseRejections = false
+		if recovered != nil {
 			panic(recovered)
 		}
 	}()
@@ -328,8 +333,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		pendingRemaining = pendingRemaining[1:]
 		// Dispatch can synchronously retire this Runtime. Do not repopulate
 		// diagnostics or dispatch further notifications after close cleared
-		// the event loop's retained state. This queue is detached from the
-		// EventLoop, so clear its backing array explicitly on early shutdown.
+		// the event loop's retained state.
 		if l.closed {
 			for j := range pendingRemaining {
 				pendingRemaining[j] = nil
@@ -399,7 +403,6 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		}
 	}
 }
-
 func (l *browserEventLoop) runNextTask(ctx context.Context) (bool, error) {
 	if l == nil { return false, fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return false, fmt.Errorf("goheadless: nil browser event-loop context") }
