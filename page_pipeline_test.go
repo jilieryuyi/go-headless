@@ -6579,6 +6579,78 @@ func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing
 	if len(candidate.scripts) != 0 { t.Fatalf("failed response created script executions: %d", len(candidate.scripts)) }
 }
 
+func TestFetchScriptResourceRejectsCanceledContextBeforeFetcherCall(t *testing.T) {
+	resourceURL, err := url.Parse("https://example.test/already-canceled.js")
+	if err != nil { t.Fatal(err) }
+	fetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	budget := NewResourceBudget(64)
+
+	fetched, fetchErr := fetchScriptResourceWithHost(ctx, fetcher, 64, resourceURL, budget, 64)
+	if fetched != nil { t.Fatalf("fetched resource = %#v, want nil", fetched) }
+	if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("resource fetcher was invoked after context cancellation")
+	default:
+	}
+	fetcher.mu.Lock()
+	started := append([]string(nil), fetcher.fetchStartedPaths...)
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if len(started) != 0 || active != 0 {
+		t.Fatalf("fetcher activity after pre-cancellation = paths %v, active %d; want no work", started, active)
+	}
+	if got := budget.Used(); got != 0 { t.Fatalf("budget used = %d, want 0", got) }
+}
+
+func TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation(t *testing.T) {
+	resourceURL, err := url.Parse("https://example.test/late-success.js")
+	if err != nil { t.Fatal(err) }
+	release := make(chan struct{})
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: release,
+		ignoreCancellation: map[string]bool{resourceURL.Path: true},
+		bodies: map[string][]byte{resourceURL.Path: []byte("late-script")},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	budget := NewResourceBudget(64)
+	type fetchResult struct {
+		fetched *fetchedScriptResource
+		err error
+	}
+	resultCh := make(chan fetchResult, 1)
+	go func() {
+		fetched, fetchErr := fetchScriptResourceWithHost(ctx, fetcher, 64, resourceURL, budget, 64)
+		resultCh <- fetchResult{fetched: fetched, err: fetchErr}
+	}()
+	select {
+	case <-fetcher.fetchStarted:
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("resource fetcher did not start")
+	}
+	cancel()
+	close(release)
+	select {
+	case result := <-resultCh:
+		if result.fetched != nil { t.Fatalf("fetched resource = %#v, want nil after cancellation", result.fetched) }
+		if !errors.Is(result.err, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", result.err) }
+	case <-time.After(time.Second):
+		t.Fatal("script fetch did not return after late successful response")
+	}
+	if got, want := budget.Used(), int64(len("late-script")); got != want {
+		t.Fatalf("budget used = %d, want consumed response bytes %d", got, want)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("fetch workers still active = %d, want 0", active) }
+}
+
 func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	fetcher := &recordingScriptFetcher{fetchErr: context.Canceled}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPreservesFetchCancellation")
