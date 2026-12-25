@@ -1421,7 +1421,14 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 			collect(child)
 		}
 	}
-	collect(root)
+	// The reconciliation root is the browsing context whose Document is
+	// being scanned. Its ownerElement belongs to its parent Frame's Document,
+	// not rootDocument, so it must never enter this Document's retirement set.
+	// Collect only descendants: they are the Frames whose owner elements may
+	// be retained or retired by reconciling rootDocument.
+	for _, child := range root.children {
+		collect(child)
+	}
 
 	retained := make(map[*Frame]struct{}, len(existing))
 	childrenByParent := make(map[*Frame][]*Frame)
