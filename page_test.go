@@ -1138,6 +1138,64 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 			t.Errorf("detaching ancestor changed the committed Document snapshot at Frame depth %d", i+1)
 		}
 	}
+
+	if _, err := page.Eval(context.Background(), `document.body.appendChild(document.getElementById("outer")); true`); err != nil {
+		t.Fatalf("reinsert outer iframe owner: %v", err)
+	}
+	reinsertedChildren := page.MainFrame().Children()
+	if len(reinsertedChildren) != 1 || reinsertedChildren[0] == child || reinsertedChildren[0].IsDetached() {
+		t.Fatal("reinserting the outer iframe did not create a fresh attached Frame generation")
+	}
+	reinsertedChild := reinsertedChildren[0]
+	if err := reinsertedChild.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("reinserted child navigation: %v", err)
+	}
+	reinsertedGrandchildren := reinsertedChild.Children()
+	if len(reinsertedGrandchildren) != 1 {
+		t.Fatalf("reinserted child Frame children = %d, want one", len(reinsertedGrandchildren))
+	}
+	reinsertedGrandchild := reinsertedGrandchildren[0]
+	if err := reinsertedGrandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("reinserted grandchild navigation: %v", err)
+	}
+	reinsertedGreatGrandchildren := reinsertedGrandchild.Children()
+	if len(reinsertedGreatGrandchildren) != 1 {
+		t.Fatalf("reinserted grandchild Frame children = %d, want one", len(reinsertedGreatGrandchildren))
+	}
+	reinsertedGreatGrandchild := reinsertedGreatGrandchildren[0]
+	if err := reinsertedGreatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("reinserted great-grandchild navigation: %v", err)
+	}
+	newFrames := []*Frame{reinsertedChild, reinsertedGrandchild, reinsertedGreatGrandchild}
+	newProxies := make([]*WindowProxy, len(newFrames))
+	for i, frame := range newFrames {
+		newProxies[i] = frame.WindowProxy()
+		if newProxies[i] == nil || newProxies[i].Closed() {
+			t.Fatalf("reinserted Frame depth %d has no live Go WindowProxy", i+1)
+		}
+		for oldGeneration, oldProxy := range proxies {
+			if newProxies[i] == oldProxy {
+				t.Fatalf("reinserted Frame depth %d reused retired Go WindowProxy from depth %d", i+1, oldGeneration+1)
+			}
+		}
+	}
+	value, err = page.Eval(context.Background(), `(() => {
+		const outer = document.getElementById("outer");
+		const middle = outer.contentDocument.getElementById("middle");
+		const inner = middle.contentDocument.getElementById("inner");
+		const current = [outer.contentWindow, middle.contentWindow, inner.contentWindow];
+		return JSON.stringify([
+			savedDescendantWindows.map(window => window.closed),
+			current.map(window => window.closed),
+			current.map((window, index) => window !== savedDescendantWindows[index])
+		]);
+	})()`)
+	if err != nil {
+		t.Fatalf("inspect reinserted JavaScript WindowProxy generations: %v", err)
+	}
+	if got := fmt.Sprint(value); got != `[[true,true,true],[false,false,false],[true,true,true]]` {
+		t.Errorf("JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxies", got)
+	}
 }
 
 func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
