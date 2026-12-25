@@ -25186,10 +25186,26 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a table-driven regression for parsed and external stylesheet cache setters.
 - [x] Verify mutating the caller-owned URL after insertion does not mutate the cached URL.
 - [x] Verify mutating a URL returned by a snapshot does not mutate the cache or a subsequent snapshot.
-- [ ] Run the focused snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite.
+- [x] Run the focused snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite (user-reported full-suite pass received after commit `67880815`).
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `67880815` adds `TestStylesheetBaseURLCacheOwnsURLSnapshots` in `css_test.go`. It covers both `setParsedStylesheet` and `setExternalStylesheet`, and checks both insertion-time and snapshot-time URL ownership boundaries. The current setters and snapshot helper use `cloneURL`; the regression makes that defensive-copy contract explicit. No production code was changed. Go tests have not yet been run against this new commit in this GitHub editing session; CI is excluded.
+**Progress:** Commit `67880815` adds `TestStylesheetBaseURLCacheOwnsURLSnapshots` in `css_test.go`. It covers both `setParsedStylesheet` and `setExternalStylesheet`, and checks both insertion-time and snapshot-time URL ownership boundaries. The user subsequently reported a full-suite pass after this regression was committed. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Neither mutation of the URL supplied to a setter nor mutation of a URL returned from a resource snapshot can alter the document's cached stylesheet base URL.
+
+
+## Stage 3624 — Deep-copy parsed CSS rule cache snapshots
+
+- [x] Audit mutable fields nested inside `cssRule` and `cssSelector`.
+- [x] Deep-copy selector parts/combinators, namespace maps, default namespace values, declarations, supports conditions, and source URLs when inserting parsed rules into the document cache.
+- [x] Return deep-copied rules from `stylesheetResourcesSnapshot`.
+- [x] Preserve nil collection semantics while cloning.
+- [x] Add `TestParsedStylesheetCacheOwnsRuleSnapshots` covering mutation of caller-owned rules and returned snapshots.
+- [ ] Run the focused rule snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `e86b1485` adds a regression that mutates nested selector slices/maps, declaration maps, supports conditions, namespace maps, and source URL pointers after insertion and after snapshot retrieval. No Go tests have yet been run against these commits in this GitHub editing session; CI is excluded.
+
+**Acceptance:** The document's cached parsed stylesheet rules remain unchanged when either the caller's original rule graph or a returned snapshot is mutated.
