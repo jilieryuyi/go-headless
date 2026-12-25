@@ -1159,6 +1159,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance:** Page.Close drains queued host completions from all sibling and nested child Runtime owners before returning, without applying stale completions.
 
+**Latest failure analysis and implementation:** The user-reported regression showed that child and sibling completions could be applied after Page.Close published `p.closed`. The teardown previously canceled and closed child Runtime owners sequentially, so releasing blocked owner callbacks could let later siblings process queued completions before their turn in the teardown loop. Commit d2e8945 cancels every committed child Frame's Runtime context as a single pre-shutdown phase while holding the Page navigation lock, before releasing that lock and making the closing state observable. The owner loops therefore see context cancellation before they can dequeue another completion, while actual owner closure and discard draining remain on the existing post-order teardown path. The existing regression retains its strict discard/not-applied assertions. Focused and full local Go tests have not yet been run in this environment; keep this stage IN_PROGRESS until the user reports or a local run confirms both.
+
 
 ## Stage 3647 — Verify nested Runtime retirement before the final sibling
 
