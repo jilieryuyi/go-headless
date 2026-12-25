@@ -23576,14 +23576,22 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
-			<-releaseExternalScript
+			select {
+			case <-releaseExternalScript:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil { _ = conn.Close() }
 			}
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
-			<-greatGrandchildResponse
+			select {
+			case <-greatGrandchildResponse:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived external script transport failure</p></body></html>")
 			close(greatGrandchildRequestCompleted)
 		default:
