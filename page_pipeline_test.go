@@ -1330,6 +1330,58 @@ func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testin
 	if got := result.Request.Header.Get("Cookie"); got != "session=secret" { t.Fatalf("original request Cookie = %q, want original cookie", got) }
 }
 
+func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
+	var finalAuthorization, finalCookie, finalCustomHeader string
+	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		finalAuthorization = r.Header.Get("Authorization")
+		finalCookie = r.Header.Get("Cookie")
+		finalCustomHeader = r.Header.Get("X-Redirect-Metadata")
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer final.Close()
+
+	redirect := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer secret" {
+			t.Errorf("initial HTTPS Authorization = %q, want original credential", r.Header.Get("Authorization"))
+		}
+		if r.Header.Get("Cookie") != "session=secret" {
+			t.Errorf("initial HTTPS Cookie = %q, want original cookie", r.Header.Get("Cookie"))
+		}
+		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
+	}))
+	defer redirect.Close()
+
+	requestURL, err := url.Parse(redirect.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
+		Header: http.Header{
+			"Authorization": []string{"Bearer secret"},
+			"Cookie": []string{"session=secret"},
+			"X-Redirect-Metadata": []string{"preserved"},
+		},
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if finalAuthorization != "" { t.Fatalf("downgraded HTTP Authorization = %q, want stripped", finalAuthorization) }
+	if finalCookie != "" { t.Fatalf("downgraded HTTP Cookie = %q, want stripped", finalCookie) }
+	if finalCustomHeader != "preserved" { t.Fatalf("non-sensitive header = %q, want preserved", finalCustomHeader) }
+	if result.Response == nil || result.Response.Request == nil { t.Fatal("final response request snapshot is missing") }
+	for _, header := range []string{"Authorization", "Cookie"} {
+		if got := result.Response.Request.Header.Get(header); got != "" {
+			t.Errorf("final response request retained %s = %q", header, got)
+		}
+	}
+	if got := result.Response.Request.Header.Get("X-Redirect-Metadata"); got != "preserved" {
+		t.Errorf("final response request custom header = %q, want preserved", got)
+	}
+	if got := result.Request.Header.Get("Authorization"); got != "Bearer secret" {
+		t.Errorf("original request snapshot Authorization = %q, want original credential", got)
+	}
+	if got := result.Request.Header.Get("Cookie"); got != "session=secret" {
+		t.Errorf("original request snapshot Cookie = %q, want original cookie", got)
+	}
+}
+
 func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original.css")
 	if err != nil { t.Fatal(err) }
