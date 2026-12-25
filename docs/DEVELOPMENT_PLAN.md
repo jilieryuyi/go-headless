@@ -796,12 +796,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a nested `@media` regression where both parent and child conditions contain comma-separated alternatives.
 - [x] Verify query-list OR semantics are preserved while parent and child conditions intersect.
-- [ ] Run the focused nested-media query-list regression and the complete local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression was added.
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestCSSNestedMediaQueryListsPreserveORIntersection` to the existing `css_test.go`. The fixture intersects the parent list `screen, print` with the nested list `(min-width: 700px), (orientation: landscape)`. It checks that a narrow portrait viewport matches neither alternative, while a narrow landscape viewport and a wide portrait viewport each match through a different nested alternative. This protects the Cartesian intersection of query-list alternatives without creating a new test file or changing production behavior.
 
 **Commit:** `f1d29fa` (nested media query-list regression).
 
-**Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's earlier full-suite pass validates Stage 3620, not this Stage 3621 test. Run the focused test and full local suite before accepting Stage 3621. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing this regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
+
+## Stage 3622 — Verify interleaved nested CSS media and supports conditions
+
+- [x] Add an end-to-end regression for `@media → @supports → @media` condition composition.
+- [x] Verify the reverse `@supports → @media` nesting order.
+- [x] Verify unsupported feature conditions remain excluded even when their enclosing media condition matches.
+- [ ] Run the focused interleaved-condition regression and complete local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestCSSNestedMediaAndSupportsConditionsIntersect` to the existing `css_test.go`. The test checks that outer minimum-width, inner orientation, and supported declaration conditions all intersect; that the reverse supports/media nesting respects the viewport maximum width; and that an unsupported declaration query does not leak through a matching outer media block. It exercises four viewport combinations and verifies both positive and negative branches. No production code or public API was changed, and no new test file was created.
+
+**Commit:** `7d7925f` (interleaved nested media/supports regression).
+
+**Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3621, not this Stage 3622 test. Run the focused test and full local suite before accepting Stage 3622. CI results are excluded.
