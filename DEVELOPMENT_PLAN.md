@@ -18519,7 +18519,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Revert the Stage 3133 change that reconciled child commits from the main Frame; restore the proven child-Document reconciliation boundary so normal child navigation can rebuild its nested Frame tree and retain its parser Runtime.
 - [x] Remove the regression assertion that depended on the invalid root-wide approach; keep related tests in the existing `page_test.go`.
-- [ ] Re-run the focused child-navigation tests and full `go test ./... -json -timeout=300s` to confirm the rollback fixes the reported regressions. Record the user's actual result; ignore CI.
-- [ ] Design a targeted cross-Document ownership merge that preserves ancestor-Document-owned nested iframes without replacing the child navigation's own Document as the reconciliation root.
+- [x] Re-run the focused child-navigation tests and full `go test ./... -json -timeout=300s`; the user confirms the complete test suite passes on the updated `main`. Ignore CI.
+- [ ] Design a targeted cross-Document ownership merge that preserves ancestor-Document-owned nested iframes without replacing the child navigation's own Document as the reconciliation root; carry this forward as Stage 3135.
 
-**Progress:** 50%. The regression-causing change is reverted; validation and a safer ownership design remain.
+**Progress:** 100% for rollback and regression recovery. The user's full-suite pass confirms the restored child-Document reconciliation boundary is stable. The remaining cross-Document ownership enhancement is explicitly separated into Stage 3135 and is not claimed as implemented.
+
+
+## Stage 3135 — Model cross-Document iframe ownership without disrupting child commits
+
+- [ ] Trace the ownership of iframe nodes that are DOM descendants of an iframe owner element in an ancestor browsing-context Document, while the outer Frame has an independently committed child Document.
+- [ ] Document the distinction between DOM ancestry (owner-element containment) and browsing-context ancestry (Frame parent/children); identify which operations must preserve each relation during child navigation, main navigation, DOM mutation, and detach/reinsert.
+- [ ] Inspect the existing Frame-tree tests in `page_test.go` and select the smallest adjacent regression extension that reproduces ancestor-Document-owned nested iframe retention across child navigation; do not add a new test file.
+- [ ] Design reconciliation as a targeted merge of ownership contributions, preserving the child navigation's own Document as its reconciliation root and avoiding whole-tree reconciliation from the wrong Document.
+- [ ] Implement only after the ownership and retirement rules are explicit; validate focused Frame lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Progress:** 15%. The Stage 3133 root-wide approach was correctly reverted after causing nine regressions. Stage 3135 starts with a model audit; no speculative production change is made until the two ancestry relationships and their commit/retirement boundaries are explicit.
