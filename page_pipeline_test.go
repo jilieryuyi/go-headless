@@ -6211,6 +6211,64 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	}
 }
 
+func TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck(t *testing.T) {
+	baseFetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+	}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	type fetchResult struct {
+		completed []completedScriptFetch
+		err error
+	}
+	returned := make(chan fetchResult, 1)
+	go func() {
+		completed, err := page.fetchAsyncScriptResources(
+			ctx, []pageScript{{src: "/must-not-fetch.js"}},
+			baseURL, NewResourceBudget(1024), 1024,
+		)
+		returned <- fetchResult{completed: completed, err: err}
+	}()
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		close(fetcher.supportsRelease)
+		t.Fatal("fetch did not reach concurrent-fetch capability check")
+	}
+	cancel()
+	close(fetcher.supportsRelease)
+	select {
+	case result := <-returned:
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("fetch error = %v, want context.Canceled", result.err)
+		}
+		if len(result.completed) != 0 {
+			t.Fatalf("completed fetches = %d, want none", len(result.completed))
+		}
+	case <-time.After(time.Second):
+		t.Fatal("fetch did not return after capability check was released")
+	}
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("network fetch started after caller context was canceled")
+	default:
+	}
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("fetcher started work after cancellation: paths=%v active=%d", startedPaths, active)
+	}
+}
+
 func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
 		"/one.js": []byte("one"),
