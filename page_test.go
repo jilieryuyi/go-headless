@@ -1113,7 +1113,9 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	if innerElement == nil { t.Fatal("nested iframe has no owner Element") }
 	if _, err := page.Eval(context.Background(), `(() => {
 		globalThis.outerWindowProxy = document.getElementById("outer").contentWindow;
-		globalThis.innerWindowProxy = outerWindowProxy.document.getElementById("inner").contentWindow;
+		globalThis.outerDocument = outerWindowProxy.document;
+		globalThis.innerWindowProxy = outerDocument.getElementById("inner").contentWindow;
+		globalThis.innerDocument = innerWindowProxy.document;
 		return true;
 	})()`); err != nil {
 		t.Fatalf("capture outer and descendant WindowProxy identities: %v", err)
@@ -1123,14 +1125,16 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 		value, err := page.Eval(context.Background(), `JSON.stringify([
 			outerWindowProxy === document.getElementById("outer").contentWindow,
 			outerWindowProxy.closed,
-			innerWindowProxy === outerWindowProxy.document.getElementById("inner").contentWindow,
-			innerWindowProxy.closed
+			outerDocument === outerWindowProxy.document,
+			innerWindowProxy === outerDocument.getElementById("inner").contentWindow,
+			innerWindowProxy.closed,
+			innerDocument === innerWindowProxy.document
 		])`)
 		if err != nil {
 			t.Fatalf("%s inspect WindowProxy identities: %v", stage, err)
 		}
-		if got := fmt.Sprint(value); got != `[true,false,true,false]` {
-			t.Fatalf("%s WindowProxy state = %s, want [true,false,true,false]", stage, got)
+		if got := fmt.Sprint(value); got != `[true,false,true,false,true,false]` {
+			t.Fatalf("%s WindowProxy state = %s, want [true,false,true,false,true,false]", stage, got)
 		}
 	}
 	assertWindowProxies("before moving outer iframe")
