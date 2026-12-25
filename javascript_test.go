@@ -3521,3 +3521,68 @@ func TestBrowserEventLoopConcurrentCloseInitializesWakeChannel(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserEventLoopConcurrentNotifyAndCloseFromZeroValue(t *testing.T) {
+	const workerCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		start := make(chan struct{})
+		completed := make(chan struct{}, workerCount*2)
+
+		for worker := 0; worker < workerCount; worker++ {
+			go func() {
+				<-start
+				for notification := 0; notification < 32; notification++ {
+					loop.notifyRuntimeJobs()
+				}
+				completed <- struct{}{}
+			}()
+		}
+		for worker := 0; worker < workerCount; worker++ {
+			go func() {
+				<-start
+				loop.close()
+				completed <- struct{}{}
+			}()
+		}
+		close(start)
+
+		for worker := 0; worker < workerCount*2; worker++ {
+			select {
+			case <-completed:
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: notifier/closer %d did not finish", iteration, worker)
+			}
+		}
+
+		loop.wakeMu.Lock()
+		closed := loop.closed
+		wake := loop.wake
+		loop.wakeMu.Unlock()
+		if !closed {
+			t.Fatalf("iteration %d: EventLoop remained open", iteration)
+		}
+		if wake == nil {
+			t.Fatalf("iteration %d: concurrent notify/close left wake channel uninitialized", iteration)
+		}
+		select {
+		case _, open := <-wake:
+			if open {
+				select {
+				case _, stillOpen := <-wake:
+					if stillOpen {
+						t.Fatalf("iteration %d: wake channel remained open", iteration)
+					}
+				case <-time.After(time.Second):
+					t.Fatalf("iteration %d: wake channel did not close", iteration)
+				}
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: wake channel did not become readable", iteration)
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+			t.Fatalf("iteration %d: wait error = %v, want closed-loop error", iteration, err)
+		}
+	}
+}
