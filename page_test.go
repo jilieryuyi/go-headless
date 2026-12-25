@@ -40357,3 +40357,102 @@ func TestMainFrameReplacementInvalidatesDeepDescendantNavigation(t *testing.T) {
 		t.Fatal("detached deepest descendant retained parser Runtime state")
 	}
 }
+
+
+// TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation verifies
+// that replacing the main Document invalidates a deeply nested Frame navigation
+// even when its stylesheet processor ignores cancellation and later succeeds.
+func TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation(t *testing.T) {
+	processor := &blockingStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	released := false
+	releaseProcessor := func() {
+		if !released {
+			close(processor.release)
+			released = true
+		}
+	}
+	defer releaseProcessor()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/outer":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable deepest descendant</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><style>/* block-navigation-stylesheet */ p { color: red }</style></head><body>stale deepest descendant</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement main document</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("Navigate(outer): %v", err)
+	}
+	deepest := outer.Children()[0]
+	if err := deepest.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable deepest descendant): %v", err)
+	}
+	stableDocument, stableURL := deepest.Document(), deepest.URL()
+	if stableDocument == nil {
+		t.Fatal("deepest descendant did not retain its committed Document")
+	}
+	page.pipeline.stylesheetProcessor = processor
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- deepest.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("deepest descendant candidate did not enter stylesheet processing")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("Navigate(replacement main Document): %v", err)
+	}
+	if !outer.IsDetached() || !deepest.IsDetached() {
+		t.Fatal("main-frame replacement did not detach the complete nested Frame subtree")
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "replacement main document" {
+		t.Fatalf("replacement main-frame body = %q", got)
+	}
+
+	releaseProcessor()
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("late successful stylesheet processor committed a candidate from a detached deep descendant")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("deep descendant navigation did not return after stylesheet processor release")
+	}
+	if deepest.Document() != stableDocument || deepest.URL() != stableURL {
+		t.Fatal("late stylesheet success replaced the deepest descendant's last committed snapshot")
+	}
+	if deepest.parserSession != nil || deepest.runtimeCancel != nil {
+		t.Fatal("detached deepest descendant retained candidate Runtime state")
+	}
+}
