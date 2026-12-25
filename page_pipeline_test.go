@@ -104,6 +104,44 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	}
 }
 
+func TestDiscoverResourcesIncludesAudioVideoAndOwnedTracks(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<audio src="/audio.ogg"><track src="/captions.vtt"></audio>
+<video src="/movie.mp4"><track src="/subtitles.vtt"></video>
+<track src="/orphan.vtt">
+<template><audio src="/inert.ogg"><track src="/inert.vtt"></audio></template>
+</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := url.Parse("https://example.test/watch/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovery := doc.DiscoverResources(base)
+	want := []struct {
+		url       string
+		initiator string
+	}{
+		{"https://example.test/audio.ogg", "audio"},
+		{"https://example.test/captions.vtt", "track"},
+		{"https://example.test/movie.mp4", "video"},
+		{"https://example.test/subtitles.vtt", "track"},
+	}
+	if len(discovery.Resources) != len(want) {
+		t.Fatalf("resource count = %d, want %d: %#v", len(discovery.Resources), len(want), discovery.Resources)
+	}
+	for i, expected := range want {
+		got := discovery.Resources[i]
+		if got.Kind != ResourceKindMedia {
+			t.Errorf("resource %d kind = %s, want media", i, got.Kind)
+		}
+		if got.URL.String() != expected.url || got.Initiator != expected.initiator || got.Order != i {
+			t.Errorf("resource %d = (%q, %q, %d), want (%q, %q, %d)", i, got.URL, got.Initiator, got.Order, expected.url, expected.initiator, i)
+		}
+	}
+}
+
 type cancelOnEOFReadCloser struct {
 	io.ReadCloser
 	cancel context.CancelFunc
