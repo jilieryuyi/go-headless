@@ -18508,8 +18508,18 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3133 — Preserve ancestor-Document-owned nested Frames during child navigation
 
 - [x] Audit the child-navigation reconciliation boundary and identify a cross-Document ownership case: a nested iframe can be a DOM descendant of an iframe owner element in the main Document, while the owning Frame navigates using its own separately committed Document.
-- [x] Change child-navigation reconciliation to rebuild from the active main Frame and its committed Document after the child commit. This lets the shared reconciler see both ancestor-Document DOM ownership and each browsing context's own Document before retiring Frames.
-- [x] Extend the existing `TestPageFrameTreeTracksActiveDocumentMutations` in `page_test.go`: navigate the outer Frame to a Document without iframes and assert its ancestor-Document-owned nested Frame, parser session, and Runtime owner remain live. No new test file.
+- [ ] The initial attempt to reconcile from the main Frame broke ordinary child-document commits: the user reported nine failures, including missing nested child Frames and uncommitted parser Runtime ownership. This approach was reverted; do not count it as complete.
+- [x] Remove the regression assertion for the invalid reconciliation approach; retain existing child-navigation coverage until a correct cross-Document ownership model is implemented.
 - [ ] Run the focused Frame ownership and child-navigation Runtime tests, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. The cross-Document ownership fix and targeted regression assertion are committed; validation is pending.
+**Progress:** 30%. The ownership edge case is documented, but the attempted root-wide reconciliation caused regressions and has been reverted. A safer design is required.
+
+
+## Stage 3134 — Restore child-navigation commit behavior and redesign cross-Document ownership
+
+- [x] Revert the Stage 3133 change that reconciled child commits from the main Frame; restore the proven child-Document reconciliation boundary so normal child navigation can rebuild its nested Frame tree and retain its parser Runtime.
+- [x] Remove the regression assertion that depended on the invalid root-wide approach; keep related tests in the existing `page_test.go`.
+- [ ] Re-run the focused child-navigation tests and full `go test ./... -json -timeout=300s` to confirm the rollback fixes the reported regressions. Record the user's actual result; ignore CI.
+- [ ] Design a targeted cross-Document ownership merge that preserves ancestor-Document-owned nested iframes without replacing the child navigation's own Document as the reconciliation root.
+
+**Progress:** 50%. The regression-causing change is reverted; validation and a safer ownership design remain.
