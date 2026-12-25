@@ -59,8 +59,21 @@ func (r *Runtime) RunJobs() {
 		if len(r.jobQueue) > 0 {
 			jobs := r.jobQueue
 			r.jobQueue = nil
-			for _, job := range jobs {
-				job()
+			for i, job := range jobs {
+				func() {
+					defer func() {
+						if recovered := recover(); recovered != nil {
+							// Preserve FIFO order for the detached tail and any
+							// Promise jobs enqueued before the panic.
+							pending := make([]func(), 0, len(jobs)-i-1+len(r.jobQueue))
+							pending = append(pending, jobs[i+1:]...)
+							pending = append(pending, r.jobQueue...)
+							r.jobQueue = pending
+							panic(recovered)
+						}
+					}()
+					job()
+				}()
 			}
 			continue
 		}
