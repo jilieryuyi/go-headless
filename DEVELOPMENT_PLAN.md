@@ -19976,8 +19976,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Route Page, main Frame, and child Frame ResourceErrors accessors through the shape-preserving clone.
 - [x] Document that the returned slice is caller-owned while error interface values remain shared and read-only.
 - [x] Add regression coverage for nil and non-nil empty snapshots across all three accessor paths.
-- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+- [x] Run the focused test and `go test ./... -json -timeout=300s`; the user confirms the full local suite passes on the updated `main` checkout. Ignore CI.
 
-**Status:** IMPLEMENTED; VERIFICATION PENDING. Commits: `6aaf6ec`, `78f555f`. The previous append-to-nil copy collapsed a non-nil empty error slice to nil. The new helper preserves the collection shape while still detaching the caller-owned slice; it intentionally does not clone arbitrary error implementations. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). Commits: `6aaf6ec`, `78f555f`, `72c511a`. The previous append-to-nil copy collapsed a non-nil empty error slice to nil. The shared clone now preserves nil versus non-nil empty shape and detaches caller-owned slice storage; arbitrary error interface values intentionally remain shared and read-only. The user confirms the full local Go test suite passes with this implementation and its regression coverage.
 
 **Acceptance:** Page, main Frame, and child Frame resource-error accessors preserve nil versus non-nil empty collection shape and return independent slice storage.
+
+---
+
+## Stage 3251 — Preserve committed resource-error snapshots across navigation lifecycle
+
+- [ ] Trace when main-frame and child-frame resource-error collections are published relative to successful navigation commit, failed candidate navigation, cancellation, and supersession.
+- [ ] Verify that caller-held resource-error slices remain detached and unchanged when a later navigation replaces the current collection.
+- [ ] Extend existing Page/Frame lifecycle tests in their module test files; do not create a per-feature test file.
+- [ ] Cover failed or canceled candidate navigation preserving the last committed error collection, and successful replacement publishing a new collection without mutating the old one.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+
+**Status:** TODO (0%). Resource-body snapshots already have lifecycle coverage across commit, failure, cancellation, supersession, and shutdown. Equivalent ownership/lifetime guarantees for the newly exposed resource-error snapshots have not yet been established.
+
+**Acceptance:** A failed, canceled, or superseded candidate cannot mutate or invalidate the last committed Page/Frame resource-error snapshot; a successful commit publishes a new collection while caller-held prior slices remain unchanged.
