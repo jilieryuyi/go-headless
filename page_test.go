@@ -42601,14 +42601,18 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		discard chan error
 		applied chan struct{}
 	}
+	if child.parserSession == nil || child.parserSession.owner == nil {
+		t.Fatal("child Frame has no committed Runtime owner")
+	}
+	if grandchild.parserSession == nil || grandchild.parserSession.owner == nil {
+		t.Fatal("grandchild Frame has no committed Runtime owner")
+	}
 	pending := []queuedCompletion{
 		{name: "child", owner: child.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 		{name: "grandchild", owner: grandchild.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
 	}
 	for _, item := range pending {
-		if item.owner == nil {
-			t.Fatalf("%s Runtime has no owner", item.name)
-		}
+		item := item
 		if err := item.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: item.owner.generation,
 			kind:       "nested-page-close-" + item.name,
