@@ -24137,12 +24137,28 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Block a Back traversal while it fetches the first entry.
 - [x] Make a newer Reload of the committed second entry fail deterministically at document fetch.
 - [x] Assert the Back traversal is canceled and the failed Reload preserves the committed URL, Document body, complete history entries, and cursor.
-- [ ] Run \`go test ./... -run '^TestPageFailedReloadPreservesCommittedHistoryDuringBack$' -count=50\`.
-- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
+- [ ] Run `go test ./... -run '^TestPageFailedReloadPreservesCommittedHistoryDuringBack$' -count=50`.
+- [x] Run `go test ./... -json -timeout=300s` after adding this regression; the user reports all tests passed.
 - [ ] Run the focused Reload/traversal regressions with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `6db076f` adds a deterministic regression in `page_test.go` for a failed Reload superseding an in-flight Back traversal. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A failed Reload may cancel the older traversal as the newer navigation intent, but it must not alter the previously committed URL, Document, history entries, or cursor. Focused repeated-run and full local test validation must pass.
+
+## Stage 3556 — Ensure history-boundary Back/Forward requests do not supersede active navigation
+
+- [x] Commit a single-entry history and start a newer document navigation that is paused before commit.
+- [x] Attempt Back at the first committed entry and Forward at the last committed entry while the newer navigation remains active.
+- [x] Assert both boundary requests return their expected errors without advancing the navigation sequence.
+- [x] Release the valid navigation and assert it commits its URL and Document and appends exactly one history entry.
+- [ ] Run \`go test ./... -run '^TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation$' -count=50\`.
+- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
+- [ ] Run the focused history traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit \`6db076f\` adds a deterministic regression in \`page_test.go\` for a failed Reload superseding an in-flight Back traversal. It checks rollback of the candidate without losing the previously committed page or mutating session history. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit \`62b6973\` adds a deterministic regression in \`page_test.go\` for Back/Forward requests at unavailable history boundaries while a valid navigation is in flight. It verifies rejected boundary requests do not supersede that navigation or advance its sequence. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** A failed Reload may cancel the older traversal as the newer navigation intent, but it must not alter the previously committed URL, Document, history entries, or cursor. Focused repeated-run and full local test validation must pass.
+**Acceptance:** A Back or Forward request with no corresponding history entry must fail before superseding an active navigation. The active navigation must commit normally and append exactly one history entry. Focused repeated-run and full local test validation must pass.
