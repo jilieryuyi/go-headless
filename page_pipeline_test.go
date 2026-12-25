@@ -20650,6 +20650,12 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 	}()
 
 	page := newInitializedPipelineTestPage(t, server.Client(), "media-cancel-test")
+	// NewPage starts with an initial about:blank Document. Cancellation must
+	// preserve that exact committed Document rather than leave page.document nil.
+	initialDocument := page.document
+	if initialDocument == nil {
+		t.Fatal("new page has no initial Document")
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	navigateDone := make(chan error, 1)
@@ -20676,8 +20682,8 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 	if got := mediaHits.Load(); got != 1 {
 		t.Fatalf("media requests = %d, want 1", got)
 	}
-	if page.document != nil {
-		t.Fatal("canceled candidate unexpectedly committed its Document")
+	if page.document != initialDocument {
+		t.Fatal("canceled candidate replaced the previously committed Document")
 	}
 	for _, resource := range page.resources {
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/slow.mp4" {
