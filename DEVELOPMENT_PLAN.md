@@ -8453,7 +8453,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the Page.Close idempotency boundary: the first caller publishes `closed` and `closeDone`; later callers wait for `closeDone` rather than returning while teardown is in progress.
 - [x] Trace nested Frame teardown: Page.Close detaches the complete Frame tree under `frameMu`, then cancels each child navigation and retires its parser Runtime before closing `closeDone`.
 - [x] Review existing colocated coverage: `TestBrowserCloseWaitsForConcurrentPageClose`, `TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots`, and `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler` cover adjacent owner, navigation, and nested-handler shutdown boundaries.
-- [ ] Add a deterministic regression proving a concurrent Page.Close caller waits for nested child Runtime cleanup (only if a reliable gate can be built without a production test hook); keep it beside the existing Page/Frame shutdown tests in `page_test.go`.
-- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Add `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in `page_test.go`; it holds the grandchild navigation teardown lock to deterministically pause the first Close before Runtime retirement, then verifies a concurrent Close caller cannot return early.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The user's latest full-suite pass report predates this newly added regression. Ignore all CI results.
 
-**Progress:** 60%. The teardown and completion-wait ordering has been traced, and adjacent tests were identified. The remaining work is to determine whether a deterministic test can isolate nested Runtime cleanup and, if so, add it without introducing test-only production hooks.
+**Progress:** 80%. The nested Runtime shutdown race now has a deterministic regression without production test hooks or extra test files. Focused and full local validation of the newly committed test remains open.
