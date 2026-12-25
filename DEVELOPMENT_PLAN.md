@@ -7946,3 +7946,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports that the full local `go test ./... -json -timeout=300s` suite passed with this regression included.
 
 **Implementation commit:** `61685731fffad0a769ec28e7faab68ce5fca2e36`.
+
+## Stage 2999 — Verify child-frame stylesheet-import failure preserves the committed browsing context (2026-12-25)
+
+- [x] Review `Frame.navigateChild` stylesheet preparation and nested `@import` expansion: both happen before the candidate Runtime and Document are committed.
+- [x] Add a regression beside `TestChildFrameNavigateLoadsExternalStylesheets` in `page_test.go`; no new test file.
+- [x] Establish a committed child Document and Runtime, then fail a candidate's nested CSS import with HTTP 404.
+- [x] Assert the failed candidate preserves the exact committed Document, parser session/Runtime, URL, and DOM state.
+- [ ] Run the focused regression and the full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The nested stylesheet-import rollback regression is committed. Runtime verification is pending; the user's latest full-suite pass predates this new test.
+
+**Implementation commit:** `c1b7ad26a93ad8beecd3f0d9f7c665b2f581838c`.
