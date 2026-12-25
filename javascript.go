@@ -320,7 +320,7 @@ func (l *browserEventLoop) enqueueMicrotask(task func(context.Context) error) er
 }
 
 // reportScriptError queues an ordinary script exception for Window error-event
-// dispatch at the next checkpoint boundary.
+// dispatch after the current Runtime job, or at the next checkpoint flush.
 func (l *browserEventLoop) reportScriptError(err error) {
 	if l == nil || l.closed || err == nil { return }
 	if len(l.pendingScriptErrors) < maxReportedMicrotaskErrors {
