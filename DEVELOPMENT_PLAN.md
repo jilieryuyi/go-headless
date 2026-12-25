@@ -18364,6 +18364,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited the public Frame snapshot accessors. `Children()`, `Resources()`, and `ResourceErrors()` return copied slices under the frame-tree lock; callers must not be able to overwrite the Frame's retained state by mutating a returned slice.
 - [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` lifecycle test to mutate a non-empty committed child `Resources()` result and verify a subsequent read still contains the original resource. The test re-reads the snapshot before Page.Close so the existing post-close retention checks remain meaningful.
 - [x] Kept the regression in `page_test.go`; no new test file and no production change was needed because the accessor already returns a defensive copy.
-- [ ] Run the focused Frame snapshot / Page.Close tests and `go test ./... -json -timeout=300s` locally after this assertion. Record the user's actual result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the resource-slice defensive-copy assertion. Ignore all CI results.
 
-**Progress:** 80%. The existing defensive-copy contract now has direct regression coverage for child resource snapshots; local verification is pending.
+**Progress:** 100%. Both child `Resources()` and `ResourceErrors()` now have direct slice-isolation regression coverage; the user's full-suite result confirms the Stage 3118 changes.
+
+
+## Stage 3119 — Verify defensive child Frame ResourceErrors snapshots
+
+- [x] Extended the existing child-frame resource loading regression test, which produces both an HTTP failure and an image decode failure, to mutate an element of the returned `ResourceErrors()` slice.
+- [x] Asserted that a subsequent call still returns both retained errors, proving callers cannot overwrite the Frame's backing error slice.
+- [x] Kept the coverage alongside the existing child resource loading test in `page_test.go`; no new test file and no production change were needed because the accessor already copies the slice.
+- [ ] Run the focused child resource loading test and `go test ./... -json -timeout=300s` locally after this assertion. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Child resource response and error slice isolation are now both covered; local verification of this latest assertion is pending.
