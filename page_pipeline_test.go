@@ -142,6 +142,37 @@ func TestDiscoverResourcesIncludesAudioVideoAndOwnedTracks(t *testing.T) {
 	}
 }
 
+func TestDiscoverResourcesIgnoresSVGMediaLikeElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<svg xmlns="http://www.w3.org/2000/svg">
+  <audio src="/svg-audio.ogg"><track src="/svg-track.vtt"></track></audio>
+  <video src="/svg-video.mp4"></video>
+</svg>
+<audio src="/html-audio.ogg"><track src="/html-track.vtt"></track></audio>
+</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := url.Parse("https://example.test/watch/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovery := doc.DiscoverResources(base)
+	want := []string{
+		"https://example.test/html-audio.ogg",
+		"https://example.test/html-track.vtt",
+	}
+	if len(discovery.Resources) != len(want) {
+		t.Fatalf("resource count = %d, want %d: %#v", len(discovery.Resources), len(want), discovery.Resources)
+	}
+	for i, expected := range want {
+		got := discovery.Resources[i]
+		if got.URL.String() != expected || got.Kind != ResourceKindMedia {
+			t.Errorf("resource %d = (%q, %s), want (%q, media)", i, got.URL, got.Kind, expected)
+		}
+	}
+}
+
 type cancelOnEOFReadCloser struct {
 	io.ReadCloser
 	cancel context.CancelFunc
