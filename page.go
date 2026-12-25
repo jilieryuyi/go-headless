@@ -1550,7 +1550,12 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document, rep
 				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
 			}
 			child.page = p
-			child.ownerElement = element
+			// Keep the original Element wrapper when the iframe node is retained.
+			// Callers may hold that wrapper, and child-Document reconciliation must
+			// not silently replace an ancestor-Document-owned iframe handle.
+			if child.ownerElement == nil || child.ownerElement.node != element.node {
+				child.ownerElement = element
+			}
 			child.detached = false
 			retained[child] = struct{}{}
 			framesByNode[element.node] = child
