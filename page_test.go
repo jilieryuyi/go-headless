@@ -10426,6 +10426,10 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 			try { fn(); return false; }
 			catch (error) { return error instanceof TypeError; }
 		};
+		const expectRangeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof RangeError && error.message === "coercion failed"; }
+		};
 		const found = document.getElementById(asString);
 		const created = document.createElement(tagName);
 		document.title = titleValue;
@@ -10434,7 +10438,8 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 			expectTypeError(() => document.createElement(Symbol("section"))) &&
 			expectTypeError(() => document.getElementById(Symbol("target"))) &&
 			expectTypeError(() => document.querySelector(Symbol("#target"))) &&
-			expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } }));
+			expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } })) &&
+			expectRangeError(() => document.createElement({ toString() { throw new RangeError("coercion failed"); } }));
 	})()`)
 	if err != nil { t.Fatalf("Eval Document DOMString conversion: %v", err) }
 	if value != true { t.Fatalf("Document DOMString conversion result = %#v, want true", value) }
