@@ -1324,6 +1324,9 @@ func TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue(t *test
 
 	runtime.enqueuePromiseJob(func() {
 		order = append(order, "promise-first")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-reentrant")
+		})
 		close(promiseStarted)
 		select {
 		case <-asyncEnqueued:
@@ -1341,6 +1344,7 @@ func TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue(t *test
 		"promise-first",
 		"promise-tail",
 		"async-from-host",
+		"promise-reentrant",
 		"promise-from-async",
 	}
 	if len(order) != len(want) {
