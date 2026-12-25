@@ -21238,10 +21238,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3345 — Preserve handled notifications enqueued during dispatch
 
-- [ ] Add a regression in the existing `javascript_test.go` where a `rejectionhandled` dispatch callback handles another already-reported Promise.
-- [ ] Verify the in-progress batch is not re-entered or corrupted, the newly queued notification remains pending, and a subsequent flush dispatches it exactly once.
+- [x] Add a regression in the existing `javascript_test.go` where a `rejectionhandled` dispatch callback handles another already-reported Promise.
+- [x] Verify the in-progress batch is not re-entered or corrupted, the newly queued notification remains pending, and a subsequent flush dispatches it exactly once.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. `flushPromiseRejections` detaches the current handled queue before invoking callbacks. Cover the reentrant transition explicitly so callbacks can enqueue later work without losing it or mixing it into the current batch. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `73e8a4d` adds `TestBrowserEventLoopPreservesHandledNotificationQueuedDuringDispatch` to the existing `javascript_test.go`. It has the first dispatch callback handle a second reported Promise, verifies the new notification remains queued for the next flush, and confirms subsequent flushes dispatch it exactly once. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** A handled notification enqueued from inside a dispatch callback survives for the next flush, while the current batch completes in order and no notification is duplicated.
