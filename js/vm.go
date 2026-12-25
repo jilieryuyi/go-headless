@@ -690,7 +690,10 @@ func (vm *vm) Interrupt(v interface{}) {
 }
 
 func (vm *vm) ClearInterrupt() {
+	vm.interruptLock.Lock()
+	vm.interruptVal = nil
 	atomic.StoreUint32(&vm.interrupted, 0)
+	vm.interruptLock.Unlock()
 }
 
 func getFuncName(stack []Value, sb int) unistring.String {
