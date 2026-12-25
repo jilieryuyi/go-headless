@@ -192,6 +192,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+	if err := ctx.Err(); err != nil { return err }
 	if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
 	for count := 0; len(l.microtasks) > 0; count++ {
 		if err := ctx.Err(); err != nil { return err }
@@ -202,6 +203,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 		l.microtasks[0] = nil
 		l.microtasks = l.microtasks[1:]
 		if err := task(ctx); err != nil { return fmt.Errorf("goheadless: execute microtask: %w", err) }
+		if err := ctx.Err(); err != nil { return err }
 		if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
 	}
 	l.flushPromiseRejections()
