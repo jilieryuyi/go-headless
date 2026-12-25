@@ -22066,11 +22066,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3413 — Preserve pending work when notifier registration panics
 
-- [ ] Add a regression for registering a panicking notifier while async work is already pending.
-- [ ] Verify registration-time notification panic propagates without executing or dropping the pending job.
-- [ ] Verify detaching the notifier allows a later owner-side drain to execute the job exactly once.
+- [x] Add `TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork` to `js/runtime_ownership_test.go`.
+- [x] Verify registration-time notification panic propagates without executing or dropping the pending job.
+- [x] Verify detaching the notifier allows a later owner-side drain to execute the job exactly once.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. `SetJobQueueNotifier` immediately invokes a newly registered notifier when async work is already queued. This is a separate callback path from enqueue-time notification and needs explicit panic/recovery coverage.
+**Progress:** 75%. Commit `1d9ba84` adds the regression for the immediate callback path in `SetJobQueueNotifier`. It checks panic propagation, confirms pending work is not run inline or lost, and verifies that detaching the notifier permits exactly-once execution. Validation of this new test is pending.
 
 **Acceptance:** A panic from the immediate notification performed during notifier registration propagates to the registering caller, while pending async work remains queued and can subsequently be drained exactly once.
