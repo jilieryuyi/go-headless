@@ -7925,3 +7925,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 
 **Implementation commits:** `1d7fa1234100eec2cf20e2f18fabe4260504a7db` (race fixtures), `24de7264b85fd5b9ee3aed4ac83b21e41cce8427` (child-frame parser-blocking transport failure), `074c8700a7bba17c19fbaa23f147b14456a4f72f` (truncated HTTP response fixture).
+
+## Stage 2997 — Remove blocking late-write synchronization and force a TCP transport reset (2026-12-25)
+
+- [x] Fix the stale-response test synchronization: rename the signal to `slowResponseAttempted` and close it immediately before the handler writes the stale response. A canceled HTTP client may cause the server-side `ResponseWriter.Write`/flush to block; the test must synchronize on the late-write attempt, not successful delivery to an abandoned connection.
+- [x] Replace the ambiguous truncated-body fixture with a deterministic TCP reset. The external-script handler now hijacks the connection, sets zero linger on the TCP socket, and closes without sending HTTP response headers. This forces the client transport to observe a connection-reset error instead of depending on how a partial HTTP response is surfaced by intermediate resource handling.
+- [x] Keep the child-frame parser-blocking script fetch error fatal to the candidate navigation, preserving the existing committed descendant Frame/Runtime when the external script transport fails.
+- [ ] Run both focused regressions, the related external-script failure tests, and `go test ./... -json -timeout=300s` on the exact latest `main` SHA. Record the SHA and local output; ignore CI results.
+
+**Progress:** 80%. Both reported test-fixture failure mechanisms have been made deterministic in source. Production error propagation remains covered by the transport-failure regression but requires local execution; no test pass is claimed.
+
+**Implementation commit:** `053625f1af6ee9a14f766864432b1994f54e10e5`.
