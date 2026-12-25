@@ -1260,11 +1260,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain successful responses in the committed page resource list and notify request observers.
 - [x] Keep HTTP failures and fetch failures in the non-fatal resource error collection.
 - [x] Add navigation regressions for poster plus video source, selected direct source precedence, and valid/malformed text-track response retention.
-- [ ] Run focused navigation tests and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Run focused navigation tests and `go test ./... -json -timeout=300s` against the updated main head (user-reported full-suite pass).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Navigation now batches discovered `ResourceKindMedia` and `ResourceKindTextTrack` requests through the configured fetcher, under the navigation context and shared resource budget. Successful payloads are retained as opaque `ResourceResponse` values and request observers are notified in discovery order. Failures remain non-fatal and are recorded as resource errors, consistent with image loading. This does not decode audio/video, implement playback, parse WebVTT, or create text cues. Commit `9be88002` adds the fetch path; commit `a89393a8` restores navigation-level regressions for the reported failures. The latest user-reported test failures are from a prior test snapshot; these changes still require a fresh local run. CI is excluded.
+**Progress:** Navigation fetches discovered `ResourceKindMedia` and `ResourceKindTextTrack` requests through the configured fetcher, under the navigation context and shared resource budget. Successful payloads are retained as opaque `ResourceResponse` values and request observers are notified in discovery order. Failures remain non-fatal and are recorded as resource errors, consistent with image loading. This does not decode audio/video, implement playback, parse WebVTT, or create text cues. Commits `9be88002` and `a89393a8` add the fetch path and navigation regressions. The user has now reported that the full local Go test suite passes on this synchronized main head. CI is excluded.
 
 
 ## Stage 3655 — Text track resource semantics
@@ -1272,9 +1272,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a distinct text-track resource kind without renumbering existing public resource kinds.
 - [x] Keep track discovery restricted to direct HTML audio/video ownership.
 - [x] Add focused coverage for resource-kind stability, string classification, and HTML/SVG discovery boundaries.
-- [x] Keep the scope explicitly limited to resource discovery and classification; defer fetch-retention tests until track loading exists.
-- [ ] Run focused track tests and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Fetch valid and malformed text-track payloads as opaque responses, without parsing.
+- [x] Run focused track tests and the full local Go test suite (user-reported full-suite pass on current main).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Appended `ResourceKindTextTrack` after the existing enum values, preserving `ResourceKindMedia` and all earlier numeric values. HTML `track[src]` now uses the distinct `text-track` kind while remaining a normal fetched resource. Tests verify enum stability and that SVG track-like nodes remain excluded. This is classification only: no WebVTT parsing, cue timing, or playback behavior is claimed. Commits `fc7d4372` and `1c374bd4` contain the classification change and focused discovery tests. Commit `973a43d7` adds navigation coverage proving both valid and malformed text-track payloads are fetched and retained as raw bytes without attempting to parse them. The user-reported full-suite pass validates the previous Stage 3653 head, not these new changes. CI is excluded.
+**Progress:** Appended `ResourceKindTextTrack` after the existing enum values, preserving `ResourceKindMedia` and all earlier numeric values. HTML `track[src]` uses the distinct `text-track` kind and is fetched as an opaque resource. Tests verify enum stability, HTML/SVG discovery boundaries, and retention of valid and malformed response bytes without parsing. No WebVTT parsing, cue timing, or playback behavior is claimed. Commits `fc7d4372`, `1c374bd4`, `9be88002`, and `a89393a8` contain classification, discovery, fetch, and integration coverage. The user reports the full suite passes on the synchronized main head. CI is excluded.
+
+
+
+## Stage 3656 — Verify media resource budget and cancellation boundaries
+
+- [x] Add a navigation regression proving media response bytes are charged to the shared navigation-wide resource budget.
+- [x] Verify an over-budget media fetch remains a non-fatal resource error and its response is not retained.
+- [x] Add a deterministic cancellation regression while a media response is in flight.
+- [x] Verify a canceled candidate does not commit its Document or retain a late media response.
+- [ ] Run focused budget/cancellation regressions and `go test ./... -json -timeout=300s` against the exact updated main head.
+
+**Status:** TEST COVERAGE ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `0090329e` adds navigation-level tests for shared byte-budget enforcement and cancellation during a media fetch. Production loading already routes media and text-track requests through the candidate navigation context and shared `ResourceBudget`; this stage verifies those transaction boundaries rather than introducing a separate media-specific budget. The user's latest full-suite pass validates the implementation and earlier integration tests, but predates these two new regressions. Do not mark this stage complete until the new tests are run locally. CI is excluded.
