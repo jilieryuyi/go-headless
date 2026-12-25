@@ -22267,8 +22267,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Drain the queued async job while the old callback remains blocked.
 - [x] Replace the notifier and enqueue new work, verifying the replacement receives the notification.
 - [x] Release the old callback and verify it returns without disturbing the replacement.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly and the full local Go test suite after this addition.
 
-**Progress:** 80%. Commit `fc32f59` adds a deterministic regression combining an in-flight stale callback, owner-side detached draining, notifier replacement, and subsequent host enqueue. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `fc32f59` adds a deterministic regression combining an in-flight stale callback, owner-side detached draining, notifier replacement, and subsequent host enqueue. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** A callback captured before replacement may finish independently, while subsequent enqueues use the replacement notifier and all async jobs remain executable exactly once.
+
+## Stage 3431 — Preserve notifier replacement after a stale registration callback panics
+
+- [x] Add `TestRuntimeJobQueueNotifierRegistrationPanicAfterConcurrentDrainPreservesReplacement` to `js/runtime_ownership_test.go`.
+- [x] Register a notifier while async work is pending and block its immediate registration callback.
+- [x] Drain the pending work while the registration callback remains in flight.
+- [x] Replace the notifier, enqueue more work, then release the old callback to panic.
+- [x] Verify the stale panic does not undo the replacement and all queued work remains executable.
+- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+
+**Progress:** 80%. Commit `ae8fee6` adds a deterministic regression combining immediate registration notification, concurrent owner drain, replacement notifier delivery, and a late stale-callback panic. Local validation of this new test remains pending.
+
+**Acceptance:** A panic from a registration callback that was already captured cannot discard drained or newly queued work, nor can it disturb the currently registered notifier.
