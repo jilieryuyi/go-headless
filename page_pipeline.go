@@ -245,8 +245,10 @@ type ResourceRequest struct {
 // intentionally preserved because they identify parser-owned resource nodes.
 func cloneResourceRequest(request ResourceRequest) ResourceRequest {
 	request.URL = cloneURL(request.URL)
-	request.Header = request.Header.Clone()
-	request.nodes = append([]*xhtml.Node(nil), request.nodes...)
+	request.Header = cloneHTTPHeader(request.Header)
+	if request.nodes != nil {
+		request.nodes = append(make([]*xhtml.Node, 0, len(request.nodes)), request.nodes...)
+	}
 	return request
 }
 
