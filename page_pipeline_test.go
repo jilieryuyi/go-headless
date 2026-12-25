@@ -16776,6 +16776,112 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 }
 
 
+func TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate certificate key: %v", err)
+	}
+	sanURI, err := url.Parse("https://snapshot.example/path")
+	if err != nil {
+		t.Fatalf("parse SAN URI: %v", err)
+	}
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(102),
+		Subject: pkix.Name{
+			Country:      []string{"US"},
+			Organization: []string{"snapshot issuer"},
+			CommonName:   "metadata.snapshot.example",
+		},
+		DNSNames:       []string{"metadata.snapshot.example"},
+		EmailAddresses: []string{"snapshot@example.test"},
+		IPAddresses:    []net.IP{net.ParseIP("192.0.2.10")},
+		URIs:           []*url.URL{sanURI},
+		SubjectKeyId:   []byte{1, 2, 3},
+		AuthorityKeyId: []byte{4, 5, 6},
+		PolicyIdentifiers: []asn1.ObjectIdentifier{
+			{1, 2, 3, 5},
+		},
+		OCSPServer:           []string{"https://ocsp.example.test"},
+		IssuingCertificateURL: []string{"https://ca.example.test/issuer.der"},
+		CRLDistributionPoints: []string{"https://ca.example.test/crl.der"},
+		NotBefore: time.Date(2025, time.January, 1, 0, 0, 0, 0, time.UTC),
+		NotAfter:  time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	if err != nil {
+		t.Fatalf("create certificate DER: %v", err)
+	}
+	source, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatalf("parse source certificate: %v", err)
+	}
+	cloned := cloneCertificateSnapshot(source)
+	if cloned == nil || cloned == source {
+		t.Fatal("valid DER certificate was not cloned")
+	}
+	if len(source.RawTBSCertificate) == 0 || len(source.RawSubjectPublicKeyInfo) == 0 ||
+		len(source.RawSubject) == 0 || len(source.RawIssuer) == 0 || len(source.Signature) == 0 ||
+		len(source.IPAddresses) != 1 || len(source.EmailAddresses) != 1 || len(source.URIs) != 1 ||
+		len(source.PolicyIdentifiers) != 1 {
+		t.Fatalf("generated certificate is missing expected parsed metadata: %#v", source)
+	}
+	if &source.RawTBSCertificate[0] == &cloned.RawTBSCertificate[0] ||
+		&source.RawSubjectPublicKeyInfo[0] == &cloned.RawSubjectPublicKeyInfo[0] ||
+		&source.RawSubject[0] == &cloned.RawSubject[0] ||
+		&source.RawIssuer[0] == &cloned.RawIssuer[0] ||
+		&source.Signature[0] == &cloned.Signature[0] ||
+		&source.IPAddresses[0][0] == &cloned.IPAddresses[0][0] ||
+		source.URIs[0] == cloned.URIs[0] {
+		t.Fatal("parsed raw or SAN metadata shares mutable storage with its snapshot")
+	}
+
+	clonedRawTBS := append([]byte(nil), cloned.RawTBSCertificate...)
+	clonedRawSPKI := append([]byte(nil), cloned.RawSubjectPublicKeyInfo...)
+	clonedRawSubject := append([]byte(nil), cloned.RawSubject...)
+	clonedRawIssuer := append([]byte(nil), cloned.RawIssuer...)
+	clonedSignature := append([]byte(nil), cloned.Signature...)
+	clonedIP := append(net.IP(nil), cloned.IPAddresses[0]...)
+	clonedURI := *cloned.URIs[0]
+	clonedPolicy := append(asn1.ObjectIdentifier(nil), cloned.PolicyIdentifiers[0]...)
+
+	source.RawTBSCertificate[0] ^= 0xff
+	source.RawSubjectPublicKeyInfo[0] ^= 0xff
+	source.RawSubject[0] ^= 0xff
+	source.RawIssuer[0] ^= 0xff
+	source.Signature[0] ^= 0xff
+	source.Subject.Country[0] = "CA"
+	source.Issuer.Organization[0] = "mutated issuer"
+	source.EmailAddresses[0] = "mutated@example.test"
+	source.IPAddresses[0][0] ^= 0xff
+	source.URIs[0].Path = "/mutated"
+	source.SubjectKeyId[0] ^= 0xff
+	source.AuthorityKeyId[0] ^= 0xff
+	source.PolicyIdentifiers[0][0]++
+	source.OCSPServer[0] = "https://mutated.example.test"
+	source.IssuingCertificateURL[0] = "https://mutated.example.test/issuer.der"
+	source.CRLDistributionPoints[0] = "https://mutated.example.test/crl.der"
+
+	if !bytes.Equal(cloned.RawTBSCertificate, clonedRawTBS) ||
+		!bytes.Equal(cloned.RawSubjectPublicKeyInfo, clonedRawSPKI) ||
+		!bytes.Equal(cloned.RawSubject, clonedRawSubject) ||
+		!bytes.Equal(cloned.RawIssuer, clonedRawIssuer) ||
+		!bytes.Equal(cloned.Signature, clonedSignature) ||
+		!bytes.Equal(cloned.IPAddresses[0], clonedIP) ||
+		cloned.URIs[0].Path != clonedURI.Path ||
+		cloned.Subject.Country[0] != "US" ||
+		cloned.Issuer.Organization[0] != "snapshot issuer" ||
+		cloned.EmailAddresses[0] != "snapshot@example.test" ||
+		cloned.SubjectKeyId[0] != 1 ||
+		cloned.AuthorityKeyId[0] != 4 ||
+		!reflect.DeepEqual(cloned.PolicyIdentifiers[0], clonedPolicy) ||
+		cloned.OCSPServer[0] != "https://ocsp.example.test" ||
+		cloned.IssuingCertificateURL[0] != "https://ca.example.test/issuer.der" ||
+		cloned.CRLDistributionPoints[0] != "https://ca.example.test/crl.der" {
+		t.Fatal("parsed SAN or raw certificate metadata changed after source mutation")
+	}
+}
+
+
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
