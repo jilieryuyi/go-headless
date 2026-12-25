@@ -296,3 +296,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Progress:** Review found that Goja represents interruption and stack exhaustion as dedicated uncatchable error types. The recoverability predicate now rejects both explicitly, so a host interruption with an arbitrary payload cannot be mistaken for an ordinary JavaScript exception and swallowed by parser navigation. A regression test covers those types and the existing context/error boundaries. The latest `page_test.go` also contained a duplicated source prefix with a second package declaration and duplicate test names; the file was normalized to one complete source copy. No local Go test result is claimed because this GitHub editing environment has no local Go workspace.
+
+## Stage 3595 — Preserve compile-time syntax error locations
+
+- [x] Preserve the parser's structured first-error source position when converting parser errors into the JavaScript engine's `CompilerSyntaxError`.
+- [x] Carry compile-time source position through the engine `Exception` value without fabricating a runtime stack frame.
+- [x] Prefer runtime stack-frame positions for execution exceptions and use the explicit compile-time position as the syntax-error fallback.
+- [x] Add an inline parser-script integration regression checking `ErrorEvent.filename`, positive line/column, `SyntaxError` identity, and subsequent parser progress.
+- [ ] Run the syntax-error regression, runtime-exception regressions, classification regression, and full Go test suite on current `main`.
+- [ ] Verify source columns for tabs and non-ASCII input against the parser's documented character-count semantics.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Parser errors arrive as a structured `parser.ErrorList` with `file.Position` values, but the engine previously discarded that position while wrapping the error as `CompilerSyntaxError`. The compiler error now retains the parser position; the resulting Goja-compatible `Exception` exposes it through `Position()`. Window error reporting continues to prefer runtime stack frames for thrown exceptions and falls back to the compile-time position when the stack is empty. A Page integration test exercises an inline syntax error and verifies the error event metadata and parser continuation. No local Go test result is claimed.
