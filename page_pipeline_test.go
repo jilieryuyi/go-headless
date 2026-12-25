@@ -11218,6 +11218,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 				case <-time.After(time.Second):
 					return errors.New("async fetch did not start")
 				}
+				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
 				for len(session.owner.completions) == 0 {
 					select {
@@ -12531,6 +12532,7 @@ func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T
 func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
 		fetchReleaseByPath: map[string]<-chan struct{}{
 			// Keep the sibling fetch in flight until the observed /async.js
 			// response cancels navigation. Otherwise the sibling may win the
@@ -12554,6 +12556,8 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 				case <-time.After(time.Second):
 					return errors.New("async fetch did not start")
 				}
+				// Release /async.js while /sibling.js remains gated by its path-specific channel.
+				close(fetcher.fetchRelease)
 				deadline := time.After(time.Second)
 				for {
 					fetcher.mu.Lock()
