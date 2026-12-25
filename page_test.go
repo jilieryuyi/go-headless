@@ -21558,6 +21558,63 @@ func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
 
 // Stage 2809: Page shutdown must cancel a child navigation blocked fetching
 // a parser-blocking external script, before the candidate can be committed.
+// TestPageCloseCancelsChildFrameParserScriptExecution verifies Page shutdown
+// interrupts a candidate blocked inside the script executor before commit.
+func TestPageCloseCancelsChildFrameParserScriptExecution(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	scriptCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable child</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.candidateRan = true</script><p>candidate child</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	stableDocument, stableURL := child.Document(), child.URL()
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, _ ScriptExecution) error {
+		close(scriptEntered)
+		<-ctx.Done()
+		close(scriptCanceled)
+		return ctx.Err()
+	})
+	navigationResult := make(chan error, 1)
+	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second): t.Fatal("child candidate did not enter parser-script execution")
+	}
+
+	if err := page.Close(); err != nil { t.Fatalf("Page.Close during child parser-script execution: %v", err) }
+	select {
+	case <-scriptCanceled:
+	case <-time.After(3 * time.Second): t.Fatal("Page.Close did not cancel parser-script execution")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("child navigation succeeded after Page.Close canceled parser-script execution") }
+	case <-time.After(3 * time.Second): t.Fatal("child navigation did not return after Page.Close")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("Page.Close allowed the in-flight parser-script candidate to replace the committed child snapshot")
+	}
+	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
+}
 func TestPageCloseCancelsChildFrameParserBlockingScriptRequest(t *testing.T) {
 	scriptStarted := make(chan struct{})
 	scriptCanceled := make(chan struct{})
