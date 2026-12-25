@@ -1509,3 +1509,73 @@ func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *te
 		t.Fatalf("drop count after capacity recovery = %d, want 1", loop.droppedPromiseRejectionEvents)
 	}
 }
+
+
+// Stage 3361: closing the loop from an unhandledrejection callback must stop
+// the detached batch immediately and release all retained Promise lifecycle state.
+func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleState(t *testing.T) {
+	runtime := js.New()
+	first, _, rejectFirst := runtime.NewPromise()
+	second, _, rejectSecond := runtime.NewPromise()
+	handled, _, _ := runtime.NewPromise()
+	rejectFirst(runtime.ToValue("first"))
+	rejectSecond(runtime.ToValue("second"))
+
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first: runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{first, second},
+		pendingHandledPromiseRejections: []browserPromiseRejection{
+			{Promise: handled, Reason: runtime.ToValue("handled")},
+		},
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			handled: runtime.ToValue("reported"),
+		},
+		handledPromiseSet: map[*js.Promise]struct{}{
+			handled: {},
+		},
+		unhandledPromiseRejections: []browserPromiseRejection{
+			{Promise: handled, Reason: runtime.ToValue("diagnostic")},
+		},
+		handledPromiseRejections: []browserPromiseRejection{
+			{Promise: handled, Reason: runtime.ToValue("history")},
+		},
+	}
+
+	dispatches := 0
+	fallbackReports := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		dispatches++
+		if event != "unhandledrejection" || rejection.Promise != first {
+			t.Fatalf("dispatch %d = %q for Promise %p, want first unhandledrejection", dispatches, event, rejection.Promise)
+		}
+		loop.close()
+		return false
+	}
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackReports++
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("dispatches after reentrant close = %d, want 1", dispatches)
+	}
+	if fallbackReports != 0 {
+		t.Fatalf("fallback reports after reentrant close = %d, want 0", fallbackReports)
+	}
+	if !loop.closed {
+		t.Fatal("event loop was not marked closed")
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 ||
+		len(loop.pendingHandledPromiseRejections) != 0 || len(loop.reportedPromiseRejections) != 0 ||
+		len(loop.handledPromiseSet) != 0 || len(loop.unhandledPromiseRejections) != 0 ||
+		len(loop.handledPromiseRejections) != 0 {
+		t.Fatal("reentrant close retained Promise rejection lifecycle state")
+	}
+	if loop.dispatchPromiseRejection != nil || loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("reentrant close retained rejection callbacks")
+	}
+}
