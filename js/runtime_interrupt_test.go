@@ -539,6 +539,39 @@ func TestRuntimeInterruptInNestedCallFromFinallySkipsOuterHandlers(t *testing.T)
 	if got := value.Export(); got != int64(42) && got != 42 { t.Fatalf("post-interruption result = %#v, want 42", got) }
 }
 
+func TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder(t *testing.T) {
+	runtime := New()
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var completed []int
+	if err := runtime.Set("queueCompletionsAndBlock", func() {
+		for _, value := range []int{1, 2, 3} {
+			value := value
+			runtime.enqueueAsyncJob(func() { completed = append(completed, value) })
+		}
+		close(started)
+		<-release
+	}); err != nil { t.Fatalf("set blocking callback: %v", err) }
+	result := make(chan error, 1)
+	go func() { _, err := runtime.RunString("queueCompletionsAndBlock(); for (;;) {}"); result <- err }()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second): close(release); t.Fatal("JavaScript did not enter the blocking host callback")
+	}
+	runtime.Interrupt("retain queued completions")
+	close(release)
+	select {
+	case err := <-result:
+		if _, ok := err.(*InterruptedError); !ok { t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err) }
+	case <-time.After(2 * time.Second): t.Fatal("RunString did not return after interruption")
+	}
+	if len(completed) != 0 { t.Fatalf("async completions ran during interrupted turn: %v", completed) }
+	if _, err := runtime.RunString("0"); err != nil { t.Fatalf("next Runtime turn failed: %v", err) }
+	want := []int{1, 2, 3}
+	if len(completed) != len(want) { t.Fatalf("completed async jobs = %v, want %v", completed, want) }
+	for i := range want { if completed[i] != want[i] { t.Fatalf("async completion order = %v, want %v", completed, want) } }
+}
+
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 	runtime := New()
 	const reason = "host callback interruption"
