@@ -18709,3 +18709,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Treat it as user-reported local validation and ignore all CI results.
 
 **Progress:** 100%. The WindowProxy API's authorization and generation boundaries are covered by existing consolidated tests. Static review found no additional correctness gap requiring a production change or duplicate regression; the user reports the full Go test suite passed.
+
+
+## Stage 3149 — Audit WindowProxy owner-thread snapshot dispatch and revalidation
+
+- [x] Trace QuerySelectorAllSnapshot, DocumentSnapshot, and GetElementByIDSnapshot from initial authorization through Runtime-owner dispatch and result conversion.
+- [x] Verify each API rejects nil contexts, missing caller/target proxies, unrelated Pages, closed Pages, detached Frames, cross-origin access, zero/stale generations, and unavailable Runtime owners before dispatch.
+- [x] Verify owner-thread callbacks reacquire the open frame tree and revalidate attachment of both caller and target, same-origin state, target Document identity, Frame generation, parser-session identity, and Runtime-owner identity before reading DOM state.
+- [x] Verify callbacks return only Go-owned snapshot structs and do not leak Runtime-owned JavaScript values or live DOM wrappers across owner boundaries.
+- [x] Review cancellation and shutdown behavior: Runtime-owner dispatch is generation-scoped, so retired owners reject queued work; Page.Close and Frame retirement invalidate the owner/session checks before snapshot reads can proceed.
+- [x] Compare the three snapshot paths and existing consolidated tests in page_test.go. The shared authorization/revalidation invariants are already exercised by existing WindowProxy generation, stale-query, close, detach, and owner-thread snapshot regressions; no duplicate test file or redundant test seam is warranted.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Treat this as user-reported local validation and ignore all CI results.
+
+**Progress:** 100%. Static review confirms the three owner-thread snapshot APIs repeat the relevant browsing-context and generation checks on the Runtime owner before accessing the Document, and return detached Go-owned data. No additional production change was justified by this audit; the user reports the full Go test suite passed.
