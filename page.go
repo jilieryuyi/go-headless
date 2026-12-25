@@ -3703,18 +3703,36 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	// Preserve callback availability for synthetic certificates without DER.
 	cloned := *certificate
 	// PublicKey is an interface whose standard x509 key implementations
-	// contain mutable big integers or byte slices. Round-trip the supported
-	// PKIX encodings so synthetic certificates do not retain aliases.
-	if certificate.PublicKey != nil {
-		// Unsupported custom key implementations cannot be safely cloned
-		// through the standard PKIX representation. Do not retain a mutable
-		// interface alias in a snapshot; standard x509 key types are preserved.
-		cloned.PublicKey = nil
-		if encoded, err := x509.MarshalPKIXPublicKey(certificate.PublicKey); err == nil {
-			if publicKey, err := x509.ParsePKIXPublicKey(encoded); err == nil {
-				cloned.PublicKey = publicKey
+	// contain mutable big integers or byte slices. Clone the supported
+	// representations directly so snapshotting does not depend on a PKIX
+	// marshal/parse round trip (which can reject otherwise usable key values).
+	// Unsupported custom implementations are omitted rather than aliased.
+	switch publicKey := certificate.PublicKey.(type) {
+	case *rsa.PublicKey:
+		if publicKey != nil {
+			keyCopy := *publicKey
+			if publicKey.N != nil {
+				keyCopy.N = new(big.Int).Set(publicKey.N)
 			}
+			cloned.PublicKey = &keyCopy
 		}
+	case *ecdsa.PublicKey:
+		if publicKey != nil {
+			keyCopy := *publicKey
+			if publicKey.X != nil {
+				keyCopy.X = new(big.Int).Set(publicKey.X)
+			}
+			if publicKey.Y != nil {
+				keyCopy.Y = new(big.Int).Set(publicKey.Y)
+			}
+			cloned.PublicKey = &keyCopy
+		}
+	case ed25519.PublicKey:
+		if publicKey != nil {
+			cloned.PublicKey = ed25519.PublicKey(cloneCertificateBytes(publicKey))
+		}
+	default:
+		cloned.PublicKey = nil
 	}
 	if certificate.SerialNumber != nil {
 		cloned.SerialNumber = new(big.Int).Set(certificate.SerialNumber)
