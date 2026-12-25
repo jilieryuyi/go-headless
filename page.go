@@ -95,6 +95,29 @@ const (
 	navigationHistoryTraverse
 )
 
+func (p *Page) commitFragmentHistoryEntry(rawURL string) {
+	if p == nil || rawURL == "" {
+		return
+	}
+	if p.historyIndex >= 0 && p.historyIndex+1 < len(p.history) {
+		p.history = p.history[:p.historyIndex+1]
+	}
+	if len(p.history) == maxSessionHistoryEntries {
+		copy(p.history, p.history[1:])
+		p.history = p.history[:len(p.history)-1]
+		if p.historyIndex > 0 {
+			p.historyIndex--
+		} else {
+			p.historyIndex = 0
+		}
+	}
+	p.history = append(p.history, sessionHistoryEntry{
+		url: rawURL,
+		kind: sessionHistoryFragment,
+	})
+	p.historyIndex = len(p.history) - 1
+}
+
 func (p *Page) commitHistoryEntry(rawURL string, mode navigationHistoryMode) {
 	if p == nil || rawURL == "" {
 		return
@@ -2547,6 +2570,80 @@ func (p *Page) navigateWithHistory(ctx context.Context, rawURL string, historyMo
 	return p.navigateHistoryTarget(ctx, rawURL, historyMode, -1, -1)
 }
 
+// navigateSameDocumentFragment commits a fragment-only URL change without
+// replacing the active Document or JavaScript Runtime. It shares the main
+// navigation lock order so a fragment intent supersedes an in-flight document
+// candidate atomically. A false handled result leaves navigation state untouched.
+func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL, rawURL string, historyMode navigationHistoryMode, targetIndex, expectedIndex int) (handled bool, err error) {
+	if p == nil || target == nil {
+		return false, nil
+	}
+	p.navigation.mu.Lock()
+	if p.closed {
+		p.navigation.mu.Unlock()
+		return true, errors.New("goheadless: page is closed")
+	}
+	if err := ctx.Err(); err != nil {
+		p.navigation.mu.Unlock()
+		return true, fmt.Errorf("goheadless: navigation context canceled: %w", err)
+	}
+	p.jsMu.Lock()
+	if historyMode == navigationHistoryTraverse {
+		validTarget := p.historyIndex == expectedIndex &&
+			targetIndex >= 0 && targetIndex < len(p.history) &&
+			p.history[targetIndex].url == rawURL
+		if !validTarget {
+			p.jsMu.Unlock()
+			p.navigation.mu.Unlock()
+			return true, errors.New("goheadless: session history changed during traversal")
+		}
+	}
+	if p.current == nil || p.document == nil {
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return false, nil
+	}
+	currentBase := *p.current
+	targetBase := *target
+	currentBase.Fragment, currentBase.RawFragment = "", ""
+	targetBase.Fragment, targetBase.RawFragment = "", ""
+	if currentBase.String() != targetBase.String() {
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return false, nil
+	}
+	if historyMode != navigationHistoryTraverse && p.current.String() == target.String() {
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return false, nil
+	}
+	if err := ctx.Err(); err != nil {
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return true, fmt.Errorf("goheadless: navigation context canceled: %w", err)
+	}
+	previousCancel := p.navigation.cancel
+	p.navigation.sequence++
+	p.navigation.cancel = nil
+	p.current = cloneURL(target)
+	if historyMode == navigationHistoryTraverse {
+		p.historyIndex = targetIndex
+	} else if historyMode == navigationHistoryAppend {
+		p.commitFragmentHistoryEntry(target.String())
+	} else {
+		// Reload uses replacement semantics and must fetch a fresh document.
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return false, nil
+	}
+	p.jsMu.Unlock()
+	p.navigation.mu.Unlock()
+	if previousCancel != nil {
+		previousCancel()
+	}
+	return true, nil
+}
+
 func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, historyMode navigationHistoryMode, targetIndex, expectedIndex int) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
@@ -2569,6 +2666,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// before advancing navigation sequence or canceling the currently active candidate.
 	if err := ctx.Err(); err != nil {
 		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
+	}
+	if handled, fragmentErr := p.navigateSameDocumentFragment(ctx, parsed, rawURL, historyMode, targetIndex, expectedIndex); handled {
+		return fragmentErr
 	}
 
 	// A newer valid navigation intent actively cancels the previous candidate.
