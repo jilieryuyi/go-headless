@@ -513,7 +513,7 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "<html><body id="proxy-body">proxy lifecycle</body></html>")
+		_, _ = io.WriteString(w, "<html><body id=\"proxy-body\">proxy lifecycle</body></html>")
 	}))
 	defer server.Close()
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
