@@ -3078,10 +3078,8 @@ func (p *Page) ResponseHeaders() http.Header {
 	return p.headers.Clone()
 }
 
-// ResourceErrors returns a snapshot of non-fatal subresource loading errors
-// from the active page's most recent successful navigation.
-// Resources returns a copy of the slice of resources successfully loaded by
-// the most recently committed main-frame navigation. The ResourceResponse
+// Resources returns a copy of the slice of resources successfully loaded
+// by the most recently committed main-frame navigation. The ResourceResponse
 // pointers are shared; callers must treat the responses and their referenced
 // data as read-only.
 func (p *Page) Resources() []*ResourceResponse {
