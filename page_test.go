@@ -17053,6 +17053,123 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestAncestorFrameNavigationCancelsDeepDescendantNavigation(t *testing.T) {
+	started := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer-first":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/inner-first":
+			_, _ = w.Write([]byte(`<html><body><iframe id="grandchild"></iframe></body></html>`))
+		case "/grandchild-stable":
+			_, _ = w.Write([]byte("<html><body>stable grandchild</body></html>"))
+		case "/outer-second":
+			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
+		case "/slow":
+			close(started)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer-first"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner-first"); err != nil {
+		t.Fatalf("initial inner navigation: %v", err)
+	}
+	grandchildren := inner.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("inner child count = %d, want one grandchild Frame", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("initial grandchild navigation: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+	stableSession := grandchild.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || grandchild.runtimeCancel == nil {
+		t.Fatal("grandchild did not retain its committed Document and Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("grandchild in-flight navigation request did not start")
+	}
+
+	if err := outer.Navigate(context.Background(), server.URL+"/outer-second"); err != nil {
+		t.Fatalf("replacement outer navigation: %v", err)
+	}
+	if !inner.IsDetached() || !grandchild.IsDetached() {
+		t.Fatal("replacing the outer Document did not detach every old descendant Frame")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after its top-level ancestor committed a replacement Document")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("top-level ancestor replacement did not cancel grandchild navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("top-level ancestor replacement did not cancel grandchild request context")
+	}
+	select {
+	case <-stableOwnerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("top-level ancestor replacement did not retire grandchild Runtime owner")
+	}
+	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil {
+		t.Fatal("detached grandchild retained its committed parser Runtime")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("canceled grandchild navigation changed its last committed Document or URL snapshot")
+	}
+	if outer.URL() != server.URL+"/outer-second" {
+		t.Fatalf("outer committed URL = %q, want replacement URL", outer.URL())
+	}
+	if outer.Parent() != page.MainFrame() || inner.Parent() != nil || grandchild.Parent() != nil {
+		t.Fatal("Frame parent links are inconsistent after ancestor Document replacement")
+	}
+	children := outer.Children()
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement child count = %d, old inner handle reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
+	if owner := children[0].Element(); owner == nil {
+		t.Fatal("replacement child Frame has no owner element")
+	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
+		t.Fatalf("replacement child iframe id = %q, %v; want replacement", id, ok)
+	}
+}
+
 func TestAncestorFrameRemovalCancelsDeepDescendantNavigation(t *testing.T) {
 	started := make(chan struct{})
 	requestCanceled := make(chan struct{})
