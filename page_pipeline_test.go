@@ -20825,6 +20825,74 @@ func TestNavigateMediaObserverReplacementNavigationWins(t *testing.T) {
 		}
 	}
 }
+func TestNavigateMediaObserverFailedReplacementStillSupersedesCandidate(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/baseline.html":
+			_, _ = io.WriteString(w, `<html><body><main>baseline remains</main></body></html>`)
+		case "/candidate.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			_, _ = io.WriteString(w, "candidate-media")
+		case "/replacement.html":
+			_, _ = io.WriteString(w, `<html><body><main>replacement parse failure</main></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-failed-replacement-test")
+	if err := page.Navigate(context.Background(), server.URL+"/baseline.html"); err != nil {
+		t.Fatalf("Navigate baseline: %v", err)
+	}
+	baselineDocument := page.document
+	baselineURL := page.current.String()
+	baselineResources := len(page.resources)
+	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+		body, err := io.ReadAll(reader)
+		if err != nil {
+			return nil, err
+		}
+		if strings.Contains(string(body), "replacement parse failure") {
+			return nil, errors.New("intentional replacement parser failure")
+		}
+		return (html5DocumentParser{}).Parse(ctx, strings.NewReader(string(body)))
+	})
+	var replacementErr error
+	var observerCalls atomic.Int32
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/movie.mp4" {
+			observerCalls.Add(1)
+			replacementErr = page.Navigate(context.Background(), server.URL+"/replacement.html")
+		}
+	})
+
+	candidateErr := page.Navigate(context.Background(), server.URL+"/candidate.html")
+	if candidateErr == nil || !strings.Contains(candidateErr.Error(), "superseded") {
+		t.Fatalf("candidate Navigate error = %v, want superseded", candidateErr)
+	}
+	if replacementErr == nil || !strings.Contains(replacementErr.Error(), "intentional replacement parser failure") {
+		t.Fatalf("replacement Navigate error = %v, want intentional parser failure", replacementErr)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("media observer calls = %d, want 1", got)
+	}
+	if page.document != baselineDocument {
+		t.Fatal("failed replacement allowed the superseded media candidate to replace the baseline Document")
+	}
+	if page.current == nil || page.current.String() != baselineURL {
+		t.Fatalf("committed URL = %v, want baseline URL %q", page.current, baselineURL)
+	}
+	if len(page.resources) != baselineResources {
+		t.Fatalf("committed resource count = %d, want baseline count %d", len(page.resources), baselineResources)
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
+			t.Fatal("superseded candidate media response leaked into the baseline resource snapshot")
+		}
+	}
+}
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
