@@ -764,7 +764,7 @@ func (f *Frame) Resources() []*ResourceResponse {
 	if f.IsMainFrame() { return f.page.Resources() }
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
-	return append([]*ResourceResponse(nil), f.resources...)
+	return cloneResourceResponses(f.resources)
 }
 
 // ResourceErrors returns a caller-owned slice of non-fatal resource loading
@@ -3088,7 +3088,7 @@ func (p *Page) Resources() []*ResourceResponse {
 	if p == nil { return nil }
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	return append([]*ResourceResponse(nil), p.resources...)
+	return cloneResourceResponses(p.resources)
 }
 
 // ResourceErrors returns a caller-owned slice of non-fatal resource loading
@@ -3102,6 +3102,15 @@ func (p *Page) ResourceErrors() []error {
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return cloneResourceErrors(p.resourceErrors)
+}
+
+func cloneResourceResponses(source []*ResourceResponse) []*ResourceResponse {
+	if source == nil {
+		return nil
+	}
+	snapshot := make([]*ResourceResponse, len(source))
+	copy(snapshot, source)
+	return snapshot
 }
 
 func cloneResourceErrors(source []error) []error {
