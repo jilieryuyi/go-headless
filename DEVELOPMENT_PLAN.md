@@ -24045,10 +24045,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Start a newer top-level navigation while the Back candidate is blocked, allowing the navigation controller to cancel the stale candidate.
 - [x] Assert the superseded Back returns an error and cannot overwrite the newer document URL, history entries, or cursor.
 - [ ] Run `go test ./... -run '^TestPageSessionHistorySupersededTraversalDoesNotCommit$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after this regression change; the latest user-reported full-suite pass predates this commit.
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `8e4760e` adds a deterministic regression for the race between an in-flight Back traversal and a newer navigation intent. The latest user-reported complete Go test suite passes. The focused `-count=50` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final committed URL and history cursor must belong to the newer navigation, with no stale traversal mutation. CI results are excluded.
+
+## Stage 3550 — Prevent superseded Forward traversal from restoring truncated history
+
+- [x] Create a four-entry history and move the cursor backward to leave forward entries available.
+- [x] Block a Forward traversal deterministically after it selects its target entry.
+- [x] Start a newer top-level navigation, which cancels the stale Forward candidate and truncates the old forward entries.
+- [x] Assert the superseded Forward returns an error and cannot replace the new document, URL, history entries, or cursor.
+- [ ] Run `go test ./... -run '^TestPageSessionHistorySupersededForwardDoesNotCommit -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `8e4760e` adds a deterministic regression for the race between an in-flight Back traversal and a newer navigation intent. The test verifies that cancellation prevents the stale traversal from committing after the newer navigation wins. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `88a6779` adds a deterministic regression for a Forward traversal racing with a newer navigation. It verifies that the new navigation's forward-history truncation remains authoritative after the stale traversal is canceled. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final committed URL and history cursor must belong to the newer navigation, with no stale traversal mutation. CI results are excluded.
+**Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final document and history must reflect only the newer navigation and its truncated history. CI results are excluded.
