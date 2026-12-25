@@ -21078,9 +21078,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go`; do not create a new test file.
 - [x] Reject a Promise from the delayed async script after its nested Promise reactions are queued.
 - [x] Assert the Window receives a `PromiseRejectionEvent` with the original rejection reason before its `load` listener runs.
-- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with the async rejection assertion included. Ignore CI.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** ASYNC REJECTION LIFECYCLE ASSERTION COMMITTED; VALIDATION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3331.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3331.
 
 **Acceptance:** The Runtime checkpoint after async script execution must flush pending Promise rejection notifications before Window load. The event must preserve its `PromiseRejectionEvent` type and original reason.
 
@@ -21090,8 +21091,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reproduce the reported `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` failure: elapsed-time delays do not guarantee completion order when goroutine startup is delayed under load.
 - [x] Replace relative sleep-based ordering with per-resource release gates; wait until both async fetches are in flight, release `/fast.js`, observe its completion, then release `/slow.js`.
 - [x] Preserve the test's expected script execution and lifecycle ordering assertions.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with the deterministic fetch gates. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** DETERMINISTIC TEST FIX COMMITTED; VALIDATION PENDING. Commit `f0d2d70` changes only the existing `page_pipeline_test.go` regression. The previous test relied on 120 ms versus 180 ms delays; scheduler startup skew could exceed that gap, allowing the nominally slow request to finish first. Explicit gates now enforce the completion order instead of assuming wall-clock timing. No production code or new test file was added.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `f0d2d70` changes only the existing `page_pipeline_test.go` regression. The previous test relied on 120 ms versus 180 ms delays; scheduler startup skew could exceed that gap, allowing the nominally slow request to finish first. Explicit gates now enforce the completion order instead of assuming wall-clock timing. No production code or new test file was added.
 
 **Acceptance:** The test must deterministically observe `/fast.js` completing and executing before `/slow.js`, independent of host scheduling delays, while preserving the independent DOMContentLoaded behavior.
+
+
+## Stage 3333 — Verify rejectionhandled follows unhandledrejection before Window load
+
+- [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go`; do not create a new test file.
+- [x] In the async script's `unhandledrejection` listener, attach a rejection handler to the event's original Promise.
+- [x] Assert the matching `rejectionhandled` event preserves the original reason and follows `unhandledrejection` in event order.
+- [x] Assert both rejection notifications have completed before the Window `load` listener executes.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** INTEGRATION REGRESSION COMMITTED; VALIDATION PENDING. Commit `e4dd92a` extends the existing async-before-load navigation test. The `unhandledrejection` handler attaches a catch handler to `event.promise`; the test then verifies the corresponding `rejectionhandled` notification is dispatched in order and before Window load. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3333.
+
+**Acceptance:** A Promise rejected by an async script and handled during its `unhandledrejection` event must emit the matching `rejectionhandled` event after `unhandledrejection`, with the original reason, before the navigation dispatches Window load.
