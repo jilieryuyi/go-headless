@@ -726,12 +726,33 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a regression that caches inline stylesheet rules, detaches the owning subtree, mutates the detached style text, and reinserts the subtree.
 - [x] Verify computed style uses the current inline text rather than the pre-detachment cached rules.
-- [ ] Run the focused reinsertion regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3617 inline reinsertion regression.
 
-**Status:** TEST ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestReinsertedStylesheetSubtreeUsesCurrentInlineContent`. The test seeds a parsed red rule, removes its containing subtree, changes the detached style text to blue, reinserts the subtree into the live document, and verifies computed style is blue. This checks the full detach–mutate–reattach lifecycle without introducing another production-code path.
 
 **Commits:** `024092f` (reinsertion regression).
 
-**Validation boundary:** Stage 3617 adds only a regression test after the user's Stage 3616 full-suite pass. It still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass on the Stage 3617 inline reinsertion regression. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
+
+
+## Stage 3617 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing the inline stylesheet detach–mutate–reattach regression.
+- Stage 3617 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- This test result predates the Stage 3618 external stylesheet reinsertion regression below and does not validate that later test addition.
+
+## Stage 3618 — Verify external stylesheet resources stay cleared after reinsertion
+
+- [x] Add a regression that seeds cached external stylesheet source and parsed rules, detaches the owning subtree, and reinserts it.
+- [x] Verify the detached external stylesheet's old cached rules do not reappear after reinsertion.
+- [ ] Run the focused external reinsertion regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** TEST ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestReinsertedExternalStylesheetSubtreeDoesNotReuseDetachedResources`. It first proves the seeded external rule applies, removes the containing subtree (which should clear parsed rules, source text, and base URL), reinserts it, and verifies the old external rule no longer affects computed style. The test deliberately does not assume a network refetch; it isolates stale-cache reuse.
+
+**Commits:** `da1da08` (external stylesheet reinsertion regression).
+
+**Validation boundary:** Stage 3618 adds only a regression test after the user's Stage 3617 full-suite pass. It requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
