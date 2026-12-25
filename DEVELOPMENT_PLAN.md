@@ -20864,8 +20864,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Reproduce the reported failure and trace it to an unsupported JavaScript API assumption: the current WindowProxy facade does not expose `document`, and cross-frame `contentDocument` is a snapshot facade rather than a live nested browsing context.
 - [x] Replace unsupported JS property traversal with supported assertions: retain the outer and descendant Go `WindowProxy` and committed `Document` pointers, then compare their identities across the initial and repeated ancestor moves.
-- [x] Keep the JavaScript-level outer `contentWindow` identity/closed-state assertion and the existing Frame/owner Element attachment assertions.
+- [x] Remove JavaScript `contentWindow`/WindowProxy facade evaluation from this regression; verify outer and descendant WindowProxy and Document identity through their supported Go accessors, alongside Frame and owner Element attachment.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the corrected test. Ignore CI.
+- [ ] Confirm the test runner is using the current `main` revision: the reported failure text (`capture outer and descendant WindowProxy identities`) is absent from the current test source.
 - [ ] Run `gofmt` on `page_test.go` if required by the local checkout.
 
-**Task state:** IN_PROGRESS; TEST CORRECTION COMMITTED. Commits `f71e84a` and `8aecde4` replace the unsupported JS Document access with Go API identity checks and ensure the outer Document is captured only after its navigation commits. No production code or new test file was added. Validation is pending.
+**Task state:** IN_PROGRESS; TEST CORRECTION COMMITTED. Commits `f71e84a`, `8aecde4`, `c0bfa98`, and `668d330` replace unsupported JS facade access with Go API identity checks and remove JS WindowProxy evaluation entirely. The user's latest failure log refers to source text no longer present on `main`, so verify checkout synchronization before interpreting another run. No production code or new test file was added. Validation is pending.
