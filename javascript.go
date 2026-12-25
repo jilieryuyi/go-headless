@@ -531,7 +531,7 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		} else if target != "document" {
 			return nil, fmt.Errorf("goheadless: unsupported lifecycle event target %q", target)
 		}
-		dispatchEvent := func(targetObject headlessjs.Value, name string) error {
+		dispatchEvent := func(targetObject *headlessjs.Object, name string) error {
 			dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
 			if !ok {
 				return fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
