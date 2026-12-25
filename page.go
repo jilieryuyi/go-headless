@@ -1187,133 +1187,132 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: initialize child frame Runtime: %w", sessionErr)
 	}
 
-	// Keep script scheduling separate from document preparation and commit.
-	childResources, err = executeChildFrameParserScripts(navigationCtx, page, f, doc, finalURL, sequence, budget, parserSession, childResources)
-	if err == nil {
-		if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
-			runtimeCancel()
-			parserSession.owner.close()
-			return frameNavigationCancellationError(cancellationErr)
-		}
-	}
-	if err != nil {
-		runtimeCancel()
-		parserSession.owner.close()
-		if navigationCtx.Err() != nil {
-			return frameNavigationCancellationError(navigationCtx.Err())
-		}
-		return fmt.Errorf("goheadless: execute child frame scripts: %w", err)
-	}
-
+	// Commit after parser-blocking/defer execution but before DOMContentLoaded.
+	// This makes the candidate Document observable to lifecycle handlers while
+	// async scripts may still be settling.
 	sessionCommitted := false
+	var committedGeneration uint64
 	defer func() {
 		if !sessionCommitted {
 			runtimeCancel()
 			parserSession.owner.close()
 		}
 	}()
-
-	// Acquire the per-Frame lock before the Page lock. Close marks the Page
-	// closed under page.navigation.mu, then retires child Frames; taking the
-	// Page lock first here would prevent Close from publishing that state while
-	// this navigation waits for a held Frame commit lock.
-	f.navigation.mu.Lock()
-	page.navigation.mu.Lock()
-	// The caller may cancel while this navigation waits for the commit locks.
-	// Recheck under the same locks that protect the commit boundary so a
-	// canceled candidate cannot replace the active Document after lock wait.
-	if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
+	commitCandidate := func(resources []*ResourceResponse) error {
+		childResources = resources
+		// Acquire the per-Frame lock before the Page lock. Close marks the Page
+		// closed under page.navigation.mu, then retires child Frames; taking the
+		// Page lock first here would prevent Close from publishing that state while
+		// this navigation waits for a held Frame commit lock.
+		f.navigation.mu.Lock()
+		page.navigation.mu.Lock()
+		// The caller may cancel while this navigation waits for the commit locks.
+		// Recheck under the same locks that protect the commit boundary so a
+		// canceled candidate cannot replace the active Document after lock wait.
+		if cancellationErr := navigationCtx.Err(); cancellationErr != nil {
+			page.navigation.mu.Unlock()
+			f.navigation.mu.Unlock()
+			return frameNavigationCancellationError(cancellationErr)
+		}
+		if f.navigation.sequence != sequence {
+			page.navigation.mu.Unlock()
+			f.navigation.mu.Unlock()
+			return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		}
+		var retiredFrames []*Frame
+		var previousSession *parserScriptExecutionSession
+		var previousRuntimeCancel context.CancelFunc
+		page.frameMu.Lock()
+		attached = !page.closed && page.containsFrameLocked(page.mainFrame, f) && page.frameOwnerChainActiveLocked(f)
+		if attached {
+			previousSession = f.parserSession
+			previousRuntimeCancel = f.runtimeCancel
+			f.parserSession = parserSession
+			f.runtimeCancel = runtimeCancel
+			// The generation belongs to the Frame identity, not the Document
+			// pointer. Advance it at the same commit boundary as the replacement
+			// so previously captured host facades become stale atomically.
+			if f.documentGeneration == 0 {
+				f.documentGeneration = 1
+			} else {
+				f.documentGeneration++
+			}
+			committedGeneration = f.documentGeneration
+			previousDocument := f.document
+			if previousDocument != nil && previousDocument != doc {
+				previousDocument.setMutationObserver(nil)
+			}
+			f.document = doc
+			// Child Documents need the same structural mutation hook as the
+			// main Page Document. Keep it separate from Runtime notifications:
+			// iframe insertion/removal must reconcile even while the child
+			// Runtime owner is executing and its change delivery is deferred.
+			doc.setMutationObserver(func() { page.reconcileFrameTreeForFrame(f, doc) })
+			// net/http may normalize an authority-only request URL by adding
+			// the implicit root path "/". Preserve the caller-visible URL spelling
+			// when the effective response URL differs only by that default path;
+			// explicit paths and redirect destinations continue to use finalURL.
+			committedURL := finalURL
+			if parsed.Path == "" && finalURL.Path == "/" &&
+				parsed.RawQuery == finalURL.RawQuery && sameOriginURL(parsed, finalURL) {
+				committedURL = parsed
+			}
+			f.url = committedURL.String()
+			f.origin = cloneURL(committedURL)
+			f.resources = cloneResourceResponses(childResources)
+			f.resourceErrors = cloneResourceErrors(childResourceErrors)
+			retiredFrames = page.syncChildFramesLocked(f, doc, previousDocument)
+		}
+		page.frameMu.Unlock()
+		if attached {
+			sessionCommitted = true
+			childResourcesCommitted = true
+		}
 		page.navigation.mu.Unlock()
 		f.navigation.mu.Unlock()
-		return frameNavigationCancellationError(cancellationErr)
-	}
-	if f.navigation.sequence != sequence {
-		page.navigation.mu.Unlock()
-		f.navigation.mu.Unlock()
-		return errors.New("goheadless: frame navigation superseded by a newer navigation")
-	}
-	var retiredFrames []*Frame
-	var previousSession *parserScriptExecutionSession
-	var previousRuntimeCancel context.CancelFunc
-	var committedGeneration uint64
-	page.frameMu.Lock()
-	attached = !page.closed && page.containsFrameLocked(page.mainFrame, f) && page.frameOwnerChainActiveLocked(f)
-	if attached {
-		previousSession = f.parserSession
-		previousRuntimeCancel = f.runtimeCancel
-		f.parserSession = parserSession
-		f.runtimeCancel = runtimeCancel
-		// The generation belongs to the Frame identity, not the Document
-		// pointer. Advance it at the same commit boundary as the replacement
-		// so previously captured host facades become stale atomically.
-		if f.documentGeneration == 0 {
-			f.documentGeneration = 1
-		} else {
-			f.documentGeneration++
+		// Runtime shutdown and mutation callbacks may re-enter Page APIs. Perform
+		// both only after releasing the navigation and frame-tree locks.
+		if attached {
+			retireFrameParserSession(previousSession, previousRuntimeCancel)
+			parserSession.commitChanges()
 		}
-		committedGeneration = f.documentGeneration
-		previousDocument := f.document
-		if previousDocument != nil && previousDocument != doc {
-			previousDocument.setMutationObserver(nil)
+		cancelDetachedFrameNavigations(retiredFrames)
+		if !attached {
+			return errors.New("goheadless: frame detached before navigation commit")
 		}
-		f.document = doc
-		// Child Documents need the same structural mutation hook as the
-		// main Page Document. Keep it separate from Runtime notifications:
-		// iframe insertion/removal must reconcile even while the child
-		// Runtime owner is executing and its change delivery is deferred.
-		doc.setMutationObserver(func() { page.reconcileFrameTreeForFrame(f, doc) })
-		// net/http may normalize an authority-only request URL by adding
-		// the implicit root path "/". Preserve the caller-visible URL spelling
-		// when the effective response URL differs only by that default path;
-		// explicit paths and redirect destinations continue to use finalURL.
-		committedURL := finalURL
-		if parsed.Path == "" && finalURL.Path == "/" &&
-			parsed.RawQuery == finalURL.RawQuery && sameOriginURL(parsed, finalURL) {
-			committedURL = parsed
-		}
-		f.url = committedURL.String()
-		f.origin = cloneURL(committedURL)
-		f.resources = cloneResourceResponses(childResources)
-		f.resourceErrors = cloneResourceErrors(childResourceErrors)
-		retiredFrames = page.syncChildFramesLocked(f, doc, previousDocument)
+		return nil
 	}
-	page.frameMu.Unlock()
-	if attached {
-		sessionCommitted = true
-		childResourcesCommitted = true
-	}
-	page.navigation.mu.Unlock()
-	f.navigation.mu.Unlock()
-	// Runtime shutdown and mutation callbacks may re-enter Page APIs. Perform
-	// both only after releasing the navigation and frame-tree locks.
-	if attached {
-		retireFrameParserSession(previousSession, previousRuntimeCancel)
-		parserSession.commitChanges()
-	}
-	cancelDetachedFrameNavigations(retiredFrames)
-	if !attached {
-		return errors.New("goheadless: frame detached before navigation commit")
-	}
-	// The child scheduler dispatched DOMContentLoaded after its defer queue and
-	// before waiting for async scripts. Once committed, transition the active
-	// child Document to complete and dispatch window load.
 	frameIsActive := func() bool {
-		// Page.closed is owned by navigation.mu. Use the shared lock helper
-		// so lifecycle checks linearize with Close before inspecting Frame
-		// state under frameMu.
 		unlock, open := page.lockOpenFrameTree()
-		if !open {
-			return false
-		}
+		if !open { return false }
 		defer unlock()
 		return page.containsFrameLocked(page.mainFrame, f) &&
 			page.frameOwnerChainActiveLocked(f) &&
 			f.document == doc && f.documentGeneration == committedGeneration &&
 			f.parserSession == parserSession
 	}
-	if !frameIsActive() {
-		return nil
+
+	childResources, err = executeChildFrameParserScripts(navigationCtx, page, f, doc, finalURL, sequence, budget, parserSession, childResources, commitCandidate)
+	if err != nil {
+		if sessionCommitted && !frameIsActive() {
+			return nil
+		}
+		if navigationCtx.Err() != nil {
+			return frameNavigationCancellationError(navigationCtx.Err())
+		}
+		return fmt.Errorf("goheadless: execute child frame scripts: %w", err)
 	}
+	if !sessionCommitted {
+		return errors.New("goheadless: child frame script scheduler returned before committing its candidate")
+	}
+	// Async resources may have completed after the commit callback. Publish the
+	// final resource snapshot only if this candidate still owns the Frame.
+	page.frameMu.Lock()
+	if f.document == doc && f.parserSession == parserSession {
+		f.resources = cloneResourceResponses(childResources)
+	}
+	page.frameMu.Unlock()
+
 	lifecycleContext, cancelLifecycle := context.WithTimeout(context.Background(), scriptExecutionLimit)
 	defer cancelLifecycle()
 	// DOMContentLoaded was dispatched by the script scheduler after the
@@ -1344,6 +1343,7 @@ func executeChildFrameParserScripts(
 	budget *ResourceBudget,
 	session *parserScriptExecutionSession,
 	resources []*ResourceResponse,
+	commitCandidate func([]*ResourceResponse) error,
 ) ([]*ResourceResponse, error) {
 	if page == nil || frame == nil || doc == nil || finalURL == nil || session == nil {
 		return resources, errors.New("goheadless: child frame script scheduler is not initialized")
@@ -1593,6 +1593,11 @@ func executeChildFrameParserScripts(
 				if execCtx.Err() != nil {
 					return resources, execCtx.Err()
 				}
+				// Parser-blocking transport failures invalidate the navigation
+				// candidate. HTTP error responses remain element-level failures.
+				if !errors.Is(err, errScriptHTTPStatus) {
+					return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", script.src, err)
+				}
 				if err := session.reportRecoverableScriptFailure(execCtx, script, err); err != nil {
 					return resources, err
 				}
@@ -1735,9 +1740,13 @@ func executeChildFrameParserScripts(
 		}
 	}
 
-	// DOMContentLoaded waits for the ordered deferred queue, but not for
-	// outstanding async scripts. The frame's later load event is dispatched
-	// only after the async queue settles and the candidate has committed.
+	// Publish the candidate before DOMContentLoaded so handlers and callers
+	// observe the same active Document. Async scripts remain outstanding.
+	if commitCandidate != nil {
+		if err := commitCandidate(resources); err != nil {
+			return resources, err
+		}
+	}
 	if err := session.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", "interactive"); err != nil {
 		return resources, fmt.Errorf("goheadless: dispatch child frame DOMContentLoaded: %w", err)
 	}
