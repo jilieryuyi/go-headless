@@ -8753,26 +8753,36 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3072 — Verify main Frame replacement cancels redirected child Frame navigation (2026-12-25)
 
-- [x] Review Stage 3070 and Stage 3071 coverage: Page.Close cancels a redirected direct-child navigation, and child Frame replacement cancels a redirected nested-descendant navigation; main Frame replacement during a redirected direct-child navigation was not directly covered.
-- [x] Add `TestMainFrameReplacementCancelsRedirectedChildFrameNavigation` beside the related Frame navigation cancellation regressions in the existing `page_test.go`; no new test file.
-- [x] Block the child's final HTTP redirect endpoint, replace the main Frame Document, and assert the child navigation returns, the redirected request is canceled, the previously committed child Document/URL remain unchanged, the child detaches, and its committed Runtime owner retires.
-- [x] Verify the regression appears exactly once and the existing test file remains the only location for this Frame/navigation test cluster.
-- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestMainFrameReplacementCancelsRedirectedChildFrameNavigation
-- [x] User reports `go test ./... -json -timeout=300s` passing against the updated `main` tree. Record this as user-reported local validation; ignore all CI results.
+- [x] Review Stage 3070 and Stage 3071 coverage and identify the missing main-Frame-to-direct-child redirected navigation cancellation case.
+- [x] Add `TestMainFrameReplacementCancelsRedirectedChildFrameNavigation` in the existing `page_test.go`; no new test file.
+- [x] Verify cancellation, navigation termination, committed child Document/URL preservation, detachment, and committed Runtime retirement.
+- [x] Verify the regression appears exactly once and the file retains exactly one package declaration.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. This is user-reported full-suite validation; focused repetition remains open.
+- [ ] Run `go test . -run '^TestMainFrameReplacementCancelsRedirectedChildFrameNavigation$' -count=25 -timeout=300s`.
 
-**Progress:** 75%. The regression is committed and the user reports the full suite passing on the updated `main`; focused `-count=25` repetition remains pending.
- -count=25 -timeout=300s`).
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` tree and record the local result. Ignore all CI results.
-
-**Progress:** 50%. The regression has been added to `main` and covers the missing main-Frame-to-child cancellation edge, including request cancellation, committed snapshot preservation, detachment, and Runtime retirement. Focused repetition and post-change full-suite validation are still pending; no passing result is claimed for this new test yet.
-
+**Progress:** 75%. The regression is committed and included in the user-reported passing full suite; focused repeated stress validation remains open.
 
 ## Stage 3073 — Verify main Frame replacement cancels redirected nested descendant navigation (2026-12-25)
 
 - [x] Review Stage 3071 and Stage 3072 coverage: child Frame replacement cancels redirected nested-descendant navigation, and main Frame replacement cancels redirected direct-child navigation; the combined main-Frame-to-nested-descendant case was not directly covered.
 - [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation` beside the related Frame navigation cancellation regressions in the existing `page_test.go`; no new test file.
 - [x] Block the nested descendant's final HTTP redirect endpoint, replace the main Frame Document, and assert navigation termination, request cancellation, preservation of the last committed descendant Document/URL, recursive detachment, and committed Runtime retirement.
-- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation$' -count=25 -timeout=300s`).
+- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree after Stage 3073 was committed. Record as user-reported local validation; ignore all CI results.
+
+**Progress:** 75%. The regression is committed and included in the user-reported passing full suite; focused `-count=25` repetition remains pending.
+ -count=25 -timeout=300s`).
 - [ ] Run `go test ./... -json -timeout=300s` after this Stage 3073 change and record the local result. Ignore all CI results.
 
 **Progress:** 50%. The main-Frame-to-nested-descendant redirect cancellation regression has been added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
+
+
+## Stage 3074 — Verify Page.Close cancels redirected main Frame navigation (2026-12-25)
+
+- [x] Review Page.Close coverage: redirected child and nested descendant navigation cancellation are covered, but cancellation of a redirected main Frame document navigation was not directly covered.
+- [x] Add `TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot` beside the related Page.Close navigation cancellation tests in the existing `page_test.go`; no new test file.
+- [x] Block the final redirect endpoint, close the Page, and assert request cancellation, navigation termination, preservation of the last committed main Frame Document/URL, and retirement of the committed Runtime.
+- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot$' -count=25 -timeout=300s`).
+- [ ] Run `go test ./... -json -timeout=300s` after this Stage 3074 change and record the local result. Ignore all CI results.
+
+**Progress:** 50%. The redirected main Frame Page.Close cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
