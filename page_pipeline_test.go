@@ -11861,6 +11861,87 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesRechecksOwnerBeforeStartingWorkerFetch(t *testing.T) {
+	baseFetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+	}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1027, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	type startResult struct {
+		results <-chan completedScriptFetch
+		done    <-chan error
+		err     error
+	}
+	started := make(chan startResult, 1)
+	go func() {
+		results, done, startErr := page.startAsyncScriptResourceFetches(
+			context.Background(), owner,
+			[]pageScript{{src: "/owner-closes-before-worker.js", order: 0}},
+			baseURL, NewResourceBudget(1024), 1024,
+		)
+		started <- startResult{results: results, done: done, err: startErr}
+	}()
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("async fetch startup did not reach concurrent-fetch capability check")
+	}
+
+	// Close the owner after the entry preflight has passed but before worker
+	// goroutines can be created.
+	owner.close()
+	close(fetcher.supportsRelease)
+
+	var start startResult
+	select {
+	case start = <-started:
+	case <-time.After(time.Second):
+		t.Fatal("async fetch startup did not finish after capability check was released")
+	}
+	if start.err != nil {
+		t.Fatalf("start async fetches: %v", start.err)
+	}
+	select {
+	case result, open := <-start.results:
+		if !open {
+			t.Fatal("async result stream closed without owner-closed result")
+		}
+		if result.script.src != "/owner-closes-before-worker.js" {
+			t.Fatalf("result script = %q, want /owner-closes-before-worker.js", result.script.src)
+		}
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("result error = %v, want Runtime owner closed", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("worker did not publish owner-closed result")
+	}
+	if err := <-start.done; err != nil {
+		t.Fatalf("fetch coordinator error = %v, want nil", err)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("network fetch started after Runtime owner had closed")
+	default:
+	}
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("fetcher started work after owner close: paths=%v active=%d", startedPaths, active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetches(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
