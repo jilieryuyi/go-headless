@@ -36647,11 +36647,14 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 	secondDiscarded := make(chan struct{}, 1)
 	for _, item := range []struct {
 		kind    string
-		discard func()
+		discard func(error)
 	}{
 		{
 			kind: "reentrant-panic",
-			discard: func() {
+			discard: func(discardErr error) {
+				if !errors.Is(discardErr, errPageRuntimeOwnerClosed) {
+					t.Errorf("shutdown discard error = %v, want %v", discardErr, errPageRuntimeOwnerClosed)
+				}
 				err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 					generation: generation,
 					kind:       "published-from-shutdown-discard",
@@ -36667,7 +36670,10 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 		},
 		{
 			kind: "after-reentrant-panic",
-			discard: func() {
+			discard: func(discardErr error) {
+				if !errors.Is(discardErr, errPageRuntimeOwnerClosed) {
+					t.Errorf("second shutdown discard error = %v, want %v", discardErr, errPageRuntimeOwnerClosed)
+				}
 				secondDiscard.Add(1)
 				secondDiscarded <- struct{}{}
 			},
@@ -36682,7 +36688,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 				if item.kind == "reentrant-panic" {
 					firstDiscard.Add(1)
 				}
-				item.discard()
+				item.discard(err)
 			},
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
