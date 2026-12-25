@@ -8486,6 +8486,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing Page.Close image-fetch cancellation coverage and identify that it exercises only a direct child Frame.
 - [x] Add `TestPageCloseCancelsNestedFrameImageNavigation` beside the existing Page.Close image and resource cancellation tests in `page_test.go`.
 - [x] Exercise a grandchild navigation blocked on an image request, then close the owning Page and assert request cancellation, navigation failure, committed snapshot preservation, and Frame detachment.
-- [ ] Run the focused nested image cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on `main` including the nested descendant image-fetch cancellation regression. Ignore all CI results.
+- [ ] Run the focused regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 75%. The nested descendant image-fetch cancellation regression is committed; post-change local validation remains open.
+**Progress:** 90%. The nested descendant image-fetch cancellation regression is included and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3050 — Verify Page.Close cancels CSS background image fetches in nested descendant Frames (2026-12-25)
+
+- [x] Review existing Page.Close CSS background-image cancellation coverage and identify that it exercises only a direct child Frame.
+- [x] Add `TestPageCloseCancelsNestedFrameCSSBackgroundImage` beside the existing Page.Close image and resource cancellation tests in `page_test.go`.
+- [x] Exercise a grandchild navigation blocked on a CSS background-image request, then close the owning Page and assert request cancellation, navigation failure, committed snapshot preservation, and Frame detachment.
+- [ ] Run the focused nested CSS background-image cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant CSS background-image cancellation regression is committed; post-change local validation remains open.
