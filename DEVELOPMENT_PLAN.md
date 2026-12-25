@@ -19448,9 +19448,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `http.Response.TransferEncoding` cloning for nil, non-nil empty, and populated slices.
 - [x] Add `TestCloneResourceResponsePreservesTransferEncodingSliceShape` to the existing `page_pipeline_test.go` proving the response snapshot preserves nil-versus-empty shape and detaches populated transfer-encoding values.
 - [x] Preserve non-nil empty slices by allocating the destination only when the source is non-nil; leave nil sources nil. Production commit: `096b945`; regression commit: `450a254`.
-- [ ] Run the focused response-snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run the focused response-snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
+**Status:** COMPLETED (100%). Production commit: `096b945`; regression commit: `450a254`. The user confirms the full local suite passes, including nil/empty and populated TransferEncoding cases.
 
 **Acceptance:** A nil `TransferEncoding` remains nil, a non-nil empty slice remains non-nil and empty, and populated values are detached from the source.
 
@@ -19460,8 +19460,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `ResourceResponse.Body` cloning for nil, non-nil empty, and populated byte slices.
 - [x] Add `TestCloneResourceResponsePreservesBodySliceShape` to the existing `page_pipeline_test.go`, covering nil/empty distinctions and source-byte detachment.
 - [x] Preserve a non-nil empty body by allocating the destination only when the source body is non-nil. Production commit: `942fe25`; regression commit: `d16e77c`.
-- [ ] Run focused response-snapshot regressions and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused response-snapshot regressions and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
+**Status:** COMPLETED (100%). Production commit: `942fe25`; regression commit: `d16e77c`. The user confirms the full local suite passes, including nil/empty and populated canonical body cases.
 
 **Acceptance:** A nil canonical body remains nil, a non-nil empty body remains non-nil and empty, and populated body bytes are independently owned by the snapshot.
+
+
+## Stage 3208 — Preserve nil and empty HTTP header value slices
+
+- [ ] Audit `cloneHTTPHeader` for nil maps, empty maps, nil value slices, non-nil empty value slices, and populated values.
+- [ ] Add a focused regression to the existing `page_pipeline_test.go` proving map/value shape preservation and independent backing storage.
+- [ ] Correct the clone to preserve non-nil empty value slices without changing nil-header behavior.
+- [ ] Run the focused header snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO. This extends the verified response snapshot work to nested HTTP header value collections, which are copied by the same ownership boundary.
+
+**Acceptance:** Nil and empty Header maps remain distinguishable; nil and non-nil empty value slices remain distinguishable; populated value slices and maps are detached from their source.
