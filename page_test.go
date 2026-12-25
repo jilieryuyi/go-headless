@@ -38770,3 +38770,87 @@ func TestPageSessionHistoryNewerForwardSupersedesBack(t *testing.T) {
 		t.Fatalf("current history entry URL = %q, want %q", got, want)
 	}
 }
+
+
+func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
+	var thirdRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/first", "/second", "/fourth":
+			_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
+		case "/third":
+			n := thirdRequests.Add(1)
+			_, _ = fmt.Fprintf(w, "<html><body>third reload %d</body></html>", n)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	for _, path := range []string{"/first", "/second", "/third", "/fourth"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(fourth -> third): %v", err)
+	}
+	if page.historyIndex != 2 || page.URL() != server.URL+"/third" {
+		t.Fatalf("history before reload race = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+
+	delegate := page.pipeline.fetcher
+	backStarted := make(chan struct{})
+	var blockBack atomic.Bool
+	blockBack.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil &&
+			request.URL.Path == "/second" && blockBack.CompareAndSwap(true, false) {
+			close(backStarted)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	backResult := make(chan error, 1)
+	go func() { backResult <- page.Back(context.Background()) }()
+	select {
+	case <-backStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Back traversal did not reach the blocked history fetch")
+	}
+
+	// Reload replaces the currently committed third entry. It is a newer
+	// navigation intent and must cancel Back without moving the cursor.
+	if err := page.Reload(context.Background()); err != nil {
+		t.Fatalf("Reload(third) while Back is blocked: %v", err)
+	}
+	select {
+	case err := <-backResult:
+		if err == nil { t.Fatal("superseded Back traversal succeeded") }
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded Back traversal did not return")
+	}
+
+	if got, want := page.URL(), server.URL+"/third"; got != want {
+		t.Fatalf("URL after Reload = %q, want %q", got, want)
+	}
+	if page.historyIndex != 2 || len(page.history) != 4 {
+		t.Fatalf("history after Reload = %#v index %d; want four entries at 2", page.history, page.historyIndex)
+	}
+	if got, want := page.history[2].url, server.URL+"/third"; got != want {
+		t.Fatalf("reloaded history entry URL = %q, want %q", got, want)
+	}
+	if page.history[2].kind != sessionHistoryReload {
+		t.Fatalf("history entry kind = %v, want reload", page.history[2].kind)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); !strings.HasPrefix(got, "third reload ") {
+		t.Fatalf("reloaded document body = %q, want reload response", got)
+	}
+}
