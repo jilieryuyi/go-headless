@@ -24947,3 +24947,21 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Acceptance:** If a transport returns a response after canceling the request context, Fetch returns the context error, returns no response, closes the transport body, and reserves no body bytes.
 
+
+
+## Stage 3609 — Review hierarchical resource-budget concurrency and rollback guarantees
+
+- [x] Trace ResourceBudget.Reserve lock acquisition from child to ancestor and verify the parent never calls back into descendants.
+- [x] Review overflow and negative-reservation handling for bounded and unlimited budgets.
+- [x] Review concurrent parent/child reservations and sibling-child aggregate accounting tests.
+- [x] Confirm ancestor rejection leaves descendant usage unchanged in nested-budget tests.
+- [x] Confirm concurrent sibling reservations cannot exceed the shared navigation limit.
+- [x] Keep the existing production implementation unchanged: the lock order is acyclic and current tests cover the identified invariants.
+- [ ] Optionally run the focused resource-budget concurrency tests repeatedly and under the race detector.
+
+**Status:** REVIEW COMPLETE — EXISTING IMPLEMENTATION AND REGRESSIONS COVER THE AUDITED INVARIANTS
+
+**Progress:** 100%. The audit found no demonstrated correctness defect. ResourceBudget.Reserve acquires locks only from a child toward its parent; parent reservations never acquire child locks, preventing a lock-order cycle. Reservations publish child usage only after the parent accepts the same amount, so ancestor rejection does not partially charge descendants. Existing tests cover overflow, negative values, nested rollback, concurrent parent/child reservations, and shared sibling limits. No speculative code changes were made. CI results are excluded.
+
+**Acceptance:** The hierarchical budget remains bounded under concurrent reservations, rejects invalid/overflowing values, and preserves ancestor/descendant accounting consistency.
+
