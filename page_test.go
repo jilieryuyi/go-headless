@@ -21710,7 +21710,15 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 			case <-r.Context().Done():
 				return
 			}
-			_, _ = io.WriteString(w, `<html><body><script>throw new Error("ancestor candidate script failure")</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
+		case "/ancestor-failure.js":
+			// Close the connection without an HTTP response to simulate a transport failure.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+			}
 		case "/descendant-candidate":
 			close(descendantStarted)
 			select {
@@ -21771,8 +21779,8 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 	close(releaseAncestor)
 	select {
 	case err := <-ancestorResult:
-		if err == nil || !strings.Contains(err.Error(), "ancestor candidate script failure") {
-			t.Fatalf("ancestor navigation error = %v, want script execution failure", err)
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") {
+			t.Fatalf("ancestor navigation error = %v, want parser-blocking script transport failure", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor candidate script failure did not return")
