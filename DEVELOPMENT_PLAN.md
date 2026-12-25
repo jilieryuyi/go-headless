@@ -18953,7 +18953,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Define the ResourceFetcher contract: returning a non-nil ResourceResponse transfers ownership of its nested `Response.Body` to the pipeline.
 - [x] Close the fetcher-owned response body after snapshotting, and also when Fetch returns both a response and an error.
 - [x] Add focused tests in the existing `page_pipeline_test.go` for exactly-once closure on success and error, and for continued readability of the detached successful snapshot body.
-- [ ] Run the focused lifecycle regression and full `go test ./... -json -timeout=300s` after these changes.
+- [x] User reports the focused lifecycle regression and full `go test ./... -json -timeout=300s` pass after these changes.
 - [x] Review batch cancellation/late-response paths and close detached response-body readers before discarding successful results.
 
-**Progress:** The fetch boundary now closes the fetcher-owned response body after snapshotting, including `response != nil, err != nil`. Batch paths also close detached snapshot readers when cancellation wins and results are discarded. Focused success/error closure tests are added in the existing module test file. These changes are committed but not yet locally verified; CI is ignored.
+**Progress:** The fetch boundary closes the fetcher-owned response body after snapshotting, including `response != nil, err != nil`. Batch paths close detached snapshot readers when cancellation wins and results are discarded. Focused success/error closure tests are added in the existing module test file. The user reports `go test ./... -json -timeout=300s` passes after these changes; CI is ignored.
+
+
+## Stage 3165 — Audit navigation cancellation and rollback resource ownership
+
+- [ ] Trace every candidate-resource accumulation, commit, rollback, and cancellation exit for main-frame and child-frame navigation.
+- [ ] Identify all successful fetched responses that can be abandoned before publication and verify their detached `Response.Body` readers are closed.
+- [ ] Preserve committed `Page.Resources()` / `Frame.Resources()`, Document, Runtime, URL, and descendant Frame state when a replacement navigation fails or is canceled.
+- [ ] Add targeted lifecycle regressions to the existing page/pipeline module test files; do not create one-file-per-case tests.
+- [ ] Run the focused regressions and full `go test ./... -json -timeout=300s`; update this stage only from verified outcomes.
+
+**Acceptance:** No response body reader leaks when navigation candidate resources are abandoned; rollback never mutates the previously committed resource snapshot; cancellation and failure return paths are covered without weakening existing invariants. CI is ignored.
