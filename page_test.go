@@ -35282,3 +35282,142 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic(t
 		t.Fatalf("cleanup handler calls after concurrent close = %d, want exactly once", got)
 	}
 }
+
+func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	const generation = 365
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	var releaseCleanupOnce sync.Once
+	unblockCleanup := func() { releaseCleanupOnce.Do(func() { close(releaseCleanup) }) }
+	defer unblockCleanup()
+	var cleanupCalls atomic.Int32
+
+	owner, err := newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			close(cleanupStarted)
+			<-releaseCleanup
+			panic("cleanup panic while concurrent Close waits for completion drain")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	discardStarted := make(chan struct{})
+	releaseDiscard := make(chan struct{})
+	var releaseDiscardOnce sync.Once
+	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
+	defer unblockDiscard()
+	discarded := make(chan string, 2)
+	for _, item := range []struct {
+		kind       string
+		panicAfter bool
+	}{
+		{kind: "first", panicAfter: true},
+		{kind: "second"},
+	} {
+		item := item
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: generation,
+			kind:       item.kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard: func(error) {
+				discarded <- item.kind
+				if item.panicAfter {
+					close(discardStarted)
+					<-releaseDiscard
+					panic("first discard panic during concurrent Close")
+				}
+			},
+		}); err != nil {
+			t.Fatalf("enqueue %s completion: %v", item.kind, err)
+		}
+	}
+
+	cancelParent()
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler did not start after parent cancellation")
+	}
+
+	const closeCallers = 8
+	closeStarted := make(chan struct{}, closeCallers)
+	closeResults := make(chan struct{}, closeCallers)
+	for i := 0; i < closeCallers; i++ {
+		go func() {
+			closeStarted <- struct{}{}
+			owner.close()
+			closeResults <- struct{}{}
+		}()
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			t.Fatalf("only %d/%d Close callers started", i, closeCallers)
+		}
+	}
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent Close callers did not publish the stop signal")
+	}
+
+	unblockCleanup()
+	select {
+	case <-discardStarted:
+	case <-time.After(time.Second):
+		t.Fatal("first pending discard did not start after cleanup panic")
+	}
+	select {
+	case <-closeResults:
+		t.Fatal("Close returned while the first discard callback was blocked")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	unblockDiscard()
+	select {
+	case got := <-discarded:
+		if got != "first" {
+			t.Fatalf("first discard kind = %q, want first", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("first discard callback did not complete")
+	}
+	select {
+	case got := <-discarded:
+		if got != "second" {
+			t.Fatalf("second discard kind = %q, want second after first panic")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("second discard callback was skipped after first discard panic")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not finish after cleanup and discard panics")
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+		case <-time.After(time.Second):
+			t.Fatalf("only %d/%d Close callers returned after owner shutdown", i, closeCallers)
+		}
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+	if got := len(discarded); got != 0 {
+		t.Fatalf("unexpected extra discard callbacks: %d", got)
+	}
+}
+
