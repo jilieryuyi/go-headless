@@ -8021,15 +8021,24 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review Page-close coverage: existing tests cancel parser-blocking external-script fetches and interrupt lifecycle handlers, but do not directly block the parser script executor before candidate commit.
 - [x] Add `TestPageCloseCancelsChildFrameParserScriptExecution` beside the existing Page-close child Frame tests in `page_test.go`; no new test file.
 - [x] Block the child candidate in `ScriptExecutorFunc`, close the Page, and assert executor cancellation, navigation termination, preservation of the previously committed child Document/URL, and Frame detachment.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the complete suite passed after both regression commits were present on `main`. Ignore all CI results.
 
-**Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
+**Progress:** 100%. The user confirms the complete local Go test suite passed with this regression included. Validation is complete; all CI results remain excluded.
 
 ## Stage 3007 — Reject late child parser-script success after Page shutdown (2026-12-25)
 
 - [x] Review the child navigation commit boundary: it rechecks the navigation context after parser-script execution and again while holding the Frame/Page commit locks.
 - [x] Add `TestPageCloseDoesNotCommitChildCandidateAfterParserScriptIgnoresCancellation` beside the Page-close child Frame tests in `page_test.go`; no new test file.
 - [x] Hold the injected script executor past Page.Close, then return success and assert the late candidate cannot replace the committed child Document/URL.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the complete suite passed after both regression commits were present on `main`. Ignore all CI results.
+
+**Progress:** 100%. The user confirms the complete local Go test suite passed with this regression included. Validation is complete; all CI results remain excluded.
+
+## Stage 3008 — Reject late descendant parser-script success after ancestor replacement (2026-12-25)
+
+- [x] Review ancestor replacement coverage: the existing parser-script regression verifies cancellation when the executor honors its context, but not a late successful return from an executor that ignores cancellation.
+- [ ] Add `TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation` beside the ancestor/descendant parser-script tests in `page_test.go`; no new test file.
+- [ ] Replace the ancestor Document while the descendant candidate is blocked in the injected executor, then release the executor and assert the detached descendant cannot commit or retain candidate Runtime state.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
+**Progress:** 25%. Stage 3006 and 3007 validation is complete; this stage's regression is being added.
