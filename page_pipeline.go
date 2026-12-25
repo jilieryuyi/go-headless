@@ -336,16 +336,9 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 		cloned.Body = append(make([]byte, 0, len(source.Body)), source.Body...)
 	}
 	if source.Response != nil {
-		response := *source.Response
-		response.Header = cloneHTTPHeader(source.Response.Header)
-		response.Trailer = cloneHTTPHeader(source.Response.Trailer)
-		if source.Response.TransferEncoding != nil {
-			response.TransferEncoding = append(make([]string, 0, len(source.Response.TransferEncoding)), source.Response.TransferEncoding...)
-		}
-		response.Request = cloneRequestSnapshot(source.Response.Request)
+		response := cloneHTTPResponseMetadataGraph(source.Response, make(map[*http.Request]*http.Request), make(map[*http.Response]*http.Response))
 		response.Body = io.NopCloser(bytes.NewReader(cloned.Body))
-		response.TLS = cloneTLSConnectionState(source.Response.TLS)
-		cloned.Response = &response
+		cloned.Response = response
 	}
 	return &cloned
 }

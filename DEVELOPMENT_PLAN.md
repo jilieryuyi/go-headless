@@ -19654,8 +19654,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the observer dispatch path and find the remaining inline TLS clone in `notifyRequestWithCurrent`, separate from the shared ResourceResponse/request TLS clone helper.
 - [x] Replace the duplicate implementation with `cloneTLSConnectionState` so observer response snapshots preserve the same deep-copy and nil/empty semantics.
 - [x] Add a regression test in the existing `page_pipeline_test.go` that mutates certificates, verified chains, SCTs, OCSP data, and TLSUnique in one callback and verifies a later callback and source response remain unchanged.
-- [ ] Run focused observer TLS tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused observer TLS tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). All three response/request snapshot paths now share one TLS clone implementation; validation of this observer-dispatch integration remains.
+**Status:** COMPLETED (100%). Observer response snapshots reuse the shared TLS clone helper, and callback-to-callback/source mutation isolation is covered by regression tests. The user confirms the full local test suite passes.
 
 **Acceptance:** Each OnRequest callback receives independent mutable TLS metadata, and observer mutation cannot affect the source response or subsequent observers.
+
+## Stage 3225 — Detach redirect response metadata in request snapshots
+
+- [x] Audit `http.Request` fields and identify the nested `Request.Response` pointer as mutable redirect metadata left shared by `Request.Clone`.
+- [x] Add graph-aware request/response metadata cloning that preserves redirect back-references without infinite recursion.
+- [x] Deep-copy redirect response headers, trailers, transfer encodings, and TLS state while retaining the live response Body stream's existing shared-ownership semantics.
+- [x] Add regression coverage in the existing `page_pipeline_test.go` for metadata isolation, redirect back-reference identity, and intentional Body sharing.
+- [ ] Run focused redirect snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (85%). Request snapshots now detach nested redirect response metadata and preserve cyclic request/response identity; validation remains.
+
+**Acceptance:** Mutating redirect response metadata through a request snapshot cannot affect the source response, and redirect back-references remain internally consistent without changing live Body stream ownership.

@@ -6787,6 +6787,46 @@ func TestNotifyRequestDetachesTLSConnectionStatePerObserver(t *testing.T) {
 	}
 }
 
+
+func TestCloneRequestSnapshotDetachesRedirectResponseMetadata(t *testing.T) {
+	request := &http.Request{
+		Method: http.MethodGet,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/redirected"},
+		Header: http.Header{"X-Request": {"source"}},
+	}
+	redirectResponse := &http.Response{
+		StatusCode: http.StatusFound,
+		Header: http.Header{"Location": {"/redirected"}},
+		Trailer: http.Header{"X-Trailer": {"source"}},
+		TransferEncoding: []string{"chunked"},
+		TLS: &tls.ConnectionState{OCSPResponse: []byte{1, 2}},
+		Request: request,
+		Body: io.NopCloser(strings.NewReader("redirect body")),
+	}
+	request.Response = redirectResponse
+
+	snapshot := cloneRequestSnapshot(request)
+	if snapshot.Response == nil || snapshot.Response == redirectResponse {
+		t.Fatal("request snapshot did not detach its redirect response")
+	}
+	if snapshot.Response.Request != snapshot {
+		t.Fatal("redirect response back-reference does not point to the cloned request")
+	}
+	snapshot.Response.Header.Set("Location", "/mutated")
+	snapshot.Response.Trailer.Set("X-Trailer", "mutated")
+	snapshot.Response.TransferEncoding[0] = "identity"
+	snapshot.Response.TLS.OCSPResponse[0] = 9
+	if redirectResponse.Header.Get("Location") != "/redirected" ||
+		redirectResponse.Trailer.Get("X-Trailer") != "source" ||
+		redirectResponse.TransferEncoding[0] != "chunked" ||
+		redirectResponse.TLS.OCSPResponse[0] != 1 {
+		t.Fatal("redirect response metadata mutation escaped into the source response")
+	}
+	if snapshot.Response.Body != redirectResponse.Body {
+		t.Fatal("redirect response body stream ownership should remain shared")
+	}
+}
+
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher},

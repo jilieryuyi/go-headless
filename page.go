@@ -3614,10 +3614,21 @@ func cloneRequestSnapshotWithOwnership(request *http.Request) (*http.Request, bo
 // allocating another Body reader. It is used as the pristine source for error
 // observers, which create their own replayable Body only if dispatch is needed.
 func cloneRequestMetadataSnapshot(request *http.Request) *http.Request {
+	return cloneRequestMetadataSnapshotGraph(request, make(map[*http.Request]*http.Request), make(map[*http.Response]*http.Response))
+}
+
+// cloneRequestMetadataSnapshotGraph preserves request/response identity while
+// detaching redirect metadata. The maps also prevent recursion through the
+// Response.Request back-reference.
+func cloneRequestMetadataSnapshotGraph(request *http.Request, requests map[*http.Request]*http.Request, responses map[*http.Response]*http.Response) *http.Request {
 	if request == nil {
 		return nil
 	}
+	if snapshot := requests[request]; snapshot != nil {
+		return snapshot
+	}
 	snapshot := request.Clone(request.Context())
+	requests[request] = snapshot
 	snapshot.Header = cloneHTTPHeader(request.Header)
 	snapshot.Trailer = cloneHTTPHeader(request.Trailer)
 	snapshot.TLS = cloneTLSConnectionState(request.TLS)
@@ -3627,6 +3638,30 @@ func cloneRequestMetadataSnapshot(request *http.Request) *http.Request {
 	snapshot.Form = cloneURLValues(request.Form)
 	snapshot.PostForm = cloneURLValues(request.PostForm)
 	snapshot.MultipartForm = cloneMultipartForm(request.MultipartForm)
+	snapshot.Response = cloneHTTPResponseMetadataGraph(request.Response, requests, responses)
+	return snapshot
+}
+
+// cloneHTTPResponseMetadataGraph copies mutable response metadata reachable
+// from Request.Response. Body remains shared because it is a live stream whose
+// ownership cannot be duplicated by a metadata snapshot.
+func cloneHTTPResponseMetadataGraph(response *http.Response, requests map[*http.Request]*http.Request, responses map[*http.Response]*http.Response) *http.Response {
+	if response == nil {
+		return nil
+	}
+	if snapshot := responses[response]; snapshot != nil {
+		return snapshot
+	}
+	snapshot := new(http.Response)
+	*snapshot = *response
+	responses[response] = snapshot
+	snapshot.Header = cloneHTTPHeader(response.Header)
+	snapshot.Trailer = cloneHTTPHeader(response.Trailer)
+	if response.TransferEncoding != nil {
+		snapshot.TransferEncoding = append(make([]string, 0, len(response.TransferEncoding)), response.TransferEncoding...)
+	}
+	snapshot.TLS = cloneTLSConnectionState(response.TLS)
+	snapshot.Request = cloneRequestMetadataSnapshotGraph(response.Request, requests, responses)
 	return snapshot
 }
 
