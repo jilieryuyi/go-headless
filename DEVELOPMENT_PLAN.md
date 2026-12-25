@@ -19804,10 +19804,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle` in `page_test.go`; reuse the existing streamed-response cancellation fixture.
 - [x] Capture the committed resource pointer and byte snapshot before starting a candidate navigation that blocks while reading its response body.
 - [x] Assert caller cancellation leaves `Page.Resources()` pointing at the original committed response, and the response reader and immutable byte snapshot remain readable and unchanged.
-- [ ] Run the focused cancellation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new cancellation assertion. Ignore CI results.
-- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the cancellation/resource assertions were added. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The cancellation regression is committed and exercises cancellation while the candidate response body is being read. It now checks resource snapshot identity and reader/byte preservation in addition to the pre-existing document, URL, headers, callback, and Runtime invariants. Latest local verification remains pending.
+**Status:** COMPLETED (100%). The user's full test run passed with the body-read cancellation regression in place. The test protects resource identity, response-body readability, and immutable bytes alongside the existing committed document and Runtime lifecycle assertions.
 
 **Acceptance:** A caller-canceled navigation cannot invalidate the previously committed resource collection or any response-body snapshot it exposed.
+
+---
+
+## Stage 3238 — Preserve committed resource snapshots when parser-script execution is canceled
+
+- [x] Extend the existing `TestPageCallerCancellationInterruptsScriptExecution` in `page_test.go`; reuse its synchronous non-terminating candidate script and cancellation flow.
+- [x] Capture the committed resource pointer and immutable body bytes before starting the script-bearing candidate navigation.
+- [x] Assert cancellation during JavaScript execution preserves the original resource collection, response reader, and byte snapshot.
+- [ ] Run the focused script-cancellation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new script-execution assertion. Ignore CI results.
+- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+
+**Status:** IN_PROGRESS (75%). The existing parser-script cancellation regression now also checks that the previous committed resource snapshot survives interruption of candidate JavaScript execution. Latest local verification remains pending.
+
+**Acceptance:** Cancellation during parser-script execution cannot invalidate previously committed resources or their response-body snapshots.
 
