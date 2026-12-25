@@ -1068,10 +1068,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression that supersedes a child navigation while its external stylesheet fetch is blocked.
 - [x] Verify cancellation prevents the stale candidate from discovering or requesting its document images.
 - [x] Verify the replacement Document, URL, resource snapshot, and resource-error snapshot remain authoritative.
+- [x] Run focused and full local Go tests after the new regression (user-reported `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit b5e8b39 adds a deterministic HTTP-server regression for supersession during the external stylesheet-fetch phase, before image discovery. The stale handler waits for request-context cancellation; the test then verifies that no stale image request occurs and only the replacement document remains committed. This complements existing coverage for cancellation during CSS import expansion and parser execution. The user subsequently reported a successful full local `go test ./... -json -timeout=300s` run against the latest main. CI is excluded.
+
+**Acceptance:** A superseded child-frame candidate cannot continue resource discovery or publish stale resources after cancellation during stylesheet loading.
+
+
+## Stage 3641 — Retire child Runtime while committed async script fetch is outstanding
+
+- [x] Add a deterministic regression that commits a child Document and Runtime while an async classic-script fetch remains blocked.
+- [x] Replace the child Document before the async fetch completes and verify the old request is canceled.
+- [x] Verify the replacement owns a fresh Runtime and resource snapshot, while the retired Runtime cannot mutate its old Document or execute the stale async script.
 - [ ] Run focused and full local Go tests after the new regression.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
 
-**Progress:** Commit b5e8b39 adds a deterministic HTTP-server regression for supersession during the external stylesheet-fetch phase, before image discovery. The stale handler waits for request-context cancellation; the test then verifies that no stale image request occurs and only the replacement document remains committed. This complements existing coverage for cancellation during CSS import expansion and parser execution. CI is excluded.
+**Progress:** Commit 091da55 adds coverage for the post-commit async-script window: the old child candidate has already published its Document and Runtime, but its async script fetch is still pending. A replacement navigation must cancel that fetch, install a fresh parser Runtime, and keep the retired Document and resource snapshot isolated. This extends the existing detach-cancellation test to active Frame Runtime replacement rather than Frame removal. CI is excluded.
 
-**Acceptance:** A superseded child-frame candidate cannot continue resource discovery or publish stale resources after cancellation during stylesheet loading.
+**Acceptance:** Replacing a child Frame Document retires its previous Runtime and cancels outstanding async script work without allowing stale execution or resource publication.
