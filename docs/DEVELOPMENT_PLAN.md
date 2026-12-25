@@ -1040,10 +1040,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the resource-retirement audit beyond direct subtree removal to RemoveChild, ReplaceChild, SetTextContent, and SetInnerHTML.
 - [x] Add table-driven regressions in the existing document_test.go; keep the cases grouped in one module test.
 - [x] Verify image, background-image, parsed stylesheet, external stylesheet source, and stylesheet base-URL entries are all released for removed descendants.
-- [ ] Run the focused mutation regression and full local Go test suite against this exact main state.
+- [x] User reports go test ./... -json -timeout=300s passing after the regression commit.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Stage 3637 fixed the shared subtree invalidation helper and covered Element.Remove. The follow-up regression now exercises the other public DOM mutation paths that remove descendants: direct RemoveChild, replacement through ReplaceChild, and bulk child replacement through SetTextContent and SetInnerHTML. Each subtest seeds all resource maps on the affected subtree and asserts that no stale entries remain. The test is appended to the existing document_test.go; no new test file or production code change was needed because all four paths already call invalidateResourcesInSubtree. The user's reported full-suite pass applies to the pre-Stage-3638 state and is not evidence that this new regression has executed. CI is excluded.
+**Progress:** Stage 3637 fixed the shared subtree invalidation helper and covered Element.Remove. The follow-up regression exercises the other public DOM mutation paths that remove descendants: direct RemoveChild, replacement through ReplaceChild, and bulk child replacement through SetTextContent and SetInnerHTML. Each subtest seeds all resource maps on the affected subtree and asserts that no stale entries remain. The test is appended to the existing document_test.go; no new test file or production code change was needed because all four paths already call invalidateResourcesInSubtree. The user subsequently reports go test ./... -json -timeout=300s passing, so this stage is accepted as validated by user-reported local testing. CI is excluded.
 
 **Acceptance:** Every supported DOM mutation path that removes a subtree invalidates cached image and stylesheet resources for removed descendants, without leaving stale resource-map entries.
