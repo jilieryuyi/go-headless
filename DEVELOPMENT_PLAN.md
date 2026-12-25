@@ -21361,3 +21361,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Commit `23aa10e` adds coverage for shutdown initiated by the host fallback callback. The existing flush implementation checks `closed` immediately after fallback returns; this test locks down that behavior and the cleanup contract. The user confirmed the full local test suite passed on this revision; the additional focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** Closing the EventLoop from the fallback reporter suppresses later handled notifications and leaves no retained Promise lifecycle state or callbacks; focused repeated and full local test suites pass.
+
+## Stage 3355 — Defer new unhandled rejections queued by the host fallback reporter
+
+- [x] Add `TestBrowserEventLoopPreservesUnhandledRejectionQueuedDuringFallbackReporter` to the existing `javascript_test.go`.
+- [x] Queue a second Promise rejection synchronously from the fallback reporter for the first Promise.
+- [x] Verify the first flush dispatches only the original Promise and retains the new rejection in the pending map and FIFO order.
+- [x] Verify the second flush dispatches the newly queued Promise exactly once and a later flush does not duplicate it.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `b4d759a`.
+
+**Progress:** 80%. Commit `b4d759a` adds coverage for the fallback callback boundary. The flush implementation detaches the pending rejection order before invoking callbacks, so reentrant new rejections should remain queued for the next checkpoint; local validation on this exact revision remains outstanding.
+
+**Acceptance:** A rejection created by a host fallback callback is not folded into the in-progress unhandled batch, is delivered on the next flush in FIFO order, and is never duplicated; focused repeated and full local test suites pass.
