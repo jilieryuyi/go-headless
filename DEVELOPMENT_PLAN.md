@@ -22077,11 +22077,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3414 — Define and verify concurrent notifier callback behavior
 
-- [ ] Document that notifier callbacks may overlap and must be concurrency-safe.
-- [ ] Add a deterministic regression proving two concurrent async enqueues can enter notifier callbacks concurrently.
-- [ ] Verify notifier callbacks execute without holding the async queue mutex, so callbacks may safely reenter notifier registration.
+- [x] Document that notifier callbacks may overlap and must be concurrency-safe.
+- [x] Add `TestRuntimeJobQueueNotifierCallbacksMayOverlap`, proving two concurrent async enqueues can enter notifier callbacks concurrently.
+- [x] Verify notifier callbacks execute without holding the async queue mutex by detaching the notifier reentrantly from the second callback.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. Async enqueue snapshots the notifier under `asyncJobsMu` and invokes it after unlocking. Consequently, concurrent producers may invoke the same callback concurrently. The public contract should state this explicitly, and a channel-coordinated test can verify it without relying on timing or sleeps.
+**Progress:** 75%. Commit `b5415df` clarifies the callback concurrency contract in `js/async_jobs.go`; commit `58b8e4d` adds a channel-coordinated regression. The test blocks the first callback, requires the second callback to enter before releasing the first, and detaches the notifier from inside the second callback. Validation of this new regression is pending.
 
 **Acceptance:** Concurrent enqueue operations may overlap calls to the registered notifier; callbacks run outside the queue mutex and are responsible for their own synchronization.
