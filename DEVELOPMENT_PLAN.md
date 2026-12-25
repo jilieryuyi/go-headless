@@ -18326,3 +18326,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the three reported lifecycle regressions repeatedly, then run `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Root cause fix and regression assertions are committed; local verification remains pending.
+
+
+## Stage 3115 — Preserve empty URL semantics for synthetic child Frames (2026-12-25)
+
+- [x] Investigated the remaining `TestPageFrameTreeOwnershipAndSnapshots` failure. Synthetic child Frames created through the internal frame-tree helper have no owning iframe element and have not committed an independent navigation; their internal initial `about:blank` must not be exposed as a committed URL.
+- [x] Updated `Frame.URL()` to return an empty string for an uncommitted synthetic child while continuing to preserve the last committed URL for real iframe-backed child handles, including after detachment.
+- [ ] Run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Compatibility fix is committed; local verification remains pending.
