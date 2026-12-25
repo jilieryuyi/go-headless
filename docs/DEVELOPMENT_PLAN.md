@@ -972,7 +972,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit the `sourceURL` pointer copied by `cloneCSSRules`.
 - [x] Add regression coverage proving cloned rules own a distinct URL struct and preserve its value.
-- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commits. URL clone regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commit.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
@@ -986,7 +986,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit the base-URL map returned by `stylesheetResourcesSnapshot`.
 - [x] Extend the existing Document resource defensive-copy regression to cover setter and snapshot URL isolation.
-- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commits. resource snapshot regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commits.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
@@ -1003,6 +1003,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. Commit `b252a87d` adds `TestStylesheetSettersClearPreviousBaseURL` to the existing `document_test.go` to guard both setter paths; follow-up commit `55c1ea08` removes an unnecessary test-only helper. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. Commit `b252a87d` adds `TestStylesheetSettersClearPreviousBaseURL` to the existing `document_test.go` to guard both setter paths; follow-up commits `55c1ea08` and `7e4a50ab` remove an unnecessary test-only helper and its obsolete comment. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
 **Acceptance:** Calling either stylesheet setter with a nil base URL removes a previously stored URL for that node, and the next stylesheet snapshot returns no base URL for it.
