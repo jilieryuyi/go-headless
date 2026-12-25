@@ -22192,9 +22192,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where an async completion enqueues another async completion while Promise jobs are already pending.
 - [x] Verify the initial detached async batch completes before the first Promise batch.
 - [x] Verify async work enqueued during that initial batch runs after the current Promise batch and before the next Promise batch.
-- [ ] Re-run the focused regression and full local Go test suite after correcting the expected phase order.
+- [x] Validate the corrected regression and full local Go test suite.
 
-**Progress:** 75%. The initial test expectation incorrectly assumed reentrant async work interrupts the transition into the already-pending Promise batch. The user's failure report exposed the actual scheduler contract: RunJobs drains the detached async batch, executes the current detached Promise batch, then returns to async work before starting the next Promise batch. Commit `45d59e3` renames the regression to `TestRuntimeRunJobsDrainsInitialAsyncBatchBeforePromiseJobs` and corrects its expected order to `async-first, promise-first, async-reentrant, promise-reentrant`. This correction still requires local validation.
+**Progress:** 100%. Commit `45d59e3` renames the regression to `TestRuntimeRunJobsDrainsInitialAsyncBatchBeforePromiseJobs` and establishes the expected order `async-first, promise-first, async-reentrant, promise-reentrant`. The user subsequently confirmed `go test ./... -json -timeout=300s` passes on the current main revision.
 
 **Acceptance:** The initial detached async batch precedes Promise work; async work enqueued during that batch runs after the current Promise batch but before subsequent Promise batches.
 
@@ -22203,8 +22203,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where a Promise job enqueues async work while another Promise job remains in the detached batch.
 - [x] Verify the current detached Promise batch completes in FIFO order before the newly queued async completion runs.
 - [x] Verify the async completion runs before a subsequent Promise batch created by that completion.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Validate the focused regression and full local Go test suite.
 
-**Progress:** 75%. Commit `1bc28ed` adds `TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch`. It captures the existing phase contract: a detached Promise batch runs to completion; async work queued during that batch runs before the next Promise batch. The regression still requires local validation.
+**Progress:** 100%. Commit `1bc28ed` adds `TestRuntimeRunJobsFinishesPromiseBatchBeforeAsyncJobsEnqueuedDuringBatch`. It verifies the detached Promise batch completes before async work queued during that batch, and that the async completion runs before the subsequent Promise batch it creates. The user confirms `go test ./... -json -timeout=300s` passes on the current main revision.
 
 **Acceptance:** Async work queued during a Promise batch does not interrupt or reorder that detached batch, and is drained before later Promise work.
+
+## Stage 3426 — Preserve Promise batch boundaries during concurrent async enqueue
+
+- [x] Add `TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue` to `js/runtime_ownership_test.go`.
+- [x] Coordinate a host goroutine enqueueing async work while the first detached Promise job is running.
+- [x] Assert the detached Promise tail finishes before the concurrently enqueued async completion.
+- [x] Assert Promise work enqueued by that async completion runs afterward in the next Promise phase.
+- [ ] Run the focused regression and full local Go test suite after this addition.
+
+**Progress:** 75%. Commit `04f6f10` adds the channel-coordinated concurrent producer regression. Local validation of this newly added test remains pending.
+
+**Acceptance:** A concurrent host enqueue cannot interrupt a detached Promise batch; queued async work is drained before the next Promise batch, with FIFO ordering and exactly-once execution.
