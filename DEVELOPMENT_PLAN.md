@@ -7831,3 +7831,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The two unbounded handler waits in this related four-level Frame regression now observe request cancellation. This is a defensive test-teardown improvement; it does not establish the root cause of the previously reported full-suite timeout.
 
 **Implementation commit:** `9b236d4ba978bc0b73b435669a619d05cc9ec52f`.
+
+## Stage 2988 — Make ancestor-navigation failure fixtures cancellation-aware (2026-12-25)
+
+- [x] Audit related descendant, deep-descendant, and great-grandchild navigation regressions for HTTP handlers waiting indefinitely on test-controlled release channels.
+- [x] Update 19 handler waits across ancestor external-script failure, transport-failure, failed-candidate, and ancestor-commit fixtures to return on request-context cancellation.
+- [ ] Run the affected focused regressions and the full `go test ./... -json -timeout=300s` suite locally. Runtime validation remains pending; ignore all CI results.
+
+**Progress:** 80%. The identified handler waits now have a cancellation exit path, reducing the chance that an early assertion failure strands server handlers during teardown. This is defensive test cleanup and is not proof of the cause of the earlier full-suite timeout.
+
+**Implementation commit:** `b7fe386d322f264e16db495bce2a3f3c003e0aa3`.
