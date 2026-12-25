@@ -18767,7 +18767,7 @@ func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
 		document.addEventListener("probe", () => log.push("document:capture"), true);
 		parent.addEventListener("probe", () => log.push("parent:capture"), true);
 		target.addEventListener("probe", () => log.push("target:capture"), true);
-		target.addEventListener("probe", () => log.push("target:bubble"));
+		target.addEventListener("probe", event => { log.push("target:bubble"); event.preventDefault(); });
 		parent.addEventListener("probe", () => log.push("parent:bubble"));
 		document.addEventListener("probe", () => log.push("document:bubble"));
 		window.addEventListener("probe", () => log.push("window:bubble"));
@@ -18786,7 +18786,7 @@ func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
 	`)
 	if err != nil { t.Fatalf("dispatch propagation events: %v", err) }
 	got := fmt.Sprint(value)
-	want := `{"log":["window:capture","document:capture","parent:capture","target:capture","target:bubble","parent:bubble","document:bubble","window:bubble","accepted:true"],"halt":["window:capture","document:capture","parent:capture","accepted:true"]}`
+	want := `{"log":["window:capture","document:capture","parent:capture","target:capture","target:bubble","parent:bubble","document:bubble","window:bubble","accepted:false"],"halt":["window:capture","document:capture","parent:capture","accepted:true"]}`
 	if got != want {
 		t.Fatalf("event propagation result = %s, want %s", got, want)
 	}
