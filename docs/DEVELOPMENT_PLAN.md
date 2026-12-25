@@ -19,7 +19,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 ## Current baseline
 
 - Main branch already contains Browser/BrowserContext ownership, per-context cookie/local-storage state, per-page session storage, Page navigation sequencing, a Frame tree, isolated child-frame documents, child-frame HTTP(S) navigation, and bounded resource loading.
-- Child frames already load stylesheets, recursive CSS imports, images and CSS background images; they have isolated parser-script runtime sessions for inline and external parser-blocking classic scripts. Child async/defer scheduling and frame-aware lifecycle events remain incomplete.
+- Child frames already load stylesheets, recursive CSS imports, images and CSS background images; they have isolated parser-script runtime sessions for inline and external parser-blocking classic scripts, plus external classic defer scripts executed in document order after parser-blocking scripts. Async classic scheduling remains incomplete; frame-local DOMContentLoaded/load dispatch is implemented.
 - The engine has a bounded HTML/DOM, classic-script, CSS, block/inline geometry, display-list, raster, PNG/JPEG screenshot and initial automation path. It is not a standards-complete browser or a hardened security sandbox.
 - The user most recently reported repeated successful full-suite runs using `go test ./... -json -timeout=300s`. This is recorded as user-reported validation; it is not represented as a test run performed by this editing session.
 
@@ -33,7 +33,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 | P0-02 | Stable main Frame, navigation controller, frame tree and iframe association | COMPLETED | Frame ownership and navigation regressions in existing page tests. |
 | P0-03 | Child Frame initial about:blank state, detach/retirement and independent HTTP(S) navigation | COMPLETED | Child-frame lifecycle, cancellation, attached-frame commit and navigation coverage in existing page tests. |
 | P0-04 | Child-frame bounded subresources and independent parser-script execution | COMPLETED | Child stylesheets/imports/images and isolated parser-blocking classic scripts are implemented in the page pipeline. |
-| P0-05 | Child-frame async/defer classic-script scheduling and frame lifecycle event ordering | IN_PROGRESS | Preserve per-frame isolation and cancellation; async scripts execute on completion, defer scripts execute in document order after parsing; events must not fire before the frame's supported script lifecycle settles. Add regressions to existing page/page-pipeline test files. |
+| P0-05 | Child-frame async/defer classic-script scheduling and frame lifecycle event ordering | IN_PROGRESS (defer completed; async TODO) | COMPLETED portion: external classic defer scripts execute in document order after parser-blocking scripts, with shared source/resource budgets, request observation, recoverable fetch errors and cancellation. Remaining: async classic scripts execute on fetch completion; add completion-order, cancellation and lifecycle regressions in existing page/page-pipeline test files. |
 | P0-06 | Race/cancellation audit across child navigation, script execution, detach and Page.Close | TODO | Deterministic concurrent tests demonstrate no stale commit, callback-after-detach, leaked runtime owner or blocked shutdown. |
 
 ### P1 — Navigation and resource foundation
@@ -57,7 +57,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 | ID | Task | Status | Acceptance / evidence |
 |---|---|---|---|
-| P3-01 | Complete frame-local classic async/defer scheduling (shared with P0-05) | IN_PROGRESS | Parser-blocking, defer order, async completion order, failure and cancellation tests. |
+| P3-01 | Complete frame-local classic async/defer scheduling (shared with P0-05) | IN_PROGRESS (defer completed; async TODO) | Parser-blocking, defer order, async completion order, failure and cancellation tests. |
 | P3-02 | Task/microtask checkpoints, timers and rejection lifecycle | TODO | Deterministic scheduler tests; no reliance on wall-clock sleeps. |
 | P3-03 | Module script graph | DEFERRED | Requires a defined module loader, origin policy and graph budget. |
 
@@ -85,4 +85,4 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 ## Immediate next action
 
-Continue P0-05: inspect the existing child-frame parser-script execution session and reuse the main-frame scheduling contract for frame-local async/defer scripts. Keep all new cases in existing page/page-pipeline test files, then validate locally with `go test ./... -json -timeout=300s` before marking the task complete.
+Continue P0-05: implement child-frame external classic async scripts with bounded concurrent fetch and completion-order execution. Preserve the single Runtime-owner execution lane, ensure cancellation drains/closes late fetch results, and dispatch lifecycle events only after the supported async/defer work settles. Add regressions to page_test.go; run `go test ./... -json -timeout=300s` before marking the task complete.
