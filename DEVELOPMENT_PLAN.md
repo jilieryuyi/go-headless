@@ -22020,11 +22020,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3409 — Preserve pending async completions when a completion panics
 
-- [ ] Add a regression to `js/runtime_ownership_test.go` proving a panic in one async completion does not discard later completions from the detached batch.
-- [ ] Preserve FIFO ordering when the panicking completion enqueues new work before panicking.
-- [ ] Restore unexecuted completions ahead of work concurrently or reentrantly enqueued after the batch was detached.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Add `TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic` to `js/runtime_ownership_test.go`.
+- [x] Verify the original panic propagates from `RunJobs()` instead of being swallowed.
+- [x] Verify a completion enqueued reentrantly before the panic remains behind older, not-yet-run completions.
+- [x] Restore unexecuted completions ahead of work enqueued after the batch was detached.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the fix commit.
 
-**Progress:** 0%. Inspection found that `drainAsyncJobs` detaches the entire pending slice before executing it. If a job panics, the loop unwinds and all later jobs in that detached slice become unreachable. The next change will retain those jobs without swallowing the original panic.
+**Progress:** 80%. Commit `62c2690` adds the regression and commit `54582aa` restores the unexecuted tail of the detached async batch ahead of newly queued work before re-panicking. The user's preceding full-suite success applies to the prior revision, not these new commits; validation of this change is pending.
 
 **Acceptance:** A panicking async completion still propagates its panic, but all not-yet-run completions remain queued in original FIFO order and execute exactly once on a later owner-side `RunJobs()` call.
