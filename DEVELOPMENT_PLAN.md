@@ -7693,4 +7693,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 80%. The four-level external-script failure regression is committed. The user's latest full-suite pass predates this new Stage 2974 test; it still requires focused and full-suite execution.
 
-**Test commit:** `f44e0e236e2c2898cabc8ba60169432ce5e290f5`.
+**Test commits:** `f44e0e236e2c2898cabc8ba60169432ce5e290f5` (initial regression), `6646cc329801d73413908595d0e8bcbb39e3cd33` (fixture initialization and assertion correction).
