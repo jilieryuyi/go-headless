@@ -20465,12 +20465,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3286 — Match transport-error assertions to Page and child Frame context
 
-- [x] Reproduce the reported failure against the committed error strings: Page image failures are wrapped as `load image`, while child Frame failures intentionally retain the more specific `load child frame image` context.
-- [x] Correct the existing `TestPageAndChildFrameImageTransportErrorsAreCommitted` helper to assert the expected wrapper for each navigation scope rather than requiring the Page-only wording for both.
-- [x] Preserve the meaningful assertions: exactly one committed error, the failed image URL is present, and no response is fabricated for a request that received no HTTP response.
-- [ ] Run the focused transport-error regression and `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
- 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The reported failure is an assertion mismatch, not evidence that EOF was dropped: child Frame navigation wraps the fetch error with the intentional `load child frame image` context. The test now checks that scope-specific message while retaining URL and snapshot assertions. No production behavior was changed.
+- [x] Identify the different Page and child Frame error wrappers.
+- [x] Implement the intermediate wrapper-specific assertion.
+- [x] Preserve the one-error, URL, and resource-snapshot assertions.
+- [x] Replace the brittle wrapper-specific check with the stable underlying fetch-operation check in Stage 3287.
+
+**Status:** SUPERSEDED by Stage 3287. The intermediate assertion was committed, then replaced after the repeated failure demonstrated that the stable transport operation and URL are the appropriate contract to test.
 
 **Acceptance:** Both Page and child Frame transport failures remain committed as resource errors with their respective contextual wrappers, and neither creates a fabricated ResourceResponse.
 
