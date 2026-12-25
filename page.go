@@ -77,7 +77,7 @@ type navigationController struct {
 
 // Frame represents a browsing frame owned by a Page. Child frames support
 // independent navigation, CSS imports, image loading, and resource snapshots;
-// isolated parser-script Runtime realms execute inline and external parser-blocking classic scripts; async/defer scheduling and media resources remain unsupported.
+// isolated parser-script Runtime realms execute parser-blocking and external classic defer scripts; async scheduling and media resources remain unsupported.
 type Frame struct {
 	page         *Page
 	parent       *Frame
@@ -1434,6 +1434,75 @@ func executeChildFrameParserScripts(
 		}
 		if err := session.Execute(ctx, candidate, record, source); err != nil {
 			return resources, fmt.Errorf("goheadless: execute child frame parser-blocking script %d: %w", record.Order, err)
+		}
+	}
+
+	// External classic defer scripts run after parsing has completed and retain
+	// document order. They share the candidate's byte budget and Runtime realm;
+	// failures are reported on the script element without aborting the document.
+	for _, record := range discovered.Scripts {
+		if err := ctx.Err(); err != nil {
+			return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", err)
+		}
+		if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingDefer || !record.External {
+			continue
+		}
+		node := record.node
+		if node == nil || !isExecutableHTMLScriptNode(node) {
+			continue
+		}
+		if record.SourceURL == nil {
+			if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, errors.New("invalid external child-frame defer script URL")); reportErr != nil {
+				return resources, reportErr
+			}
+			continue
+		}
+		remaining := int64(maxTotalScriptBytes - session.totalBytes)
+		if remaining <= 0 {
+			return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
+		}
+		fetched, fetchErr := fetchScriptResourceWithRequest(ctx, page.pipeline.fetcher, page.pipeline.maxResourceBytes, ResourceRequest{
+			URL: cloneURL(record.SourceURL), Kind: ResourceKindClassicScript, Initiator: "child-frame-defer-script",
+			Order: record.Order, Method: http.MethodGet, Header: make(http.Header), node: node,
+		}, budget, remaining)
+		if fetchErr != nil {
+			if ctx.Err() != nil {
+				return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
+			}
+			if errors.Is(fetchErr, errResourceBudgetExceeded) || errors.Is(fetchErr, errScriptSourceBudgetExceeded) {
+				return resources, fetchErr
+			}
+			if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, fetchErr); reportErr != nil {
+				return resources, reportErr
+			}
+			continue
+		}
+		resources = append(resources, fetched.resource)
+		var sourceURL string
+		source, sourceURL, fetchErr := commitFetchedScriptResourceWithHost(ctx, fetched, candidate,
+			func(request *http.Request, response *http.Response, body []byte) {
+				page.notifyFrameRequest(request, response, body, frame, sequence)
+			},
+			func(_ *url.URL, cause error) error {
+				return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
+			},
+		)
+		if fetchErr != nil {
+			if ctx.Err() != nil {
+				return resources, fmt.Errorf("goheadless: frame navigation canceled: %w", ctx.Err())
+			}
+			if reportErr := session.reportRecoverableScriptFailure(ctx, pageScript{node: node}, fetchErr); reportErr != nil {
+				return resources, reportErr
+			}
+			continue
+		}
+		if sourceURL != "" {
+			if parsedURL, parseErr := url.Parse(sourceURL); parseErr == nil {
+				record.SourceURL = parsedURL
+			}
+		}
+		if err := session.Execute(ctx, candidate, record, source); err != nil {
+			return resources, fmt.Errorf("goheadless: execute child frame defer script %d: %w", record.Order, err)
 		}
 	}
 	return resources, nil
