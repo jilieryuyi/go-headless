@@ -7771,3 +7771,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's successful `go test ./... -json -timeout=300s` report for updated `main`; ignore all CI results.
 
 **Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including the superseded ancestor replacement cancellation regression. Validation is based on the user's explicit report; CI results are ignored.
+
+
+## Stage 2982 — Preserve great-grandchild navigation when a superseded ancestor replacement is canceled (2026-12-25)
+
+- [x] Add `TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch` beside the related four-level ancestor replacement regressions in `page_test.go`; no new test file.
+- [x] Supersede an in-flight ancestor candidate, start a great-grandchild navigation while the replacement is pending, then cancel the replacement request.
+- [x] Assert the great-grandchild request remains live and can commit, the prior Runtime owner is retired only by the successful great-grandchild navigation, the new Runtime remains active, and the committed ancestor/descendant Frame tree is unchanged.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+
+**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
