@@ -21276,11 +21276,11 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3348 — Cancel a later pending rejection from an earlier dispatch callback
 
 - [x] Add `TestBrowserEventLoopDispatchCanCancelLaterPendingRejection` to the existing `javascript_test.go`.
-- [x] During the first Promise's `unhandledrejection` callback, handle a second Promise that is still pending in the detached batch.
-- [x] Verify the second Promise is removed from the live pending map, skipped by the in-flight batch, never marked reported, and never emits `rejectionhandled`.
-- [x] Verify a subsequent flush does not report the canceled Promise again.
+- [x] During the first Promise's `unhandledrejection` callback, handle the second Promise while three Promises are present in the detached batch.
+- [x] Verify the second Promise is removed from the live pending map and skipped, while the third Promise is still dispatched after it in FIFO order.
+- [x] Verify only the first and third Promises become reported, the canceled Promise never emits `rejectionhandled`, and a subsequent flush does not duplicate any dispatch.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
 
-**Progress:** 75%. Commit `25fef47` adds the regression to the existing EventLoop Promise lifecycle tests. This covers the interaction between detached FIFO batches and synchronous handler attachment, complementing the existing test for newly queued rejection preservation. No production code or new test file was added. The user's full-suite pass report applies to the prior revision and does not independently verify this new test.
+**Progress:** 75%. Commit `25fef47` introduced the regression; commit `de897e2` strengthens it to use three Promises so it proves cancellation skips only the handled entry and does not accidentally stop the remainder of the detached FIFO batch. No production code or new test file was added. The user's earlier full-suite pass report predates this test and its strengthening; this exact revision still requires local verification.
 
-**Acceptance:** A Promise handled during an earlier `unhandledrejection` callback is canceled before its turn in the detached batch, without leaving pending or reported lifecycle state and without a spurious handled event.
+**Acceptance:** A Promise handled during an earlier `unhandledrejection` callback is canceled before its turn in the detached batch, later unhandled Promises continue dispatching in FIFO order, and no pending/reported lifecycle state or spurious handled event remains for the canceled Promise.
