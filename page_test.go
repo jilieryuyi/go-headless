@@ -36268,3 +36268,111 @@ func TestPageRuntimeOwnerDedupWindowNearMaximumUint64(t *testing.T) {
 		t.Fatalf("completion sequence = %d, want max uint64 %d", got, maxID)
 	}
 }
+
+func TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID(t *testing.T) {
+	const generation = 371
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var firstApply atomic.Int32
+	var duplicateApply atomic.Int32
+	var followUpApply atomic.Int32
+	discarded := make(chan error, 2)
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: generation,
+		id:         900,
+		kind:       "panicking-original",
+		apply: func(*headlessjs.Runtime, any, error) {
+			firstApply.Add(1)
+			panic("original completion apply sentinel")
+		},
+		discard: func(err error) { discarded <- err },
+	}); err != nil {
+		t.Fatalf("enqueue original completion: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: generation,
+		id:         900,
+		kind:       "duplicate-after-panic",
+		apply: func(*headlessjs.Runtime, any, error) {
+			duplicateApply.Add(1)
+		},
+		discard: func(err error) { discarded <- err },
+	}); err != nil {
+		t.Fatalf("enqueue duplicate completion: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: generation,
+		id:         901,
+		kind:       "valid-after-duplicate",
+		apply: func(*headlessjs.Runtime, any, error) {
+			followUpApply.Add(1)
+		},
+	}); err != nil {
+		t.Fatalf("enqueue follow-up completion: %v", err)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish")
+	}
+
+	select {
+	case discardErr := <-discarded:
+		if discardErr == nil || !strings.Contains(discardErr.Error(), "original completion apply sentinel") {
+			t.Fatalf("first discard error = %v, want recovered apply panic", discardErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("panicking original completion was not discarded")
+	}
+	select {
+	case discardErr := <-discarded:
+		if !errors.Is(discardErr, errPageRuntimeOwnerInvalidCompletion) {
+			t.Fatalf("duplicate discard error = %v, want %v", discardErr, errPageRuntimeOwnerInvalidCompletion)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("duplicate ID was not rejected after original apply panic")
+	}
+
+	if got := firstApply.Load(); got != 1 {
+		t.Fatalf("original apply count = %d, want 1", got)
+	}
+	if got := duplicateApply.Load(); got != 0 {
+		t.Fatalf("duplicate apply count = %d, want 0", got)
+	}
+	if got := followUpApply.Load(); got != 1 {
+		t.Fatalf("follow-up apply count = %d, want 1", got)
+	}
+	if got := owner.completionSequence.Load(); got != 901 {
+		t.Fatalf("completion sequence = %d, want 901", got)
+	}
+}
