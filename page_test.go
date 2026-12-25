@@ -23467,15 +23467,15 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	case <-firstStarted:
 	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
 	}
-	select {
-	case <-externalScriptRequested:
-	case <-time.After(2 * time.Second): t.Fatal("replacement parser-blocking script was not requested")
-	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
 	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	}
+	select {
+	case <-externalScriptRequested:
+	case <-time.After(2 * time.Second): t.Fatal("replacement parser-blocking script was not requested")
 	}
 	select {
 	case <-firstCanceled:
@@ -23501,7 +23501,7 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	close(releaseExternalScript)
 	select {
 	case err := <-replacementResult:
-		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after external script failure") }
+		if err == nil || !strings.Contains(err.Error(), "superseded ancestor replacement script failure") { t.Fatalf("replacement ancestor navigation error = %v, want external script failure", err) }
 	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script failure")
 	}
 
