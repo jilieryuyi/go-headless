@@ -1828,6 +1828,11 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 	if !ok || !fetcher.SupportsConcurrentFetch() {
 		return nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches")
 	}
+	// Capability negotiation may block or race with caller cancellation.
+	// Recheck before allocating the job queue and starting worker goroutines.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if baseURL == nil { return nil, fmt.Errorf("goheadless: resolve async script: page URL is unavailable") }
 	type fetchJob struct { script pageScript; target *url.URL }
 	jobs := make(chan fetchJob, len(scripts))
