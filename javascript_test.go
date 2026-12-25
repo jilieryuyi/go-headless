@@ -3363,3 +3363,46 @@ func TestBrowserEventLoopCloseDoesNotDeliverPendingRuntimeWake(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserEventLoopPendingRuntimeWakeRacesWithMultiWaiterClose(t *testing.T) {
+	const waiterCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		loop.notifyRuntimeJobs()
+
+		start := make(chan struct{})
+		ready := make(chan struct{}, waiterCount)
+		results := make(chan error, waiterCount)
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			go func() {
+				<-start
+				ready <- struct{}{}
+				results <- loop.waitForRuntimeJobs(context.Background())
+			}()
+		}
+		close(start)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case <-ready:
+			case <-time.After(time.Second):
+				loop.close()
+				t.Fatalf("iteration %d: waiter %d did not start", iteration, waiter)
+			}
+		}
+
+		// The notification may be consumed before close, but close must wake
+		// every other waiter and prevent any post-close successful return.
+		loop.close()
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case err := <-results:
+				if err != nil && !strings.Contains(err.Error(), "event loop is closed") {
+					t.Fatalf("iteration %d: waiter %d error = %v, want success or closed-loop error", iteration, waiter, err)
+				}
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: waiter %d remained blocked after close", iteration, waiter)
+			}
+		}
+	}
+}
