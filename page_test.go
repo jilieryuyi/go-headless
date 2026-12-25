@@ -36495,4 +36495,15 @@ func TestPageRuntimeOwnerApplyAndDiscardPanicStillDrainsCompletions(t *testing.T
 	if got := owner.completionSequence.Load(); got != 911 {
 		t.Fatalf("completion sequence = %d, want 911", got)
 	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner shutdown did not complete after nested callback panics")
+	}
 }
