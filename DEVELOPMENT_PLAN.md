@@ -24257,7 +24257,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** VALIDATION PARTIAL
 
-**Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The user reported a package compilation failure because the captured initial URL was unused. Commit `0302068d04f4b4b92d642909946e1fa43836be7b` fixes the regression by asserting that the initial history entry matches the captured stable URL. The user repeated the same compiler diagnostic after the first fix, despite the initial URL subsequently being referenced in the committed source. To eliminate any possibility of stale local-variable analysis, commit `19fe700248a3dfd2a2c32e2d5bc529e4970bf282` removes the `stableURL` local entirely and compares the captured history URL directly with `server.URL + "/stable"`. The user now reports the full suite passes after the latest source correction. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed here. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+**Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds the stylesheet-processing supersession regression in `page_test.go`. Subsequent compiler diagnostics led to two corrective commits: `0302068d04f4b4b92d642909946e1fa43836be7b` strengthened the history assertion, and `19fe700248a3dfd2a2c32e2d5bc529e4970bf282` removed the target test's unused local. A further scope audit found an unrelated declaration had been removed; `2c0fed2684c7067230f6ae64fd5cc244ad3d4452` restores it while keeping the target test free of `stableURL`. The user reports the full suite passes after these corrections. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed here. CI results are excluded.
 
 **Acceptance:** A superseded main-frame candidate must not commit after a stylesheet processor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
 
@@ -24269,7 +24269,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Close the Page while stylesheet processing remains blocked.
 - [x] Release the processor and verify the navigation fails without replacing the committed Document or mutating session history.
 - [ ] Run `go test ./... -run '^TestPageCloseDoesNotCommitMainFrameCandidateAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
-- [x] The user reports `go test ./... -json -timeout=300s` passes after the latest source correction. after adding this regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression.
 - [ ] Run focused Page.Close/navigation commit-boundary tests with the race detector where practical.
 
 **Status:** VALIDATION PARTIAL
