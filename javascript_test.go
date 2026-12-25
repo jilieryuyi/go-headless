@@ -2337,6 +2337,74 @@ func TestBrowserEventLoopRuntimeJobCancellationPreservesReentrantWork(t *testing
 	}
 }
 
+// Stage 3521: Runtime jobs that cancel after a microtask must preserve
+// the remaining FIFO queue and any work they enqueue before cancellation.
+func TestBrowserEventLoopRuntimeJobCancellationAfterMicrotaskPreservesPendingWork(t *testing.T) {
+	loop := &browserEventLoop{}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var order []string
+	jobRuns := 0
+	loop.runRuntimeJobs = func() {
+		jobRuns++
+		if jobRuns != 2 {
+			return
+		}
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "runtime-enqueued-task")
+			return nil
+		}); err != nil {
+			panic(err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "runtime-enqueued-microtask")
+			return nil
+		}); err != nil {
+			panic(err)
+		}
+		cancel()
+	}
+
+	if err := loop.enqueueMicrotask(func(context.Context) error {
+		order = append(order, "completed-microtask")
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue completed microtask: %v", err)
+	}
+	if err := loop.enqueueMicrotask(func(context.Context) error {
+		order = append(order, "pending-microtask")
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue pending microtask: %v", err)
+	}
+
+	err := loop.performMicrotaskCheckpoint(ctx)
+	if err != context.Canceled {
+		t.Fatalf("canceled checkpoint error = %v, want context.Canceled", err)
+	}
+	if jobRuns != 2 {
+		t.Fatalf("Runtime job runs before recovery = %d, want 2", jobRuns)
+	}
+	if len(loop.tasks) != 1 || len(loop.microtasks) != 2 {
+		t.Fatalf("queues after cancellation = tasks:%d microtasks:%d, want 1 and 2", len(loop.tasks), len(loop.microtasks))
+	}
+	if strings.Join(order, ",") != "completed-microtask" {
+		t.Fatalf("callbacks before recovery = %v, want [completed-microtask]", order)
+	}
+
+	run, err := loop.runNextTask(context.Background())
+	if !run || err != nil {
+		t.Fatalf("resumed runNextTask = (%v, %v), want (true, nil)", run, err)
+	}
+	want := []string{"completed-microtask", "runtime-enqueued-task", "pending-microtask", "runtime-enqueued-microtask"}
+	if strings.Join(order, ",") != strings.Join(want, ",") {
+		t.Fatalf("callbacks after recovery = %v, want %v", order, want)
+	}
+	if len(loop.tasks) != 0 || len(loop.microtasks) != 0 {
+		t.Fatalf("queues after recovery = tasks:%d microtasks:%d, want both empty", len(loop.tasks), len(loop.microtasks))
+	}
+}
+
 // Stage 3369: a canceled context must prevent Runtime jobs from starting,
 // and cancellation during a microtask must preserve the unexecuted queue.
 func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing.T) {
