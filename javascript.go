@@ -759,8 +759,8 @@ func (s *parserScriptExecutionSession) commitChanges() {
 	}
 }
 
-// Execute runs one already-fetched parser-blocking classic script on the
-// candidate's persistent Runtime owner.
+// Execute runs one already-fetched classic script on the candidate's
+// persistent Runtime owner. Scheduling order is enforced by the caller.
 func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *navigationCandidate, record ScriptRecord, source string) error {
 	if s == nil || s.owner == nil || s.eventLoop == nil || s.document == nil || s.executor == nil {
 		return fmt.Errorf("goheadless: parser script execution session is not initialized")
