@@ -20425,3 +20425,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the latest `main`. The Page and child Frame regression verifies HTTP 200 with undecodable image bytes, the committed decode-specific error, and retention of the Document plus fetched image response.
 
 **Acceptance:** A successful image fetch with undecodable bytes is represented as a committed decode error without dropping the fetched response, for both Page and child Frame navigation.
+
+
+## Stage 3283 — Cover committed image HTTP status failures in Page and child Frame snapshots
+
+- [x] Add regression coverage in the existing `page_test.go` for an image request returning HTTP 503.
+- [x] Verify both committed Page and child Frame snapshots publish one status-specific resource error identifying the image URL and HTTP status.
+- [x] Verify the non-success image response remains in the resource snapshot alongside the correct Document response.
+- [ ] Run the focused HTTP-status regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. Regression coverage is committed in `bf4a047`. No local Go test execution is claimed in this GitHub editing session.
+
+**Acceptance:** A fetched image response with a non-2xx status is retained in the committed Page or child Frame resource snapshot and produces the expected resource error without failing the Document navigation.
