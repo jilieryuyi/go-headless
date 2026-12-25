@@ -275,7 +275,7 @@ func (l *browserEventLoop) trackPromiseRejection(promise *headlessjs.Promise, op
 }
 
 func (l *browserEventLoop) flushPromiseRejections() {
-	if l == nil {
+	if l == nil || l.closed {
 		return
 	}
 	// Preserve tracker notification order. A map alone would make the
@@ -283,6 +283,12 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	pendingOrder := l.pendingPromiseRejectionOrder
 	l.pendingPromiseRejectionOrder = nil
 	for _, promise := range pendingOrder {
+		// Dispatch can synchronously retire this Runtime. Do not repopulate
+		// diagnostics or dispatch further notifications after close cleared
+		// the event loop's retained state.
+		if l.closed {
+			return
+		}
 		reason, pending := l.pendingPromiseRejections[promise]
 		if !pending {
 			continue
@@ -309,6 +315,9 @@ func (l *browserEventLoop) flushPromiseRejections() {
 			if !canceled && l.reportUnhandledPromiseRejection != nil {
 				l.reportUnhandledPromiseRejection(rejection)
 			}
+			if l.closed {
+				return
+			}
 		} else {
 			l.droppedPromiseRejectionEvents++
 		}
@@ -320,6 +329,9 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	handledQueue := l.pendingHandledPromiseRejections
 	l.pendingHandledPromiseRejections = nil
 	for _, rejection := range handledQueue {
+		if l.closed {
+			return
+		}
 		if l.dispatchPromiseRejection != nil {
 			l.dispatchPromiseRejection("rejectionhandled", rejection)
 		}
