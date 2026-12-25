@@ -603,3 +603,44 @@ func TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork(t *testing.T) {
 		t.Fatalf("notifier calls after drain = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork verifies an
+// immediate notifier panic during registration leaves pending work drainable.
+func TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork(t *testing.T) {
+	runtime := New()
+	var jobsRun atomic.Int32
+	runtime.enqueueAsyncJob(func() {
+		jobsRun.Add(1)
+	})
+
+	var notifierCalls atomic.Int32
+	var recovered any
+	func() {
+		defer func() {
+			recovered = recover()
+		}()
+		runtime.SetJobQueueNotifier(func() {
+			notifierCalls.Add(1)
+			panic("registration notifier failed")
+		})
+	}()
+	if recovered != "registration notifier failed" {
+		t.Fatalf("notifier registration panic = %#v, want %q", recovered, "registration notifier failed")
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("notifier calls = %d, want 1", got)
+	}
+	if got := jobsRun.Load(); got != 0 {
+		t.Fatalf("async jobs executed during notifier registration = %d, want 0", got)
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 1 {
+		t.Fatalf("pending async jobs executed = %d, want 1", got)
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("notifier calls after drain = %d, want 1", got)
+	}
+}
