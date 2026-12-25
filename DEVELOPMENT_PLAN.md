@@ -21522,8 +21522,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Enqueue a new handled transition and attempt recursive flush from the first detached handled callback.
 - [x] Close the EventLoop before the detached batch resumes; verify only the first callback ran.
 - [x] Verify both the detached backing array and EventLoop-owned handled lifecycle state are cleared.
-- [ ] Run the focused regressions repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
+- [ ] Run the focused regressions repeatedly (`-count=20`) when a local checkout is available.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing commit `4e3140f`.
 
-**Progress:** 50%. Commit `4e3140f` adds the reentrant handled-flush shutdown regression. The user's latest full-suite pass on `cce8eb0` predates this new test, so Stage 3367 remains unverified.
+**Progress:** 80%. Commit `4e3140f` adds the reentrant handled-flush shutdown regression. The user reports that the complete local Go test suite passed on the current `main` revision containing this test. This is user-reported verification; this session could not independently execute Go tests because the repository is not mounted locally and the GitHub host is unreachable from the shell. The focused `-count=20` stress run remains outstanding.
 
-**Acceptance:** Closing during a guarded handled-transition flush stops subsequent dispatch, clears detached and pending handled-transition references and lifecycle state, and leaves the recursion guard reset after unwinding. Focused repeated and full-suite Go tests pass.
+**Acceptance:** Closing during a guarded handled-transition flush stops subsequent dispatch, clears detached and pending handled-transition references and lifecycle state, and leaves the recursion guard reset after unwinding. The user-reported full suite passes; focused repeated validation remains pending.
