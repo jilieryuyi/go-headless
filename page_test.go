@@ -38599,3 +38599,97 @@ handlerStarted:
 		t.Fatal("async classic script ran after its request was canceled by detach")
 	}
 }
+
+
+// TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation verifies that
+// a traversal whose captured history cursor is stale is rejected before it
+// can cancel a valid document navigation already in flight.
+func TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/first", "/second":
+			_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
+		case "/slow":
+			close(slowStarted)
+			select {
+			case <-releaseSlow:
+				_, _ = io.WriteString(w, "<html><body>slow committed</body></html>")
+			case <-r.Context().Done():
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+
+	page.jsMu.Lock()
+	expectedIndex := page.historyIndex
+	targetIndex := expectedIndex - 1
+	targetURL := page.history[targetIndex].url
+	page.jsMu.Unlock()
+
+	slowResult := make(chan error, 1)
+	go func() {
+		slowResult <- page.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-slowStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("active navigation did not start")
+	}
+
+	page.navigation.mu.Lock()
+	activeSequence := page.navigation.sequence
+	page.navigation.mu.Unlock()
+	// Model a history cursor change after Back captured its target but before
+	// that stale traversal acquired the navigation-intent lock.
+	page.jsMu.Lock()
+	page.historyIndex = targetIndex
+	page.jsMu.Unlock()
+
+	err = page.navigateHistoryTarget(context.Background(), targetURL, navigationHistoryTraverse, targetIndex, expectedIndex)
+	if err == nil || !strings.Contains(err.Error(), "session history changed during traversal") {
+		close(releaseSlow)
+		t.Fatalf("stale traversal error = %v, want history-changed rejection", err)
+	}
+	page.navigation.mu.Lock()
+	gotSequence := page.navigation.sequence
+	page.navigation.mu.Unlock()
+	if gotSequence != activeSequence {
+		close(releaseSlow)
+		t.Fatalf("navigation sequence = %d after stale traversal, want unchanged %d", gotSequence, activeSequence)
+	}
+
+	close(releaseSlow)
+	select {
+	case err := <-slowResult:
+		if err != nil {
+			t.Fatalf("active navigation was canceled by stale traversal: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("active navigation did not finish")
+	}
+	if got, want := page.URL(), server.URL+"/slow"; got != want {
+		t.Fatalf("committed URL = %q, want %q", got, want)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "slow committed" {
+		t.Fatalf("committed body = %q, want slow committed", got)
+	}
+}
