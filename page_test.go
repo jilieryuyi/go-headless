@@ -6240,6 +6240,7 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 	discardStarted := make(chan struct{})
 	queuedDiscarded := make(chan struct{}, 1)
 	queuedAfterPanicDiscarded := make(chan struct{}, 1)
+	queuedAfterSecondPanicDiscarded := make(chan struct{}, 1)
 
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 47,
@@ -6277,9 +6278,20 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 		apply:      func(*headlessjs.Runtime, any, error) {},
 		discard: func(error) {
 			queuedAfterPanicDiscarded <- struct{}{}
+			panic("second queued discard panic during explicit close")
 		},
 	}); err != nil {
-		t.Fatalf("enqueue completion after queued discard panic: %v", err)
+		t.Fatalf("enqueue second queued completion: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 47,
+		kind:       "queued-after-second-discard-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			queuedAfterSecondPanicDiscarded <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue completion after second queued discard panic: %v", err)
 	}
 
 	select {
@@ -6333,7 +6345,12 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 	select {
 	case <-queuedAfterPanicDiscarded:
 	case <-time.After(time.Second):
-		t.Fatal("explicit-close drain stopped after a queued discard callback panic")
+		t.Fatal("second queued completion was not discarded after first queued discard panic")
+	}
+	select {
+	case <-queuedAfterSecondPanicDiscarded:
+	case <-time.After(time.Second):
+		t.Fatal("explicit-close drain stopped after a second queued discard callback panic")
 	}
 	for i := 0; i < closeCallers; i++ {
 		select {
