@@ -25103,10 +25103,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression for removing `rel` from a cached external stylesheet link.
 - [x] Assert computed styles no longer consume the stale cached rules and that parsed-rule, source, and base-URL cache entries are cleared.
 - [x] Keep coverage in the existing `css_test.go` module test file.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after this change when a local Go workspace is available.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the regression was committed.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Implementation and regression authoring are complete. Commit `2b6e6006` adds `TestRemovingStylesheetLinkAttributesInvalidatesCachedResources`, covering both `href` and `rel` removal, computed-style fallback, and all three stylesheet cache maps. The implementation path already invalidates stylesheet resources through the connected-node mutation notification, so no production change was needed. The user's reported full-suite pass preceded this new test and is not counted as validation of this stage. This GitHub editing session has no local Go workspace; CI is intentionally excluded.
+**Progress:** 100%. Commit `2b6e6006` adds `TestRemovingStylesheetLinkAttributesInvalidatesCachedResources`, covering both `href` and `rel` removal, computed-style fallback, and all three stylesheet cache maps. The implementation path already invalidates stylesheet resources through the connected-node mutation notification, so no production change was needed. The user reports the complete local suite passes after this test was committed. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Removing a stylesheet link's resource-defining attributes cannot leave parsed rules, source snapshots, or base-URL cache state available to subsequent computed-style collection.
+
+## Stage 3619 — Cover stylesheet cache invalidation when link rel changes
+
+- [x] Trace connected `SetAttribute("rel", ...)` mutations through stylesheet cache invalidation.
+- [x] Add a regression that changes a cached stylesheet link's `rel` value to a non-stylesheet relation.
+- [x] Assert computed style no longer includes the cached external rule.
+- [x] Assert parsed-rule, source, and base-URL entries are cleared.
+- [x] Keep the regression in the existing `css_test.go` module test file.
+- [ ] Validate the new regression and full Go test suite after this commit.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `b2a8d320` adds `TestChangingStylesheetLinkRelInvalidatesCachedResources`. It verifies that changing `rel="stylesheet"` to `rel="alternate"` removes the previously cached CSS effect and clears all associated cache maps. Existing `SetAttribute` mutation notification already invalidates the link's stylesheet resources, so no production change was justified. The user's full-suite pass was reported before this new regression and does not validate it. No local Go execution was available in this GitHub editing session; CI is excluded.
+
+**Acceptance:** Changing a connected link's relation away from stylesheet cannot leave cached CSS rules or associated resource metadata active.
