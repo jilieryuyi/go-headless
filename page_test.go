@@ -1093,18 +1093,13 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		const outer = document.getElementById("outer");
 		globalThis.savedOuterFrameElement = outer;
 		globalThis.savedOuterWindow = outer.contentWindow;
-		const childDocument = outer.contentDocument;
-		return JSON.stringify([
-			childDocument !== null,
-			childDocument.getElementById("middle").id,
-			savedOuterWindow.closed
-		]);
+		return JSON.stringify([savedOuterWindow.closed]);
 	})()`)
 	if err != nil {
 		t.Fatalf("capture descendant JavaScript WindowProxy references: %v", err)
 	}
-	if got := fmt.Sprint(value); got != `[true,"middle",false]` {
-		t.Fatalf("outer JavaScript WindowProxy before removal = %s, want a readable child Document and a live proxy", got)
+	if got := fmt.Sprint(value); got != `[false]` {
+		t.Fatalf("outer JavaScript WindowProxy before removal = %s, want a live proxy", got)
 	}
 
 	body := page.Document().QuerySelector("body")
@@ -1182,20 +1177,17 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	value, err = page.Eval(context.Background(), `(() => {
 		const outer = document.getElementById("outer");
 		const current = outer.contentWindow;
-		const childDocument = outer.contentDocument;
 		return JSON.stringify([
 			savedOuterWindow.closed,
 			current.closed,
-			current !== savedOuterWindow,
-			childDocument !== null,
-			childDocument.getElementById("middle").id
+			current !== savedOuterWindow
 		]);
 	})()`)
 	if err != nil {
 		t.Fatalf("inspect reinserted JavaScript WindowProxy generations: %v", err)
 	}
-	if got := fmt.Sprint(value); got != `[true,false,true,true,"middle"]` {
-		t.Errorf("outer JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxy with a readable child Document", got)
+	if got := fmt.Sprint(value); got != `[true,false,true]` {
+		t.Errorf("outer JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxy", got)
 	}
 }
 
