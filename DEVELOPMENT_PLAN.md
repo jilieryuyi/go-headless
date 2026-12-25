@@ -22495,13 +22495,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** Interrupting a JavaScript turn discards that turn's Promise jobs without dropping or reordering independently queued host async completions, which execute in FIFO order on a later owner-side drain.
 
 
-## Stage 3449 — Verify async completion and Promise job phase ordering
+## Stage 3449 — Verify Promise reactions from retained completions preserve phase order
 
-- [x] Add a focused async scheduler test that queues host completions and Promise jobs in an interleaved pattern.
-- [x] Assert the current detached async batch completes before Promise jobs execute.
-- [x] Assert async completions enqueued by Promise jobs are drained before the next Promise job batch.
-- [ ] Run the focused scheduler regression and full local Go test suite.
+- [x] Extend the interrupted-turn completion regression so each retained Host async completion enqueues a Promise reaction.
+- [x] Assert all retained Host completions execute first, in FIFO order.
+- [x] Assert their Promise reactions execute afterward, in FIFO order.
+- [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 80%. The scheduler's documented phase loop drains async completions before Promise jobs on each pass. This stage adds an explicit FIFO/phase-order regression in the async jobs test module. Local validation is pending user confirmation; no CI result is used.
+**Progress:** 80%. Commits ab7ee60 and f7de283 extend TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder to record both completion and Promise reaction execution. This specifically verifies the phase boundary after an interrupted turn, rather than duplicating the broader RunJobs ordering tests. Local validation is pending user confirmation; no CI result is used.
 
-**Acceptance:** RunJobs consistently drains each detached async completion batch before Promise jobs, and returns to the async phase before processing Promise jobs queued behind a batch that enqueued new host completions.
+**Acceptance:** After an interrupted turn, retained Host async completions drain in FIFO order before the Promise reactions they enqueue, and those reactions then drain in FIFO order.
