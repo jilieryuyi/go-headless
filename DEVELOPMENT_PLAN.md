@@ -18924,3 +18924,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Await a fresh full-suite result from the user before marking Stage 3163 verified.
 
 **Root cause:** The remaining failure was in the integration test's expected value, not evidence of a production snapshot alias. The test mutated `childResponse.FinalURL.Path` and `childResponse.Response.Request.URL.Path`; both fields shared the `childURL` pointer used later as the expected value. Thus the expectation itself changed to `/mutated`, while the correctly detached snapshot retained the original URL. The test now captures `expectedChildURL` before mutation. The previous diagnostic commits remain useful if another independent assertion fails.
+
+
+## Stage 3163 follow-up — Isolate remaining child snapshot assertion
+
+- [x] Replace the combined URL/Header/Body condition in `TestChildFrameRetainsFetcherResponseSnapshotAfterCommit` with independent assertions.
+- [x] Add exact quoted and byte-level expected/actual diagnostics so formatting cannot conceal a URL or body mismatch.
+- [ ] Await the isolated assertion result and fix only the field that demonstrably differs.
+- [ ] Re-run the complete test suite before marking the stage verified.
+
+**Progress:** The latest failure output visually showed the retained URL, Header, and Body as their expected values, but the old combined assertion did not identify which comparison evaluated true. The test now reports the exact failing field and, for Body, both byte sequences. No production change is justified until this isolated result identifies a real snapshot defect.
