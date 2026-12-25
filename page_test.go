@@ -23581,14 +23581,12 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("Page.Close or canceled navigation replaced the grandchild snapshot")
 	}
-	childErrors, grandchildErrors := child.ResourceErrors(), grandchild.ResourceErrors()
-	if len(childErrors) != 1 || childErrors[0] == nil {
-		t.Fatalf("committed child resource errors = %v, want one missing-image error", childErrors)
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != childError {
+		t.Fatalf("child resource-error snapshot changed after nested Page.Close: %v", got)
 	}
-	if len(grandchildErrors) != 1 || grandchildErrors[0] == nil {
-		t.Fatalf("committed grandchild resource errors = %v, want one missing-image error", grandchildErrors)
+	if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildError {
+		t.Fatalf("grandchild resource-error snapshot changed after nested Page.Close: %v", got)
 	}
-	childError, grandchildError := childErrors[0], grandchildErrors[0]
 	assertRetainedResource := func(name string, frame *Frame, want *ResourceResponse, wantBytes []byte) {
 		t.Helper()
 		resources := frame.Resources()
