@@ -18267,3 +18267,12 @@ Implementation progress: 100% test implementation and validation. The regression
  -count=10 -timeout=300s` and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
 **Progress:** 90%. URL assertion tolerates canonical trailing-slash serialization; local verification remains pending.
+
+## Stage 3109 — Verify WindowProxy Document generation access after Page.Close (2026-12-25)
+
+- [x] Audited the remaining direct Document accessors: `DocumentSnapshotFor` and `DocumentForGeneration` both delegate to `documentSnapshotFor`, whose authorization is serialized with `Page.Close` under `navigation.mu` and `frameMu`.
+- [x] Extended `TestPageClosePreventsMainFrameWindowProxyLookup` in the existing `page_test.go` to capture active main/child Document generations and assert that `DocumentSnapshotFor`, main-frame `DocumentForGeneration`, and child-frame `DocumentForGeneration` reject access after Page.Close.
+- [x] Kept related WindowProxy lifecycle coverage together in `page_test.go`; no new test file and no production-code change.
+- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the actual local result; ignore all CI results.
+
+**Progress:** 75%. The direct generation-based API paths now have explicit post-close regression coverage. Static inspection confirms they share the already-guarded authorization helper; local execution of the newly extended regression and full suite remains pending.
