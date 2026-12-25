@@ -29942,3 +29942,103 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 		t.Error("detached descendant retained parser Runtime state")
 	}
 }
+
+
+func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><p>child stable</p><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>grandchild stable</p><iframe></iframe></body></html>")
+		case "/great-grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>great stable</p></body></html>")
+		case "/grandchild-replacement":
+			_, _ = io.WriteString(w, "<html><body><p>grandchild replacement</p></body></html>")
+		case "/great-candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>great candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil { t.Fatalf("main Navigate: %v", err) }
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil { t.Fatalf("child Navigate: %v", err) }
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("grandchild Navigate: %v", err) }
+	greatGrandchild := grandchild.Children()[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil { t.Fatalf("great-grandchild Navigate: %v", err) }
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
+	lockHeld := make(chan struct{})
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		greatGrandchild.navigation.mu.Lock()
+		close(lockHeld)
+		return nil
+	})
+	greatResult := make(chan error, 1)
+	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-candidate") }()
+	select {
+	case <-lockHeld:
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild parser script did not reach the commit-lock boundary")
+	}
+
+	parentResult := make(chan error, 1)
+	go func() { parentResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-replacement") }()
+	deadline := time.After(3 * time.Second)
+	for {
+		doc := grandchild.Document()
+		if doc != nil {
+			if element := doc.QuerySelector("p"); element != nil && element.TextContent() == "grandchild replacement" {
+				break
+			}
+		}
+		select {
+		case <-deadline:
+			greatGrandchild.navigation.mu.Unlock()
+			t.Fatal("parent Frame replacement did not commit while great-grandchild commit lock was held")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	greatGrandchild.navigation.mu.Unlock()
+
+	select {
+	case err := <-greatResult:
+		if err == nil { t.Fatal("great-grandchild navigation succeeded after its parent Frame replaced the containing document") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not finish after parent replacement")
+	}
+	select {
+	case err := <-parentResult:
+		if err != nil { t.Fatalf("parent Frame replacement Navigate: %v", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("parent Frame replacement did not finish after releasing great-grandchild commit lock")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL { t.Error("parent replacement changed main committed snapshot") }
+	if child.Document() != childDocument || child.URL() != childURL { t.Error("parent replacement changed child committed snapshot") }
+	if grandchild.Document() == grandchildDocument || grandchild.URL() != server.URL+"/grandchild-replacement" {
+		t.Error("parent Frame replacement did not commit its replacement snapshot")
+	}
+	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
+		t.Error("late great-grandchild candidate rewrote its last committed snapshot")
+	}
+	if !greatGrandchild.IsDetached() { t.Error("great-grandchild Frame was not detached by its parent replacement") }
+	if greatGrandchild.parserSession != nil || greatGrandchild.runtimeCancel != nil {
+		t.Error("detached great-grandchild retained parser Runtime state")
+	}
+}
