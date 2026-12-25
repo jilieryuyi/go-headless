@@ -8706,3 +8706,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User's passing full-suite report after the repair confirms the local checkout was reconciled sufficiently to compile and test the corrected source.
 
 - [x] User reports a further successful local `go test ./... -json -timeout=300s` run on 2026-12-25. This is recorded as another full-suite checkpoint only; no focused `-count=25` stress execution is inferred, and no CI result is used.
+
+
+## Stage 3069 — Verify Page.Close cancels redirected nested Frame stylesheet and image requests (2026-12-25)
+
+- [x] Review the existing Page.Close nested Frame cancellation tests in `page_test.go`: direct nested stylesheet imports and image requests are covered, and redirected nested CSS background-image and parser-blocking script requests are covered.
+- [x] Identify the remaining redirect-specific gaps in this same cancellation matrix: a nested descendant stylesheet `@import` that has followed an HTTP redirect, and a nested descendant ordinary image request that has followed an HTTP redirect.
+- [ ] Add focused regressions for Page.Close during each blocked final endpoint; assert final-request cancellation, navigation cancellation, committed Document/URL preservation, prior Runtime retirement, and descendant Frame detachment as applicable.
+- [ ] Keep both regressions beside the existing Page.Close nested resource cancellation tests in `page_test.go`; do not create another test file.
+- [ ] Run the two focused tests repeatedly, then run `go test ./... -json -timeout=300s`; record only local results and ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` tree. This is a full-suite checkpoint only and does not validate the two not-yet-added redirect regressions or the Stage 3067 stress command.
+
+**Progress:** 15%. The coverage gap is confirmed by reviewing the existing Page.Close test inventory; implementation and focused validation remain open.
