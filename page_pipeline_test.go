@@ -15855,7 +15855,6 @@ func TestCloneResourceResponseDetachesSyntheticNameAttributeValues(t *testing.T)
 	}
 }
 
-
 func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 	value := asn1.RawValue{
 		Class: 2, Tag: 3, IsCompound: true,
@@ -15910,7 +15909,6 @@ func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 		t.Fatal("cloned RawValue buffers changed after source mutation")
 	}
 }
-
 
 func TestCloneResourceResponseDetachesSyntheticCertificateURIUserinfo(t *testing.T) {
 	uri := &url.URL{
