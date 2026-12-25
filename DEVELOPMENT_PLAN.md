@@ -21110,3 +21110,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `e4dd92a` extends the existing async-before-load navigation test. The `unhandledrejection` handler attaches a catch handler to `event.promise`; the test then verifies the corresponding `rejectionhandled` notification is dispatched in order and before Window load. The user reports the full suite passes with this assertion included. No production code or new test file was added.
 
 **Acceptance:** A Promise rejected by an async script and handled during its `unhandledrejection` event must emit the matching `rejectionhandled` event after `unhandledrejection`, with the original reason, before the navigation dispatches Window load.
+
+
+## Stage 3334 — Stop Promise rejection dispatch when the Runtime closes
+
+- [x] Reproduce the close-during-dispatch boundary with multiple pending unhandled Promise rejections.
+- [x] Stop rejection flushing immediately when dispatch or the host rejection reporter closes the event loop.
+- [x] Prevent later pending notifications from repopulating diagnostics that `close()` has cleared.
+- [x] Add the regression to the existing `page_pipeline_test.go` event-loop test section.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Commits `edc6288` and `720b71c` guard Promise rejection flushing against synchronous Runtime closure during event dispatch or host reporting. The regression queues two rejected Promises, closes the event loop during the first notification, and verifies no later notification is dispatched and no rejection state is repopulated after cleanup. The fix changes production behavior; the test reuses `page_pipeline_test.go` and adds no new test file.
+
+**Acceptance:** Once the owning Runtime closes during Promise rejection notification, the current flush terminates immediately. No subsequent unhandled or handled rejection event is dispatched, and all Promise-rejection queues and diagnostics remain cleared.
