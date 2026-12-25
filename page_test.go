@@ -38854,3 +38854,85 @@ func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
 		t.Fatalf("reloaded document body = %q, want reload response", got)
 	}
 }
+
+
+func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	for _, path := range []string{"/first", "/second", "/third"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(third -> second): %v", err)
+	}
+	if page.historyIndex != 1 || page.URL() != server.URL+"/second" {
+		t.Fatalf("history before failed reload = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+	historyBefore := append([]sessionHistoryEntry(nil), page.history...)
+	indexBefore := page.historyIndex
+	bodyBefore := page.Document().QuerySelector("body").TextContent()
+
+	delegate := page.pipeline.fetcher
+	backStarted := make(chan struct{})
+	var blockBack atomic.Bool
+	blockBack.Store(true)
+	var failReload atomic.Bool
+	failReload.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil {
+			if request.URL.Path == "/first" && blockBack.CompareAndSwap(true, false) {
+				close(backStarted)
+				<-ctx.Done()
+				return nil, ctx.Err()
+			}
+			if request.URL.Path == "/second" && failReload.CompareAndSwap(true, false) {
+				return nil, errors.New("injected reload fetch failure")
+			}
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	backResult := make(chan error, 1)
+	go func() { backResult <- page.Back(context.Background()) }()
+	select {
+	case <-backStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Back traversal did not reach the blocked history fetch")
+	}
+
+	reloadErr := page.Reload(context.Background())
+	if reloadErr == nil || !strings.Contains(reloadErr.Error(), "injected reload fetch failure") {
+		t.Fatalf("Reload error = %v, want injected fetch failure", reloadErr)
+	}
+	select {
+	case err := <-backResult:
+		if err == nil { t.Fatal("Back traversal succeeded after being superseded by Reload") }
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded Back traversal did not return")
+	}
+
+	if got, want := page.URL(), server.URL+"/second"; got != want {
+		t.Fatalf("URL after failed Reload = %q, want %q", got, want)
+	}
+	if page.historyIndex != indexBefore || len(page.history) != len(historyBefore) {
+		t.Fatalf("history after failed Reload = %#v index %d; want unchanged history %#v index %d", page.history, page.historyIndex, historyBefore, indexBefore)
+	}
+	for i := range historyBefore {
+		if page.history[i] != historyBefore[i] {
+			t.Fatalf("history[%d] after failed Reload = %#v, want %#v", i, page.history[i], historyBefore[i])
+		}
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != bodyBefore {
+		t.Fatalf("Document body after failed Reload = %q, want preserved %q", got, bodyBefore)
+	}
+}
