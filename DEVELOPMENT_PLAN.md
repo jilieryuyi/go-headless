@@ -7970,9 +7970,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3001 — Verify child-frame image fetch failures remain recoverable (2026-12-25)
 
-- [ ] Review the child-frame image batch path and existing image-loading tests to confirm the intended non-fatal failure policy.
-- [ ] Add a focused regression beside the existing child-frame image resource tests in `page_test.go`; do not create a new test file.
-- [ ] Verify an image HTTP failure is reported as a child resource error without aborting the candidate Document/Runtime commit, and that unaffected document content remains usable.
+- [x] Review the child-frame image batch path and existing image-loading tests; HTTP and decode failures are collected as recoverable child resource errors.
+- [x] Extend the existing child-frame image resource test in `page_test.go` to include invalid image bytes; no new test file.
+- [x] Verify HTTP and image-decode failures are both reported without aborting the candidate Document/Runtime commit, while valid inline/background images and unaffected DOM content remain available.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 0%. Scope selected from the existing child-frame image batch implementation; code review, regression, and runtime verification are pending.
+**Progress:** 75%. The existing image-resource regression now covers both HTTP failure and invalid image payload decode failure. Runtime verification is pending.
