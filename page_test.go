@@ -17141,7 +17141,9 @@ func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t 
 		case "/parent":
 			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
 		case "/stable":
-			_, _ = io.WriteString(w, `<html><body><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+		case "/stable-missing.png":
+			http.NotFound(w, r)
 		case "/candidate":
 			_, _ = io.WriteString(w, `<html><body><p id="state">candidate</p><script>window.failCandidate = true</script></body></html>`)
 		default:
@@ -17174,6 +17176,10 @@ func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t 
 	if len(stableResources) == 0 {
 		t.Fatal("stable child navigation did not retain its document resource")
 	}
+	if len(stableResourceErrors) != 1 || stableResourceErrors[0] == nil {
+		t.Fatalf("stable child resource errors = %v, want one missing-image error", stableResourceErrors)
+	}
+	stableResourceError := stableResourceErrors[0]
 	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child navigation did not commit its Document and Runtime")
 	}
@@ -17201,8 +17207,11 @@ func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t 
 	if got := child.Resources(); len(got) != len(stableResources) || got[0] != stableResources[0] {
 		t.Fatal("script execution failure changed the committed child resource snapshot")
 	}
-	if got := child.ResourceErrors(); len(got) != len(stableResourceErrors) {
-		t.Fatalf("script execution failure changed committed child resource errors: got %d, want %d", len(got), len(stableResourceErrors))
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != stableResourceError {
+		t.Fatalf("script execution failure changed committed child resource errors: got %v, want retained error %v", got, stableResourceError)
+	}
+	if len(stableResourceErrors) != 1 || stableResourceErrors[0] != stableResourceError {
+		t.Fatalf("caller-held child resource-error snapshot changed: %v", stableResourceErrors)
 	}
 	if stableSession.owner == nil {
 		t.Fatal("committed child Runtime owner was lost after candidate script execution failure")
