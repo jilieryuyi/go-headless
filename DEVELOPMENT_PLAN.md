@@ -23888,10 +23888,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression where the returned data exceeds the per-response limit in the same Read call that reports a non-EOF error.
 - [x] Assert the size-limit error takes precedence, the partial response is not published, the body is closed, and neither budget is charged for the rejected chunk.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `a64abb1` adds coverage for the simultaneous data-and-error Read contract. The loader must reject the chunk on the per-response size limit before considering the reader's accompanying error, without charging rejected bytes. The user reports the complete Go suite passes after this regression was added. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A body read that yields seven bytes and a non-EOF error under a four-byte response limit must return `errResourceBudgetExceeded`, no response, and a closed body, with zero usage in child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3539 — Reject oversized response data returned together with EOF
+
+- [x] Extend the deterministic data-and-EOF body fixture to track closure.
+- [x] Add a regression where one Read returns five bytes and io.EOF under a four-byte response limit.
+- [x] Assert response-size rejection wins over EOF, no partial response is published, the body is closed, and child/navigation budgets remain zero.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `a64abb1` adds coverage for the simultaneous data-and-error Read contract. The loader must reject the chunk on the per-response size limit before considering the reader's accompanying error, without charging rejected bytes. The user reports the full suite passed after the preceding Stage 3537 change; this new regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `64481ca` adds explicit coverage for the data-plus-EOF oversize boundary. This complements the exact-limit data-plus-EOF success test and Stage 3538's data-plus-non-EOF-error rejection test. The user reports the full suite passed after Stage 3538; this new regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A body read that yields seven bytes and a non-EOF error under a four-byte response limit must return `errResourceBudgetExceeded`, no response, and a closed body, with zero usage in child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A body Read returning five bytes and io.EOF under a four-byte response limit must return `errResourceBudgetExceeded`, no response, and a closed body, with zero child and navigation budget usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
