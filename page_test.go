@@ -35977,7 +35977,7 @@ func TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder(t *testing.
 			<-start
 			err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 				generation: generation,
-				id:         uint64(1000 + i),
+				id:         uint64(100000 + i*1000),
 				kind:       "mixed-explicit-id",
 				data:       i,
 				apply:      func(*headlessjs.Runtime, any, error) {},
@@ -36010,19 +36010,24 @@ func TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder(t *testing.
 
 	highWater := uint64(0)
 	generatedIDs := make(map[uint64]struct{}, producerCount)
+	allIDs := make(map[uint64]struct{}, producerCount*2)
 	explicitPayloads := make(map[int]struct{}, producerCount)
 	generatedPayloads := make(map[int]struct{}, producerCount)
 	for position := 0; position < producerCount*2; position++ {
 		completion := <-owner.completions
 		switch completion.kind {
 		case "mixed-explicit-id":
-			if completion.id != uint64(1000+completion.data.(int)) {
+			if completion.id != uint64(100000+completion.data.(int)*1000) {
 				t.Fatalf("explicit completion ID = %d, payload = %v", completion.id, completion.data)
 			}
 			if _, duplicate := explicitPayloads[completion.data.(int)]; duplicate {
 				t.Fatalf("duplicate explicit producer payload %v", completion.data)
 			}
 			explicitPayloads[completion.data.(int)] = struct{}{}
+			if _, duplicate := allIDs[completion.id]; duplicate {
+				t.Fatalf("completion ID %d was published more than once", completion.id)
+			}
+			allIDs[completion.id] = struct{}{}
 			if completion.id > highWater {
 				highWater = completion.id
 			}
@@ -36034,6 +36039,10 @@ func TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder(t *testing.
 				t.Fatalf("generated completion ID %d was reused", completion.id)
 			}
 			generatedIDs[completion.id] = struct{}{}
+			if _, duplicate := allIDs[completion.id]; duplicate {
+				t.Fatalf("generated completion ID %d collides with an explicit ID", completion.id)
+			}
+			allIDs[completion.id] = struct{}{}
 			if _, duplicate := generatedPayloads[completion.data.(int)]; duplicate {
 				t.Fatalf("duplicate generated producer payload %v", completion.data)
 			}
