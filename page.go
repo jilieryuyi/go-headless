@@ -1264,7 +1264,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		f.url = committedURL.String()
 		f.origin = cloneURL(committedURL)
-		f.resources = append([]*ResourceResponse(nil), childResources...)
+		f.resources = cloneResourceResponses(childResources)
 		f.resourceErrors = cloneResourceErrors(childResourceErrors)
 		retiredFrames = page.syncChildFramesLocked(f, doc)
 	}
@@ -2189,7 +2189,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	retiredFrames := p.syncFrameTreeLocked(doc)
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
-	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
+	p.resources = cloneResourceResponses(candidate.loadedResources)
 	p.resourceErrors = cloneResourceErrors(candidate.resourceErrors)
 	p.jsMu.Unlock()
 	p.navigation.mu.Unlock()
