@@ -1304,3 +1304,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPILE-ERROR FIX COMMITTED — LOCAL VALIDATION PENDING
 
 **Progress:** The reported package build failure was caused by an incorrectly placed assertion block in `TestNavigateLoadsVideoPosterAsImageResource`: it referenced loop-local `resource` and `foundMedia` from inside the HTTP handler and duplicated the `/movie.mp4` route. Commit `4a28e32d` moves those assertions into the page resource iteration and leaves one media handler case. The fetched main-head test source was inspected after the fix and has unique route cases. A Go compiler/test run has not been performed here; rerun the full suite before marking this stage complete. CI is excluded.
+
+
+## Stage 3658 — Eliminate stale/ambiguous media fixture routing
+
+- [x] Rework the video poster fixture handler to use mutually exclusive path checks instead of a switch, making duplicate route cases structurally impossible.
+- [x] Reconfirm that media retention assertions remain in the resource-inspection loop, not in the HTTP handler.
+- [ ] Re-run `go test ./... -json -timeout=300s` from the latest `main` checkout.
+
+**Status:** DEFENSIVE TEST FIX COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** The repeated compiler diagnostics exactly match the obsolete test body that existed before commit `4a28e32d`. The current main-head body already had the scope fix; commit `3bbf49e6` additionally removes the handler switch entirely, so a duplicate `/movie.mp4` case cannot recur. This does not establish that the user's local checkout contains the fix; verify the checked-out commit before rerunning. No Go test execution was available here.
