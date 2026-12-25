@@ -260,6 +260,60 @@ func TestRuntimeJobQueueNotifierCanDetachItself(t *testing.T) {
 	}
 }
 
+// TestRuntimeJobQueueNotifierConcurrentReplacementAndEnqueue verifies notifier
+// replacement can race with asynchronous producers without losing queued work.
+func TestRuntimeJobQueueNotifierConcurrentReplacementAndEnqueue(t *testing.T) {
+	runtime := New()
+	const producers = 8
+	const jobsPerProducer = 100
+	const replacers = 4
+	const replacementsPerWorker = 100
+	var callbackCalls atomic.Int64
+	var jobsRun atomic.Int64
+	var workers sync.WaitGroup
+
+	newNotifier := func() func() {
+		return func() { callbackCalls.Add(1) }
+	}
+	runtime.SetJobQueueNotifier(newNotifier())
+
+	workers.Add(producers + replacers)
+	for worker := 0; worker < producers; worker++ {
+		go func() {
+			defer workers.Done()
+			for i := 0; i < jobsPerProducer; i++ {
+				runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+			}
+		}()
+	}
+	for worker := 0; worker < replacers; worker++ {
+		go func() {
+			defer workers.Done()
+			for i := 0; i < replacementsPerWorker; i++ {
+				if i%2 == 0 {
+					runtime.SetJobQueueNotifier(newNotifier())
+				} else {
+					runtime.SetJobQueueNotifier(nil)
+				}
+			}
+		}()
+	}
+
+	done := make(chan struct{})
+	go func() { workers.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("concurrent notifier replacement and async enqueue did not finish")
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got, want := jobsRun.Load(), int64(producers*jobsPerProducer); got != want {
+		t.Fatalf("executed async jobs = %d, want %d", got, want)
+	}
+}
+
 // TestRuntimeJobQueueNotifierCanBeDetached verifies retired Runtime owners can
 // unregister host wake callbacks while delayed async work is still pending.
 func TestRuntimeJobQueueNotifierCanBeDetached(t *testing.T) {
