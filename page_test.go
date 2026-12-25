@@ -16353,6 +16353,16 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if !strings.Contains(secondGrandchild.URL(), "/slow-retained-grandchild") {
 		t.Fatalf("retained nested Frame URL = %q, want slow navigation URL", secondGrandchild.URL())
 	}
+	retainedGrandchildSession := secondGrandchild.parserSession
+	if retainedGrandchildSession == nil || retainedGrandchildSession.owner == nil {
+		t.Fatal("retained nested Frame navigation did not publish its parser Runtime owner")
+	}
+	retainedGrandchildOwnerDone := retainedGrandchildSession.owner.done
+	select {
+	case <-retainedGrandchildOwnerDone:
+		t.Fatal("retained nested Frame parser Runtime owner stopped after successful navigation")
+	default:
+	}
 	if children := page.MainFrame().Children(); len(children) != 1 || children[0] != child {
 		t.Fatalf("retained child Frame identity changed after sibling mutation: children=%d same=%v", len(children), len(children) == 1 && children[0] == child)
 	}
