@@ -22887,10 +22887,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Cancel the parent and attempt completion publication from the cleanup handler.
 - [x] Assert publication is rejected with `errPageRuntimeOwnerClosed` and no queued completion is discarded later.
 - [x] Update the publication gate to treat an already-canceled owner context as closed while holding the completion mutex.
+- [x] Run the focused regression and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the parent-cancellation cleanup regression. The publication gate now rejects attempts after the owner context is canceled, before payload validation or queue insertion. No CI result is used.
+
+**Acceptance:** Once the parent context is canceled, cleanup callbacks cannot publish new completions, and rejected work does not enter the queue or trigger a later discard callback.
+
+---
+
+## Stage 3476 — Reject reentrant publication from parent-cancellation discard callbacks
+
+- [x] Queue multiple host completions while the owner is executing a blocked request.
+- [x] Cancel the parent context and release the active request so shutdown drains the pending completions.
+- [x] Re-enter completion publication from the first discard callback and assert immediate closed-sentinel rejection.
+- [x] Verify every accepted completion is discarded exactly once and the owner terminates.
 - [ ] Run the focused regression and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Inspection found that explicit close rejects publication during cleanup because the stop signal is already closed, but parent-context cancellation enters cleanup before the completion queue is marked closed. The publication gate did not check the owner context, allowing a cleanup callback to enqueue work that would immediately be drained. Added a regression and a context-cancellation guard; validation is pending user confirmation. Changes remain in the existing `runtime_owner.go` and `page_test.go`.
+**Progress:** 85%. Explicit-close shutdown already has reentrant discard coverage, and parent cancellation already has pending-completion drain coverage. This stage combines those behaviors on the parent-cancellation exit path to ensure the queue is marked closed before discard callbacks run. Validation is pending user confirmation; the regression remains in `page_test.go`.
 
-**Acceptance:** Once the parent context is canceled, cleanup callbacks cannot publish new completions, and rejected work does not enter the queue or trigger a later discard callback.
+**Acceptance:** Parent-cancellation drain callbacks cannot publish new work, cannot deadlock the owner, and cannot cause accepted completions to be skipped or discarded more than once.

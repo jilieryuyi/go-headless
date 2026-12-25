@@ -14402,6 +14402,95 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	owner.close()
 }
 
+func TestPageRuntimeOwnerParentCancellationDiscardCanReenterCompletionPublication(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 358, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 358, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var discarded atomic.Int32
+	reentrantResult := make(chan error, 1)
+	for _, kind := range []string{"reentrant", "following"} {
+		kind := kind
+		discard := func(error) {
+			discarded.Add(1)
+			if kind != "reentrant" {
+				return
+			}
+			reentrantResult <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 358,
+				kind:       "published-from-parent-cancel-discard",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+		}
+		if enqueueErr := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 358,
+			kind:       kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard:    discard,
+		}); enqueueErr != nil {
+			owner.close()
+			t.Fatalf("enqueue %s completion: %v", kind, enqueueErr)
+		}
+	}
+
+	cancel()
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after parent cancellation")
+	}
+	select {
+	case publishErr := <-reentrantResult:
+		if !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("discard reentrant publication error = %v, want owner-closed sentinel", publishErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("parent-cancellation discard callback deadlocked while re-entering publication")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish parent-cancellation drain")
+	}
+	if got := discarded.Load(); got != 2 {
+		t.Fatalf("discard callback count = %d, want exactly 2", got)
+	}
+	if enqueueErr := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 358,
+		kind:       "after-parent-cancel",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(enqueueErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("publication after parent cancellation error = %v, want owner-closed sentinel", enqueueErr)
+	}
+}
+
 func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
