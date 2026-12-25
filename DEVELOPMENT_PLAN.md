@@ -8091,3 +8091,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the full suite passes with the fix and regression included. Ignore all CI results.
 
 **Progress:** 100%. The shared lifecycle dispatcher and child Frame regression are committed. The user confirms `go test ./... -json -timeout=300s` passes on the updated main tree. The regression verifies interactive/complete Document events, DOMContentLoaded state, and load state, and rejects a complete-state readystatechange event on Window. CI results are ignored.
+
+
+## Stage 3014 — Cover top-level Document.readyState event targeting (2026-12-25)
+
+- [x] Review Stage 3013's shared lifecycle dispatcher and identify that the regression coverage only exercised child Frame navigation.
+- [x] Add `TestPageReadyStateChangeEventsTargetDocumentBeforeLoad` beside the existing lifecycle tests in `page_test.go`, asserting the same Document/Window event-target contract for top-level navigation.
+- [x] Keep lifecycle tests together in the existing test file; do not create a separate test file.
+- [ ] Run both top-level and child Frame readyState regressions and `go test ./... -json -timeout=300s` locally; record results. Ignore all CI results.
+
+**Progress:** 80%. Top-level regression coverage is committed; focused and full local validation are pending.
