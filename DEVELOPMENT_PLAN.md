@@ -8530,6 +8530,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing ancestor replacement cancellation coverage and identify that its blocked descendant request is a document navigation fetch, not a subresource image fetch.
 - [x] Add `TestChildFrameReplacementCancelsNestedDescendantImageRequest` beside the existing nested descendant replacement cancellation regression in `page_test.go`.
 - [x] Exercise a grandchild navigation blocked on an image subresource, commit a replacement Document in its ancestor Frame, and assert request cancellation, descendant navigation failure, committed snapshot preservation, Runtime retirement, and Frame detachment.
-- [ ] Run the focused nested image cancellation-on-replacement regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on `main` including the nested descendant image cancellation-on-replacement regression. Ignore all CI results.
+- [ ] Run the focused nested image cancellation-on-replacement regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 75%. The nested descendant image cancellation-on-replacement regression is committed; post-change local validation remains open.
+**Progress:** 90%. The nested descendant image cancellation-on-replacement regression is included and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3054 — Verify ancestor Frame replacement cancels nested descendant stylesheet imports (2026-12-25)
+
+- [x] Review nested descendant replacement coverage and identify that the in-flight subresource case currently covers image requests but not CSS `@import` requests.
+- [x] Add `TestChildFrameReplacementCancelsNestedDescendantStylesheetImport` in `page_test.go`.
+- [x] Exercise a grandchild navigation blocked on a CSS stylesheet import, replace its ancestor Frame Document, and assert import cancellation, navigation failure, committed snapshot preservation, Runtime retirement, and Frame detachment.
+- [ ] Run the focused nested stylesheet-import cancellation-on-replacement regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant stylesheet-import cancellation-on-replacement regression is committed; post-change local validation remains open.
