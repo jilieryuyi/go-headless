@@ -7141,7 +7141,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
 		last = node
 	}
-	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`)
+	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
 	appendNode(listenerScript)
 	inlineAsync := newScriptTextNode(`order.push("inline-async")`)
 	inlineAsync.Attr = []xhtml.Attribute{{Key: "async", Val: ""}}
@@ -7219,7 +7219,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	mu.Lock()
 	got := append([]string(nil), executed...)
 	mu.Unlock()
-	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
+	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
 	if !reflect.DeepEqual(got, want) { t.Fatalf("script execution order = %#v, want %#v", got, want) }
 	owner := candidate.runtimeOwner
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
@@ -7228,7 +7228,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read async lifecycle order: %v", err) }
-	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|fast|slow"
+	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|slow"
 	if got := value.(string); got != wantLifecycle { t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle) }
 	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
 }
@@ -7248,7 +7248,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
 
-	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`)
+	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
 	}}
@@ -7270,7 +7270,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
-	if got, want := value.(string), "deferred|DOMContentLoaded|DOMContentLoaded-microtask|async"; got != want {
+	if got, want := value.(string), "deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|async"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
