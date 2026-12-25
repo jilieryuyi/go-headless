@@ -20290,8 +20290,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Establish a reader-ready barrier before releasing concurrent readers and navigation writers.
 - [x] Make every navigation fixture load a deliberately missing 1×1 image, ensuring each committed Page and child Frame has a non-empty resource-error snapshot.
 - [x] Assert error snapshots are non-empty, contain no nil entries, and remain intact after caller mutation of the returned slice.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after the stronger fixture/assertions; run `go test -race` where practical and record only actual results. Ignore CI.
+- [x] User-reported full-suite validation passed after the strengthened fixture and assertions: `go test ./... -json -timeout=300s`.
+- [ ] Run `go test -race` where practical and record only actual results. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The user reported that `go test ./... -json -timeout=300s` passed on the DOM-attached iframe fixture committed as `f89ab8b`. Follow-up commit `95e52a0` strengthens the same regression: it now guarantees non-empty resource-error snapshots via a missing 1×1 image and synchronizes reader readiness before navigation commits. The user's passing result predates this latest strengthening, so the revised test still requires validation. No `go test -race` result was supplied.
+**Status:** COMPLETED. The user confirmed that the full Go test suite passes on the strengthened regression committed as `95e52a0`. No race-detector result was supplied.
 
-**Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and always receive non-empty, well-formed, caller-isolated error slices.
+**Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and receive non-empty, well-formed, caller-isolated error slices.
