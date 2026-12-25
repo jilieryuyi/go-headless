@@ -1744,7 +1744,8 @@ func TestBrowserEventLoopReentrantPromiseRejectionFlushPreservesFIFO(t *testing.
 	if len(order) != 2 || order[0] != first || order[1] != second {
 		t.Fatalf("first flush order = %#v, want [first second]", order)
 	}
-	if len(loop.pendingPromiseRejections) != 1 || loop.pendingPromiseRejections[third].String() != "third" {
+	thirdReason, thirdPending := loop.pendingPromiseRejections[third]
+	if !thirdPending || thirdReason.String() != "third" {
 		t.Fatal("reentrant flush did not leave the newly tracked rejection queued")
 	}
 	if len(loop.pendingPromiseRejectionOrder) != 1 || loop.pendingPromiseRejectionOrder[0] != third {
