@@ -24106,11 +24106,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Start Forward while Back remains in flight; verify Forward is a valid newer intent from the still-committed third-entry cursor.
 - [x] Assert the newer Forward completes, the old Back returns an error, and the document URL/history cursor remain at the fourth entry.
 - [ ] Run `go test ./... -run '^TestPageSessionHistoryNewerForwardSupersedesBack$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] Run `go test ./... -json -timeout=300s` after adding the Stage 3553 regression; the user reports all tests passed.
 - [ ] Run the focused traversal tests with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `71b9ae1` adds a deterministic module-level regression in `page_test.go` for opposite-direction traversal supersession. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** The newer valid Forward traversal commits its target entry; the superseded Back cannot change the committed document, URL, or history cursor. Focused repeated-run and full local test validation must pass.
+
+## Stage 3554 — Ensure Reload supersedes an in-flight history traversal without moving the cursor
+
+- [x] Establish a four-entry history and move the committed cursor to the third entry.
+- [x] Block a Back traversal while it fetches the second entry.
+- [x] Start Reload of the still-committed third entry and verify it supersedes the pending Back.
+- [x] Assert Reload replaces the current history entry, preserves the four-entry history and cursor, and commits the reloaded Document and URL.
+- [ ] Run `go test ./... -run '^TestPageReloadSupersedesBackWithoutMovingHistoryCursor$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run the focused Reload/traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `71b9ae1` adds a deterministic module-level regression in `page_test.go` for opposite-direction traversal supersession. The test holds Back in its document fetch, starts Forward against the still-committed history cursor, and verifies only the newer Forward can commit. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `e042ad2` adds a deterministic regression in `page_test.go` for Reload racing with an in-flight Back traversal. It checks cancellation of the stale traversal, replacement semantics for the current entry, and preservation of the committed cursor. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** The newer valid Forward traversal commits its target entry; the superseded Back cannot change the committed document, URL, or history cursor. Focused repeated-run and full local test validation must pass.
+**Acceptance:** Reload commits the current URL and Document as a replacement at the existing history cursor; the superseded Back cannot move the cursor or replace the reloaded Document. Focused repeated-run and full local test validation must pass.
