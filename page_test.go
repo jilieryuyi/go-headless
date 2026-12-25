@@ -32184,9 +32184,12 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
-			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
-			_, _ = io.WriteString(w, `<html><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+		case "/stable.css", "/stale.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
 			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
 		case "/stable-missing.png", "/stale-missing.png":
@@ -32224,8 +32227,19 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 		t.Fatal("stale candidate did not reach parser execution after collecting its image failure")
 	}
 
+	committedResources := page.Resources()
+	if len(committedResources) == 0 || committedResources[0] == nil {
+		t.Fatalf("stable committed resources = %v, want loaded stylesheet", committedResources)
+	}
+	committedResource := committedResources[0]
 	if err := page.Navigate(context.Background(), server.URL+"/winner"); err != nil {
 		t.Fatalf("winning navigation: %v", err)
+	}
+	if got := page.Resources(); len(got) != 0 {
+		t.Fatalf("winning navigation resources = %v, want clean empty collection", got)
+	}
+	if len(committedResources) == 0 || committedResources[0] != committedResource {
+		t.Fatalf("caller-held committed resource snapshot changed: %v", committedResources)
 	}
 	close(releaseStaleScript)
 	if err := <-staleResult; err == nil || !strings.Contains(err.Error(), "superseded") {
@@ -32250,9 +32264,12 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 		case "/parent":
 			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
 		case "/stable":
-			_, _ = io.WriteString(w, `<html><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
-			_, _ = io.WriteString(w, `<html><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
+		case "/stable.css", "/stale.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
 			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
 		case "/stable-missing.png", "/stale-missing.png":
@@ -32294,8 +32311,19 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 		t.Fatal("stale child candidate did not reach parser execution after collecting its image failure")
 	}
 
+	committedResources := child.Resources()
+	if len(committedResources) == 0 || committedResources[0] == nil {
+		t.Fatalf("stable child committed resources = %v, want loaded stylesheet", committedResources)
+	}
+	committedResource := committedResources[0]
 	if err := child.Navigate(context.Background(), server.URL+"/winner"); err != nil {
 		t.Fatalf("winning child navigation: %v", err)
+	}
+	if got := child.Resources(); len(got) != 0 {
+		t.Fatalf("winning child navigation resources = %v, want clean empty collection", got)
+	}
+	if len(committedResources) == 0 || committedResources[0] != committedResource {
+		t.Fatalf("caller-held child resource snapshot changed: %v", committedResources)
 	}
 	close(releaseStaleScript)
 	if err := <-staleResult; err == nil || !strings.Contains(err.Error(), "superseded") {
