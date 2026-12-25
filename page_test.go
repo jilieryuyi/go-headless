@@ -16822,6 +16822,123 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestAncestorFrameNavigationCancelsNestedInFlightNavigation(t *testing.T) {
+	started := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer-first":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/outer-second":
+			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
+		case "/stable":
+			_, _ = w.Write([]byte("<html><body><p>stable nested document</p></body></html>"))
+		case "/slow":
+			close(started)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer-first"); err != nil {
+		t.Fatalf("initial ancestor navigation: %v", err)
+	}
+	if children := outer.Children(); len(children) != 1 {
+		t.Fatalf("initial nested Frame count = %d, want 1", len(children))
+	}
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial nested navigation: %v", err)
+	}
+	stableDocument, stableURL := inner.Document(), inner.URL()
+	stableSession := inner.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || inner.runtimeCancel == nil {
+		t.Fatal("nested Frame did not retain its committed Document and Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
+
+	nestedResult := make(chan error, 1)
+	go func() {
+		nestedResult <- inner.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("nested in-flight navigation request did not start")
+	}
+
+	ancestorResult := make(chan error, 1)
+	go func() {
+		ancestorResult <- outer.Navigate(context.Background(), server.URL+"/outer-second")
+	}()
+	select {
+	case err := <-ancestorResult:
+		if err != nil {
+			t.Fatalf("replacement ancestor navigation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor navigation did not finish after replacing its Document")
+	}
+
+	select {
+	case err := <-nestedResult:
+		if err == nil {
+			t.Fatal("nested navigation succeeded after its ancestor committed a replacement Document")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor Document replacement did not cancel nested navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor Document replacement did not cancel the nested request context")
+	}
+	select {
+	case <-stableOwnerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor Document replacement did not retire the nested Runtime owner")
+	}
+	if !inner.IsDetached() || inner.Parent() != nil {
+		t.Fatal("old nested Frame remained attached after ancestor Document replacement")
+	}
+	if inner.parserSession != nil || inner.runtimeCancel != nil {
+		t.Fatal("old nested Frame retained its committed parser Runtime")
+	}
+	if inner.Document() != stableDocument || inner.URL() != stableURL {
+		t.Fatal("canceled nested navigation changed its last committed Document or URL snapshot")
+	}
+	if got := outer.URL(); got != server.URL+"/outer-second" {
+		t.Fatalf("ancestor committed URL = %q, want replacement URL", got)
+	}
+	children := outer.Children()
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement ancestor child Frames = %d, old nested handle reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
+	if owner := children[0].Element(); owner == nil {
+		t.Fatal("replacement nested Frame has no owner element")
+	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
+		t.Fatalf("replacement nested iframe id = %q, %v; want replacement", id, ok)
+	}
+}
+
 func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	started := make(chan struct{})
 	requestCanceled := make(chan struct{})
