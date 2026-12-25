@@ -23182,11 +23182,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the first two queued discard callbacks panic independently.
 - [x] Verify the final queued completion is still discarded before both concurrent Close callers return.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` so two consecutive queued discard callbacks panic during explicit shutdown, while a third queued completion must still be discarded. Both concurrent Close callers remain required to wait for the final drain. Test change committed to `main` as `5ef4e9a`. The latest change has not yet been run locally; no CI result is used.
+**Progress:** 90%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` so two consecutive queued discard callbacks panic during explicit shutdown, while a third queued completion must still be discarded. Both concurrent Close callers remain required to wait for the final drain. Test change committed to `main` as `5ef4e9a`. The user confirms the full local Go suite passes against the subsequent Stage 3494 revision, which includes this regression. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** Multiple consecutive queued discard callback panics do not abort explicit-close draining; subsequent completions are discarded exactly once; all concurrent Close callers wait for the complete drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
 
@@ -23198,10 +23198,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Block the final queued discard callback after both panics and assert every concurrent `Close()` caller remains blocked.
 - [x] Release the final callback and verify both close callers return only after it completes.
 - [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` against the latest commit; the user confirms all packages pass.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 90%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`: after two consecutive queued discard callbacks panic, the final queued discard callback now signals that it has started and blocks on an explicit release channel. Both concurrent `Close()` callers are checked for premature return while that final callback is blocked, then are required to return after it is released. The change is committed to `main` as `5005183`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
+
+**Acceptance:** Two consecutive queued discard callback panics do not interrupt draining; the final callback still runs; all concurrent `Close()` callers remain blocked until it returns; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3495 — Race explicit Close against concurrent completion publishers
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Hold an active owner request so completion producers cannot be consumed before shutdown.
+- [x] Race 128 concurrent completion publishers against explicit `Close()`.
+- [x] Accept only successful publication, closed-owner rejection, or bounded-queue rejection.
+- [x] Verify every successfully published completion is discarded exactly once after shutdown.
+- [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`: after two consecutive queued discard callbacks panic, the final queued discard callback now signals that it has started and blocks on an explicit release channel. Both concurrent `Close()` callers are checked for premature return while that final callback is blocked, then are required to return after it is released. The change is committed to `main`; local Go execution is unavailable in this repository-editing environment, so focused repeated and full-suite validation remain pending. No CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication` to the existing `page_test.go`. It holds the owner goroutine in an active request while 128 publishers race with explicit shutdown, then checks that all accepted queue entries are discarded exactly once and that rejected entries fail only with the documented closed/queue-full errors. The test is committed to `main` as `ed2909a`. Local execution of this new regression has not yet been performed; no CI result is used.
 
-**Acceptance:** Two consecutive queued discard callback panics do not interrupt draining; the final callback still runs; all concurrent `Close()` callers remain blocked until it returns; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** Explicit Close and concurrent completion publication are linearized without losing or duplicating accepted completions; all rejected publications return a documented error; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
