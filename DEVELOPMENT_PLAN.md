@@ -19686,11 +19686,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3227 — Preserve request snapshot identity across shared response references
 
-- [ ] Audit response graphs where multiple distinct HTTP Responses reference the same Request, including cycles and repeated edges.
-- [ ] Ensure request metadata and replayable Body ownership are cloned once per source Request identity, rather than repeatedly replacing the same snapshot Body.
-- [ ] Add regression coverage in the existing `page_pipeline_test.go` for shared Request identity, GetBody invocation count, and independent source/snapshot Body behavior.
+- [x] Audit response graphs where multiple distinct HTTP Responses reference the same Request, including cycles and repeated edges.
+- [x] Ensure request metadata and replayable Body ownership are cloned once per source Request identity, rather than repeatedly replacing the same snapshot Body.
+- [x] Add regression coverage in the existing `page_pipeline_test.go` for shared Request identity, GetBody invocation count, and independent source/snapshot Body behavior.
 - [ ] Run focused response graph tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** IN_PROGRESS (10%). Stage 3226 validation is complete; beginning an identity/aliasing audit for shared Request nodes in response graphs.
+**Status:** IN_PROGRESS (70%). The clone path now detects whether a response edge creates a Request snapshot and replays its Body only on that first edge. A regression test covers cyclic shared Request identity and verifies GetBody is called once; focused and full-suite validation remain.
 
 **Acceptance:** Every source Request maps to exactly one snapshot Request throughout a cloned response graph, its replayable Body is initialized once, repeated references preserve pointer identity, and source streams remain unconsumed.
