@@ -20934,8 +20934,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Retain JavaScript `contentWindow` references for each nested descendant browsing context before removing the outer iframe owner.
 - [x] Assert all retained JavaScript WindowProxy references are open before removal and closed afterward.
 - [x] Keep the Go WindowProxy, detached Frame, parent-link, and committed Document snapshot assertions in the same regression.
-- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `1c3ab43`. Ignore CI.
+- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `1c3ab43` adds JavaScript WindowProxy closure assertions to the ancestor-removal regression in `page_test.go`; no production code or new test file was added.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `1c3ab43` adds JavaScript WindowProxy closure assertions to the ancestor-removal regression; the user reports the full suite passes. Focused repetition remains pending.
 
 **Acceptance:** Ancestor removal closes every descendant's retained JavaScript and Go WindowProxy while preserving the detached Frames' committed Document snapshots.
+
+
+## Stage 3321 — Renew descendant WindowProxy generations after ancestor iframe reinsertion
+
+- [x] Reinsert the original outer iframe owner after its three-level descendant subtree has been detached.
+- [x] Rebuild and commit all three nested descendant documents under the newly attached ancestor generation.
+- [x] Assert each new Go WindowProxy is live and distinct from every retired proxy at the corresponding prior depths.
+- [x] Assert all retained old JavaScript WindowProxy references remain closed while all newly obtained references are open and distinct.
+- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+
+**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `7dde1e5` extends the ancestor-removal regression to cover a complete three-level descendant subtree recreated after reinserting the same outer iframe owner. No production code or new test file was added.
+
+**Acceptance:** Recreating a nested browsing-context subtree after ancestor removal produces fresh Go and JavaScript WindowProxy generations without reviving any retired proxy.
