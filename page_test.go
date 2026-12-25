@@ -35126,6 +35126,17 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic(t
 		close(releaseCleanup)
 		t.Fatal("no explicit close caller published the stop signal")
 	}
+	// The first explicit close caller must be observable before cleanup
+	// finishes, even though parent cancellation initiated the shutdown.
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		close(releaseCleanup)
+		t.Fatalf("closed error = %v, want Runtime owner closed", closeErr)
+	}
+	if !strings.Contains(closeErr.Error(), "TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic") {
+		close(releaseCleanup)
+		t.Fatalf("closed error does not retain explicit close caller: %v", closeErr)
+	}
 
 	// Every explicit close must remain blocked while the owner is still inside
 	// cleanup, regardless of whether it won stopOnce or observed shutdown.
