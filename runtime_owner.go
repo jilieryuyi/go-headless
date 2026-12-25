@@ -59,6 +59,7 @@ type pageRuntimeOwner struct {
 	completions chan pageRuntimeHostCompletion
 	completionMu sync.Mutex
 	completionsClosed bool
+	discardCompletions atomic.Bool
 	completionSequence atomic.Uint64
 	wake       chan struct{}
 	stop       chan struct{}
@@ -252,6 +253,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					_ = o.invokeCallbackWhileExecuting(func() { completion.discard(err) })
 				}
 			}
+			if o.discardCompletions.Load() { discard(errPageRuntimeOwnerClosed); continue }
 			if completion.generation != o.generation { discard(errPageRuntimeOwnerStaleGeneration); continue }
 			if isClosed(o.stop) || isClosed(ctx.Done()) { discard(errPageRuntimeOwnerClosed); continue }
 			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow { discard(errPageRuntimeOwnerInvalidCompletion); continue }
@@ -411,6 +413,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	}
 }
 
+// markClosing prevents queued or newly published host completions from
+// mutating a Runtime after its Page has begun shutdown. It deliberately does
+// not stop the owner: Frame teardown still controls the order in which Runtime
+// owners are retired.
+func (o *pageRuntimeOwner) markClosing() {
+	if o != nil {
+		o.discardCompletions.Store(true)
+	}
+}
+
 // enqueueHostCompletion transfers a host-owned completion without blocking
 // the producer. Explicit IDs must be stable and non-zero. The shared sequence
 // tracks the highest successfully published explicit or generated ID so a
@@ -437,7 +449,7 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 	// completion that would otherwise fail its shape or generation checks.
 	// Serialize validation, ID allocation, enqueue, and shutdown draining.
 	o.completionMu.Lock()
-	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) || (o.ctx != nil && o.ctx.Err() != nil) {
+	if o.discardCompletions.Load() || o.completionsClosed || isClosed(o.stop) || isClosed(o.done) || (o.ctx != nil && o.ctx.Err() != nil) {
 		o.completionMu.Unlock()
 		return errPageRuntimeOwnerClosed
 	}
