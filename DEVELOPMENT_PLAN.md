@@ -18961,10 +18961,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3165 — Audit navigation cancellation and rollback resource ownership
 
-- [ ] Trace every candidate-resource accumulation, commit, rollback, and cancellation exit for main-frame and child-frame navigation.
-- [ ] Identify all successful fetched responses that can be abandoned before publication and verify their detached `Response.Body` readers are closed.
-- [ ] Preserve committed `Page.Resources()` / `Frame.Resources()`, Document, Runtime, URL, and descendant Frame state when a replacement navigation fails or is canceled.
-- [ ] Add targeted lifecycle regressions to the existing page/pipeline module test files; do not create one-file-per-case tests.
+- [x] Trace candidate-resource accumulation, commit, rollback, and cancellation exits for main-frame and child-frame navigation.
+- [x] Identify abandoned successful fetches: failed main-frame candidates, failed child-frame candidates, stylesheet parse failures before candidate retention, and unconsumed successes in a batch after an earlier error.
+- [x] Preserve committed `Page.Resources()` / `Frame.Resources()`, Document, Runtime, URL, and descendant Frame state by releasing only candidate-owned response readers before commit.
+- [x] Add focused candidate and unclaimed-batch cleanup regressions to the existing `page_pipeline_test.go`; no new test files.
 - [ ] Run the focused regressions and full `go test ./... -json -timeout=300s`; update this stage only from verified outcomes.
 
-**Acceptance:** No response body reader leaks when navigation candidate resources are abandoned; rollback never mutates the previously committed resource snapshot; cancellation and failure return paths are covered without weakening existing invariants. CI is ignored.
+**Progress:** Added candidate cleanup for failed main-frame navigations, child-frame cleanup from the document fetch onward, immediate tracking of fetched stylesheets before parsing, and cleanup of successful batch results not transferred to a candidate. This last audit found a leak case where a stylesheet batch returned one error before later successful slots were consumed. Batch results now have explicit transfer-or-close ownership. Unit regressions cover candidate commit-vs-abandon and unclaimed batch cleanup. Local validation is pending. CI is ignored.
+
+**Acceptance:** No response body reader leaks when navigation candidate resources are abandoned; rollback never mutates the previously committed resource snapshot; cancellation and failure return paths are covered without weakening existing invariants.
