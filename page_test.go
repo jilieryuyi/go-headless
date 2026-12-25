@@ -19104,7 +19104,7 @@ func TestChildFrameNavigationExecutesParserBlockingAndDeferredClassicScripts(t *
 		case "/async.js":
 			_, _ = w.Write([]byte(`document.body.setAttribute("data-async", "ran")`))
 		case "/defer.js":
-			_, _ = w.Write([]byte(`document.body.setAttribute("data-defer", "ran")`))
+			_, _ = w.Write([]byte(`if (document.body.getAttribute("data-classic") !== "ran") { throw new Error("defer ran before parser-blocking script") }; document.body.setAttribute("data-defer", "ran")`))
 		default:
 			http.NotFound(w, r)
 		}
