@@ -35117,6 +35117,15 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic(t
 			t.Fatalf("only %d/%d close callers started", i, closeCallers)
 		}
 	}
+	// Wait until at least one caller has crossed close's stopOnce boundary.
+	// The parent cancellation itself does not close stop, so this distinguishes
+	// an actual explicit close from goroutines merely reaching their start signal.
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseCleanup)
+		t.Fatal("no explicit close caller published the stop signal")
+	}
 
 	// Every explicit close must remain blocked while the owner is still inside
 	// cleanup, regardless of whether it won stopOnce or observed shutdown.
