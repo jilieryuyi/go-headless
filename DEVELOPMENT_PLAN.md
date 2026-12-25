@@ -19534,8 +19534,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `cloneResourceResponse` for nil/empty Header maps and nil/empty/populated value slices.
 - [x] Replace `http.Header.Clone` with the shared shape-preserving `cloneHTTPHeader` helper.
 - [x] Add `TestCloneResourceResponsePreservesHeaderShapes` to the existing `page_pipeline_test.go`, covering nil/empty map shape, nil/empty value slices, populated values, and source mutation isolation.
-- [ ] Run focused ResourceResponse Header regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused ResourceResponse Header regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Production commit: `d3bb33a`; regression commit: `c2646d3`. Validation is pending.
+**Status:** COMPLETED (100%). Production commit: `d3bb33a`; regression commit: `c2646d3`. The user confirms the full local suite passes, including nil/empty top-level Header shape and mutation isolation.
 
 **Acceptance:** ResourceResponse.Header preserves nil/empty map and value-slice distinctions while remaining detached from subsequent source map/value mutation.
+
+
+## Stage 3214 — Cover nested HTTP Response Header and Trailer snapshot shapes
+
+- [x] Add a regression test for nil/empty/populated value slices in `http.Response.Header` and `http.Response.Trailer`.
+- [x] Verify cloned Header and Trailer backing arrays are independent from the source.
+- [ ] Run focused nested HTTP Response snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression commit: `8f4509a`. Validation is pending.
+
+**Acceptance:** Nested HTTP Response Header and Trailer retain nil/empty value-slice distinctions and remain detached from source mutation.
