@@ -8454,6 +8454,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace nested Frame teardown: Page.Close detaches the complete Frame tree under `frameMu`, then cancels each child navigation and retires its parser Runtime before closing `closeDone`.
 - [x] Review existing colocated coverage: `TestBrowserCloseWaitsForConcurrentPageClose`, `TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots`, and `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler` cover adjacent owner, navigation, and nested-handler shutdown boundaries.
 - [x] Add `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in `page_test.go`; it holds the grandchild navigation teardown lock to deterministically pause the first Close before Runtime retirement, then verifies a concurrent Close caller cannot return early.
-- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The user's latest full-suite pass report predates this newly added regression. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on `main` including the concurrent nested Runtime retirement regression. Ignore all CI results.
+- [ ] Run the focused regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 80%. The nested Runtime shutdown race now has a deterministic regression without production test hooks or extra test files. Focused and full local validation of the newly committed test remains open.
+**Progress:** 90%. The concurrent nested Runtime retirement regression is included and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3047 — Verify Page.Close cancels parser-blocking script fetches in nested descendant Frames (2026-12-25)
+
+- [x] Review existing child Frame parser-blocking script cancellation coverage and identify that it exercises only a direct child Frame.
+- [x] Add `TestPageCloseCancelsNestedFrameParserBlockingScriptRequest` beside the existing Page.Close resource cancellation tests in `page_test.go`.
+- [x] Exercise a grandchild navigation blocked on an external classic script, then close the owning Page and assert request cancellation, navigation failure, committed snapshot preservation, and Frame detachment.
+- [ ] Run the focused nested parser-script cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant parser-blocking fetch cancellation regression is committed; post-change local validation remains open.
