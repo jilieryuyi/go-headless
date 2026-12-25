@@ -1673,6 +1673,13 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						results <- completedScriptFetch{script: job.script, completedAt: time.Now(), err: err}
 						return
 					}
+					// The owner may close after the entry preflight but before
+					// this worker claims its first job. Do not rely solely on the
+					// watcher goroutine being scheduled before network work starts.
+					if ownerErr := ownerShutdownError(); ownerErr != nil {
+						results <- completedScriptFetch{script: job.script, completedAt: time.Now(), err: ownerErr}
+						return
+					}
 					var fetched *fetchedScriptResource
 					err := job.err
 					if err == nil { fetched, err = p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes) }
