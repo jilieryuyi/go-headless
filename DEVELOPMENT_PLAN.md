@@ -24831,11 +24831,14 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add an explicit Runtime-observed `DOMContentLoaded` barrier before releasing the fast async response.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the primary synchronization fix.
 - [x] Bound the Runtime-observed `DOMContentLoaded` polling operation with a context deadline so a stalled owner cannot hang the test indefinitely.
-- [ ] Run the focused lifecycle regression test repeatedly after the bounded-wait refinement.
+- [x] Fix the stale script-execution expectation to include the explicit `domContentLoadedReached = false` initialization and listener marker.
+- [x] Record the user's subsequent failure report and identify it as an expected-source-string mismatch, not a scheduler-order regression.
+- [ ] Run the focused lifecycle regression test repeatedly after the expectation correction.
 - [ ] Run the focused test with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` after this correction.
 
-**Status:** FULL SUITE PASS REPORTED — FINAL TEST REFINEMENT VALIDATION PENDING
+**Status:** EXPECTATION CORRECTION COMMITTED — VALIDATION PENDING
 
-**Progress:** 90%. The reported order placed the fast async script before `DOMContentLoaded`. Inspection found that the test released the fast response as soon as the deferred script executor was entered; its signal was emitted before the deferred JavaScript had actually run. The fast-script signal had the same entry-versus-completion weakness. The test now publishes both barriers after the executor and task checkpoint return, and it waits until the Runtime observes the actual `DOMContentLoaded` listener before releasing the fast response. The user reports that the full Go test suite passes with the primary synchronization fix. A follow-up refinement bounds the Runtime polling call with a three-second context deadline and clarifies completion-barrier comments; this small refinement was committed after that reported test run and remains unverified. No production scheduler change was made because the supplied failure is explained by the test's premature release barrier. The GitHub editing session cannot execute the local Go toolchain. CI results are excluded.
+**Progress:** 95%. The user-reported failure showed the actual script execution sequence in the same order as the expected sequence, but the expected first source string was stale: the test setup had added `globalThis.domContentLoadedReached = false` and the listener's corresponding true assignment, while the `want` literal still described the previous listener-only script. The expected source string now matches the actual setup. No production scheduler change was warranted. The prior full-suite pass was user-reported; this expectation-only correction has not yet been independently validated in the GitHub editing session, which cannot execute the local Go toolchain. CI results are excluded.
 
 **Acceptance:** With async responses deliberately held, the test observes the completed deferred script and `DOMContentLoaded` event before releasing async work; it then verifies async script and Promise microtask ordering without relying on executor-entry timing.
