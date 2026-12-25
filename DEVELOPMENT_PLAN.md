@@ -21139,10 +21139,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3336 — Stop handled-rejection dispatch after EventLoop shutdown
 
-- [ ] Add a regression to the existing JavaScript/event-loop test module that queues multiple `rejectionhandled` notifications, closes the owning EventLoop from the first dispatch callback, and verifies later notifications are not dispatched.
-- [ ] Assert shutdown leaves pending handled/unhandled queues and retained Promise lifecycle maps cleared, including when the active dispatch callback closes the loop reentrantly.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Add a regression to the existing JavaScript/event-loop test module that queues multiple `rejectionhandled` notifications, closes the owning EventLoop from the first dispatch callback, and verifies later notifications are not dispatched.
+- [x] Assert shutdown leaves pending handled/unhandled queues and retained Promise lifecycle maps cleared, including when the active dispatch callback closes the loop reentrantly.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after this test-only change. Ignore CI.
 
-**Progress:** 0%. Inspection of `browserEventLoop.flushPromiseRejections` shows the handled-notification loop checks `closed` before each dispatch, matching the existing unhandled-notification shutdown guard. The missing acceptance coverage is the reentrant close boundary while draining the handled queue. Reuse `javascript_test.go`; do not add a separate test file.
+**Progress:** 80%. Commit `c15ef7b` adds `TestBrowserEventLoopCloseDuringHandledRejectionDispatch` to the existing `javascript_test.go`. It queues two handled notifications, closes the EventLoop from the first dispatch callback, and verifies that the second notification is suppressed and all Promise lifecycle queues/maps are cleared. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** If a `rejectionhandled` callback closes its EventLoop, the current flush must stop before dispatching any remaining handled notifications, and shutdown must not retain pending Promise lifecycle state.
