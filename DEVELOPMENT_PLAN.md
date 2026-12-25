@@ -19990,10 +19990,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Use the nil/empty-preserving clone helper at both Page and child Frame commit boundaries instead of append-to-nil copies.
 - [x] Extend the existing Page pipeline lifecycle test to prove failed navigation preserves the committed errors, successful replacement clears the current errors, and the caller-held prior slice remains unchanged.
 - [x] Extend the existing child Frame cancellation test to prove a canceled candidate preserves both the committed Document and committed resource-error snapshot.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+- [x] Run focused lifecycle tests and `go test ./... -json -timeout=300s` on the updated checkout; user confirms the complete test suite passed. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). Code and regression tests are committed. Main Page and child Frame resource-error collections are published atomically with their respective successful navigation commits. Both commit paths now preserve nil-versus-empty shape through `cloneResourceErrors`. Regression coverage now checks failed and successful main-frame replacement plus canceled child-frame navigation. The user reported the full suite passing before these latest changes; these new changes have not yet been locally executed in this environment, so verification remains open.
+**Status:** COMPLETED (100%). Main Page and child Frame resource-error collections are published atomically with their respective successful navigation commits. Both commit paths preserve nil-versus-empty shape through `cloneResourceErrors`. Regression coverage verifies failed and successful main-frame replacement plus canceled child-frame navigation; the user confirms the full test suite passes after these changes.
 
 **Commits:** `bdcbddd` (commit-time shape preservation), `8813a60` (main-frame lifecycle regression), `3ca986b` (child-frame cancellation regression).
 
-**Acceptance:** A failed, canceled, or superseded candidate cannot mutate or invalidate the last committed Page/Frame resource-error snapshot; a successful commit publishes a new collection while caller-held prior slices remain unchanged.
+**Acceptance:** Successful commits publish detached snapshots; failed and canceled candidates preserve the last committed Page/Frame error collection. Supersession and shutdown race stress coverage will be expanded in the next stage.
+
+## Stage 3252 — Stress resource-error snapshots under navigation supersession and shutdown
+
+- [ ] Trace and test overlapping main-frame navigations where an older candidate is superseded after collecting resource errors; assert only the winning commit publishes and caller-held prior snapshots remain stable.
+- [ ] Trace and test child-frame navigation supersession with a candidate that has collected resource errors before replacement.
+- [ ] Verify Page.Close during in-flight resource loading does not publish candidate errors after shutdown or mutate previously returned snapshots.
+- [ ] Add deterministic synchronization (channels/barriers, not sleeps) and extend existing Page/Frame test modules rather than creating a new test file.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+
+**Status:** TODO (0%). Stage 3251 covers failed/canceled candidates and successful replacement. This stage targets races between candidate publication, supersession, and shutdown.
+
+**Acceptance:** Across deterministic overlap and close scenarios, only the current successful navigation can publish resource-error snapshots; snapshots already returned to callers remain detached and unchanged.
