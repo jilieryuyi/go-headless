@@ -1221,3 +1221,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Progress:** HTML resource discovery previously dispatched on lowercased tag names without checking the node namespace. SVG content can contain media-like element names, so it could be incorrectly treated as HTML network resources. The discovery path now requires HTML namespace on media elements and on both ends of a track ownership relationship. The existing page-pipeline test module contains the regression; no new test file was created. Commits `e93b651f` and `e3887b01` contain the implementation and regression. The user reports `go test ./... -json -timeout=300s` passes on the updated main head. CI is excluded.
 
+
+
+## Stage 3652 — Discover video poster image resources
+
+- [x] Discover a valid HTML `video[poster]` URL as an image resource independently of `video[src]`.
+- [x] Resolve poster URLs against the document base URL and preserve resource ordering.
+- [x] Ignore invalid/non-HTTP(S) poster URLs and poster-like attributes on audio elements.
+- [x] Extend the existing page-pipeline media tests, including SVG namespace exclusion.
+- [ ] Run focused poster discovery tests and `go test ./... -json -timeout=300s` against the updated main head.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** HTML video posters are a separate image fetch from the media source. Discovery now emits a `ResourceKindImage` request with initiator `video-poster` before the same element's media source request. URL resolution uses the existing HTTP(S)-only resolver. The regression lives in the existing `page_pipeline_test.go`; the SVG regression also now proves that an SVG video-like element's poster is ignored. Commits `e4096da2` and `d1141d27` contain the implementation and tests. The user reports the full suite passes on the previous updated main head; this new stage still needs validation. CI is excluded.
