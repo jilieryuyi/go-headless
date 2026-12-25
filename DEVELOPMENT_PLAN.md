@@ -7870,4 +7870,4 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 80%. The observer callback now has a guaranteed test-cleanup release path even when an earlier assertion fails. This removes a concrete teardown deadlock hazard but does not establish the root cause of the reported full-suite timeout.
 
-**Implementation commit:** `COMMIT_SHA_PLACEHOLDER`.
+**Implementation commit:** `d88a33dc22527f036fc424bd84657f6726c30fa4`.
