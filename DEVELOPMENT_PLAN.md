@@ -23511,3 +23511,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 65%. Added `TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose` to `page_test.go` in commit `86f8772`. This covers the queued-handoff counterpart to the in-flight deadline regressions: an active callback holds the owner, a second request's deadline expires while waiting, and parent cancellation plus explicit Close are then published. The test asserts the request deadline remains the returned error, the queued callback is never invoked, and Close waits for the active request. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
 
 **Acceptance:** A queued request whose context deadline expires while waiting for an occupied owner must return `context.DeadlineExceeded`, even when parent cancellation and explicit Close are subsequently published. Its callback must not execute, and Close must wait for the active request and owner shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3513 — Dispatch DOMContentLoaded without draining late async completions
+
+- [x] Reproduce and inspect the user-reported failure in `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded`.
+- [x] Trace the ordering to async-result draining immediately after deferred scripts and again immediately before DOMContentLoaded.
+- [x] Remove the post-defer async drains so DOMContentLoaded dispatch is not delayed by async scripts that complete during that boundary.
+- [x] Preserve async completion processing after DOMContentLoaded, before navigation load/commit completion.
+- [ ] Run the focused lifecycle regression repeatedly and verify the expected `inline-async|deferred|DOMContentLoaded|fast|slow` ordering.
+- [ ] Run `go test ./... -json -timeout=300s` after the fix.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 70%. The user reported that `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` observed `inline-async|deferred|fast|slow|DOMContentLoaded` instead of the expected order. Inspection of `javascript.go` found that `drainReadyAsyncResults` ran after each deferred script and once more immediately before DOMContentLoaded. A slow async sibling could therefore complete while a fast sibling was being applied, then be drained before lifecycle dispatch. Commit `95538b2` removes those drains at the defer-to-DOMContentLoaded boundary. Async completions continue to be processed after DOMContentLoaded, and the existing pump during a blocking external deferred fetch remains intact. The fix has not yet been locally tested. CI results are excluded.
+
+**Acceptance:** Deferred scripts complete before DOMContentLoaded; late async completions do not hold up that event. The focused lifecycle regression and full local Go suite must pass. CI results are excluded.
