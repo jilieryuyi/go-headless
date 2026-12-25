@@ -20893,6 +20893,60 @@ func TestNavigateMediaObserverFailedReplacementStillSupersedesCandidate(t *testi
 		}
 	}
 }
+func TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = io.WriteString(w, "media-payload")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-panic-handler-test")
+	var observerCalls atomic.Int32
+	var errorCalls atomic.Int32
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/movie.mp4" {
+			observerCalls.Add(1)
+			panic("intentional media observer panic")
+		}
+	})
+	page.OnRequestError(func(request *http.Request, err error) {
+		if request.URL.Path == "/movie.mp4" && strings.Contains(err.Error(), "intentional media observer panic") {
+			errorCalls.Add(1)
+		}
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("media observer calls = %d, want 1", got)
+	}
+	if got := errorCalls.Load(); got != 1 {
+		t.Fatalf("media observer error calls = %d, want 1", got)
+	}
+	foundMedia := false
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
+			foundMedia = true
+			if resource.Err != nil {
+				t.Fatalf("committed media resource has error: %v", resource.Err)
+			}
+			if string(resource.Body) != "media-payload" {
+				t.Fatalf("committed media body = %q, want media-payload", resource.Body)
+			}
+		}
+	}
+	if !foundMedia {
+		t.Fatal("media resource was not committed after observer panic was handled")
+	}
+}
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
