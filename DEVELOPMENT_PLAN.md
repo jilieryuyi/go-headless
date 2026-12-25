@@ -24370,11 +24370,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression that commits a child Document and resource snapshot, closes the Page, and attempts a late publication through the retained Frame handle.
 - [x] Assert the closed Page rejects publication and the detached Frame retains its last committed resource snapshot.
 - [ ] Run `go test ./... -run '^TestClosedPageRejectsLateFrameResourceSnapshotPublication$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the shutdown regression.
+- [x] The user reports `go test ./... -json -timeout=300s` passes after adding the shutdown regression; no CI result is used.
 - [ ] Run focused Page.Close/Frame resource publication tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
 
-**Progress:** 70%. Commit `98d461389609625d8fe67e133bad6cf00a934550` adds `TestClosedPageRejectsLateFrameResourceSnapshotPublication` to the existing `page_test.go`. The test verifies the same publication guard rejects late resource completion after Page.Close, not only after DOM-driven iframe removal. Stage 3568's full-suite pass was reported before this additional shutdown regression; it does not validate Stage 3569. No local execution is claimed. CI results are excluded.
+**Progress:** 85%. Commit `98d461389609625d8fe67e133bad6cf00a934550` adds `TestClosedPageRejectsLateFrameResourceSnapshotPublication` to the existing `page_test.go`. The test verifies the same publication guard rejects late resource completion after Page.Close, not only after DOM-driven iframe removal. The user reports the complete local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** Once Page.Close has linearized shutdown, no retained child Frame handle may publish post-commit resource completions. The Frame's last committed resource snapshot remains readable and unchanged after shutdown.
