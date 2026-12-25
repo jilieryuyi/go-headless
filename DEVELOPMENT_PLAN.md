@@ -21454,3 +21454,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. Commit `7988e94` adds the reentrant-close regression; commit `49de8ec` strengthens it to assert that every rejection lifecycle map and slice is set to nil, rather than merely having zero length. The user reports the full suite passed on `86fbee7`, which includes the initial regression but predates the stricter nil assertions. This is recorded as user-reported verification, not an independently executed test run in this session. A local checkout is not available in this execution environment; the strengthened assertion still requires validation.
 
 **Acceptance:** Reentrant close terminates the detached rejection batch immediately, invokes no later fallback or event callbacks, and leaves all Promise rejection lifecycle collections nil with no callbacks retained. The focused repeated test and full local Go test suite pass.
+
+## Stage 3362 — Verify idempotent EventLoop shutdown after wake initialization
+
+- [x] Add `TestBrowserEventLoopCloseIsIdempotentAfterRuntimeWakeInitialization` to the existing `javascript_test.go`.
+- [x] Initialize the Runtime wake channel through a real notification before shutdown.
+- [x] Invoke `close` repeatedly and send a post-close notification.
+- [x] Verify queued tasks, microtasks, Runtime job callback, Promise lifecycle collections, and rejection callbacks are cleared.
+- [x] Verify repeated shutdown preserves the same permanently closed wake channel.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
+
+**Progress:** 50%. Commit `9bb0efb` adds a regression for repeated shutdown after the wake channel has already been initialized. It verifies cleanup of queued work and Promise state, callback release, and safe post-close notification. The user's reported full-suite pass on `86fbee7` predates this test and the Stage 3361 nil-collection assertion refinement; neither new assertion set is independently validated in this session.
+
+**Acceptance:** Repeated close is safe, does not replace or reopen the wake channel, and leaves no queued work, callbacks, or Promise lifecycle collections retained. The focused repeated test and full local Go test suite pass.
