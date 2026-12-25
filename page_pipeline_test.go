@@ -15807,3 +15807,50 @@ func TestCloneResourceResponseDropsUnsupportedSyntheticPublicKey(t *testing.T) {
 		t.Fatal("snapshot unexpectedly retained unsupported public key")
 	}
 }
+
+
+type mutableNameAttributeValue struct {
+	bytes []byte
+}
+
+func TestCloneResourceResponseDetachesSyntheticNameAttributeValues(t *testing.T) {
+	integer := big.NewInt(123456)
+	custom := &mutableNameAttributeValue{bytes: []byte{1, 2, 3}}
+	certificate := &x509.Certificate{
+		Subject: pkix.Name{
+			Names: []pkix.AttributeTypeAndValue{
+				{Type: asn1.ObjectIdentifier{2, 5, 4, 3}, Value: integer},
+				{Type: asn1.ObjectIdentifier{2, 5, 4, 4}, Value: asn1.BitString{Bytes: []byte{4, 5}, BitLength: 9}},
+				{Type: asn1.ObjectIdentifier{2, 5, 4, 5}, Value: custom},
+			},
+		},
+	}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
+		len(cloned.Response.TLS.PeerCertificates) != 1 {
+		t.Fatal("cloneResourceResponse did not retain synthetic certificate")
+	}
+	attributes := cloned.Response.TLS.PeerCertificates[0].Subject.Names
+	if got, ok := attributes[0].Value.(*big.Int); !ok || got == integer || got.Int64() != 123456 {
+		t.Fatalf("big.Int attribute was not independently cloned: %#v", attributes[0].Value)
+	}
+	bitString, ok := attributes[1].Value.(asn1.BitString)
+	if !ok || !bytes.Equal(bitString.Bytes, []byte{4, 5}) || bitString.BitLength != 9 {
+		t.Fatalf("ASN.1 bit string attribute was not preserved: %#v", attributes[1].Value)
+	}
+	if attributes[2].Value != nil {
+		t.Fatalf("unsupported mutable attribute value must not be aliased: %#v", attributes[2].Value)
+	}
+	integer.SetInt64(999)
+	custom.bytes[0] = 9
+	if got := attributes[0].Value.(*big.Int).Int64(); got != 123456 {
+		t.Fatalf("cloned integer attribute changed after source mutation: %d", got)
+	}
+	if got := attributes[1].Value.(asn1.BitString).Bytes; !bytes.Equal(got, []byte{4, 5}) {
+		t.Fatalf("cloned bit string changed after source mutation: %v", got)
+	}
+}
