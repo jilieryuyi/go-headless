@@ -18245,3 +18245,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the Runtime-backed snapshot shutdown guards. No CI result is used.
 
 **Progress:** 100%. Runtime-backed snapshot guards, regression coverage, and user-reported full-suite verification complete.
+
+
+## Stage 3107 — Verify retained WindowProxy URL and navigation shutdown behavior (2026-12-25)
+
+- [x] Audited the remaining public WindowProxy lifecycle methods after the Page.Close authorization fixes. `URL()` delegates through `Closed()`, and `Navigate()` delegates to Frame navigation, which independently rejects a closed Page.
+- [x] Extended `TestPageClosePreventsMainFrameWindowProxyLookup` to assert the proxy exposes its committed URL while active, returns an empty URL after Page.Close, and rejects navigation after shutdown.
+- [x] Kept the lifecycle coverage in the existing `page_test.go`; no new test file and no production behavior change were necessary for these methods.
+- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Remaining retained-proxy URL/navigation behavior is now covered; local verification remains pending.
