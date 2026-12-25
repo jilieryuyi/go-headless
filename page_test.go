@@ -9242,10 +9242,14 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	childResponse.Response.Header.Set("X-Http", "mutated")
 	childResponse.Response.Request.URL.Path = "/mutated"
 	childResponse.Response.Request.Header.Set("X-Response-Request", "mutated")
-	if snapshot.FinalURL.String() != expectedChildURL ||
-		snapshot.Header.Get("X-Resource") != "original" ||
-		string(snapshot.Body) != string(expectedChildBody) {
-		t.Fatalf("mutating fetcher-owned response changed Frame.Resources snapshot: finalURL=%v header=%#v body=%q", snapshot.FinalURL, snapshot.Header, snapshot.Body)
+	if got := snapshot.FinalURL.String(); got != expectedChildURL {
+		t.Fatalf("fetcher mutation changed Frame.Resources FinalURL: got=%q want=%q", got, expectedChildURL)
+	}
+	if got := snapshot.Header.Get("X-Resource"); got != "original" {
+		t.Fatalf("fetcher mutation changed Frame.Resources Header: got=%q want=%q full=%#v", got, "original", snapshot.Header)
+	}
+	if !bytes.Equal(snapshot.Body, expectedChildBody) {
+		t.Fatalf("fetcher mutation changed Frame.Resources Body: got=%q want=%q gotBytes=%x wantBytes=%x", snapshot.Body, expectedChildBody, snapshot.Body, expectedChildBody)
 	}
 	if snapshot.Response.Header.Get("X-Http") != "original" ||
 		snapshot.Response.Request.URL.String() != expectedChildURL ||
