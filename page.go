@@ -756,9 +756,10 @@ func (f *Frame) Document() *Document {
 }
 
 // Resources returns a copy of the slice of resources successfully loaded by
-// this frame's most recently committed navigation. The ResourceResponse pointers
-// are shared; callers must treat the responses and their referenced data as
-// read-only.
+// this frame's most recently committed navigation. A nil collection remains
+// nil, and a non-nil empty collection remains non-nil empty. The
+// ResourceResponse pointers are shared; callers must treat the responses and
+// their referenced data as read-only.
 func (f *Frame) Resources() []*ResourceResponse {
 	if f == nil || f.page == nil { return nil }
 	if f.IsMainFrame() { return f.page.Resources() }
@@ -3079,9 +3080,10 @@ func (p *Page) ResponseHeaders() http.Header {
 }
 
 // Resources returns a copy of the slice of resources successfully loaded
-// by the most recently committed main-frame navigation. The ResourceResponse
-// pointers are shared; callers must treat the responses and their referenced
-// data as read-only.
+// by the most recently committed main-frame navigation. A nil collection
+// remains nil, and a non-nil empty collection remains non-nil empty. The
+// ResourceResponse pointers are shared; callers must treat the responses and
+// their referenced data as read-only.
 func (p *Page) Resources() []*ResourceResponse {
 	if p == nil { return nil }
 	p.jsMu.Lock()
