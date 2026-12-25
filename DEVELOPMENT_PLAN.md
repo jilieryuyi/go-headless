@@ -8352,6 +8352,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Preserve the post-observer cancellation check, because observers may synchronously cancel navigation and that must still prevent candidate mutation.
 - [x] Add `TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled` to verify pre-canceled commits neither notify nor append candidate resources.
 - [x] Keep the regression in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Run the focused commit/observer cancellation regressions repeatedly and `go test ./... -json -timeout=300s` on the exact current `main` SHA. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Record this local test result; ignore all CI results.
+- [ ] Run the focused commit/observer cancellation regression repeatedly on the exact updated `main` SHA; repeated stress validation has not been separately reported. Ignore all CI results.
 
-**Progress:** 80%. The commit-boundary guard and regression are committed; validation of these new changes is pending.
+**Progress:** 95%. The pre-notification cancellation guard and colocated regression are committed, and the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
+
+
+## Stage 3038 — Verify script request observer cancellation before candidate publication (2026-12-25)
+
+- [ ] Trace `commitFetchedScriptResourceWithHost` from request notification through cancellation classification and candidate resource/script publication.
+- [ ] Verify that an observer which synchronously cancels the navigation prevents all candidate mutation and script execution, while preserving the observer notification that already began.
+- [ ] Check whether an existing regression already covers this exact reentrant cancellation boundary; extend it if so, otherwise add one test beside the related script-fetch commit tests in `page_pipeline_test.go`.
+- [ ] Run the focused observer-cancellation regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 0%. Planned follow-up to validate the post-notification cancellation check retained by Stage 3037; no new test file is planned.
