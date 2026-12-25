@@ -9141,7 +9141,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		Body: originalBody,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: http.Header{"X-HTTP": []string{"original"}},
+			Header: http.Header{"X-Http": []string{"original"}},
 			Trailer: http.Header{"X-Trailer": []string{"original"}},
 			Request: &http.Request{Method: http.MethodGet, URL: responseRequestURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
 			Body: io.NopCloser(bytes.NewReader(originalBody)),
@@ -9162,7 +9162,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	original.FinalURL.Path = "/mutated"
 	original.Header.Set("X-Resource", "mutated")
 	original.Body[0] = 'X'
-	original.Response.Header.Set("X-HTTP", "mutated")
+	original.Response.Header.Set("X-Http", "mutated")
 	original.Response.Trailer.Set("X-Trailer", "mutated")
 	original.Response.Request.URL.Path = "/mutated"
 	original.Response.Request.Header.Set("X-Response-Request", "mutated")
@@ -9171,7 +9171,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		string(snapshot.Body) != string(expectedBody) {
 		t.Fatal("mutating fetcher-owned response changed Page.Resources snapshot")
 	}
-	if snapshot.Response.Header.Get("X-HTTP") != "original" ||
+	if snapshot.Response.Header.Get("X-Http") != "original" ||
 		snapshot.Response.Trailer.Get("X-Trailer") != "original" ||
 		snapshot.Response.Request.URL.String() != "https://example.test/response-request" ||
 		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
@@ -9208,7 +9208,7 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		Body: childBody,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: http.Header{"X-HTTP": []string{"original"}},
+			Header: http.Header{"X-Http": []string{"original"}},
 			Request: &http.Request{Method: http.MethodGet, URL: childURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
 			Body: io.NopCloser(bytes.NewReader(childBody)),
 		},
@@ -9236,7 +9236,7 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	childResponse.FinalURL.Path = "/mutated"
 	childResponse.Header.Set("X-Resource", "mutated")
 	childResponse.Body[0] = 'X'
-	childResponse.Response.Header.Set("X-HTTP", "mutated")
+	childResponse.Response.Header.Set("X-Http", "mutated")
 	childResponse.Response.Request.URL.Path = "/mutated"
 	childResponse.Response.Request.Header.Set("X-Response-Request", "mutated")
 	if snapshot.FinalURL.String() != childURL.String() ||
@@ -9244,7 +9244,7 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		string(snapshot.Body) != string(expectedChildBody) {
 		t.Fatal("mutating fetcher-owned response changed Frame.Resources snapshot")
 	}
-	if snapshot.Response.Header.Get("X-HTTP") != "original" ||
+	if snapshot.Response.Header.Get("X-Http") != "original" ||
 		snapshot.Response.Request.URL.String() != childURL.String() ||
 		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
 		t.Fatal("mutating fetcher-owned HTTP response changed committed Frame response metadata")
