@@ -18887,7 +18887,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Trace main-frame and child-Frame candidate resource accumulation and confirm resources are published only while the matching navigation sequence is current and at the corresponding commit point.
 - [x] Review existing failed/canceled child-navigation regressions that assert the previously committed Document, Runtime, URL, resource pointers, and descendant Frame tree remain intact.
-- [x] Add an end-to-end main-frame regression in the existing `page_test.go`: navigate using a custom fetcher, mutate its original response after commit, and verify `Page.Resources()` retains detached URL/header/body/HTTP metadata while the committed Document remains usable.
+- [x] Add end-to-end main-frame and child-Frame regressions in the existing `page_test.go`: navigate using a custom fetcher, mutate its original response after commit, and verify `Page.Resources()` and `Frame.Resources()` retain detached URL/header/body/HTTP metadata while their committed Documents remain usable.
 - [x] Reuse the shared fetch boundary for main-frame, child-frame, and subresource fetches; no separate lifecycle implementation was needed.
 - [ ] Run `go test ./... -json -timeout=300s` after this new integration regression. The user reported the suite passing before this test was added; this environment cannot independently run the Go test command and no CI results are consulted.
 
