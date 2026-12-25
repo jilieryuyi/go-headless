@@ -7807,6 +7807,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch` beside the related four-level ancestor replacement regressions in `page_test.go`; no new test file.
 - [x] Supersede an in-flight ancestor candidate, let the replacement reach its parser-blocking external script, and start a great-grandchild navigation while the script request remains blocked.
 - [x] Close the external script response connection to force a resource transport failure, then assert the replacement fails without canceling the great-grandchild request; the descendant navigation can still commit and install a live Runtime while preserving the committed Frame tree.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; the latest user-reported full-suite run exceeded 5m15s and exited 1. Ignore all CI results.
 
-**Progress:** 100%. The user subsequently reported that `go test ./... -json -timeout=300s` passed on updated `main`, covering this regression. CI results are ignored.
+**Progress:** 80%. The regression is implemented. After the latest full-suite timeout report, its HTTP fixture handlers were hardened to return when their request contexts are canceled, preventing failed assertions from leaving handlers blocked on release channels and hanging `httptest.Server.Close`. The timeout's root cause is not yet confirmed; focused and full-suite validation remain pending.
+
+
+## Stage 2986 — Prevent blocked Frame-navigation HTTP fixtures from hanging test teardown (2026-12-25)
+
+- [x] Reproduce the teardown risk by inspecting the Stage 2985 test's parser-blocking script and great-grandchild response handlers: both waited on release channels without observing request cancellation.
+- [x] Make both handlers select on their release channel or `r.Context().Done()`, so browser shutdown after an early test failure can unblock the handler and allow `httptest.Server.Close` to finish.
+- [ ] Run the focused Stage 2985 regression and the complete `go test ./... -json -timeout=300s` suite locally; the latest user-reported suite timed out after 5m15s, so no pass is claimed. Ignore CI results.
+
+**Progress:** 66%. A concrete test-fixture teardown hazard has been removed, but it is not yet proven to be the cause of the reported full-suite timeout. Runtime validation is pending.
+
+**Implementation commit:** `458ef81c1bd36aad65a3f12039987f968c7cdbc9`.
