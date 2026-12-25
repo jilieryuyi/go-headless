@@ -21,7 +21,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 - Main branch already contains Browser/BrowserContext ownership, per-context cookie/local-storage state, per-page session storage, Page navigation sequencing, a Frame tree, isolated child-frame documents, child-frame HTTP(S) navigation, and bounded resource loading.
 - Child frames already load stylesheets, recursive CSS imports, images and CSS background images; they have isolated parser-script runtime sessions for inline and external parser-blocking classic scripts, plus external classic defer scripts executed in document order after parser-blocking scripts. Async classic scheduling remains incomplete; frame-local DOMContentLoaded/load dispatch is implemented.
 - The engine has a bounded HTML/DOM, classic-script, CSS, block/inline geometry, display-list, raster, PNG/JPEG screenshot and initial automation path. It is not a standards-complete browser or a hardened security sandbox.
-- The user most recently reported repeated successful full-suite runs using `go test ./... -json -timeout=300s`. This is recorded as user-reported validation; it is not represented as a test run performed by this editing session.
+- The user reported `go test ./... -json -timeout=300s` passing at the start of the current increment. This is user-reported pre-change validation only; the child-frame defer implementation and its new regression have not been executed locally in this editing session.
 
 ## Delivery plan
 
