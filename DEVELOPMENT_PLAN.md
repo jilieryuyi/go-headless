@@ -19149,3 +19149,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** The audit confirmed that string elements are immutable but slice backing arrays must be independent. Added `cloneCertificateStrings` to detach the certificate SAN, name-constraint, OCSP, issuer URL, and CRL URL collections while preserving nil versus non-nil empty slices. `TestCloneCertificateSnapshotDetachesStringCollections` exercises source mutation and nil/empty behavior (`dfdb5d9`, `d2a5014`). Local verification pending. CI is ignored.
 
 **Acceptance:** Mutating source collection elements cannot change cloned DNS/email/URI-domain values; nil and empty collections remain safe.
+
+
+## Stage 3181 — Verify certificate OID collection snapshot isolation
+
+- [ ] Audit `UnhandledCriticalExtensions` and `PolicyIdentifiers` for nested mutable OID slices.
+- [ ] Add regression coverage for independent outer slices, independent OID backing arrays, and nil entries.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** Stage 3179 is accepted based on the user's full-suite pass report. The certificate clone already routes these collections through `cloneCertificateOIDs`; this stage verifies the nested OID elements and nil-entry behavior rather than assuming an outer-slice copy is sufficient. Local verification pending. CI is ignored.
+
+**Acceptance:** Mutating any source OID element or collection entry cannot alter the cloned certificate's OID collections.
