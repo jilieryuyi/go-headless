@@ -7612,6 +7612,116 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 	}
 }
 
+
+func TestPageStopCancelsActiveNavigationAndPreservesCommittedSnapshot(t *testing.T) {
+	bodyStarted := make(chan struct{})
+	handlerCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><head><title>stable</title></head><body><p id='stable'>alive</p><script>globalThis.stableRealm = 'alive';</script></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><title>candidate</title></head><body>")
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(bodyStarted)
+			<-r.Context().Done()
+			close(handlerCanceled)
+		case "/fast":
+			_, _ = io.WriteString(w, "<html><head><title>fast</title></head><body></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+	stableResources := page.Resources()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- page.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-bodyStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate response body did not start")
+	}
+
+	if !page.Stop() {
+		t.Fatal("Stop returned false while a navigation was active")
+	}
+	select {
+	case navigateErr := <-navigationResult:
+		if !errors.Is(navigateErr, context.Canceled) {
+			t.Fatalf("stopped Navigate error = %v, want context.Canceled", navigateErr)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("active navigation did not return after Stop")
+	}
+	select {
+	case <-handlerCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("HTTP handler did not observe cancellation after Stop")
+	}
+	if page.Stop() {
+		t.Fatal("Stop returned true with no active navigation")
+	}
+	if page.Document() != stableDocument {
+		t.Fatal("Stop replaced the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("committed URL after Stop = %q, want %q", got, stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title after Stop = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if got := page.StatusCode(); got != stableStatus {
+		t.Fatalf("committed status after Stop = %d, want %d", got, stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("Content-Type"); got != stableHeaders.Get("Content-Type") {
+		t.Fatalf("committed Content-Type after Stop = %q, want %q", got, stableHeaders.Get("Content-Type"))
+	}
+	resourcesAfterStop := page.Resources()
+	if len(resourcesAfterStop) != len(stableResources) {
+		t.Fatalf("committed resource count after Stop = %d, want %d", len(resourcesAfterStop), len(stableResources))
+	}
+	value, err := page.Eval(context.Background(), "stableRealm")
+	if err != nil || fmt.Sprint(value) != "alive" {
+		t.Fatalf("committed Runtime after Stop = %v, err = %v; want alive", value, err)
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/fast"); err != nil {
+		t.Fatalf("Navigate(fast) after Stop: %v", err)
+	}
+	if title, err := page.Title(); err != nil || title != "fast" {
+		t.Fatalf("title after navigation following Stop = %q, err = %v; want fast", title, err)
+	}
+	if page.Stop() {
+		t.Fatal("Stop returned true after the follow-up navigation completed")
+	}
+}
+
 // Stage 797: invalid navigation requests are rejected before they can
 // supersede a valid navigation that is already in flight.
 func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.T) {
