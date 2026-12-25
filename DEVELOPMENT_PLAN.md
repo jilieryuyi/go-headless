@@ -24698,10 +24698,28 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the Window error listener runs at the script-error reporting boundary and that its newly queued microtask remains behind work already present in the queue.
 - [ ] Run the new ordering regression repeatedly (50 iterations).
 - [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this FIFO regression was added.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED
+
+**Progress:** 90%. The microtask checkpoint flushes pending script errors after each job. Error listeners can themselves enqueue microtasks during that flush. The new regression begins with a throwing microtask followed by an already-queued job; the error listener queues a third job. It asserts the observable order is error dispatch, pre-existing job, then listener-enqueued job. This protects FIFO semantics across the script-error reporting callback without changing production behavior. The user reports that the full Go test suite passes after this regression was added. This is recorded as user-provided validation, not independent execution in this environment. Repeated and race-detector validation remain outstanding. CI results are excluded.
+
+**Acceptance:** Microtasks enqueued by Window error listeners do not jump ahead of jobs already queued in the active checkpoint, and the checkpoint still drains to quiescence.
+
+
+
+## Stage 3595 — Drain errors from microtasks queued by Window error listeners
+
+- [x] Add `TestQueueMicrotaskErrorListenerQueuedThrowIsReportedAndCheckpointContinues` to the existing `javascript_test.go`.
+- [x] Verify a Window error listener can queue a microtask that throws, and that its exception is dispatched in a later reporting turn.
+- [x] Verify a microtask already in the queue runs before the listener-enqueued throwing microtask.
+- [x] Verify both cancelable error events are dispatched, the checkpoint drains pending script errors, and canceled errors do not leak into unhandled diagnostics.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
 - [ ] Run `go test ./... -json -timeout=300s` locally after this addition.
 
 **Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
 
-**Progress:** 75%. The microtask checkpoint flushes pending script errors after each job. Error listeners can themselves enqueue microtasks during that flush. The new regression begins with a throwing microtask followed by an already-queued job; the error listener queues a third job. It asserts the observable order is error dispatch, pre-existing job, then listener-enqueued job. This protects FIFO semantics across the script-error reporting callback without changing production behavior. The user-reported full-suite pass applies to the preceding Stage 3593 changes and does not validate this newly added test. The GitHub file interface cannot execute Go tests; repeated, race, and full-suite validation for this stage remain pending. CI results are excluded.
+**Progress:** 80%. Stage 3594 covered a listener-enqueued successful microtask. This stage extends the scenario so the listener-enqueued job throws a second exception. The expected observable sequence is first error dispatch, the pre-existing queued microtask, then the second error dispatch. It also checks that both events are cancelable and that the checkpoint leaves no pending script errors or unhandled diagnostics. No production behavior was changed. The user's full-suite pass applies to Stage 3594; it does not validate this newly added test. The GitHub file interface cannot execute Go tests; repeated, race, and full-suite validation for Stage 3595 remain pending. CI results are excluded.
 
-**Acceptance:** Microtasks enqueued by Window error listeners do not jump ahead of jobs already queued in the active checkpoint, and the checkpoint still drains to quiescence.
+**Acceptance:** A script error raised by a microtask queued during Window error dispatch is reported exactly once at the next checkpoint turn; pre-existing FIFO work is preserved, and the checkpoint reaches quiescence.
