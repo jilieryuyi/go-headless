@@ -19642,7 +19642,9 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScri
 		case "/outer-replacement":
 			_, _ = io.WriteString(w, "<html><body><p>replacement ancestor</p></body></html>")
 		case "/stable":
-			_, _ = io.WriteString(w, "<html><body><p>stable descendant</p></body></html>")
+			_, _ = io.WriteString(w, "<html><body><img src=\"/stable-missing.png\"><p>stable descendant</p></body></html>")
+		case "/stable-missing.png":
+			http.NotFound(w, r)
 		case "/candidate":
 			_, _ = io.WriteString(w, "<html><body><script>window.stale = true</script><p>stale descendant</p></body></html>")
 		default:
@@ -19662,6 +19664,11 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScri
 	descendant := outer.Children()[0]
 	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
 	stableDocument, stableURL := descendant.Document(), descendant.URL()
+	stableErrors := descendant.ResourceErrors()
+	if len(stableErrors) != 1 || stableErrors[0] == nil {
+		t.Fatalf("stable descendant resource errors = %v, want one missing-image error", stableErrors)
+	}
+	stableError := stableErrors[0]
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
 		close(scriptEntered)
@@ -19687,6 +19694,12 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScri
 	}
 	if descendant.Document() != stableDocument || descendant.URL() != stableURL {
 		t.Fatal("late parser executor success replaced the detached descendant's committed snapshot")
+	}
+	if got := descendant.ResourceErrors(); len(got) != 1 || got[0] != stableError {
+		t.Fatalf("detached descendant resource errors = %v, want retained committed error %v", got, stableError)
+	}
+	if len(stableErrors) != 1 || stableErrors[0] != stableError {
+		t.Fatalf("caller-held descendant resource-error snapshot changed: %v", stableErrors)
 	}
 	if descendant.parserSession != nil || descendant.runtimeCancel != nil {
 		t.Fatal("detached descendant retained candidate parser Runtime state")
