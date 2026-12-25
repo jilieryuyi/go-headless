@@ -21207,8 +21207,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` that fills the handled-Promise deduplication set, then handles a Promise already in the pending rejection queue.
 - [x] Verify the handled Promise is removed, its queue slot is cleared, and remaining unhandled Promises dispatch in original FIFO order.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s`. The user reports the full suite passed after the Stage 3342 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commit `0ba336d` adds `TestBrowserEventLoopCancelsPendingRejectionWhenHandledSetIsFull` to the existing `javascript_test.go`. It fills the handled set, cancels the middle pending rejection, checks map/order removal and backing-array tail clearing, and verifies the remaining two notifications dispatch in FIFO order. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `0ba336d` adds `TestBrowserEventLoopCancelsPendingRejectionWhenHandledSetIsFull` to the existing `javascript_test.go`. It verifies cancellation remains effective at handled-set capacity, clears the stale backing-array tail, and preserves FIFO dispatch for remaining pending rejections.
 
 **Acceptance:** A full handled deduplication set does not prevent pending cancellation; the order slice contains no stale tail reference and remaining rejection events preserve FIFO order.
+
+
+## Stage 3343 — Make repeated handled tracker callbacks idempotent
+
+- [ ] Add a regression in the existing `javascript_test.go` that sends repeated handled notifications for one already-reported Promise.
+- [ ] Verify only one handled diagnostic and one pending `rejectionhandled` notification are retained, with no duplicate dispatch or overflow accounting.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. Repeated reject notifications already have explicit idempotency coverage. Add the matching handled-transition case to ensure duplicate tracker callbacks cannot multiply diagnostics or queued events after the first callback removes the reported record. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** Repeated handled notifications for one reported Promise produce exactly one handled history entry and one `rejectionhandled` dispatch.
