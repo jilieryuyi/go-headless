@@ -19399,9 +19399,9 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 		case "/parent":
 			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
 		case "/stable":
-			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><p id="state">committed</p><iframe id="stable-grandchild"></iframe><script>window.stableChildRuntime = "alive"</script></body></html>`)
 		case "/candidate":
-			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/candidate.css"></head><body><p>candidate</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/candidate.css"></head><body><p>candidate</p><iframe id="candidate-grandchild"></iframe></body></html>`)
 		case "/candidate.css":
 			_, _ = io.WriteString(w, `@import url("/missing.css"); p { color: red; }`)
 		case "/missing.css":
@@ -19433,6 +19433,14 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 	stableURL := child.URL()
 	stableResources := child.Resources()
 	stableResourceErrors := child.ResourceErrors()
+	stableGrandchildren := child.Children()
+	if len(stableGrandchildren) != 1 || stableGrandchildren[0] == nil {
+		t.Fatalf("stable child frame descendants = %#v, want one nested Frame", stableGrandchildren)
+	}
+	stableGrandchild := stableGrandchildren[0]
+	if stableGrandchild.Parent() != child || stableGrandchild.IsDetached() {
+		t.Fatal("stable nested Frame was not attached to the committed child Document")
+	}
 	if len(stableResources) == 0 {
 		t.Fatal("stable child navigation did not retain its document resource")
 	}
@@ -19461,6 +19469,15 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 	}
 	if got := child.ResourceErrors(); len(got) != len(stableResourceErrors) {
 		t.Fatalf("stylesheet-import failure changed committed child resource errors: got %d, want %d", len(got), len(stableResourceErrors))
+	}
+	if got := child.Children(); len(got) != 1 || got[0] != stableGrandchild {
+		t.Fatalf("failed candidate changed committed child Frame subtree: got %#v, want original nested Frame", got)
+	}
+	if stableGrandchild.Parent() != child || stableGrandchild.IsDetached() {
+		t.Fatal("failed candidate detached the previously committed nested Frame")
+	}
+	if got := stableGrandchild.Element(); got == nil || got.GetAttribute("id") != "stable-grandchild" {
+		t.Fatal("failed candidate changed the nested Frame's owning iframe element")
 	}
 	select {
 	case <-stableSession.owner.done:
