@@ -2036,6 +2036,28 @@ func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing
 		}
 	})
 
+	t.Run("canceled by Runtime jobs", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		var microtaskCalls int
+		loop.runRuntimeJobs = cancel
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			microtaskCalls++
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue microtask: %v", err)
+		}
+
+		err := loop.performMicrotaskCheckpoint(ctx)
+		if err != context.Canceled {
+			t.Fatalf("checkpoint error = %v, want context.Canceled", err)
+		}
+		if microtaskCalls != 0 || len(loop.microtasks) != 1 {
+			t.Fatalf("microtask calls=%d pending=%d, want 0 calls and 1 preserved callback", microtaskCalls, len(loop.microtasks))
+		}
+	})
+
 	t.Run("canceled by running microtask", func(t *testing.T) {
 		loop := &browserEventLoop{}
 		ctx, cancel := context.WithCancel(context.Background())
@@ -2070,4 +2092,46 @@ func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing
 			t.Fatalf("pending microtasks = %d, want 1 preserved callback", len(loop.microtasks))
 		}
 	})
+}
+
+
+// Stage 3370: hitting the per-checkpoint budget must leave queued work
+// available for a later checkpoint instead of dropping the remaining task.
+func TestBrowserEventLoopMicrotaskCheckpointBudgetPreservesPendingWork(t *testing.T) {
+	loop := &browserEventLoop{}
+	var calls int
+	var enqueueNext func() error
+	enqueueNext = func() error {
+		return loop.enqueueMicrotask(func(context.Context) error {
+			calls++
+			if calls <= maxMicrotasksPerCheckpoint {
+				return enqueueNext()
+			}
+			return nil
+		})
+	}
+	if err := enqueueNext(); err != nil {
+		t.Fatalf("enqueue initial microtask: %v", err)
+	}
+
+	err := loop.performMicrotaskCheckpoint(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "microtask checkpoint exceeded") {
+		t.Fatalf("first checkpoint error = %v, want microtask budget error", err)
+	}
+	if calls != maxMicrotasksPerCheckpoint {
+		t.Fatalf("microtask calls after budget = %d, want %d", calls, maxMicrotasksPerCheckpoint)
+	}
+	if len(loop.microtasks) != 1 {
+		t.Fatalf("pending microtasks after budget = %d, want 1 retained callback", len(loop.microtasks))
+	}
+
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("second checkpoint after budget: %v", err)
+	}
+	if calls != maxMicrotasksPerCheckpoint+1 {
+		t.Fatalf("total microtask calls = %d, want %d", calls, maxMicrotasksPerCheckpoint+1)
+	}
+	if len(loop.microtasks) != 0 {
+		t.Fatalf("pending microtasks after recovery = %d, want 0", len(loop.microtasks))
+	}
 }
