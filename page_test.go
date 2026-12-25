@@ -90,7 +90,11 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 			_, _ = io.WriteString(w, "<!doctype html><html><body><p>parent</p></body></html>")
 			return
 		}
-		_, _ = fmt.Fprintf(w, "<!doctype html><html><body><p>%s</p></body></html>", r.URL.Path)
+		if r.URL.Path == "/missing.png" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = fmt.Fprintf(w, "<!doctype html><html><body><img src=\"/missing.png\" width=\"1\" height=\"1\"><p>%s</p></body></html>", r.URL.Path)
 	}))
 	defer server.Close()
 
@@ -127,10 +131,13 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		start := make(chan struct{})
 		errs := make(chan error, readers)
 		var wg sync.WaitGroup
+		var ready sync.WaitGroup
+		ready.Add(readers)
 		for worker := 0; worker < readers; worker++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
+				ready.Done()
 				<-start
 				for iteration := 0; iteration < readsPerReader; iteration++ {
 					snapshot := read()
@@ -159,17 +166,20 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 							return
 						}
 					}
-					if len(errorSnapshot) > 0 {
-						errorSnapshot[0] = nil
-						freshErrors := readErrors()
-						if len(freshErrors) > 0 && freshErrors[0] == nil {
-							select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
-							return
-						}
+					if len(errorSnapshot) == 0 {
+						select { case errs <- fmt.Errorf("%s returned an empty resource-error snapshot", name): default: }
+						return
+					}
+					errorSnapshot[0] = nil
+					freshErrors := readErrors()
+					if len(freshErrors) == 0 || freshErrors[0] == nil {
+						select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
+						return
 					}
 				}
 			}()
 		}
+		ready.Wait()
 		close(start)
 		for commit := 0; commit < commits; commit++ {
 			if err := navigate(commit); err != nil {
