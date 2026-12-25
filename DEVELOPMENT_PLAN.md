@@ -8132,3 +8132,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused event-loop shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
 
 **Progress:** 90%. Concurrent notification/close and multi-waiter shutdown regressions are committed in the existing event-loop test group. The production synchronization boundary was inspected; local validation of the newly added tests is still pending.
+
+## Stage 3018 — Quiesce in-flight Runtime notifier callbacks during cleanup (2026-12-25)
+
+- [x] Audit parser-session cleanup ordering: the Runtime notifier is closed before unregistering Runtime callbacks and before the event loop is closed.
+- [x] Verify that `runtimeJobNotifier.signal` holds its mutex while invoking the wake callback and `close` clears the callback under the same mutex, so cleanup waits for an in-flight signal and prevents later stale notifications.
+- [x] Add `TestRuntimeJobNotifierCloseWaitsForInFlightSignal` beside the event-loop/notifier tests in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused notifier/event-loop regressions and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA; record the result. Ignore all CI results.
+
+**Progress:** 80%. The synchronization contract and cleanup ordering were inspected, and a regression test now covers an in-flight callback racing notifier shutdown. Local validation is pending.
+
