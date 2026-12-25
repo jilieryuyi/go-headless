@@ -5089,11 +5089,10 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 		}
 	}))
 	defer server.Close()
-	defer release()
 
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
-	defer browser.Close()
+	defer func() { release(); _ = browser.Close() }()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
