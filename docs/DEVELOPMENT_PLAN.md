@@ -545,14 +545,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Fail closed for unknown properties, invalid values, malformed conditions, and unsupported boolean-expression syntax.
 - [x] Filter unsupported rules before cascade computation.
 - [x] Add regressions in the existing `css_test.go` for matching, nested, negated, unknown-property, invalid-value, and unsupported boolean conditions.
-- [ ] Run focused CSS @supports tests and the complete local Go suite.
+- [x] Update parser and namespace-prelude regressions to reflect that supported conditional at-rules now contribute conditional rules rather than being skipped.
+- [ ] Run focused CSS @supports/parser tests and the complete local Go suite.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Scope:** This increment deliberately supports declaration conditions and `not` only. Nested `@supports` blocks compose as conjunctions. Inline `and`/`or` boolean expressions and `selector()` conditions fail closed rather than being partially interpreted; they remain explicit follow-up work. The supported-property allowlist prevents arbitrary unknown declarations from being treated as supported.
 
-**Implementation:** `css.go` now carries inherited `@supports` conditions on each parsed CSS rule, recursively parses nested blocks, and filters rules before cascade application. The existing `StylesheetProcessor` interface is unchanged. Negation is applied only to a well-formed declaration condition, so malformed syntax cannot become true merely by prefixing it with `not`. Regression coverage remains in `css_test.go`.
+**Implementation:** `css.go` carries inherited `@supports` conditions on each parsed CSS rule, recursively parses nested blocks, and filters rules before cascade application. The existing `StylesheetProcessor` interface is unchanged. Negation is applied only to a well-formed declaration condition, so malformed syntax cannot become true merely by prefixing it with `not`. Legacy tests had asserted that every nested block at-rule was skipped; that expectation became obsolete once `@media` and `@supports` were intentionally parsed. The tests now assert that conditional rules are retained with their conditions, that following top-level rules remain available, and that namespace declarations after a block at-rule do not retroactively affect rules inside or after it.
 
-**Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression), `2b75f9d` (malformed-negation fix), `ca538c0` (malformed-negation regression).
+**Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression), `2b75f9d` (malformed-negation fix), `ca538c0` (malformed-negation regression), `149cc1c` (legacy parser/namespace expectation updates).
 
-**Validation boundary:** No local Go tests were run in this editing environment. Stage 3611 remains open until focused tests and the full suite pass on the updated `main` checkout. Do not use CI results as validation.
+**Validation boundary:** The user reported two failures in legacy tests that expected nested conditional at-rules to be discarded. The implementation intentionally retains supported `@media` and `@supports` contents, so this round updates those expectations and adds assertions for retained conditions and namespace isolation. No production code change was made for these two failures. Re-run focused parser/namespace/supports tests and the full Go suite on the updated `main` checkout before accepting Stage 3611. Do not use CI results as validation.
