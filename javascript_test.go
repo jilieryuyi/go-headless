@@ -4422,3 +4422,71 @@ func TestQueueMicrotaskExceptionDoesNotStopFollowingJobs(t *testing.T) {
 		t.Fatal("queueMicrotask exception was incorrectly classified as a Promise rejection")
 	}
 }
+
+// Stage 3589: ordinary queueMicrotask exceptions dispatch cancelable Window
+// ErrorEvents and support both addEventListener and the onerror handler.
+func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+
+	if _, err := runtime.RunString(`
+		globalThis.errorEventCount = 0;
+		window.addEventListener("error", event => {
+			errorEventCount++;
+			globalThis.errorMessage = event.message;
+			globalThis.errorType = event.type;
+			globalThis.errorCancelable = event.cancelable;
+			globalThis.errorTargetIsWindow = event.target === window;
+			event.preventDefault();
+		});
+		queueMicrotask(() => { throw new Error("global microtask failure") });
+		queueMicrotask(() => { globalThis.followingMicrotaskRan = true });
+	`); err != nil { t.Fatalf("schedule microtasks: %v", err) }
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil { t.Fatalf("checkpoint: %v", err) }
+	for name, want := range map[string]bool{
+		"followingMicrotaskRan": true,
+		"errorCancelable": true,
+		"errorTargetIsWindow": true,
+	} {
+		if got := runtime.Get(name).ToBoolean(); got != want { t.Errorf("%s = %v, want %v", name, got, want) }
+	}
+	if got := runtime.Get("errorEventCount").ToInteger(); got != 1 { t.Fatalf("error event count = %d, want 1", got) }
+	if got := runtime.Get("errorType").String(); got != "error" { t.Fatalf("error event type = %q, want error", got) }
+	if got := runtime.Get("errorMessage").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error message = %q", got) }
+	if len(loop.pendingScriptErrors) != 0 { t.Fatalf("pending script errors = %d, want 0", len(loop.pendingScriptErrors)) }
+}
+
+// Stage 3589: window.onerror returning true suppresses the ErrorEvent default
+// report, while exceptions thrown by the handler remain diagnostics only.
+func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
+	document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+	bridge.eventLoop = loop
+	loop.dispatchScriptError = bridge.dispatchScriptError
+	if err := bridge.install(); err != nil { t.Fatalf("install DOM bridge: %v", err) }
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil { t.Fatalf("install event-loop bindings: %v", err) }
+
+	if _, err := runtime.RunString(`
+		globalThis.onerrorArgs = null;
+		window.onerror = function(message, filename, lineno, colno, error) {
+			onerrorArgs = [message, filename, lineno, colno, error];
+			return true;
+		};
+		queueMicrotask(() => { throw new Error("onerror failure") });
+	`); err != nil { t.Fatalf("schedule microtask: %v", err) }
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil { t.Fatalf("checkpoint: %v", err) }
+	if got := runtime.Get("onerrorArgs").ToObject(runtime).Get("0").String(); !strings.Contains(got, "onerror failure") {
+		t.Fatalf("window.onerror message = %q", got)
+	}
+	if len(loop.reportedErrors) != 0 { t.Fatalf("reported diagnostics = %d, want 0", len(loop.reportedErrors)) }
+}
