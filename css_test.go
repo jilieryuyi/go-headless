@@ -31928,6 +31928,45 @@ func TestParsedStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 }
 
 
+func TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers(t *testing.T) {
+	selectorNamespace := "urn:selector"
+	ruleNamespace := "urn:rule"
+	rules := []cssRule{{
+		selectors: []cssSelector{{
+			namespaces:       map[string]string{"s": "urn:selector"},
+			defaultNamespace: &selectorNamespace,
+		}},
+		declarations: map[string]cssDeclaration{
+			"color": {value: "red", important: true, order: 2},
+		},
+		namespaces:       map[string]string{"r": "urn:rule"},
+		defaultNamespace: &ruleNamespace,
+	}}
+	cloned := cloneCSSRules(rules)
+
+	cloned[0].selectors[0].namespaces["s"] = "mutated-selector"
+	*cloned[0].selectors[0].defaultNamespace = "mutated-selector-default"
+	cloned[0].declarations["color"] = cssDeclaration{value: "blue"}
+	cloned[0].namespaces["r"] = "mutated-rule"
+	*cloned[0].defaultNamespace = "mutated-rule-default"
+
+	if got := rules[0].selectors[0].namespaces["s"]; got != "urn:selector" {
+		t.Fatalf("selector namespace map changed through clone: %q", got)
+	}
+	if got := *rules[0].selectors[0].defaultNamespace; got != "urn:selector" {
+		t.Fatalf("selector default namespace changed through clone: %q", got)
+	}
+	if got := rules[0].declarations["color"]; got != (cssDeclaration{value: "red", important: true, order: 2}) {
+		t.Fatalf("declaration map changed through clone: %#v", got)
+	}
+	if got := rules[0].namespaces["r"]; got != "urn:rule" {
+		t.Fatalf("rule namespace map changed through clone: %q", got)
+	}
+	if got := *rules[0].defaultNamespace; got != "urn:rule" {
+		t.Fatalf("rule default namespace changed through clone: %q", got)
+	}
+}
+
 func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style id="sheet"></style></head><body></body></html>`))
 	if err != nil {
