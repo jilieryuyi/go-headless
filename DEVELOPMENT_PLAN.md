@@ -21738,3 +21738,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 0%. This extends Stage 3383 from an already-canceled context to a waiter that is actively blocked, covering cancellation-driven goroutine release and wake preservation.
 
 **Acceptance:** An actively blocked waiter promptly exits on context cancellation, and cancellation does not prevent a later waiter from consuming a subsequent Runtime notification.
+
+## Stage 3384 — Verify cancellation releases an actively blocked Runtime waiter
+
+- [x] Add a regression in the existing `javascript_test.go` that starts a waiter with a live context, confirms wake-channel initialization, then cancels the context.
+- [x] Assert the blocked waiter returns `context.Canceled` within a bounded interval.
+- [x] After the canceled waiter exits, send a Runtime notification and verify a fresh waiter receives it.
+- [ ] Run the focused test repeatedly and the full local Go test suite.
+
+**Progress:** 75%. Commit `3460fa9` adds the blocked-waiter cancellation regression to the existing module test file. The test synchronizes on wake-channel initialization, bounds cancellation completion, and checks that a later waiter can still consume a Runtime notification. Validation of this new test is pending.
+
+**Acceptance:** An actively blocked waiter promptly exits on context cancellation, and cancellation does not prevent a later waiter from consuming a subsequent Runtime notification. Focused repeated and full local Go test suites pass.
