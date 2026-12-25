@@ -1502,8 +1502,8 @@ func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *te
 	if _, retained := loop.pendingPromiseRejections[promises[0]]; retained {
 		t.Fatal("handled Promise was re-enqueued after a duplicate rejection notification")
 	}
-	if got := loop.pendingPromiseRejections[promises[maxReportedMicrotaskErrors]].String(); got != fmt.Sprint(maxReportedMicrotaskErrors) {
-		t.Fatalf("recovered overflow rejection reason = %q, want %q", got, fmt.Sprint(maxReportedMicrotaskErrors))
+	if got, want := loop.pendingPromiseRejections[promises[maxReportedMicrotaskErrors]].String(), runtime.ToValue(maxReportedMicrotaskErrors).String(); got != want {
+		t.Fatalf("recovered overflow rejection reason = %q, want %q", got, want)
 	}
 	if loop.droppedPromiseRejectionEvents != 1 {
 		t.Fatalf("drop count after capacity recovery = %d, want 1", loop.droppedPromiseRejectionEvents)
