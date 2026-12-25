@@ -22319,8 +22319,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add an owner-goroutine-only reentrancy guard. Nested `RunJobs` calls now return immediately; the outer drain processes newly queued work after finishing its current detached batch.
 - [x] Document the reentrant-call behavior on `Runtime.RunJobs`.
 - [x] Add `TestRuntimeRunJobsReentrantAsyncDrainPreservesDetachedBatch` and `TestRuntimeRunJobsReentrantPromiseDrainPreservesDetachedBatch` to the existing `js/runtime_ownership_test.go`.
-- [ ] Run the focused reentrant/job-queue regressions and `go test ./... -json -timeout=300s` against these new commits. The user's passing report predates this change set; do not mark validation complete until the updated revision is tested.
+- [x] Record user confirmation that `go test ./... -json -timeout=300s` passes on the updated revision.
 
-**Progress:** 80%. Commits `e6e21f9` and `d31ffef` add the owner-only guard and defer nested drains to the outer invocation; `9385a42` adds async- and Promise-batch FIFO regressions; `b7bbf8b` documents the contract. The two new tests assert that the detached batch tail completes before reentrant async/Promise work. Updated-revision local validation remains pending.
+**Progress:** 100%. Commits `e6e21f9` and `d31ffef` add the owner-only guard and defer nested drains to the outer invocation; `9385a42` adds async- and Promise-batch FIFO regressions; `b7bbf8b` documents the contract. The user confirms that the complete local Go test suite passes after these changes. No CI result was used.
 
 **Acceptance:** Reentrant `RunJobs` calls cannot bypass detached FIFO batches or violate async-before-Promise phase ordering; nested calls defer work to the active outer drain, and panic unwinding always releases the guard.
+
+## Stage 3435 — Audit Runtime interrupt lifecycle and concurrent host interaction
+
+- [ ] Read the interrupt implementation and existing `js/runtime_interrupt_test.go` coverage.
+- [ ] Trace concurrent calls to `Interrupt` and `ClearInterrupt` while JavaScript is running, including repeated interrupts and recovery after interruption.
+- [ ] Identify a concrete race, lost-interrupt case, stale interrupt state, or documentation gap before changing production code.
+- [ ] Add regression coverage to the existing Runtime interrupt test file; do not create a one-purpose test file.
+- [ ] Run the relevant interrupt tests and full local Go suite after changes.
+
+**Progress:** 0%. This stage moves from job-queue mechanics to Runtime interruption and cancellation behavior, another core lifecycle boundary with host-goroutine interaction.
+
+**Acceptance:** Interrupt and clear semantics are explicit, concurrent host interaction is safe within the documented contract, and any discovered behavior defect has deterministic regression coverage.
