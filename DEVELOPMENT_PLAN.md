@@ -24202,11 +24202,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Close the Page during the pending Reload and assert Reload returns an error.
 - [x] Verify the closed Page retains its previously committed Document, URL, body, history entries, and cursor.
 - [ ] Run `go test ./... -run '^TestPageCloseCancelsReloadAndPreservesCommittedSnapshot$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] Run `go test ./... -json -timeout=300s` after adding this regression; the user reports all tests passed.
 - [ ] Run the focused Page.Close/Reload regressions with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `ace2ee5` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Reload document fetch. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** Page.Close must cancel a pending Reload before it can commit or replace the current history entry, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
+
+## Stage 3560 — Reject a late successful main-frame parser executor after Page.Close
+
+- [x] Commit a stable main-frame Document and retain its URL, body, history entries, and cursor.
+- [x] Start a replacement main-frame navigation and block its parser script executor.
+- [x] Close the Page while the executor deliberately ignores cancellation and later reports success.
+- [x] Verify the candidate returns an error and cannot replace the committed Document or mutate session history.
+- [ ] Run `go test ./... -run '^TestPageCloseDoesNotCommitMainFrameCandidateAfterParserScriptIgnoresCancellation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run the focused Page.Close/navigation commit-boundary regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `ace2ee5` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Reload document fetch. It checks that shutdown cancels the reload candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `9a6228c` adds a deterministic main-frame counterpart to the existing child-frame late-parser-success regression. It verifies that a parser executor which ignores cancellation cannot publish a replacement Document or history entry after Page.Close. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** Page.Close must cancel a pending Reload before it can commit or replace the current history entry, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
+**Acceptance:** A main-frame navigation candidate must fail its final commit guard after Page.Close even if parser execution returns success after cancellation. The previously committed Document, URL, and session-history snapshot must remain unchanged.
