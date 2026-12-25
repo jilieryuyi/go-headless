@@ -104,6 +104,39 @@ func (r *Runtime) RunJobs() {
 }
 
 
+// RunOneJob executes at most one pending asynchronous completion/Promise job
+// sequence step on the Runtime owner goroutine. afterJob runs after a Promise
+// job and before the Runtime permits a nested RunJobs call to drain later jobs.
+// This lets hosts interleave per-job bookkeeping with ECMAScript job execution.
+func (r *Runtime) RunOneJob(afterJob func()) bool {
+	if r == nil || r.runJobsRunning {
+		return false
+	}
+	r.runJobsRunning = true
+	defer func() { r.runJobsRunning = false }()
+
+	for {
+		r.drainAsyncJobs()
+		if len(r.jobQueue) > 0 {
+			break
+		}
+		r.asyncJobsMu.Lock()
+		pending := len(r.asyncJobs) > 0
+		r.asyncJobsMu.Unlock()
+		if !pending {
+			return false
+		}
+	}
+	job := r.jobQueue[0]
+	r.jobQueue[0] = nil
+	r.jobQueue = r.jobQueue[1:]
+	job()
+	if afterJob != nil {
+		afterJob()
+	}
+	return true
+}
+
 // EnqueueJob adds a host-created job to the Runtime's ECMAScript job queue.
 // The job is executed by RunJobs on the Runtime owner goroutine, in FIFO order
 // with Promise reaction jobs. EnqueueJob itself must be called by the owner.
