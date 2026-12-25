@@ -15663,6 +15663,66 @@ func TestCloneResourceResponsePreservesTLSNilAndEmptyCollections(t *testing.T) {
 }
 
 
+func TestCloneResourceResponsePreservesTLSCertificateEntryShape(t *testing.T) {
+	certificate := &x509.Certificate{
+		Raw:          []byte("tls-certificate"),
+		SerialNumber: big.NewInt(314),
+		DNSNames:     []string{"peer.snapshot.example"},
+	}
+	source := &ResourceResponse{Response: &http.Response{
+		TLS: &tls.ConnectionState{
+			PeerCertificates: []*x509.Certificate{nil, certificate, certificate},
+			VerifiedChains: [][]*x509.Certificate{
+				nil,
+				{},
+				{nil, certificate, certificate},
+			},
+		},
+	}}
+	cloned := cloneResourceResponse(source)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
+		t.Fatal("TLS state was not retained")
+	}
+	state := cloned.Response.TLS
+	if len(state.PeerCertificates) != 3 ||
+		state.PeerCertificates[0] != nil ||
+		state.PeerCertificates[1] == nil ||
+		state.PeerCertificates[1] == certificate ||
+		state.PeerCertificates[2] == nil ||
+		state.PeerCertificates[2] == certificate ||
+		state.PeerCertificates[1] == state.PeerCertificates[2] {
+		t.Fatalf("peer certificate entry shape or per-entry isolation changed: %#v", state.PeerCertificates)
+	}
+	if len(state.VerifiedChains) != 3 ||
+		state.VerifiedChains[0] != nil ||
+		state.VerifiedChains[1] == nil || len(state.VerifiedChains[1]) != 0 ||
+		len(state.VerifiedChains[2]) != 3 ||
+		state.VerifiedChains[2][0] != nil ||
+		state.VerifiedChains[2][1] == nil ||
+		state.VerifiedChains[2][1] == certificate ||
+		state.VerifiedChains[2][2] == nil ||
+		state.VerifiedChains[2][2] == certificate ||
+		state.VerifiedChains[2][1] == state.VerifiedChains[2][2] {
+		t.Fatalf("verified-chain entry shape or per-entry isolation changed: %#v", state.VerifiedChains)
+	}
+	certificate.Raw[0] = 'X'
+	certificate.SerialNumber.SetInt64(999)
+	certificate.DNSNames[0] = "mutated.example"
+	for _, snapshot := range []*x509.Certificate{
+		state.PeerCertificates[1],
+		state.PeerCertificates[2],
+		state.VerifiedChains[2][1],
+		state.VerifiedChains[2][2],
+	} {
+		if string(snapshot.Raw) != "tls-certificate" ||
+			snapshot.SerialNumber.Int64() != 314 ||
+			snapshot.DNSNames[0] != "peer.snapshot.example" {
+			t.Fatal("TLS certificate snapshot changed after source certificate mutation")
+		}
+	}
+}
+
+
 func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing.T) {
 	uri, err := url.Parse("https://original.example/certificate")
 	if err != nil {
