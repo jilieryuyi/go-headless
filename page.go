@@ -1747,10 +1747,6 @@ func executeChildFrameParserScripts(
 				if err := session.reportRecoverableScriptFailure(execCtx, script, fetchErr); err != nil { return resources, err }
 				continue
 			}
-			if !candidate.budget.Reserve(int64(len(fetched.resource.Body))) {
-				closeResourceResponseBody(fetched.resource)
-				return resources, fmt.Errorf("%w: child-frame navigation resource budget exhausted", errResourceBudgetExceeded)
-			}
 			source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(execCtx, fetched, candidate,
 				func(request *http.Request, response *http.Response, body []byte) {
 					page.notifyFrameRequest(request, response, body, frame, sequence)
