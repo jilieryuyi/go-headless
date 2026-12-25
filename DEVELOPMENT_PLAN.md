@@ -24010,6 +24010,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 60%. Commit `649bcc5` extends the final-EOF cancellation regression to a child/parent budget hierarchy and checks exact accounting at both levels. The user reports the complete Go suite passes after Stage 3545; this additional ancestor-accounting assertion has not been executed locally. CI results are excluded.
 
 **Acceptance:** When final EOF cancels the request, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the consumed body length in both the resource-class budget and its navigation ancestor. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+## Stage 3548 — Correct session-history Back/Forward regression sequence
+
+- [x] Trace the reported cursor mismatch against the test's ordered Back/Forward calls.
+- [x] Remove the duplicate Back operation that moved the cursor from the expected second entry to the first entry before asserting the second entry.
+- [ ] Run the focused history traversal regression repeatedly.
+- [ ] Run the complete local Go test suite.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. Commit `de01e58` removes a duplicate Back call in `TestPageSessionHistoryBackForwardCommitAndRollback`. After the failed Forward-at-end check, the test now traverses fourth → third → second exactly once per expected step before asserting index 1. The reported output showed the implementation retained all four history entries; the test itself had moved the cursor one entry too far. No test execution is claimed. CI results are excluded.
+
+**Acceptance:** The focused regression passes repeatedly with the cursor and URL aligned at each traversal step, and the full local Go test suite passes.
+
 ## Stage 3547 — Make session-history traversal failure regression deterministic
 
 - [x] Replace the HTTP 500-based unavailable-history simulation with a deterministic `ResourceFetcher` failure injected only for the first Back traversal to the second entry.
