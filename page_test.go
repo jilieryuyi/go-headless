@@ -83,6 +83,88 @@ func (c *observedErrContext) Err() error {
 
 
 
+func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprintf(w, "<!doctype html><html><body><p>%s</p></body></html>", r.URL.Path)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/page/initial"); err != nil {
+		t.Fatalf("initial Page navigation: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent navigation: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child Frame count = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child/initial"); err != nil {
+		t.Fatalf("initial child navigation: %v", err)
+	}
+
+	const (
+		readers = 4
+		readsPerReader = 40
+		commits = 8
+	)
+	exercise := func(name string, read func() []*ResourceResponse, navigate func(int) error) {
+		t.Helper()
+		start := make(chan struct{})
+		errs := make(chan error, readers)
+		var wg sync.WaitGroup
+		for worker := 0; worker < readers; worker++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				for iteration := 0; iteration < readsPerReader; iteration++ {
+					snapshot := read()
+					if len(snapshot) == 0 {
+						select { case errs <- fmt.Errorf("%s returned an empty resource snapshot", name): default: }
+						return
+					}
+					for index, resource := range snapshot {
+						if resource == nil {
+							select { case errs <- fmt.Errorf("%s returned nil resource at index %d", name, index): default: }
+							return
+						}
+					}
+					// Mutate only caller-owned slice storage, never the shared response objects.
+					snapshot[0] = nil
+					fresh := read()
+					if len(fresh) == 0 || fresh[0] == nil {
+						select { case errs <- fmt.Errorf("mutating %s snapshot corrupted the published collection", name): default: }
+						return
+					}
+				}
+			}()
+		}
+		close(start)
+		for commit := 0; commit < commits; commit++ {
+			if err := navigate(commit); err != nil {
+				select { case errs <- fmt.Errorf("%s navigation commit %d: %w", name, commit, err): default: }
+				break
+			}
+		}
+		wg.Wait()
+		close(errs)
+		for err := range errs { t.Error(err) }
+	}
+
+	exercise("Page.Resources()", page.Resources, func(commit int) error {
+		return page.Navigate(context.Background(), fmt.Sprintf("%s/page/%d", server.URL, commit))
+	})
+	exercise("child Frame.Resources()", child.Resources, func(commit int) error {
+		return child.Navigate(context.Background(), fmt.Sprintf("%s/child/%d", server.URL, commit))
+	})
+}
+
 func TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections(t *testing.T) {
 	page := &Page{}
 	main := &Frame{page: page}
