@@ -312,3 +312,59 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchStopsFallback(t *t
 		t.Fatal("EventLoop retained Promise lifecycle state after reentrant close")
 	}
 }
+
+
+// Stage 3338: canceling unhandledrejection suppresses only the host fallback;
+// the reported Promise remains tracked until its later handled transition.
+func TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	reason := runtime.ToValue("canceled")
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			promise: reason,
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackCalls++
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		if rejection.Promise != promise || !rejection.Reason.StrictEquals(reason) {
+			t.Fatal("dispatch received the wrong Promise rejection")
+		}
+		dispatches++
+		return true
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("unhandledrejection dispatches = %d, want 1", dispatches)
+	}
+	if fallbackCalls != 0 {
+		t.Fatalf("host fallback reporter calls = %d, want 0 for canceled event", fallbackCalls)
+	}
+	if len(loop.pendingPromiseRejections) != 0 {
+		t.Fatalf("pending rejection count = %d, want 0 after dispatch", len(loop.pendingPromiseRejections))
+	}
+	if got := loop.reportedPromiseRejections[promise]; !got.StrictEquals(reason) {
+		t.Fatal("canceled event did not retain the reported Promise reason")
+	}
+	if len(loop.unhandledPromiseRejections) != 1 {
+		t.Fatalf("unhandled rejection diagnostics = %d, want 1", len(loop.unhandledPromiseRejections))
+	}
+
+	loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	if _, retained := loop.reportedPromiseRejections[promise]; retained {
+		t.Fatal("handled transition retained the reported Promise")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 1 {
+		t.Fatalf("pending handled notifications = %d, want 1", len(loop.pendingHandledPromiseRejections))
+	}
+}
