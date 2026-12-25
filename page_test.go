@@ -18182,6 +18182,66 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 	}
 }
 
+func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/candidate.css"></head><body><p>candidate</p></body></html>`)
+		case "/candidate.css":
+			_, _ = io.WriteString(w, `@import url("/missing.css"); p { color: red; }`)
+		case "/missing.css":
+			http.Error(w, "missing imported stylesheet", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable child document: %v", err)
+	}
+	stableDocument := child.Document()
+	stableSession := child.parserSession
+	stableURL := child.URL()
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("stable child navigation did not commit its Document and Runtime")
+	}
+
+	err = child.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil || !strings.Contains(err.Error(), "missing.css") {
+		t.Fatalf("child navigation error = %v, want imported stylesheet failure", err)
+	}
+	if got := child.Document(); got != stableDocument {
+		t.Fatal("failed stylesheet-import candidate replaced the committed child Document")
+	}
+	if got := child.parserSession; got != stableSession {
+		t.Fatal("failed stylesheet-import candidate replaced the committed child parser Runtime")
+	}
+	if got := child.URL(); got != stableURL {
+		t.Fatalf("child URL after failed candidate = %q, want committed URL %q", got, stableURL)
+	}
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
+		t.Fatal("committed child DOM was not preserved after stylesheet import failure")
+	}
+}
+
 func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	var imageRequests atomic.Int32
 	var pngBuffer bytes.Buffer
