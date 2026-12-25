@@ -23152,7 +23152,11 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 			close(replacementCanceled)
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
-			<-greatGrandchildResponse
+			select {
+			case <-greatGrandchildResponse:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor cancellation</p></body></html>")
 			close(greatGrandchildRequestCompleted)
 		default:
@@ -23289,14 +23293,22 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 			close(firstCanceled)
 		case "/ancestor-replacement":
 			close(replacementStarted)
-			<-failReplacement
+			select {
+			case <-failReplacement:
+			case <-r.Context().Done():
+				return
+			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
 				if err == nil { _ = conn.Close() }
 			}
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
-			<-greatGrandchildResponse
+			select {
+			case <-greatGrandchildResponse:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor transport failure</p></body></html>")
 			close(greatGrandchildRequestCompleted)
 		default:
@@ -23432,11 +23444,19 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
-			<-releaseExternalScript
+			select {
+			case <-releaseExternalScript:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `throw new Error("superseded ancestor replacement script failure")`)
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
-			<-greatGrandchildResponse
+			select {
+			case <-greatGrandchildResponse:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor script failure</p></body></html>")
 			close(greatGrandchildRequestCompleted)
 		default:
