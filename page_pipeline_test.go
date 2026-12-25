@@ -7889,8 +7889,8 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			}
 			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
 			// Publish these barriers only after JavaScript and its task checkpoint
-			// have completed. Signaling on entry lets the test release another
-			// fetch while the current script is still executing.
+			// have completed, so the test never mistakes executor entry for
+			// completed script execution.
 			if isFast {
 				fastExecuted <- struct{}{}
 			}
