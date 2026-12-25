@@ -32004,6 +32004,48 @@ func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	}
 }
 
+
+func TestCloneCSSRulesPreservesNilAndEmptySlices(t *testing.T) {
+	rules := []cssRule{
+		{
+			selectors: []cssSelector{{
+				parts:      []string{},
+				combinators: []byte{},
+			}},
+			supports: []string{},
+		},
+		{
+			selectors: []cssSelector{{
+				parts:       nil,
+				combinators: nil,
+			}},
+			supports: nil,
+		},
+	}
+	cloned := cloneCSSRules(rules)
+	if len(cloned) != len(rules) {
+		t.Fatalf("cloneCSSRules returned %d rules, want %d", len(cloned), len(rules))
+	}
+	if cloned[0].selectors[0].parts == nil ||
+		cloned[0].selectors[0].combinators == nil ||
+		cloned[0].supports == nil {
+		t.Fatal("cloneCSSRules converted a non-nil empty slice to nil")
+	}
+	if cloned[1].selectors[0].parts != nil ||
+		cloned[1].selectors[0].combinators != nil ||
+		cloned[1].supports != nil {
+		t.Fatal("cloneCSSRules did not preserve nil slices")
+	}
+	cloned[0].selectors[0].parts = append(cloned[0].selectors[0].parts, "mutated")
+	cloned[0].selectors[0].combinators = append(cloned[0].selectors[0].combinators, '>')
+	cloned[0].supports = append(cloned[0].supports, "(display: grid)")
+	if len(rules[0].selectors[0].parts) != 0 ||
+		len(rules[0].selectors[0].combinators) != 0 ||
+		len(rules[0].supports) != 0 {
+		t.Fatal("mutating cloned empty slices changed the source rule")
+	}
+}
+
 func TestChangingStylesheetLinkRelInvalidatesCachedResources(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><link id="external" rel="stylesheet" href="theme.css"></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
