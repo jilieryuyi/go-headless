@@ -20623,6 +20623,10 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScrip
 		switch r.URL.Path {
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><img src="/missing.png"><p>stable</p></body></html>`)
+		case "/missing.png":
+			http.Error(w, "not found", http.StatusNotFound)
 		case "/old":
 			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>old</p></body></html>")
 		default:
@@ -20639,6 +20643,16 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScrip
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial child Navigate: %v", err)
+	}
+	committedDocument := child.Document()
+	committedErrors := child.ResourceErrors()
+	if committedDocument == nil || len(committedErrors) != 1 || committedErrors[0] == nil {
+		t.Fatalf("initial child snapshot = document %v, errors %v; want document and one image failure", committedDocument, committedErrors)
+	}
+	committedErrorMessage := committedErrors[0].Error()
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
@@ -20649,11 +20663,14 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScrip
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("child Navigate error = %v, want context.Canceled", err)
 	}
-	if got := child.URL(); got != "about:blank" {
-		t.Fatalf("child URL after canceled pre-commit navigation = %q, want about:blank", got)
+	if child.Document() != committedDocument {
+		t.Fatal("canceled pre-commit navigation replaced the committed child Document")
 	}
-	if got := child.Document().QuerySelector("p"); got != nil {
-		t.Fatalf("canceled candidate document was committed: %v", got.TextContent())
+	if got := child.ResourceErrors(); len(got) != 1 || got[0].Error() != committedErrorMessage {
+		t.Fatalf("child resource errors after canceled navigation = %v, want original committed error", got)
+	}
+	if len(committedErrors) != 1 || committedErrors[0] == nil || committedErrors[0].Error() != committedErrorMessage {
+		t.Fatalf("caller-held child resource-error snapshot changed after cancellation: %v", committedErrors)
 	}
 }
 
