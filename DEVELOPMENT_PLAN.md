@@ -21229,8 +21229,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` that handles multiple reported Promises in an order different from their creation order.
 - [x] Verify handled diagnostics and dispatched `rejectionhandled` events preserve tracker callback order.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s`. The user reports the full suite passed after the Stage 3344 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commit `571f9c4` adds `TestBrowserEventLoopPreservesHandledPromiseNotificationOrder` to the existing `javascript_test.go`. It transitions three reported Promises in a deliberately non-creation order and checks both diagnostic history and dispatched events retain that exact order. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `571f9c4` adds `TestBrowserEventLoopPreservesHandledPromiseNotificationOrder` to the existing `javascript_test.go`. It verifies diagnostic and dispatch order follows tracker transitions rather than Promise creation order.
 
 **Acceptance:** Handled history and event dispatch retain the exact order in which distinct reported Promises transition to handled.
+
+
+## Stage 3345 — Preserve handled notifications enqueued during dispatch
+
+- [ ] Add a regression in the existing `javascript_test.go` where a `rejectionhandled` dispatch callback handles another already-reported Promise.
+- [ ] Verify the in-progress batch is not re-entered or corrupted, the newly queued notification remains pending, and a subsequent flush dispatches it exactly once.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. `flushPromiseRejections` detaches the current handled queue before invoking callbacks. Cover the reentrant transition explicitly so callbacks can enqueue later work without losing it or mixing it into the current batch. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** A handled notification enqueued from inside a dispatch callback survives for the next flush, while the current batch completes in order and no notification is duplicated.
