@@ -20233,11 +20233,25 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3268 — Preserve child resource-error snapshots after Page.Close
 
 - [x] Extend the existing `TestChildFrameNavigationDoesNotCommitAfterPageClose` in `page_test.go`; do not add a test file.
-- [x] Establish a committed child Document containing a real failed-image resource error.
+- [x] Explicitly commit a stable child Document containing a real failed-image resource error before starting the candidate navigation.
 - [x] Close the owning Page while a candidate child navigation is blocked in script execution.
 - [x] Assert the detached child Frame retains the original resource-error object and caller-held snapshot.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [ ] Run the corrected focused regression and `go test ./... -json -timeout=300s`; the user's previous passing run preceded the stable-child setup correction. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The regression extension is committed as `518788a`. It complements the existing Page-close navigation test by checking the non-empty committed child resource-error snapshot across Page.Close and candidate retirement.
+**Status:** IN_PROGRESS (80%). The original regression was committed as `518788a`; review found that its error snapshot was captured before an explicit stable child navigation. The setup was corrected in `5d85d7d` so the asserted error is demonstrably committed by the child itself. This correction is awaiting a fresh test run.
 
 **Acceptance:** Closing a Page while a child candidate navigation is in flight does not clear or replace the last committed resource-error snapshot on the retained detached Frame handle.
+
+
+## Stage 3269 — Preserve child resource-error snapshots during in-flight Frame detachment
+
+- [x] Extend the existing `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot` in `page_test.go`; do not add a test file.
+- [x] Commit a child Document with a non-empty resource-error snapshot.
+- [x] Start a replacement navigation whose image request remains in flight.
+- [x] Detach the iframe while the candidate resource request is blocked and verify the candidate navigation stops.
+- [x] Assert the detached Frame and caller-held snapshot retain the original error object, including after reinsertion and navigation of the replacement Frame.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The existing detach regression is extended in `1755a72` to exercise detachment during an active child resource load rather than only detachment after navigation has settled.
+
+**Acceptance:** Detaching a child Frame during a candidate resource load cannot clear or replace its last committed resource-error snapshot, and a reinserted Frame starts with independent resource state.
