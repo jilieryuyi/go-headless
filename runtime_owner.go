@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
@@ -66,6 +67,9 @@ type pageRuntimeOwner struct {
 	closeInfoMu sync.Mutex
 	closeInfo string
 	executing  atomic.Bool
+	timerHooksMu sync.RWMutex
+	timerDeadline func() (time.Time, bool)
+	timerHandler func(*headlessjs.Runtime)
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*headlessjs.Runtime) error) (*pageRuntimeOwner, error) {
@@ -121,6 +125,24 @@ func invokePageRuntimeOwnerCallback(callback func()) (err error) {
 // invokePageRuntimeOwnerCallbackWhileExecuting marks host callbacks that run
 // on the owner goroutine as active work. Preserve the prior state because a
 // discard callback may be nested inside an already active completion callback.
+// setTimerHooks lets a Runtime owner wait for an event-loop deadline and
+// dispatch the resulting timer task on the owner goroutine. Hooks are snapshotted
+// under a mutex; the callbacks themselves are always invoked by run.
+func (o *pageRuntimeOwner) setTimerHooks(deadline func() (time.Time, bool), handler func(*headlessjs.Runtime)) {
+	if o == nil { return }
+	o.timerHooksMu.Lock()
+	o.timerDeadline = deadline
+	o.timerHandler = handler
+	o.timerHooksMu.Unlock()
+	select { case o.wake <- struct{}{}: default: }
+}
+
+func (o *pageRuntimeOwner) timerHooks() (func() (time.Time, bool), func(*headlessjs.Runtime)) {
+	o.timerHooksMu.RLock()
+	defer o.timerHooksMu.RUnlock()
+	return o.timerDeadline, o.timerHandler
+}
+
 func (o *pageRuntimeOwner) invokeCallbackWhileExecuting(callback func()) error {
 	if o == nil {
 		return invokePageRuntimeOwnerCallback(callback)
@@ -208,7 +230,22 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			return
 		default:
 		}
+		var timerC <-chan time.Time
+		if deadline, _ := o.timerHooks(); deadline != nil {
+			if due, ok := deadline(); ok {
+				delay := time.Until(due)
+				if delay < 0 { delay = 0 }
+				timerC = time.After(delay)
+			}
+		}
 		select {
+		case <-timerC:
+			_, handler := o.timerHooks()
+			if handler != nil {
+				o.executing.Store(true)
+				_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
+				o.executing.Store(false)
+			}
 		case completion := <-o.completions:
 			discard := func(err error) {
 				if completion.discard != nil {
