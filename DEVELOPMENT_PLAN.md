@@ -19013,9 +19013,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3169 — Resource body reader lifecycle and API compatibility
 
-- [ ] Audit `OpenBody()` documentation and behavior for empty/nil bodies, independent close semantics, and compatibility with the existing `Response.Body` reader.
-- [ ] Verify closing one reader does not affect other readers or the canonical resource snapshot.
-- [ ] Add focused lifecycle tests in the existing resource pipeline test file.
+- [x] Audit `OpenBody()` documentation and behavior for empty/nil bodies, independent close semantics, and compatibility with the existing `Response.Body` reader; keep the `ResourceResponse` type documentation attached to its declaration.
+- [x] Add a regression verifying closing a partially consumed reader does not affect another reader, canonical snapshot bytes, or the legacy `Response.Body`.
+- [x] Add `TestResourceResponseOpenBodyCloseIsIndependent` and `TestResourceResponseOpenBodyHandlesEmptySnapshot` to `page_pipeline_test.go`.
 - [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Progress:** Corrected the public API comment placement and clarified that each `OpenBody()` reader has its own cursor and close lifecycle. Added regressions for reader close isolation, empty snapshots, and legacy `Response.Body` compatibility. Local validation is pending. CI is ignored.
 
 **Acceptance:** Each opened reader has an independent cursor and close lifecycle; closing it never invalidates the snapshot or other readers. Existing response-body behavior remains unchanged. CI is ignored.
