@@ -512,17 +512,34 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><body>proxy lifecycle</body></html>")
+	}))
+	defer server.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Page.Navigate: %v", err)
+	}
 	// A newly created Page still has an attached main Frame and can mint its
 	// stable proxy before shutdown.
 	main := page.MainFrame()
 	proxy := main.WindowProxy()
 	if proxy == nil { t.Fatal("active main Frame did not return a WindowProxy") }
 	if proxy.Closed() { t.Fatal("main Frame WindowProxy was already closed") }
+	if !proxy.SameOrigin(proxy) { t.Fatal("active main Frame WindowProxy was not same-origin with itself") }
+	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
+		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
+	}
 
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
 	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
 	if got := main.WindowProxy(); got != nil {
 		t.Fatal("closed Page returned a WindowProxy for its stable main Frame handle")
+	}
+	if proxy.SameOrigin(proxy) {
+		t.Fatal("closed Page WindowProxy still authorized same-origin access")
+	}
+	if doc, accessErr := proxy.DocumentFor(proxy); accessErr == nil || doc != nil {
+		t.Fatalf("closed Page WindowProxy still exposed its Document: doc=%v err=%v", doc, accessErr)
 	}
 }
 
