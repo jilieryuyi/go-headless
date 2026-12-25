@@ -18662,6 +18662,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend the existing Page.Close stale-observer regression to capture both main and child Document structural callbacks before shutdown.
 - [x] Assert Page.Close clears both observer slots, then invoke both previously captured callbacks after shutdown and verify the detached Frame tree remains empty.
-- [ ] Run the focused Page.Close observer regression and `go test ./... -json -timeout=300s` after extending this regression; record user-reported results and ignore CI.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after extending the Page.Close regression to cover both captured main- and child-Document callbacks. Record this as user-reported validation; ignore CI.
 
-**Progress:** 65%. Main/child stale callback coverage is committed; validation of the expanded regression remains pending.
+**Progress:** 100%. Main/child observer slots are verified cleared at shutdown, and previously captured callbacks are verified harmless; the user reports the full suite passed after the expanded regression.
+
+
+## Stage 3145 — Verify main Document observer retirement on navigation replacement
+
+- [x] Extend the existing main-Document mutation-drainer replacement regression to capture the committed Document's structural observer before navigation.
+- [x] After navigation, assert the retired Document's observer slot is cleared, invoke the previously captured callback, and verify the replacement Document remains committed.
+- [ ] Run the focused `TestPageMutationDrainerDiscardsReplacedDocument` regression and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+
+**Progress:** 65%. The existing main-Document replacement regression now covers observer teardown and stale captured callbacks; validation of this extension remains pending.
