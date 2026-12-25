@@ -19962,8 +19962,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add concurrent Page.ResourceErrors, main Frame delegation, and child Frame.ResourceErrors reads while Page.Close executes.
 - [x] Synchronize worker readiness and verify retained error snapshots after close and child-frame detachment.
-- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with concurrent resource-error accessor reads during Page.Close. CI is ignored.
 
-**Status:** IMPLEMENTED; VERIFICATION PENDING. Commits: `dbc15d8`, `08a8066`. The regression uses a minimal Page/Frame tree with committed error snapshots, forces each worker through all three accessor paths before shutdown, and continues reading until Close returns. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). The user confirmed the full local test suite passes with the synchronized Page/main Frame/child Frame resource-error shutdown regression test; no CI result was used.
 
 **Acceptance:** Concurrent resource-error reads do not lose committed Page or Frame snapshots during shutdown; the child is detached and both retained error collections remain accessible afterward.
