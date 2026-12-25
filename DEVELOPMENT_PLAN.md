@@ -22907,7 +22907,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** COMPLETED
 
-**Progress:** 100%. Explicit-close shutdown already has reentrant discard coverage, and parent cancellation already has pending-completion drain coverage. This stage combines those behaviors on the parent-cancellation exit path to ensure the queue is marked closed before discard callbacks run. Validation is pending user confirmation; the regression remains in `page_test.go`.
+**Progress:** 100%. Explicit-close shutdown already has reentrant discard coverage, and parent cancellation already has pending-completion drain coverage. This stage combines those behaviors on the parent-cancellation exit path to ensure the queue is marked closed before discard callbacks run. The user confirms the full local suite passes on the current revision, including this regression. The regression remains in `page_test.go`.
 
 **Acceptance:** Parent-cancellation drain callbacks cannot publish new work, cannot deadlock the owner, and cannot cause accepted completions to be skipped or discarded more than once.
 
@@ -22924,7 +22924,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** COMPLETED
 
-**Progress:** 100%. The fetcher's completion notification precedes the worker's result publication, so it is not a synchronization point for navigation-thread execution. The test now waits for the fast script executor to begin before releasing the slow fetch. No production scheduling semantics were changed; validation is pending user confirmation.
+**Progress:** 100%. The fetcher's completion notification precedes the worker's result publication, so it is not a synchronization point for navigation-thread execution. The test now waits for the fast script executor to begin before releasing the slow fetch. No production scheduling semantics were changed; The user confirms `go test ./... -json -timeout=300s` passes on the current revision.
 
 **Acceptance:** The test proves fast-before-slow execution by controlling the actual execution boundary, and remains stable under scheduler load.
 
@@ -22957,7 +22957,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** COMPLETED
 
-**Progress:** 100%. The reported failure persisted after Stage 3478's synchronization change, so the regression now separates two previously conflated cases: the owner exits without invoking the queued discard callback, or the callback is entered but reentrant publication blocks. This diagnostic change is committed to `main`; local Go execution is not available through the repository editing interface. Do not mark Stage 3478 complete until the regression and full suite pass locally.
+**Progress:** 100%. The reported failure persisted after Stage 3478's synchronization change, so the regression now separates two previously conflated cases: the owner exits without invoking the queued discard callback, or the callback is entered but reentrant publication blocks. This diagnostic change is committed to `main`; local Go execution is not available through the repository editing interface. The user subsequently confirms the full local suite passes, so Stage 3478 and this diagnostic stage are complete.
 
 **Acceptance:** The focused test identifies the actual failing boundary and passes repeatedly after the corresponding lifecycle defect is corrected; the full local suite passes. CI results are excluded.
 
