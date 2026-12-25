@@ -18343,6 +18343,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited the distinction between synthetic Frame nodes created by the internal tree helper and iframe-backed Frames created by document reconciliation.
 - [x] Confirmed that the URL contract is intentionally different: a synthetic child without an owner element has no committed URL and reports an empty string, while a real iframe-backed child exposes its initial `about:blank` browsing-context URL.
 - [x] Extended the existing `TestPageFrameTreeTracksCommittedIframeElements` in `page_test.go` to assert that iframe-backed children retain both their initial `about:blank` URL and a non-nil initial Document. No new test file.
-- [ ] Run the focused frame-tree tests and `go test ./... -json -timeout=300s` locally after this regression-test addition. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after this regression-test addition. Ignore all CI results.
 
-**Progress:** 80%. The compatibility distinction is now covered by an explicit regression assertion; local verification of the new test remains pending.
+**Progress:** 100%. The iframe-backed initial `about:blank` URL and isolated initial Document contract are covered; the user confirms the complete local suite passes.
+
+
+## Stage 3117 — Preserve stable main Frame identity across Page.Close
+
+- [x] Audited the distinction between Page shutdown and Frame detachment. The main Frame is a stable Page-owned handle and is never detached; Page.Close invalidates its browsing context and WindowProxy access without changing its identity.
+- [x] Found that `Frame.IsDetached()` checked the closed-Page guard before checking main-frame identity, so it incorrectly reported the stable main Frame as detached after Page.Close, contrary to its API comment and `IsMainFrame()` identity contract.
+- [x] Updated `Frame.IsDetached()` to recognize the stable main Frame before checking child-frame attachment or Page shutdown. Child Frames still report detached after Page.Close.
+- [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` in `page_test.go` to assert the main Frame remains non-detached after shutdown, while its saved WindowProxy is closed and new proxy lookup is rejected. No new test file.
+- [ ] Run the focused Page.Close / Frame lifecycle tests and `go test ./... -json -timeout=300s` locally after this change. Ignore all CI results.
+
+**Progress:** 80%. The identity/liveness inconsistency is corrected and covered by a regression assertion; local validation of this new production change is pending.
