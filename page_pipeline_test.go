@@ -16473,10 +16473,11 @@ func TestCloneCertificateSnapshotPreservesScalarMetadata(t *testing.T) {
 
 
 func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
+	ecdsaX, ecdsaY := elliptic.P256().ScalarBaseMult([]byte{1})
 	ecdsaKey := &ecdsa.PublicKey{
 		Curve: elliptic.P256(),
-		X: big.NewInt(11),
-		Y: big.NewInt(22),
+		X: ecdsaX,
+		Y: ecdsaY,
 	}
 	ed25519Key := ed25519.PublicKey([]byte{1, 2, 3, 4, 5})
 	rsaKey := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
@@ -16509,9 +16510,10 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 				if !ok || got == source || got.X == source.X || got.Y == source.Y {
 					t.Fatalf("ECDSA key was not detached: %#v", cloned.PublicKey)
 				}
+				wantX, wantY := new(big.Int).Set(source.X), new(big.Int).Set(source.Y)
 				source.X.SetInt64(99)
 				source.Y.SetInt64(100)
-				if got.X.Int64() != 11 || got.Y.Int64() != 22 {
+				if got.X.Cmp(wantX) != 0 || got.Y.Cmp(wantY) != 0 {
 					t.Fatalf("cloned ECDSA key changed after source mutation: %#v", got)
 				}
 			case ed25519.PublicKey:
