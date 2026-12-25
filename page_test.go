@@ -18763,12 +18763,14 @@ func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
 		const parent = document.getElementById("parent");
 		const target = document.getElementById("target");
 		const log = [];
-		for (const [name, object] of [
-			["window", window], ["document", document], ["parent", parent], ["target", target]
-		]) {
-			object.addEventListener("probe", () => log.push(name + ":capture"), true);
-			object.addEventListener("probe", () => log.push(name + ":bubble"));
-		}
+		window.addEventListener("probe", () => log.push("window:capture"), true);
+		document.addEventListener("probe", () => log.push("document:capture"), true);
+		parent.addEventListener("probe", () => log.push("parent:capture"), true);
+		target.addEventListener("probe", () => log.push("target:capture"), true);
+		target.addEventListener("probe", () => log.push("target:bubble"));
+		parent.addEventListener("probe", () => log.push("parent:bubble"));
+		document.addEventListener("probe", () => log.push("document:bubble"));
+		window.addEventListener("probe", () => log.push("window:bubble"));
 		const event = new Event("probe", { bubbles: true, cancelable: true });
 		const accepted = target.dispatchEvent(event);
 		log.push("accepted:" + accepted);
