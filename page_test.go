@@ -22797,6 +22797,86 @@ func TestPageCloseCancelsChildFrameParserBlockingScriptRequest(t *testing.T) {
 	}
 }
 
+
+func TestPageCloseCancelsNestedFrameParserBlockingScriptRequest(t *testing.T) {
+	scriptStarted := make(chan struct{})
+	scriptCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+		case "/grandchild-candidate":
+			_, _ = io.WriteString(w, "<html><body><script src='/blocked-grandchild.js'></script></body></html>")
+		case "/blocked-grandchild.js":
+			close(scriptStarted)
+			<-r.Context().Done()
+			close(scriptCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child grandchild Frames = %d, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
+		t.Fatalf("stable grandchild Navigate: %v", err)
+	}
+	stableDocument, stableURL := grandchild.Document(), grandchild.URL()
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate")
+	}()
+	select {
+	case <-scriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not start its parser-blocking script request")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during grandchild parser-blocking script fetch: %v", err)
+	}
+	select {
+	case <-scriptCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel the grandchild parser-blocking script request")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after Page.Close canceled its parser-blocking script")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("grandchild navigation did not return after parser-blocking script cancellation")
+	}
+	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
+		t.Fatal("canceled parser-blocking script navigation replaced the committed grandchild snapshot")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil {
+		t.Fatal("Page.Close did not detach the grandchild Frame")
+	}
+}
+
 // Stage 2808: every in-flight child image request in a resource batch must
 // observe Page shutdown cancellation, not merely the first blocked request.
 func TestPageCloseCancelsAllInFlightChildImageRequests(t *testing.T) {
