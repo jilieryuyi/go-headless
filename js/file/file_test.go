@@ -106,14 +106,14 @@ func TestPositionTranslatesSourceMapColumns(t *testing.T) {
 			name:       "BMP character",
 			source:     "a界z",
 			offset:     4, // after the BMP character: generated UTF-16 column 2 (zero-based)
-			mappings:   "AAAA,CAAU,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
+			mappings:   "AAAA,EAAU,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
 			wantColumn: 11,
 		},
 		{
 			name:       "supplementary character",
 			source:     "a😀z",
 			offset:     5, // after the supplementary character: generated UTF-16 column 3 (zero-based)
-			mappings:   "AAAA,CAAU,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
+			mappings:   "AAAA,GAAU,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
 			wantColumn: 11,
 		},
 	}
