@@ -1579,3 +1579,75 @@ func TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleSta
 		t.Fatal("reentrant close retained rejection callbacks")
 	}
 }
+
+
+// Stage 3362: EventLoop shutdown is idempotent after the Runtime wake channel
+// has been initialized and must keep rejecting notifications on that channel.
+func TestBrowserEventLoopCloseIsIdempotentAfterRuntimeWakeInitialization(t *testing.T) {
+	loop := &browserEventLoop{
+		tasks: []func(context.Context) error{
+			func(context.Context) error { t.Fatal("closed task was executed"); return nil },
+		},
+		microtasks: []func(context.Context) error{
+			func(context.Context) error { t.Fatal("closed microtask was executed"); return nil },
+		},
+		runRuntimeJobs: func() { t.Fatal("closed Runtime jobs were executed") },
+		pendingPromiseRejections: make(map[*js.Promise]js.Value),
+		pendingPromiseRejectionOrder: make([]*js.Promise, 0, 1),
+		pendingHandledPromiseRejections: make([]browserPromiseRejection, 0, 1),
+		reportedPromiseRejections: make(map[*js.Promise]js.Value),
+		handledPromiseSet: make(map[*js.Promise]struct{}),
+		unhandledPromiseRejections: make([]browserPromiseRejection, 0, 1),
+		handledPromiseRejections: make([]browserPromiseRejection, 0, 1),
+		dispatchPromiseRejection: func(string, browserPromiseRejection) bool {
+			t.Fatal("closed rejection callback was invoked")
+			return false
+		},
+		reportUnhandledPromiseRejection: func(browserPromiseRejection) {
+			t.Fatal("closed fallback callback was invoked")
+		},
+	}
+
+	loop.notifyRuntimeJobs()
+	if loop.wake == nil {
+		t.Fatal("Runtime notification did not initialize the wake channel")
+	}
+	wake := loop.wake
+
+	loop.close()
+	loop.close()
+	loop.notifyRuntimeJobs()
+
+	if !loop.closed {
+		t.Fatal("event loop did not remain closed after repeated shutdown")
+	}
+	if loop.wake != wake {
+		t.Fatal("repeated close replaced the Runtime wake channel")
+	}
+	if loop.tasks != nil || loop.microtasks != nil || loop.runRuntimeJobs != nil ||
+		loop.pendingPromiseRejections != nil || loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil || loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil || loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil || loop.dispatchPromiseRejection != nil ||
+		loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("repeated close retained EventLoop work or Promise lifecycle state")
+	}
+
+	// A possibly buffered pre-close notification may be consumed first; the
+	// next receive must observe the permanently closed channel.
+	select {
+	case _, open := <-wake:
+		if !open {
+			return
+		}
+	default:
+	}
+	select {
+	case _, open := <-wake:
+		if open {
+			t.Fatal("Runtime wake channel remained open after repeated close")
+		}
+	default:
+		t.Fatal("Runtime wake channel was not closed after repeated close")
+	}
+}
