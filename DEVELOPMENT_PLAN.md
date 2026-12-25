@@ -23532,12 +23532,13 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 ## Stage 3514 — Preserve DOMContentLoaded microtask checkpoint before late async scripts
 
 - [x] Extend the existing `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` in `page_pipeline_test.go`; do not create a new test file.
-- [x] Queue a Promise microtask from the DOMContentLoaded listener and assert it runs after the event listener but before remaining async scripts.
-- [ ] Run the focused lifecycle regression repeatedly and confirm the event/microtask/async ordering.
+- [x] Queue a Promise microtask from the DOMContentLoaded listener in the concurrent-fetch regression and assert it runs before remaining async scripts.
+- [x] Extend the existing sequential async fallback regression to assert the DOMContentLoaded listener's Promise microtask runs before the sequential async script.
+- [ ] Run both focused lifecycle regressions repeatedly and confirm the event/microtask/async ordering.
 - [ ] Run `go test ./... -json -timeout=300s` after this test change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Commit `fdfdaed` adds the Promise-microtask assertion to the existing deterministic async-script lifecycle regression. This checks that dispatching DOMContentLoaded does not merely precede late async scripts: the event's microtask checkpoint must also complete before the next async script task is applied. The change has not yet been locally executed; no test result is inferred from the previous full-suite pass.
+**Progress:** 65%. Commit `fdfdaed` adds the Promise-microtask assertion to the deterministic concurrent async-script lifecycle regression. Commit `e8f14bb` adds the same ordering guarantee to the existing sequential async fallback regression. Together, the tests check that DOMContentLoaded listener microtasks complete before late async script execution regardless of whether the fetcher supports concurrent requests. Neither new assertion has yet been locally executed; no test result is inferred from earlier full-suite passes.
 
-**Acceptance:** The observed order must be `inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|fast|slow`; the focused repeated test and full local Go suite must pass. CI results are excluded.
+**Acceptance:** The concurrent path must observe `inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|fast|slow`, and the sequential fallback must observe `deferred|DOMContentLoaded|DOMContentLoaded-microtask|async`. Both focused regressions and the full local Go suite must pass. CI results are excluded.
