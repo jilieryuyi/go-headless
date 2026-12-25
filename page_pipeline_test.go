@@ -20180,16 +20180,21 @@ func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *
 }
 
 
-type zeroProgressResourceReader struct{}
+type zeroProgressResourceBody struct { closeCalls int }
 
-func (zeroProgressResourceReader) Read([]byte) (int, error) { return 0, nil }
+func (*zeroProgressResourceBody) Read([]byte) (int, error) { return 0, nil }
+
+func (body *zeroProgressResourceBody) Close() error {
+	body.closeCalls++
+	return nil
+}
 
 func TestHTTPResourceLoaderStopsOnZeroProgressResponseBody(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/zero-progress")
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := &closeTrackingResourceBody{Reader: zeroProgressResourceReader{}}
+	body := &zeroProgressResourceBody{}
 	loader := &HTTPResourceLoader{Client: &http.Client{
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
