@@ -16887,11 +16887,11 @@ func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generate certificate key: %v", err)
 	}
-	permittedIP, permittedNetwork, err := net.ParseCIDR("192.0.2.0/24")
+	_, permittedNetwork, err := net.ParseCIDR("192.0.2.0/24")
 	if err != nil {
 		t.Fatalf("parse permitted IP range: %v", err)
 	}
-	excludedIP, excludedNetwork, err := net.ParseCIDR("198.51.100.0/24")
+	_, excludedNetwork, err := net.ParseCIDR("198.51.100.0/24")
 	if err != nil {
 		t.Fatalf("parse excluded IP range: %v", err)
 	}
@@ -16923,8 +16923,6 @@ func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
 		PermittedIPRanges:   []*net.IPNet{permittedNetwork},
 		ExcludedIPRanges:    []*net.IPNet{excludedNetwork},
 	}
-	_ = permittedIP
-	_ = excludedIP
 	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
 	if err != nil {
 		t.Fatalf("create constrained certificate DER: %v", err)
