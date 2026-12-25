@@ -341,21 +341,41 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 			state := *source.Response.TLS
 			state.PeerCertificates = append(source.Response.TLS.PeerCertificates[:0:0], source.Response.TLS.PeerCertificates...)
 			for i, certificate := range state.PeerCertificates {
-				state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
-			}
-			state.VerifiedChains = make([][]*x509.Certificate, len(source.Response.TLS.VerifiedChains))
-			for i, chain := range source.Response.TLS.VerifiedChains {
-				state.VerifiedChains[i] = make([]*x509.Certificate, len(chain))
-				for j, certificate := range chain {
-					state.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate)
+				if certificate != nil {
+					state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
 				}
 			}
-			state.SignedCertificateTimestamps = make([][]byte, len(source.Response.TLS.SignedCertificateTimestamps))
-			for i, timestamp := range source.Response.TLS.SignedCertificateTimestamps {
-				state.SignedCertificateTimestamps[i] = append([]byte(nil), timestamp...)
+			if source.Response.TLS.VerifiedChains != nil {
+				state.VerifiedChains = make([][]*x509.Certificate, len(source.Response.TLS.VerifiedChains))
+				for i, chain := range source.Response.TLS.VerifiedChains {
+					if chain == nil {
+						continue
+					}
+					clonedChain := make([]*x509.Certificate, len(chain))
+					for j, certificate := range chain {
+						if certificate != nil {
+							clonedChain[j] = cloneCertificateSnapshot(certificate)
+						}
+					}
+					state.VerifiedChains[i] = clonedChain
+				}
 			}
-			state.OCSPResponse = append([]byte(nil), source.Response.TLS.OCSPResponse...)
-			state.TLSUnique = append([]byte(nil), source.Response.TLS.TLSUnique...)
+			if source.Response.TLS.SignedCertificateTimestamps != nil {
+				state.SignedCertificateTimestamps = make([][]byte, len(source.Response.TLS.SignedCertificateTimestamps))
+				for i, timestamp := range source.Response.TLS.SignedCertificateTimestamps {
+					if timestamp != nil {
+						clonedTimestamp := make([]byte, len(timestamp))
+						copy(clonedTimestamp, timestamp)
+						state.SignedCertificateTimestamps[i] = clonedTimestamp
+					}
+				}
+			}
+			if source.Response.TLS.OCSPResponse != nil {
+				state.OCSPResponse = append(make([]byte, 0, len(source.Response.TLS.OCSPResponse)), source.Response.TLS.OCSPResponse...)
+			}
+			if source.Response.TLS.TLSUnique != nil {
+				state.TLSUnique = append(make([]byte, 0, len(source.Response.TLS.TLSUnique)), source.Response.TLS.TLSUnique...)
+			}
 			response.TLS = &state
 		}
 		cloned.Response = &response
