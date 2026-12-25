@@ -32555,7 +32555,7 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
 		case "/page":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe><img src="/invalid-image.png"><p>document</p></body></html>`)
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/invalid-image.png"><p>document</p></body></html>`)
 		case "/child":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/invalid-image.png"><p>document</p></body></html>`)
@@ -32578,10 +32578,6 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
-		t.Fatalf("parent navigation: %v", err)
-	}
-
 	assertDecodeFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
 		t.Helper()
 		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
@@ -32608,6 +32604,13 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	}
 	assertDecodeFailure("Page", "/page", page.Resources(), page.ResourceErrors())
 
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create child iframe: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
+	}
 	children := page.MainFrame().Children()
 	if len(children) != 1 {
 		t.Fatalf("parent child Frame count = %d, want 1", len(children))
@@ -32631,7 +32634,7 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
 		case "/page-error":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe><img src="/unavailable-image.png"><p>document</p></body></html>`)
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/unavailable-image.png"><p>document</p></body></html>`)
 		case "/child-error":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/unavailable-image.png"><p>document</p></body></html>`)
@@ -32653,10 +32656,6 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
-		t.Fatalf("parent navigation: %v", err)
-	}
-
 	assertStatusFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
 		t.Helper()
 		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
@@ -32683,6 +32682,13 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 	}
 	assertStatusFailure("Page", "/page-error", page.Resources(), page.ResourceErrors())
 
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create child iframe: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
+	}
 	children := page.MainFrame().Children()
 	if len(children) != 1 {
 		t.Fatalf("parent child Frame count = %d, want 1", len(children))
