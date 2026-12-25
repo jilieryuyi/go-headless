@@ -32124,7 +32124,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 
 	// Reinserting the same iframe element creates a new browsing context.
 	// Its resource-error state must start independently rather than inheriting
-	// the retired Frame\x27s last committed errors.
+	// the retired Frame's last committed errors.
 	if err := page.Document().QuerySelector("body").AppendChild(child.Element()); err != nil {
 		t.Fatalf("reinsert iframe: %v", err)
 	}
