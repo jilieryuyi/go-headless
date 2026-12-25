@@ -1294,10 +1294,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if !attached {
 		return errors.New("goheadless: frame detached before navigation commit")
 	}
-	// Child Documents follow the same post-parse lifecycle boundary as the
-	// top-level Page: become interactive, dispatch DOMContentLoaded, then
-	// transition to complete and dispatch window load. Without these steps
-	// the child DOM facade remains permanently at readyState="loading".
+	// The child scheduler dispatched DOMContentLoaded after its defer queue and
+	// before waiting for async scripts. Once committed, transition the active
+	// child Document to complete and dispatch window load.
 	frameIsActive := func() bool {
 		// Page.closed is owned by navigation.mu. Use the shared lock helper
 		// so lifecycle checks linearize with Close before inspecting Frame
@@ -1331,9 +1330,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	return nil
 }
 
-// executeChildFrameParserScripts runs parser-blocking classic scripts against a
-// candidate child document after its stylesheets and imports have been prepared.
-// It owns scheduling and fetch/error policy, while navigation owns commit/retirement.
+// executeChildFrameParserScripts runs classic scripts against a candidate child
+// document after its stylesheets and imports have been prepared. It owns
+// parser-blocking, async/defer scheduling and fetch/error policy, while
+// navigation owns commit and Frame retirement.
 func executeChildFrameParserScripts(
 	ctx context.Context,
 	page *Page,
