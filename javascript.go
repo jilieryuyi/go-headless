@@ -290,29 +290,26 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	pendingOrder := l.pendingPromiseRejectionOrder
 	l.pendingPromiseRejectionOrder = nil
 	var handledQueue []browserPromiseRejection
-	pendingIndex, handledIndex := -1, -1
+	pendingRemaining := pendingOrder
+	var handledRemaining []browserPromiseRejection
 	defer func() {
 		l.flushingPromiseRejections = false
 		if recovered := recover(); recovered != nil {
-			// A host callback may panic while dispatching an event. The current
-			// notification has already transitioned; restore only later entries
-			// ahead of notifications queued reentrantly during the callback.
+			// The current notification is consumed before invoking host code.
+			// Copy the unprocessed tail so clearing the detached batch below
+			// cannot erase the restored queue through a shared backing array.
 			if !l.closed {
-				remaining := pendingOrder[pendingIndex+1:]
-				if len(remaining) > 0 {
-					restored := make([]*headlessjs.Promise, 0, len(remaining)+len(l.pendingPromiseRejectionOrder))
-					restored = append(restored, remaining...)
+				if len(pendingRemaining) > 0 {
+					restored := make([]*headlessjs.Promise, 0, len(pendingRemaining)+len(l.pendingPromiseRejectionOrder))
+					restored = append(restored, pendingRemaining...)
 					restored = append(restored, l.pendingPromiseRejectionOrder...)
 					l.pendingPromiseRejectionOrder = restored
 				}
-				if handledQueue != nil {
-					handledRemaining := handledQueue[handledIndex+1:]
-					if len(handledRemaining) > 0 {
-						restored := make([]browserPromiseRejection, 0, len(handledRemaining)+len(l.pendingHandledPromiseRejections))
-						restored = append(restored, handledRemaining...)
-						restored = append(restored, l.pendingHandledPromiseRejections...)
-						l.pendingHandledPromiseRejections = restored
-					}
+				if len(handledRemaining) > 0 {
+					restored := make([]browserPromiseRejection, 0, len(handledRemaining)+len(l.pendingHandledPromiseRejections))
+					restored = append(restored, handledRemaining...)
+					restored = append(restored, l.pendingHandledPromiseRejections...)
+					l.pendingHandledPromiseRejections = restored
 				}
 			}
 			for i := range pendingOrder {
@@ -326,15 +323,16 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	}()
 	// Preserve tracker notification order. A map alone would make the
 	// observable unhandledrejection event order nondeterministic.
-	for pendingIndex = range pendingOrder {
-		promise := pendingOrder[pendingIndex]
+	for len(pendingRemaining) > 0 {
+		promise := pendingRemaining[0]
+		pendingRemaining = pendingRemaining[1:]
 		// Dispatch can synchronously retire this Runtime. Do not repopulate
 		// diagnostics or dispatch further notifications after close cleared
 		// the event loop's retained state. This queue is detached from the
 		// EventLoop, so clear its backing array explicitly on early shutdown.
 		if l.closed {
-			for j := range pendingOrder {
-				pendingOrder[j] = nil
+			for j := range pendingRemaining {
+				pendingRemaining[j] = nil
 			}
 			return
 		}
@@ -365,8 +363,8 @@ func (l *browserEventLoop) flushPromiseRejections() {
 				l.reportUnhandledPromiseRejection(rejection)
 			}
 			if l.closed {
-				for j := range pendingOrder {
-					pendingOrder[j] = nil
+				for j := range pendingRemaining {
+					pendingRemaining[j] = nil
 				}
 				return
 			}
@@ -380,11 +378,13 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// Promise internals are still processing the handler attachment.
 	handledQueue = l.pendingHandledPromiseRejections
 	l.pendingHandledPromiseRejections = nil
-	for handledIndex = range handledQueue {
-		rejection := handledQueue[handledIndex]
+	handledRemaining = handledQueue
+	for len(handledRemaining) > 0 {
+		rejection := handledRemaining[0]
+		handledRemaining = handledRemaining[1:]
 		if l.closed {
-			for i := range handledQueue {
-				handledQueue[i] = browserPromiseRejection{}
+			for i := range handledRemaining {
+				handledRemaining[i] = browserPromiseRejection{}
 			}
 			return
 		}
@@ -392,16 +392,14 @@ func (l *browserEventLoop) flushPromiseRejections() {
 			l.dispatchPromiseRejection("rejectionhandled", rejection)
 		}
 		if l.closed {
-			for i := range handledQueue {
-				handledQueue[i] = browserPromiseRejection{}
+			for i := range handledRemaining {
+				handledRemaining[i] = browserPromiseRejection{}
 			}
 			return
 		}
 	}
 }
 
-// runNextTask executes one task and then its microtask checkpoint. Tasks queued
-// by a task or microtask remain for the next turn, preserving FIFO task order.
 func (l *browserEventLoop) runNextTask(ctx context.Context) (bool, error) {
 	if l == nil { return false, fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return false, fmt.Errorf("goheadless: nil browser event-loop context") }
