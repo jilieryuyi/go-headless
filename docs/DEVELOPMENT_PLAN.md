@@ -535,3 +535,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** `e06e266` (parser and media metadata), `ba5f70e` (layout viewport integration), `0582a59` and `cacd183` (layout/cascade regressions), `9950428` (API documentation), `7c5b10f` (nested media-type intersection), `8a7691f` (nested media-type regression).
 
 **Validation:** The user reports the complete local Go suite passing after the Stage 3610 implementation. Stage 3610 is accepted. No CI result was consulted.
+
+## Stage 3611 — Add declaration-based CSS @supports blocks
+
+- [x] Extend the CSS rule model with inherited feature-support conditions without changing the public stylesheet processor interface.
+- [x] Parse nested `@supports` blocks alongside existing nested `@media` blocks and preserve source order and namespace bindings.
+- [x] Evaluate declaration conditions against the explicitly modeled CSS property surface.
+- [x] Support negated declaration conditions and nested condition conjunction by nested blocks.
+- [x] Fail closed for unknown properties, invalid values, malformed conditions, and unsupported boolean-expression syntax.
+- [x] Filter unsupported rules before cascade computation.
+- [x] Add regressions in the existing `css_test.go` for matching, nested, negated, unknown-property, invalid-value, and unsupported boolean conditions.
+- [ ] Run focused CSS @supports tests and the complete local Go suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Scope:** This increment deliberately supports declaration conditions and `not` only. Nested `@supports` blocks compose as conjunctions. Inline `and`/`or` boolean expressions and `selector()` conditions fail closed rather than being partially interpreted; they remain explicit follow-up work. The supported-property allowlist prevents arbitrary unknown declarations from being treated as supported.
+
+**Implementation:** `css.go` now carries inherited `@supports` conditions on each parsed CSS rule, recursively parses nested blocks, and filters rules before cascade application. The existing `StylesheetProcessor` interface is unchanged. Regression coverage remains in `css_test.go`.
+
+**Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression).
+
+**Validation boundary:** No local Go tests were run in this editing environment. Stage 3611 remains open until focused tests and the full suite pass on the updated `main` checkout. Do not use CI results as validation.
