@@ -39753,8 +39753,7 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessor
 	}
 	stableDocument := child.Document()
 	stableURL := child.URL()
-	processorPage := page
-	processorPage.pipeline.stylesheetProcessor = processor
+	page.pipeline.stylesheetProcessor = processor
 
 	candidateResult := make(chan error, 1)
 	go func() {
