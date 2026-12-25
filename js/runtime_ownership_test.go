@@ -225,6 +225,57 @@ func TestRuntimeEnqueueJobSharesPromiseFIFOQueue(t *testing.T) {
 
 
 
+// TestRuntimeAsyncJobsConcurrentDrainAndEnqueue verifies the owner can drain
+// async jobs while host goroutines continue to enqueue additional completions.
+func TestRuntimeAsyncJobsConcurrentDrainAndEnqueue(t *testing.T) {
+	runtime := New()
+	runtime.SetJobQueueNotifier(func() {})
+
+	const producers = 8
+	const jobsPerProducer = 500
+	var jobsRun atomic.Int64
+	var producersDone sync.WaitGroup
+	producersDone.Add(producers)
+
+	drainDone := make(chan struct{})
+	go func() {
+		defer close(drainDone)
+		for {
+			runtime.RunJobs()
+			done := make(chan struct{})
+			go func() {
+				producersDone.Wait()
+				close(done)
+			}()
+			select {
+			case <-done:
+				runtime.RunJobs()
+				return
+			default:
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}()
+
+	for worker := 0; worker < producers; worker++ {
+		go func() {
+			defer producersDone.Done()
+			for i := 0; i < jobsPerProducer; i++ {
+				runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+			}
+		}()
+	}
+
+	select {
+	case <-drainDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("concurrent async enqueue and drain did not finish")
+	}
+	if got, want := jobsRun.Load(), int64(producers*jobsPerProducer); got != want {
+		t.Fatalf("executed async jobs = %d, want %d", got, want)
+	}
+}
+
 // TestRuntimeJobQueueNotifierCanDetachItself verifies notifier callbacks run
 // outside asyncJobsMu and can safely unregister themselves.
 func TestRuntimeJobQueueNotifierCanDetachItself(t *testing.T) {
