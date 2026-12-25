@@ -20026,3 +20026,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed `go test ./... -json -timeout=300s` passes after the final fixture correction. The regression exercises the actual Page navigation/resource-fetch path with a custom fetcher error; the fixture serves the document request and returns the sentinel only for image requests. It verifies stable wrapper identity across repeated accessor calls, `errors.Is` compatibility, the exact wrapped cause via `errors.Unwrap`, and isolation from caller edits to the returned slice. No CI result was used.
 
 **Acceptance:** The documented resource-error snapshot contract matches the concrete error values actually retained by Page and Frame; any demonstrated mutable diagnostic state has regression coverage and a justified ownership policy.
+---
+
+## Stage 3254 — Preserve resource-error discovery order under concurrent fetch completion
+
+- [x] Confirm the batch fetcher stores results by request index and the Page pipeline publishes resource errors by iterating those indexed results.
+- [x] Add an integration regression with two failing image requests whose completion order is deliberately reversed using channel barriers.
+- [ ] Run the focused ordering regression and full `go test ./... -json -timeout=300s`; record the user's actual result. Ignore CI.
+
+**Status:** IN PROGRESS (67%). The new test releases the later-discovered image request first, then the earlier request, and verifies `Page.ResourceErrors()` remains in discovery order while preserving each original cause through `errors.Is`. The production batch implementation already indexes results by request position; this stage locks that diagnostic-order contract at the Page integration boundary.
+
+**Acceptance:** Concurrent completion timing cannot reorder committed Page resource diagnostics; their order remains the resource discovery/request order.
