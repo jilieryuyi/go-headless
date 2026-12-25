@@ -31534,3 +31534,85 @@ func TestPageAndDetachedFrameResourcesReturnDefensiveSliceSnapshots(t *testing.T
 		t.Fatal("mutating a detached Frame.Resources slice changed its retained resource collection")
 	}
 }
+
+// Stage 3246: resource collection accessors remain safe while Page.Close detaches Frames.
+func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, "<!doctype html><html><body><iframe></iframe></body></html>")
+			return
+		}
+		_, _ = io.WriteString(w, "<!doctype html><html><body>child resource snapshot</body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent has %d child Frames, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	if len(page.Resources()) == 0 || len(child.Resources()) == 0 {
+		t.Fatal("expected committed resources before concurrent access")
+	}
+
+	start := make(chan struct{})
+	stop := make(chan struct{})
+	errs := make(chan error, 4)
+	var wg sync.WaitGroup
+	for worker := 0; worker < cap(errs); worker++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				mainResources := page.Resources()
+				frameResources := child.Resources()
+				if len(mainResources) == 0 || len(frameResources) == 0 {
+					errs <- errors.New("resource accessor lost a committed snapshot during Page.Close")
+					return
+				}
+				// Mutating accessor-owned slices must remain local even under
+				// concurrent shutdown and recursive Frame detachment.
+				mainResources[0] = nil
+				frameResources[0] = nil
+			}
+		}()
+	}
+	close(start)
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	close(stop)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+	if len(page.Resources()) == 0 || len(child.Resources()) == 0 {
+		t.Fatal("Page.Close discarded a committed Page or detached-Frame resource snapshot")
+	}
+}
