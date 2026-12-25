@@ -106,6 +106,8 @@ func (r *cancelOnEOFReadCloser) Read(p []byte) (int, error) {
 	return n, err
 }
 
+func (r *cancelOnEOFReadCloser) Close() error { return nil }
+
 type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
 
 func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
