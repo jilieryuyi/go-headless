@@ -21322,3 +21322,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. Commit `530fb9d` corrects the test's lifecycle expectation without changing production code. The remaining reported record is intentional: the callback handles the two other Promises, not the Promise whose unhandled event is being dispatched. The regression and full suite still require a fresh local run; no test pass is claimed.
 
 **Acceptance:** The test verifies FIFO phase ordering, exactly two handled transitions, and retention of only the still-unhandled current Promise; focused repeated and full-suite local tests pass.
+
+
+## Stage 3352 — Preserve mixed reentrant handled-transition order
+
+- [x] Add `TestBrowserEventLoopPreservesMixedHandledTransitionsDuringUnhandledDispatch` to the existing `javascript_test.go`.
+- [x] During one `unhandledrejection` callback, handle another previously reported Promise first and the currently dispatched Promise second.
+- [x] Verify the event phases remain `unhandledrejection` followed by two `rejectionhandled` events.
+- [x] Verify handled notification history and dispatch order follow the exact tracker transition order (other Promise, then current Promise).
+- [x] Verify both reported records are removed and a subsequent flush does not duplicate events.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+
+**Progress:** 80%. Commit `aec73aa` adds the mixed-transition regression beside the existing Promise lifecycle tests. This closes a cross-case coverage gap between the separate current-Promise and previously-reported-Promise reentrancy tests. Production code is unchanged because the existing queueing implementation already expresses the required order. Local execution remains required; no test pass is claimed.
+
+**Acceptance:** Mixed handled transitions created during unhandled dispatch are delivered after the unhandled batch, exactly once, in tracker order, and leave no stale reported or pending handled records.
