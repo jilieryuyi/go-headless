@@ -2172,6 +2172,58 @@ func TestBrowserEventLoopTaskCancellationPreservesPendingWork(t *testing.T) {
 	}
 }
 
+// Stage 3518: work enqueued by a task that then cancels its context must
+// remain available for a later event-loop turn.
+func TestBrowserEventLoopTaskCancellationPreservesReentrantWork(t *testing.T) {
+	loop := &browserEventLoop{}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var order []string
+
+	if err := loop.enqueueTask(func(context.Context) error {
+		order = append(order, "active-task")
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "reentrant-task")
+			return nil
+		}); err != nil {
+			return err
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "reentrant-microtask")
+			return nil
+		}); err != nil {
+			return err
+		}
+		cancel()
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue active task: %v", err)
+	}
+
+	run, err := loop.runNextTask(ctx)
+	if !run || err != context.Canceled {
+		t.Fatalf("canceled runNextTask = (%v, %v), want (true, context.Canceled)", run, err)
+	}
+	if len(loop.tasks) != 1 || len(loop.microtasks) != 1 {
+		t.Fatalf("queues after cancellation = tasks:%d microtasks:%d, want 1 and 1", len(loop.tasks), len(loop.microtasks))
+	}
+	if strings.Join(order, ",") != "active-task" {
+		t.Fatalf("callbacks before recovery = %v, want [active-task]", order)
+	}
+
+	run, err = loop.runNextTask(context.Background())
+	if !run || err != nil {
+		t.Fatalf("resumed runNextTask = (%v, %v), want (true, nil)", run, err)
+	}
+	want := []string{"active-task", "reentrant-task", "reentrant-microtask"}
+	if strings.Join(order, ",") != strings.Join(want, ",") {
+		t.Fatalf("callbacks after recovery = %v, want %v", order, want)
+	}
+	if len(loop.tasks) != 0 || len(loop.microtasks) != 0 {
+		t.Fatalf("queues after recovery = tasks:%d microtasks:%d, want both empty", len(loop.tasks), len(loop.microtasks))
+	}
+}
+
 // Stage 3369: a canceled context must prevent Runtime jobs from starting,
 // and cancellation during a microtask must preserve the unexecuted queue.
 func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing.T) {
