@@ -8003,6 +8003,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing ancestor/descendant cancellation tests: they cover blocked descendant resource fetches and committed Runtime retirement, but do not exercise detachment while the descendant candidate is inside parser-blocking script execution.
 - [x] Add `TestAncestorFrameReplacementCancelsDescendantParserScriptExecution` beside the existing child/ancestor Frame navigation tests in `page_test.go`; no new test file.
 - [x] Assert ancestor replacement cancels the in-flight descendant script executor, the descendant cannot commit its candidate Document, and the detached Frame retains neither a parser session nor a Runtime cancel handle.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user reports that the complete suite passed after the regression commit `e4e8635a92fdb89e8591c8344707956143656da7`. Ignore all CI results.
+
+**Progress:** 100%. The user confirms the complete local Go test suite passed with the new regression included. Validation is complete; all CI results remain excluded.
+
+## Stage 3005 — Preserve descendant parser-script execution when an ancestor candidate is canceled (2026-12-25)
+
+- [x] Review existing canceled-ancestor tests: they verify descendant fetches and committed Runtime ownership survive, but do not cover a descendant candidate paused inside parser-blocking script execution.
+- [x] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution` beside the existing child/ancestor navigation tests in `page_test.go`; no new test file.
+- [x] Cancel an in-flight ancestor candidate while the descendant parser script is blocked; verify the descendant remains attached, the ancestor's committed Document/URL remain unchanged, and releasing the script allows the descendant candidate Document/Runtime to commit.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 75%. The new regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
+**Progress:** 75%. The regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
