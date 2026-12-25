@@ -7141,7 +7141,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
 		last = node
 	}
-	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`)
 	appendNode(listenerScript)
 	inlineAsync := newScriptTextNode(`order.push("inline-async")`)
 	inlineAsync.Attr = []xhtml.Attribute{{Key: "async", Val: ""}}
@@ -7228,7 +7228,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read async lifecycle order: %v", err) }
-	wantLifecycle := "inline-async|deferred|DOMContentLoaded|fast|slow"
+	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|fast|slow"
 	if got := value.(string); got != wantLifecycle { t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle) }
 	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
 }
