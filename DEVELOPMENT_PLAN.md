@@ -8712,9 +8712,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Review the existing Page.Close nested Frame cancellation tests in `page_test.go`: direct nested stylesheet imports and image requests are covered, and redirected nested CSS background-image and parser-blocking script requests are covered.
 - [x] Identify the remaining redirect-specific gaps in this same cancellation matrix: a nested descendant stylesheet `@import` that has followed an HTTP redirect, and a nested descendant ordinary image request that has followed an HTTP redirect.
-- [ ] Add focused regressions for Page.Close during each blocked final endpoint; assert final-request cancellation, navigation cancellation, committed Document/URL preservation, prior Runtime retirement, and descendant Frame detachment as applicable.
-- [ ] Keep both regressions beside the existing Page.Close nested resource cancellation tests in `page_test.go`; do not create another test file.
-- [ ] Run the two focused tests repeatedly, then run `go test ./... -json -timeout=300s`; record only local results and ignore CI.
-- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` tree. This is a full-suite checkpoint only and does not validate the two not-yet-added redirect regressions or the Stage 3067 stress command.
+- [x] Add `TestPageCloseCancelsNestedFrameRedirectedStylesheetImport`, which blocks the redirected final `@import` endpoint and checks cancellation, navigation termination, committed snapshot preservation, descendant detachment, and committed Runtime retirement.
+- [x] Add `TestPageCloseCancelsNestedFrameRedirectedImageRequest` with the equivalent assertions for a redirected ordinary image request.
+- [x] Keep both regressions in the existing `page_test.go`; no additional test file was created. Re-read the committed file and verify each test appears exactly once and the file retains exactly one `package goheadless` declaration.
+- [ ] Run the two focused tests repeatedly, then run `go test ./... -json -timeout=300s` against this commit; record only local results and ignore CI.
+- [x] User reported `go test ./... -json -timeout=300s` passing before these two regressions were added. Treat that as a pre-change baseline only, not validation of the new tests or the Stage 3067 stress command.
 
-**Progress:** 15%. The coverage gap is confirmed by reviewing the existing Page.Close test inventory; implementation and focused validation remain open.
+**Progress:** 60%. Both missing redirect-specific regressions are committed; focused repeated execution and post-change full-suite validation remain open.
