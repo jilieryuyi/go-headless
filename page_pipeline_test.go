@@ -7216,10 +7216,15 @@ func TestRuntimeJobNotifierCloseWaitsForInFlightSignal(t *testing.T) {
 
 func TestBrowserEventLoopCloseUnblocksRuntimeWait(t *testing.T) {
 	loop := &browserEventLoop{}
+	started := make(chan struct{})
 	result := make(chan error, 1)
 	go func() {
+		close(started)
 		result <- loop.waitForRuntimeJobs(context.Background())
 	}()
+	<-started
+	// Give the waiter time to pass the closed-state check and block on wake.
+	time.Sleep(10 * time.Millisecond)
 
 	loop.close()
 	select {
@@ -7247,6 +7252,8 @@ func TestBrowserEventLoopCloseUnblocksMultipleRuntimeWaiters(t *testing.T) {
 	for range waiters {
 		<-started
 	}
+	// Let every goroutine enter the wake select before shutdown broadcasts.
+	time.Sleep(10 * time.Millisecond)
 	loop.close()
 
 	for range waiters {
