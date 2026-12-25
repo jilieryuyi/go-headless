@@ -23867,3 +23867,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 80%. The loader checks the accumulated response length before reserving budget for each read. The regression protects the boundary where an earlier chunk is accepted but a later chunk crosses the per-response limit: the rejected chunk must not be charged, the accepted bytes must remain charged, and the body must be closed. Production code is unchanged. The user reports the complete Go test suite passes on commit `f19cfcb`; the focused `-count=100` run remains outstanding. CI results are excluded.
 
 **Acceptance:** A response with chunks `1234` and `56`, fetched with a four-byte limit, must fail with `errResourceBudgetExceeded`, return no response, close the body, and leave both resource-class and navigation budgets at exactly four bytes. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+## Stage 3537 — Verify cleanup and zero accounting when the first response chunk is oversized
+
+- [x] Review the existing multi-chunk response-size regression and identify the missing first-read rejection boundary.
+- [x] Add a regression in the existing `page_pipeline_test.go` module test file where the very first body chunk exceeds the per-response limit.
+- [x] Assert the fetch returns `errResourceBudgetExceeded`, publishes no partial response, closes the body, and charges neither the resource-class nor navigation budget.
+- [ ] Run the focused first-chunk regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this test addition.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. Commit `890ff43` adds explicit coverage for the initial-read oversize boundary, complementing Stage 3536's accepted-prefix-then-oversize scenario. This verifies that a response rejected before any bytes are retained does not consume either level of resource budget and still closes the body. The user reports the full Go suite passed before this test addition; this revision has not yet been executed locally. CI results are excluded.
+
+**Acceptance:** A first chunk of five bytes with a four-byte per-response limit must fail with `errResourceBudgetExceeded`, return no response, close the response body, and leave both resource-class and navigation budget usage at zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
