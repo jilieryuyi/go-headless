@@ -99,6 +99,110 @@ type browserEventLoop struct {
 const maxMicrotasksPerCheckpoint = 10000
 const maxReportedMicrotaskErrors = 100
 
+type browserTimer struct {
+	id       uint64
+	due      time.Time
+	interval time.Duration
+	callback func(context.Context) error
+}
+
+// browserTimerScheduler is an owner-goroutine-only deadline queue. Its clock is
+// injectable so ordering, cancellation and interval behavior can be tested
+// without wall-clock sleeps. Host wakeups and JavaScript bindings are layered
+// on top by the browser event loop.
+type browserTimerScheduler struct {
+	now     func() time.Time
+	nextID  uint64
+	pending map[uint64]*browserTimer
+}
+
+func newBrowserTimerScheduler(now func() time.Time) *browserTimerScheduler {
+	if now == nil {
+		now = time.Now
+	}
+	return &browserTimerScheduler{now: now, pending: make(map[uint64]*browserTimer)}
+}
+
+func (s *browserTimerScheduler) schedule(delay, interval time.Duration, callback func(context.Context) error) (uint64, error) {
+	if s == nil {
+		return 0, fmt.Errorf("goheadless: nil timer scheduler")
+	}
+	if callback == nil {
+		return 0, fmt.Errorf("goheadless: cannot schedule a nil timer callback")
+	}
+	if delay < 0 {
+		delay = 0
+	}
+	if interval < 0 {
+		interval = 0
+	}
+	s.nextID++
+	if s.nextID == 0 {
+		s.nextID++
+	}
+	id := s.nextID
+	if s.pending == nil {
+		s.pending = make(map[uint64]*browserTimer)
+	}
+	s.pending[id] = &browserTimer{id: id, due: s.now().Add(delay), interval: interval, callback: callback}
+	return id, nil
+}
+
+func (s *browserTimerScheduler) clear(id uint64) bool {
+	if s == nil || id == 0 {
+		return false
+	}
+	if _, ok := s.pending[id]; !ok {
+		return false
+	}
+	delete(s.pending, id)
+	return true
+}
+
+// takeDue returns the earliest expired timer, breaking equal-deadline ties by
+// registration ID. Intervals are rescheduled from the current checkpoint time
+// to avoid a burst of catch-up callbacks after a delayed owner wake.
+func (s *browserTimerScheduler) takeDue(now time.Time) (browserTimer, bool) {
+	if s == nil {
+		return browserTimer{}, false
+	}
+	var selected *browserTimer
+	for _, timer := range s.pending {
+		if timer.due.After(now) {
+			continue
+		}
+		if selected == nil || timer.due.Before(selected.due) || (timer.due.Equal(selected.due) && timer.id < selected.id) {
+			selected = timer
+		}
+	}
+	if selected == nil {
+		return browserTimer{}, false
+	}
+	result := *selected
+	if selected.interval > 0 {
+		selected.due = now.Add(selected.interval)
+	} else {
+		delete(s.pending, selected.id)
+	}
+	return result, true
+}
+
+func (s *browserTimerScheduler) nextDeadline() (time.Time, bool) {
+	if s == nil {
+		return time.Time{}, false
+	}
+	var next time.Time
+	found := false
+	for _, timer := range s.pending {
+		if !found || timer.due.Before(next) {
+			next = timer.due
+			found = true
+		}
+	}
+	return next, found
+}
+
+
 // notifyRuntimeJobs is safe to call from arbitrary host goroutines. It only
 // signals the navigation owner; JavaScript is always drained by that owner.
 func (l *browserEventLoop) notifyRuntimeJobs() {
