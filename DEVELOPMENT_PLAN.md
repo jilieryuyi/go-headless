@@ -7730,11 +7730,11 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including the four-level superseded-then-canceled ancestor regression. This validation status is based only on the user's explicit test result; CI results are ignored.
 
 
-## Stage 2978 — Preserve committed great-grandchild Runtime when a superseded ancestor candidate fails at transport (2026-12-25)
+## Stage 2978 — Preserve committed great-grandchild Runtime across ancestor transport failure and replacement cancellation (2026-12-25)
 
-- [ ] Add `TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; keep tests in the existing file.
-- [ ] Start the first ancestor candidate and supersede it with a replacement; fail the superseded candidate's transport after the great-grandchild commits a fresh Document and Runtime, while the replacement remains pending.
-- [ ] Assert the first candidate's transport failure cannot detach Frames, mutate committed snapshots, or retire/replace the great-grandchild Runtime; then cancel the replacement and verify the same state remains intact.
+- [x] Add `TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime` beside the existing ancestor transport-failure regressions in `page_test.go`; no new test file.
+- [x] Commit a fresh great-grandchild Document and Runtime while an ancestor candidate is pending, then force that ancestor candidate's HTTP transport to fail.
+- [x] Start and cancel a subsequent ancestor replacement; assert both failure/cancellation paths leave all four Frames attached, committed ancestor snapshots and parent links unchanged, and the great-grandchild's exact Document/URL, parser session, Runtime owner, and cancellation handle intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 0%. Planned; implementation and validation have not started.
+**Progress:** 75%. Regression implemented and committed; validation of this newly added test is pending. The user's reported full-suite success preceded this code change and is not counted as validation.
