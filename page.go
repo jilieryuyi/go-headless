@@ -1617,6 +1617,14 @@ func cancelDetachedFrameNavigations(frames []*Frame) {
 			frame.navigation.cancel = nil
 		}
 		frame.navigation.mu.Unlock()
+		// A detached Frame's Document can remain reachable through the stable
+		// Frame handle. Disconnect its structural observer so later mutations
+		// do not retain or repeatedly call back into this Page. A callback
+		// already copied by notifyChange remains safe: reconciliation rechecks
+		// Frame identity and attachment under the Page locks.
+		if document := frame.document; document != nil {
+			document.setMutationObserver(nil)
+		}
 		if cancel != nil {
 			cancel()
 		}
