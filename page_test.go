@@ -7653,11 +7653,20 @@ func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 	})
 
 	committedThird := page.Document()
+	committedHistory := append([]sessionHistoryEntry(nil), page.history...)
 	if err := page.Back(context.Background()); err == nil {
 		t.Fatal("Back to unavailable second entry succeeded")
 	}
 	if page.historyIndex != 2 || page.Document() != committedThird || page.URL() != server.URL+"/third" {
 		t.Fatalf("failed Back changed committed state: index=%d URL=%q", page.historyIndex, page.URL())
+	}
+	if len(page.history) != len(committedHistory) {
+		t.Fatalf("failed Back changed history length: got %d, want %d", len(page.history), len(committedHistory))
+	}
+	for i := range committedHistory {
+		if page.history[i] != committedHistory[i] {
+			t.Fatalf("failed Back changed history entry %d: got %#v, want %#v", i, page.history[i], committedHistory[i])
+		}
 	}
 
 	// The failed request did not poison the history cursor; a new top-level
