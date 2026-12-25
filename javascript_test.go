@@ -6,6 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	js "github.com/jilieryuyi/go-headless/js"
 )
@@ -2729,10 +2730,29 @@ func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
 	loop := &browserEventLoop{}
 	result := make(chan error, 1)
 	go func() { result <- loop.waitForRuntimeJobs(context.Background()) }()
+
+	// Wait until the goroutine has initialized the channel and is about to
+	// block, so this exercises close waking an established waiter.
+	deadline := time.Now().Add(time.Second)
+	for {
+		loop.wakeMu.Lock()
+		ready := loop.wake != nil
+		loop.wakeMu.Unlock()
+		if ready {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("waitForRuntimeJobs did not initialize its wake channel")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
 	loop.close()
 	select {
 	case err := <-result:
-		if err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("waitForRuntimeJobs error = %v, want closed EventLoop error", err) }
+		if err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+			t.Fatalf("waitForRuntimeJobs error = %v, want closed EventLoop error", err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("waitForRuntimeJobs did not wake after EventLoop close")
 	}
