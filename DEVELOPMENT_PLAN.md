@@ -18631,6 +18631,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Inspect lock ordering and available synchronization primitives; do not acquire navigation.mu while holding frameMu, and preserve the existing navigation.mu-before-frameMu ordering. Reconciliation now holds navigation.mu while acquiring and updating under frameMu, so it linearizes wholly before Close or rejects after Close.
 - [x] Add a deterministic regression in existing page_test.go that captures a committed child Document observer, closes the Page, then invokes the captured callback and verifies the detached Frame tree cannot be republished. The callback is invoked explicitly after Close returns; no sleeps or new test file.
 - [x] Implement the smallest safe fix in page.go: serialize child-Document reconciliation with Page.closed using navigation.mu → frameMu lock order. Release both locks before detached-navigation cancellation; Runtime retirement remains outside frameMu.
-- [ ] Run the focused `TestPageCloseRejectsCapturedChildDocumentMutationObserver` regression and rerun `go test ./... -json -timeout=300s` after adding this regression. The user reports the full suite passed after the synchronization fix but before this final regression was added; record the next local result and ignore CI.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after the new captured-observer regression and synchronization fix. Treat this as user-reported validation; CI remains out of scope.
 
-**Progress:** 85%. The lock-order-safe synchronization fix is committed and the user reports the full suite passed after that fix. A deterministic captured-observer-after-close regression has now been added; validation of this final test addition remains pending.
+**Progress:** 100%. The close/reconciliation synchronization fix and captured-observer regression are committed; the user reports the full test suite passed after both changes.
+
+
+## Stage 3142 — Audit child-Document observer teardown and callback ownership
+
+- [ ] Trace how child-Document mutation observers are installed, replaced, and disconnected when a Frame navigates, detaches, or its Page closes.
+- [ ] Verify observer callbacks cannot retain obsolete Frame/Page references or perform redundant reconciliation after observer disconnection.
+- [ ] Audit synchronization between Document observer registration/removal and mutation notification snapshots; document the required lock ordering and callback invocation rules.
+- [ ] Add focused deterministic regression coverage in existing page_test.go for any concrete lifecycle gap found; avoid sleeps and new test files.
+- [ ] Implement the smallest lifecycle-safe fix only if the audit identifies a reproducible gap.
+- [ ] Validate focused observer lifecycle tests and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+
+**Progress:** 0%. Stage 3141 is complete; this stage begins a fresh audit of observer ownership and teardown after Page-close reconciliation was serialized.
