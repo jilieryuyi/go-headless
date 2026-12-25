@@ -23455,6 +23455,15 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 		t.Fatalf("initial great-grandchild navigation: %v", err)
 	}
 
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("great-grandchild baseline navigation did not install a committed Document and Runtime (detached=%t parentRetained=%t document=%t session=%t owner=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild, committedDocument != nil,
+			committedSession != nil, committedSession != nil && committedSession.owner != nil, greatGrandchild.runtimeCancel != nil)
+	}
+	ownerDone := committedSession.owner.done
+
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
@@ -23476,12 +23485,15 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
 	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
 	}
-	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
-	committedSession := greatGrandchild.parserSession
-	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
-		t.Fatal("great-grandchild did not retain its committed Document and Runtime")
+	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
+		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
+		currentSession != committedSession || currentSession == nil || currentSession.owner == nil ||
+		greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("superseded ancestor candidate changed the committed great-grandchild before replacement failure (detached=%t parentRetained=%t documentRetained=%t sessionRetained=%t ownerRetained=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild,
+			greatGrandchild.Document() == committedDocument, currentSession == committedSession,
+			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
-	ownerDone := committedSession.owner.done
 	greatResult := make(chan error, 1)
 	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
 	select {
@@ -23608,6 +23620,15 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 		t.Fatalf("initial great-grandchild navigation: %v", err)
 	}
 
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("great-grandchild baseline navigation did not install a committed Document and Runtime (detached=%t parentRetained=%t document=%t session=%t owner=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild, committedDocument != nil,
+			committedSession != nil, committedSession != nil && committedSession.owner != nil, greatGrandchild.runtimeCancel != nil)
+	}
+	ownerDone := committedSession.owner.done
+
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
@@ -23633,12 +23654,15 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
 	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
 	}
-	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
-	committedSession := greatGrandchild.parserSession
-	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
-		t.Fatal("great-grandchild did not retain its committed Document and Runtime")
+	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
+		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
+		currentSession != committedSession || currentSession == nil || currentSession.owner == nil ||
+		greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("superseded ancestor candidate changed the committed great-grandchild before replacement failure (detached=%t parentRetained=%t documentRetained=%t sessionRetained=%t ownerRetained=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild,
+			greatGrandchild.Document() == committedDocument, currentSession == committedSession,
+			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
-	ownerDone := committedSession.owner.done
 	greatResult := make(chan error, 1)
 	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
 	select {
@@ -23768,6 +23792,15 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 		t.Fatalf("initial great-grandchild navigation: %v", err)
 	}
 
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	committedSession := greatGrandchild.parserSession
+	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("great-grandchild baseline navigation did not install a committed Document and Runtime (detached=%t parentRetained=%t document=%t session=%t owner=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild, committedDocument != nil,
+			committedSession != nil, committedSession != nil && committedSession.owner != nil, greatGrandchild.runtimeCancel != nil)
+	}
+	ownerDone := committedSession.owner.done
+
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
@@ -23793,12 +23826,15 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
 	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
 	}
-	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
-	committedSession := greatGrandchild.parserSession
-	if committedDocument == nil || committedSession == nil || committedSession.owner == nil || greatGrandchild.runtimeCancel == nil {
-		t.Fatal("great-grandchild did not retain its committed Document and Runtime")
+	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
+		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
+		currentSession != committedSession || currentSession == nil || currentSession.owner == nil ||
+		greatGrandchild.runtimeCancel == nil {
+		t.Fatalf("superseded ancestor candidate changed the committed great-grandchild before replacement failure (detached=%t parentRetained=%t documentRetained=%t sessionRetained=%t ownerRetained=%t runtimeCancel=%t)",
+			greatGrandchild.IsDetached(), greatGrandchild.Parent() == grandchild,
+			greatGrandchild.Document() == committedDocument, currentSession == committedSession,
+			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
-	ownerDone := committedSession.owner.done
 	greatResult := make(chan error, 1)
 	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
 	select {
