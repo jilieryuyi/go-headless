@@ -1058,6 +1058,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
 
-**Progress:** Commit df19a4a adds concurrent accessor coverage for an already committed child Frame while its owning iframe repeatedly leaves and re-enters the active DOM tree. The test also verifies that the retained child Document, URL, resource snapshot, and resource-error snapshot remain stable. This is a targeted extension of the existing Page.Close accessor-race coverage; CI is excluded.
+**Progress:** Commits df19a4a and d35836b add concurrent accessor coverage for an already committed child Frame while its owning iframe repeatedly leaves and re-enters the active DOM tree. The old Frame handle deliberately remains detached after reinsertion; reconciliation publishes a fresh Frame for the reinserted iframe node. The test verifies that the old handle's Document, URL, resource snapshot, and resource-error snapshot remain stable. This is a targeted extension of the existing Page.Close accessor-race coverage; CI is excluded.
 
 **Acceptance:** Child Frame snapshot accessors remain race-free and preserve committed snapshots while DOM mutation detaches and reattaches the owning iframe.
