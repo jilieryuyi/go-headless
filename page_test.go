@@ -549,6 +549,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 		t.Fatalf("main Frame has %d child Frames, want one iframe", len(children))
 	}
 	child := children[0]
+	if child.Document() == nil {
+		t.Fatal("active child Frame did not expose its Document")
+	}
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Frame Navigate: %v", err)
 	}
@@ -584,6 +587,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	}
 	if !childProxy.Closed() {
 		t.Fatal("saved child Frame WindowProxy remained open after Page.Close")
+	}
+	if doc := child.Document(); doc != nil {
+		t.Fatalf("closed child Frame still exposed its Document: %p", doc)
 	}
 	if got := childProxy.URL(); got != "" {
 		t.Fatalf("closed child WindowProxy URL = %q, want empty", got)
