@@ -304,6 +304,24 @@ func TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections(t *
 	if got := child.ResourceErrors(); got == nil || len(got) != 0 {
 		t.Fatalf("child Frame.ResourceErrors() for non-nil empty source = %#v, want non-nil empty", got)
 	}
+
+	// Navigation publication uses the same clone helper as the accessors.
+	// Keep the helper's nil-versus-empty contract explicit so a future
+	// append-to-nil replacement cannot silently collapse an empty snapshot.
+	if got := cloneResourceResponses(nil); got != nil {
+		t.Fatalf("cloneResourceResponses(nil) = %#v, want nil", got)
+	}
+	if got := cloneResourceResponses([]*ResourceResponse{}); got == nil || len(got) != 0 {
+		t.Fatalf("cloneResourceResponses(non-nil empty) = %#v, want non-nil empty", got)
+	}
+	published := cloneResourceResponses([]*ResourceResponse{resourceA})
+	if len(published) != 1 || published[0] != resourceA {
+		t.Fatalf("cloneResourceResponses(non-empty) = %#v, want original response pointer", published)
+	}
+	published[0] = resourceB
+	if published[0] == resourceA {
+		t.Fatal("cloneResourceResponses returned the original slice storage")
+	}
 }
 
 func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
