@@ -326,7 +326,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	}()
 	// Preserve tracker notification order. A map alone would make the
 	// observable unhandledrejection event order nondeterministic.
-	for pendingIndex, promise := range pendingOrder {
+	for pendingIndex, promise = range pendingOrder {
 		// Dispatch can synchronously retire this Runtime. Do not repopulate
 		// diagnostics or dispatch further notifications after close cleared
 		// the event loop's retained state. This queue is detached from the
@@ -379,7 +379,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// Promise internals are still processing the handler attachment.
 	handledQueue = l.pendingHandledPromiseRejections
 	l.pendingHandledPromiseRejections = nil
-	for handledIndex, rejection := range handledQueue {
+	for handledIndex, rejection = range handledQueue {
 		if l.closed {
 			for i := range handledQueue {
 				handledQueue[i] = browserPromiseRejection{}
