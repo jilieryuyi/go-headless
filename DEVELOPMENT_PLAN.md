@@ -25161,3 +25161,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the cache refresh semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. The reported failure shows the external setter retaining the old URL. Inspection of current `main` at the time of this update confirms that commit `d6cef48a` adds the missing nil branch, and inspection of that commit's GitHub diff independently confirms the exact deletion. Thus the reported test result appears to come from a checkout that predates `d6cef48a`, or otherwise does not contain the current source. Commit `65e20f54` keeps test imports gofmt-ordered. No Go tests were executed in this GitHub editing session; the failure is not being marked resolved until the focused test and full suite pass against a checkout containing `d6cef48a`. CI is excluded.
 
 **Acceptance:** Refreshing either parsed inline or external stylesheet cache state without a base URL cannot retain a stale URL from an earlier version.
+
+
+## Stage 3622 — Make stylesheet subtree cleanup base-URL assertions non-vacuous
+
+- [x] Audit subtree removal and replacement regressions for stylesheet base-URL cache setup.
+- [x] Seed a concrete HTTPS base URL in `TestRemovingSubtreeReleasesStylesheetCaches`.
+- [x] Seed a concrete HTTPS base URL in both `textContent` and `innerHTML` cases of `TestReplacingSubtreeReleasesDescendantStylesheetCaches`.
+- [x] Seed a concrete HTTPS base URL in `TestReplaceChildReleasesRemovedStylesheetSubtreeCaches`.
+- [x] Seed a concrete HTTPS base URL in `TestRemoveChildReleasesStylesheetSubtreeCaches`.
+- [x] Assert each external stylesheet base-URL cache entry exists and matches the seeded URL before performing the removal or replacement.
+- [ ] Run the four focused subtree cleanup regressions and the full `go test ./... -json -timeout=300s` suite against the latest `main` snapshot.
+
+**Status:** IN PROGRESS — TEST FIXTURES COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `79281622` adds real base URLs and pre-mutation presence checks to all four subtree cache lifecycle regressions, so their post-mutation base-URL absence assertions can no longer pass merely because the cache was never populated. Commit `e5f85ad4` and `13e6584e` normalize the edited fixture formatting. These are test-only changes; no production behavior was changed in this stage. Go tests were not executed in this GitHub editing session, and CI is excluded. Stage 3621's setter-refresh regression remains separately awaiting a focused and full-suite pass against a checkout containing `d6cef48a`.
+
+**Acceptance:** Each subtree removal/replacement regression proves that a real stylesheet base-URL cache entry existed before mutation and that all relevant stylesheet cache entries are absent afterward.
