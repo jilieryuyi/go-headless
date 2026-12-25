@@ -23343,12 +23343,12 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("grandchild stable Navigate: %v", err)
 	}
-	childDocument, childURL := child.Document(), child.URL()
+	siblingDocument, siblingURL := sibling.Document(), sibling.URL()
 	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
 
-	childResult := make(chan error, 1)
+	siblingResult := make(chan error, 1)
 	grandchildResult := make(chan error, 1)
-	go func() { childResult <- child.Navigate(context.Background(), server.URL+"/child-candidate") }()
+	go func() { siblingResult <- sibling.Navigate(context.Background(), server.URL+"/child-candidate") }()
 	go func() { grandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
 	started := map[string]bool{}
 	for len(started) < 2 {
@@ -23372,7 +23372,7 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 			t.Fatalf("only %d of 2 nested image requests observed cancellation", len(canceled))
 		}
 	}
-	for name, result := range map[string]<-chan error{"child": childResult, "grandchild": grandchildResult} {
+	for name, result := range map[string]<-chan error{"sibling": siblingResult, "grandchild": grandchildResult} {
 		select {
 		case err := <-result:
 			if err == nil { t.Fatalf("%s navigation succeeded after Page.Close", name) }
@@ -23380,8 +23380,8 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 			t.Fatalf("%s navigation did not return after Page.Close", name)
 		}
 	}
-	if child.Document() != childDocument || child.URL() != childURL {
-		t.Fatal("canceled child image navigation replaced the committed snapshot")
+	if sibling.Document() != siblingDocument || sibling.URL() != siblingURL {
+		t.Fatal("canceled sibling image navigation replaced the committed snapshot")
 	}
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("canceled grandchild image navigation replaced the committed snapshot")
