@@ -46,6 +46,30 @@ func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, sou
 
 // observedErrContext exposes the first Navigate context preflight so a test
 // can cancel while the caller is blocked on Page.navigation.mu.
+type lateNavigationDocumentFetcher struct {
+	started chan struct{}
+	release chan struct{}
+	body *closeTrackingResourceBody
+}
+
+func (f *lateNavigationDocumentFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	close(f.started)
+	<-f.release
+	payload := []byte("<html><head><title>late</title></head><body>late response</body></html>")
+	if int64(len(payload)) > maxBytes || !budget.Reserve(int64(len(payload))) {
+		return nil, errResourceBudgetExceeded
+	}
+	f.body = &closeTrackingResourceBody{Reader: bytes.NewReader(payload)}
+	return &ResourceResponse{
+		Request: request,
+		FinalURL: cloneURL(request.URL),
+		StatusCode: http.StatusOK,
+		Header: make(http.Header),
+		Body: payload,
+		Response: &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: f.body},
+	}, nil
+}
+
 type observedErrContext struct {
 	context.Context
 	firstErr chan struct{}
@@ -58,6 +82,56 @@ func (c *observedErrContext) Err() error {
 }
 
 
+
+func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	fetcher := &lateNavigationDocumentFetcher{started: make(chan struct{}), release: make(chan struct{})}
+	page.pipeline.fetcher = fetcher
+	navigationDone := make(chan error, 1)
+	go func() { navigationDone <- page.Navigate(context.Background(), "https://example.test/late") }()
+	select {
+	case <-fetcher.started:
+	case <-time.After(time.Second):
+		t.Fatal("navigation did not enter the blocking document fetch")
+	}
+
+	const closers = 4
+	closeResults := make(chan error, closers)
+	var closeWG sync.WaitGroup
+	for i := 0; i < closers; i++ {
+		closeWG.Add(1)
+		go func() {
+			defer closeWG.Done()
+			closeResults <- page.Close()
+		}()
+	}
+	closeWG.Wait()
+	close(closeResults)
+	for closeErr := range closeResults {
+		if closeErr != nil { t.Errorf("concurrent Page.Close: %v", closeErr) }
+	}
+	if !page.isClosed() { t.Fatal("Page.Close did not publish closed state") }
+
+	close(fetcher.release)
+	select {
+	case navigationErr := <-navigationDone:
+		if navigationErr == nil { t.Fatal("late document response committed after Page.Close") }
+	case <-time.After(2 * time.Second):
+		t.Fatal("navigation did not finish after its late response was released")
+	}
+	if fetcher.body == nil { t.Fatal("late fetcher did not return its tracked response body") }
+	if fetcher.body.closeCalls != 1 {
+		t.Errorf("fetcher-owned late response Body Close calls = %d, want exactly 1", fetcher.body.closeCalls)
+	}
+	if page.Document() != nil || page.URL() != "" {
+		t.Errorf("late navigation published state after close: document=%p url=%q", page.Document(), page.URL())
+	}
+}
 
 func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *testing.T) {
 	var seenCookies []string
