@@ -1,8 +1,8 @@
 package goheadless
 
 import (
-	"net/url"
 	"fmt"
+	"net/url"
 	"reflect"
 	"strings"
 	"testing"
