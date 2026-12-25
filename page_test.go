@@ -17053,6 +17053,102 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	releaseAncestor := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/ancestor-script-failure":
+			close(ancestorStarted)
+			<-releaseAncestor
+			_, _ = io.WriteString(w, `<html><body><script>throw new Error("ancestor candidate script failure")</script></body></html>`)
+		case "/descendant-candidate":
+			close(descendantStarted)
+			<-releaseDescendant
+			_, _ = io.WriteString(w, "<html><body><p>descendant remains committed</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-script-failure") }()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
+	}
+
+	descendantResult := make(chan error, 1)
+	go func() { descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant candidate request did not start")
+	}
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil { t.Fatalf("descendant navigation failed: %v", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not commit")
+	}
+	committedDocument, committedURL := inner.Document(), inner.URL()
+	session := inner.parserSession
+	if committedDocument == nil || session == nil || session.owner == nil {
+		t.Fatal("descendant did not retain a committed Document and Runtime")
+	}
+	ownerDone := session.owner.done
+
+	close(releaseAncestor)
+	select {
+	case err := <-ancestorResult:
+		if err == nil || !strings.Contains(err.Error(), "ancestor candidate script failure") {
+			t.Fatalf("ancestor navigation error = %v, want script execution failure", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor candidate script failure did not return")
+	}
+	select {
+	case <-ownerDone:
+		t.Fatal("failed ancestor script candidate retired the descendant Runtime")
+	default:
+	}
+	if inner.IsDetached() || inner.Parent() != outer {
+		t.Fatal("failed ancestor script candidate detached the descendant Frame")
+	}
+	if inner.Document() != committedDocument || inner.URL() != committedURL {
+		t.Fatal("failed ancestor script candidate changed descendant's committed snapshot")
+	}
+	if inner.parserSession != session || inner.runtimeCancel == nil {
+		t.Fatal("failed ancestor script candidate changed descendant's Runtime ownership")
+	}
+	if outer.URL() != server.URL+"/outer" {
+		t.Fatalf("outer URL after script failure = %q, want previous committed URL", outer.URL())
+	}
+}
+
 func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	closeAncestor := make(chan struct{})
