@@ -128,3 +128,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST ADDED — VALIDATION PENDING
 
 **Progress:** The current binding wraps each native `queueMicrotask` callback independently, retains callback exceptions in the bounded `reportedErrors` diagnostic list, and leaves Promise rejection tracking separate. Stage 3588 adds direct coverage for exception isolation and FIFO continuation. The user-reported full-suite pass predates this new regression and is not evidence that this test has executed. The global `error` event integration remains the next production behavior slice; it is intentionally not marked complete by this test alone. CI results are excluded.
+
+## Stage 3588 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the checkout containing the Stage 3588 microtask exception-isolation regression.
+- This is user-reported validation; it does not cover the subsequent Stage 3589 implementation and tests.
+
+## Stage 3589 — Window global error events for queueMicrotask exceptions
+
+- [x] Add a bounded pending-script-error queue to the navigation-owned browser event loop.
+- [x] Drain pending script errors at microtask checkpoint boundaries without converting them into Promise rejections.
+- [x] Implement the `ErrorEvent` constructor and readonly `message`, `filename`, `lineno`, `colno`, and `error` properties.
+- [x] Dispatch queued callback exceptions on the Window as cancelable `error` events.
+- [x] Support `window.onerror`; a truthy return suppresses the event's default report.
+- [x] Keep exceptions thrown by error listeners/onerror in bounded diagnostics rather than recursively dispatching more error events.
+- [x] Clear pending script errors and dispatch hooks during EventLoop shutdown.
+- [x] Add integration regressions for addEventListener, ErrorEvent fields, continued microtask execution, onerror, and non-recursive listener failures.
+- [ ] Run focused regressions and the full Go test suite against the Stage 3589 commits.
+- [ ] Verify global error events from timer callbacks and ordinary script execution use the same reporting contract.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** `queueMicrotask` callback exceptions now enter a bounded pending-error queue. The event loop drains this queue at checkpoint boundaries and the DOM bridge dispatches cancelable Window `ErrorEvent` instances. Both `window.addEventListener("error", ...)` and `window.onerror` are supported by this path. Listener and handler exceptions remain diagnostic errors and do not recursively enter the pending script-error queue. Shutdown clears queued errors and detaches the dispatch callback. Tests were added to the existing `javascript_test.go` module file. The user's latest full-suite PASS was reported before these Stage 3589 commits and must not be attributed to them. No local Go test command or CI result is claimed.
