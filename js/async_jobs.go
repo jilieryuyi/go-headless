@@ -31,8 +31,23 @@ func (r *Runtime) drainAsyncJobs() {
 	jobs := r.asyncJobs
 	r.asyncJobs = nil
 	r.asyncJobsMu.Unlock()
-	for _, job := range jobs {
-		job()
+	for i, job := range jobs {
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					// Keep older jobs ahead of work enqueued while this batch
+					// was running, then propagate the original panic.
+					r.asyncJobsMu.Lock()
+					pending := make([]func(), 0, len(jobs)-i-1+len(r.asyncJobs))
+					pending = append(pending, jobs[i+1:]...)
+					pending = append(pending, r.asyncJobs...)
+					r.asyncJobs = pending
+					r.asyncJobsMu.Unlock()
+					panic(recovered)
+				}
+			}()
+			job()
+		}()
 	}
 }
 
