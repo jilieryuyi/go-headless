@@ -18411,6 +18411,9 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 		t.Fatalf("outer Frame children before child navigation = %d, want ancestor-owned nested iframe", len(nestedFrames))
 	}
 	nested := nestedFrames[0]
+	if nested.Element() != nestedElement {
+		t.Fatal("ancestor-Document-owned nested Frame did not retain the original iframe owner element before child navigation")
+	}
 	if nested.Element() == nil || nested.Element().document != page.Document() {
 		t.Fatal("nested Frame owner element is not owned by the ancestor Document")
 	}
