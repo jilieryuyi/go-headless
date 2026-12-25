@@ -1091,6 +1091,7 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const outer = document.getElementById("outer");
+		globalThis.savedOuterFrameElement = outer;
 		const middle = outer.contentDocument.getElementById("middle");
 		const inner = middle.contentDocument.getElementById("inner");
 		globalThis.savedDescendantWindows = [
@@ -1139,7 +1140,7 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		}
 	}
 
-	if _, err := page.Eval(context.Background(), `document.body.appendChild(document.getElementById("outer")); true`); err != nil {
+	if _, err := page.Eval(context.Background(), `document.body.appendChild(savedOuterFrameElement); true`); err != nil {
 		t.Fatalf("reinsert outer iframe owner: %v", err)
 	}
 	reinsertedChildren := page.MainFrame().Children()
