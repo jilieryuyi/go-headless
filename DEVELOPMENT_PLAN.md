@@ -19469,9 +19469,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3208 — Preserve nil and empty HTTP header value slices
 
-- [ ] Audit `cloneHTTPHeader` for nil maps, empty maps, nil value slices, non-nil empty value slices, and populated values.
-- [ ] Add a focused regression to the existing `page_pipeline_test.go` proving map/value shape preservation and independent backing storage.
-- [ ] Correct the clone to preserve non-nil empty value slices without changing nil-header behavior.
+- [x] Audit `cloneHTTPHeader` for nil maps, empty maps, nil value slices, non-nil empty value slices, and populated values.
+- [x] Add `TestCloneHTTPHeaderPreservesNilAndEmptyValueSlices` to the existing `page_pipeline_test.go`, proving map/value shape preservation and independent backing storage.
+- [x] Correct the clone to preserve non-nil empty value slices without changing nil-header behavior.
 - [ ] Run the focused header snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
 **Status:** IN_PROGRESS. The clone now explicitly preserves nil and non-nil empty value slices, and the regression covers nil/empty maps and values plus map/backing-array isolation. Production commit: `e56cbe4`; test commit: `3c6de86`. Validation is pending.
