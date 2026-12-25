@@ -8055,8 +8055,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3010 — Preserve committed descendant state after a late parser-executor error (2026-12-25)
 
 - [x] Review late parser-executor outcomes: Stage 3009 covers a late success after ancestor cancellation; add the complementary late-error path to verify a failed candidate cannot disturb the descendant's already committed Document and Runtime.
-- [ ] Add `TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScriptError` beside the canceled-ancestor parser-script regressions in `page_test.go`; no new test file.
-- [ ] Cancel the ancestor candidate while a descendant candidate is blocked in an executor that ignores cancellation, then return a sentinel error and assert the descendant's original Document, URL, parser session, and Runtime remain intact.
+- [x] Add `TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScriptError` beside the canceled-ancestor parser-script regressions in `page_test.go`; no new test file.
+- [x] Cancel the ancestor candidate while a descendant candidate is blocked in an executor that ignores cancellation, then return a sentinel error and assert the descendant's original Document, URL, parser session, and Runtime remain intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 25%. Stage 3009 is validated; the complementary late-error rollback regression is being added.
+**Progress:** 75%. Stage 3009 is validated; the complementary late-error rollback regression is committed and awaits focused plus full-suite validation.
