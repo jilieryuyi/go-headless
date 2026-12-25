@@ -24059,11 +24059,33 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Block a Forward traversal deterministically after it selects its target entry.
 - [x] Start a newer top-level navigation, which cancels the stale Forward candidate and truncates the old forward entries.
 - [x] Assert the superseded Forward returns an error and cannot replace the new document, URL, history entries, or cursor.
-- [ ] Run `go test ./... -run '^TestPageSessionHistorySupersededForwardDoesNotCommit -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
+- [ ] Run `go test ./... -run '^TestPageSessionHistorySupersededForwardDoesNotCommit
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 85%. Commit `88a6779` adds a deterministic regression for a Forward traversal racing with a newer navigation. The latest user-reported complete Go test suite passes; the focused `-count=50` run remains outstanding. No local test execution is claimed. CI results are excluded.
+
+**Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final document and history must reflect only the newer navigation and its truncated history. CI results are excluded.
+ -count=50`.
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Progress:** 75%. Commit `88a6779` adds a deterministic regression for a Forward traversal racing with a newer navigation. It verifies that the new navigation's forward-history truncation remains authoritative after the stale traversal is canceled. No test execution is claimed for this new regression. CI results are excluded.
 
 **Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final document and history must reflect only the newer navigation and its truncated history. CI results are excluded.
+
+## Stage 3551 — Preserve active navigation when a pre-canceled intent is rejected
+
+- [x] Start a valid document navigation and pause its response deterministically.
+- [x] Submit a second navigation with a context canceled before the call.
+- [x] Assert the rejected request returns `context.Canceled` without superseding the valid in-flight candidate.
+- [x] Release the original response and assert its document and URL commit successfully.
+- [ ] Run `go test ./... -run '^TestPagePreCanceledNavigationDoesNotSupersedeActiveCandidate$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `b455495` adds a deterministic regression for the navigation-intent preflight guarantee: a request whose context is already canceled must not advance the navigation sequence or cancel the active candidate. No test execution is claimed for this new regression. CI results are excluded.
+
+**Acceptance:** The focused repeated-run regression and complete local Go test suite pass; the active navigation commits unchanged after the rejected pre-canceled request. CI results are excluded.
