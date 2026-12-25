@@ -1226,3 +1226,41 @@ func TestRuntimePromisePanicPreservesAsyncAndReentrantPromiseOrder(t *testing.T)
 		}
 	}
 }
+
+
+// TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs verifies async completions enqueued while draining the async batch
+// are executed before RunJobs enters the pending Promise phase.
+func TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-first")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-reentrant")
+		})
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-first")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-reentrant")
+		})
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"async-first",
+		"async-reentrant",
+		"promise-first",
+		"promise-reentrant",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+}
