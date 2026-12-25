@@ -23494,3 +23494,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 80%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown` to the existing `page_test.go` in commit `1afacfb`. This complements Stage 3510's callback-panic case by exercising an ordinary callback error and non-nil value after the request deadline has expired and both parent cancellation and explicit Close have been published. It asserts deadline precedence and result discard, while ensuring Close waits for the active callback and owner shutdown. The user confirms the full Go suite passes after this regression commit. Focused 100-run repetition remains outstanding. CI results are excluded.
 
 **Acceptance:** An in-flight request whose deadline expires before callback completion must return `context.DeadlineExceeded`, even if the callback later returns a distinct error and value while parent cancellation and explicit Close are also observable. The value must be discarded and Close must wait for shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3512 — Preserve queued request deadline over parent cancellation and Close
+
+- [x] Add a regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Keep an active request occupying the owner while a second request waits in the handoff.
+- [x] Allow the queued request deadline to expire before publishing parent cancellation and explicit Close.
+- [x] Verify the queued request returns `context.DeadlineExceeded` rather than owner cancellation or closed-owner error.
+- [x] Verify the queued callback never executes and the active request and Close complete after release.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 65%. Added `TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose` to `page_test.go` in commit `86f8772`. This covers the queued-handoff counterpart to the in-flight deadline regressions: an active callback holds the owner, a second request's deadline expires while waiting, and parent cancellation plus explicit Close are then published. The test asserts the request deadline remains the returned error, the queued callback is never invoked, and Close waits for the active request. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+
+**Acceptance:** A queued request whose context deadline expires while waiting for an occupied owner must return `context.DeadlineExceeded`, even when parent cancellation and explicit Close are subsequently published. Its callback must not execute, and Close must wait for the active request and owner shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
