@@ -20290,6 +20290,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Validate every published error entry is non-nil and caller mutation of a non-empty returned error slice cannot corrupt a fresh snapshot.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this extension; run `go test -race` where practical and record only actual results. Ignore CI.
 
-**Status:** IN_PROGRESS (67%). The accessor coverage is committed in `9978408`. The user's test run exposed a fixture-ordering defect: main-frame commits replaced the parent Document before the child Frame commits, correctly detaching that child. Commit `e97efe2` fixes the test by exercising child navigation first, while its iframe owner is still attached. Validation of the corrected test remains pending; race-detector status remains unreported.
+**Status:** IN_PROGRESS (67%). The accessor coverage is committed in `9978408`. The user's second test run still observed the child handle detached before its first stress commit, despite running child navigation first. Commit `f89ab8b` changes the fixture to create and append the iframe through the active Document mutation API, ensuring the owner element is attached through normal frame-tree reconciliation. Validation of this revised fixture remains pending; race-detector status remains unreported.
 
 **Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and always receive well-formed, caller-isolated error slices.
