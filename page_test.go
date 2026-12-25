@@ -40456,3 +40456,74 @@ func TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation(t *te
 		t.Fatal("detached deepest descendant retained candidate Runtime state")
 	}
 }
+
+
+// TestDetachedFrameRejectsLateResourceSnapshotPublication verifies that
+// asynchronous resource completion cannot mutate a Frame's retained resource
+// snapshot after its browsing context has been detached.
+func TestDetachedFrameRejectsLateResourceSnapshotPublication(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><p>committed child</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("Navigate(child): %v", err)
+	}
+	parentDocument := page.Document()
+	childDocument := child.Document()
+	childSession := child.parserSession
+	if childDocument == nil || childSession == nil {
+		t.Fatal("child navigation did not commit its Document and parser session")
+	}
+
+	initialResources := child.Resources()
+	lateResources := []*ResourceResponse{{}}
+	if !page.publishFrameResourcesIfActive(child, childDocument, childSession, lateResources) {
+		t.Fatal("active child Frame rejected its own resource snapshot publication")
+	}
+	if got := child.Resources(); len(got) != 1 || got[0] != lateResources[0] {
+		t.Fatalf("active child resource snapshot = %#v, want published response", got)
+	}
+
+	page.jsMu.Lock()
+	body := parentDocument.QuerySelector("body")
+	if body == nil || child.Element() == nil {
+		page.jsMu.Unlock()
+		t.Fatal("parent body or child iframe owner is missing")
+	}
+	body.node.RemoveChild(child.Element().node)
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !child.IsDetached() {
+		t.Fatal("removing the iframe did not detach the child Frame")
+	}
+
+	if page.publishFrameResourcesIfActive(child, childDocument, childSession, initialResources) {
+		t.Fatal("detached child Frame accepted a late resource snapshot publication")
+	}
+	got := child.Resources()
+	if len(got) != 1 || got[0] != lateResources[0] {
+		t.Fatalf("detached child resource snapshot changed to %#v after late completion", got)
+	}
+}
