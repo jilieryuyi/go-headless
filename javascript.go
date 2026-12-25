@@ -1623,6 +1623,18 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	// pool context. A fatal task cancels fetchCtx, but must not affect done.
 	parentDone := ctx.Done()
 	fetchCtx, cancel := context.WithCancel(ctx)
+	// Runtime shutdown owns the lifetime of callbacks queued to that Runtime.
+	// Stop network work as soon as the owner begins closing, even when the
+	// navigation context has not yet been canceled by its caller.
+	ownerWatcherDone := make(chan struct{})
+	go func() {
+		defer close(ownerWatcherDone)
+		select {
+		case <-owner.stop:
+			cancel()
+		case <-fetchCtx.Done():
+		}
+	}()
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
 	var acceptedMu sync.Mutex
@@ -1729,6 +1741,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 			}
 		}
 		cancel()
+		<-ownerWatcherDone
 		// Report a parent-context error only when the parent cancellation
 		// signal actually fired. Internal worker-pool cancellation is private
 		// to fetchCtx and fatal task errors travel through results.
