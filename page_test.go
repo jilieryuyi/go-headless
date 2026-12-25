@@ -29112,8 +29112,19 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-malformed-redirect"); err == nil {
 		t.Fatal("great-grandchild malformed redirect unexpectedly succeeded")
 	}
-	if err := page.Close(); err != nil {
-		t.Fatalf("Page.Close: %v", err)
+	closeResults := make(chan error, 2)
+	for i := 0; i < 2; i++ {
+		go func() { closeResults <- page.Close() }()
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-closeResults:
+			if err != nil {
+				t.Errorf("concurrent Page.Close %d: %v", i+1, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatalf("concurrent Page.Close call %d did not finish", i+1)
+		}
 	}
 	select {
 	case <-activeCanceled:
