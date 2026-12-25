@@ -86,3 +86,10 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 ## Immediate next action
 
 P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge methods centralize required DOMString argument conversion through ECMAScript ToString, including custom object conversion, Symbol TypeError behavior and unchanged propagation of user-defined coercion exceptions. The current full-suite validation was reported passing.
+
+## Stage 3586 validation update — 2026-12-26
+
+- The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout containing commit `72256cc`.
+- This is recorded as user-provided full-suite validation only; it is not represented as a command executed in this environment.
+- The focused 50-iteration regression run and race-detector lifecycle checks remain outstanding. Stage 3586 therefore remains **IMPLEMENTED — VALIDATION PARTIAL**, not fully completed.
+- The current execution environment has no checkout of the repository and does not expose a local Go workspace, so those local commands cannot be truthfully claimed as executed here. CI remains excluded.
