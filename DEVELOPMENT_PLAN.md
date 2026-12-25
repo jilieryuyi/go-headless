@@ -18374,6 +18374,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extended the existing child-frame resource loading regression test, which produces both an HTTP failure and an image decode failure, to mutate an element of the returned `ResourceErrors()` slice.
 - [x] Asserted that a subsequent call still returns both retained errors, proving callers cannot overwrite the Frame's backing error slice.
 - [x] Kept the coverage alongside the existing child resource loading test in `page_test.go`; no new test file and no production change were needed because the accessor already copies the slice.
-- [ ] Run the focused child resource loading test and `go test ./... -json -timeout=300s` locally after this assertion. Record the user's actual result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the ResourceErrors defensive-copy assertion. Ignore all CI results.
 
-**Progress:** 80%. Child resource response and error slice isolation are now both covered; local verification of this latest assertion is pending.
+**Progress:** 100%. Both child resource response and error slices have direct defensive-copy regression coverage; the user's full-suite result confirms this stage.
+
+
+## Stage 3120 — Preserve committed child Frame snapshots on failed replacement navigation
+
+- [ ] Audit child navigation failure paths after a prior successful commit, including document fetch, stylesheet fetch, image decode, parser, and parser-script failures.
+- [ ] Confirm that a failed candidate does not replace the committed Document, URL, resource list, resource errors, parser session, or Runtime owner; add coverage only for a demonstrable uncovered boundary.
+- [ ] Keep any regression in the existing child-frame navigation tests in `page_test.go`; avoid adding a new test file.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally after changes. Record the user's actual result; ignore all CI results.
+
+**Progress:** 20%. Existing tests cover superseded candidates and some failed navigations; a focused audit of failed child replacement snapshot retention is in progress.
