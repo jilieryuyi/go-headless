@@ -1878,3 +1878,62 @@ func TestBrowserEventLoopReentrantHandledRejectionFlushPreservesFIFO(t *testing.
 		t.Fatal("handled transition queue was not drained")
 	}
 }
+
+
+// Stage 3367: closing from a handled-transition callback after a recursive
+// flush attempt must clear both detached and newly queued transition storage.
+func TestBrowserEventLoopReentrantHandledFlushThenCloseClearsQueues(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	third, _, _ := runtime.NewPromise()
+	firstReason := runtime.ToValue("first")
+	secondReason := runtime.ToValue("second")
+	thirdReason := runtime.ToValue("third")
+	detached := []browserPromiseRejection{
+		{Promise: first, Reason: firstReason},
+		{Promise: second, Reason: secondReason},
+	}
+	loop := &browserEventLoop{
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			first: firstReason,
+			second: secondReason,
+			third: thirdReason,
+		},
+		pendingHandledPromiseRejections: detached,
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		dispatches++
+		if event != "rejectionhandled" || rejection.Promise != first {
+			t.Fatalf("dispatch %d = %q for Promise %p, want first rejectionhandled", dispatches, event, rejection.Promise)
+		}
+		loop.trackPromiseRejection(third, js.PromiseRejectionHandle)
+		loop.flushPromiseRejections()
+		if dispatches != 1 {
+			t.Fatalf("nested flush dispatches = %d, want 1", dispatches)
+		}
+		loop.close()
+		return false
+	}
+
+	loop.flushPromiseRejections()
+
+	if dispatches != 1 {
+		t.Fatalf("rejectionhandled dispatches = %d, want 1", dispatches)
+	}
+	if !loop.closed || loop.flushingPromiseRejections {
+		t.Fatal("close did not leave EventLoop closed with flush guard reset")
+	}
+	if loop.pendingHandledPromiseRejections != nil || loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil || loop.handledPromiseRejections != nil ||
+		loop.unhandledPromiseRejections != nil || loop.dispatchPromiseRejection != nil ||
+		loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("reentrant close retained handled rejection state or callbacks")
+	}
+	for i, rejection := range detached {
+		if rejection.Promise != nil || rejection.Reason != nil {
+			t.Fatalf("detached handled queue retained entry %d: %#v", i, rejection)
+		}
+	}
+}
