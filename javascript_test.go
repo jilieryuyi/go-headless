@@ -3253,3 +3253,71 @@ func TestBrowserEventLoopCloseReleasesAllRuntimeWaiters(t *testing.T) {
 		loop.close()
 	}
 }
+
+func TestBrowserEventLoopWaiterCancellationRacesWithMultiWaiterClose(t *testing.T) {
+	const waiterCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		start := make(chan struct{})
+		ready := make(chan struct{}, waiterCount)
+		results := make(chan error, waiterCount)
+		cancels := make([]context.CancelFunc, waiterCount)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			ctx, cancel := context.WithCancel(context.Background())
+			cancels[waiter] = cancel
+			go func(ctx context.Context) {
+				<-start
+				ready <- struct{}{}
+				results <- loop.waitForRuntimeJobs(ctx)
+			}(ctx)
+		}
+		close(start)
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case <-ready:
+			case <-time.After(time.Second):
+				for _, cancel := range cancels { cancel() }
+				loop.close()
+				t.Fatalf("iteration %d: waiter %d did not start", iteration, waiter)
+			}
+		}
+
+		raced := make(chan struct{})
+		go func() {
+			for waiter := 0; waiter < waiterCount; waiter += 2 {
+				cancels[waiter]()
+			}
+			close(raced)
+		}()
+		go func() {
+			loop.close()
+			close(raced)
+		}()
+		// Both cancellation and shutdown must be allowed to complete before
+		// collecting results; either outcome is valid for each waiter.
+		for completed := 0; completed < 2; completed++ {
+			select {
+			case <-raced:
+			case <-time.After(time.Second):
+				loop.close()
+				t.Fatalf("iteration %d: cancellation/close operation stalled", iteration)
+			}
+		}
+
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			select {
+			case err := <-results:
+				if err != context.Canceled && (err == nil || !strings.Contains(err.Error(), "event loop is closed")) {
+					t.Fatalf("iteration %d: waiter %d error = %v, want cancellation or closed-loop error", iteration, waiter, err)
+				}
+			case <-time.After(time.Second):
+				loop.close()
+				t.Fatalf("iteration %d: waiter %d remained blocked", iteration, waiter)
+			}
+		}
+		for _, cancel := range cancels { cancel() }
+		loop.close()
+	}
+}
