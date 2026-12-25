@@ -35902,8 +35902,8 @@ func TestPageRuntimeOwnerParentCancellationRacesCompletionPublication(t *testing
 	unblockActive()
 	select {
 	case requestErr := <-activeResult:
-		if requestErr != nil {
-			t.Fatalf("active request error = %v, want nil after callback release", requestErr)
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled after parent cancellation", requestErr)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("active request did not finish after parent cancellation")
