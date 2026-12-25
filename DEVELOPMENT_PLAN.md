@@ -22488,8 +22488,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression that queues multiple host async completions before an active JavaScript turn is interrupted.
 - [x] Assert queued completions do not run while the interrupted turn is unwinding.
 - [x] Assert the next owner-side Runtime drain executes every retained completion in original FIFO order.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Run the focused regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 80%. Commit 4799775 adds TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder. The test checks that three separately queued host completions survive an interrupted turn and are drained in enqueue order by the next Runtime turn. Local validation is pending user confirmation; no CI result is used.
+**Progress:** 100%. Commit 4799775 adds TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** Interrupting a JavaScript turn discards that turn's Promise jobs without dropping or reordering independently queued host async completions, which execute in FIFO order on a later owner-side drain.
+
+
+## Stage 3449 — Verify async completion and Promise job phase ordering
+
+- [x] Add a focused async scheduler test that queues host completions and Promise jobs in an interleaved pattern.
+- [x] Assert the current detached async batch completes before Promise jobs execute.
+- [x] Assert async completions enqueued by Promise jobs are drained before the next Promise job batch.
+- [ ] Run the focused scheduler regression and full local Go test suite.
+
+**Progress:** 80%. The scheduler's documented phase loop drains async completions before Promise jobs on each pass. This stage adds an explicit FIFO/phase-order regression in the async jobs test module. Local validation is pending user confirmation; no CI result is used.
+
+**Acceptance:** RunJobs consistently drains each detached async completion batch before Promise jobs, and returns to the async phase before processing Promise jobs queued behind a batch that enqueued new host completions.
