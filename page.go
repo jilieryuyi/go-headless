@@ -3794,10 +3794,26 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 		cloned[i] = attribute
 		cloned[i].Type = append(attribute.Type[:0:0], attribute.Type...)
 		switch value := attribute.Value.(type) {
+		case nil, string, bool, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64, time.Time:
+			// Immutable scalar attribute values can be retained as-is.
 		case []byte:
-			cloned[i].Value = append(value[:0:0], value...)
+			cloned[i].Value = append([]byte(nil), value...)
+		case net.IP:
+			cloned[i].Value = append(net.IP(nil), value...)
 		case asn1.ObjectIdentifier:
-			cloned[i].Value = append(value[:0:0], value...)
+			cloned[i].Value = append(asn1.ObjectIdentifier(nil), value...)
+		case asn1.BitString:
+			cloned[i].Value = asn1.BitString{Bytes: append([]byte(nil), value.Bytes...), BitLength: value.BitLength}
+		case *big.Int:
+			if value != nil {
+				cloned[i].Value = new(big.Int).Set(value)
+			}
+		case big.Int:
+			cloned[i].Value = *new(big.Int).Set(&value)
+		default:
+			// Unknown interface values may hide mutable references. Drop them
+			// rather than retaining an alias in an immutable resource snapshot.
+			cloned[i].Value = nil
 		}
 	}
 	return cloned
