@@ -8059,7 +8059,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Cancel the ancestor candidate while a descendant candidate is blocked in an executor that ignores cancellation, then return a sentinel error and assert the descendant's original Document, URL, parser session, and Runtime remain intact.
 - [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the complete suite passed with the regression included. Ignore all CI results.
 
-**Progress:** 100%. The user confirms the complete local Go test suite passed with this regression included. Validation is complete; all CI results remain excluded.
+**Progress:** 75%. A later full-suite attempt exposed an invalid comparison between function values in the test assertion; the assertion is corrected to compare `parserSession` identity and check `runtimeCancel` for non-nil. Revalidation is pending.
 
 ## Stage 3011 — Reject superseded descendant candidates after late parser-executor success (2026-12-25)
 
