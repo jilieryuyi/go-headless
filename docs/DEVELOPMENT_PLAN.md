@@ -479,16 +479,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3608 — Audit UTF-16 source-map column boundaries
 
-- [x] Inspect the pinned dependency `github.com/go-sourcemap/sourcemap v2.1.3+incompatible` and verify its mapping decoder initializes generated columns at zero and its `Source` lookup compares the supplied column directly with zero-based generated-column mappings.
-- [ ] Add a focused regression for source-map lookup after BMP and supplementary-plane characters, including the public `Position.Column` result.
-- [ ] Reconcile the public 1-based `Position.Column` contract with the source-map consumer's zero-based generated-column input and returned original-column convention, preserving existing ASCII mapping behavior.
-- [ ] Run the focused source-map tests and the full Go test suite after the coordinate-boundary change.
+- [x] Inspect the pinned dependency and confirm Source Map v3 generated and original columns are zero-based.
+- [x] Add focused regressions for ASCII, BMP, and supplementary-plane generated characters. Each fixture places a later mapping so an off-by-one lookup produces a different original column.
+- [x] Translate the public 1-based generated column to zero-based input for `Consumer.Source`, then translate the mapped original column back to 1-based for `Position.Column`.
+- [ ] Run the focused source-map regression and full Go test suite after the coordinate-boundary change.
 
-**Status:** INVESTIGATION CONFIRMED — IMPLEMENTATION PENDING
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Finding:** `js/file.File.Position` currently passes its 1-based display column directly to `sourcemap.Consumer.Source`. The pinned consumer stores generated columns starting at zero (`mappings.go` initializes `genColumn` to zero) and compares the query column directly to those values. This establishes a coordinate-base mismatch at the call boundary. The public package also returns original source columns from zero-based mapping records, while `Position.Column` is documented as 1-based. A correction must translate both directions and add regression coverage; do not make an untested one-line adjustment because it can shift existing mapped positions.
+**Finding and implementation:** `js/file.File.Position` now passes `col-1` to the source-map consumer and returns `mappedColumn+1`. This aligns the public 1-based `Position.Column` contract with Source Map v3's zero-based generated and original columns. ASCII, BMP, and supplementary-plane cases are covered in the existing `js/file/file_test.go` module. The user's full-suite pass was reported before these Stage 3608 changes and does not validate this exact main head.
 
-**Validation note:** GitHub source inspection is not a substitute for `go test`; local Go execution remains unavailable in the repository-editing environment. No CI information was consulted.
+**Validation note:** GitHub source editing cannot execute `gofmt` or `go test`. Local validation remains required. No CI information was consulted.
 
 
 ## Stage 3608 implementation update — 2026-12-26
