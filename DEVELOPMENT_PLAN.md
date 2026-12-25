@@ -18301,8 +18301,18 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3112 — Prevent retained detached Frame handles from exposing child Documents (2026-12-25)
 
 - [x] Audited the public `Frame.Document()` accessor. Unlike the guarded WindowProxy snapshot APIs, the child-frame branch returned `f.document` after acquiring only `frameMu`, without checking Page shutdown or whether the Frame remained in the active tree.
-- [x] Updated `Frame.Document()` to acquire the established open-Page/frame-tree lock and return nil for a closed Page, detached Frame, or Frame no longer present in the active tree. The main Frame's active Document remains available through its synchronized Frame snapshot.
+- [x] Updated `Frame.Document()` to acquire the established open-Page/frame-tree lock and return nil for a closed Page, detached Frame, or Frame no longer present in the active tree.
 - [x] Extended the existing child-frame lifecycle test in `page_test.go` to assert Document access succeeds while active and returns nil after Page.Close. No new test file.
+- [x] User reports `go test ./... -json -timeout=300s` passing after these changes. Ignore all CI results.
+
+**Progress:** 100%. Child Frame Document access guard and user-reported full-suite verification complete.
+
+
+## Stage 3113 — Guard child Frame URL and resource metadata access across shutdown (2026-12-25)
+
+- [x] Audited the remaining child Frame metadata accessors and found `URL()`, `Resources()`, and `ResourceErrors()` returned retained child state under `frameMu` only; `IsDetached()` could also report false after Page.Close was published but before child detachment.
+- [x] Updated these child-frame paths to use `lockOpenFrameTree()`, reject a closed Page or Frame no longer in the active tree, and return empty metadata / detached status after shutdown.
+- [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` coverage in `page_test.go` for active child liveness and empty URL/resource metadata after Page.Close. No new test file.
 - [ ] Run the focused lifecycle regression repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Child Frame Document access is now guarded and regression coverage is committed; local verification remains pending.
+**Progress:** 80%. Accessor guards and regression assertions are committed; local verification remains pending.
