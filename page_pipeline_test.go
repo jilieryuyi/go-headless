@@ -253,6 +253,7 @@ func TestCloseResourceFetchResultsReleasesUnclaimedResponses(t *testing.T) {
 		{err: errors.New("fetch failed")},
 	}
 	closeResourceFetchResults(results)
+	closeResourceFetchResults(results)
 	if body.closeCalls != 1 {
 		t.Errorf("unclaimed response Body Close calls = %d, want 1", body.closeCalls)
 	}
