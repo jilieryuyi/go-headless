@@ -22677,3 +22677,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Commit 4b71f5d adds `TestRuntimePromisePanicNilDoesNotRunNestedDrain` to `js/runtime_ownership_test.go`. The regression checks panic propagation, prevents nested draining of detached/reentrant work, verifies async-before-Promise phase order and retained Promise batch order, and confirms Runtime reuse. The user reports `go test ./... -json -timeout=300s` passes on the current `main` revision containing this test. Validation is based on the user's local test report; no CI result is used.
 
 **Acceptance:** A Promise job that calls `RunJobs` reentrantly and then panics with nil cannot trigger a nested drain or lose pending work; a later owner-side drain completes async work before the restored Promise tail and reentrant Promise jobs, and the Runtime remains usable.
+
+---
+
+## Stage 3462 — Preserve concurrent async enqueue order across Promise panic(nil) nested drains
+
+- [x] Add a regression combining a Promise job's reentrant `RunJobs` call, `panic(nil)`, an async completion queued by that Promise job, and a concurrent host-side async enqueue.
+- [ ] Verify the nested drain cannot execute the detached Promise tail or either async completion before panic propagation.
+- [ ] Verify the next owner-side drain preserves FIFO async enqueue order before the restored Promise tail and reentrant Promise job.
+- [ ] Run the focused Runtime ownership tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 25%. Commit a0d3866 adds `TestRuntimePromisePanicNilNestedDrainPreservesConcurrentAsyncOrder` to the existing `js/runtime_ownership_test.go`. This combines two previously separate invariants: Promise panic(nil) must suppress a reentrant drain, and concurrent host enqueue must retain async FIFO ordering relative to work queued by the active Promise job. The test has not yet been executed locally.
+
+**Acceptance:** A Promise job that enqueues async and Promise work, calls `RunJobs` reentrantly, and then panics with nil cannot run nested work or lose the detached Promise tail; after recovery, async completions run in enqueue order before the restored Promise tail and reentrant Promise work.
