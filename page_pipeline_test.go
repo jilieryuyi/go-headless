@@ -146,7 +146,7 @@ func TestDiscoverResourcesIgnoresSVGMediaLikeElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 <svg xmlns="http://www.w3.org/2000/svg">
   <audio src="/svg-audio.ogg"><track src="/svg-track.vtt"></track></audio>
-  <video src="/svg-video.mp4"></video>
+  <video poster="/svg-poster.jpg" src="/svg-video.mp4"></video>
 </svg>
 <audio src="/html-audio.ogg"><track src="/html-track.vtt"></track></audio>
 </body></html>`))
@@ -169,6 +169,42 @@ func TestDiscoverResourcesIgnoresSVGMediaLikeElements(t *testing.T) {
 		got := discovery.Resources[i]
 		if got.URL.String() != expected || got.Kind != ResourceKindMedia {
 			t.Errorf("resource %d = (%q, %s), want (%q, media)", i, got.URL, got.Kind, expected)
+		}
+	}
+}
+
+func TestDiscoverResourcesIncludesVideoPosterAsImage(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<video poster="../images/poster.jpg" src="../media/movie.mp4"></video>
+<video poster="javascript:alert(1)" src="data:video/mp4,invalid"></video>
+<audio poster="/images/not-a-poster.jpg" src="/media/audio.ogg"></audio>
+</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := url.Parse("https://example.test/watch/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovery := doc.DiscoverResources(base)
+	want := []struct {
+		url string
+		kind ResourceKind
+		initiator string
+	}{
+		{"https://example.test/images/poster.jpg", ResourceKindImage, "video-poster"},
+		{"https://example.test/media/movie.mp4", ResourceKindMedia, "video"},
+		{"https://example.test/media/audio.ogg", ResourceKindMedia, "audio"},
+	}
+	if len(discovery.Resources) != len(want) {
+		t.Fatalf("resource count = %d, want %d: %#v", len(discovery.Resources), len(want), discovery.Resources)
+	}
+	for i, expected := range want {
+		got := discovery.Resources[i]
+		if got.URL.String() != expected.url || got.Kind != expected.kind || got.Initiator != expected.initiator || got.Order != i {
+			t.Errorf("resource %d = (%q, %s, %q, %d), want (%q, %s, %q, %d)",
+				i, got.URL, got.Kind, got.Initiator, got.Order,
+				expected.url, expected.kind, expected.initiator, i)
 		}
 	}
 }
