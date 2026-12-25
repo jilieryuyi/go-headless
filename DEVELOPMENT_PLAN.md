@@ -21644,8 +21644,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a panicking task is consumed exactly once while later tasks and queued microtasks remain available.
 - [x] Verify a panicking microtask is consumed exactly once while later microtasks and queued tasks remain available.
 - [x] Verify a subsequent event-loop turn resumes the retained work in task-then-microtask order.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing the Stage 3376 regression.
+
+**Progress:** 100%. Commit `350d584` adds both task- and microtask-panic regressions in the existing module test file. The user reports the full local Go suite passes on the current `main` revision. This is user-reported verification; no independent local execution was available in this session.
+
+**Acceptance:** Panics propagate unchanged, the callback that panicked is not replayed, later queued tasks/microtasks remain intact and run in the documented order on a subsequent turn. The user-reported full local test suite passes.
+
+## Stage 3377 — Preserve FIFO when callbacks enqueue work before panicking
+
+- [x] Add `TestBrowserEventLoopReentrantEnqueueBeforeCallbackPanicPreservesFIFO` to the existing `javascript_test.go`.
+- [x] Verify a task that enqueues a new task and then panics does not overtake an already-pending task.
+- [x] Verify a microtask that enqueues a new microtask and then panics does not overtake an already-pending microtask.
+- [x] Verify subsequent turns/checkpoints drain both queues in original FIFO order without replaying the panicking callback.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally.
 
-**Progress:** 50%. Commit `350d584` adds both panic-boundary regressions in one module test file. The implementation currently consumes callbacks before invocation, so the tests lock down the intended no-replay and pending-work preservation behavior. Validation is pending.
+**Progress:** 50%. Commit `000b95b` adds task and microtask reentrant-enqueue panic coverage in the existing test file. The implementation pops and clears the active callback before invocation, leaving any pre-existing tail ahead of callbacks appended reentrantly. Validation is pending.
 
-**Acceptance:** Panics propagate unchanged, the callback that panicked is not replayed, later queued tasks/microtasks remain intact and run in the documented order on a subsequent turn, and focused repeated plus full local tests pass.
+**Acceptance:** Reentrant enqueue during a callback does not reorder existing work when the callback panics; the panic propagates, the callback is not replayed, and the remaining FIFO queue drains exactly once. Focused repeated and full local Go tests pass.
