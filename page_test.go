@@ -23458,9 +23458,11 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/child-stable":
-			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe><img src="/child-missing.png"></body></html>`)
 		case "/grandchild-stable":
-			_, _ = io.WriteString(w, "<html><body>stable grandchild</body></html>")
+			_, _ = io.WriteString(w, `<html><body><img src="/grandchild-missing.png">stable grandchild</body></html>`)
+		case "/child-missing.png", "/grandchild-missing.png":
+			http.NotFound(w, r)
 		case "/child-pending", "/grandchild-pending":
 			index := 0
 			if r.URL.Path == "/grandchild-pending" {
@@ -23569,6 +23571,20 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	}
 	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
 		t.Fatal("Page.Close or canceled navigation replaced the grandchild snapshot")
+	}
+	childErrors, grandchildErrors := child.ResourceErrors(), grandchild.ResourceErrors()
+	if len(childErrors) != 1 || childErrors[0] == nil {
+		t.Fatalf("committed child resource errors = %v, want one missing-image error", childErrors)
+	}
+	if len(grandchildErrors) != 1 || grandchildErrors[0] == nil {
+		t.Fatalf("committed grandchild resource errors = %v, want one missing-image error", grandchildErrors)
+	}
+	childError, grandchildError := childErrors[0], grandchildErrors[0]
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != childError {
+		t.Fatalf("child resource-error snapshot changed after nested Page.Close: %v", got)
+	}
+	if got := grandchild.ResourceErrors(); len(got) != 1 || got[0] != grandchildError {
+		t.Fatalf("grandchild resource-error snapshot changed after nested Page.Close: %v", got)
 	}
 	assertRetainedResource := func(name string, frame *Frame, want *ResourceResponse, wantBytes []byte) {
 		t.Helper()
