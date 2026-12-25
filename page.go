@@ -3728,16 +3728,8 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.SubjectKeyId = cloneCertificateBytes(certificate.SubjectKeyId)
 	cloned.AuthorityKeyId = cloneCertificateBytes(certificate.AuthorityKeyId)
 	// Synthetic certificates may contain mutable extension values and OIDs.
-	cloned.Extensions = append(cloned.Extensions[:0:0], certificate.Extensions...)
-	for i := range cloned.Extensions {
-		cloned.Extensions[i].Id = append(cloned.Extensions[i].Id[:0:0], certificate.Extensions[i].Id...)
-		cloned.Extensions[i].Value = cloneCertificateBytes(certificate.Extensions[i].Value)
-	}
-	cloned.ExtraExtensions = append(cloned.ExtraExtensions[:0:0], certificate.ExtraExtensions...)
-	for i := range cloned.ExtraExtensions {
-		cloned.ExtraExtensions[i].Id = append(cloned.ExtraExtensions[i].Id[:0:0], certificate.ExtraExtensions[i].Id...)
-		cloned.ExtraExtensions[i].Value = cloneCertificateBytes(certificate.ExtraExtensions[i].Value)
-	}
+	cloned.Extensions = cloneCertificateExtensions(certificate.Extensions)
+	cloned.ExtraExtensions = cloneCertificateExtensions(certificate.ExtraExtensions)
 	// Distinguished-name string slices are mutable on synthetic certificates.
 	for _, name := range []*pkix.Name{&cloned.Subject, &cloned.Issuer} {
 		name.Country = cloneCertificateStrings(name.Country)
@@ -3755,10 +3747,7 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 		cloned.ExtKeyUsage = make([]x509.ExtKeyUsage, len(certificate.ExtKeyUsage))
 		copy(cloned.ExtKeyUsage, certificate.ExtKeyUsage)
 	}
-	cloned.UnknownExtKeyUsage = append(cloned.UnknownExtKeyUsage[:0:0], certificate.UnknownExtKeyUsage...)
-	for i := range cloned.UnknownExtKeyUsage {
-		cloned.UnknownExtKeyUsage[i] = append(cloned.UnknownExtKeyUsage[i][:0:0], certificate.UnknownExtKeyUsage[i]...)
-	}
+	cloned.UnknownExtKeyUsage = cloneCertificateOIDs(certificate.UnknownExtKeyUsage)
 	cloned.UnhandledCriticalExtensions = cloneCertificateOIDs(certificate.UnhandledCriticalExtensions)
 	cloned.PolicyIdentifiers = cloneCertificateOIDs(certificate.PolicyIdentifiers)
 	cloned.PermittedDNSDomains = cloneCertificateStrings(certificate.PermittedDNSDomains)
@@ -3854,6 +3843,20 @@ func cloneCertificateBytes(source []byte) []byte {
 	}
 	cloned := make([]byte, len(source))
 	copy(cloned, source)
+	return cloned
+}
+
+func cloneCertificateExtensions(source []pkix.Extension) []pkix.Extension {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]pkix.Extension, len(source))
+	for i, extension := range source {
+		cloned[i] = pkix.Extension{
+			Id:    cloneCertificateOIDs([]asn1.ObjectIdentifier{extension.Id})[0],
+			Value: cloneCertificateBytes(extension.Value),
+		}
+	}
 	return cloned
 }
 
