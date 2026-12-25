@@ -267,3 +267,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Also removed a misplaced external-error event counter assertion from the earlier inline classic-script test; that test does not install the corresponding counter listener.
 - Correction committed in `f0e50e10f855b2cd43fd8e4cad80d7606b9cd1b1`.
 - The reported failure is addressed in source, but the corrected checkout still requires `go test ./... -json -timeout=300s` to establish a passing result.
+
+## Stage 3593 — Preserve classic-script exception source metadata
+
+- [x] Execute parser classic scripts with their resolved source URL as the JavaScript engine Program filename.
+- [x] Extract runtime exception filename, line, and column from the engine's structured stack frames.
+- [x] Preserve the original thrown JavaScript value in `ErrorEvent.error` rather than replacing it with a formatted Go error string.
+- [x] Keep a safe string fallback for non-JavaScript host errors and retain the existing event cancellation/diagnostic behavior.
+- [x] Extend inline and external classic-script Page regressions to verify filename, positive source coordinates, and the original Error object.
+- [ ] Run focused classic-script error-event tests and `go test ./... -json -timeout=300s` on the updated main branch.
+- [ ] Add source-position handling for parser/compiler syntax errors, whose current engine compile path does not populate runtime stack frames.
+- [ ] Review exception classification for timeouts, interrupts, and runtime resource limits before broadening the recoverable-error contract.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** The built-in parser executor now uses `Runtime.RunScript` with a source name derived from `ScriptRecord.SourceURL` (redacted) or a stable inline fallback. Runtime exceptions expose their structured `Exception.Stack()` positions to the Window error event, and `ErrorEvent.error` carries the original thrown JavaScript value. Existing host-side errors retain a string fallback. Inline and HTTP-served external script integration tests now assert source metadata and Error identity. The GitHub-backed editing environment does not provide a local Go workspace, so no local Go test or race result is claimed; validation remains pending until the user runs the suite on this exact head.
