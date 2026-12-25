@@ -21196,8 +21196,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` that transitions more reported Promises to handled than the configured retention limit.
 - [x] Verify handled deduplication, diagnostic history, and pending notification queues remain bounded; overflow is counted and only retained notifications dispatch.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s`. The user reports the full suite passed after the Stage 3341 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commit `fceed4d` adds `TestBrowserEventLoopBoundsHandledPromiseLifecycle` to the existing `javascript_test.go`. It transitions one more reported Promise than the cap, checks the handled deduplication set/history/notification queue bounds, verifies overflow accounting and reported-record cleanup, and confirms flush dispatches only retained handled notifications. No production code or new test file was added. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `fceed4d` adds `TestBrowserEventLoopBoundsHandledPromiseLifecycle` to the existing `javascript_test.go`. It verifies bounded handled tracking, history, notification queues, overflow accounting, reported-record cleanup, and retained-only dispatch. No production code or new test file was added.
 
 **Acceptance:** Handling more reported Promises than the configured limit never grows lifecycle collections beyond the cap, counts dropped handled notifications, and dispatches only the retained notifications.
+
+
+## Stage 3342 — Preserve pending rejection order when handled tracking is full
+
+- [ ] Add a regression in the existing `javascript_test.go` that fills the handled-Promise deduplication set, then handles a Promise already in the pending rejection queue.
+- [ ] Verify the handled Promise is removed, its queue slot is cleared, and remaining unhandled Promises dispatch in original FIFO order.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. This covers the interaction between the bounded handled set and pending rejection cancellation. Even when the deduplication set cannot retain another Promise, handling must still remove its pending record without leaving a stale pointer in the order slice or disturbing neighboring notifications. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** A full handled deduplication set does not prevent pending cancellation; the order slice contains no stale tail reference and remaining rejection events preserve FIFO order.
