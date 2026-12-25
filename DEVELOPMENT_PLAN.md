@@ -18230,6 +18230,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Updated `sameOriginFrame` and `documentSnapshotFor` to acquire `page.navigation.mu` before `page.frameMu`, reject a closed Page, and preserve the established lock order used by `Frame.WindowProxy` and Page.Close.
 - [x] Extended `TestPageClosePreventsMainFrameWindowProxyLookup` to confirm same-origin and Document access work before shutdown and are denied after shutdown.
 - [x] Kept the test in `page_test.go`; no new test file.
-- [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the post-close authorization changes. No CI result is used.
 
-**Progress:** 80%. Post-close authorization gap and regression are committed; local verification remains pending.
+**Progress:** 100%. Post-close origin and Document authorization guards, regression coverage, and user-reported full-suite verification complete.
