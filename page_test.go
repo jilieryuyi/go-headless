@@ -32553,7 +32553,10 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 		case "/parent":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
-		case "/page", "/child":
+		case "/page":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe><img src="/invalid-image.png"><p>document</p></body></html>`)
+		case "/child":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/invalid-image.png"><p>document</p></body></html>`)
 		case "/invalid-image.png":
@@ -32626,7 +32629,10 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 		case "/parent":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
-		case "/page-error", "/child-error":
+		case "/page-error":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe><img src="/unavailable-image.png"><p>document</p></body></html>`)
+		case "/child-error":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/unavailable-image.png"><p>document</p></body></html>`)
 		case "/unavailable-image.png":
