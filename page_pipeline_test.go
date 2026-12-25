@@ -21065,6 +21065,63 @@ func TestNavigateMediaObserverErrorHandlerPanicPreservesCommittedState(t *testin
 		t.Fatalf("committed resource count = %d, want baseline count %d", len(page.resources), baselineResources)
 	}
 }
+func TestNavigateMediaObserverErrorHandlersReceiveIndependentRequestSnapshots(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			_, _ = io.WriteString(w, "media-payload")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-error-snapshot-isolation-test")
+	var observerCalls atomic.Int32
+	var firstErrorCalls atomic.Int32
+	var secondErrorCalls atomic.Int32
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/movie.mp4" {
+			observerCalls.Add(1)
+			panic("observer snapshot isolation")
+		}
+	})
+	page.OnRequestError(func(request *http.Request, err error) {
+		if err == nil || !strings.Contains(err.Error(), "observer snapshot isolation") {
+			t.Errorf("first error handler error = %v, want observer panic", err)
+		}
+		firstErrorCalls.Add(1)
+		request.URL.Path = "/mutated-by-first-error-handler"
+		request.Header.Set("X-Error-Handler-Mutation", "first")
+	})
+	page.OnRequestError(func(request *http.Request, err error) {
+		if err == nil || !strings.Contains(err.Error(), "observer snapshot isolation") {
+			t.Errorf("second error handler error = %v, want observer panic", err)
+		}
+		secondErrorCalls.Add(1)
+		if request.URL.Path != "/movie.mp4" {
+			t.Errorf("second error handler path = %q, want /movie.mp4", request.URL.Path)
+		}
+		if got := request.Header.Get("X-Error-Handler-Mutation"); got != "" {
+			t.Errorf("second error handler observed first handler mutation %q", got)
+		}
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("media observer calls = %d, want 1", got)
+	}
+	if got := firstErrorCalls.Load(); got != 1 {
+		t.Fatalf("first error handler calls = %d, want 1", got)
+	}
+	if got := secondErrorCalls.Load(); got != 1 {
+		t.Fatalf("second error handler calls = %d, want 1", got)
+	}
+}
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
