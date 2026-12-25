@@ -21227,10 +21227,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3344 — Preserve handled notification order across Promises
 
-- [ ] Add a regression in the existing `javascript_test.go` that handles multiple reported Promises in an order different from their creation order.
-- [ ] Verify handled diagnostics and dispatched `rejectionhandled` events preserve tracker callback order.
+- [x] Add a regression in the existing `javascript_test.go` that handles multiple reported Promises in an order different from their creation order.
+- [x] Verify handled diagnostics and dispatched `rejectionhandled` events preserve tracker callback order.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. The handled notifications are queued in a slice specifically to preserve observable tracker order. Add direct coverage that does not depend on map iteration or Promise creation order. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `571f9c4` adds `TestBrowserEventLoopPreservesHandledPromiseNotificationOrder` to the existing `javascript_test.go`. It transitions three reported Promises in a deliberately non-creation order and checks both diagnostic history and dispatched events retain that exact order. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** Handled history and event dispatch retain the exact order in which distinct reported Promises transition to handled.
