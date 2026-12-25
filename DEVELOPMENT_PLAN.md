@@ -8037,8 +8037,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3008 — Reject late descendant parser-script success after ancestor replacement (2026-12-25)
 
 - [x] Review ancestor replacement coverage: the existing parser-script regression verifies cancellation when the executor honors its context, but not a late successful return from an executor that ignores cancellation.
-- [ ] Add `TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation` beside the ancestor/descendant parser-script tests in `page_test.go`; no new test file.
-- [ ] Replace the ancestor Document while the descendant candidate is blocked in the injected executor, then release the executor and assert the detached descendant cannot commit or retain candidate Runtime state.
+- [x] Add `TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation` beside the ancestor/descendant parser-script tests in `page_test.go`; no new test file.
+- [x] Replace the ancestor Document while the descendant candidate is blocked in the injected executor, then release the executor and assert the detached descendant cannot commit or retain candidate Runtime state.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 25%. Stage 3006 and 3007 validation is complete; this stage's regression is being added.
+**Progress:** 75%. Stage 3006 and 3007 are validated; this stage's regression is committed and awaits focused plus full-suite validation.
