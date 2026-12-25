@@ -93,6 +93,19 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	}
 }
 
+type cancelOnEOFReadCloser struct {
+	io.Reader
+	cancel context.CancelFunc
+}
+
+func (r *cancelOnEOFReadCloser) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	if err == io.EOF {
+		r.cancel()
+	}
+	return n, err
+}
+
 type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
 
 func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -194,6 +207,36 @@ func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing
 	got, err := io.ReadAll(request.Body)
 	if err != nil { t.Fatalf("read original request body: %v", err) }
 	if string(got) != payload { t.Fatalf("original request body = %q, want %q", got, payload) }
+}
+
+func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/resource")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: &cancelOnEOFReadCloser{
+				Reader: strings.NewReader("complete body"),
+				cancel: cancel,
+			},
+			Request: request,
+		}, nil
+	})}
+	loader := &HTTPResourceLoader{Client: client}
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument,
+	}, 64, NewResourceBudget(64))
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("loader returned response after cancellation at EOF: %#v", response)
+	}
 }
 
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
