@@ -1542,42 +1542,14 @@ func (p *Page) syncFrameTreeLocked(doc *Document) []*Frame {
 // Document commits. The caller must hold p.frameMu. It returns retired frames
 // so their in-flight navigations can be canceled after releasing frameMu.
 func (p *Page) syncChildFramesLocked(parent *Frame, doc *Document) []*Frame {
-	var retired []*Frame
-	var collect func(*Frame)
-	collect = func(frame *Frame) {
-		if frame == nil {
-			return
-		}
-		for _, child := range frame.children {
-			collect(child)
-			child.parent = nil
-			child.children = nil
-			child.detached = true
-			retired = append(retired, child)
-		}
-		frame.children = nil
+	if p == nil || parent == nil || doc == nil {
+		return nil
 	}
-	collect(parent)
-	created := make(map[*xhtml.Node]*Frame)
-	for _, element := range doc.GetElementsByTagName("iframe") {
-		frameParent := parent
-		for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-			if ancestor.node == nil || ancestor.node.Data != "iframe" {
-				continue
-			}
-			if candidate := created[ancestor.node]; candidate != nil {
-				frameParent = candidate
-			}
-			break
-		}
-		child := &Frame{
-			page: p, parent: frameParent, ownerElement: element,
-			document: newDocument(), url: "about:blank", origin: cloneURL(frameParent.origin),
-		}
-		frameParent.children = append(frameParent.children, child)
-		created[element.node] = child
-	}
-	return retired
+	// A child navigation replaces only this browsing context's Document.
+	// Reconcile that committed Document through the same ownership algorithm
+	// used by the main-frame and direct-mutation paths, preserving descendants
+	// only when their iframe owner nodes are still present in the new tree.
+	return p.reconcileFrameTreeLocked(parent, doc)
 }
 
 // retireFrameParserSession stops a frame-owned realm after its Frame has
