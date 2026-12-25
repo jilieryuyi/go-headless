@@ -16531,3 +16531,19 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
+	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
+	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if cloned.PublicKey != nil {
+		t.Fatalf("unsupported mutable public key must not be retained: %#v", cloned.PublicKey)
+	}
+	key.value[0] = 9
+	if cloned.PublicKey != nil {
+		t.Fatal("snapshot unexpectedly retained unsupported public key after source mutation")
+	}
+}
