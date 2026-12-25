@@ -210,6 +210,9 @@ const (
 	ResourceKindImage
 	ResourceKindFont
 	ResourceKindMedia
+	// ResourceKindTextTrack identifies a fetched HTML text track resource.
+	// It does not imply WebVTT parsing or cue support.
+	ResourceKindTextTrack
 )
 
 // ResourceKindScript is retained as a compatibility alias for callers using
@@ -225,6 +228,7 @@ func (k ResourceKind) String() string {
 	case ResourceKindImage: return "image"
 	case ResourceKindFont: return "font"
 	case ResourceKindMedia: return "media"
+	case ResourceKindTextTrack: return "text-track"
 	default: return "unknown"
 	}
 }
@@ -3313,7 +3317,7 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				if parentIsHTMLMedia {
 					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
-							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: "track", Order: order, node: node})
+							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindTextTrack, Initiator: "track", Order: order, node: node})
 							order++
 						}
 					}
