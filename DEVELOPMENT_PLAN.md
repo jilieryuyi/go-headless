@@ -22137,8 +22137,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a channel-coordinated regression in `js/runtime_ownership_test.go`: pause the first detached async completion, enqueue another job from a host goroutine, then let the first completion panic.
 - [x] Verify the unexecuted detached batch tail stays ahead of jobs concurrently appended to the live async queue.
 - [x] Verify the original panic propagates and a subsequent owner-side drain executes all retained jobs exactly once in FIFO order.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `64d0dd1` adds `TestRuntimeAsyncJobsPanicRestoresDetachedTailBeforeConcurrentEnqueue`. The test blocks the first detached completion, waits until a host producer has appended a later job, then releases the first completion to panic. It verifies panic propagation and the subsequent order `detached-tail` before `concurrent`. This new regression still requires local validation.
+**Progress:** 100%. Commit `64d0dd1` adds `TestRuntimeAsyncJobsPanicRestoresDetachedTailBeforeConcurrentEnqueue`. The regression verifies that a concurrent producer can append while a detached completion is blocked, the original panic propagates, and the subsequent drain preserves the order `detached-tail` before `concurrent`. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** If an async completion panics while producers append new work, the detached batch tail is restored before concurrently queued work, with no loss, duplication, or reordering.
+
+## Stage 3420 — Preserve Promise FIFO order when a Promise job panics during reentrant enqueue
+
+- [ ] Add a regression proving a Promise job that enqueues another Promise job and then panics does not discard the detached batch tail.
+- [ ] Verify the detached Promise tail remains ahead of the reentrantly enqueued Promise job after panic recovery.
+- [ ] Verify the panic propagates and every Promise job executes exactly once in FIFO order on the next owner-side drain.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Existing Promise panic coverage checks retained jobs after reentrant enqueue, but does not yet verify an additional detached tail and the exact ordering together.
+
+**Acceptance:** A Promise job panic cannot lose or reorder the remaining detached Promise jobs relative to jobs enqueued reentrantly before the panic.
