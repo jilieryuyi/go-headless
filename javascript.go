@@ -213,7 +213,7 @@ type browserPromiseRejection struct {
 }
 
 func (l *browserEventLoop) trackPromiseRejection(promise *headlessjs.Promise, operation headlessjs.PromiseRejectionOperation) {
-	if l == nil || promise == nil {
+	if l == nil || l.closed || promise == nil {
 		return
 	}
 	switch operation {
