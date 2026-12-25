@@ -7821,3 +7821,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. A concrete test-fixture teardown hazard has been removed from all four related regressions. This is a defensive cleanup fix, not a confirmed diagnosis of the full-suite timeout. Runtime validation is pending.
 
 **Implementation commits:** `458ef81c1bd36aad65a3f12039987f968c7cdbc9` (Stage 2985), `02357acad5a600560b8cc8bcdab7a23f55e8c4f2` (Stages 2982–2984).
+
+## Stage 2987 — Make the earlier great-grandchild external-script failure fixture cancellation-aware (2026-12-25)
+
+- [x] Inspect `TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime` and identify its parser-blocking script and great-grandchild response handlers as release-channel waits that can outlive an early test failure.
+- [x] Make both HTTP handler waits return when their request contexts are canceled, allowing browser shutdown to release the fixture and `httptest.Server.Close` to finish.
+- [ ] Run the focused regression and the complete `go test ./... -json -timeout=300s` suite locally; runtime validation is pending. Ignore all CI results.
+
+**Progress:** 80%. The two unbounded handler waits in this related four-level Frame regression now observe request cancellation. This is a defensive test-teardown improvement; it does not establish the root cause of the previously reported full-suite timeout.
+
+**Implementation commit:** `9b236d4ba978bc0b73b435669a619d05cc9ec52f`.
