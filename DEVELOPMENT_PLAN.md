@@ -24733,13 +24733,30 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Keep `queueMicrotask` in the Runtime's shared ECMAScript job queue rather than moving it to a separate browser queue.
 - [x] Clear the Runtime hook when the browser event loop closes to avoid retaining the closed loop.
 - [x] Add `TestQueueMicrotaskPreservesFIFOWithPromiseReactions` to protect ordering between `queueMicrotask` and Promise reactions.
-- [ ] Verify both previously failing Window error-listener ordering tests.
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passes after this implementation.
 - [ ] Run the focused queueMicrotask/ErrorEvent tests repeatedly (50 iterations).
 - [ ] Run the focused tests with the race detector.
 - [ ] Run `go test ./... -json -timeout=300s` locally.
 
-**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED/RACE VALIDATION PENDING
 
-**Progress:** 85%. The prior approach tried to flush errors inside the queueMicrotask callback wrapper, but the user's subsequent run still observed both queued callbacks before the error event. The key integration point is the Runtime's own `RunJobs` batch drain, which is invoked automatically when `RunString` leaves and detaches the entire current job batch. A completion hook now runs after each job while the Runtime still marks the outer drain as active. Error listeners can enqueue new jobs, but nested drains cannot run them ahead of the detached batch tail. The queueMicrotask callback remains in the same FIFO queue as Promise reactions; a new test protects their interleaving. These changes are committed but not executed in a local Go environment. CI results are excluded.
+**Progress:** 95%. The prior approach tried to flush errors inside the queueMicrotask callback wrapper, but the user's subsequent run still observed both queued callbacks before the error event. The key integration point is the Runtime's own `RunJobs` batch drain, which is invoked automatically when `RunString` leaves and detaches the entire current job batch. A completion hook now runs after each job while the Runtime still marks the outer drain as active. Error listeners can enqueue new jobs, but nested drains cannot run them ahead of the detached batch tail. The queueMicrotask callback remains in the same FIFO queue as Promise reactions; a new test protects their interleaving. The user reports that the complete Go test suite passes after these changes. This is user-provided validation, not independent execution in this environment. Focused repetition and race-detector validation remain outstanding. CI results are excluded.
 
 **Acceptance:** A throwing queueMicrotask dispatches its Window error event before the next already-queued ECMAScript job; listener-enqueued jobs remain behind the detached batch tail; Promise and queueMicrotask jobs retain their shared FIFO order.
+
+
+## Stage 3597 — Stop queued microtasks when Window error dispatch closes the EventLoop
+
+- [x] Add `TestQueueMicrotaskErrorListenerCloseStopsRemainingJobs` in the existing `javascript_test.go`.
+- [x] Close the EventLoop synchronously from a Window `error` listener while the Runtime is draining a detached FIFO batch.
+- [x] Assert that a later queued `queueMicrotask` callback is not invoked after EventLoop shutdown.
+- [x] Assert shutdown releases the Runtime reference, per-job execution hook, and script-error dispatch callback.
+- [ ] Run the focused shutdown regression repeatedly (50 iterations).
+- [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this addition.
+
+**Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** 80%. Stage 3596's full-suite pass is recorded from the user's report. This stage checks the lifecycle boundary where the Window error listener closes the EventLoop from inside the Runtime's per-job completion hook. The regression ensures subsequent queueMicrotask wrappers observe the closed loop and do not invoke their callbacks, while close clears the Runtime hook and dispatch references. The GitHub file interface cannot execute Go tests; all validation for this newly added test remains pending. CI results are excluded.
+
+**Acceptance:** Closing the EventLoop during Window error dispatch prevents later queued queueMicrotask callbacks from running and releases the Runtime completion hook and error-dispatch references.
