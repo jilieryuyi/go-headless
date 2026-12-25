@@ -3245,9 +3245,12 @@ func (p *Page) reconcileFrameTreeForDocument(document *Document) {
 	// Structural reconciliation only needs frameMu. Resolve the exact
 	// browsing context by Document identity so a child mutation can update
 	// only that context's descendants, never the main Document's whole tree.
+	if p.isClosed() {
+		return
+	}
 	p.frameMu.Lock()
 	root := p.frameForDocumentLocked(p.mainFrame, document)
-	if root == nil || root.detached || p.closed {
+	if root == nil || root.detached {
 		p.frameMu.Unlock()
 		return
 	}
