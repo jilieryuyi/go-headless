@@ -669,7 +669,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Commits:** `1b22842` (stylesheet cache invalidation), `ddea6fd` (inline/external mutation regressions).
 
-**Validation boundary:** The Stage 3613 baseline is covered by the user's latest full-suite pass. Stage 3614 was committed after that report and still requires a new local test run. No local Go execution is available in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass on the Stage 3614 implementation and its regression test. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
 
 
 ## Stage 3614 validation update — 2026-12-26
