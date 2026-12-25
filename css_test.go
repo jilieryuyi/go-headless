@@ -31904,16 +31904,24 @@ func TestParsedStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 
 	// Mutating a returned snapshot must not mutate a later snapshot or cache.
 	cached[0].selectors[0].parts[0] = "snapshot-mutated"
+	cached[0].selectors[0].combinators[0] = '+'
 	cached[0].selectors[0].namespaces["svg"] = "urn:svg-snapshot"
+	*cached[0].selectors[0].defaultNamespace = "urn:snapshot-selector"
 	cached[0].declarations["color"] = cssDeclaration{value: "green"}
+	cached[0].supports[0] = "(display: flex)"
 	cached[0].namespaces["math"] = "urn:math-snapshot"
+	*cached[0].defaultNamespace = "urn:snapshot-rule"
 	cached[0].sourceURL.Path = "/snapshot-mutated.css"
 	_, second, _ := doc.stylesheetResourcesSnapshot()
 	again := second[node]
 	if again[0].selectors[0].parts[0] != "original" ||
+		again[0].selectors[0].combinators[0] != '>' ||
 		again[0].selectors[0].namespaces["svg"] != "urn:svg-original" ||
+		*again[0].selectors[0].defaultNamespace != "urn:original" ||
 		again[0].declarations["color"].value != "red" ||
+		again[0].supports[0] != "(display: grid)" ||
 		again[0].namespaces["math"] != "urn:math-original" ||
+		*again[0].defaultNamespace != "urn:original" ||
 		again[0].sourceURL.String() != "https://example.test/original/theme.css" {
 		t.Fatalf("cached stylesheet rules changed after snapshot mutation: %#v", again)
 	}
