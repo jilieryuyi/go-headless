@@ -8289,6 +8289,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a post-capability-negotiation context check before allocating jobs and launching the concurrent worker pool; return a canceled result for every request slot.
 - [x] Add `TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck` using the existing gated concurrent fetcher; verify all result slots report cancellation and no fetch starts.
 - [x] Keep the regression with existing resource-batch tests in `page_pipeline_test.go`; no new test file.
-- [ ] Run the focused capability-check cancellation regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 80%. The pre-worker cancellation guard and deterministic regression are committed; local validation is pending.
+**Progress:** 100%. The pre-worker cancellation guard and deterministic regression are committed, and the user confirms the full local suite passes.
+
+## Stage 3033 — Discard late resource-batch responses after cancellation (2026-12-25)
+
+- [x] Audit both sequential and concurrent `fetchResourceBatch` completion paths and identify that a fetcher which returns a late success after cancellation could leave a response visible to callers.
+- [x] Normalize every result slot to the context cancellation error when cancellation has occurred by batch completion; clear any late response in both execution paths.
+- [x] Add `TestFetchResourceBatchDiscardsLateResponsesAfterCancellation` beside the existing resource-batch tests, covering both the single-request sequential path and multi-request concurrent path with a cancellation-ignoring fetcher.
+- [x] Keep the regression in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused late-response regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. Production handling and deterministic sequential/concurrent regressions are committed; validation on the exact updated `main` SHA is pending.
