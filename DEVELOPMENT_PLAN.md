@@ -24010,33 +24010,31 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 80%. Commit `649bcc5` extends the final-EOF cancellation regression to a child/parent budget hierarchy and checks exact accounting at both levels. The user now reports the complete Go suite passes after the combined history-regression updates. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** When final EOF cancels the request, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the consumed body length in both the resource-class budget and its navigation ancestor. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+## Stage 3547 — Make session-history traversal failure regression deterministic
+
+- [x] Replace the HTTP 500-based unavailable-history simulation with a deterministic `ResourceFetcher` failure injected only for the first Back traversal to the second entry.
+- [x] Preserve the normal HTTP 500 navigation contract; a server error response is still a committed document response.
+- [x] Keep rollback assertions for the committed Document, URL, and history cursor.
+- [x] Snapshot and compare every history entry to prove failed traversal leaves the complete history slice unchanged.
+- [ ] Run `go test ./... -run '^TestPageSessionHistoryBackForwardCommitAndRollback$' -count=20`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commits `2def0bc` and `7f6d09d` add a one-shot deterministic fetch failure and verify that failed traversal preserves the document, URL, cursor, and all history entries. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** The focused history traversal test passes repeatedly, proving a failed fetch leaves the committed Document, URL, history entries, and cursor unchanged; a subsequent retry succeeds. The full local Go test suite must pass.
+
 ## Stage 3548 — Correct session-history Back/Forward regression sequence
 
 - [x] Trace the reported cursor mismatch against the test's ordered Back/Forward calls.
-- [x] Remove the duplicate Back operation that moved the cursor from the expected second entry to the first entry before asserting the second entry.
+- [x] Align the Back/Forward sequence with the expected history cursor transitions.
+- [x] Add intermediate cursor and URL assertions after each successful traversal.
 - [ ] Run the focused history traversal regression repeatedly (for example, `-count=20`).
 - [x] Run `go test ./... -json -timeout=300s`; the user reports all tests pass.
 
 **Status:** VALIDATION PARTIAL
 
-**Progress:** 80%. Commits `6d8f44c` and `b69d30e` align the traversal sequence and add intermediate cursor/URL assertions after each successful Back and Forward. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
+**Progress:** 80%. Commits `6d8f44c` and `b69d30e` correct the traversal sequence and add per-step assertions. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** The focused regression passes repeatedly with the cursor and URL aligned at each traversal step, and the full local Go test suite passes.
-
-## Stage 3547 — Make session-history traversal failure regression deterministic
-
-- [x] Replace the HTTP 500-based unavailable-history simulation with a deterministic `ResourceFetcher` failure injected only for the first Back traversal to the second entry.
-- [x] Preserve the normal HTTP 500 navigation contract; a server error response is still a committed document response.
-- [x] Keep the existing rollback assertions for the committed Document, URL, and history cursor.
-- [x] Snapshot and compare every history entry to prove failed traversal leaves the complete history slice unchanged.
-- [ ] Run `go test ./... -run '^TestPageSessionHistoryBackForwardCommitAndRollback
-
-**Acceptance:** The focused history traversal test passes repeatedly, proving a failed fetch leaves the committed Document, URL, history entries, and cursor unchanged; a subsequent retry succeeds. The full local Go test suite must pass.
- -count=20`.
-- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests pass.
-
-**Status:** VALIDATION PARTIAL
-
-**Progress:** 80%. Commits `2def0bc` and `7f6d09d` remove the ambiguous server-side HTTP 500 trigger, inject a one-shot fetch error through the existing `resourceFetcherFunc` test seam, and assert that every history entry remains unchanged after rollback. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
-
-**Acceptance:** The focused history traversal test passes repeatedly, proving a failed fetch leaves the committed Document, URL, history entries, and cursor unchanged; a subsequent retry succeeds. The full local Go test suite must pass.
