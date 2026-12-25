@@ -20662,6 +20662,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
+## Stage 3304 — Resolve Frame owner handles through the canonical Document wrapper
+
+- [x] Re-examine the repeated post-navigation failure after adding iframe wrapper canonicalization.
+- [x] Identify that `Frame.Element()` returned the raw stored wrapper, bypassing the Document's canonical wrapper lookup; other DOM APIs can still create transient wrappers for the same node.
+- [x] Make `Frame.Element()` resolve the iframe node through its owning Document's canonical wrapper cache, while retaining the stored wrapper fallback for incomplete/detached handles.
+- [ ] Run the ancestor-owned nested Frame regression repeatedly and inspect pointer identity before and after child navigation.
+- [ ] Run related Frame lifecycle regressions and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Status:** OWNER ACCESSOR FIX COMMITTED; VALIDATION PENDING. Commit `d2d871a` makes the public Frame owner-element accessor use the canonical Document wrapper. No test pass is claimed.
+
+**Acceptance:** `Frame.Element()` consistently returns the original caller-visible iframe `*Element` for the same DOM node before and after descendant navigation/reconciliation, without changing Frame identity or ownership semantics.
+
 ## Stage 3303 — Canonicalize iframe Element wrappers across DOM queries and Frame reconciliation
 
 - [x] Trace the remaining identity failure to separate `Element` allocations: `CreateElement` returned one wrapper while `collectElements` created another wrapper for the same DOM node.
