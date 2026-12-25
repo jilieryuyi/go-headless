@@ -8435,3 +8435,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused shutdown-during-load regression repeatedly on the exact updated `main` SHA. Repeated focused stress validation has not been separately reported.
 
 **Progress:** 90%. The user confirms the full local suite passes with the shutdown-during-window-load regression included. Only repeated focused stress validation remains open.
+
+
+## Stage 3045 — Verify Page shutdown during nested child-frame window load dispatch (2026-12-25)
+
+- [x] Extend the committed child-frame shutdown boundary coverage to a nested descendant Frame.
+- [x] Add `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler` beside the existing child lifecycle shutdown tests in `page_test.go`.
+- [x] Assert Page.Close interrupts the nested child load handler, the committed nested navigation returns successfully, and both outer and nested Frames detach.
+- [ ] Run the focused nested lifecycle regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report preceded this new test. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant shutdown path now has explicit regression coverage; post-change validation remains open.
