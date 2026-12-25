@@ -3901,6 +3901,25 @@ func cloneCertificateExtensions(source []pkix.Extension) []pkix.Extension {
 	return cloned
 }
 
+
+func cloneCertificatePolicies(source []x509.OID) []x509.OID {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]x509.OID, len(source))
+	for i, policy := range source {
+		if policy.String() == "" {
+			continue
+		}
+		// OID stores its DER encoding in an unexported byte slice. Reparse
+		// the canonical string to ensure the snapshot owns independent bytes.
+		if detached, err := x509.ParseOID(policy.String()); err == nil {
+			cloned[i] = detached
+		}
+	}
+	return cloned
+}
+
 func cloneCertificateOIDs(source []asn1.ObjectIdentifier) []asn1.ObjectIdentifier {
 	if source == nil {
 		return nil
