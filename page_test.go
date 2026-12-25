@@ -42156,3 +42156,105 @@ func TestChildFrameSupersessionDuringStylesheetFetchPreventsStaleResourceDiscove
 	}
 }
 
+func TestChildFrameReplacementCancelsCommittedAsyncScriptAndRetiresOldRuntime(t *testing.T) {
+	asyncStarted := make(chan struct{})
+	asyncCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/old":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p id="marker">old</p><script async src="/slow.js"></script></body></html>`)
+		case "/slow.js":
+			close(asyncStarted)
+			<-r.Context().Done()
+			close(asyncCanceled)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p id="marker">replacement</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+
+	oldNavigation := make(chan error, 1)
+	go func() {
+		oldNavigation <- child.Navigate(context.Background(), server.URL+"/old")
+	}()
+	select {
+	case <-asyncStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("old child async script fetch did not start")
+	}
+
+	oldDocument := child.Document()
+	if oldDocument == nil {
+		t.Fatal("old child candidate was not committed before async completion")
+	}
+	oldRuntime := child.parserSession
+	if oldRuntime == nil {
+		t.Fatal("old child Runtime was not committed before async completion")
+	}
+	oldMarker := oldDocument.GetElementByID("marker")
+	if oldMarker == nil {
+		t.Fatal("old committed Document marker is missing")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child Navigate: %v", err)
+	}
+	select {
+	case <-asyncCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("replacement navigation did not cancel the committed Runtime's outstanding async fetch")
+	}
+	select {
+	case err := <-oldNavigation:
+		if err != nil {
+			t.Fatalf("superseded committed child navigation returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded child navigation did not finish after async fetch cancellation")
+	}
+
+	if child.Document() == oldDocument {
+		t.Fatal("replacement navigation retained the old child Document")
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().GetElementByID("marker"); got == nil || got.TextContent() != "replacement" {
+		t.Fatal("replacement Runtime did not own the newly committed Document")
+	}
+	if got := oldMarker.TextContent(); got != "old" {
+		t.Fatalf("retired Runtime mutated its retained old Document: marker text = %q", got)
+	}
+	if got := child.parserSession; got == nil || got == oldRuntime {
+		t.Fatal("replacement navigation did not install a fresh parser Runtime")
+	}
+	resources := child.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil || resources[0].Request.URL.Path != "/replacement" {
+		t.Fatalf("replacement child resources = %#v, want only replacement document resource", resources)
+	}
+	if errors := child.ResourceErrors(); len(errors) != 0 {
+		t.Fatalf("replacement child resource errors = %v, want none", errors)
+	}
+	if _, ok := oldMarker.GetAttribute("data-async"); ok {
+		t.Fatal("retired child Runtime executed its outstanding async script after replacement")
+	}
+}
+
