@@ -94,6 +94,24 @@ type Frame struct {
 // WindowProxy is a stable host-side handle to a Frame. It deliberately
 // contains no JavaScript Runtime or DOM wrapper values, so it can safely be
 // retained across Runtime-owner boundaries.
+// lockOpenFrameTree serializes WindowProxy authorization with Page.Close.
+// The caller must invoke the returned unlock function exactly once.
+func (p *Page) lockOpenFrameTree() (func(), bool) {
+	if p == nil {
+		return nil, false
+	}
+	p.navigation.mu.Lock()
+	if p.closed {
+		p.navigation.mu.Unlock()
+		return nil, false
+	}
+	p.frameMu.Lock()
+	return func() {
+		p.frameMu.Unlock()
+		p.navigation.mu.Unlock()
+	}, true
+}
+
 type WindowProxy struct {
 	frame *Frame
 }
@@ -265,34 +283,40 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 	if page == nil || source.page != page {
 		return nil, errors.New("goheadless: child Document query denied for unrelated browsing contexts")
 	}
-	page.frameMu.Lock()
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return nil, errors.New("goheadless: child Document query denied for closed Page")
+	}
 	if target.detached || source.detached ||
 		!page.containsFrameLocked(page.mainFrame, target) ||
 		!page.containsFrameLocked(page.mainFrame, source) {
-		page.frameMu.Unlock()
+		unlock()
 		return nil, errors.New("goheadless: child Document query denied for detached frame")
 	}
 	if !sameOriginURL(source.origin, target.origin) {
-		page.frameMu.Unlock()
+		unlock()
 		return nil, errors.New("goheadless: cross-origin child Document query denied")
 	}
 	doc := target.document
 	session := target.parserSession
 	if doc == nil || generation == 0 || target.documentGeneration != generation {
-		page.frameMu.Unlock()
+		unlock()
 		return nil, errors.New("goheadless: child Document query generation is stale")
 	}
 	if session == nil || session.owner == nil {
-		page.frameMu.Unlock()
+		unlock()
 		return nil, errors.New("goheadless: child Document Runtime owner is unavailable")
 	}
 	owner := session.owner
 	ownerGeneration := owner.generation
-	page.frameMu.Unlock()
+	unlock()
 
 	result, err := owner.doForGeneration(ctx, ownerGeneration, func(*headlessjs.Runtime) (any, error) {
-		page.frameMu.Lock()
-		defer page.frameMu.Unlock()
+		unlock, open := page.lockOpenFrameTree()
+		if !open {
+			return nil, errors.New("goheadless: child Document query denied for closed Page")
+		}
+		defer unlock()
 		if target.detached || source.detached ||
 			!page.containsFrameLocked(page.mainFrame, target) ||
 			!page.containsFrameLocked(page.mainFrame, source) ||
@@ -347,29 +371,35 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 	target, source := w.frame, caller.frame
 	page := target.page
 	if page == nil || source.page != page { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for unrelated browsing contexts") }
-	page.frameMu.Lock()
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for closed Page")
+	}
 	if target.detached || source.detached || !page.containsFrameLocked(page.mainFrame, target) || !page.containsFrameLocked(page.mainFrame, source) {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for detached frame")
 	}
 	if !sameOriginURL(source.origin, target.origin) {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: cross-origin child Document snapshot denied")
 	}
 	doc, session := target.document, target.parserSession
 	if doc == nil || generation == 0 || target.documentGeneration != generation {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot generation is stale")
 	}
 	if session == nil || session.owner == nil || session.bridge == nil {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document Runtime owner is unavailable")
 	}
 	owner, ownerGeneration := session.owner, session.owner.generation
-	page.frameMu.Unlock()
+	unlock()
 	result, err := owner.doForGeneration(ctx, ownerGeneration, func(*headlessjs.Runtime) (any, error) {
-		page.frameMu.Lock()
-		defer page.frameMu.Unlock()
+		unlock, open := page.lockOpenFrameTree()
+		if !open {
+			return nil, errors.New("goheadless: child Document snapshot denied for closed Page")
+		}
+		defer unlock()
 		if target.detached || source.detached || !page.containsFrameLocked(page.mainFrame, target) || !page.containsFrameLocked(page.mainFrame, source) ||
 			!sameOriginURL(source.origin, target.origin) || target.document != doc || target.documentGeneration != generation || target.parserSession != session || session.owner != owner {
 			return nil, errors.New("goheadless: child Document snapshot generation is stale")
@@ -407,34 +437,40 @@ func (w *WindowProxy) GetElementByIDSnapshot(ctx context.Context, caller *Window
 	if page == nil || source.page != page {
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup denied for unrelated browsing contexts")
 	}
-	page.frameMu.Lock()
+	unlock, open := page.lockOpenFrameTree()
+	if !open {
+		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup denied for closed Page")
+	}
 	if target.detached || source.detached ||
 		!page.containsFrameLocked(page.mainFrame, target) ||
 		!page.containsFrameLocked(page.mainFrame, source) {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup denied for detached frame")
 	}
 	if !sameOriginURL(source.origin, target.origin) {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: cross-origin child Document lookup denied")
 	}
 	doc := target.document
 	session := target.parserSession
 	if doc == nil || generation == 0 || target.documentGeneration != generation {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup generation is stale")
 	}
 	if session == nil || session.owner == nil {
-		page.frameMu.Unlock()
+		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document Runtime owner is unavailable")
 	}
 	owner := session.owner
 	ownerGeneration := owner.generation
-	page.frameMu.Unlock()
+	unlock()
 
 	result, err := owner.doForGeneration(ctx, ownerGeneration, func(*headlessjs.Runtime) (any, error) {
-		page.frameMu.Lock()
-		defer page.frameMu.Unlock()
+		unlock, open := page.lockOpenFrameTree()
+		if !open {
+			return nil, errors.New("goheadless: child Document lookup denied for closed Page")
+		}
+		defer unlock()
 		if target.detached || source.detached ||
 			!page.containsFrameLocked(page.mainFrame, target) ||
 			!page.containsFrameLocked(page.mainFrame, source) ||
