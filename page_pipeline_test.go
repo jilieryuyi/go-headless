@@ -11837,6 +11837,77 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesReportsOwnerClosedForUnclaimedJobs(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{fetchRelease: make(chan struct{})}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1022, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	const jobCount = maxConcurrentScriptFetches + 2
+	scripts := make([]pageScript, jobCount)
+	for i := range scripts {
+		scripts[i] = pageScript{src: fmt.Sprintf("/unclaimed-%d.js", i), order: i}
+	}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner, scripts, baseURL, NewResourceBudget(4096), 4096,
+	)
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
+
+	deadline := time.After(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == maxConcurrentScriptFetches {
+			break
+		}
+		select {
+		case <-deadline:
+			owner.close()
+			t.Fatalf("active fetch workers did not reach concurrency limit")
+		case <-time.After(time.Millisecond):
+		}
+	}
+
+	// The remaining jobs are still queued when owner shutdown cancels the
+	// bounded worker pool. They must receive the same terminal owner error
+	// as workers whose in-flight fetches are canceled.
+	owner.close()
+	seen := make(map[string]bool, jobCount)
+	for i := 0; i < jobCount; i++ {
+		select {
+		case result := <-results:
+			if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("result for %q error = %v, want Runtime owner closed", result.script.src, result.err)
+			}
+			if seen[result.script.src] {
+				t.Fatalf("duplicate terminal result for %q", result.script.src)
+			}
+			seen[result.script.src] = true
+		case <-time.After(time.Second):
+			t.Fatalf("received %d/%d terminal results after owner shutdown", i, jobCount)
+		}
+	}
+	if len(seen) != jobCount {
+		t.Fatalf("distinct terminal results = %d, want %d", len(seen), jobCount)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator error = %v, want nil", err)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("active fetch workers after owner shutdown = %d, want 0", active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesCancelsInFlightFetchWhenOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
