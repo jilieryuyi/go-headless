@@ -19577,8 +19577,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add focused cases for a nil nested Request, a non-nil Request with nil URL, and explicitly empty Header, Trailer, TransferEncoding, Form, and PostForm collections; verify nil remains nil and empty remains non-nil and empty.
 - [x] Cover empty MultipartForm Value and File maps at the nested Response.Request integration boundary; existing `TestCloneMultipartFormPreservesFileCollectionShapes` already covers nil/empty File maps and nil/empty file lists.
 - [x] Keep all regression cases in `page_pipeline_test.go`; production code required no changes because the existing metadata clone preserves these shapes.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s` on the updated commit; record the user-reported result. CI is ignored.
+- [x] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Regression commit: `0376e1c`. Local validation of the new nil/empty integration cases is pending.
+**Status:** COMPLETED (100%). Regression commit: `0376e1c`. The user confirms the complete local suite passes with nested Request nil/empty URL, Header, Trailer, TransferEncoding, Form, PostForm, and MultipartForm container coverage.
 
 **Acceptance:** Nested Request metadata cloning preserves nil-versus-empty distinctions for supported mutable maps and slices, including MultipartForm containers, without changing Body ownership semantics.
+
+## Stage 3218 — Verify nested Request MultipartForm deep-copy integration
+
+- [ ] Add a focused `cloneResourceResponse` integration case with populated MultipartForm.Value and File entries; verify cloned FileHeader pointers and MIME headers are detached and values remain intact.
+- [ ] Mutate cloned field values, FileHeader filename, and FileHeader headers; verify the source MultipartForm remains unchanged. Reuse existing helper-level tests rather than duplicating their broad coverage.
+- [ ] Keep regression coverage in `page_pipeline_test.go`; do not alter production code unless a demonstrated defect requires it.
+- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO (0%). Depends on Stage 3217 completion.
+
+**Acceptance:** A nested `http.Response.Request.MultipartForm` is deeply detached across Value, FileHeader entries, and FileHeader.Header metadata.
