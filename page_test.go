@@ -42551,3 +42551,102 @@ childLifecycleStarted:
 		t.Fatalf("retired child Document marker text = %q, want unchanged empty text", got)
 	}
 }
+
+
+// TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime verifies that
+// shutdown drains each child Runtime owner's queue, not only the first child.
+func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>nested</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchildren := child.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("child frame has %d grandchildren, want 1", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+
+	type queuedCompletion struct {
+		name    string
+		owner   *pageRuntimeOwner
+		discard chan error
+		applied chan struct{}
+	}
+	pending := []queuedCompletion{
+		{name: "child", owner: child.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+		{name: "grandchild", owner: grandchild.parserSession.owner, discard: make(chan error, 1), applied: make(chan struct{}, 1)},
+	}
+	for _, item := range pending {
+		if item.owner == nil {
+			t.Fatalf("%s Runtime has no owner", item.name)
+		}
+		if err := item.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: item.owner.generation,
+			kind:       "nested-page-close-" + item.name,
+			apply: func(_ *headlessjs.Runtime, _ any, _ error) {
+				item.applied <- struct{}{}
+			},
+			discard: func(err error) {
+				item.discard <- err
+			},
+		}); err != nil {
+			t.Fatalf("enqueue %s Runtime completion: %v", item.name, err)
+		}
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	for _, item := range pending {
+		select {
+		case err := <-item.discard:
+			if !errors.Is(err, errPageRuntimeOwnerClosed) {
+				t.Errorf("%s completion discard error = %v, want owner closed", item.name, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not discard %s Runtime completion", item.name)
+		}
+		select {
+		case <-item.applied:
+			t.Errorf("Page.Close applied %s Runtime completion instead of discarding it", item.name)
+		default:
+		}
+		select {
+		case <-item.owner.done:
+		default:
+			t.Errorf("Page.Close returned before %s Runtime owner stopped", item.name)
+		}
+	}
+	if !child.IsDetached() || !grandchild.IsDetached() {
+		t.Fatal("Page.Close did not detach every nested child Frame")
+	}
+}
