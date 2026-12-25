@@ -4457,9 +4457,11 @@ func TestQueueMicrotaskPreservesFIFOWithPromiseReactions(t *testing.T) {
 		queueMicrotask(() => jobOrder.push("microtask-1"));
 		Promise.resolve().then(() => jobOrder.push("promise"));
 		queueMicrotask(() => jobOrder.push("microtask-2"));
-		globalThis.jobOrderResult = jobOrder.join(",");
 	`); err != nil {
 		t.Fatalf("schedule jobs: %v", err)
+	}
+	if _, err := runtime.RunString(`globalThis.jobOrderResult = jobOrder.join(",")`); err != nil {
+		t.Fatalf("serialize job order: %v", err)
 	}
 	if got := runtime.Get("jobOrderResult").String(); got != "microtask-1,promise,microtask-2" {
 		t.Fatalf("runtime job order = %q, want microtask-1,promise,microtask-2", got)
