@@ -19178,8 +19178,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a shared byte-slice clone helper that preserves nil and non-nil empty values.
 - [x] Apply the helper to raw certificate fields and extension/extra-extension values.
 - [x] Add `TestCloneCertificateSnapshotPreservesEmptyByteCollections` in the existing `page_pipeline_test.go`.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Production change: `68f8561`; regression: `a719cb3`. The fallback previously collapsed empty byte slices to nil for raw DER fields, signatures, key identifiers, and extension values. `cloneCertificateBytes` now preserves nil-versus-empty semantics while detaching non-empty buffers. The test covers all affected fields and empty extension OIDs. Local validation is pending; CI is ignored.
+**Status:** COMPLETED (100%). The fallback uses `cloneCertificateBytes` to preserve nil-versus-empty state for raw DER fields, signatures, key identifiers, and extension payloads. `TestCloneCertificateSnapshotPreservesEmptyByteCollections` covers the empty values and nil transitions. Production, regression, and plan changes: `68f8561`, `a719cb3`, `9fa27a6`. The user confirms the full local suite passes.
 
 **Acceptance:** All audited certificate byte collections preserve nil versus non-nil empty state and detach non-empty source buffers; extension OIDs retain the same nil/empty distinction.
+
+
+## Stage 3184 — Preserve empty extension and unknown-key-usage collections
+
+- [x] Audit certificate extension slices and nested extension OIDs for nil/empty normalization.
+- [x] Centralize extension cloning and OID cloning with explicit nil-preserving allocation.
+- [x] Route `Extensions`, `ExtraExtensions`, and `UnknownExtKeyUsage` through the dedicated clone helpers.
+- [x] Add `TestCloneCertificateSnapshotPreservesEmptyExtensionCollections` to the existing `page_pipeline_test.go`.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (80%). The fallback used capacity-limited append expressions for extension records and unknown key usages. Although those expressions detach populated data, the nil/empty contract was implicit and duplicated. `cloneCertificateExtensions` and `cloneCertificateOID` now explicitly allocate non-nil empty collections and detach nested OIDs and extension payloads. `UnknownExtKeyUsage` now reuses `cloneCertificateOIDs`. Regression coverage verifies empty outer collections, empty and nil OID entries, source mutation isolation, and nil outer collections. Changes: `5040938`, `18c1ba0`, `2839b50`. Local validation pending; CI ignored.
+
+**Acceptance:** Extension and extra-extension slices, nested OIDs and byte values, and unknown extended-key-usage OIDs preserve nil-versus-empty semantics and cannot share mutable backing storage with the source.
