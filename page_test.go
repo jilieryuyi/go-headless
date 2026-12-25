@@ -5125,8 +5125,8 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 		t.Fatal("older candidate handler did not release its late response")
 	}
 
-	if got := page.Title(); got != "newer candidate" {
-		t.Fatalf("committed title = %q, want newer candidate", got)
+	if got, err := page.Title(); err != nil || got != "newer candidate" {
+		t.Fatalf("committed title = %q, err = %v; want newer candidate", got, err)
 	}
 	if got := page.URL(); got != server.URL+"/newer-failure" {
 		t.Fatalf("committed URL = %q, want newer candidate URL", got)
