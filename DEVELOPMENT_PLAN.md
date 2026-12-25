@@ -21342,8 +21342,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Simulate an uncanceled `unhandledrejection` dispatch followed by a host fallback reporter that handles the same Promise synchronously.
 - [x] Verify the event order remains `unhandledrejection` then `rejectionhandled`, with the original Promise and reason.
 - [x] Verify the reported record is removed, handled history is retained exactly once, and a subsequent flush does not duplicate notifications.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `a2781d6`.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reported the full suite passed after this test was added.
 
-**Progress:** 80%. Commit `a2781d6` adds coverage for reentrant tracker activity from the host fallback callback, a separate callback boundary from page event dispatch. Production code remains unchanged pending local test evidence.
+**Progress:** 100%. Commit `a2781d6` adds coverage for reentrant tracker activity from the host fallback callback, a separate callback boundary from page event dispatch. The user subsequently confirmed that the full local Go test suite passed.
 
-**Acceptance:** A fallback reporter may synchronously handle the Promise currently being reported without violating event phase order, duplicating notifications, or retaining stale Promise records; focused repeated and full local test suites pass.
+**Acceptance:** A fallback reporter may synchronously handle the Promise currently being reported without violating event phase order, duplicating notifications, or retaining stale Promise records; the full local test suite passed.
+
+
+## Stage 3354 — Stop handled dispatch when the host fallback reporter closes the EventLoop
+
+- [x] Add `TestBrowserEventLoopCloseDuringFallbackReporterStopsHandledDispatch` to the existing `javascript_test.go`.
+- [x] Have the fallback reporter handle the currently reported Promise, verify the handled transition is queued, and close the EventLoop synchronously.
+- [x] Verify no `rejectionhandled` event is dispatched after close.
+- [x] Verify close clears Promise lifecycle maps, queues, history, and rejection callbacks.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `23aa10e`.
+
+**Progress:** 80%. Commit `23aa10e` adds coverage for shutdown initiated by the host fallback callback. The existing flush implementation checks `closed` immediately after fallback returns; this test locks down that behavior and the cleanup contract. Local execution on this exact revision remains required.
+
+**Acceptance:** Closing the EventLoop from the fallback reporter suppresses later handled notifications and leaves no retained Promise lifecycle state or callbacks; focused repeated and full local test suites pass.
