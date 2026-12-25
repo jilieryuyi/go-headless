@@ -19938,8 +19938,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a readiness barrier so every resource-access worker completes an initial Page/Frame accessor cycle before Page.Close begins.
 - [x] Keep all workers looping through both accessors and mutating only caller-owned slices while shutdown proceeds.
-- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with the accessor-worker readiness barrier in place. CI is ignored.
 
-**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `8b20563`. Inspection showed the previous race test could let Page.Close win scheduling before any worker performed an accessor call. The readiness barrier closes that startup gap while retaining concurrent accessor activity during shutdown. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). The user confirmed the full local test suite passes after adding the readiness barrier; no CI result was used.
 
 **Acceptance:** Every worker has entered the accessor path before shutdown starts, concurrent loops remain active during Page.Close, and the post-close assertions continue to verify retained snapshots and detachment.
