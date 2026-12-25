@@ -7499,9 +7499,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2957 — Audit child-frame ancestor detach during in-flight navigation (2026-12-25)
 
-- [ ] Trace cancellation propagation when an ancestor iframe subtree is detached while a nested child Frame is fetching a navigation resource.
-- [ ] Verify the nested navigation cannot commit a Document or parser Runtime after the ancestor subtree is detached; distinguish detach cancellation from caller cancellation and superseding navigation.
-- [ ] Add the regression beside the existing Frame-tree mutation/navigation tests in `page_test.go`; do not create a separate test file.
-- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+- [x] Trace the existing direct-child cancellation and recursive Frame-tree reconciliation coverage: direct detach invalidates the active navigation sequence and cancels its request; ancestor subtree reconciliation detaches nested Frame handles recursively.
+- [x] Add `TestAncestorFrameRemovalCancelsNestedInFlightNavigation` beside the existing Frame navigation regressions in `page_test.go`. It starts a nested navigation, removes its ancestor iframe, and verifies sequence invalidation, request-context cancellation, nested Runtime retirement, preservation of the last committed Document/URL snapshot, and cleared parent links.
+- [ ] Run the focused regression repeatedly and verify it compiles and passes.
+- [ ] Run `go test ./... -json -timeout=300s` after this new regression. The user's reported passing run preceded this test commit and does not validate it. Ignore all CI results.
 
-**Progress:** 0%. Planned next: cover the in-flight navigation boundary for nested descendants, complementing Stage 2955's committed-runtime detach and reinsertion coverage.
+**Progress:** 50%. The nested ancestor-detach regression is committed, but its focused and full-suite validation remain outstanding. No production behavior was changed; the test targets the recursive cancellation contract using the existing lifecycle implementation.
+
+**Test commit:** `112ff1b8f08b258642b860665dd340d8392ec769`.
