@@ -20005,10 +20005,24 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add the equivalent child-frame supersession test with a candidate-owned resource error and a winning replacement.
 - [x] Add a Page.Close-during-image-load test proving shutdown preserves the previously committed error collection and caller-held slice.
 - [x] Use channel barriers and existing `page_test.go`; no new test file or sleep-based ordering.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` after these additions; record the actual local result. Ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with all three supersession/shutdown regression tests. Ignore CI.
 
-**Status:** IN PROGRESS (85%). Three deterministic regression tests are committed in the existing Page/Frame test module. They cover main-frame supersession after resource-error collection, child-frame supersession after resource-error collection, and Page.Close while a candidate resource request is in flight. The user reported the full suite passing before these newest tests were added; this environment has not executed the updated Go test suite, so final verification remains open.
+**Status:** COMPLETED (100%). The user confirmed the full local Go test suite passes after the three deterministic regression tests were added. The tests cover main-frame supersession after resource-error collection, child-frame supersession after resource-error collection, and Page.Close while a candidate image request is in flight. No CI result was used.
 
 **Commit:** `428e501` (main/child supersession and Page.Close resource-error snapshot regression coverage).
 
 **Acceptance:** Across deterministic overlap and close scenarios, only the current successful navigation can publish resource-error snapshots; snapshots already returned to callers remain detached and unchanged.
+
+---
+
+## Stage 3253 — Audit resource-error value ownership and diagnostic stability
+
+- [ ] Inventory the concrete error values stored in Page and Frame resource-error snapshots, including wrappers and errors produced by request, response, parser, and resource-budget paths.
+- [ ] Determine which values are immutable, caller-owned, or backed by mutable request/response state; document the supported ownership contract without promising arbitrary deep copies.
+- [ ] Add focused regression coverage for any concrete mutable error value whose retained diagnostic can change after publication; avoid changing public error identity or wrapping semantics without evidence.
+- [ ] Keep tests in existing Page/resource pipeline test modules and use deterministic setup.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s`; record the actual result. Ignore CI.
+
+**Status:** IN PROGRESS (10%). Stage 3252 is complete. The next audit narrows the snapshot contract from slice storage to the error interface values themselves: Stage 3250 intentionally shares error objects and documents them as read-only, but the concrete producers and any mutable backing state need to be checked before deciding whether additional safeguards or documentation are warranted.
+
+**Acceptance:** The documented resource-error snapshot contract matches the concrete error values actually retained by Page and Frame; any demonstrated mutable diagnostic state has regression coverage and a justified ownership policy.
