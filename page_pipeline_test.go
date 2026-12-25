@@ -15975,7 +15975,7 @@ func TestCloneCertificateSnapshotDetachesIPRangeBytes(t *testing.T) {
 
 func TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames(t *testing.T) {
 	firstIP := net.IP{192, 0, 2, 10}
-	secondIP := net.IP{2001, 0xdb8, 0, 0, 0, 0, 0, 1}
+	secondIP := net.ParseIP("2001:db8::1").To16()
 	certificate := &x509.Certificate{
 		IPAddresses: []net.IP{firstIP, nil, secondIP},
 	}
