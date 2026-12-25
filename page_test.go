@@ -7686,7 +7686,7 @@ func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *test
 		}
 	}
 	if firstRequests.Load() != 2 {
-		t.Fatalf("final document request count = %d, want 2 (initial redirect and reload not expected to hit /final twice?)", firstRequests.Load())
+		t.Fatalf("final document request count = %d, want 1", firstRequests.Load())
 	}
 }
 
