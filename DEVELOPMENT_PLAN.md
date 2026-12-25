@@ -20617,8 +20617,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Use `Element.document` identity to distinguish ancestor-owned branches from Frames owned by the child Document being reconciled.
 - [x] Preserve ancestor-owned direct child branches and their descendants without treating them as part of the child Document's reconciliation set.
 - [x] Add a deterministic regression to the existing `page_test.go`: insert a nested iframe under the outer iframe owner element, navigate the outer child Frame, and verify the nested Frame identity, owner element, parent, and attached state survive.
-- [ ] Run the focused regression, related child navigation/Frame lifecycle tests, and `go test ./... -json -timeout=300s` against the exact commits. Ignore CI.
+- [x] Full-suite validation: the user reports `go test ./... -json -timeout=300s` passes after the Stage 3298 production and regression-test commits.
+- [ ] Run `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` repeatedly and the related child navigation/Frame lifecycle tests against the exact commits. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Production and regression-test commits are on `main`. No local test execution is available through the GitHub editing interface; no pass is claimed.
+**Status:** FULL SUITE VALIDATED (USER-REPORTED); FOCUSED REPEAT VALIDATION PENDING. Production and regression-test commits are on `main`. The full-suite result is user-reported; no focused repetition or race-detector pass is claimed.
 
 **Acceptance:** Child navigation replaces only Frames owned by the child Document and preserves nested Frames whose owner elements remain in the ancestor Document.
