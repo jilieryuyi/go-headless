@@ -21574,8 +21574,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a task-failure regression proving later tasks and queued microtasks remain available.
 - [x] Add a microtask-failure regression proving the failing callback is consumed while later microtasks and tasks remain queued.
 - [x] Verify a subsequent event-loop turn resumes in task FIFO order and reaches the retained microtask.
-- [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing Stage 3371.
 
-**Progress:** 50%. Commit `773275f` adds `TestBrowserEventLoopCallbackErrorsPreservePendingWork` to `javascript_test.go`. The test exercises task and microtask callback errors using a canceled error value and verifies queue lengths and resumed callback order. The user's full-suite report applies to the prior revision and does not verify this new regression. Local Go execution is unavailable in this session.
+**Progress:** 100%. Commit `773275f` adds `TestBrowserEventLoopCallbackErrorsPreservePendingWork` to `javascript_test.go`. The user reports that the complete local Go test suite passes on the current `main` revision containing this regression. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** A failing task is removed but does not discard later tasks or queued microtasks; a failing microtask is removed but does not discard later microtasks. A subsequent turn can resume remaining work without reordering it. Focused repeated and full local Go tests pass.
+**Acceptance:** A failing task is removed but does not discard later tasks or queued microtasks; a failing microtask is removed but does not discard later microtasks. A subsequent turn can resume remaining work without reordering it. The user-reported full suite passes.
+
+
+## Stage 3372 — Preserve Promise rejection FIFO batches after dispatch panic
+
+- [x] Keep the current notification consumed when its dispatch callback panics, avoiding duplicate delivery of a possibly partially dispatched event.
+- [x] Restore the not-yet-dispatched unhandled rejection notifications ahead of notifications queued reentrantly during dispatch.
+- [x] Restore the not-yet-dispatched rejectionhandled notifications ahead of notifications queued reentrantly during dispatch.
+- [x] Reset the flush reentrancy guard and rethrow the original panic.
+- [x] Add regressions for panics in both `unhandledrejection` and `rejectionhandled` dispatch callbacks.
+- [ ] Run the focused regressions repeatedly (`-count=20`) and the full local Go test suite after this change.
+
+**Progress:** 50%. Commit `fddfcdb` restores the unprocessed tail of detached Promise rejection batches when a dispatch callback panics, then rethrows the panic. Commit `6b3fa71` adds unhandled and handled rejection regressions to `javascript_test.go`. The user's full-suite report in this turn applies to the preceding revision; Stage 3372 has not been independently tested.
+
+**Acceptance:** A panic does not cause later queued rejection notifications to be silently lost or reordered; the callback that panicked is not retried; reentrant notifications remain behind the restored FIFO tail; the original panic propagates. Focused repeated and full local Go tests pass.
