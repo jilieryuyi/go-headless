@@ -164,3 +164,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Preserve timer task completion and microtask checkpoint ordering when an error listener schedules more work.
 - Add timer error-event integration tests in `javascript_test.go`.
 - Then review ordinary script execution failures and source-location metadata before expanding to other callback APIs.
+
+## Stage 3589 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the checkout containing the queueMicrotask-to-Window-error-event implementation.
+- This report predates the timer callback integration below and is not evidence for Stage 3590.
+
+## Stage 3590 — Timer callback exceptions use Window global error events
+
+- [x] Route `setTimeout` callback exceptions into the bounded pending script-error queue.
+- [x] Route `setInterval` callback exceptions through the same error-reporting path.
+- [x] Keep timer task callbacks non-failing after a JavaScript exception so the event loop still performs its microtask checkpoint.
+- [x] Add deterministic tests using an injected timer clock; no wall-clock sleeps are required.
+- [x] Verify both timer APIs dispatch Window `error` events and allow error listeners to queue Microtasks that execute in the same timer task checkpoint.
+- [x] Verify canceled error events do not remain in the default diagnostic report.
+- [x] Verify a throwing interval remains scheduled for its next tick.
+- [ ] Run focused timer regressions and the full Go test suite against the Stage 3590 commits.
+- [ ] Extend coverage to timer error events that are not canceled and to timer callback scheduling/clearing from within error handlers.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Timer callbacks now report JavaScript exceptions through `reportScriptError` and return normally to the event loop. This lets `runNextTask` complete the timer task and execute its microtask checkpoint, where Window `ErrorEvent` dispatch takes place. The regression test covers both timeout and interval callbacks with an injected clock, checks the event message and cancellation, and proves a microtask scheduled by the error listener runs before the task turn completes. The interval remains registered after its callback throws. The user's latest full-suite PASS was reported before these Stage 3590 changes; no local Go test command or CI result is claimed.
+
+## Next execution slice
+
+- Add uncanceled timer-error coverage and verify the error remains visible in bounded diagnostics.
+- Test `clearTimeout`/`clearInterval` from an error listener and verify no stale timer fires.
+- Review timer task queue semantics when multiple timers are due at the same time and one error handler schedules more timers.
+- Then unify ordinary script execution failures with the same global error-event path and begin source-location metadata work.
