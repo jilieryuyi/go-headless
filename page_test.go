@@ -10542,10 +10542,12 @@ func TestPageEvalEventTargetUsesDOMStringConversion(t *testing.T) {
 		};
 		const addSymbolRejected = expectTypeError(() => target.addEventListener(Symbol("custom"), listener));
 		const removeSymbolRejected = expectTypeError(() => target.removeEventListener(Symbol("custom"), listener));
-		return [calls, addSymbolRejected, removeSymbolRejected].join("|");
+		const addObjectSymbolRejected = expectTypeError(() => target.addEventListener({ toString() { return Symbol("custom"); } }, listener));
+		const removeObjectSymbolRejected = expectTypeError(() => target.removeEventListener({ toString() { return Symbol("custom"); } }, listener));
+		return [calls, addSymbolRejected, removeSymbolRejected, addObjectSymbolRejected, removeObjectSymbolRejected].join("|");
 	})()`)
 	if err != nil { t.Fatalf("Eval EventTarget DOMString conversion: %v", err) }
-	if value != "1|true|true" { t.Fatalf("EventTarget DOMString conversion diagnostic = %#v, want 1|true|true", value) }
+	if value != "1|true|true|true|true" { t.Fatalf("EventTarget DOMString conversion diagnostic = %#v, want 1|true|true|true|true", value) }
 }
 
 // Stage 823e: Element accessors and DOMTokenList methods apply Web IDL DOMString conversion.
