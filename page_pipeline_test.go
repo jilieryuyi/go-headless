@@ -386,6 +386,87 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 }
 
 
+func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
+	fetchCause := errors.New("custom child image fetch failure")
+	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindImage {
+			return nil, fetchCause
+		}
+		var body []byte
+		switch request.URL.Path {
+		case "/document":
+			body = []byte(`<html><body><iframe src="/child"></iframe></body></html>`)
+		case "/child":
+			body = []byte(`<html><body><img src="/child-image.png"></body></html>`)
+		default:
+			return nil, fmt.Errorf("unexpected resource request: %s", request.URL)
+		}
+		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
+			return nil, errResourceBudgetExceeded
+		}
+		return &ResourceResponse{
+			Request: request,
+			FinalURL: cloneURL(request.URL),
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+		}, nil
+	})
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = fetcher
+	if err := page.Navigate(context.Background(), "https://example.test/document"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+
+	children := page.mainFrame.Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if child.Document() == nil {
+		t.Fatal("child frame did not commit its document")
+	}
+	first := child.ResourceErrors()
+	second := child.ResourceErrors()
+	if len(first) != 1 || len(second) != 1 {
+		t.Fatalf("child resource-error snapshot lengths = (%d, %d), want (1, 1): first=%v second=%v", len(first), len(second), first, second)
+	}
+	if first[0] == nil || second[0] == nil {
+		t.Fatalf("child resource-error snapshots contain nil values: first=%v second=%v", first, second)
+	}
+	if !errors.Is(first[0], fetchCause) || !errors.Is(second[0], fetchCause) {
+		t.Fatalf("child resource errors do not preserve errors.Is cause: first=%v second=%v", first[0], second[0])
+	}
+	if errors.Unwrap(first[0]) != fetchCause || errors.Unwrap(second[0]) != fetchCause {
+		t.Fatal("child resource errors do not preserve the original wrapped cause identity")
+	}
+	if first[0] != second[0] {
+		t.Fatal("repeated child snapshots unexpectedly replaced the published error value")
+	}
+	if got := page.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("main Page resource errors = %v, want no child-frame errors", got)
+	}
+	if got := page.mainFrame.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("main Frame resource errors = %v, want no child-frame errors", got)
+	}
+
+	first[0] = errors.New("caller replacement")
+	got := child.ResourceErrors()
+	if len(got) != 1 || got[0] == nil || !errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
+		t.Fatalf("mutating caller-owned child snapshot changed the published error value: %v", got)
+	}
+}
+
+
 func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	return f(ctx, request, maxBytes, budget)
 }
