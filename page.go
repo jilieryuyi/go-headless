@@ -2617,6 +2617,11 @@ func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL
 		p.navigation.mu.Unlock()
 		return false, nil
 	}
+	if historyMode != navigationHistoryTraverse && historyMode != navigationHistoryAppend {
+		p.jsMu.Unlock()
+		p.navigation.mu.Unlock()
+		return false, nil
+	}
 	if err := ctx.Err(); err != nil {
 		p.jsMu.Unlock()
 		p.navigation.mu.Unlock()
