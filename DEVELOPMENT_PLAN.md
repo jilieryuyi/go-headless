@@ -7593,8 +7593,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime` beside the existing ancestor/descendant navigation regressions in `page_test.go`; no new test file.
 - [x] Exercise the external classic-script path separately from Stage 2965's inline-script exception: the ancestor candidate loads an external parser-blocking script that throws after the descendant commits its own Document and Runtime.
 - [x] Assert the failed ancestor candidate leaves the descendant Frame attached and preserves its exact committed Document, URL, parser session, Runtime owner, and cancellation handle; also verify the ancestor retains its previous committed URL.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the Stage 2966 regression on `main`. Ignore all CI results.
 
-**Progress:** 80%. The external-script regression is committed. The server holds the external script response until the descendant has committed, then releases the throwing script; this forces the failure to occur after the descendant commit and avoids an ordering-dependent assertion. Focused and full-suite execution of this newly added test remain outstanding; the user's prior full-suite pass validates Stage 2965, not this new test.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the committed external-script regression. CI results are ignored.
 
 **Test commits:** `b2d3c8a4ac75d7bfd7e438f4613391895dfe9aba` (initial regression), `2ea3ce3b1930c09b9e4a96b4c0213411be105aed` (deterministic response gate).
+
+
+## Stage 2967 — Preserve committed descendant Runtime when ancestor navigation is canceled (2026-12-25)
+
+- [x] Add `TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime` alongside the existing ancestor navigation cancellation regressions in `page_test.go`; no new test file.
+- [x] Hold the ancestor candidate request, allow the descendant navigation to commit a new Document and Runtime, then cancel the ancestor navigation.
+- [x] Assert cancellation leaves both ancestor and descendant committed snapshots intact, keeps the descendant Frame attached, and preserves its parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The cancellation-after-descendant-commit regression is committed. The user's full-suite pass applies to the state before this new Stage 2967 test was added; this new test still requires focused and full-suite execution.
+
+**Test commit:** `9c0089b58ba963bca0cb37734929d9c728153831`.
