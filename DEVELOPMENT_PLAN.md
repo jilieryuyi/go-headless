@@ -7980,9 +7980,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3002 — Preserve committed child context when candidate parser-script execution fails (2026-12-25)
 
-- [ ] Review child-frame parser-script execution error paths and existing script-failure tests.
-- [ ] Add a focused regression beside the existing child-frame external-script tests in `page_test.go`; do not create a new test file.
-- [ ] Verify a candidate script execution failure retires only the candidate Runtime and preserves the committed Document, parser session/Runtime, URL, and DOM state.
+- [x] Review child-frame parser-script execution error paths and existing script-failure tests; a script executor error aborts the candidate and closes its uncommitted Runtime.
+- [x] Add a focused regression beside the existing child-frame external-script tests in `page_test.go`; no new test file.
+- [x] Verify a candidate script execution failure leaves the committed Document, parser session/Runtime owner, URL, and DOM state unchanged.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 0%. Scope selected from the child-frame candidate Runtime/script execution transaction; review, regression, and runtime verification are pending.
+**Progress:** 75%. The injected script-executor failure regression is committed. Local focused and full-suite verification is pending.
