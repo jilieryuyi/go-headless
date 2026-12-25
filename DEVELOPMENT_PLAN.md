@@ -23930,7 +23930,6 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression where the response is within its per-resource limit but the child budget cannot reserve the returned data.
 - [x] Assert budget rejection takes precedence over EOF, no partial response is published, the body is closed, and child/navigation usage remains zero.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
-- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
 
 **Status:** VALIDATION PARTIAL
@@ -23945,10 +23944,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a success regression where body length exactly equals the response limit, child budget limit, and navigation budget limit.
 - [x] Assert the complete response is returned, the body is closed, and both budgets are charged exactly to their limits.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `7617de6` covers the inclusive exact-limit success boundary for a Read that returns data and io.EOF together. The user reports the complete Go suite passes after this regression was added. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A five-byte data-plus-EOF read with response, child, and navigation limits all set to five bytes must succeed, return all five bytes, close the body, and account exactly five bytes in both budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3543 — Preserve consumed-byte accounting when cancellation coincides with data and EOF
+
+- [x] Add a deterministic response body that cancels the request context while returning data and io.EOF in the same Read call.
+- [x] Assert cancellation takes precedence over EOF and no response is published.
+- [x] Assert the body is closed and bytes already consumed remain charged exactly once to both child and navigation budgets.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `7617de6` covers the inclusive exact-limit success boundary for a Read that returns data and io.EOF together. The user reports the full Go suite passed after Stage 3541; this new regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `78da827` adds coverage for the cancellation/data/EOF boundary, complementing the existing cancellation-plus-read-error regression. The user reports the complete Go suite passes after Stage 3542; this new regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A five-byte data-plus-EOF read with response, child, and navigation limits all set to five bytes must succeed, return all five bytes, close the body, and account exactly five bytes in both budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A body returning seven bytes and io.EOF while canceling the request must return context.Canceled, publish no response, close the body, and retain exactly seven bytes of usage in both child and navigation budgets. The focused repeated-run test and full Go suite must pass. CI results are excluded.
