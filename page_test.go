@@ -950,6 +950,7 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		t.Fatal("removed iframe Frame retained its Go WindowProxy before repeated reinsertion")
 	}
 	previousProxy := reinsertedProxy
+	seenProxies := []interface{}{retiredProxy, reinsertedProxy}
 
 	for generation := 0; generation < 3; generation++ {
 		if _, err := page.Eval(context.Background(), `document.body.appendChild(savedFrameElement); true`); err != nil {
@@ -985,6 +986,11 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		if currentFrameProxy == nil || currentFrameProxy == previousProxy || currentFrameProxy.Closed() {
 			t.Fatalf("Frame generation %d did not receive a fresh live Go WindowProxy", generation+1)
 		}
+		for priorGeneration, priorProxy := range seenProxies {
+			if currentFrameProxy == priorProxy {
+				t.Fatalf("Frame generation %d reused Go WindowProxy from prior generation %d", generation+1, priorGeneration)
+			}
+		}
 		if currentFrame.Element() != retiredFrame.Element() {
 			t.Fatalf("Frame generation %d did not retain the original canonical owner Element wrapper", generation+1)
 		}
@@ -1010,6 +1016,7 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		}
 		previousFrame = currentFrame
 		previousProxy = currentFrameProxy
+		seenProxies = append(seenProxies, currentFrameProxy)
 	}
 }
 
