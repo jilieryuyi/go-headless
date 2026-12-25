@@ -31671,3 +31671,82 @@ func TestPageAndFrameResourceErrorsReturnDefensiveSliceSnapshots(t *testing.T) {
 		t.Fatal("mutating main Frame.ResourceErrors() result changed the Page snapshot")
 	}
 }
+
+func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
+	pageErr := errors.New("page resource error")
+	frameErr := errors.New("frame resource error")
+	page := &Page{resourceErrors: []error{pageErr}}
+	mainFrame := &Frame{page: page}
+	child := &Frame{page: page, resourceErrors: []error{frameErr}}
+	page.mainFrame = mainFrame
+
+	const workers = 4
+	start := make(chan struct{})
+	ready := make(chan struct{}, workers)
+	stop := make(chan struct{})
+	errs := make(chan error, workers)
+	var wg sync.WaitGroup
+	for worker := 0; worker < workers; worker++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			check := func() bool {
+				pageErrors := page.ResourceErrors()
+				frameErrors := child.ResourceErrors()
+				mainErrors := mainFrame.ResourceErrors()
+				if len(pageErrors) != 1 || pageErrors[0] != pageErr {
+					errs <- errors.New("Page.ResourceErrors lost its committed snapshot")
+					return false
+				}
+				if len(frameErrors) != 1 || frameErrors[0] != frameErr {
+					errs <- errors.New("Frame.ResourceErrors lost its committed snapshot")
+					return false
+				}
+				if len(mainErrors) != 1 || mainErrors[0] != pageErr {
+					errs <- errors.New("main Frame.ResourceErrors lost its delegated snapshot")
+					return false
+				}
+				return true
+			}
+			if !check() {
+				ready <- struct{}{}
+				return
+			}
+			ready <- struct{}{}
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				if !check() {
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	for worker := 0; worker < workers; worker++ {
+		<-ready
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close() error = %v", err)
+	}
+	close(stop)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after Page.Close")
+	}
+	if got := page.ResourceErrors(); len(got) != 1 || got[0] != pageErr {
+		t.Fatalf("Page.ResourceErrors() after close = %v, want retained page error", got)
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != frameErr {
+		t.Fatalf("Frame.ResourceErrors() after close = %v, want retained frame error", got)
+	}
+}
