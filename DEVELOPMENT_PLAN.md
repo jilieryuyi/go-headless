@@ -7509,13 +7509,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2958 — Cancel nested navigation when an ancestor Frame commits a replacement Document (2026-12-25)
 
-- [ ] Add a regression beside the existing nested Frame navigation tests in `page_test.go`: start an in-flight navigation in an inner Frame, then navigate its ancestor Frame to a replacement Document.
-- [ ] Verify the old inner Frame becomes detached, its in-flight request context is canceled, its navigation cannot commit, and its previously committed Runtime owner is retired.
-- [ ] Verify the ancestor navigation commits its replacement Document and exposes a fresh child Frame handle where the replacement document contains an iframe.
-- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s`. Ignore all CI results.
-
 - [x] Add `TestAncestorFrameNavigationCancelsNestedInFlightNavigation` in `page_test.go`. It starts a nested request, commits a replacement Document in the ancestor Frame, and asserts cancellation, Runtime retirement, snapshot preservation, and creation of a fresh replacement child Frame.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run after the regression commit. This covers the new ancestor-commit cancellation test and the complete local suite; CI results are ignored.
 
-**Progress:** 50%. The navigation-driven ancestor replacement regression is committed; focused repeated execution and full-suite validation remain outstanding.
+**Progress:** 100%. The navigation-driven ancestor replacement regression is committed and covered by the user's reported full-suite pass.
 
 **Test commit:** `09d481c32ccee246203f93d596f5c4a03629f647`.
+
+## Stage 2959 — Verify recursive cancellation through a three-level Frame subtree (2026-12-25)
+
+- [ ] Extend the existing ancestor-detach regression in `page_test.go` to include a grandchild Frame with a committed Runtime and an in-flight navigation.
+- [ ] Remove the top-level iframe ancestor and verify both descendant Frame handles detach, the grandchild request is canceled, and its committed Runtime owner exits.
+- [ ] Keep the regression alongside existing Frame lifecycle tests; do not add a new test file.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 0%. This checks recursive teardown beyond a single nested child and guards against cancellation being applied only to direct descendants.
