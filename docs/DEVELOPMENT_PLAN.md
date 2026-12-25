@@ -375,3 +375,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** REGRESSION FIXTURES ALIGNED — VALIDATION PENDING
 
 **Progress:** The latest test results showed that two nested-frame tests expected an ordinary external JavaScript exception to abort navigation, contradicting the established recoverable exception policy. Their intended preservation invariant is instead exercised with an external parser-blocking resource transport failure, which remains fatal to the candidate. The inline error test now expects the stable `inline-script` source label actually produced by the runtime. Production code and its recoverability classification are unchanged. No local Go test execution is available in this GitHub editing session.
+
+
+## Stage 3601 — Complete ancestor transport-failure fixture sweep
+
+- [x] Apply the same abrupt external-script connection failure to the remaining committed-descendant and deep-descendant ancestor navigation regressions.
+- [x] Replace assertions for JavaScript exception text with the fatal child-frame parser-blocking transport error category.
+- [ ] Run all ancestor/descendant preservation regressions together to verify descendant Runtime ownership and in-flight navigation survive a genuinely failed ancestor candidate.
+- [ ] Run the inline, external, and syntax classic-script error-event tests.
+- [ ] Run `go test ./... -json -timeout=300s` locally and review every remaining failure, not only the retained tail of the failure report.
+
+**Status:** FIXTURE SWEEP COMPLETE — VALIDATION PENDING
+
+**Progress:** A source audit found two additional nested-frame ancestor tests with the same incorrect assumption that a JavaScript `throw` from an external classic script must fail the candidate. Both now use a transport-level connection abort and assert the fatal parser-blocking resource-load error, consistent with the existing recoverability boundary. Together with Stage 3600, all four affected descendant-preservation fixtures now distinguish JavaScript execution exceptions from parser-blocking resource transport failures. No production behavior was changed and local Go validation remains outstanding.
