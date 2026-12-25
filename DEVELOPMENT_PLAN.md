@@ -22732,10 +22732,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add two independently named concurrent close callers to the existing `page_test.go` Runtime owner lifecycle group.
 - [x] Assert exactly one caller wins the `sync.Once` shutdown attribution.
 - [x] Assert repeated close calls preserve the winning caller's complete diagnostic error.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 75%. Commit 6861610 adds `TestPageRuntimeOwnerConcurrentCloseRetainsOneCallerAttribution`. Two goroutines race to close the same owner; the test checks that the resulting closed error identifies exactly one caller and remains byte-for-byte stable after another close. The user's reported full-suite pass covers the preceding Stage 3464 revision, not this new test. No CI result is used.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 6861610. The concurrent-close regression is covered by that reported full-suite pass. This is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Concurrent close calls publish one stable first-caller diagnostic without losing `errors.Is` compatibility.
