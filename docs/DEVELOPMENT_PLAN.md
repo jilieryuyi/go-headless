@@ -1459,3 +1459,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `de6ec6c5` and `6b479caa` add `TestNavigateMediaObserverErrorHandlerReplacementNavigationStopsDispatch` and correct its test block structure. This covers the `isCurrent` guard during `OnRequestError` dispatch: if an error observer synchronously commits a replacement navigation, later error observers must not run, and the superseded media candidate must not leak into the replacement page. The user confirms the full local suite passes on the updated main checkout. CI is excluded.
+
+## Stage 3670 — Strip sensitive credentials on HTTPS-to-HTTP redirects
+
+- [x] Reproduce the same-host TLS downgrade case where the standard HTTP redirect policy can forward credentials because the hostname is unchanged.
+- [x] Apply redirect hardening to a per-fetch shallow copy of the configured HTTP client, without mutating shared client state.
+- [x] Strip `Authorization`, `Proxy-Authorization`, `Cookie` and `Cookie2` when a redirect transitions from HTTPS to HTTP; preserve non-sensitive headers.
+- [x] Preserve a caller-provided `CheckRedirect` policy and the standard ten-redirect default when no custom policy exists.
+- [x] Add regression coverage for the HTTPS-to-HTTP downgrade, final response request snapshot, and original request metadata.
+- [ ] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `a22916bf` and `d8baa8e2` harden `HTTPResourceLoader.Fetch` against credential forwarding on HTTPS-to-HTTP redirects. The loader now wraps redirect handling on a per-fetch client copy, so concurrent pages do not race through shared `http.Client` mutation. Sensitive credentials are removed after the caller's redirect callback has run, while non-sensitive headers and the original request snapshot remain intact. The regression uses a trusted TLS test server redirecting to a same-hostname HTTP server, exercising the downgrade case rather than the already-covered cross-origin redirect. Local Go validation is pending; CI is excluded.
