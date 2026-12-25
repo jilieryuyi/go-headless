@@ -22925,3 +22925,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 85%. The fetcher's completion notification precedes the worker's result publication, so it is not a synchronization point for navigation-thread execution. The test now waits for the fast script executor to begin before releasing the slow fetch. No production scheduling semantics were changed; validation is pending user confirmation.
 
 **Acceptance:** The test proves fast-before-slow execution by controlling the actual execution boundary, and remains stable under scheduler load.
+---
+
+## Stage 3478 — Make shutdown discard reentrancy regression deterministic
+
+- [x] Reproduce the scheduler-sensitive setup: the owner can consume queued completions before shutdown is published, so the test does not always reach the intended discard callback.
+- [x] Hold the Runtime owner inside an active request while enqueueing the two completions.
+- [x] Wait for the stop signal before releasing the active request, ensuring shutdown owns the pending queue.
+- [x] Preserve assertions for reentrant closed-sentinel rejection, exactly-once discard, request completion, and owner termination.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 85%. Updated the existing regression in `page_test.go` to establish explicit synchronization around the owner request and shutdown signal. The test no longer depends on whether the owner goroutine happens to consume a completion immediately after enqueue. The implementation in `runtime_owner.go` remains unchanged because shutdown already releases `completionMu` before invoking discard callbacks. The GitHub repository editing interface does not provide a local Go execution environment, so local verification remains pending and the task is not marked complete.
+
+**Acceptance:** The regression deterministically exercises the shutdown discard path, reentrant publication returns `errPageRuntimeOwnerClosed` without deadlock, both pending completions are discarded exactly once, and the owner terminates. The focused test is stable under repeated execution and the full local test suite passes. CI results are excluded.
