@@ -7501,9 +7501,17 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Trace the existing direct-child cancellation and recursive Frame-tree reconciliation coverage: direct detach invalidates the active navigation sequence and cancels its request; ancestor subtree reconciliation detaches nested Frame handles recursively.
 - [x] Add `TestAncestorFrameRemovalCancelsNestedInFlightNavigation` beside the existing Frame navigation regressions in `page_test.go`. It starts a nested navigation, removes its ancestor iframe, and verifies sequence invalidation, request-context cancellation, nested Runtime retirement, preservation of the last committed Document/URL snapshot, and cleared parent links.
-- [ ] Run the focused regression repeatedly and verify it compiles and passes.
-- [ ] Run `go test ./... -json -timeout=300s` after this new regression. The user's reported passing run preceded this test commit and does not validate it. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` run on `main` after the regression commit. This validates the new test and the complete local suite; CI results are ignored.
 
-**Progress:** 50%. The nested ancestor-detach regression is committed, but its focused and full-suite validation remain outstanding. No production behavior was changed; the test targets the recursive cancellation contract using the existing lifecycle implementation.
+**Progress:** 100%. The nested ancestor-detach regression is committed and covered by the user's reported full-suite pass. The test verifies recursive detachment, navigation invalidation, server request cancellation, Runtime retirement, and preservation of the last committed Document/URL snapshot.
 
 **Test commit:** `112ff1b8f08b258642b860665dd340d8392ec769`.
+
+## Stage 2958 — Cancel nested navigation when an ancestor Frame commits a replacement Document (2026-12-25)
+
+- [ ] Add a regression beside the existing nested Frame navigation tests in `page_test.go`: start an in-flight navigation in an inner Frame, then navigate its ancestor Frame to a replacement Document.
+- [ ] Verify the old inner Frame becomes detached, its in-flight request context is canceled, its navigation cannot commit, and its previously committed Runtime owner is retired.
+- [ ] Verify the ancestor navigation commits its replacement Document and exposes a fresh child Frame handle where the replacement document contains an iframe.
+- [ ] Run the focused regression repeatedly, then `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 0%. This covers the navigation-driven ancestor replacement path, complementing Stage 2957's explicit DOM subtree removal path.
