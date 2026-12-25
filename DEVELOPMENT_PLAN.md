@@ -22910,3 +22910,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 85%. Explicit-close shutdown already has reentrant discard coverage, and parent cancellation already has pending-completion drain coverage. This stage combines those behaviors on the parent-cancellation exit path to ensure the queue is marked closed before discard callbacks run. Validation is pending user confirmation; the regression remains in `page_test.go`.
 
 **Acceptance:** Parent-cancellation drain callbacks cannot publish new work, cannot deadlock the owner, and cannot cause accepted completions to be skipped or discarded more than once.
+
+---
+
+## Stage 3477 — Make async script completion-order regression deterministic
+
+- [x] Trace the flaky async-script test's fetch-completion signal and worker-to-navigation handoff.
+- [x] Keep the slower response blocked until the faster script has actually entered execution.
+- [x] Preserve the assertion that async scripts execute in observed completion order without relying on goroutine scheduling.
+- [ ] Run the focused async-script test and the full local Go suite.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 85%. The fetcher's completion notification precedes the worker's result publication, so it is not a synchronization point for navigation-thread execution. The test now waits for the fast script executor to begin before releasing the slow fetch. No production scheduling semantics were changed; validation is pending user confirmation.
+
+**Acceptance:** The test proves fast-before-slow execution by controlling the actual execution boundary, and remains stable under scheduler load.

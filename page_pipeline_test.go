@@ -7114,6 +7114,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	}
 	var mu sync.Mutex
 	var executed []string
+	fastExecuted := make(chan struct{}, 1)
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded")
 	page.pipeline = pagePipeline{
 			fetcher: fetcher,
@@ -7123,6 +7124,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			mu.Unlock()
 			switch {
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js":
+				fastExecuted <- struct{}{}
 				execution.Source = `order.push("fast")`
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
 				execution.Source = `order.push("slow")`
@@ -7194,6 +7196,18 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		t.Fatalf("script execution returned before fast fetch completion: %v", err)
 	case <-fetchDeadline.C:
 		t.Fatal("fast async script fetch did not complete")
+	}
+	// Fetch completion is reported by the fetcher before the worker has
+	// necessarily handed the result to the navigation goroutine. Keep the slow
+	// response blocked until the fast script has actually entered execution;
+	// this makes the intended completion-order assertion independent of worker
+	// scheduling between Fetch returning and result publication.
+	select {
+	case <-fastExecuted:
+	case err := <-executionDone:
+		t.Fatalf("script execution returned before fast async script execution: %v", err)
+	case <-fetchDeadline.C:
+		t.Fatal("fast async script was fetched but not executed before slow fetch release")
 	}
 	releaseSlow()
 	select {
