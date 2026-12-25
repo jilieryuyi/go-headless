@@ -31751,3 +31751,34 @@ func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
 		t.Fatalf("Frame.ResourceErrors() after close = %v, want retained frame error", got)
 	}
 }
+
+func TestPageAndFrameResourceErrorsPreserveNilAndEmptySnapshots(t *testing.T) {
+	page := &Page{resourceErrors: make([]error, 0)}
+	mainFrame := &Frame{page: page}
+	child := &Frame{page: page, resourceErrors: make([]error, 0)}
+	mainFrame.children = []*Frame{child}
+	child.parent = mainFrame
+	page.mainFrame = mainFrame
+
+	if got := page.ResourceErrors(); got == nil {
+		t.Fatal("Page.ResourceErrors() returned nil for a non-nil empty snapshot")
+	}
+	if got := mainFrame.ResourceErrors(); got == nil {
+		t.Fatal("main Frame.ResourceErrors() returned nil for a non-nil empty Page snapshot")
+	}
+	if got := child.ResourceErrors(); got == nil {
+		t.Fatal("child Frame.ResourceErrors() returned nil for a non-nil empty snapshot")
+	}
+
+	page.resourceErrors = nil
+	child.resourceErrors = nil
+	if got := page.ResourceErrors(); got != nil {
+		t.Fatalf("Page.ResourceErrors() = %#v, want nil", got)
+	}
+	if got := mainFrame.ResourceErrors(); got != nil {
+		t.Fatalf("main Frame.ResourceErrors() = %#v, want nil", got)
+	}
+	if got := child.ResourceErrors(); got != nil {
+		t.Fatalf("child Frame.ResourceErrors() = %#v, want nil", got)
+	}
+}
