@@ -23297,7 +23297,7 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 		case "/great-grandchild-slow":
 			close(greatGrandchildStarted)
 			<-greatGrandchildResponse
-			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor cancellation</p></body></html>")
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor transport failure</p></body></html>")
 			close(greatGrandchildRequestCompleted)
 		default:
 			http.NotFound(w, r)
@@ -23369,8 +23369,8 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor cancellation: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor cancellation")
+		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor transport failure: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor transport failure")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
