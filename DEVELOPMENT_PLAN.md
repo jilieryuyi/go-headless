@@ -25152,10 +25152,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add the table-driven regression for both setter paths.
 - [x] Correct the external setter after a follow-up audit found its nil-base-URL branch was still missing.
 - [x] Keep the CSS test imports in gofmt order.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after the final correction.
+- [x] Correct the external setter's nil-base-URL branch in commit `d6cef48a`.
+- [x] Confirm the current `main` source and the commit diff both contain `delete(d.stylesheetBaseURLs, node)` in `setExternalStylesheet`.
+- [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` against a checkout that includes `d6cef48a`.
 
-**Status:** IN_PROGRESS — FOLLOW-UP FIX COMMITTED; FINAL VALIDATION PENDING
+**Status:** IN_PROGRESS — SOURCE FIX CONFIRMED; REPORTED FAILURE DOES NOT MATCH CURRENT MAIN; VALIDATION REQUIRED
 
-**Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the intended cache semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. A follow-up source audit caught that the external setter still lacked the nil-base-URL deletion branch despite the earlier implementation note; commit `d6cef48a` now adds it explicitly. Commit `65e20f54` restores gofmt import ordering in `css_test.go`. The user's latest full-suite pass was reported before these final follow-up commits, so it cannot be treated as validation of the corrected state. This GitHub editing session did not independently execute Go tests; CI is excluded.
+**Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the cache refresh semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. The reported failure shows the external setter retaining the old URL. Inspection of current `main` at the time of this update confirms that commit `d6cef48a` adds the missing nil branch, and inspection of that commit's GitHub diff independently confirms the exact deletion. Thus the reported test result appears to come from a checkout that predates `d6cef48a`, or otherwise does not contain the current source. Commit `65e20f54` keeps test imports gofmt-ordered. No Go tests were executed in this GitHub editing session; the failure is not being marked resolved until the focused test and full suite pass against a checkout containing `d6cef48a`. CI is excluded.
 
 **Acceptance:** Refreshing either parsed inline or external stylesheet cache state without a base URL cannot retain a stale URL from an earlier version.
