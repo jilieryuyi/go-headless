@@ -6269,6 +6269,76 @@ func TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck(t 
 	}
 }
 
+func TestFetchAsyncScriptResourcesDoesNotStartQueuedJobsAfterWorkerFailure(t *testing.T) {
+	firstRelease := make(chan struct{})
+	blockedRelease := make(chan struct{})
+	fetcher := &concurrentScriptTestFetcher{
+		failures: map[string]error{"/one.js": errors.New("first fetch failed")},
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/one.js": firstRelease,
+			"/two.js": blockedRelease,
+			"/three.js": blockedRelease,
+			"/four.js": blockedRelease,
+		},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	scripts := []pageScript{
+		{src: "/one.js"}, {src: "/two.js"}, {src: "/three.js"},
+		{src: "/four.js"}, {src: "/five.js"},
+	}
+	type fetchResult struct {
+		completed []completedScriptFetch
+		err error
+	}
+	returned := make(chan fetchResult, 1)
+	go func() {
+		completed, err := page.fetchAsyncScriptResources(
+			context.Background(), scripts, baseURL, NewResourceBudget(1024), 1024,
+		)
+		returned <- fetchResult{completed: completed, err: err}
+	}()
+	deadline := time.After(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == maxConcurrentScriptFetches {
+			break
+		}
+		select {
+		case <-deadline:
+			close(firstRelease)
+			t.Fatal("workers did not claim the initial batch of fetch jobs")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	close(firstRelease)
+	select {
+	case result := <-returned:
+		if result.err == nil || result.err.Error() != "first fetch failed" {
+			t.Fatalf("fetch error = %v, want first fetch failure", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("fetch batch did not stop after first worker failure")
+	}
+	fetcher.mu.Lock()
+	startedPaths := append([]string(nil), fetcher.fetchStartedPaths...)
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("active fetches after return = %d, want 0", active)
+	}
+	if len(startedPaths) != maxConcurrentScriptFetches {
+		t.Fatalf("started fetch paths = %v, want only initial %d jobs", startedPaths, maxConcurrentScriptFetches)
+	}
+	for _, path := range startedPaths {
+		if path == "/five.js" {
+			t.Fatalf("queued fetch started after cancellation: %v", startedPaths)
+		}
+	}
+}
+
 func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
 		"/one.js": []byte("one"),
