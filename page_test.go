@@ -16274,7 +16274,9 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if secondDescendants[0].Parent() != child || secondDescendants[0].IsDetached() {
 		t.Fatal("replacement nested Frame has invalid parent or attachment state")
 	}
-	if got := secondDescendants[0].Element().GetAttribute("id"); got != "nested-second" {
+	if element := secondDescendants[0].Element(); element == nil {
+		t.Fatal("replacement nested Frame has no owner iframe element")
+	} else if got, ok := element.GetAttribute("id"); !ok || got != "nested-second" {
 		t.Fatalf("replacement nested Frame owner element id = %q, want nested-second", got)
 	}
 
@@ -19518,7 +19520,9 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 	if stableGrandchild.Parent() != child || stableGrandchild.IsDetached() {
 		t.Fatal("failed candidate detached the previously committed nested Frame")
 	}
-	if got := stableGrandchild.Element(); got == nil || got.GetAttribute("id") != "stable-grandchild" {
+	if got := stableGrandchild.Element(); got == nil {
+		t.Fatal("failed candidate removed the nested Frame owner iframe element")
+	} else if id, ok := got.GetAttribute("id"); !ok || id != "stable-grandchild" {
 		t.Fatal("failed candidate changed the nested Frame's owning iframe element")
 	}
 	select {
