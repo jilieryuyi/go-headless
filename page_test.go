@@ -22089,6 +22089,10 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 		greatGrandchild.parserSession != session || greatGrandchild.runtimeCancel == nil {
 		t.Fatal("superseding and failing replacement ancestor navigation changed great-grandchild committed state")
 	}
+
+	if greatGrandchild.Parent() != grandchild || grandchild.Parent() != inner || inner.Parent() != outer {
+		t.Fatal("superseding and failing replacement ancestor navigation changed nested Frame parent links")
+	}
 }
 
 func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
