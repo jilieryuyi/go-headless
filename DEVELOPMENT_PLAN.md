@@ -23159,3 +23159,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Extended `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` so that, after the in-flight apply and discard callbacks panic, the first queued discard callback also panics and a second queued completion must nevertheless be discarded. This exercises panic containment at both the in-flight and queued-drain layers. Test change committed to `main` as `432daa1`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** A panic from an in-flight discard and a later queued discard cannot abort parent-cancellation queue draining; every queued discard runs once and the owner exits only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3492 — Continue explicit-close drain after a queued discard panic
+
+- [x] Extend the explicit-close in-flight completion panic regression with multiple queued completions.
+- [x] Make the first queued completion's discard callback panic during shutdown drain.
+- [x] Verify a subsequent queued completion is still discarded before concurrent Close callers return.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` to verify that a queued discard callback panic during explicit Close does not prevent the next queued completion from being discarded. Both concurrent Close callers remain required to wait for the complete drain. Test change committed to `main` as `0b8f59a`. The latest change has not yet been run locally; no CI result is used.
+
+**Acceptance:** In-flight and queued discard callback panics are contained during explicit Close; every queued completion is discarded once; concurrent Close callers return only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
