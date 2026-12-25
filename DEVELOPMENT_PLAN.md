@@ -24845,16 +24845,33 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 ## Stage 3603 — Prevent async script fetch startup after Runtime-owner shutdown during capability negotiation
 
-- [x] Audit `startAsyncScriptResourceFetches` around the caller-context check, Runtime-owner preflight, concurrent-fetch capability callback, and worker startup boundary.
-- [x] Confirm capability negotiation is caller-supplied and may block; owner shutdown can begin after the initial preflight but before worker allocation.
-- [x] Add `TestStartAsyncScriptResourceFetchesStopsAfterOwnerClosesDuringCapabilityCheck` beside the existing async-fetch lifecycle tests in `page_pipeline_test.go`.
-- [x] Assert that owner shutdown during the blocked capability callback is detected after the callback returns, no result channels are published, and no network fetch starts.
-- [ ] Run the new regression repeatedly (50 iterations).
-- [ ] Run focused async-fetch lifecycle tests with the race detector.
-- [ ] Run `go test ./... -json -timeout=300s` after this test addition.
+- [x] Audit the caller-context and Runtime-owner checks around concurrent-fetch capability negotiation.
+- [x] Confirm the existing `TestStartAsyncScriptResourceFetchesRejectsOwnerShutdownDuringCapabilityCheck` deterministically closes the Runtime owner while capability negotiation is blocked.
+- [x] Verify startup returns `errPageRuntimeOwnerClosed`, publishes no worker channels, and starts no network fetch.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this coverage present.
+- [x] Consolidate the redundant duplicate regression introduced during follow-up review; retain the pre-existing, equivalent test.
+- [ ] Run the focused owner-shutdown regression repeatedly (50 iterations).
+- [ ] Run the focused async-fetch lifecycle tests with the race detector.
 
-**Status:** REGRESSION TEST COMMITTED — VALIDATION PENDING
+**Status:** COVERAGE CONFIRMED — FULL SUITE PASS REPORTED; STRESS/RACE VALIDATION PENDING
 
-**Progress:** 85%. The production startup path already performs the necessary second owner-state check after `SupportsConcurrentFetch` returns. However, existing coverage exercised caller-context cancellation during capability negotiation, not Runtime-owner shutdown in the same interval. The new deterministic gated-fetcher regression closes the Runtime owner while capability negotiation is paused, then releases the callback and verifies startup returns `errPageRuntimeOwnerClosed` without publishing channels or starting network work. No production change was required because the post-negotiation owner check already enforces the intended lifecycle boundary. This GitHub editing session cannot execute the local Go toolchain; repeated, race, and full-suite validation remain pending. CI results are excluded.
+**Progress:** 95%. A second review found that the repository already contained `TestStartAsyncScriptResourceFetchesRejectsOwnerShutdownDuringCapabilityCheck`, which exercises the same blocked-capability/owner-close boundary as the subsequently added test. The redundant duplicate was removed, preserving the established regression. The user reports that the complete suite passes on the checkout containing this coverage. This is user-provided validation, not independently executed here. CI results are excluded.
 
-**Acceptance:** If the Runtime owner closes at any point during async-fetch capability negotiation, no fetch workers or network requests start after negotiation returns, and startup reports the owner's terminal error.
+**Acceptance:** If the Runtime owner closes during async-fetch capability negotiation, startup returns the owner's terminal error without publishing worker channels or starting network work.
+
+
+## Stage 3604 — Skip concurrent-fetch capability negotiation for single-resource batches
+
+- [x] Inspect `fetchResourceBatch` and confirm it queried `SupportsConcurrentFetch` before checking whether the batch contained only one request.
+- [x] Reorder the guard so empty/single-request and non-concurrent fetchers use the sequential path without invoking the concurrency capability callback.
+- [x] Add a thread-safe capability-call counter to the existing concurrent test fetcher.
+- [x] Add `TestFetchResourceBatchSkipsConcurrencyNegotiationForSingleRequest` to `page_pipeline_test.go`; verify the single request still completes and the capability callback is never called.
+- [ ] Run the focused single-request and bounded-concurrency tests repeatedly.
+- [ ] Run the focused resource-fetch tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` after the production and test changes.
+
+**Status:** IMPLEMENTATION COMMITTED — VALIDATION PENDING
+
+**Progress:** 85%. A one-item batch cannot benefit from concurrent execution, but the previous guard still invoked the custom fetcher's `SupportsConcurrentFetch` callback before falling back to sequential execution. Since this callback is user-supplied and may be expensive or blocking, the guard now checks the request count first. The new regression verifies that exactly one fetch occurs and no capability negotiation callback is made. The helper's call counter is protected by its existing mutex. The user's full-suite pass report applies to the preceding Stage 3603 checkout, not these new Stage 3604 changes. This GitHub editing session cannot execute the local Go toolchain. CI results are excluded.
+
+**Acceptance:** A batch containing zero or one request never invokes concurrent-fetch capability negotiation; a single request still uses the ordinary fetch path and returns its result.
