@@ -1315,3 +1315,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** DEFENSIVE TEST FIX COMMITTED — LOCAL VALIDATION PENDING
 
 **Progress:** The repeated compiler diagnostics exactly match the obsolete test body that existed before commit `4a28e32d`. The current main-head body already had the scope fix; commit `3bbf49e6` additionally removes the handler switch entirely, so a duplicate `/movie.mp4` case cannot recur. This does not establish that the user's local checkout contains the fix; verify the checked-out commit before rerunning. No Go test execution was available here.
+
+
+## Stage 3659 — Specify non-fatal media HTTP failure behavior
+
+- [x] Add navigation integration coverage for a selected media URL returning HTTP 404.
+- [x] Verify media HTTP failure does not fail the document navigation.
+- [x] Verify the failure is reported through `Page.ResourceErrors()` with its HTTP status.
+- [x] Verify `OnRequest` observes the failed media response and its status.
+- [x] Verify the failed response remains in the page resource snapshot with media kind and initiator metadata.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `6c30e4b0` adds a 404 navigation regression. The current passive-resource pipeline intentionally retains any completed HTTP response before classifying non-2xx status as a non-fatal resource error; this matches the existing image-resource diagnostic behavior and preserves response metadata/body for inspection. The test asserts that contract explicitly, including observer notification. No Go tests were run in this environment. CI is excluded.
