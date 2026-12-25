@@ -23128,3 +23128,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`. The in-flight apply callback now panics after explicit Close is published; its discard callback blocks and then panics; a later queued completion must still be discarded; and two concurrent Close callers must not return until the in-flight discard and subsequent queue drain complete. This covers the boundary between the in-flight completion error path and deferred shutdown queue drain. Test change committed to `main` as `bad1e0f`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** In-flight apply panic is delivered to its discard callback exactly once; a discard panic is contained without skipping later queued completions; all concurrent Close callers wait for the entire drain; the focused regression is stable under 100 repetitions and the full local Go suite passes. CI results are excluded.
+
+
+## Stage 3490 — Drain parent-canceled completions after in-flight discard panic
+
+- [x] Extend the parent-cancellation in-flight completion panic regression in the existing `page_test.go` Runtime owner lifecycle group.
+- [x] Make the in-flight apply panic after parent cancellation and make its discard callback block before panicking.
+- [x] Assert the owner does not finish while the in-flight discard callback remains blocked.
+- [x] Queue a later completion and verify it is discarded after the in-flight discard callback panics.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Strengthened `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` to mirror the explicit-close drain coverage from Stage 3489. After parent cancellation, the in-flight apply callback panics; its discard callback blocks and then panics; the owner must remain alive while that callback is blocked; and a later queued completion must still be discarded before `owner.done` closes. The change is committed to `main` as `563ef37`. The latest change has not yet been run locally; no CI result is used.
+
+**Acceptance:** Parent cancellation waits for the in-flight discard callback; its panic is contained without skipping later queued completions; the owner terminates only after the entire queue is drained; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
