@@ -20275,8 +20275,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the same coverage to a child Frame snapshot while its independent navigation commits, without reading or mutating shared ResourceResponse internals.
 - [x] Coordinate four reader goroutines with a start channel and WaitGroup; each performs a fixed 40 reads while eight sequential commits run. No timing-only assertions, unbounded loops, or per-feature test files are used.
 - [x] Assert every returned snapshot is non-empty and contains no nil resources, and that caller mutation of a returned slice never corrupts a fresh snapshot.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this test was added; run `go test -race` where practical and record only actual results. Ignore CI.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` after this test was added; the user reports the updated full suite passes. The race detector was not reported and remains an optional deferred check. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The new regression `TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits` is committed in `f33e954` and its iframe fixture correction in `9ce3de2`. The user's reported full-suite pass preceded this new test, so it does not yet validate the current checkout. The race detector remains unreported.
+**Status:** COMPLETED (100%). The bounded concurrent Page/child Frame resource-snapshot regression is committed in `f33e954` with its fixture correction in `9ce3de2`; the user reports a passing full-suite run after these changes. The subsequent ResourceErrors() extension is tracked separately in Stage 3272 and is not covered by that reported test run. No `go test -race` result was supplied.
+
+**Commit:** `f33e954` (concurrent resource snapshot readers), `9ce3de2` (iframe fixture correction).
 
 **Acceptance:** Concurrent readers can repeatedly obtain detached Page and child Frame resource snapshots while navigation commits occur, without exposing partially published slices or corrupting the committed snapshots.
+
+
+## Stage 3272 — Stress resource-error snapshot readers during navigation commits
+
+- [x] Extend the existing bounded concurrent Page/child Frame navigation regression to call `Page.ResourceErrors()` and child `Frame.ResourceErrors()` alongside `Resources()`.
+- [x] Validate every published error entry is non-nil and caller mutation of a non-empty returned error slice cannot corrupt a fresh snapshot.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this extension; run `go test -race` where practical and record only actual results. Ignore CI.
+
+**Status:** IN_PROGRESS (67%). The accessor coverage is committed in `9978408`. The user's latest full-suite pass predates this extension, so validation is still pending; race-detector status remains unreported.
+
+**Acceptance:** Page and child Frame resource-error readers can run concurrently with their respective navigation commits and always receive well-formed, caller-isolated error slices.
