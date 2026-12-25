@@ -7744,9 +7744,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2979 — Preserve committed great-grandchild Runtime when a superseded replacement candidate fails at transport (2026-12-25)
 
-- [ ] Add `TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the related superseded ancestor navigation regressions in `page_test.go`; do not create a new test file.
-- [ ] Start an ancestor candidate, supersede it with a replacement, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
-- [ ] Fail the replacement candidate's HTTP transport and assert the original candidate's cancellation and replacement failure leave all four Frames attached, committed snapshots and parent links unchanged, and the great-grandchild's Document/URL, parser session, Runtime owner, and cancellation handle intact.
+- [x] Add `TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the related superseded ancestor navigation regressions in `page_test.go`; no new test file.
+- [x] Start an ancestor candidate, supersede it with a replacement, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
+- [x] Fail the replacement candidate's HTTP transport and assert the original candidate observes cancellation while the replacement failure leaves all four Frames attached, committed snapshots and parent links unchanged, and the great-grandchild's Document/URL, parser session, Runtime owner, and cancellation handle intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 0%. Planned; implementation and validation have not started.
+**Progress:** 75%. Regression implemented and committed; focused and full-suite validation of this newly added test are pending.
