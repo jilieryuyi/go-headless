@@ -173,15 +173,17 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 							return
 						}
 					}
-					if len(errorSnapshot) == 0 {
-						select { case errs <- fmt.Errorf("%s returned an empty resource-error snapshot", name): default: }
-						return
-					}
-					errorSnapshot[0] = nil
-					freshErrors := readErrors()
-					if len(freshErrors) == 0 || freshErrors[0] == nil {
-						select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
-						return
+					// A snapshot may legitimately be empty if the currently
+					// committed Document has no resource failures. During concurrent
+					// navigation, readers must validate slice isolation and entry
+					// integrity, not impose a non-empty invariant on every commit.
+					if len(errorSnapshot) > 0 {
+						errorSnapshot[0] = nil
+						freshErrors := readErrors()
+						if len(freshErrors) == 0 || freshErrors[0] == nil {
+							select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
+							return
+						}
 					}
 				}
 			}()
@@ -197,6 +199,12 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		wg.Wait()
 		close(errs)
 		for err := range errs { t.Error(err) }
+		// Each completed stress navigation uses a missing-image fixture. Check
+		// the final committed state after writers stop, separately from the
+		// concurrent accessor-safety assertions above.
+		if snapshot := readErrors(); len(snapshot) == 0 || snapshot[0] == nil {
+			t.Errorf("%s final committed resource-error snapshot = %v, want a missing-image error", name, snapshot)
+		}
 	}
 
 	// Child Frame navigation depends on the iframe owner remaining in the
