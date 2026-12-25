@@ -3815,37 +3815,28 @@ func (p *Page) Close() error {
 	// before it can dequeue and apply another host completion. Cancelling the
 	// contexts as one phase (before waiting for any owner) prevents an earlier
 	// child or the root owner from delaying cancellation of later siblings.
-	var cancelChildRuntimes []context.CancelFunc
 	var childRuntimeOwners []*pageRuntimeOwner
 	p.frameMu.Lock()
-	var collectRuntimeCancels func(*Frame)
-	collectRuntimeCancels = func(frame *Frame) {
+	var collectRuntimeOwners func(*Frame)
+	collectRuntimeOwners = func(frame *Frame) {
 		if frame == nil {
 			return
 		}
-		if frame != p.mainFrame {
-			if frame.runtimeCancel != nil {
-				cancelChildRuntimes = append(cancelChildRuntimes, frame.runtimeCancel)
-			}
-			if frame.parserSession != nil && frame.parserSession.owner != nil {
-				childRuntimeOwners = append(childRuntimeOwners, frame.parserSession.owner)
-			}
+		if frame != p.mainFrame && frame.parserSession != nil && frame.parserSession.owner != nil {
+			childRuntimeOwners = append(childRuntimeOwners, frame.parserSession.owner)
 		}
 		for _, child := range frame.children {
-			collectRuntimeCancels(child)
+			collectRuntimeOwners(child)
 		}
 	}
-	collectRuntimeCancels(p.mainFrame)
+	collectRuntimeOwners(p.mainFrame)
 	p.frameMu.Unlock()
-	for _, cancel := range cancelChildRuntimes {
-		cancel()
-	}
-	// Signal every child owner directly before releasing the navigation lock.
-	// Frame navigation cancellation is not a substitute for the Runtime
-	// owner's stop channel: parser sessions can outlive the navigation context
-	// that originally created their committed Document.
+	// Establish a Page-wide completion barrier without stopping child owners.
+	// The actual Runtime shutdown remains in post-order Frame teardown below,
+	// preserving the guarantee that a later sibling stays alive until its own
+	// navigation teardown lock is acquired.
 	for _, childOwner := range childRuntimeOwners {
-		childOwner.requestClose()
+		childOwner.markClosing()
 	}
 	p.navigation.mu.Unlock()
 
