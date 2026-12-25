@@ -1003,6 +1003,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. A focused test is added to the existing `document_test.go` to guard both setter paths. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. Commit `b252a87d` adds `TestStylesheetSettersClearPreviousBaseURL` to the existing `document_test.go` to guard both setter paths. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
 **Acceptance:** Calling either stylesheet setter with a nil base URL removes a previously stored URL for that node, and the next stylesheet snapshot returns no base URL for it.
