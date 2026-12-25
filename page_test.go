@@ -16746,7 +16746,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 		}
 	}
 	select {
-	case <-childOwnerDone:
+	case <-grandchildOwnerDone:
 	default:
 		t.Fatal("concurrent Page.Close callers returned before the grandchild Runtime owner exited")
 	}
