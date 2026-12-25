@@ -22510,8 +22510,20 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend the existing async completion panic recovery test after it verifies retained async work drains in FIFO order.
 - [x] Execute JavaScript on the same Runtime after the panic and subsequent queue drain.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Run the focused regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 80%. Commit f836655 extends TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic with a post-recovery `RunString("6 * 7")` assertion. Existing tests already cover panic propagation, detached-tail restoration, concurrent enqueue ordering, and Promise phase ordering; this stage closes the remaining Runtime-reuse assertion without duplicating those cases. Local validation is pending user confirmation; no CI result is used.
+**Progress:** 100%. Commit f836655 extends TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic with a post-recovery `RunString("6 * 7")` assertion. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** After an async completion panic is propagated and retained jobs are successfully drained, the same Runtime accepts and correctly executes a subsequent JavaScript turn.
+
+
+## Stage 3451 — Verify async completion interruption preserves queue and Runtime state
+
+- [ ] Add a regression where an async completion requests Runtime interruption while a job batch is being drained.
+- [ ] Assert interruption is surfaced at the correct JavaScript execution boundary and remaining queued work is not silently lost.
+- [ ] Assert the Runtime can execute a subsequent turn after the interruption is cleared/consumed.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Existing tests cover interruption during JavaScript execution and async completion retention across an interrupted turn. This stage investigates the distinct case where a retained completion itself requests interruption during the owner-side drain. No CI result is used.
+
+**Acceptance:** An interruption requested by an async completion has deterministic propagation semantics, preserves unrelated pending work, and leaves the Runtime reusable after the interruption is handled.
