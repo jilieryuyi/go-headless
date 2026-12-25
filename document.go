@@ -1033,6 +1033,9 @@ func (e *Element) SetTextContent(value string) error {
 		return nil
 	}
 	for e.node.FirstChild != nil {
+		if e.document != nil {
+			e.document.invalidateStylesheetResourcesInSubtree(e.node.FirstChild)
+		}
 		e.node.RemoveChild(e.node.FirstChild)
 	}
 	if value != "" {
@@ -1081,6 +1084,9 @@ func (e *Element) SetInnerHTML(markup string) error {
 	// their serialization is equivalent. Only notify rendering observers when
 	// the serialized content actually changes.
 	for e.node.FirstChild != nil {
+		if e.document != nil {
+			e.document.invalidateStylesheetResourcesInSubtree(e.node.FirstChild)
+		}
 		e.node.RemoveChild(e.node.FirstChild)
 	}
 	for _, child := range fragment {
