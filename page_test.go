@@ -23649,7 +23649,7 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	select {
 	case err := <-replacementResult:
 		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after external script transport failure") }
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script failure")
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script transport failure")
 	}
 
 	select {
@@ -23660,8 +23660,8 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor script failure: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor script failure")
+		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor external script transport failure: %v", err) }
+	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor external script transport failure")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
