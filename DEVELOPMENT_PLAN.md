@@ -20857,4 +20857,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes against the latest test commit. Ignore CI.
 - [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `19c341a` adds JavaScript WindowProxy continuity checks to the existing `page_test.go` test. No production code or new test files were changed. The full local suite is reported passing; repeated focused validation remains pending.
+**Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `19c341a` adds JavaScript WindowProxy continuity checks to the existing `page_test.go` test. No production code or new test files were changed. The full local suite is reported passing for commit `19c341a`; repeated focused validation remains pending. Subsequent Stage 3315 Document-identity assertions are not covered by that run.
+
+
+## Stage 3315 — Preserve nested Document identities during ancestor iframe moves
+
+- [x] Retain JavaScript references to the outer and nested Document objects alongside their WindowProxy references in the existing nested iframe move regression.
+- [x] Assert both Document references remain identical to the corresponding live WindowProxy documents before and after the initial move and each repeated move.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the new assertions. Ignore CI.
+- [ ] Apply `gofmt` to `page_test.go` if needed after the edit.
+
+**Task state:** IN_PROGRESS; TEST IMPLEMENTATION COMMITTED. Test commit `24dfd8f` extends the existing `page_test.go` regression; no new test file or production code was added. Validation is pending.
