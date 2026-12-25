@@ -57,6 +57,33 @@ func TestPositionUsesUTF16CodeUnits(t *testing.T) {
 	}
 }
 
+
+func TestPositionUsesUTF16ColumnsAcrossLineTerminators(t *testing.T) {
+	const src = "a😀\r\nb界\nc\u2028d\u2029e"
+	f := NewFile("lines.js", src, 0)
+	tests := []struct {
+		offset int
+		line   int
+		column int
+	}{
+		{0, 1, 1},   // first line start
+		{5, 1, 4},   // after the supplementary character
+		{7, 2, 1},   // after CRLF
+		{8, 2, 2},   // before the BMP character
+		{11, 2, 3},  // after the BMP character
+		{12, 3, 1},  // after LF
+		{16, 4, 1},  // after U+2028
+		{20, 5, 1},  // after U+2029
+	}
+	for _, test := range tests {
+		position := f.Position(test.offset)
+		if position.Line != test.line || position.Column != test.column {
+			t.Errorf("Position(%d) = %d:%d, want %d:%d",
+				test.offset, position.Line, position.Column, test.line, test.column)
+		}
+	}
+}
+
 func TestFileConcurrency(t *testing.T) {
 	const SRC = `line1
 line2
