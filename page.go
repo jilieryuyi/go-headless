@@ -3706,6 +3706,10 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	// contain mutable big integers or byte slices. Round-trip the supported
 	// PKIX encodings so synthetic certificates do not retain aliases.
 	if certificate.PublicKey != nil {
+		// Unsupported custom key implementations cannot be safely cloned
+		// through the standard PKIX representation. Do not retain a mutable
+		// interface alias in a snapshot; standard x509 key types are preserved.
+		cloned.PublicKey = nil
 		if encoded, err := x509.MarshalPKIXPublicKey(certificate.PublicKey); err == nil {
 			if publicKey, err := x509.ParsePKIXPublicKey(encoded); err == nil {
 				cloned.PublicKey = publicKey
