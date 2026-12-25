@@ -20662,15 +20662,26 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
+## Stage 3308 — Verify Frame ownership and iframe wrapper behavior across DOM detach/reinsert
+
+- [x] Confirm Stage 3307 full-suite validation from the user's latest report.
+- [x] Review reconciliation's retained/detached Frame handling and the documented `Frame.Element()` contract for retained owner handles.
+- [ ] Add a regression covering a real iframe-backed Frame when its owner iframe is removed from the parent Document, then reinserted; assert the old Frame handle's detached semantics and the new active tree's ownership/identity without assuming reuse unless the implementation contract guarantees it.
+- [ ] Fix any discrepancy between DOM node identity, canonical Element wrapper identity, and active Frame identity exposed by the regression.
+- [ ] Run focused detach/reinsert and Frame ownership tests, then `go test ./... -json -timeout=300s`. Ignore CI.
+
+**Status:** INVESTIGATION STARTED; NO PRODUCTION CHANGE YET. Stage 3307 full suite is user-reported passing. This stage targets the boundary between stable DOM wrapper identity and active browsing-context Frame identity after owner-node removal/reinsertion.
+
+**Acceptance:** A detached iframe's previously returned Element remains a stable handle; the active Frame tree accurately reflects connected iframe nodes, and reinserted nodes produce behavior consistent with the documented Frame lifecycle contract.
+
 ## Stage 3307 — Bound iframe wrapper canonicalization to actual iframe element nodes and verify reinsertion identity
 
 - [x] Re-audit every `elementForNode` call site in Document lookup and Element traversal APIs; callers route element nodes through the resolver, and nil Document receivers safely return nil.
 - [x] Tighten the resolver predicate to require both `xhtml.ElementNode` and the iframe tag name, avoiding canonical-cache entries for any non-element node whose data happens to equal "iframe".
 - [x] Add a regression in the existing `page_test.go` proving that a caller-held iframe wrapper remains canonical after detach and reinsert, and is returned consistently by ID and selector lookup.
-- [ ] Run `TestDocumentIframeElementWrapperIdentitySurvivesDetachAndReinsert` with `-count=20`.
-- [ ] Run the existing Frame ownership/wrapper identity regressions and `go test ./... -json -timeout=300s` against the exact latest commit. Ignore CI.
+- [x] Full-suite validation: the user reports `go test ./... -json -timeout=300s` passes after the Stage 3307 production and regression-test commits.
 
-**Status:** DEFENSIVE PRODUCTION GUARD AND DETACH/REINSERT REGRESSION COMMITTED; VALIDATION PENDING. Production commit `1141f2a`; test commit `6011d96`. The user reports the complete suite passed immediately before these Stage 3307 changes; that pass does not validate this stage.
+**Status:** FULL SUITE VALIDATED BY USER REPORT. Production commit `1141f2a`; test commit `6011d96`. Focused `-count=20` repetition has not been separately reported.
 
 **Acceptance:** Only actual iframe element nodes enter the per-Document canonical wrapper cache, and a detached/reinserted iframe retains the original caller-visible wrapper across Document lookups.
 
