@@ -20667,9 +20667,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit direct `Element` wrapper allocations in Document and Element lookup/traversal methods.
 - [x] Route ID lookup, selector lookup, parent/children traversal, sibling traversal, and `Closest` through the per-Document wrapper resolver so iframe identity is consistent beyond Frame accessors.
 - [x] Extend the existing ancestor-owned nested Frame regression to assert pointer identity through `GetElementByID`, Document and Element `QuerySelector`, `Children`, `FirstElementChild`, and `ParentElement`.
-- [ ] Run the focused identity regression repeatedly and the complete Go test suite against commits `c31cc7e`, `dea71a3`, and `8623941`. Ignore CI.
+- [x] Diagnose the reported `TestPageFrameTreeOwnershipAndSnapshots` panic: synthetic child Frames intentionally have a nil `ownerElement`, and `Frame.Element()` dereferenced it before checking.
+- [x] Restore the documented synthetic-Frame behavior by returning nil when `ownerElement` is absent, while preserving canonical lookup for real iframe-owned Frames (commit `c7933f5`).
+- [ ] Run `TestPageFrameTreeOwnershipAndSnapshots`, the iframe wrapper identity regression, and `go test ./... -json -timeout=300s` against the latest commit. Ignore CI.
 
-**Status:** DOM ACCESS-PATH CANONICALIZATION AND REGRESSION ASSERTIONS COMMITTED; VALIDATION PENDING. This stage extends iframe wrapper identity to all common DOM traversal/lookup APIs. The prior full-suite pass predates these commits and does not validate Stage 3305.
+**Status:** SYNTHETIC-FRAME NIL DEREFERENCE FIX COMMITTED; VALIDATION PENDING. The previous full-suite pass predates Stage 3305 and does not validate its DOM access-path changes. The latest failure exposed a missing nil guard in the Stage 3304 accessor enhancement; this is corrected without changing the intended nil result for synthetic Frames.
 
 **Acceptance:** For a given iframe node in one Document, every public DOM lookup/traversal API returns the same canonical `*Element` wrapper, including after Frame reconciliation; non-iframe wrappers retain their existing allocation behavior.
 
