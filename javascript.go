@@ -1480,18 +1480,6 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 	for index, script := range plan.deferScripts {
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
-		// Async script execution can enqueue Runtime Promise jobs independently
-		// of the navigation goroutine. Establish a final owner-thread checkpoint
-		// after applying ready async completions and before beginning defer work,
-		// so defer execution never overtakes their microtasks.
-		if _, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
-			if err := eventLoop.performMicrotaskCheckpoint(execCtx); err != nil {
-				return nil, fmt.Errorf("goheadless: checkpoint before deferred script: %w", err)
-			}
-			return nil, nil
-		}); err != nil {
-			return nil, err
-		}
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
 		scriptReady := true
@@ -1505,6 +1493,19 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				scriptReady = false
 			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
+
+		// Fetching a deferred script can take arbitrarily long and pumps async
+		// fetch completions while it waits. Those async script tasks may enqueue
+		// Promise jobs, so the checkpoint before the fetch is not sufficient:
+		// drain again on the Runtime owner immediately before executing defer.
+		if _, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
+			if err := eventLoop.performMicrotaskCheckpoint(execCtx); err != nil {
+				return nil, fmt.Errorf("goheadless: checkpoint before deferred script: %w", err)
+			}
+			return nil, nil
+		}); err != nil {
+			return nil, err
+		}
 		if scriptReady {
 			if err := execute(script, source, sourceURL, resolved, index, true); err != nil {
 				return nil, err
