@@ -718,10 +718,15 @@ func (f *Frame) URL() string {
 	if f.IsMainFrame() {
 		return f.page.URL()
 	}
-	// A retained Frame handle keeps its last committed URL after detachment.
-	// Liveness is reported separately by IsDetached.
+	// Synthetic child Frames have no owning iframe element or independently
+	// committed navigation yet, so their internal initial about:blank URL is
+	// not exposed as a committed URL. Real iframe children retain their last
+	// committed URL after detachment.
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
+	if f.ownerElement == nil && f.url == "about:blank" {
+		return ""
+	}
 	return f.url
 }
 
