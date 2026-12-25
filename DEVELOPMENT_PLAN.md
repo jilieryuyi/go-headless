@@ -22214,9 +22214,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeRunJobsPreservesPromiseBatchDuringConcurrentAsyncEnqueue` to `js/runtime_ownership_test.go`.
 - [x] Coordinate a host goroutine enqueueing async work while the first detached Promise job is running.
 - [x] Assert the detached Promise tail finishes before the concurrently enqueued async completion.
-- [x] Assert Promise work enqueued by that async completion runs afterward in the next Promise phase.
+- [x] Assert the concurrent async completion runs before the next Promise batch.
+- [x] Assert a Promise job enqueued reentrantly during the detached batch remains ahead of a Promise job enqueued by the async completion.
 - [ ] Run the focused regression and full local Go test suite after this addition.
 
-**Progress:** 75%. Commit `04f6f10` adds the channel-coordinated concurrent producer regression. Local validation of this newly added test remains pending.
+**Progress:** 85%. Commit `04f6f10` adds the channel-coordinated concurrent producer regression; the follow-up commit `a98da4f` strengthens it to assert FIFO ordering between reentrant Promise work and Promise work created by the concurrent async completion. Local validation of the latest test revision remains pending.
 
-**Acceptance:** A concurrent host enqueue cannot interrupt a detached Promise batch; queued async work is drained before the next Promise batch, with FIFO ordering and exactly-once execution.
+**Acceptance:** A concurrent host enqueue cannot interrupt a detached Promise batch; async work is drained before the next Promise batch, while Promise jobs queued during the detached batch retain FIFO priority over Promise jobs queued by the async completion. All jobs execute exactly once.
