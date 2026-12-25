@@ -22143,13 +22143,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** If an async completion panics while producers append new work, the detached batch tail is restored before concurrently queued work, with no loss, duplication, or reordering.
 
-## Stage 3420 — Preserve Promise FIFO order when a Promise job panics during reentrant enqueue
+## Stage 3420 — Preserve async and Promise phase ordering across completion panic
 
-- [ ] Add a regression proving a Promise job that enqueues another Promise job and then panics does not discard the detached batch tail.
-- [ ] Verify the detached Promise tail remains ahead of the reentrantly enqueued Promise job after panic recovery.
-- [ ] Verify the panic propagates and every Promise job executes exactly once in FIFO order on the next owner-side drain.
+- [x] Add a regression where an async completion enqueues a Promise job and then panics while an async batch tail and an existing Promise job are pending.
+- [x] Verify the panic propagates without executing later async or Promise jobs in the failing drain.
+- [x] Verify the next owner-side drain executes the restored async tail before the pre-existing and reentrantly enqueued Promise jobs, exactly once.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. Existing Promise panic coverage checks retained jobs after reentrant enqueue, but does not yet verify an additional detached tail and the exact ordering together.
+**Progress:** 75%. Commit `33dd2d9` adds `TestRuntimeAsyncCompletionPanicPreservesPromisePhaseOrdering`. It exercises the boundary between the separately retained async and Promise queues: the async completion enqueues a Promise reaction and panics; the following drain must finish the restored async batch before draining Promise reactions in FIFO order. The new regression still requires local validation.
 
-**Acceptance:** A Promise job panic cannot lose or reorder the remaining detached Promise jobs relative to jobs enqueued reentrantly before the panic.
+**Acceptance:** An async completion panic preserves queued work and the Runtime's async-before-Promise execution phases across subsequent owner-side drains.
