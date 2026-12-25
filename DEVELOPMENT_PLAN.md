@@ -20600,9 +20600,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Obtain two snapshots from each of Page, main Frame, and child Frame before mutating either result.
 - [x] Mutate the first returned slice and verify the second remains unchanged; mutate the second and verify a fresh accessor still returns the original published error value.
 - [x] Exercise the shared Page-backed error snapshot through both `Page.ResourceErrors()` and main `Frame.ResourceErrors()`, plus the independently stored child Frame snapshot.
-- [ ] Run the focused defensive-snapshot test and `go test ./... -json -timeout=300s` against this exact commit; record the user's actual local result. Ignore CI.
+- [ ] Run the focused defensive-snapshot test with `-count=20` against this exact commit; record the user's actual local result. Ignore CI.
+- [x] Full-suite validation: the user reports `go test ./... -json -timeout=300s` passes after this test change.
 - [ ] Run the focused error-accessor tests under `go test -race` where practical; do not infer race-detector success from the ordinary suite.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The previous implementation already copied each accessor result, and this test now directly verifies independence between multiple simultaneously held caller slices as well as isolation from the retained snapshot. No production behavior changed.
+**Status:** FULL SUITE VALIDATED; FOCUSED REPETITION AND RACE VALIDATION PENDING. The user reports `go test ./... -json -timeout=300s` passes after this test change. The previous implementation already copied each accessor result, and this test now directly verifies independence between multiple simultaneously held caller slices as well as isolation from the retained snapshot. No production behavior changed.
 
 **Acceptance:** Two independently returned slices never share mutable backing storage, and mutating either caller-owned slice cannot alter another returned snapshot or the Page/Frame's retained error collection.
