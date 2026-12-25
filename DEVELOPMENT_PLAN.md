@@ -24021,7 +24021,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** VALIDATION PARTIAL
 
-**Progress:** 80%. Commits `2def0bc` and `7f6d09d` add a one-shot deterministic fetch failure and verify that failed traversal preserves the document, URL, cursor, and all history entries. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
+**Progress:** 80%. Commits `2def0bc` and `7f6d09d` add a one-shot deterministic fetch failure and verify that failed traversal preserves the document, URL, cursor, and all history entries. The user reports the latest complete `go test ./... -json -timeout=300s` run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** The focused history traversal test passes repeatedly, proving a failed fetch leaves the committed Document, URL, history entries, and cursor unchanged; a subsequent retry succeeds. The full local Go test suite must pass.
 
@@ -24035,6 +24035,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** VALIDATION PARTIAL
 
-**Progress:** 80%. Commits `6d8f44c` and `b69d30e` correct the traversal sequence and add per-step assertions. The latest user-reported full-suite run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
+**Progress:** 80%. Commits `6d8f44c` and `b69d30e` correct the traversal sequence and add per-step assertions. The user reports the latest complete `go test ./... -json -timeout=300s` run passes. The focused repeated-run check remains outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** The focused regression passes repeatedly with the cursor and URL aligned at each traversal step, and the full local Go test suite passes.
+
+## Stage 3549 — Prevent superseded session-history traversal from committing
+
+- [x] Add a deterministic fetcher gate that pauses a Back traversal after it has selected its history target.
+- [x] Start a newer top-level navigation while the Back candidate is blocked, allowing the navigation controller to cancel the stale candidate.
+- [x] Assert the superseded Back returns an error and cannot overwrite the newer document URL, history entries, or cursor.
+- [ ] Run `go test ./... -run '^TestPageSessionHistorySupersededTraversalDoesNotCommit$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change; the latest user-reported full-suite pass predates this commit.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `8e4760e` adds a deterministic regression for the race between an in-flight Back traversal and a newer navigation intent. The test verifies that cancellation prevents the stale traversal from committing after the newer navigation wins. No test execution is claimed for this new regression. CI results are excluded.
+
+**Acceptance:** The focused repeated-run regression and complete local Go test suite pass. The final committed URL and history cursor must belong to the newer navigation, with no stale traversal mutation. CI results are excluded.
