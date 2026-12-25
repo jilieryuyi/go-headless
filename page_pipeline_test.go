@@ -1846,6 +1846,12 @@ func TestNavigateWaitsForAsyncScriptsBeforeWindowLoad(t *testing.T) {
 </head><body><script>
 window.loadObserved = false;
 window.failedAsyncErrorObserved = false;
+window.asyncUnhandledRejectionObserved = false;
+window.addEventListener("unhandledrejection", function(event) {
+  window.asyncUnhandledRejectionObserved =
+    event instanceof PromiseRejectionEvent &&
+    event.reason === "async-script-rejection";
+});
 window.domContentLoadedObserved = false;
 document.addEventListener("DOMContentLoaded", function() {
   window.domContentLoadedObserved = document.readyState === "interactive";
@@ -1856,7 +1862,8 @@ document.getElementsByTagName("script")[0].addEventListener("error", function(ev
 window.addEventListener("load", function() {
   window.loadObserved = window.failedAsyncErrorObserved &&
     window.asyncMicrotaskObserved === true &&
-    window.asyncNestedMicrotaskObserved === true;
+    window.asyncNestedMicrotaskObserved === true &&
+    window.asyncUnhandledRejectionObserved === true;
 });
 </script></body></html>`)
 		case "/failed.js":
@@ -1872,7 +1879,8 @@ Promise.resolve().then(function() {
   return Promise.resolve().then(function() {
     window.asyncNestedMicrotaskObserved = true;
   });
-});`)
+});
+Promise.reject("async-script-rejection");`)
 			case <-r.Context().Done():
 				return
 			}
@@ -1903,7 +1911,7 @@ Promise.resolve().then(function() {
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not finish after async fetch was released")
 	}
-	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.asyncMicrotaskObserved", "window.asyncNestedMicrotaskObserved", "window.loadObserved"} {
+	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.asyncMicrotaskObserved", "window.asyncNestedMicrotaskObserved", "window.asyncUnhandledRejectionObserved", "window.loadObserved"} {
 		value, err := page.Eval(context.Background(), expression)
 		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
 		if value != true { t.Errorf("%s = %v, want true", expression, value) }
