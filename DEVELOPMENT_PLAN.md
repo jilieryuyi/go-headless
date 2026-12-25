@@ -19445,11 +19445,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3206 — Preserve nil and empty HTTP transfer-encoding snapshots
 
-- [ ] Audit `http.Response.TransferEncoding` cloning for nil, non-nil empty, and populated slices.
-- [ ] Add a focused regression to the existing `page_pipeline_test.go` proving the response snapshot preserves nil-versus-empty shape and detaches populated transfer-encoding values.
-- [ ] Correct the clone only if the regression demonstrates shape loss; avoid changing already-correct Header/Trailer behavior.
+- [x] Audit `http.Response.TransferEncoding` cloning for nil, non-nil empty, and populated slices.
+- [x] Add `TestCloneResourceResponsePreservesTransferEncodingSliceShape` to the existing `page_pipeline_test.go` proving the response snapshot preserves nil-versus-empty shape and detaches populated transfer-encoding values.
+- [x] Preserve non-nil empty slices by allocating the destination only when the source is non-nil; leave nil sources nil. Production commit: `096b945`; regression commit: `450a254`.
 - [ ] Run the focused response-snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO. This follows the TLS snapshot stages by checking another mutable collection copied at the same `cloneResourceResponse` ownership boundary.
+**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
 
 **Acceptance:** A nil `TransferEncoding` remains nil, a non-nil empty slice remains non-nil and empty, and populated values are detached from the source.
