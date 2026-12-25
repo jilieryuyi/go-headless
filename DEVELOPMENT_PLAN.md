@@ -7780,7 +7780,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the great-grandchild request remains live and can commit, the prior Runtime owner is retired only by the successful great-grandchild navigation, the new Runtime remains active, and the committed ancestor/descendant Frame tree is unchanged.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+**Progress:** 100%. The user subsequently reported that `go test ./... -json -timeout=300s` passed on updated `main`, covering this regression. CI results are ignored.
 
 
 ## Stage 2983 — Preserve great-grandchild navigation when a superseded ancestor replacement fails at transport (2026-12-25)
@@ -7790,7 +7790,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the failed replacement does not cancel the great-grandchild request, the great-grandchild can commit and install a live Runtime, the prior Runtime is retired by that successful navigation, and the committed ancestor/descendant Frame tree remains intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+**Progress:** 100%. The user subsequently reported that `go test ./... -json -timeout=300s` passed on updated `main`, covering this regression. CI results are ignored.
 
 ## Stage 2984 — Preserve great-grandchild navigation when a superseded ancestor replacement fails during external script execution (2026-12-25)
 
@@ -7799,7 +7799,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Release the external script so it throws, then assert the replacement fails without canceling the great-grandchild request; the descendant navigation can still commit and install a live Runtime while preserving the committed Frame tree.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+**Progress:** 100%. The user subsequently reported that `go test ./... -json -timeout=300s` passed on updated `main`, covering this regression. CI results are ignored.
 
 
 ## Stage 2985 — Preserve great-grandchild navigation when a superseded ancestor replacement's external script transport fails (2026-12-25)
@@ -7809,4 +7809,4 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Close the external script response connection to force a resource transport failure, then assert the replacement fails without canceling the great-grandchild request; the descendant navigation can still commit and install a live Runtime while preserving the committed Frame tree.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+**Progress:** 100%. The user subsequently reported that `go test ./... -json -timeout=300s` passed on updated `main`, covering this regression. CI results are ignored.
