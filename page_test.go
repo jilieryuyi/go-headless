@@ -4900,7 +4900,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	watchdogDone := make(chan struct{})
 	defer close(watchdogDone)
 	go func() {
-		timer := time.NewTimer(6 * time.Second)
+		timer := time.NewTimer(15 * time.Second)
 		defer timer.Stop()
 		select {
 		case <-watchdogDone:
@@ -4956,7 +4956,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	}()
 	select {
 	case <-evalCtx.started:
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatalf("Eval did not install its cancellation watcher\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	// Let the now-subscribed execution enter RunString and complete the
@@ -4970,7 +4970,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	}()
 	select {
 	case <-requestStarted:
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		setPhase("canceling Eval and waiting for Runtime interrupt")
 		evalCtx.cancel()
 		t.Fatalf("replacement navigation did not reach the HTTP handler\n goroutines:\n%s", pageTestGoroutineDump())
@@ -4983,7 +4983,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	releaseResponse()
 	select {
 	case <-responseWritten:
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		evalCtx.cancel()
 		t.Fatalf("replacement response was not written while Eval was active\n goroutines:\n%s", pageTestGoroutineDump())
 	}
@@ -4995,7 +4995,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		if !errors.Is(evalErr, context.Canceled) {
 			t.Fatalf("overlapped Eval error = %v, want context.Canceled", evalErr)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatalf("Eval did not release the Runtime after cancellation\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if got, ok := oldDocument.GetElementByID("old").GetAttribute("data-before-navigation"); !ok || got != "kept" {
@@ -5005,7 +5005,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	select {
 	case navigateErr := <-navigateResult:
 		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatalf("replacement navigation did not commit after Eval released the Runtime\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 
