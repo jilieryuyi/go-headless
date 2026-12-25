@@ -1317,12 +1317,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	lifecycleContext, cancelLifecycle := context.WithTimeout(context.Background(), scriptExecutionLimit)
 	defer cancelLifecycle()
-	if err := parserSession.dispatchLifecycleEvent(lifecycleContext, "document", "DOMContentLoaded", "interactive"); err != nil {
-		if !frameIsActive() {
-			return nil
-		}
-		return fmt.Errorf("goheadless: dispatch child frame DOMContentLoaded: %w", err)
-	}
+	// DOMContentLoaded was dispatched by the script scheduler after the
+	// deferred queue and before it waited for outstanding async scripts.
 	if !frameIsActive() {
 		return nil
 	}
