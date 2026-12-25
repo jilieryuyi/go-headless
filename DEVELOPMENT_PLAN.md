@@ -7670,3 +7670,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the deep-descendant ancestor-commit retirement regression. CI results are ignored.
 
 **Test commit:** `0402747bc1dd5dd1a50b61e0c1cd747d58a66e74`.
+
+
+## Stage 2973 — Retire committed great-grandchild Runtime when an ancestor navigation commits (2026-12-25)
+
+- [x] Add `TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch` beside the existing ancestor-commit retirement regressions in `page_test.go`; no new test file.
+- [x] Build a four-level Frame tree, hold an ancestor candidate, and let the great-grandchild commit a fresh Document and Runtime before the ancestor commits a replacement Document.
+- [x] Assert the successful ancestor commit detaches every old descendant Frame, retires their parser Runtime state, preserves the great-grandchild's last committed Document/URL snapshot, and creates a distinct replacement child Frame.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The four-level ancestor-commit retirement regression is committed. The user's latest full-suite pass predates this new Stage 2973 test; it still requires focused and full-suite execution.
+
+**Test commit:** `b50bc24972898e1484972561060c94ba2fc378ee`.
