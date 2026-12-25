@@ -7182,13 +7182,21 @@ func TestRuntimeJobNotifierCloseWaitsForInFlightSignal(t *testing.T) {
 		t.Fatal("runtime notifier callback did not start")
 	}
 
+	closeStarted := make(chan struct{})
 	closed := make(chan struct{})
 	go func() {
+		close(closeStarted)
 		notifier.close()
 		close(closed)
 	}()
-	close(release)
+	<-closeStarted
+	select {
+	case <-closed:
+		t.Fatal("closing the runtime notifier completed while its callback was still in flight")
+	case <-time.After(20 * time.Millisecond):
+	}
 
+	close(release)
 	select {
 	case <-signaled:
 	case <-time.After(time.Second):
