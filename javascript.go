@@ -229,6 +229,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 	}
 	if err := ctx.Err(); err != nil { return err }
 	l.flushPromiseRejections()
+	if err := ctx.Err(); err != nil { return err }
 	return nil
 }
 
