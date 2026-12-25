@@ -209,6 +209,60 @@ func TestDiscoverResourcesIncludesVideoPosterAsImage(t *testing.T) {
 	}
 }
 
+func TestDiscoverResourcesSelectsSingleDirectMediaSourceCandidate(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<audio>
+  <source src="javascript:alert(1)" type="audio/invalid">
+  <source src="/media/first.ogg" type="audio/ogg">
+  <source src="/media/second.mp3" type="audio/mpeg">
+</audio>
+<video src="/media/explicit.mp4">
+  <source src="/media/ignored.mp4">
+</video>
+<video>
+  <div><source src="/media/nested.mp4"></div>
+  <source src="/media/first.webm">
+  <source src="/media/second.webm">
+</video>
+<video src="data:video/mp4,invalid">
+  <source src="/media/suppressed.mp4">
+</video>
+<source src="/media/orphan.mp4">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <video><source src="/media/svg.mp4"></source></video>
+</svg>
+<template><video><source src="/media/inert.mp4"></source></video></template>
+</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := url.Parse("https://example.test/watch/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovery := doc.DiscoverResources(base)
+	want := []struct {
+		url string
+		initiator string
+	}{
+		{"https://example.test/media/first.ogg", "source"},
+		{"https://example.test/media/explicit.mp4", "video"},
+		{"https://example.test/media/first.webm", "source"},
+	}
+	if len(discovery.Resources) != len(want) {
+		t.Fatalf("resource count = %d, want %d: %#v", len(discovery.Resources), len(want), discovery.Resources)
+	}
+	for i, expected := range want {
+		got := discovery.Resources[i]
+		if got.URL.String() != expected.url || got.Kind != ResourceKindMedia ||
+			got.Initiator != expected.initiator || got.Order != i {
+			t.Errorf("resource %d = (%q, %s, %q, %d), want (%q, media, %q, %d)",
+				i, got.URL, got.Kind, got.Initiator, got.Order,
+				expected.url, expected.initiator, i)
+		}
+	}
+}
+
 type cancelOnEOFReadCloser struct {
 	io.ReadCloser
 	cancel context.CancelFunc
