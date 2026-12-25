@@ -7576,3 +7576,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The ancestor-fetch failure rollback regression is covered by the user's reported full-suite pass.
 
 **Test commit:** `a8c982476125cd2946c75b1379553b2225fcc54e`.
+
+## Stage 2965 — Preserve descendant Runtime when an ancestor candidate fails during script execution (2026-12-25)
+
+- [x] Add `TestAncestorScriptFailurePreservesCommittedDescendantRuntime` in `page_test.go`: hold an ancestor candidate response, let the descendant commit a fresh Document and Runtime, then release an ancestor Document whose inline script throws.
+- [x] Assert the script execution failure does not detach the descendant or alter its committed Document, URL, parser session, or Runtime; the ancestor retains its previous committed URL.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 50%. The late pipeline-failure rollback regression is committed; focused and full-suite validation remain outstanding.
+
+**Test commit:** `40b58f733482107360e98a99f9c17305027090d9`.
