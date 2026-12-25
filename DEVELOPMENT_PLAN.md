@@ -21394,8 +21394,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue two additional rejected Promises, in a known order, from the fallback reporter for the first Promise.
 - [x] Verify the in-progress flush dispatches only the first Promise and retains both new rejections in FIFO order.
 - [x] Verify the next flush dispatches all three Promises in order and does not duplicate notifications on a later flush.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `e2b7264`.
+- [ ] Run the focused regression repeatedly (`-count=20`) on the revision containing commit `e2b7264`.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reported the full suite passed after commit `e2b7264`.
 
-**Progress:** 80%. Commit `e2b7264` extends fallback reentrancy coverage from a single newly queued Promise to multiple entries, checking both detached-batch isolation and FIFO preservation. Local validation on this exact revision remains outstanding.
+**Progress:** 90%. Commit `e2b7264` extends fallback reentrancy coverage from a single newly queued Promise to multiple entries, checking both detached-batch isolation and FIFO preservation. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** Multiple rejections created by one fallback callback remain outside the current batch, preserve tracker insertion order for the next flush, and are dispatched exactly once; focused repeated and full local test suites pass.
