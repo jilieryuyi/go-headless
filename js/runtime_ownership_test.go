@@ -2325,3 +2325,68 @@ func TestRuntimePromisePanicNilDoesNotRunNestedDrain(t *testing.T) {
 		t.Fatalf("post-panic result = %#v, want 42", got)
 	}
 }
+
+func TestRuntimePromisePanicNilNestedDrainPreservesConcurrentAsyncOrder(t *testing.T) {
+	runtime := New()
+	promiseStarted := make(chan struct{})
+	concurrentEnqueueDone := make(chan struct{})
+	var order []string
+
+	go func() {
+		<-promiseStarted
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-host")
+		})
+		close(concurrentEnqueueDone)
+	}()
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-panics")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-reentrant")
+		})
+		close(promiseStarted)
+		runtime.RunJobs()
+		select {
+		case <-concurrentEnqueueDone:
+		case <-time.After(time.Second):
+			t.Error("host goroutine did not enqueue async work")
+		}
+		panic(nil)
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-detached-tail")
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered == nil {
+		t.Fatal("RunJobs did not propagate panic(nil) from Promise job")
+	}
+	if len(order) != 1 || order[0] != "promise-panics" {
+		t.Fatalf("jobs executed before panic returned = %v, want [promise-panics]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{
+		"promise-panics",
+		"async-from-promise",
+		"async-from-host",
+		"promise-detached-tail",
+		"promise-reentrant",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order after panic(nil) recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order after panic(nil) recovery = %v, want %v", order, want)
+		}
+	}
+}
