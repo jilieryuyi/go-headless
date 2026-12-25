@@ -177,22 +177,139 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 // cssSupportsConditionApplies evaluates the supported declaration-condition
 // subset of @supports. Unsupported boolean-expression forms fail closed.
 func cssSupportsConditionApplies(condition string) bool {
+	parsed, supported := parseCSSSupportsCondition(condition)
+	return parsed && supported
+}
+
+// parseCSSSupportsCondition evaluates the supported boolean subset of the
+// CSS Supports Condition grammar. Declaration queries remain the leaves, so
+// boolean composition cannot expand the engine's advertised CSS feature set.
+func parseCSSSupportsCondition(condition string) (parsed, supported bool) {
 	condition = trimCSSWhitespace(removeCSSComments(condition))
-	negated := false
-	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
-		negated = true
-		condition = trimCSSWhitespace(condition[4:])
+	if condition == "" {
+		return false, false
 	}
-	parsed, supported := parseCSSSupportsDeclarationCondition(condition)
-	if !parsed {
-		// Negation applies only to a well-formed declaration query. Malformed
-		// syntax must remain false rather than becoming true under "not".
+	if hasCSSSupportsOuterParens(condition) {
+		inner := trimCSSWhitespace(condition[1 : len(condition)-1])
+		if declarationParsed, declarationSupported := parseCSSSupportsDeclarationCondition(condition); declarationParsed {
+			return true, declarationSupported
+		}
+		return parseCSSSupportsCondition(inner)
+	}
+	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
+		operand := trimCSSWhitespace(condition[4:])
+		if operand == "" {
+			return false, false
+		}
+		operandParsed, operandSupported := parseCSSSupportsCondition(operand)
+		if !operandParsed {
+			return false, false
+		}
+		return true, !operandSupported
+	}
+	if parts, found, valid := splitCSSSupportsBoolean(condition, "or"); found {
+		if !valid || len(parts) < 2 {
+			return false, false
+		}
+		result := false
+		for _, part := range parts {
+			partParsed, partSupported := parseCSSSupportsCondition(part)
+			if !partParsed {
+				return false, false
+			}
+			result = result || partSupported
+		}
+		return true, result
+	}
+	if parts, found, valid := splitCSSSupportsBoolean(condition, "and"); found {
+		if !valid || len(parts) < 2 {
+			return false, false
+		}
+		result := true
+		for _, part := range parts {
+			partParsed, partSupported := parseCSSSupportsCondition(part)
+			if !partParsed {
+				return false, false
+			}
+			result = result && partSupported
+		}
+		return true, result
+	}
+	return parseCSSSupportsDeclarationCondition(condition)
+}
+
+// hasCSSSupportsOuterParens reports whether one balanced pair encloses the
+// complete expression, without mistaking parentheses inside strings for groups.
+func hasCSSSupportsOuterParens(condition string) bool {
+	if len(condition) < 2 || condition[0] != '(' || condition[len(condition)-1] != ')' {
 		return false
 	}
-	if negated {
-		return !supported
+	depth := 0
+	var quote byte
+	for i := 0; i < len(condition); i++ {
+		ch := condition[i]
+		if quote != 0 {
+			if ch == '\\\\' {
+				i++
+				continue
+			}
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '\\\\' { i++; continue }
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '(' { depth++ }
+		if ch == ')' {
+			depth--
+			if depth < 0 || (depth == 0 && i != len(condition)-1) { return false }
+		}
 	}
-	return supported
+	return depth == 0 && quote == 0
+}
+
+// splitCSSSupportsBoolean splits an expression at operators at parenthesis
+// depth zero. It ignores quoted strings and escaped characters and requires
+// CSS whitespace around each operator token.
+func splitCSSSupportsBoolean(condition, operator string) (parts []string, found, valid bool) {
+	depth := 0
+	var quote byte
+	start := 0
+	for i := 0; i < len(condition); i++ {
+		ch := condition[i]
+		if quote != 0 {
+			if ch == '\\\\' { i++; continue }
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '\\\\' { i++; continue }
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '(' { depth++; continue }
+		if ch == ')' {
+			depth--
+			if depth < 0 { return nil, false, false }
+			continue
+		}
+		if depth != 0 || !isCSSWhitespace(ch) || i+len(operator)+1 > len(condition) {
+			continue
+		}
+		end := i + 1 + len(operator)
+		if !strings.EqualFold(condition[i+1:end], operator) ||
+			end >= len(condition) || !isCSSWhitespace(condition[end]) {
+			continue
+		}
+		part := trimCSSWhitespace(condition[start:i])
+		if part == "" { return nil, true, false }
+		parts = append(parts, part)
+		found = true
+		start = end
+		i = end - 1
+	}
+	if depth != 0 || quote != 0 { return nil, found, false }
+	if !found { return nil, false, true }
+	last := trimCSSWhitespace(condition[start:])
+	if last == "" { return nil, true, false }
+	parts = append(parts, last)
+	return parts, true, true
 }
 
 // parseCSSSupportsDeclarationCondition parses the declaration grammar used by
