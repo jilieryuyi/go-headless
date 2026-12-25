@@ -24675,3 +24675,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 80%. The latest user report still says `error column = 32, want 0`, which can only be emitted by the old test assertion. The current `main` blob for `javascript_test.go` is `9d6138ebaabe4c50993f0e9b963a02c0a77a6b67`; it explicitly requires `errorColumn > 0` and would report `want a positive source column for the queued callback` if that condition failed. Commit `002eb29d5661c50e540c2684c34e156ef599a07c` contains exactly this one-line test correction. Therefore the newly reported output is evidence that the test runner is using an outdated checkout, a different worktree, or an uncommitted stale copy—not evidence that the committed correction failed. Production code remains unchanged to preserve Goja's valid column metadata. The next required action is to verify the test runner's repository root and `git rev-parse HEAD`, fast-forward that exact checkout to `main`, and inspect the assertion before rerunning. The GitHub file interface cannot execute Go tests; no local focused or full-suite pass is claimed. CI results are excluded.
 
 **Acceptance:** The queueMicrotask ErrorEvent regression verifies that both line and column source positions are retained as positive values, while continuing to validate event dispatch, cancellation, original error value, listener isolation, and subsequent microtask execution.
+
+## Stage 3593 — Preserve original thrown values through Window error reporting
+
+- [x] Extend `TestQueueMicrotaskExceptionDispatchesWindowErrorEvent` to throw a pre-created JavaScript Error object and assert `ErrorEvent.error` is strictly identical to that original object.
+- [x] Extend `TestQueueMicrotaskErrorEventSupportsWindowOnerror` to assert the fifth `window.onerror` argument is strictly identical to the original thrown JavaScript value.
+- [ ] Run the two focused queueMicrotask ErrorEvent tests locally.
+- [ ] Run the focused tests repeatedly and with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** 75%. The existing coverage checked the textual error message and source metadata, but did not prove that the browser-facing error surfaces preserve the exact thrown JavaScript value. The tests now compare object identity inside JavaScript for both `ErrorEvent.error` and the fifth `window.onerror` argument. This protects against accidental conversion to a string or creation of a replacement Error object. The production bridge already forwards Goja's exception value, so this stage adds regression coverage without changing runtime behavior. The GitHub file interface cannot execute Go tests; local focused, repeated, race, and full-suite validation remain pending. CI results are excluded.
+
+**Acceptance:** Both event-listener and `window.onerror` paths expose the exact JavaScript value that the microtask callback threw, while retaining existing message, source-position, cancellation, and listener-isolation behavior.
