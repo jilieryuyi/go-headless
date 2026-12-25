@@ -513,10 +513,17 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "<html><body id=\"proxy-body\">proxy lifecycle</body></html>")
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body id=\"proxy-body\"><iframe></iframe>proxy lifecycle</body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body id=\"child-body\">child lifecycle</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
 	}))
 	defer server.Close()
-	if err := page.Navigate(context.Background(), server.URL); err != nil {
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("Page.Navigate: %v", err)
 	}
 	// A newly created Page still has an attached main Frame and can mint its
@@ -525,24 +532,39 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	proxy := main.WindowProxy()
 	if proxy == nil { t.Fatal("active main Frame did not return a WindowProxy") }
 	if proxy.Closed() { t.Fatal("main Frame WindowProxy was already closed") }
-	if got := proxy.URL(); got != server.URL {
-		t.Fatalf("active WindowProxy URL = %q, want %q", got, server.URL)
+	if got := proxy.URL(); got != server.URL+"/parent" {
+		t.Fatalf("active WindowProxy URL = %q, want %q", got, server.URL+"/parent")
 	}
 	if !proxy.SameOrigin(proxy) { t.Fatal("active main Frame WindowProxy was not same-origin with itself") }
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
 		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
 	}
-	if doc, generation, accessErr := proxy.DocumentSnapshotFor(proxy); accessErr != nil || doc == nil || generation == 0 {
-		t.Fatalf("active main Frame WindowProxy could not snapshot its Document: doc=%v generation=%d err=%v", doc, generation, accessErr)
+	children := main.Children()
+	if len(children) != 1 {
+		t.Fatalf("main Frame has %d child Frames, want one iframe", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Frame Navigate: %v", err)
+	}
+	childProxy := child.WindowProxy()
+	if childProxy == nil || childProxy.Closed() {
+		t.Fatal("active child Frame did not return an open WindowProxy")
+	}
+	if !childProxy.SameOrigin(proxy) {
+		t.Fatal("same-origin child and main WindowProxy were not same-origin")
+	}
+	if doc, generation, accessErr := childProxy.DocumentSnapshotFor(proxy); accessErr != nil || doc == nil || generation == 0 {
+		t.Fatalf("active child WindowProxy could not snapshot its Document: doc=%v generation=%d err=%v", doc, generation, accessErr)
 	} else {
-		if _, snapshotErr := proxy.DocumentSnapshot(context.Background(), proxy, generation); snapshotErr != nil {
-			t.Fatalf("active main Frame WindowProxy DocumentSnapshot: %v", snapshotErr)
+		if _, snapshotErr := childProxy.DocumentSnapshot(context.Background(), proxy, generation); snapshotErr != nil {
+			t.Fatalf("active child WindowProxy DocumentSnapshot: %v", snapshotErr)
 		}
-		if matches, queryErr := proxy.QuerySelectorAllSnapshot(context.Background(), proxy, generation, "body"); queryErr != nil || len(matches) != 1 {
-			t.Fatalf("active main Frame WindowProxy QuerySelectorAllSnapshot: matches=%v err=%v", matches, queryErr)
+		if matches, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), proxy, generation, "body"); queryErr != nil || len(matches) != 1 {
+			t.Fatalf("active child WindowProxy QuerySelectorAllSnapshot: matches=%v err=%v", matches, queryErr)
 		}
-		if element, found, lookupErr := proxy.GetElementByIDSnapshot(context.Background(), proxy, generation, "proxy-body"); lookupErr != nil || !found || element.ID != "proxy-body" {
-			t.Fatalf("active main Frame WindowProxy GetElementByIDSnapshot: element=%+v found=%v err=%v", element, found, lookupErr)
+		if element, found, lookupErr := childProxy.GetElementByIDSnapshot(context.Background(), proxy, generation, "child-body"); lookupErr != nil || !found || element.ID != "child-body" {
+			t.Fatalf("active child WindowProxy GetElementByIDSnapshot: element=%+v found=%v err=%v", element, found, lookupErr)
 		}
 	}
 
@@ -551,7 +573,7 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if got := proxy.URL(); got != "" {
 		t.Fatalf("closed Page WindowProxy URL = %q, want empty", got)
 	}
-	if err := proxy.Navigate(context.Background(), server.URL); err == nil {
+	if err := proxy.Navigate(context.Background(), server.URL+"/parent"); err == nil {
 		t.Fatal("closed Page WindowProxy unexpectedly started navigation")
 	}
 	if got := main.WindowProxy(); got != nil {
@@ -563,13 +585,13 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr == nil || doc != nil {
 		t.Fatalf("closed Page WindowProxy still exposed its Document: doc=%v err=%v", doc, accessErr)
 	}
-	if _, snapshotErr := proxy.DocumentSnapshot(context.Background(), proxy, 1); snapshotErr == nil {
+	if _, snapshotErr := childProxy.DocumentSnapshot(context.Background(), proxy, 1); snapshotErr == nil {
 		t.Fatal("closed Page WindowProxy still returned a DocumentSnapshot")
 	}
-	if _, queryErr := proxy.QuerySelectorAllSnapshot(context.Background(), proxy, 1, "body"); queryErr == nil {
+	if _, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), proxy, 1, "body"); queryErr == nil {
 		t.Fatal("closed Page WindowProxy still allowed QuerySelectorAllSnapshot")
 	}
-	if _, found, lookupErr := proxy.GetElementByIDSnapshot(context.Background(), proxy, 1, "proxy-body"); lookupErr == nil || found {
+	if _, found, lookupErr := childProxy.GetElementByIDSnapshot(context.Background(), proxy, 1, "child-body"); lookupErr == nil || found {
 		t.Fatalf("closed Page WindowProxy still allowed GetElementByIDSnapshot: found=%v err=%v", found, lookupErr)
 	}
 }
