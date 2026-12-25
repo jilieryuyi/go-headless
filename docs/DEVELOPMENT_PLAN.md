@@ -1353,3 +1353,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `d64a780f` upgrades `TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate` from an initial about:blank identity check to a realistic replacement-navigation scenario. The test first commits `/baseline.html`, then blocks `/slow.mp4` during a second navigation, cancels it, and checks that Document identity, URL, and committed resource count remain unchanged while the late media resource is absent. Production code is unchanged because the previous test failure was an invalid baseline assertion, not demonstrated production behavior. Local Go tests have not been run here. CI is excluded.
+
+
+## Stage 3662 — Preserve committed state when a media observer cancels navigation
+
+- [x] Commit a non-blank baseline Document and resource snapshot before replacement navigation.
+- [x] Cancel the navigation synchronously from the media response OnRequest observer.
+- [x] Assert Navigate reports context.Canceled and the media observer sees exactly one response.
+- [x] Assert the candidate does not replace the committed Document, URL, or resource snapshot.
+- [x] Assert the observer-canceled media response is not retained.
+- [ ] Run the focused observer-cancellation regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `5fb1946c` adds `TestNavigateMediaObserverCancellationDoesNotCommitCandidate`. Unlike cancellation while the transport is blocked, this test cancels synchronously from `OnRequest` after the media response has completed but before the candidate can commit. It verifies that the cancellation check after observer notification prevents the candidate Document, URL, and resource snapshot from replacing the previously committed page. No production change is made: the inspected navigation pipeline already checks the candidate context immediately after notifying the observer. Await the user's local focused and full-suite results before marking this stage complete. CI is excluded.
