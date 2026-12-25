@@ -8428,9 +8428,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3044 — Verify Page shutdown during child-frame window load dispatch (2026-12-25)
 
-- [ ] Inspect existing shutdown coverage during child-frame DOMContentLoaded and the post-commit window load dispatch path.
-- [ ] Add a deterministic regression where a child `window.load` handler starts and blocks, then `Page.Close` retires the Runtime and allows the already-committed navigation to return successfully.
-- [ ] Assert the child Frame is detached and no post-shutdown lifecycle work runs; keep the test beside existing child lifecycle tests in `page_test.go`.
-- [ ] Run the focused shutdown-during-load regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Inspect existing shutdown coverage during child-frame DOMContentLoaded and the post-commit window load dispatch path.
+- [x] Add `TestPageCloseInterruptsChildFrameWindowLoadHandler`: wait for the child window load handler to start and block, then close the Page.
+- [x] Assert Page.Close interrupts the handler, the already-committed child navigation returns successfully, the child Frame is detached, and the handler does not continue after shutdown. Keep the regression in `page_test.go`.
+- [ ] Run the focused shutdown-during-load regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The user's latest full-suite pass report preceded this new test. Ignore all CI results.
 
-**Progress:** 0%. Existing tests cover Page.Close during DOMContentLoaded; this stage checks the later window load dispatch boundary separately.
+**Progress:** 75%. The deterministic shutdown-during-window-load regression is committed; post-change full-suite and repeated focused stress validation remain open.
