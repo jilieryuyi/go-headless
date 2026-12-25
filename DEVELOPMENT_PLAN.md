@@ -22438,7 +22438,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Assert successful execution between interruption cycles remains unaffected.
 - [ ] Run focused interruption tests repeatedly and the full local Go suite.
 
-**Progress:** 0%. Existing tests cover interruption recovery and idle ClearInterrupt separately. This stage combines automatic abrupt-turn cleanup, successful reuse, and a second distinct interruption on the same Runtime to guard against stale reason leakage across consecutive interruption cycles.
+**Progress:** 80%. Commit bcff3e0 adds TestRuntimeRepeatedInterruptCyclesUseCurrentReason. It performs two distinct idle interruption cycles on one Runtime, checks each exact InterruptedError reason, and verifies successful execution both between and after the cycles. Validation is pending.
 
 **Acceptance:** A Runtime can complete multiple interruption/recovery cycles, and each InterruptedError contains only the reason associated with that cycle.
 
