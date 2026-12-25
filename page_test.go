@@ -17066,11 +17066,19 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
 		case "/ancestor-script-failure":
 			close(ancestorStarted)
-			<-releaseAncestor
+			select {
+			case <-releaseAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, `<html><body><script>throw new Error("ancestor candidate script failure")</script></body></html>`)
 		case "/descendant-candidate":
 			close(descendantStarted)
-			<-releaseDescendant
+			select {
+			case <-releaseDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = io.WriteString(w, "<html><body><p>descendant remains committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -17162,7 +17170,11 @@ func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T
 			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
 		case "/ancestor-failure":
 			close(ancestorStarted)
-			<-closeAncestor
+			select {
+			case <-closeAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			hijacker, ok := w.(http.Hijacker)
 			if !ok {
 				return
@@ -17173,7 +17185,11 @@ func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T
 			}
 		case "/descendant-candidate":
 			close(descendantStarted)
-			<-releaseDescendant
+			select {
+			case <-releaseDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte("<html><body><p>descendant survives failed ancestor</p></body></html>"))
 		default:
 			http.NotFound(w, r)
@@ -17279,7 +17295,11 @@ func TestSupersededAncestorCandidatePreservesDescendantNavigation(t *testing.T) 
 			<-r.Context().Done()
 		case "/ancestor-second":
 			close(secondStarted)
-			<-releaseSecond
+			select {
+			case <-releaseSecond:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
 		case "/descendant-candidate":
 			close(descendantStarted)
@@ -17397,11 +17417,19 @@ func TestAncestorCommitRetiresDescendantCommittedDuringCandidateFetch(t *testing
 			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
 		case "/ancestor-candidate":
 			close(ancestorStarted)
-			<-releaseAncestor
+			select {
+			case <-releaseAncestor:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
 		case "/descendant-candidate":
 			close(descendantStarted)
-			<-releaseDescendant
+			select {
+			case <-releaseDescendant:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte("<html><body><p>descendant committed before ancestor</p></body></html>"))
 		default:
 			http.NotFound(w, r)
