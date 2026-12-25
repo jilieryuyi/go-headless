@@ -23402,10 +23402,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the reentrant request still returns `context.Canceled` after explicit Close has published `stop`.
 - [x] Verify the reentrant callback does not execute, cleanup runs once, and Close waits until owner shutdown completes.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` after test commit `738c1ca`; the user confirms all packages pass on that revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. Added `TestPageRuntimeOwnerParentCancellationCleanupRequestErrorSurvivesConcurrentClose` in commit `738c1ca`. The test deliberately orders parent cancellation first, pauses inside cleanup, then lets a concurrent explicit Close publish the stop signal before cleanup re-enters the synchronous request API. It checks that parent cancellation retains error precedence, no request callback executes, cleanup runs once, and Close cannot return before the owner completes. The user-confirmed full-suite result on `8db8f11` predates this new test and does not validate commit `738c1ca`. Focused 100-run repetition and a post-commit full-suite run remain outstanding. CI results are excluded.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationCleanupRequestErrorSurvivesConcurrentClose` in commit `738c1ca`. The test deliberately orders parent cancellation first, pauses inside cleanup, then lets a concurrent explicit Close publish the stop signal before cleanup re-enters the synchronous request API. It checks that parent cancellation retains error precedence, no request callback executes, cleanup runs once, and Close cannot return before the owner completes. The user confirms `go test ./... -json -timeout=300s` passes on commit `738c1ca`, validating this regression in the full suite. Focused 100-run repetition remains outstanding. CI results are excluded.
 
 **Acceptance:** When parent cancellation has already initiated cleanup, a racing explicit Close must not change the error returned by a synchronous Runtime request made from cleanup; shutdown remains exactly-once and Close waits for cleanup completion. Focused repetition and the full local Go suite after the latest test commit must pass. CI results are excluded.
