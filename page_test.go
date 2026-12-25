@@ -21881,12 +21881,12 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage
 		t.Fatal("main Frame replacement did not cancel the redirected grandchild CSS background-image request")
 	}
 	if !grandchild.IsDetached() || grandchild.Parent() != nil {
-		t.Fatal("ancestor replacement did not detach the grandchild Frame")
+		t.Fatal("main Frame replacement did not detach the grandchild Frame")
 	}
 	select {
 	case <-ownerDone:
 	case <-time.After(3 * time.Second):
-		t.Fatal("ancestor replacement did not retire the grandchild's committed Runtime")
+		t.Fatal("main Frame replacement did not retire the grandchild's committed Runtime")
 	}
 	if grandchild.Document() != stableDocument || grandchild.URL() != stableURL {
 		t.Fatal("main Frame replacement changed the grandchild's last committed Document or URL snapshot")
