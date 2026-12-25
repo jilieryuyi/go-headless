@@ -21437,7 +21437,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify handling the oldest pending Promise releases a slot and a later rejection enters at the FIFO tail without reordering survivors.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `354ad0b`.
 
-**Progress:** 100%. Commits `c5c4bfc`, `dfe070f`, and `1ed13f5` add and strengthen the capacity-boundary regression in the existing `javascript_test.go`. The user reports the full local suite passed on `354ad0b); this is recorded as user-reported verification, not an independently executed test run in this session.
+**Progress:** 100%. Commits `c5c4bfc`, `dfe070f`, and `1ed13f5` add and strengthen the capacity-boundary regression in the existing `javascript_test.go`. The user reports the full local suite passed on `354ad0b`; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order and rejection reasons are preserved.
 
