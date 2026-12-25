@@ -23785,10 +23785,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add two concurrent scenarios where sibling leaf budgets share both a resource-class ancestor and a navigation ancestor.
 - [x] Assert the tighter ancestor limit wins, all successful leaf reservations are accounted at every ancestor, and no leaf can reserve after exhaustion.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on commit `76318fb`.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. This regression extends coverage beyond direct siblings and sequential nested accounting: it stresses two concurrent leaf budgets under a shared intermediate class and navigation budget, testing both possible limiting ancestors. Production logic is unchanged. The user reports the full Go suite passes on commit `76318fb`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** Concurrent reservations across both leaf budgets must total exactly the tighter of the shared class and navigation limits; each leaf must remain within its local cap; the sum of leaf usage, intermediate usage, and navigation usage must agree; and all further reservations must fail. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3532 — Accept response readers that return data and EOF together
+
+- [x] Review HTTPResourceLoader read-loop handling and existing body-error/cancellation regressions.
+- [x] Add a deterministic response body reader that returns its final non-empty byte slice together with `io.EOF` in the same call.
+- [x] Verify the loader returns the complete body successfully and charges exactly those bytes to both the resource-class and navigation budgets.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. This regression extends coverage beyond direct siblings and sequential nested accounting: it stresses two concurrent leaf budgets under a shared intermediate class and navigation budget, testing both possible limiting ancestors. Production logic is unchanged. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. Go's `io.Reader` contract permits returning both data and `io.EOF` in one call. The production read loop appears to handle this correctly by processing positive bytes before interpreting EOF; this regression protects that behavior and exact hierarchical accounting. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** Concurrent reservations across both leaf budgets must total exactly the tighter of the shared class and navigation limits; each leaf must remain within its local cap; the sum of leaf usage, intermediate usage, and navigation usage must agree; and all further reservations must fail. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** The fetch must succeed with the complete returned body, both child and parent budgets must be charged exactly once for every returned byte, and the fetch must not require a subsequent empty EOF read. The focused repeated-run test and full Go suite must pass. CI results are excluded.

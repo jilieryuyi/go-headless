@@ -1245,6 +1245,21 @@ func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 }
 
 
+type resourceBodyDataAndEOF struct {
+	data []byte
+	done bool
+}
+
+func (r *resourceBodyDataAndEOF) Read(buffer []byte) (int, error) {
+	if r.done {
+		return 0, io.EOF
+	}
+	r.done = true
+	return copy(buffer, r.data), io.EOF
+}
+
+func (r *resourceBodyDataAndEOF) Close() error { return nil }
+
 type resourceBodyReadError struct {
 	done bool
 }
@@ -1306,6 +1321,44 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 	}
 	if got, want := budget.Used(), int64(len("partial")); got != want {
 		t.Fatalf("budget used = %d, want consumed bytes %d", got, want)
+	}
+}
+
+// TestHTTPResourceLoaderAcceptsDataReturnedWithEOF verifies the legal
+// io.Reader behavior of returning the final bytes and io.EOF in one Read call.
+func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/data-and-eof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const body = "complete in one read"
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: &resourceBodyDataAndEOF{data: []byte(body)},
+				Request: request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(64)
+	resourceClass := newChildResourceBudget(32, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet,
+	}, 32, resourceClass)
+	if fetchErr != nil {
+		t.Fatalf("fetch body returned with EOF: %v", fetchErr)
+	}
+	if response == nil || string(response.Body) != body {
+		t.Fatalf("response body = %#v, want %q", response, body)
+	}
+	wantUsed := int64(len(body))
+	if got := resourceClass.Used(); got != wantUsed {
+		t.Errorf("resource-class budget used = %d, want %d", got, wantUsed)
+	}
+	if got := navigation.Used(); got != wantUsed {
+		t.Errorf("navigation budget used = %d, want %d", got, wantUsed)
 	}
 }
 
