@@ -25206,6 +25206,6 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
 
-**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `e86b1485` adds a regression that mutates nested selector slices/maps, declaration maps, supports conditions, namespace maps, and source URL pointers after insertion and after snapshot retrieval. No Go tests have yet been run against these commits in this GitHub editing session; CI is excluded.
+**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `3b83e88b` preserves nil selector-slice semantics. Commits `e86b1485` and `bca70475` add and strengthen a regression that mutates nested selector slices/maps, namespace pointers, declaration maps, supports conditions, and source URL pointers after insertion and after snapshot retrieval. No Go tests have yet been run against these commits in this GitHub editing session; CI is excluded.
 
 **Acceptance:** The document's cached parsed stylesheet rules remain unchanged when either the caller's original rule graph or a returned snapshot is mutated.
