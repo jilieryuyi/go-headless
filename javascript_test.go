@@ -2333,3 +2333,45 @@ func TestBrowserEventLoopPromiseRejectionDispatchPanicPreservesPendingEvents(t *
 		}
 	})
 }
+
+// Stage 3373: a Runtime Jobs panic must not consume the queued microtask batch.
+func TestBrowserEventLoopRuntimeJobsPanicPreservesPendingMicrotasks(t *testing.T) {
+	loop := &browserEventLoop{}
+	var order []string
+	loop.microtasks = append(loop.microtasks, func(context.Context) error {
+		order = append(order, "microtask")
+		return nil
+	})
+	jobRuns := 0
+	loop.runRuntimeJobs = func() {
+		jobRuns++
+		if jobRuns == 1 {
+			panic("runtime jobs failed")
+		}
+		order = append(order, "runtime-jobs")
+	}
+
+	func() {
+		defer func() {
+			if recovered := recover(); recovered != "runtime jobs failed" {
+				t.Fatalf("panic = %v, want runtime jobs failed", recovered)
+			}
+		}()
+		if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+			t.Fatalf("first checkpoint error = %v", err)
+		}
+	}()
+	if len(loop.microtasks) != 1 || len(order) != 0 {
+		t.Fatalf("after Runtime Jobs panic: microtasks=%d order=%v, want one pending microtask and no callbacks", len(loop.microtasks), order)
+	}
+
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("second checkpoint error = %v", err)
+	}
+	if len(loop.microtasks) != 0 {
+		t.Fatalf("microtasks after recovery = %d, want 0", len(loop.microtasks))
+	}
+	if len(order) != 2 || order[0] != "runtime-jobs" || order[1] != "microtask" {
+		t.Fatalf("callback order after recovery = %v, want [runtime-jobs microtask]", order)
+	}
+}
