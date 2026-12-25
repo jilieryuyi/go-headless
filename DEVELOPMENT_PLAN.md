@@ -20122,7 +20122,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert both descendant Frames are detached and the grandchild error snapshot remains available after Page.Close.
 - [ ] Run the focused race/accessor regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The change is committed as `86b8246`; local execution is still required.
+**Status:** IN_PROGRESS (80%). The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The accessor-race extension is committed as `86b8246`. A follow-up compile fix in `page_test.go` removes accidentally duplicated short declarations in the nested-navigation lifecycle test and preserves comparison against the original pre-close child/grandchild error interface values (`4c1608c`, `341ea6a`). Local execution is still required.
 
 **Commit:** `86b8246` (race nested Frame error snapshots with Page.Close).
 
