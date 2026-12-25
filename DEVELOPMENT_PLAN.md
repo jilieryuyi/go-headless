@@ -19764,8 +19764,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the ownership and documented lifetime of resources returned by `Page.Resources()` across navigation replacement and `Page.Close()`.
 - [x] Determine that committed resource response readers remain part of the exposed read-only snapshot and must not be closed as abandoned candidate resources.
 - [x] Add regression coverage to the existing `page_test.go` proving a committed response-body reader remains readable after `Page.Close()`.
-- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Verify the regression also preserves the committed resource pointer, byte snapshot, and resource count while a late navigation response is rejected and its uncommitted body is closed exactly once.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The audit confirms that Page accessors retain committed resource snapshots, including after shutdown; closing these readers during candidate cleanup would invalidate public snapshot data. A regression assertion now verifies the committed `Response.Body` remains attached and readable after `Page.Close()`. Local validation is pending.
+**Status:** COMPLETED (100%). The committed `ResourceResponse` remains an exposed snapshot after Page shutdown: `Page.Close()` does not detach or close its response reader, and callers can still read the original response bytes. The regression also verifies concurrent close calls are safe, a late in-flight navigation cannot replace committed state, and its uncommitted response Body is closed exactly once. The user confirms the complete local Go test suite passes; no CI result was used.
 
-**Acceptance:** The lifetime and ownership of committed resource snapshots are explicit and tested; no cleanup change invalidates a response snapshot still exposed through the public API.
+**Acceptance:** A resource response already published through `Page.Resources()` remains readable after `Page.Close()`; an uncommitted late response is released exactly once and cannot mutate the committed snapshot.
+
+---
+
+## Stage 3235 — Audit committed resource snapshot replacement across navigation
+
+- [ ] Trace when a successful subsequent navigation replaces the Page's published resource slice and determine whether previously returned resource snapshots remain valid and readable.
+- [ ] Trace response Body ownership for old committed resources versus candidate resources discarded by failed, canceled, or superseded navigation.
+- [ ] Add focused regression coverage in the existing resource/Page test file(s), reusing existing module tests rather than creating a one-off file.
+- [ ] Preserve the current ownership contract unless code inspection demonstrates a concrete leak or premature close; document any intentional reader lifetime.
+- [ ] Run focused resource lifecycle tests and `go test ./... -json -timeout=300s` locally after any code change. Ignore CI results.
+
+**Status:** TODO (0%). This stage begins only after the Page.Close lifetime contract is covered. It will establish whether a caller-held snapshot remains usable after a later successful navigation publishes a new resource set, and distinguish that case from cleanup of never-committed candidate responses.
+
+**Acceptance:** Replacing the Page's current resource slice does not silently invalidate a previously returned snapshot unless the public API explicitly documents transfer/expiration; discarded candidate readers are still released exactly once.
