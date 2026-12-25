@@ -16619,6 +16619,11 @@ func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t 
 	stableDocument := child.Document()
 	stableSession := child.parserSession
 	stableURL := child.URL()
+	stableResources := child.Resources()
+	stableResourceErrors := child.ResourceErrors()
+	if len(stableResources) == 0 {
+		t.Fatal("stable child navigation did not retain its document resource")
+	}
 	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child navigation did not commit its Document and Runtime")
 	}
@@ -16642,6 +16647,12 @@ func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t 
 	}
 	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
 		t.Fatal("committed child DOM was not preserved after candidate script execution failure")
+	}
+	if got := child.Resources(); len(got) != len(stableResources) || got[0] != stableResources[0] {
+		t.Fatal("script execution failure changed the committed child resource snapshot")
+	}
+	if got := child.ResourceErrors(); len(got) != len(stableResourceErrors) {
+		t.Fatalf("script execution failure changed committed child resource errors: got %d, want %d", len(got), len(stableResourceErrors))
 	}
 	if stableSession.owner == nil {
 		t.Fatal("committed child Runtime owner was lost after candidate script execution failure")
@@ -19420,6 +19431,11 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 	stableDocument := child.Document()
 	stableSession := child.parserSession
 	stableURL := child.URL()
+	stableResources := child.Resources()
+	stableResourceErrors := child.ResourceErrors()
+	if len(stableResources) == 0 {
+		t.Fatal("stable child navigation did not retain its document resource")
+	}
 	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child navigation did not commit its Document and Runtime")
 	}
@@ -19439,6 +19455,17 @@ func TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime(t
 	}
 	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
 		t.Fatal("committed child DOM was not preserved after stylesheet import failure")
+	}
+	if got := child.Resources(); len(got) != len(stableResources) || got[0] != stableResources[0] {
+		t.Fatal("stylesheet-import failure changed the committed child resource snapshot")
+	}
+	if got := child.ResourceErrors(); len(got) != len(stableResourceErrors) {
+		t.Fatalf("stylesheet-import failure changed committed child resource errors: got %d, want %d", len(got), len(stableResourceErrors))
+	}
+	select {
+	case <-stableSession.owner.done:
+		t.Fatal("stylesheet-import failure retired the committed child Runtime owner")
+	default:
 	}
 }
 
