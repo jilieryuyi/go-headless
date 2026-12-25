@@ -756,3 +756,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** `da1da08` (external stylesheet reinsertion regression).
 
 **Validation boundary:** Stage 3618 adds only a regression test after the user's Stage 3617 full-suite pass. It requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
+
+
+## Stage 3619 — Verify stylesheet cache cleanup on `ReplaceChild`
+
+- [x] Add a regression that seeds parsed inline rules and external stylesheet source/rules/base URL in a child subtree.
+- [x] Replace that child with a new element and assert every stylesheet cache entry belonging to the removed subtree is released.
+- [ ] Run the focused replacement regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** TEST ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestReplaceChildReleasesRemovedStylesheetSubtreeCaches`. The fixture places both a `style` and `link` below the child being replaced, seeds their resource maps, calls `ReplaceChild`, and verifies the old nodes no longer have parsed rules, external source text, or base URL entries. This directly exercises the replacement-specific cleanup path rather than inferring it from `Remove` coverage.
+
+**Commits:** `2586ab3` (replacement cleanup regression).
+
+**Validation boundary:** Stage 3619 adds only a regression test after the user's Stage 3617 full-suite pass. Stage 3618's external stylesheet reinsertion test and this Stage 3619 replacement test both remain unvalidated by a subsequent user-reported test run. No Go tests were executed in this environment; CI results are excluded.
