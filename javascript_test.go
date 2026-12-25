@@ -2773,3 +2773,46 @@ func TestBrowserEventLoopCanceledRuntimeJobsWaiterPreservesNotification(t *testi
 		t.Fatalf("waitForRuntimeJobs after notification = %v, want nil", err)
 	}
 }
+
+// Stage 3384: canceling an actively blocked Runtime waiter releases it promptly.
+func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *testing.T) {
+	loop := &browserEventLoop{}
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		result <- loop.waitForRuntimeJobs(ctx)
+	}()
+
+	// Synchronize on channel initialization before canceling so the test
+	// exercises the blocking select rather than the pre-canceled fast path.
+	deadline := timepkg.Now().Add(timepkg.Second)
+	for {
+		loop.wakeMu.Lock()
+		ready := loop.wake != nil
+		loop.wakeMu.Unlock()
+		if ready {
+			break
+		}
+		if timepkg.Now().After(deadline) {
+			cancel()
+			t.Fatal("waitForRuntimeJobs did not initialize its wake channel")
+		}
+		timepkg.Sleep(timepkg.Millisecond)
+	}
+
+	cancel()
+	select {
+	case err := <-result:
+		if err != context.Canceled {
+			t.Fatalf("waitForRuntimeJobs error = %v, want context.Canceled", err)
+		}
+	case <-timepkg.After(time.Second):
+		t.Fatal("blocked waitForRuntimeJobs did not return after context cancellation")
+	}
+
+	loop.notifyRuntimeJobs()
+	if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+		t.Fatalf("waitForRuntimeJobs after canceled waiter = %v, want nil", err)
+	}
+	loop.close()
+}
