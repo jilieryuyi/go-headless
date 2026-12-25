@@ -2226,3 +2226,110 @@ func TestBrowserEventLoopCallbackErrorsPreservePendingWork(t *testing.T) {
 		}
 	})
 }
+
+
+// Stage 3372: a panic from Promise rejection event dispatch must not drop
+// the not-yet-dispatched tail of either detached FIFO batch.
+func TestBrowserEventLoopPromiseRejectionDispatchPanicPreservesPendingEvents(t *testing.T) {
+	t.Run("unhandled rejection", func(t *testing.T) {
+		runtime := js.New()
+		first, _, rejectFirst := runtime.NewPromise()
+		second, _, rejectSecond := runtime.NewPromise()
+		third, _, rejectThird := runtime.NewPromise()
+		rejectFirst(runtime.ToValue("first"))
+		rejectSecond(runtime.ToValue("second"))
+		rejectThird(runtime.ToValue("third"))
+		loop := &browserEventLoop{
+			pendingPromiseRejections: map[*js.Promise]js.Value{
+				first: runtime.ToValue("first"),
+				second: runtime.ToValue("second"),
+				third: runtime.ToValue("third"),
+			},
+			pendingPromiseRejectionOrder: []*js.Promise{first, second, third},
+		}
+		var dispatched []*js.Promise
+		shouldPanic := true
+		loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+			if event != "unhandledrejection" {
+				t.Fatalf("event = %q, want unhandledrejection", event)
+			}
+			dispatched = append(dispatched, rejection.Promise)
+			if shouldPanic {
+				shouldPanic = false
+				panic("dispatch failed")
+			}
+			return true
+		}
+
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "dispatch failed" {
+					t.Fatalf("panic = %v, want dispatch failed", recovered)
+				}
+			}()
+			loop.flushPromiseRejections()
+		}()
+		if len(dispatched) != 1 || dispatched[0] != first {
+			t.Fatalf("dispatched before recovery = %#v, want [first]", dispatched)
+		}
+		if len(loop.pendingPromiseRejectionOrder) != 2 ||
+			loop.pendingPromiseRejectionOrder[0] != second ||
+			loop.pendingPromiseRejectionOrder[1] != third {
+			t.Fatalf("pending order after panic = %#v, want [second third]", loop.pendingPromiseRejectionOrder)
+		}
+
+		loop.flushPromiseRejections()
+		if len(dispatched) != 3 || dispatched[1] != second || dispatched[2] != third {
+			t.Fatalf("dispatch order after recovery = %#v, want [first second third]", dispatched)
+		}
+	})
+
+	t.Run("rejection handled", func(t *testing.T) {
+		runtime := js.New()
+		first, _, _ := runtime.NewPromise()
+		second, _, _ := runtime.NewPromise()
+		third, _, _ := runtime.NewPromise()
+		loop := &browserEventLoop{
+			pendingHandledPromiseRejections: []browserPromiseRejection{
+				{Promise: first, Reason: runtime.ToValue("first")},
+				{Promise: second, Reason: runtime.ToValue("second")},
+				{Promise: third, Reason: runtime.ToValue("third")},
+			},
+		}
+		var dispatched []*js.Promise
+		shouldPanic := true
+		loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+			if event != "rejectionhandled" {
+				t.Fatalf("event = %q, want rejectionhandled", event)
+			}
+			dispatched = append(dispatched, rejection.Promise)
+			if shouldPanic {
+				shouldPanic = false
+				panic("handled dispatch failed")
+			}
+			return false
+		}
+
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != "handled dispatch failed" {
+					t.Fatalf("panic = %v, want handled dispatch failed", recovered)
+				}
+			}()
+			loop.flushPromiseRejections()
+		}()
+		if len(dispatched) != 1 || dispatched[0] != first {
+			t.Fatalf("dispatched before recovery = %#v, want [first]", dispatched)
+		}
+		if len(loop.pendingHandledPromiseRejections) != 2 ||
+			loop.pendingHandledPromiseRejections[0].Promise != second ||
+			loop.pendingHandledPromiseRejections[1].Promise != third {
+			t.Fatalf("pending handled queue after panic = %#v, want [second third]", loop.pendingHandledPromiseRejections)
+		}
+
+		loop.flushPromiseRejections()
+		if len(dispatched) != 3 || dispatched[1] != second || dispatched[2] != third {
+			t.Fatalf("handled dispatch order after recovery = %#v, want [first second third]", dispatched)
+		}
+	})
+}
