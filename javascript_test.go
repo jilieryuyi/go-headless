@@ -992,6 +992,56 @@ func TestBrowserEventLoopPreservesMixedHandledTransitionsDuringUnhandledDispatch
 	}
 }
 
+
+// Stage 3353: a host fallback reporter may attach a handler reentrantly.
+func TestBrowserEventLoopFallbackReporterHandlesCurrentRejectionReentrantly(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	reason := runtime.ToValue("fallback-reentrant")
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{promise: reason},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+
+	var events []string
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		if event == "unhandledrejection" && rejection.Promise != promise {
+			t.Fatal("unhandledrejection dispatched for an unexpected Promise")
+		}
+		if event == "rejectionhandled" && (rejection.Promise != promise || rejection.Reason.String() != reason.String()) {
+			t.Fatal("rejectionhandled dispatched with the wrong Promise or reason")
+		}
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+		fallbackCalls++
+		if rejection.Promise != promise || rejection.Reason.String() != reason.String() {
+			t.Fatal("fallback reporter received the wrong Promise rejection")
+		}
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	}
+
+	loop.flushPromiseRejections()
+
+	if fallbackCalls != 1 {
+		t.Fatalf("fallback reporter calls = %d, want 1", fallbackCalls)
+	}
+	if len(events) != 2 || events[0] != "unhandledrejection" || events[1] != "rejectionhandled" {
+		t.Fatalf("rejection event order = %#v, want unhandledrejection then rejectionhandled", events)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after reentrant handling", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 || len(loop.handledPromiseRejections) != 1 {
+		t.Fatal("reentrant fallback handling did not leave exactly one completed handled transition")
+	}
+	loop.flushPromiseRejections()
+	if len(events) != 2 || fallbackCalls != 1 {
+		t.Fatal("subsequent flush duplicated fallback or rejection events")
+	}
+}
 // Stage 3350: handled transitions created during unhandled dispatch are
 // delivered only after the detached unhandled batch has completed.
 func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(t *testing.T) {
