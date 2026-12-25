@@ -21510,8 +21510,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue a third handled transition from the first dispatch callback and invoke a recursive flush.
 - [x] Verify the detached first/second batch completes before the newly queued third transition.
 - [x] Verify the third transition retains its reason and drains on the next checkpoint.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `cce8eb0`, including the handled-transition FIFO regression.
+
+**Progress:** 100%. Commit `4fb8d76` adds the handled-transition FIFO regression. The user reports the full suite passed on `cce8eb0`, which includes the Stage 3366 test. This is user-reported verification; no local Go test execution was available in this session.
+
+**Acceptance:** A recursive flush from a `rejectionhandled` dispatch cannot overtake the currently detached handled-transition batch. Newly queued handled transitions remain FIFO-ordered for the next checkpoint, with their Promise and reason intact. The user reports the full suite passing.
+
+## Stage 3367 — Clear handled-transition queues on reentrant close
+
+- [x] Add `TestBrowserEventLoopReentrantHandledFlushThenCloseClearsQueues`.
+- [x] Enqueue a new handled transition and attempt recursive flush from the first detached handled callback.
+- [x] Close the EventLoop before the detached batch resumes; verify only the first callback ran.
+- [x] Verify both the detached backing array and EventLoop-owned handled lifecycle state are cleared.
 - [ ] Run the focused regressions repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
 
-**Progress:** 50%. Commit `4fb8d76` adds the handled-transition FIFO regression. The user's latest full-suite pass on `4ebbda6` predates this test, so Stage 3366 remains unverified.
+**Progress:** 50%. Commit `4e3140f` adds the reentrant handled-flush shutdown regression. The user's latest full-suite pass on `cce8eb0` predates this new test, so Stage 3367 remains unverified.
 
-**Acceptance:** A recursive flush from a `rejectionhandled` dispatch cannot overtake the currently detached handled-transition batch. Newly queued handled transitions remain FIFO-ordered for the next checkpoint, with their Promise and reason intact. Focused repeated and full-suite Go tests pass.
+**Acceptance:** Closing during a guarded handled-transition flush stops subsequent dispatch, clears detached and pending handled-transition references and lifecycle state, and leaves the recursion guard reset after unwinding. Focused repeated and full-suite Go tests pass.
