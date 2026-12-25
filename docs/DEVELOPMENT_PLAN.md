@@ -108,3 +108,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The user reports `go test ./... -json -timeout=300s` passing on the pre-Stage-3587 `main` checkout. Stage 3587 adds `browser_test.go`, the first dedicated test file for the Browser lifecycle module, rather than splitting the existing large Page test module. The regression synchronizes duplicate Close calls across all three ownership levels and verifies terminal state and completion publication after convergence. No production behavior change was needed: the audited lock order is Browser then Context, while Context.Close releases its Context lock before calling Page.Close or removing itself from Browser ownership, avoiding a reverse-order lock hold. The new regression has not been executed in this environment; do not treat the earlier user-reported full-suite pass as validation of this new test. CI results are excluded.
 
 **Acceptance:** Concurrent and repeated shutdown calls for a Page, its BrowserContext, and its Browser all return without deadlock; each completion signal is closed and both ownership registries are empty.
+
+## Stage 3587 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` checkout containing the Stage 3587 concurrent-close regression.
+- Stage 3587's full-suite acceptance is therefore recorded as **user-reported PASS**. The focused repeated run and Race Detector remain unverified in this execution environment.
+- No CI result was consulted or used.
+
+## Stage 3588 — queueMicrotask exception isolation regression
+
+- [x] Trace native `queueMicrotask` binding behavior through Runtime job execution.
+- [x] Add a regression to the existing `javascript_test.go` module test file.
+- [x] Assert a thrown callback exception is retained as a reported script error.
+- [x] Assert later microtasks continue executing after the exception.
+- [x] Assert ordinary `queueMicrotask` exceptions are not misclassified as Promise rejections.
+- [ ] Run the focused regression and full local suite against this commit.
+- [ ] Complete the follow-on integration that dispatches ordinary microtask exceptions through the Window global error-event contract.
+
+**Status:** TEST ADDED — VALIDATION PENDING
+
+**Progress:** The current binding wraps each native `queueMicrotask` callback independently, retains callback exceptions in the bounded `reportedErrors` diagnostic list, and leaves Promise rejection tracking separate. Stage 3588 adds direct coverage for exception isolation and FIFO continuation. The user-reported full-suite pass predates this new regression and is not evidence that this test has executed. The global `error` event integration remains the next production behavior slice; it is intentionally not marked complete by this test alone. CI results are excluded.
