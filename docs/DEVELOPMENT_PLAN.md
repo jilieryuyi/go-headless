@@ -1428,8 +1428,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trigger an `OnRequest` panic for the candidate media response and route it to `OnRequestError`.
 - [x] Panic from `OnRequestError` and assert that its original panic value propagates to the `Navigate` caller.
 - [x] Assert the observer and error handler each run exactly once and the candidate does not replace committed state.
-- [ ] Run the focused error-handler-panic regression repeatedly and the full local Go test suite.
+- [x] Run the focused error-handler-panic regression repeatedly and the full local Go test suite.
 
-**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `15cf76a8` adds `TestNavigateMediaObserverErrorHandlerPanicPreservesCommittedState`. The test locks down the panic boundary after an observer panic has been reported: a panic raised by `OnRequestError` itself remains visible to the caller, and the incomplete media candidate must not replace the previously committed Document, URL, or resource snapshot. The user's full-suite pass predates this new regression. Local validation is pending; CI is excluded.
+**Progress:** Commit `15cf76a8` adds `TestNavigateMediaObserverErrorHandlerPanicPreservesCommittedState`. The test locks down the panic boundary after an observer panic has been reported: a panic raised by `OnRequestError` itself remains visible to the caller, and the incomplete media candidate must not replace the previously committed Document, URL, or resource snapshot. The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this error-handler-panic regression. CI is excluded.
