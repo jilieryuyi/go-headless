@@ -32072,6 +32072,8 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			_, _ = io.WriteString(w, `<html><body><iframe id="child"></iframe></body></html>`)
 		case "/child":
 			_, _ = io.WriteString(w, `<html><body><img src="/missing.png"><p>child</p></body></html>`)
+		case "/child-clean":
+			_, _ = io.WriteString(w, `<html><body><p>clean child</p></body></html>`)
 		case "/missing.png":
 			http.NotFound(w, r)
 		default:
@@ -32118,5 +32120,36 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	}
 	if len(beforeDetach) != 1 || beforeDetach[0] != committedError {
 		t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
+	}
+
+	// Reinserting the same iframe element creates a new browsing context.
+	// Its resource-error state must start independently rather than inheriting
+	// the retired Frame\x27s last committed errors.
+	if err := page.Document().QuerySelector("body").AppendChild(child.Element()); err != nil {
+		t.Fatalf("reinsert iframe: %v", err)
+	}
+	reinserted := page.MainFrame().Children()
+	if len(reinserted) != 1 {
+		t.Fatalf("child Frame count after reinsertion = %d, want 1", len(reinserted))
+	}
+	newChild := reinserted[0]
+	if newChild == child || newChild.IsDetached() {
+		t.Fatal("reinsertion reused the retired Frame or left the new Frame detached")
+	}
+	if got := newChild.ResourceErrors(); got != nil {
+		t.Fatalf("new Frame inherited retired resource errors: %v", got)
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
+		t.Fatalf("retired Frame resource errors changed after reinsertion: %v", got)
+	}
+
+	if err := newChild.Navigate(context.Background(), server.URL+"/child-clean"); err != nil {
+		t.Fatalf("navigate reinserted Frame: %v", err)
+	}
+	if got := newChild.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("reinserted Frame resource errors after clean navigation = %v, want empty", got)
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
+		t.Fatalf("new Frame navigation changed retired Frame snapshot: %v", got)
 	}
 }
