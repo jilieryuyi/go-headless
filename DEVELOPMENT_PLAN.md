@@ -20176,8 +20176,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Commit a descendant Document containing a failed image request before starting a superseded descendant navigation.
 - [x] Replace the ancestor Frame while the descendant candidate parser executor is blocked and deliberately ignores cancellation.
 - [x] Assert the detached descendant retains the exact committed resource-error value and the caller-held snapshot remains unchanged.
-- [ ] Run the focused regression (preferably with `-race -count=20`) and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The regression extension is committed as `cd84b4f`. It covers a distinct boundary: ancestor navigation retires the descendant Frame while its own candidate is still executing, and the candidate must not replace either the committed Document or its resource-error snapshot. The new extension is not yet covered by a reported test run.
+**Status:** COMPLETED (100%). The user reported a passing full-suite run after the regression extension was committed.
+
+**Commit:** `cd84b4f` (descendant resource-error retention across ancestor replacement).
 
 **Acceptance:** An ancestor Frame replacement cannot discard or mutate the detached descendant's last committed resource-error snapshot, even when a canceled descendant parser executor later returns success.
+
+
+## Stage 3265 — Preserve child resource-error snapshots after document transport failure
+
+- [x] Extend the existing `TestChildFrameDocumentTransportFailurePreservesCommittedDocumentAndRuntime` in `page_test.go`; do not add a test file.
+- [x] Make the committed child Document contain a failed image request so its resource-error snapshot is non-empty.
+- [x] Force the next child main-document request to fail at the transport layer.
+- [x] Assert the failed candidate preserves the exact committed error value and the caller-held error snapshot.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression extension is committed as `9c64051`. It strengthens the existing transport-failure preservation test, which previously compared only the length of an empty resource-error slice; the new setup verifies identity preservation for a real committed error.
+
+**Acceptance:** A child Frame's failed candidate navigation cannot clear or replace its previously committed resource-error snapshot, including when the candidate fails before document parsing completes.
