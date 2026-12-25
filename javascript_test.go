@@ -2723,3 +2723,17 @@ func TestBrowserEventLoopCloseDuringTaskDiscardsReentrantTasks(t *testing.T) {
 	if _, err := loop.runNextTask(context.Background()); err == nil { t.Fatal("runNextTask after close succeeded") }
 	if strings.Join(order, ",") != "closing-task" { t.Fatalf("tasks ran after close: %v", order) }
 }
+
+// Stage 3381: closing an EventLoop wakes a goroutine blocked on Runtime work.
+func TestBrowserEventLoopCloseWakesRuntimeJobsWaiter(t *testing.T) {
+	loop := &browserEventLoop{}
+	result := make(chan error, 1)
+	go func() { result <- loop.waitForRuntimeJobs(context.Background()) }()
+	loop.close()
+	select {
+	case err := <-result:
+		if err == nil || !strings.Contains(err.Error(), "event loop is closed") { t.Fatalf("waitForRuntimeJobs error = %v, want closed EventLoop error", err) }
+	case <-time.After(time.Second):
+		t.Fatal("waitForRuntimeJobs did not wake after EventLoop close")
+	}
+}
