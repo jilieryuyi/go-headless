@@ -507,11 +507,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a regression for a generated second-line position mapping to a different original source line and nonzero original column.
 - [x] Cover a supplementary-plane character on the generated second line, checking UTF-16 generated-column lookup together with one-based generated line numbering.
-- [x] Correct the fixture to account for cumulative original-line and original-column deltas in the pinned Source Map v3 decoder.
+- [x] Rework the mapping fixture so the original-line delta is applied on the target generated line rather than accumulated in the preceding segment.
 - [ ] Run focused source-map tests and the full Go suite after the corrected fixture.
 
-**Status:** FIXTURE CORRECTED — VALIDATION PENDING
+**Status:** FIXTURE REVISED — VALIDATION PENDING
 
-**Implementation note:** No production-code defect has been established by the reported failure. The pinned `go-sourcemap/sourcemap v2.1.3` decoder initializes original line to 1 and accumulates original line/column deltas across all mapping segments, including across generated lines. The original second-line segment `EACI` incremented the original line a second time. The fixture now uses `AACC;EAAI`: the first retained segment establishes original line 2 / column 1 (zero-based), and the second-line segment advances generated column by 2 while preserving original line 2 and advancing original column to 5 (zero-based). With the public one-based Position contract, the expected mapped position is line 2 / column 6. The regression remains in the existing `js/file/file_test.go`; no additional test file was created.
+**Implementation note:** The prior `AACC;EAAI` fixture still returned original line 3 in the user's local test. The fixture now uses `AAAC;EACI`: the first segment establishes original source column 1 (zero-based) without advancing the original line; the second generated-line segment advances the original line by one and the original column by four. Given the decoder's initial original line of 1 and cumulative deltas, this encodes original line 2 / column 5 (zero-based), exposed by `Position` as line 2 / column 6. The regression remains in the existing `js/file/file_test.go`; no production code or extra test file was added.
 
-**Validation boundary:** The test and plan changes are committed on `main`, but this environment cannot execute the repository's local Go test suite. Do not mark Stage 3609 complete until the focused test and full suite pass on the updated checkout. CI results remain excluded.
+**Validation boundary:** The revised test and plan changes are committed on `main`, but the local Go suite has not been run in this environment. Keep Stage 3609 open until the focused test and full suite pass on the updated checkout. CI results remain excluded.
