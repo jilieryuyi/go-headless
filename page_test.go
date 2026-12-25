@@ -32776,6 +32776,94 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 }
 
 
+// TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted verifies that
+// failed CSS background image transports are committed as resource errors
+// without creating response entries for requests that never received one.
+func TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page", "/child":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			cssPath := "/page.css"
+			if r.URL.Path == "/child" {
+				cssPath = "/child.css"
+			}
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="`+cssPath+`"></head><body><p>background</p></body></html>`)
+		case "/page.css", "/child.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, "p { background-image: url('/disconnected-background.png'); }")
+		case "/disconnected-background.png":
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				return
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertBackgroundTransportFailure := func(name, documentPath, stylesheetPath string, resources []*ResourceResponse, resourceErrors []error) {
+		t.Helper()
+		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+			t.Fatalf("%s resource errors = %v, want one CSS background image transport error", name, resourceErrors)
+		}
+		errorText := resourceErrors[0].Error()
+		if !strings.Contains(errorText, "fetch image") ||
+			!strings.Contains(errorText, "/disconnected-background.png") {
+			t.Fatalf("%s resource error = %v, want image fetch transport failure for /disconnected-background.png", name, resourceErrors[0])
+		}
+		resourcePaths := make(map[string]bool, len(resources))
+		for _, resource := range resources {
+			if resource == nil || resource.Request.URL == nil {
+				t.Fatalf("%s contains an incomplete resource response: %#v", name, resource)
+			}
+			resourcePaths[resource.Request.URL.Path] = true
+		}
+		if len(resources) != 2 || !resourcePaths[documentPath] || !resourcePaths[stylesheetPath] {
+			t.Fatalf("%s resources = %#v, want only Document and stylesheet responses", name, resources)
+		}
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+		t.Fatalf("Page navigation with disconnected CSS background image: %v", err)
+	}
+	assertBackgroundTransportFailure("Page", "/page", "/page.css", page.Resources(), page.ResourceErrors())
+
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil {
+		t.Fatalf("create child iframe: %v", err)
+	}
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Frame navigation with disconnected CSS background image: %v", err)
+	}
+	assertBackgroundTransportFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
+}
+
+
 // TestPageAndChildFrameCSSBackgroundHTTPStatusErrorsAreCommitted verifies that
 // unsuccessful CSS background image responses remain in committed Page and
 // child Frame resource snapshots and are reported as resource errors.
