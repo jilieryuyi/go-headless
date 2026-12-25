@@ -20444,8 +20444,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_test.go` for image requests whose HTTP connection is closed before a response is received.
 - [x] Verify Page and child Frame each commit one load-specific resource error naming the failed image URL.
 - [x] Verify failed image requests do not create fabricated response entries; each snapshot contains only its own committed Document response.
-- [ ] Run the focused transport-error regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+- [x] Run the focused transport-error regression and `go test ./... -json -timeout=300s` against the latest `main`; the user reports the full suite passes. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Coverage is committed in `7816cc7` with a follow-up ensuring the HTTP handler does not call testing fatal methods from its server goroutine in `6d859b5`. No local Go test execution is claimed in this GitHub editing session.
+**Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the latest `main`. The regression confirms Page and child Frame retain transport errors while excluding responses for requests that never received an HTTP response.
 
 **Acceptance:** A failed image transport is exposed as a committed Page or child Frame resource error while the resource snapshot contains only responses that were actually received.
