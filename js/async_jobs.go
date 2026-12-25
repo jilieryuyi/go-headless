@@ -56,7 +56,9 @@ func (r *Runtime) drainAsyncJobs() {
 }
 
 // RunJobs executes pending asynchronous completions and Promise reactions.
-// It must be called on the same goroutine that owns the Runtime.
+// It must be called on the same goroutine that owns the Runtime. A reentrant
+// call from a running job returns immediately; the outer drain processes newly
+// queued work after completing its current detached batch.
 func (r *Runtime) RunJobs() {
 	// A nested drain would observe only jobs queued after the outer drain
 	// detached its current batch, allowing those jobs to overtake the batch
