@@ -1,141 +1,4 @@
-pa
-
-// Stage 3349: attaching a handler from the unhandledrejection callback for
-// that same Promise must queue one handled notification after dispatch returns.
-func TestBrowserEventLoopHandlesCurrentRejectionDuringDispatch(t *testing.T) {
-	runtime := js.New()
-	promise, _, _ := runtime.NewPromise()
-	loop := &browserEventLoop{
-		pendingPromiseRejections: map[*js.Promise]js.Value{
-			promise: runtime.ToValue("reason"),
-		},
-		pendingPromiseRejectionOrder: []*js.Promise{promise},
-	}
-
-	var events []string
-	fallbackReports := 0
-	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
-		events = append(events, event)
-		if rejection.Promise != promise {
-			t.Fatalf("%s dispatched for an unexpected Promise", event)
-		}
-		if event == "unhandledrejection" {
-			loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
-			return true
-		}
-		if event != "rejectionhandled" {
-			t.Fatalf("unexpected rejection event %q", event)
-		}
-		return false
-	}
-	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
-		fallbackReports++
-	}
-
-	loop.flushPromiseRejections()
-
-	if len(events) != 2 || events[0] != "unhandledrejection" || events[1] != "rejectionhandled" {
-		t.Fatalf("rejection events = %#v, want unhandledrejection then rejectionhandled", events)
-	}
-	if fallbackReports != 0 {
-		t.Fatalf("fallback reports = %d, want 0 after canceled unhandled event", fallbackReports)
-	}
-	if len(loop.reportedPromiseRejections) != 0 {
-		t.Fatalf("reported Promise records = %d, want 0 after handling during dispatch", len(loop.reportedPromiseRejections))
-	}
-	if len(loop.handledPromiseSet) != 1 {
-		t.Fatalf("handled Promise set size = %d, want 1", len(loop.handledPromiseSet))
-	}
-	if len(loop.handledPromiseRejections) != 1 || loop.handledPromiseRejections[0].Promise != promise {
-		t.Fatal("handled rejection history does not contain exactly the current Promise")
-	}
-	if len(loop.pendingHandledPromiseRejections) != 0 {
-		t.Fatal("handled notification remained queued after the same flush")
-	}
-
-	loop.flushPromiseRejections()
-	if len(events) != 2 {
-		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
-	}
-}
-
-
-// Stage 3350: handled transitions created during unhandled dispatch are
-// delivered only after the detached unhandled batch has completed.
-func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(t *testing.T) {
-	runtime := js.New()
-	unhandled, _, _ := runtime.NewPromise()
-	handledFirst, _, _ := runtime.NewPromise()
-	handledSecond, _, _ := runtime.NewPromise()
-	loop := &browserEventLoop{
-		pendingPromiseRejections: map[*js.Promise]js.Value{
-			unhandled: runtime.ToValue("unhandled"),
-		},
-		pendingPromiseRejectionOrder: []*js.Promise{unhandled},
-		reportedPromiseRejections: map[*js.Promise]js.Value{
-			handledFirst:  runtime.ToValue("first handled"),
-			handledSecond: runtime.ToValue("second handled"),
-		},
-	}
-
-	var events []string
-	var handledOrder []*js.Promise
-	fallbackReports := 0
-	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
-		events = append(events, event)
-		switch event {
-		case "unhandledrejection":
-			if rejection.Promise != unhandled {
-				t.Fatal("unhandledrejection dispatched for an unexpected Promise")
-			}
-			loop.trackPromiseRejection(handledFirst, js.PromiseRejectionHandle)
-			loop.trackPromiseRejection(handledSecond, js.PromiseRejectionHandle)
-			return true
-		case "rejectionhandled":
-			handledOrder = append(handledOrder, rejection.Promise)
-			return false
-		default:
-			t.Fatalf("unexpected rejection event %q", event)
-			return false
-		}
-	}
-	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
-		fallbackReports++
-	}
-
-	loop.flushPromiseRejections()
-
-	if len(events) != 3 || events[0] != "unhandledrejection" ||
-		events[1] != "rejectionhandled" || events[2] != "rejectionhandled" {
-		t.Fatalf("rejection event order = %#v, want unhandledrejection then two rejectionhandled events", events)
-	}
-	if len(handledOrder) != 2 || handledOrder[0] != handledFirst || handledOrder[1] != handledSecond {
-		t.Fatalf("handled notification order = %#v, want first handled then second handled", handledOrder)
-	}
-	if fallbackReports != 0 {
-		t.Fatalf("fallback reports = %d, want 0 for canceled unhandled dispatch", fallbackReports)
-	}
-	if len(loop.reportedPromiseRejections) != 0 {
-		t.Fatalf("reported Promise records = %d, want 0 after both handled transitions", len(loop.reportedPromiseRejections))
-	}
-	if len(loop.handledPromiseSet) != 2 {
-		t.Fatalf("handled Promise set size = %d, want 2", len(loop.handledPromiseSet))
-	}
-	if len(loop.handledPromiseRejections) != 2 ||
-		loop.handledPromiseRejections[0].Promise != handledFirst ||
-		loop.handledPromiseRejections[1].Promise != handledSecond {
-		t.Fatal("handled rejection history did not preserve both tracker transitions in order")
-	}
-	if len(loop.pendingHandledPromiseRejections) != 0 {
-		t.Fatal("handled notifications remained queued after the same flush")
-	}
-
-	loop.flushPromiseRejections()
-	if len(events) != 3 {
-		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
-	}
-}
-ckage goheadless
+package goheadless
 
 import (
 	"context"
@@ -1001,3 +864,140 @@ func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
 		t.Fatalf("subsequent flush duplicated or reported canceled Promise; dispatch count = %d", len(dispatched))
 	}
 }
+
+// Stage 3349: attaching a handler from the unhandledrejection callback for
+// that same Promise must queue one handled notification after dispatch returns.
+func TestBrowserEventLoopHandlesCurrentRejectionDuringDispatch(t *testing.T) {
+	runtime := js.New()
+	promise, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			promise: runtime.ToValue("reason"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{promise},
+	}
+
+	var events []string
+	fallbackReports := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		if rejection.Promise != promise {
+			t.Fatalf("%s dispatched for an unexpected Promise", event)
+		}
+		if event == "unhandledrejection" {
+			loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+			return true
+		}
+		if event != "rejectionhandled" {
+			t.Fatalf("unexpected rejection event %q", event)
+		}
+		return false
+	}
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackReports++
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(events) != 2 || events[0] != "unhandledrejection" || events[1] != "rejectionhandled" {
+		t.Fatalf("rejection events = %#v, want unhandledrejection then rejectionhandled", events)
+	}
+	if fallbackReports != 0 {
+		t.Fatalf("fallback reports = %d, want 0 after canceled unhandled event", fallbackReports)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after handling during dispatch", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.handledPromiseSet) != 1 {
+		t.Fatalf("handled Promise set size = %d, want 1", len(loop.handledPromiseSet))
+	}
+	if len(loop.handledPromiseRejections) != 1 || loop.handledPromiseRejections[0].Promise != promise {
+		t.Fatal("handled rejection history does not contain exactly the current Promise")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handled notification remained queued after the same flush")
+	}
+
+	loop.flushPromiseRejections()
+	if len(events) != 2 {
+		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
+	}
+}
+
+
+// Stage 3350: handled transitions created during unhandled dispatch are
+// delivered only after the detached unhandled batch has completed.
+func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(t *testing.T) {
+	runtime := js.New()
+	unhandled, _, _ := runtime.NewPromise()
+	handledFirst, _, _ := runtime.NewPromise()
+	handledSecond, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			unhandled: runtime.ToValue("unhandled"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{unhandled},
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			handledFirst:  runtime.ToValue("first handled"),
+			handledSecond: runtime.ToValue("second handled"),
+		},
+	}
+
+	var events []string
+	var handledOrder []*js.Promise
+	fallbackReports := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		events = append(events, event)
+		switch event {
+		case "unhandledrejection":
+			if rejection.Promise != unhandled {
+				t.Fatal("unhandledrejection dispatched for an unexpected Promise")
+			}
+			loop.trackPromiseRejection(handledFirst, js.PromiseRejectionHandle)
+			loop.trackPromiseRejection(handledSecond, js.PromiseRejectionHandle)
+			return true
+		case "rejectionhandled":
+			handledOrder = append(handledOrder, rejection.Promise)
+			return false
+		default:
+			t.Fatalf("unexpected rejection event %q", event)
+			return false
+		}
+	}
+	loop.reportUnhandledPromiseRejection = func(browserPromiseRejection) {
+		fallbackReports++
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(events) != 3 || events[0] != "unhandledrejection" ||
+		events[1] != "rejectionhandled" || events[2] != "rejectionhandled" {
+		t.Fatalf("rejection event order = %#v, want unhandledrejection then two rejectionhandled events", events)
+	}
+	if len(handledOrder) != 2 || handledOrder[0] != handledFirst || handledOrder[1] != handledSecond {
+		t.Fatalf("handled notification order = %#v, want first handled then second handled", handledOrder)
+	}
+	if fallbackReports != 0 {
+		t.Fatalf("fallback reports = %d, want 0 for canceled unhandled dispatch", fallbackReports)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after both handled transitions", len(loop.reportedPromiseRejections))
+	}
+	if len(loop.handledPromiseSet) != 2 {
+		t.Fatalf("handled Promise set size = %d, want 2", len(loop.handledPromiseSet))
+	}
+	if len(loop.handledPromiseRejections) != 2 ||
+		loop.handledPromiseRejections[0].Promise != handledFirst ||
+		loop.handledPromiseRejections[1].Promise != handledSecond {
+		t.Fatal("handled rejection history did not preserve both tracker transitions in order")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handled notifications remained queued after the same flush")
+	}
+
+	loop.flushPromiseRejections()
+	if len(events) != 3 {
+		t.Fatalf("subsequent flush duplicated rejection events: %#v", events)
+	}
+}
+
