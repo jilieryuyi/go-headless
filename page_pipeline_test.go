@@ -17868,7 +17868,6 @@ func TestCloneResourceResponsePreservesHTTPResponseHeaderShapes(t *testing.T) {
 	}
 }
 
-
 func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/request?source=original")
 	if err != nil {
