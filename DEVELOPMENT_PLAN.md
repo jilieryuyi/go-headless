@@ -22114,8 +22114,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression that blocks a callback captured from the old notifier, replaces the notifier, and triggers the replacement while async work is pending.
 - [x] Verify the old callback's later panic does not clear or overwrite the replacement notifier.
 - [x] Verify later enqueues continue to invoke the replacement notifier and all queued jobs execute exactly once.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `f0103ea` adds `TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic`. The test holds an old callback in flight, installs a replacement (including the immediate pending-work notification), enqueues additional work, then releases the old callback to panic. It verifies the replacement still receives a later notification and all three jobs drain exactly once. Validation of this new regression is pending.
+**Progress:** 100%. Commit `f0103ea` adds `TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic`. The test holds an old callback captured by an enqueue in flight, installs a replacement (including the immediate pending-work notification), enqueues additional work, then releases the old callback to panic. It verifies the replacement still receives a later notification and all three jobs drain exactly once. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
-**Acceptance:** Completion or panic of an old in-flight callback does not mutate the current notifier registration; the replacement continues receiving future notifications.
+**Acceptance:** Completion or panic of an old in-flight enqueue callback does not mutate the current notifier registration; the replacement continues receiving future notifications.
+
+## Stage 3418 — Preserve notifier replacement across stale registration callback panic
+
+- [ ] Document that registering or replacing a notifier while async work is pending invokes the newly supplied callback outside `asyncJobsMu`.
+- [ ] Add `TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic` to `js/runtime_ownership_test.go`, holding the immediate callback from an old registration while installing a replacement.
+- [ ] Verify the old registration callback's later panic does not clear or overwrite the replacement notifier.
+- [ ] Verify subsequent enqueues notify the replacement and all queued jobs execute exactly once.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 75%. The regression and contract clarification are prepared. The base revision through Stage 3417 has user-reported full-suite success; this new regression still requires local validation.
+
+**Acceptance:** An immediate callback captured by notifier registration cannot interfere with a notifier installed afterward, even if the older callback later panics; pending work remains drainable exactly once.
