@@ -388,3 +388,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE SWEEP COMPLETE — VALIDATION PENDING
 
 **Progress:** A source audit found two additional nested-frame ancestor tests with the same incorrect assumption that a JavaScript `throw` from an external classic script must fail the candidate. Both now use a transport-level connection abort and assert the fatal parser-blocking resource-load error, consistent with the existing recoverability boundary. Together with Stage 3600, all four affected descendant-preservation fixtures now distinguish JavaScript execution exceptions from parser-blocking resource transport failures. No production behavior was changed and local Go validation remains outstanding.
+
+
+## Stage 3602 — Align inline ancestor candidate preservation regression
+
+- [x] Replace the nested-frame ancestor fixture's inline JavaScript `throw` with an external parser-blocking script whose HTTP connection terminates before response headers.
+- [x] Assert the fatal parser-blocking resource transport error while preserving the descendant Document, URL, Runtime owner, and Frame attachment assertions.
+- [ ] Run the complete family of ancestor/descendant preservation tests after the fixture changes.
+- [ ] Run focused classic-script exception/error-event tests and the full Go suite locally.
+
+**Status:** FIXTURE ALIGNED — VALIDATION PENDING
+
+**Progress:** A broader audit found one additional ancestor-preservation regression using an inline JavaScript exception as its simulated fatal navigation cause. That expectation also conflicts with recoverable classic-script semantics. The fixture now fails at the parser-blocking external resource transport boundary, keeping the test focused on descendant preservation after a genuinely fatal ancestor candidate failure. The dedicated classic-script tests continue to cover recoverable inline and external execution exceptions. No production code changed.
