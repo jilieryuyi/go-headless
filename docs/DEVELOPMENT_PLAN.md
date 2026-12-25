@@ -1086,6 +1086,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
 
-**Progress:** Commit 091da55 adds coverage for the post-commit async-script window: the old child candidate has already published its Document and Runtime, but its async script fetch is still pending. A replacement navigation must cancel that fetch, install a fresh parser Runtime, and keep the retired Document and resource snapshot isolated. This extends the existing detach-cancellation test to active Frame Runtime replacement rather than Frame removal. CI is excluded.
+**Progress:** Commits 091da55 and d35f90b add coverage for the post-commit async-script window: the test waits until the old child URL, Document marker, and Runtime are all committed while its async script fetch is still pending. A replacement navigation must cancel that fetch, install a fresh parser Runtime, and keep the retired Document and resource snapshot isolated. This extends the existing detach-cancellation test to active Frame Runtime replacement rather than Frame removal. CI is excluded.
 
 **Acceptance:** Replacing a child Frame Document retires its previous Runtime and cancels outstanding async script work without allowing stale execution or resource publication.
