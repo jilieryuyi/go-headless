@@ -1229,7 +1229,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	var previousRuntimeCancel context.CancelFunc
 	var committedGeneration uint64
 	page.frameMu.Lock()
-	attached = !page.closed && !f.detached && page.containsFrameLocked(page.mainFrame, f)
+	attached = !page.closed && page.containsFrameLocked(page.mainFrame, f) && page.frameOwnerChainActiveLocked(f)
 	if attached {
 		previousSession = f.parserSession
 		previousRuntimeCancel = f.runtimeCancel
@@ -1299,8 +1299,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			return false
 		}
 		defer unlock()
-		return !f.detached &&
-			page.containsFrameLocked(page.mainFrame, f) &&
+		return page.containsFrameLocked(page.mainFrame, f) &&
+			page.frameOwnerChainActiveLocked(f) &&
 			f.document == doc && f.documentGeneration == committedGeneration &&
 			f.parserSession == parserSession
 	}
@@ -1732,6 +1732,46 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	child := &Frame{page: p, parent: parent, document: newDocument(), url: "", origin: cloneURL(parent.origin)}
 	parent.children = append(parent.children, child)
 	return child, nil
+}
+
+// frameOwnerChainActiveLocked verifies that every Frame in target's ancestry
+// is still backed by an iframe owner element in an active ancestor Document.
+// The caller must hold p.frameMu. This is stronger than tree membership alone:
+// a stale descendant may remain reachable while its owner Document has already
+// been replaced by navigation of an ancestor Frame.
+func (p *Page) frameOwnerChainActiveLocked(target *Frame) bool {
+	if p == nil || target == nil || p.mainFrame == nil {
+		return false
+	}
+	var active func(*Frame) bool
+	active = func(frame *Frame) bool {
+		if frame == nil || frame.detached || frame.page != p {
+			return false
+		}
+		if frame == p.mainFrame {
+			return true
+		}
+		if frame.parent == nil || !active(frame.parent) {
+			return false
+		}
+		owner := frame.ownerElement
+		if owner == nil || owner.node == nil || owner.document == nil || owner.document.root == nil {
+			return false
+		}
+		for ancestor := frame.parent; ancestor != nil; ancestor = ancestor.parent {
+			if ancestor.document != owner.document {
+				continue
+			}
+			for node := owner.node; node != nil; node = node.Parent {
+				if node == owner.document.root {
+					return true
+				}
+			}
+			return false
+		}
+		return false
+	}
+	return active(target)
 }
 
 // containsFrameLocked reports whether target is in root's subtree.
