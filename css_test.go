@@ -213,6 +213,52 @@ func TestCSSNestedMediaAndSupportsConditionsIntersect(t *testing.T) {
 	}
 }
 
+
+func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#target { color: black; }" +
+		"@media (min-width: 600px) {" +
+		" @supports (display: grid) { #target { color: red; --first-conditional: yes; } }" +
+		" #target { color: green; --second-conditional: yes; }" +
+		"}" +
+		"#target { color: blue; --after-conditional: yes; }" +
+		"</style></head><body><div id='target'>target</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	for _, tt := range []struct {
+		name          string
+		width         int
+		wantColor     string
+		wantFirst     bool
+		wantSecond    bool
+	}{
+		{name: "media condition inactive", width: 500, wantColor: "blue"},
+		{name: "conditional rules retain order", width: 800, wantColor: "blue", wantFirst: true, wantSecond: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, 800))
+			if got := style["color"]; got != tt.wantColor {
+				t.Errorf("computed color = %q, want %q", got, tt.wantColor)
+			}
+			for property, want := range map[string]bool{
+				"--first-conditional": tt.wantFirst,
+				"--second-conditional": tt.wantSecond,
+				"--after-conditional": true,
+			} {
+				if got := style[property] == "yes"; got != want {
+					t.Errorf("%s present = %v, want %v", property, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name string
