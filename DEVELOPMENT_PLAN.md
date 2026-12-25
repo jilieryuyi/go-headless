@@ -18485,3 +18485,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `TestPageFrameTreeTracksActiveDocumentMutations`, `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. The ownership-loss regression is fixed in the shared reconciler; validation is pending.
+
+
+## Stage 3131 — Make nested iframe ownership resolution independent of DOM traversal order
+
+- [x] Revisit the repeated `TestPageFrameTreeTracksActiveDocumentMutations` failure rather than treating the previous accumulation change as validated.
+- [x] Replace one-pass parent assignment with two passes per committed Document: first create/reuse a Frame for every iframe node, then resolve each iframe's nearest iframe ancestor against the complete node-to-Frame map. This removes any dependency on traversal order when assigning nested ownership.
+- [x] Keep reconciliation changes in `page.go`; preserve the existing focused regression in `page_test.go` without adding a test file.
+- [ ] Re-run `TestPageFrameTreeTracksActiveDocumentMutations`, the nested parser Runtime regression, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result and ignore all CI results.
+
+**Progress:** 80%. The traversal-order-independent ownership pass is committed; validation remains pending.
