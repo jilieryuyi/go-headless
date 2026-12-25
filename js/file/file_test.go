@@ -35,6 +35,28 @@ line3`
 	}
 }
 
+
+func TestPositionUsesUTF16CodeUnits(t *testing.T) {
+	const src = "a界😀\tb"
+	f := NewFile("unicode.js", src, 0)
+	tests := []struct {
+		offset int
+		column int
+	}{
+		{0, 1},  // start of line
+		{1, 2},  // after ASCII
+		{4, 3},  // after a BMP character
+		{8, 5},  // after a supplementary-plane character (two UTF-16 units)
+		{9, 6},  // after a tab (one source column)
+		{10, 7}, // after the final ASCII character
+	}
+	for _, test := range tests {
+		if got := f.Position(test.offset).Column; got != test.column {
+			t.Errorf("Position(%d).Column = %d, want %d", test.offset, got, test.column)
+		}
+	}
+}
+
 func TestFileConcurrency(t *testing.T) {
 	const SRC = `line1
 line2
