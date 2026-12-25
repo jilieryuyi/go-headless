@@ -1301,6 +1301,30 @@ func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
 
 func (r *resourceBodyReadError) Close() error { r.closed = true; return nil }
 
+
+type cancelOnBodyDataEOF struct {
+	data []byte
+	cancel context.CancelFunc
+	done bool
+	closed bool
+}
+
+func (r *cancelOnBodyDataEOF) Read(buffer []byte) (int, error) {
+	if r.done {
+		return 0, io.EOF
+	}
+	r.done = true
+	n := copy(buffer, r.data)
+	r.cancel()
+	return n, io.EOF
+}
+
+func (r *cancelOnBodyDataEOF) Close() error {
+	r.closed = true
+	return nil
+}
+
+
 type cancelOnBodyReadError struct {
 	cancel context.CancelFunc
 	done bool
@@ -1324,6 +1348,50 @@ func (r *cancelOnBodyReadError) Close() error { r.closed = true; return nil }
 // TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure
 // verifies cancellation wins when a body reader returns a transport error
 // after the request context has been canceled, without refunding consumed bytes.
+
+func TestHTTPResourceLoaderPreservesAccountingWhenCanceledWithDataAndEOF(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/canceled-data-and-eof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	const data = "partial"
+	body := &cancelOnBodyDataEOF{data: []byte(data), cancel: cancel}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(16, navigation)
+	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet,
+	}, 16, resourceClass)
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled to take precedence over EOF", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("canceled data-and-EOF read returned response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after cancellation")
+	}
+	wantUsed := int64(len(data))
+	if got := resourceClass.Used(); got != wantUsed {
+		t.Errorf("resource-class budget used = %d, want consumed bytes %d", got, wantUsed)
+	}
+	if got := navigation.Used(); got != wantUsed {
+		t.Errorf("navigation budget used = %d, want consumed bytes %d", got, wantUsed)
+	}
+}
+
+
 func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/canceled-read")
 	if err != nil { t.Fatal(err) }
