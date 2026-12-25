@@ -20032,8 +20032,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Confirm the batch fetcher stores results by request index and the Page pipeline publishes resource errors by iterating those indexed results.
 - [x] Add an integration regression with two failing image requests whose completion order is deliberately reversed using channel barriers.
-- [ ] Run the focused ordering regression and full `go test ./... -json -timeout=300s`; record the user's actual result. Ignore CI.
+- [x] Run the focused ordering regression and full `go test ./... -json -timeout=300s`; the user confirms the full local suite passes. Ignore CI.
 
-**Status:** IN PROGRESS (67%). The new test releases the later-discovered image request first, then the earlier request, and verifies `Page.ResourceErrors()` remains in discovery order while preserving each original cause through `errors.Is`. The production batch implementation already indexes results by request position; this stage locks that diagnostic-order contract at the Page integration boundary.
+**Status:** COMPLETED (100%). The user confirmed `go test ./... -json -timeout=300s` passes with the new ordering regression. The test releases the later-discovered image request first, then the earlier request, and verifies `Page.ResourceErrors()` remains in discovery order while preserving each original cause through `errors.Is`. The production batch implementation already indexes results by request position; this regression locks that diagnostic-order contract at the Page integration boundary. No CI result was used.
 
 **Acceptance:** Concurrent completion timing cannot reorder committed Page resource diagnostics; their order remains the resource discovery/request order.
