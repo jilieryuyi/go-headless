@@ -3615,7 +3615,16 @@ func cloneRequestBodyWithOwnership(request *http.Request) (io.ReadCloser, bool) 
 		return nil, false
 	}
 	body, err := request.GetBody()
-	if err != nil || body == nil {
+	if err != nil {
+		// A custom GetBody implementation may return a reader together with
+		// an error. The reader is not usable as a snapshot, so release it
+		// before falling back to the source request's Body.
+		if body != nil {
+			_ = body.Close()
+		}
+		return nil, false
+	}
+	if body == nil {
 		return nil, false
 	}
 	return body, true
