@@ -20318,8 +20318,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep all regression coverage in the existing page_test.go; no production synchronization changes or new test files are justified by this fixture defect.
 - [ ] Run the focused TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits test and go test ./... -json -timeout=300s locally against this exact commit. Do not use CI results.
 
-**Status:** IN_PROGRESS. The failing test was caused by a valid observation of the previously committed clean /parent Document: the concurrent reader contract requires every visible committed state to contain a resource error, but the setup fixture did not satisfy that precondition. The test now establishes and asserts a non-empty baseline before launching readers. Production accessors and commit locking remain unchanged. Local verification is still required.
+**Status:** PARTIALLY ADDRESSED. The setup fixture now establishes a non-empty baseline before launching readers, but the subsequent user-reported failure shows that this alone does not justify requiring every snapshot observed during concurrent commits to be non-empty. That assertion is corrected separately in Stage 3275. The initial-baseline fixture improvement remains useful; local verification is still required.
 
 **Commit:** d63ebb2 (non-empty committed Page baseline for concurrent resource-error readers).
 
 **Acceptance:** During the Page stress phase, both the previous committed Document and each replacement candidate's committed Document contain a missing-image error; every observed snapshot is therefore expected to be non-empty without imposing an invalid requirement on a clean committed Document.
+
+
+## Stage 3275 — Separate snapshot safety from non-empty content during concurrent commits
+
+- [x] Re-evaluate the repeated Page ResourceErrors() failure against the actual publication contract: Page.ResourceErrors() returns a detached copy of the currently committed collection under jsMu; the API does not promise that every committed Document has at least one resource failure.
+- [x] Remove the invalid requirement that every error snapshot observed between two independent accessor calls must be non-empty while navigation writers are committing. An empty collection is valid for a clean committed Document and the two reads may observe different commits.
+- [x] Preserve nil-entry checks and caller-slice isolation checks whenever a non-empty error snapshot is returned.
+- [x] Assert a non-empty missing-image error snapshot after all navigation writers have completed, when the final fixture state is deterministic.
+- [x] Keep the regression in page_test.go; no production locking change is indicated by this failure.
+- [ ] Run the focused stress test and full local Go test suite against this commit; run race detection when practical. Ignore CI.
+
+**Status:** IN_PROGRESS. Test contract corrected and committed in 4151005. The earlier Stage 3274 setup-baseline improvement is retained, but its assertion alone was insufficient to make an always-non-empty invariant valid across all observations. No local test result has yet been supplied.
+
+**Acceptance:** Concurrent Page and child Frame readers validate detached slice storage and non-nil entries without rejecting a legitimately empty committed error collection; each completed stress phase separately confirms its final missing-image fixture published a non-empty error snapshot.
