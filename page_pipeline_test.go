@@ -7248,7 +7248,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
 
-	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); }); });`)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
 	}}
@@ -7270,7 +7270,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
-	if got, want := value.(string), "deferred|DOMContentLoaded|async"; got != want {
+	if got, want := value.(string), "deferred|DOMContentLoaded|DOMContentLoaded-microtask|async"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
