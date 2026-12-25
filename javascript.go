@@ -1586,6 +1586,15 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	if ctx == nil { return nil, nil, fmt.Errorf("goheadless: async script fetch context must not be nil") }
 	if err := ctx.Err(); err != nil { return nil, nil, err }
 	if owner == nil { return nil, nil, errPageRuntimeOwnerClosed }
+	// Do not start network workers when the Runtime that owns their
+	// completion callbacks has already begun or completed shutdown.
+	select {
+	case <-owner.stop:
+		return nil, nil, owner.closedError()
+	case <-owner.done:
+		return nil, nil, owner.closedError()
+	default:
+	}
 	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
 	if !ok || !fetcher.SupportsConcurrentFetch() { return nil, nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches") }
 	type fetchJob struct { script pageScript; target *url.URL; err error }
