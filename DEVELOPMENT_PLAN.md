@@ -21083,3 +21083,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** ASYNC REJECTION LIFECYCLE ASSERTION COMMITTED; VALIDATION PENDING. Commit `fdd2f03` extends the existing async-before-load integration test. It verifies that the async script's unhandled Promise rejection is surfaced through the Window event target before load dispatch, while retaining the failed-script error, DOMContentLoaded, and nested-microtask assertions. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3331.
 
 **Acceptance:** The Runtime checkpoint after async script execution must flush pending Promise rejection notifications before Window load. The event must preserve its `PromiseRejectionEvent` type and original reason.
+
+
+## Stage 3332 — Make async completion-order regression deterministic
+
+- [x] Reproduce the reported `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` failure: elapsed-time delays do not guarantee completion order when goroutine startup is delayed under load.
+- [x] Replace relative sleep-based ordering with per-resource release gates; wait until both async fetches are in flight, release `/fast.js`, observe its completion, then release `/slow.js`.
+- [x] Preserve the test's expected script execution and lifecycle ordering assertions.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** DETERMINISTIC TEST FIX COMMITTED; VALIDATION PENDING. Commit `f0d2d70` changes only the existing `page_pipeline_test.go` regression. The previous test relied on 120 ms versus 180 ms delays; scheduler startup skew could exceed that gap, allowing the nominally slow request to finish first. Explicit gates now enforce the completion order instead of assuming wall-clock timing. No production code or new test file was added.
+
+**Acceptance:** The test must deterministically observe `/fast.js` completing and executing before `/slow.js`, independent of host scheduling delays, while preserving the independent DOMContentLoaded behavior.
