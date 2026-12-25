@@ -18590,3 +18590,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused lifecycle regressions and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
 
 **Progress:** 60%. Static lifecycle review and stale-Document regression coverage are committed; the new regression and full local suite still require user validation.
+
+
+### Stage 3138 follow-up — Install mutation observers on committed child Documents
+
+- [x] Diagnose the reported failure: only top-level `Page.Navigate` installed `Document.mutationObserver`; `Frame.navigateChild` committed child Documents without installing the structural hook, so direct child DOM APIs never triggered Frame-tree reconciliation.
+- [x] Install the same dedicated structural mutation observer when a child Document commits, scoped to that exact Document and delegated to the Document-identity-aware reconciliation path.
+- [x] Clear the previous child Document's structural observer when the Frame commits a replacement Document, preventing retained stale Documents from invoking the old hook.
+- [ ] Re-run `TestChildFrameDocumentMutationReconcilesItsNestedFrames`, `TestDetachedChildDocumentMutationCannotReconcileReplacementTree`, related child Frame lifecycle tests, and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
+
+**Progress:** 75%. Fix committed as 2a929cb; local validation pending.
