@@ -122,6 +122,50 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	}
 }
 
+func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: black; }
+		@supports (overflow: clip) {
+			#target { color: red; --supports-valid: yes; }
+		}
+		@supports (overflow: clip) {
+			@supports (display: grid) {
+				#target { --supports-nested: yes; }
+			}
+		}
+		@supports not (unknown-property: value) {
+			#target { --supports-not: yes; }
+		}
+		@supports (unknown-property: value) {
+			#target { --supports-unknown: yes; }
+		}
+		@supports (overflow: nonsense) {
+			#target { --supports-invalid-value: yes; }
+		}
+	</style></head><body><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+	style := computeNodeStyle(target, collectCSSRules(doc))
+	if got := style["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red", got)
+	}
+	for _, property := range []string{"--supports-valid", "--supports-nested", "--supports-not"} {
+		if got := style[property]; got != "yes" {
+			t.Errorf("%s = %q, want yes", property, got)
+		}
+	}
+	for _, property := range []string{"--supports-unknown", "--supports-invalid-value"} {
+		if _, ok := style[property]; ok {
+			t.Errorf("unsupported @supports condition unexpectedly applied %s", property)
+		}
+	}
+}
+
 func TestCSSSelectorListAndDescendant(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><p class="note">ok</p></main></body></html>`))
 	if err != nil { t.Fatal(err) }
