@@ -22080,8 +22080,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Document that notifier callbacks may overlap and must be concurrency-safe.
 - [x] Add `TestRuntimeJobQueueNotifierCallbacksMayOverlap`, proving two concurrent async enqueues can enter notifier callbacks concurrently.
 - [x] Verify notifier callbacks execute without holding the async queue mutex by detaching the notifier reentrantly from the second callback.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `b5415df` clarifies the callback concurrency contract in `js/async_jobs.go`; commit `58b8e4d` adds a channel-coordinated regression. The test blocks the first callback, requires the second callback to enter before releasing the first, and detaches the notifier from inside the second callback. Validation of this new regression is pending.
+**Progress:** 100%. Commit `b5415df` clarifies the callback concurrency contract in `js/async_jobs.go`; commit `58b8e4d` adds a channel-coordinated regression. The test blocks the first callback, requires the second callback to enter before releasing the first, and detaches the notifier from inside the second callback. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** Concurrent enqueue operations may overlap calls to the registered notifier; callbacks run outside the queue mutex and are responsible for their own synchronization.
+
+## Stage 3415 — Specify notifier detachment and in-flight callback semantics
+
+- [ ] Document that replacing or clearing the notifier affects future notifier snapshots but does not wait for callbacks already captured by concurrent enqueues.
+- [ ] Add a deterministic regression holding a notifier callback in flight while another goroutine clears the notifier.
+- [ ] Verify notifier clearing returns without waiting for the in-flight callback, and that the captured callback can finish normally.
+- [ ] Verify subsequent enqueues do not invoke the cleared notifier.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. Both enqueue and notifier replacement synchronize only while reading or writing the notifier field; the callback itself runs after releasing `asyncJobsMu`. Therefore clearing the notifier is non-blocking with respect to callbacks that already captured the previous function. Making this contract explicit avoids implying that detachment is a callback-quiescence barrier.
+
+**Acceptance:** Clearing a notifier prevents later enqueues from capturing it, but does not cancel or wait for a callback already captured by an enqueue; in-flight callbacks complete normally.
