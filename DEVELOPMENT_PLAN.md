@@ -25148,10 +25148,14 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Make `setParsedStylesheet` remove an existing base-URL entry when passed a nil base URL.
 - [x] Make `setExternalStylesheet` apply the same replacement semantics.
 - [x] Add a table-driven regression covering both cache setter paths in `css_test.go`.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after the implementation and test commits.
+- [x] Clear stale base URLs in both parsed and external stylesheet cache setters.
+- [x] Add the table-driven regression for both setter paths.
+- [x] Correct the external setter after a follow-up audit found its nil-base-URL branch was still missing.
+- [x] Keep the CSS test imports in gofmt order.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` after the final correction.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** IN_PROGRESS — FOLLOW-UP FIX COMMITTED; FINAL VALIDATION PENDING
 
-**Progress:** Commits `69cb8bab` and `8b9f3b15` update the cache setters and add `TestStylesheetCacheRefreshClearsStaleBaseURL`. Previously, a setter only wrote the base-URL map when its argument was non-nil, leaving an older URL associated with the node after a refresh without one. Both setters now delete that stale entry on nil. The regression first seeds and verifies a concrete URL, refreshes each cache type with nil, and verifies the old URL is gone. The user's full-suite pass was reported before these Stage 3621 changes and does not validate them. This GitHub editing session did not independently execute Go tests; CI is excluded.
+**Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the intended cache semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. A follow-up source audit caught that the external setter still lacked the nil-base-URL deletion branch despite the earlier implementation note; commit `d6cef48a` now adds it explicitly. Commit `65e20f54` restores gofmt import ordering in `css_test.go`. The user's latest full-suite pass was reported before these final follow-up commits, so it cannot be treated as validation of the corrected state. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Refreshing either parsed inline or external stylesheet cache state without a base URL cannot retain a stale URL from an earlier version.
