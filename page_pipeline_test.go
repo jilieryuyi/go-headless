@@ -11211,9 +11211,9 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
-				// Hold the Runtime owner while the async fetch completes and its
-				// host completion is queued. This makes the cancellation boundary
-				// deterministic rather than relying on a fetch-duration race.
+				// Hold the Runtime owner until the async response has been fetched
+				// and its worker has exited. This makes the cancellation boundary
+				// deterministic without observing the owner's private queue.
 				select {
 				case <-fetcher.fetchStarted:
 				case <-time.After(time.Second):
