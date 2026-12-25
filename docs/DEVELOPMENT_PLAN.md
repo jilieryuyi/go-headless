@@ -442,8 +442,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Convert byte offsets to UTF-16 columns centrally in js/file/file.go, preserving byte offsets internally for tokenization and parsing. The conversion iterates runes without allocating an intermediate UTF-16 slice.
 - [x] Add focused js/file/file_test.go coverage for ASCII, BMP Unicode, supplementary Unicode, and tabs.
 - [x] Add a Window ErrorEvent regression in the existing javascript_test.go for syntax errors after tabs and Unicode, asserting filename, positive line, UTF-16 column, and original SyntaxError identity.
-- [ ] Run gofmt, focused source-position/ErrorEvent tests, and go test ./... -json -timeout=300s on this exact main head.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3606 implementation and regressions were added.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED, LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The source-position contract is explicit and conversion occurs at the shared file-position boundary, avoiding per-error string parsing or changes to parser byte offsets. Tests remain grouped in existing module test files. The user reported the full suite passing before this increment; that report is not validation of these new changes. A local clone attempt was blocked because the execution environment could not resolve github.com, so no Go command or CI result is claimed for the updated head.
+**Progress:** The source-position contract is explicit and conversion occurs at the shared file-position boundary, avoiding per-error string parsing or changes to parser byte offsets. Existing module test files cover UTF-16 columns, tabs, Unicode, ErrorEvent filename/line/column, and SyntaxError identity. The full-suite pass is recorded from the user's report; no CI results were consulted.
+
+
+## Stage 3607 — Verify UTF-16 columns across JavaScript line terminators
+
+- [x] Add a focused regression in the existing js/file/file_test.go covering UTF-16 columns and line numbers across CRLF, LF, U+2028, and U+2029.
+- [ ] Run the focused js/file position tests and the full Go test suite on the updated main head.
+- [ ] Confirm the new cases preserve 1-based columns after supplementary-plane and BMP characters and do not count CRLF as two lines.
+
+**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** This stage extends the Stage 3606 source-coordinate contract to every ECMAScript line terminator already recognized by File.scanTo. No production behavior changed; the regression is grouped in the existing file-position test module. The user's prior full-suite report validates Stage 3606, not this newly added Stage 3607 test. Local validation of the exact updated head remains required.
