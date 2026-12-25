@@ -21689,8 +21689,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the closing task can enqueue another task before shutdown.
 - [x] Verify both a previously queued task and the reentrant task are discarded by `close()`.
 - [x] Verify no queued task executes on a subsequent `runNextTask` call.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing Stage 3380.
+
+**Progress:** 100%. Commit `adc7c21` adds regression coverage for shutdown clearing the pre-existing task tail and work appended reentrantly by the active callback. The user reports the full local suite passes on the current `main` revision. This is user-reported verification; no independent local execution was available in this session.
+
+**Acceptance:** Closing during a task clears all pending and reentrantly appended tasks; only the active callback executes, and later turns cannot revive discarded work. The user-reported full local suite passes.
+
+## Stage 3381 — Wake blocked Runtime-job waiters on EventLoop close
+
+- [x] Add `TestBrowserEventLoopCloseWakesRuntimeJobsWaiter` to the existing `javascript_test.go`.
+- [x] Verify a goroutine blocked in `waitForRuntimeJobs` wakes promptly when `close()` closes the wake channel.
+- [x] Verify the waiter receives the closed EventLoop error rather than a successful notification.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally.
 
-**Progress:** 50%. Commit `adc7c21` adds regression coverage for shutdown clearing the pre-existing task tail and work appended reentrantly by the active callback. Validation is pending.
+**Progress:** 50%. Commit `700d959` adds a bounded regression for shutdown waking a blocked Runtime-job waiter and preserving the closed-state result. Validation is pending.
 
-**Acceptance:** Closing during a task clears all pending and reentrantly appended tasks; only the active callback executes, and later turns cannot revive discarded work. Focused repeated and full local Go tests pass.
+**Acceptance:** EventLoop shutdown promptly releases blocked Runtime-job waiters, which return the closed-loop error. Focused repeated and full local Go tests pass.
