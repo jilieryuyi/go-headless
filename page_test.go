@@ -5088,6 +5088,7 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 	}
 
 	stableDocument := page.Document()
+	stableURL := page.URL()
 	stableTitle, err := page.Title()
 	if err != nil {
 		t.Fatal(err)
@@ -39488,7 +39489,6 @@ func TestSupersededMainFrameCandidateCannotCommitAfterStylesheetProcessorIgnores
 		t.Fatalf("Navigate(stable): %v", err)
 	}
 	stableDocument := page.Document()
-	stableURL := page.URL()
 	stableHistory := append([]sessionHistoryEntry(nil), page.history...)
 	stableHistoryIndex := page.historyIndex
 	page.pipeline.stylesheetProcessor = processor
