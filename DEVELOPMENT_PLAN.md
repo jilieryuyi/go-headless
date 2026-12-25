@@ -18954,6 +18954,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Close the fetcher-owned response body after snapshotting, and also when Fetch returns both a response and an error.
 - [x] Add focused tests in the existing `page_pipeline_test.go` for exactly-once closure on success and error, and for continued readability of the detached successful snapshot body.
 - [ ] Run the focused lifecycle regression and full `go test ./... -json -timeout=300s` after these changes.
-- [ ] Review adjacent cancellation/late-response paths for the same ownership transfer and close any discarded successful response bodies.
+- [x] Review batch cancellation/late-response paths and close detached response-body readers before discarding successful results.
 
-**Progress:** The fetch boundary now defers closure of a returned custom response body while preserving the cloned response's independent reader. This includes the unusual but valid `response != nil, err != nil` return shape. Tests are added but remain unverified pending the next local test report. CI is ignored.
+**Progress:** The fetch boundary now closes the fetcher-owned response body after snapshotting, including `response != nil, err != nil`. Batch paths also close detached snapshot readers when cancellation wins and results are discarded. Focused success/error closure tests are added in the existing module test file. These changes are committed but not yet locally verified; CI is ignored.
