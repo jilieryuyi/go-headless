@@ -6408,6 +6408,69 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 	})
 }
 
+func TestStartAsyncScriptResourceFetchesStopsAfterOwnerClosesDuringCapabilityCheck(t *testing.T) {
+	baseFetcher := &concurrentScriptTestFetcher{}
+	fetcher := &gatedConcurrentScriptTestFetcher{
+		concurrentScriptTestFetcher: baseFetcher,
+		supportsEntered: make(chan struct{}),
+		supportsRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1016, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	type startResult struct {
+		results <-chan completedScriptFetch
+		done <-chan error
+		err error
+	}
+	returned := make(chan startResult, 1)
+	go func() {
+		results, done, startErr := page.startAsyncScriptResourceFetches(
+			context.Background(), owner, []pageScript{{src: "/must-not-fetch.js"}},
+			baseURL, NewResourceBudget(1024), 1024,
+		)
+		returned <- startResult{results: results, done: done, err: startErr}
+	}()
+
+	select {
+	case <-fetcher.supportsEntered:
+	case <-time.After(time.Second):
+		close(fetcher.supportsRelease)
+		owner.close()
+		t.Fatal("async fetch startup did not reach capability negotiation")
+	}
+
+	// Close the Runtime while capability negotiation is blocked. Startup must
+	// revalidate owner state after the capability callback returns, before it
+	// allocates workers or starts any network request.
+	owner.close()
+	close(fetcher.supportsRelease)
+
+	select {
+	case result := <-returned:
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("async fetch startup error = %v, want Runtime owner closed", result.err)
+		}
+		if result.results != nil || result.done != nil {
+			t.Fatalf("async fetch startup returned live channels after owner shutdown: results=%v done=%v", result.results, result.done)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("async fetch startup did not return after capability negotiation was released")
+	}
+
+	baseFetcher.mu.Lock()
+	startedPaths := append([]string(nil), baseFetcher.fetchStartedPaths...)
+	active := baseFetcher.active
+	baseFetcher.mu.Unlock()
+	if len(startedPaths) != 0 || active != 0 {
+		t.Fatalf("network work started after Runtime owner shutdown: paths=%v active=%d", startedPaths, active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchRelease: make(chan struct{}),
