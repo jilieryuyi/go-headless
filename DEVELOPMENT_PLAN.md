@@ -8750,3 +8750,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Keep Stage 3070's focused `-count=25` run open until separately reported; the full-suite result reported before Stage 3071 is not post-change validation.
 
 **Progress:** 50%. The redirect-specific ancestor-replacement regression is committed; focused repetition and post-change full-suite validation remain open.
+
+## Stage 3072 — Verify main Frame replacement cancels redirected child Frame navigation (2026-12-25)
+
+- [x] Review Stage 3070 and Stage 3071 coverage: Page.Close cancels a redirected direct-child navigation, and child Frame replacement cancels a redirected nested-descendant navigation; main Frame replacement during a redirected direct-child navigation was not directly covered.
+- [x] Add `TestMainFrameReplacementCancelsRedirectedChildFrameNavigation` beside the related Frame navigation cancellation regressions in the existing `page_test.go`; no new test file.
+- [x] Block the child's final HTTP redirect endpoint, replace the main Frame Document, and assert the child navigation returns, the redirected request is canceled, the previously committed child Document/URL remain unchanged, the child detaches, and its committed Runtime owner retires.
+- [x] Verify the regression appears exactly once and the existing test file remains the only location for this Frame/navigation test cluster.
+- [ ] Run the focused regression repeatedly (suggested: `go test . -run '^TestMainFrameReplacementCancelsRedirectedChildFrameNavigation$' -count=25 -timeout=300s`).
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` tree and record the local result. Ignore all CI results.
+
+**Progress:** 50%. The regression has been added to `main` and covers the missing main-Frame-to-child cancellation edge, including request cancellation, committed snapshot preservation, detachment, and Runtime retirement. Focused repetition and post-change full-suite validation are still pending; no passing result is claimed for this new test yet.
