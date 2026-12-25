@@ -34206,3 +34206,54 @@ func TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller(t *testing.T
 		t.Fatalf("closed error = %v, want unadorned errPageRuntimeOwnerClosed when no explicit close caller exists", got)
 	}
 }
+
+
+func closePageRuntimeOwnerDuringParentCancellation(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerConcurrentParentCancellationRetainsExplicitCloseCaller(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 351, nil)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	start := make(chan struct{})
+	var racers sync.WaitGroup
+	racers.Add(2)
+	go func() {
+		defer racers.Done()
+		<-start
+		cancel()
+	}()
+	go func() {
+		defer racers.Done()
+		<-start
+		closePageRuntimeOwnerDuringParentCancellation(owner)
+	}()
+	close(start)
+	racers.Wait()
+
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after concurrent cancellation and close")
+	}
+
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	if !strings.Contains(closeErr.Error(), "closePageRuntimeOwnerDuringParentCancellation") {
+		t.Fatalf("closed error = %q, want explicit close caller attribution despite concurrent parent cancellation", closeErr)
+	}
+
+	// The diagnostic must remain stable regardless of which shutdown signal
+	// caused the owner loop to observe termination first.
+	owner.close()
+	if got := owner.closedError().Error(); got != closeErr.Error() {
+		t.Fatalf("closed error after repeated close = %q, want %q", got, closeErr)
+	}
+}
