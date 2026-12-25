@@ -19666,8 +19666,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add graph-aware request/response metadata cloning that preserves redirect back-references without infinite recursion.
 - [x] Deep-copy redirect response headers, trailers, transfer encodings, and TLS state while retaining the live response Body stream's existing shared-ownership semantics.
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for metadata isolation, redirect back-reference identity, and intentional Body sharing.
-- [ ] Run focused redirect snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused redirect snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). Request snapshots now detach nested redirect response metadata and preserve cyclic request/response identity; validation remains.
+**Status:** COMPLETED (100%). Request snapshots detach nested redirect response metadata and preserve cyclic request/response identity. The user confirms the full local test suite passes.
 
 **Acceptance:** Mutating redirect response metadata through a request snapshot cannot affect the source response, and redirect back-references remain internally consistent without changing live Body stream ownership.
+
+## Stage 3226 — Verify multi-request redirect graph cloning
+
+- [x] Extend the redirect snapshot audit from a single request/response back-reference to a multi-request, multi-response cycle.
+- [x] Add a regression test in the existing `page_pipeline_test.go` that clones a ResourceResponse whose Request and redirect chain eventually point back to the root response.
+- [x] Verify all request/response nodes are detached, graph identity is preserved, the root response body uses the ResourceResponse-owned reader, and metadata mutation cannot escape to source nodes.
+- [ ] Run focused redirect graph tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (85%). Regression coverage now exercises a multi-node cyclic redirect graph through the ResourceResponse cloning path; validation remains.
+
+**Acceptance:** Multi-node redirect graphs clone without recursion, preserve all internal back-references, isolate mutable metadata, and retain ResourceResponse body ownership.

@@ -6827,6 +6827,62 @@ func TestCloneRequestSnapshotDetachesRedirectResponseMetadata(t *testing.T) {
 	}
 }
 
+
+func TestCloneResourceResponsePreservesMultiRequestRedirectGraph(t *testing.T) {
+	firstRequest := &http.Request{Method: http.MethodGet, Header: http.Header{"X-Request": {"first"}}}
+	secondRequest := &http.Request{Method: http.MethodPost, Header: http.Header{"X-Request": {"second"}}}
+	rootResponse := &http.Response{
+		StatusCode: http.StatusOK,
+		Header: http.Header{"X-Response": {"root"}},
+		Trailer: make(http.Header),
+		TransferEncoding: []string{},
+		Body: io.NopCloser(strings.NewReader("root body")),
+		Request: firstRequest,
+	}
+	redirectResponse := &http.Response{
+		StatusCode: http.StatusTemporaryRedirect,
+		Header: http.Header{"Location": {"/next"}},
+		Trailer: http.Header{"X-Trailer": {"redirect"}},
+		TransferEncoding: []string{"chunked"},
+		Request: secondRequest,
+	}
+	firstRequest.Response = redirectResponse
+	secondRequest.Response = rootResponse
+
+	cloned := cloneResourceResponse(&ResourceResponse{Response: rootResponse})
+	if cloned == nil || cloned.Response == nil || cloned.Response == rootResponse {
+		t.Fatal("root response was not detached")
+	}
+	clonedFirst := cloned.Response.Request
+	if clonedFirst == nil || clonedFirst == firstRequest {
+		t.Fatal("first request was not detached")
+	}
+	clonedRedirect := clonedFirst.Response
+	if clonedRedirect == nil || clonedRedirect == redirectResponse {
+		t.Fatal("redirect response was not detached")
+	}
+	clonedSecond := clonedRedirect.Request
+	if clonedSecond == nil || clonedSecond == secondRequest {
+		t.Fatal("second request was not detached")
+	}
+	if clonedSecond.Response != cloned.Response {
+		t.Fatal("multi-request redirect graph did not preserve the root response back-reference")
+	}
+	if cloned.Response.Body == rootResponse.Body {
+		t.Fatal("root ResourceResponse body should use the cloned body reader")
+	}
+	cloned.Response.Header.Set("X-Response", "mutated-root")
+	clonedFirst.Header.Set("X-Request", "mutated-first")
+	clonedRedirect.Header.Set("Location", "/mutated")
+	clonedSecond.Header.Set("X-Request", "mutated-second")
+	if rootResponse.Header.Get("X-Response") != "root" ||
+		firstRequest.Header.Get("X-Request") != "first" ||
+		redirectResponse.Header.Get("Location") != "/next" ||
+		secondRequest.Header.Get("X-Request") != "second" {
+		t.Fatal("mutating cloned redirect graph changed source metadata")
+	}
+}
+
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
