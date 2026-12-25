@@ -8797,3 +8797,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` after this Stage 3075 change and record the local result. Ignore all CI results.
 
 **Progress:** 50%. The redirected main Frame parser-blocking script cancellation regression is added to the existing test file. Focused repetition and post-change full-suite validation remain pending.
+
+
+## Stage 3076 — Correct main Frame Runtime ownership assertions in Page.Close regressions (2026-12-25)
+
+- [x] Diagnose the reported Stage 3074 failure: main Frame navigation delegates to Page.Navigate, and the main Document/Runtime owner are stored on Page, not in Frame.parserSession or Frame.runtimeCancel.
+- [x] Correct Stage 3074 to capture and verify Page.Document, Page.URL, and Page.jsOwner; verify Page.Close retires and clears the Page Runtime owner.
+- [x] Apply the same ownership correction to Stage 3075 before its first reported test run.
+- [x] Keep both regressions in the existing `page_test.go`; no new test file.
+- [ ] Run the two corrected focused regressions and the full suite after this change; record only user-reported local results. Ignore all CI results.
+
+**Progress:** 75%. The invalid child-Frame Runtime assumptions are corrected in both main-Frame tests; post-fix execution remains pending.
