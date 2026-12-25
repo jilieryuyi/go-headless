@@ -10390,6 +10390,69 @@ func TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck(t *testing.T
 	}
 }
 
+func TestFetchResourceBatchDiscardsLateResponsesAfterCancellation(t *testing.T) {
+	for _, paths := range [][]string{{"/single.png"}, {"/one.png", "/two.png"}} {
+		t.Run(fmt.Sprintf("%d requests", len(paths)), func(t *testing.T) {
+			base, err := url.Parse("https://example.test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			requests := make([]ResourceRequest, len(paths))
+			ignoreCancellation := make(map[string]bool, len(paths))
+			for i, path := range paths {
+				requests[i] = ResourceRequest{
+					URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
+					Kind: ResourceKindImage,
+				}
+				ignoreCancellation[path] = true
+			}
+			release := make(chan struct{})
+			fetcher := &concurrentScriptTestFetcher{
+				fetchRelease: release,
+				ignoreCancellation: ignoreCancellation,
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			batchDone := make(chan []resourceFetchResult, 1)
+			go func() {
+				batchDone <- fetchResourceBatch(ctx, fetcher, requests, 1024, NewResourceBudget(1024))
+			}()
+			deadline := time.Now().Add(time.Second)
+			for {
+				fetcher.mu.Lock()
+				active := fetcher.active
+				fetcher.mu.Unlock()
+				if active == len(requests) {
+					break
+				}
+				if time.Now().After(deadline) {
+					t.Fatalf("active fetches = %d, want %d", active, len(requests))
+				}
+				time.Sleep(time.Millisecond)
+			}
+			cancel()
+			close(release)
+			var results []resourceFetchResult
+			select {
+			case results = <-batchDone:
+			case <-time.After(time.Second):
+				t.Fatal("batch did not finish after late fetches were released")
+			}
+			if len(results) != len(requests) {
+				t.Fatalf("result count = %d, want %d", len(results), len(requests))
+			}
+			for i, result := range results {
+				if !errors.Is(result.err, context.Canceled) {
+					t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
+				}
+				if result.response != nil {
+					t.Errorf("result %d exposed a late response: %#v", i, result.response)
+				}
+			}
+		})
+	}
+}
+
 func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
