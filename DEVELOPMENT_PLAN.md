@@ -21004,3 +21004,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** TEST IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `690aae7` extends the existing `page_test.go` ancestor-removal regression by rebuilding the descendant subtree under the third outer Frame generation and checking proxy freshness against all retained prior generations. No production code or new test file was added.
 
 **Acceptance:** Repeated outer iframe detach/reinsertion creates a fully fresh descendant browsing-context subtree, with no WindowProxy reuse across generations.
+
+
+## Stage 3326 — Verify third-generation descendant Frame retirement after repeated ancestor removal
+
+- [x] Extend the existing `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` in `page_test.go`; keep all generations in the existing Page lifecycle test module.
+- [x] Retain the third-generation descendant Go WindowProxy and committed Document handles before removing the third-generation ancestor iframe.
+- [x] Remove the third-generation ancestor and assert its JavaScript WindowProxy closes and the retained iframe Element exposes a null `contentWindow` while detached.
+- [x] Assert the third-generation outer and descendant Frames detach, clear parent links, expose no live Go WindowProxy, and close every retained proxy.
+- [x] Assert every third-generation descendant retains its last committed Document handle after recursive detach.
+- [ ] Run the focused ancestor-removal regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit `aef842d` completes the third-generation half of the repeated ancestor detach/reinsert lifecycle matrix. It reuses the existing `page_test.go` regression and adds no production files or new test files. No local test execution is claimed in this environment.
+
+**Acceptance:** The third-generation ancestor removal has the same recursive retirement guarantees as the first two generations: every descendant Frame is detached, every retained Go/JavaScript WindowProxy is closed, and every committed descendant Document remains available from its detached Frame handle.
