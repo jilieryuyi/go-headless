@@ -474,3 +474,63 @@ func TestBrowserEventLoopBoundsPendingPromiseRejections(t *testing.T) {
 		t.Fatalf("unhandled rejection diagnostics = %d, want %d", len(loop.unhandledPromiseRejections), maxReportedMicrotaskErrors)
 	}
 }
+
+
+// Stage 3341: handled Promise history, deduplication, and notifications are
+// bounded independently when a burst exceeds the lifecycle retention limit.
+func TestBrowserEventLoopBoundsHandledPromiseLifecycle(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{
+		reportedPromiseRejections: make(map[*js.Promise]js.Value),
+	}
+	promises := make([]*js.Promise, maxReportedMicrotaskErrors+1)
+	for i := range promises {
+		promise, _, _ := runtime.NewPromise()
+		promises[i] = promise
+		loop.reportedPromiseRejections[promise] = runtime.ToValue(i)
+	}
+
+	for _, promise := range promises {
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	}
+
+	if got := len(loop.handledPromiseSet); got != maxReportedMicrotaskErrors {
+		t.Fatalf("handled Promise set size = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := len(loop.handledPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("handled rejection history size = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := len(loop.pendingHandledPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending handled notification count = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+	if len(loop.reportedPromiseRejections) != 0 {
+		t.Fatalf("reported Promise records = %d, want 0 after handled transitions", len(loop.reportedPromiseRejections))
+	}
+	if loop.droppedPromiseRejectionEvents != 1 {
+		t.Fatalf("dropped handled notifications = %d, want 1", loop.droppedPromiseRejectionEvents)
+	}
+	for i, promise := range promises[:maxReportedMicrotaskErrors] {
+		if _, retained := loop.handledPromiseSet[promise]; !retained {
+			t.Fatalf("handled Promise %d missing from deduplication set", i)
+		}
+	}
+	if _, retained := loop.handledPromiseSet[promises[maxReportedMicrotaskErrors]]; retained {
+		t.Fatal("overflow Promise unexpectedly retained in handled deduplication set")
+	}
+
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		dispatches++
+		return false
+	}
+	loop.flushPromiseRejections()
+	if dispatches != maxReportedMicrotaskErrors {
+		t.Fatalf("rejectionhandled dispatches = %d, want %d", dispatches, maxReportedMicrotaskErrors)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("flush retained pending handled notifications")
+	}
+}
