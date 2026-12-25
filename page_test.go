@@ -2056,7 +2056,11 @@ func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
 		switch r.URL.Path {
 		case "/slow":
 			close(slowStarted)
-			<-releaseSlow
+			select {
+			case <-releaseSlow:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte(`<html><head><title>slow</title></head><body><script>document.body.setAttribute("data-candidate", "slow")</script></body></html>`))
 		case "/fast":
 			_, _ = w.Write([]byte(`<html><head><title>fast</title></head><body><script>document.body.setAttribute("data-candidate", "fast")</script></body></html>`))
@@ -3358,7 +3362,11 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="stable"></div></body></html>`))
 		case "/older-candidate":
 			close(slowStarted)
-			<-releaseSlow
+			select {
+			case <-releaseSlow:
+			case <-r.Context().Done():
+				return
+			}
 			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
 			close(slowResponseWritten)
 		case "/newer-failure":
