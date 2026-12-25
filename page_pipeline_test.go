@@ -1265,6 +1265,26 @@ func (r *resourceBodyDataAndEOF) Read(buffer []byte) (int, error) {
 
 func (r *resourceBodyDataAndEOF) Close() error { return nil }
 
+type resourceBodyChunks struct {
+	chunks [][]byte
+	next int
+	closed bool
+}
+
+func (r *resourceBodyChunks) Read(buffer []byte) (int, error) {
+	if r.next >= len(r.chunks) {
+		return 0, io.EOF
+	}
+	n := copy(buffer, r.chunks[r.next])
+	r.next++
+	return n, nil
+}
+
+func (r *resourceBodyChunks) Close() error {
+	r.closed = true
+	return nil
+}
+
 type resourceBodyReadError struct {
 	done bool
 	closed bool
@@ -1404,6 +1424,44 @@ func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 	}
 	if got := navigation.Used(); got != wantUsed {
 		t.Errorf("navigation budget used = %d, want %d", got, wantUsed)
+	}
+}
+
+func TestHTTPResourceLoaderClosesBodyAndPreservesBudgetOnResponseSizeLimit(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/oversized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &resourceBodyChunks{chunks: [][]byte{[]byte("1234"), []byte("56")}}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: body,
+				Request: request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(16, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, 4, resourceClass)
+	if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+		t.Fatalf("fetch error = %v, want response-size limit error", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("oversized fetch returned partial response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after response-size rejection")
+	}
+	if got, want := resourceClass.Used(), int64(4); got != want {
+		t.Errorf("resource-class budget used = %d, want bytes consumed before oversized chunk %d", got, want)
+	}
+	if got, want := navigation.Used(), int64(4); got != want {
+		t.Errorf("navigation budget used = %d, want bytes consumed before oversized chunk %d", got, want)
 	}
 }
 

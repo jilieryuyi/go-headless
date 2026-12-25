@@ -23845,10 +23845,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the deterministic canceling response body to record its Close call.
 - [x] Assert cancellation remains the returned error, consumed bytes remain charged, and the response body is closed before Fetch returns.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on commit `de922944`.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. The loader already defers response-body closure after receiving a response, and the existing cancellation race test verifies cancellation precedence and consumed-byte accounting. This stage adds explicit cleanup verification for that cancellation path. Production code is unchanged. The user reports the full Go suite passes on commit `de922944`; the focused `-count=100` run remains outstanding. CI results are excluded.
+
+**Acceptance:** When the body reader consumes bytes, cancels the request context, and returns a read error, Fetch must return `context.Canceled`, close the body, return no response, and retain the exact consumed-byte budget charge. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3536 — Verify response-size rejection closes the body and preserves exact accounting
+
+- [x] Review the response-size guard and its ordering relative to budget reservation.
+- [x] Add a deterministic chunked body that first fits the per-response limit and then exceeds it.
+- [x] Assert Fetch returns the resource-limit error, publishes no partial response, closes the body, and charges only bytes consumed before the rejected chunk at child and navigation levels.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. The loader already defers response-body closure after receiving a response, and the existing cancellation race test verifies cancellation precedence and consumed-byte accounting. This stage adds explicit cleanup verification for that cancellation path. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
+**Progress:** 60%. The loader checks the accumulated response length before reserving budget for each read. This regression protects the important boundary where an earlier chunk is accepted but a later chunk crosses the per-response limit: the rejected chunk must not be charged, the accepted bytes must remain charged, and the body must be closed. Production code is unchanged. Local Go execution remains outstanding; CI results are excluded.
 
-**Acceptance:** When the body reader consumes bytes, cancels the request context, and returns a read error, Fetch must return `context.Canceled`, close the body, return no response, and retain the exact consumed-byte budget charge. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A response with chunks `1234` and `56`, fetched with a four-byte limit, must fail with `errResourceBudgetExceeded`, return no response, close the body, and leave both resource-class and navigation budgets at exactly four bytes. The focused repeated-run test and full Go suite must pass. CI results are excluded.
