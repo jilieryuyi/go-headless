@@ -8720,6 +8720,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Keep Stage 3067's six-test nested Frame `-count=25` stress command open until it is separately executed and reported; do not substitute the full-suite pass.
 - [x] Ignore CI results; the recorded validation is based solely on the user's local test report.
 
+- [x] User reports another successful local `go test ./... -json -timeout=300s` run on the current `main` commit. This is a full-suite checkpoint only; the focused `-count=25` tests remain unverified.
+
 **Progress:** 70%. Both redirect-specific regressions are committed and the user reports the post-change full suite passing; focused repeated validation remains open.
 
-- [x] User reports another successful local `go test ./... -json -timeout=300s` run on the current `main` commit. This is a full-suite checkpoint only; the focused `-count=25` tests remain unverified.
