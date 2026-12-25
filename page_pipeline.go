@@ -352,13 +352,20 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 	return &cloned
 }
 
+// closeResourceResponseBody releases the reader owned by a ResourceResponse.
+func closeResourceResponseBody(response *ResourceResponse) {
+	if response != nil && response.Response != nil && response.Response.Body != nil {
+		_ = response.Response.Body.Close()
+	}
+}
+
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
-	if response != nil && response.Response != nil && response.Response.Body != nil {
+	if response != nil {
 		// Fetch transfers ownership of its response body when it returns a
 		// response. The retained snapshot gets a new reader backed by Body bytes.
-		defer response.Response.Body.Close()
+		defer closeResourceResponseBody(response)
 	}
 	if err != nil {
 		return nil, err
@@ -390,6 +397,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 		// Do not expose any batch result once cancellation wins the completion race.
 		if err := ctx.Err(); err != nil {
 			for i := range results {
+				closeResourceResponseBody(results[i].response)
 				results[i].response = nil
 				results[i].err = err
 			}
@@ -434,6 +442,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 
 	if err := ctx.Err(); err != nil {
 		for i := range results {
+			closeResourceResponseBody(results[i].response)
 			results[i].response = nil
 			results[i].err = err
 		}
