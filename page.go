@@ -3700,7 +3700,11 @@ func cloneHTTPHeader(header http.Header) http.Header {
 	}
 	cloned := make(http.Header, len(header))
 	for key, values := range header {
-		cloned[key] = append([]string(nil), values...)
+		if values == nil {
+			cloned[key] = nil
+			continue
+		}
+		cloned[key] = append(make([]string, 0, len(values)), values...)
 	}
 	return cloned
 }
