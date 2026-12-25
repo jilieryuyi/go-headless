@@ -41719,3 +41719,54 @@ func TestPageCloseKeepsBrowserRegistryLockedThroughContextDeregistration(t *test
 		t.Fatalf("closed Page remained registered: browser=%v context=%v", inBrowser, inContext)
 	}
 }
+
+// Stage 3591: classic script exceptions dispatch Window error events without
+// aborting the navigation or preventing later parser scripts from running.
+func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `<!doctype html><html><body>
+			<script>
+				window.addEventListener("error", function (event) {
+					window.classicScriptErrorMessage = event.message;
+					window.classicScriptErrorTarget = event.target === window;
+					event.preventDefault();
+					queueMicrotask(function () { window.errorListenerMicrotaskRan = true; });
+				});
+			</script>
+			<script>throw new Error("classic parser script exploded")</script>
+			<script>window.scriptAfterExceptionRan = true;</script>
+		</body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	defer page.Close()
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate should recover from an ordinary classic-script exception: %v", err)
+	}
+	value, err := page.Eval(context.Background(), `({
+		message: window.classicScriptErrorMessage,
+		target: window.classicScriptErrorTarget,
+		microtask: window.errorListenerMicrotaskRan,
+		laterScript: window.scriptAfterExceptionRan
+	})`)
+	if err != nil { t.Fatalf("inspect script error handling: %v", err) }
+	state, ok := value.(map[string]interface{})
+	if !ok { t.Fatalf("state = %#v, want object", value) }
+	if got, _ := state["message"].(string); !strings.Contains(got, "classic parser script exploded") {
+		t.Fatalf("global error message = %q", got)
+	}
+	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
+	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
+	if state["laterScript"] != true { t.Fatalf("later parser script = %#v, want true", state["laterScript"]) }
+	if session := page.parserSession; session == nil {
+		t.Fatal("committed parser session is unavailable")
+	} else if len(session.executedNodes) != 3 {
+		t.Fatalf("executed script nodes = %d, want all three attempted scripts", len(session.executedNodes))
+	}
+}
