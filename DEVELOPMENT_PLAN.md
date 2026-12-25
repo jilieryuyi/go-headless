@@ -18413,6 +18413,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audited the successful child-navigation commit path: `syncChildFramesLocked` detaches the previous descendant subtree at the same commit boundary that publishes the new child Document and its nested Frame tree; detached navigations and Runtime owners are retired after navigation/frame locks are released.
 - [x] Extended the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to give the first and replacement child Documents distinct nested iframe elements, navigate the original grandchild to acquire its own Runtime, then verify replacement detaches that old Frame, clears its Runtime references, closes its owner, and publishes a fresh correctly-owned nested Frame.
-- [ ] Re-run focused lifecycle regressions and `go test ./... -json -timeout=300s` after fixing the reported compile error and adding successful descendant-retirement assertions. Record the user's actual result; ignore all CI results.
+- [x] Re-ran the full Go test suite after the reported compile errors were fixed; the user reports `go test ./... -json -timeout=300s` passes on the updated local `main` tree. Ignore all CI results.
 
-**Progress:** 80%. Successful replacement now has explicit descendant identity, attachment, ownership, and Runtime-retirement assertions; latest additions await local test verification.
+**Progress:** 100%. Successful replacement now has explicit descendant identity, attachment, ownership, and Runtime-retirement assertions; the user-confirmed full-suite run validates the additions.
+
+## Stage 3124 — Preserve retained descendant navigation across ancestor DOM reconciliation
+
+- [x] Audited `syncChildFramesLocked` and `cancelDetachedFrameNavigations`: tree reconciliation temporarily detaches existing descendants, then cancellation must distinguish nodes reattached into the published tree from truly retired nodes.
+- [x] Extended the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to hold a nested Frame navigation in flight while an unrelated mutation reconciles the ancestor's Frame tree, then verify the retained nested Frame remains attached and its navigation commits.
+- [x] Kept coverage in the existing child-frame lifecycle test in `page_test.go`; no new test file and no production change.
+- [ ] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` after these new assertions. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The new regression exercises the in-flight navigation preservation boundary; validation is pending.
