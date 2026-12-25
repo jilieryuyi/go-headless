@@ -3776,8 +3776,14 @@ func scriptErrorDetails(scriptErr error) scriptErrorEventDetails {
 		details.filename = position.Filename
 		details.line = position.Line
 		details.column = position.Column
-		break
+		return details
 	}
+	// Syntax errors are raised while compiling and therefore have no runtime
+	// stack. The engine preserves the parser's structured source position.
+	position := exception.Position()
+	details.filename = position.Filename
+	details.line = position.Line
+	details.column = position.Column
 	return details
 }
 
