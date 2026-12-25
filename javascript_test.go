@@ -2806,7 +2806,7 @@ func TestBrowserEventLoopCancelBlockedRuntimeJobsWaiterPreservesNotification(t *
 		if err != context.Canceled {
 			t.Fatalf("waitForRuntimeJobs error = %v, want context.Canceled", err)
 		}
-	case <-timepkg.After(time.Second):
+	case <-timepkg.After(timepkg.Second):
 		t.Fatal("blocked waitForRuntimeJobs did not return after context cancellation")
 	}
 
@@ -2825,7 +2825,7 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 		result := make(chan error, 1)
 		go func() { result <- loop.waitForRuntimeJobs(ctx) }()
 
-		deadline := timepkg.Now().Add(time.Second)
+		deadline := timepkg.Now().Add(timepkg.Second)
 		for {
 			loop.wakeMu.Lock()
 			ready := loop.wake != nil
@@ -2849,7 +2849,7 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 			if err != context.Canceled && (err == nil || !strings.Contains(err.Error(), "event loop is closed")) {
 				t.Fatalf("iteration %d: waitForRuntimeJobs error = %v, want cancellation or closed-loop error", i, err)
 			}
-		case <-timepkg.After(time.Second):
+		case <-timepkg.After(timepkg.Second):
 			cancel()
 			loop.close()
 			t.Fatalf("iteration %d: waiter did not return after cancellation and close", i)
