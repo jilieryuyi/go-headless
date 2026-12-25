@@ -835,3 +835,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** `0629f05` (initial regression) and `0d322f9` (strengthen assertions so nested and top-level source-order outcomes are independently observable).
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing the strengthened source-order regression. This is user-reported local validation, not an independently executed run in this GitHub editing session. CI results are excluded.
+
+## Stage 3624 — Verify important declarations across nested conditional rules
+
+- [x] Add coverage for an important declaration outside conditional groups competing with normal declarations after the group.
+- [x] Verify later important declarations inside active nested `@media → @supports` groups win by source order.
+- [x] Verify inactive conditional groups do not displace the important base declaration.
+- [ ] Run the focused important-cascade regression and complete local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestCSSImportantCascadeAcrossNestedConditionalRules` to the existing `css_test.go`. It verifies that a base `!important` declaration outranks a later normal top-level declaration when the nested conditions are inactive, and that the later of two same-specificity important declarations wins when both nested conditions match. No production code or public API was changed, and no new test file was created.
+
+**Commit:** `d3321b4` (important cascade inside nested conditions).
+
+**Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3623, not this Stage 3624 test. Run the focused test and full local suite before accepting Stage 3624. CI results are excluded.
