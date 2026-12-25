@@ -3263,6 +3263,16 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				// SVG has elements with media-like names, but only HTML media
 				// elements participate in HTML resource discovery.
 				if node.Namespace == "" {
+					// A video poster is an image resource, independent of the
+					// video's media source and its loading lifecycle.
+					if tag == "video" {
+						if raw := strings.TrimSpace(attributeValue(node, "poster")); raw != "" {
+							if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
+								result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindImage, Initiator: "video-poster", Order: order, node: node})
+								order++
+							}
+						}
+					}
 					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
 							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindMedia, Initiator: tag, Order: order, node: node})
