@@ -21039,8 +21039,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `page_pipeline_test.go` module with a deterministic scenario containing multiple async scripts and multiple external defer scripts.
 - [x] Hold a later async fetch until the second deferred fetch is confirmed in flight, then release it so its completion is pumped by that fetch rather than by the pre-loop drain.
 - [x] Assert the async script's Promise microtask runs before the second deferred script executes, and assert external execution plus DOMContentLoaded ordering.
-- [ ] Run `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [ ] Run `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch` repeatedly (`-count=20`) locally when a checkout is available.
 
-**Task state:** REGRESSION TEST COMMITTED; VALIDATION PENDING. Commits `2e483f1`, `598a473`, and `63adcea` add and refine the test in the existing `page_pipeline_test.go`; no test file was added. The test explicitly gates the third async fetch until the second defer fetch has started, then verifies that the async script and its Promise microtask complete before the later defer script. No local test execution is claimed.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commits `2e483f1`, `598a473`, and `63adcea` add and refine the test in the existing `page_pipeline_test.go`; no test file was added. The user reports the full suite passes with this regression included.
 
 **Acceptance:** For every external deferred script, async completions processed while its resource is being fetched have their Runtime Promise jobs drained before that deferred script executes. The regression must be deterministic and preserve the expected script and lifecycle ordering.
+
+
+## Stage 3329 — Verify async Promise jobs settle before the Window load event
+
+- [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go`; do not create a separate test file.
+- [x] Queue a Promise microtask from the delayed async script after DOMContentLoaded has already fired.
+- [x] Assert the Promise microtask has run by the time the Window load listener executes, while retaining the existing async fetch wait and async error-event assertions.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** REGRESSION ASSERTION COMMITTED; VALIDATION PENDING. Commit `36d1f76` extends the existing navigation lifecycle regression. It verifies that async script execution's Promise jobs are checkpointed before load dispatch, not merely that the async script body ran before navigation completed. No new test file was added and no production behavior was changed.
+
+**Acceptance:** Navigation must not dispatch Window load until outstanding external async scripts have executed and their immediately queued Promise microtasks have been drained; DOMContentLoaded remains independent of those async completions.
