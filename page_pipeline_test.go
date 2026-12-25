@@ -17671,6 +17671,9 @@ func TestCloneMultipartFormPreservesFileCollectionShapes(t *testing.T) {
 	if files[1].Filename != "changed.txt" {
 		t.Fatalf("cloned FileHeader filename changed unexpectedly: %q", files[1].Filename)
 	}
+	if source.File["populated"][1].Filename != "sample.txt" {
+		t.Fatalf("source FileHeader filename changed with clone: %q", source.File["populated"][1].Filename)
+	}
 	if _, ok := cloned.File["new-list"]; ok {
 		t.Fatal("cloned File map changed after source mutation")
 	}
