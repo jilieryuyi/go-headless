@@ -643,3 +643,59 @@ func TestBrowserEventLoopDeduplicatesHandledPromiseRejection(t *testing.T) {
 		t.Fatal("flush retained handled notifications")
 	}
 }
+
+
+// Stage 3344: handled notification order follows tracker transitions rather
+// than Promise creation order or nondeterministic map iteration.
+func TestBrowserEventLoopPreservesHandledPromiseNotificationOrder(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	third, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			first:  runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+			third:  runtime.ToValue("third"),
+		},
+	}
+
+	// Deliberately handle in reverse/non-creation order.
+	for _, promise := range []*js.Promise{third, first, second} {
+		loop.trackPromiseRejection(promise, js.PromiseRejectionHandle)
+	}
+
+	want := []*js.Promise{third, first, second}
+	if len(loop.handledPromiseRejections) != len(want) {
+		t.Fatalf("handled history length = %d, want %d", len(loop.handledPromiseRejections), len(want))
+	}
+	if len(loop.pendingHandledPromiseRejections) != len(want) {
+		t.Fatalf("pending handled notification count = %d, want %d", len(loop.pendingHandledPromiseRejections), len(want))
+	}
+	for i, promise := range want {
+		if loop.handledPromiseRejections[i].Promise != promise {
+			t.Fatalf("handled history[%d] = %p, want %p", i, loop.handledPromiseRejections[i].Promise, promise)
+		}
+		if loop.pendingHandledPromiseRejections[i].Promise != promise {
+			t.Fatalf("pending handled notification[%d] = %p, want %p", i, loop.pendingHandledPromiseRejections[i].Promise, promise)
+		}
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		return false
+	}
+	loop.flushPromiseRejections()
+	if len(dispatched) != len(want) {
+		t.Fatalf("rejectionhandled dispatch count = %d, want %d", len(dispatched), len(want))
+	}
+	for i, promise := range want {
+		if dispatched[i] != promise {
+			t.Fatalf("dispatched Promise[%d] = %p, want %p", i, dispatched[i], promise)
+		}
+	}
+}
