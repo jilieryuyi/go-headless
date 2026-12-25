@@ -7613,6 +7613,110 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 }
 
 
+func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *testing.T) {
+	var firstRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/redirect":
+			http.Redirect(w, r, "/final", http.StatusFound)
+		case "/final":
+			firstRequests.Add(1)
+			_, _ = io.WriteString(w, "<html><head><title>final</title></head><body>final</body></html>")
+		case "/next":
+			_, _ = io.WriteString(w, "<html><head><title>next</title></head><body>next</body></html>")
+		case "/failure":
+			http.Error(w, "unavailable", http.StatusInternalServerError)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.history) != 0 {
+		t.Fatalf("new Page history length = %d, want 0", len(page.history))
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/redirect"); err != nil {
+		t.Fatalf("Navigate(redirect): %v", err)
+	}
+	if len(page.history) != 1 || page.historyIndex != 0 {
+		t.Fatalf("history after redirected navigation = %#v, index %d; want one entry at 0", page.history, page.historyIndex)
+	}
+	if got, want := page.history[0].url, server.URL+"/final"; got != want {
+		t.Fatalf("history redirect URL = %q, want final URL %q", got, want)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/next"); err != nil {
+		t.Fatalf("Navigate(next): %v", err)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 {
+		t.Fatalf("history after second navigation = %#v, index %d; want two entries at 1", page.history, page.historyIndex)
+	}
+	currentDocument := page.Document()
+	if err := page.Reload(context.Background()); err != nil {
+		t.Fatalf("Reload: %v", err)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 {
+		t.Fatalf("history after Reload = %#v, index %d; want unchanged two entries at 1", page.history, page.historyIndex)
+	}
+	if page.history[1].kind != sessionHistoryReload || page.history[1].url != server.URL+"/next" {
+		t.Fatalf("current history entry after Reload = %#v", page.history[1])
+	}
+	if page.Document() == currentDocument {
+		t.Fatal("successful Reload did not replace the Document")
+	}
+	beforeFailure := append([]sessionHistoryEntry(nil), page.history...)
+	beforeIndex := page.historyIndex
+	if err := page.Navigate(context.Background(), server.URL+"/failure"); err == nil {
+		t.Fatal("Navigate(failure) succeeded")
+	}
+	if page.historyIndex != beforeIndex || len(page.history) != len(beforeFailure) {
+		t.Fatalf("failed navigation changed history: %#v index %d; want %#v index %d", page.history, page.historyIndex, beforeFailure, beforeIndex)
+	}
+	for i := range beforeFailure {
+		if page.history[i] != beforeFailure[i] {
+			t.Fatalf("failed navigation changed history entry %d: got %#v, want %#v", i, page.history[i], beforeFailure[i])
+		}
+	}
+	if firstRequests.Load() != 2 {
+		t.Fatalf("final document request count = %d, want 2 (initial redirect and reload not expected to hit /final twice?)", firstRequests.Load())
+	}
+}
+
+func TestPageSessionHistoryTruncatesForwardEntriesAndEnforcesLimit(t *testing.T) {
+	page := &Page{}
+	for _, rawURL := range []string{"https://example.test/one", "https://example.test/two", "https://example.test/three"} {
+		page.commitHistoryEntry(rawURL, navigationHistoryAppend)
+	}
+	page.historyIndex = 0
+	page.commitHistoryEntry("https://example.test/replacement", navigationHistoryAppend)
+	if len(page.history) != 2 || page.historyIndex != 1 {
+		t.Fatalf("history after forward truncation = %#v index %d; want two entries at 1", page.history, page.historyIndex)
+	}
+	if page.history[1].url != "https://example.test/replacement" {
+		t.Fatalf("new current entry = %#v", page.history[1])
+	}
+	for i := 0; i < maxSessionHistoryEntries+7; i++ {
+		page.commitHistoryEntry(fmt.Sprintf("https://example.test/%d", i), navigationHistoryAppend)
+	}
+	if len(page.history) != maxSessionHistoryEntries {
+		t.Fatalf("history length = %d, want cap %d", len(page.history), maxSessionHistoryEntries)
+	}
+	if page.historyIndex != maxSessionHistoryEntries-1 {
+		t.Fatalf("history index = %d, want %d", page.historyIndex, maxSessionHistoryEntries-1)
+	}
+	if got, want := page.history[len(page.history)-1].url, fmt.Sprintf("https://example.test/%d", maxSessionHistoryEntries+6); got != want {
+		t.Fatalf("last history URL = %q, want %q", got, want)
+	}
+}
+
 func TestPageReloadUsesCommittedFinalURLAndPreservesSnapshotOnFailure(t *testing.T) {
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
