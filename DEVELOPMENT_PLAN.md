@@ -23578,11 +23578,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify cancellation triggered by a running task consumes only the active task.
 - [x] Verify queued tasks and microtasks remain pending and execute in FIFO/task-checkpoint order after recovery with a live context.
 - [ ] Run `TestBrowserEventLoopTaskCancellationPreservesPendingWork` repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after this regression change and record the result reported for this revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression change.
+- [ ] Run `TestBrowserEventLoopTaskCancellationPreservesPendingWork` repeatedly (for example, `-count=100`).
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `2145317` adds the regression to `javascript_test.go`. It exercises the boundary where a task starts successfully but cancels its context before the post-task microtask checkpoint: the active task must remain consumed, while the next task and queued microtask must remain intact. A subsequent live-context turn must execute the pending task before draining the microtask. Validation is outstanding; the user's preceding full-suite pass predates this test addition. CI results are excluded.
+**Progress:** 75%. Commit `2145317` adds the regression to `javascript_test.go`. It exercises the boundary where a task starts successfully but cancels its context before the post-task microtask checkpoint: the active task must remain consumed, while the next task and queued microtask must remain intact. A subsequent live-context turn must execute the pending task before draining the microtask. The user reports the full Go suite passes after this regression change. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** `runNextTask` returns `(true, context.Canceled)` after the active task, without running or dropping queued work. A subsequent live-context turn executes the pending task and then its microtask, leaving both queues empty. Focused repetition and the full local Go suite must pass. CI results are excluded.
 
