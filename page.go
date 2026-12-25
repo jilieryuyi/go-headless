@@ -3809,12 +3809,10 @@ func (p *Page) Close() error {
 	cancelNavigation := p.navigation.cancel
 	p.navigation.cancel = nil
 
-	// Cancel every committed child Runtime before publishing the closed state
-	// to other Page operations. A child owner may be blocked in a host callback;
-	// once that callback returns, its owner loop must observe cancellation
-	// before it can dequeue and apply another host completion. Cancelling the
-	// contexts as one phase (before waiting for any owner) prevents an earlier
-	// child or the root owner from delaying cancellation of later siblings.
+	// Publish the Page closing state before touching child Runtime owners.
+	// Their completion queues are fenced below, but owner shutdown itself must
+	// remain ordered by the post-order Frame teardown so a later sibling stays
+	// alive until its own navigation teardown lock is acquired.
 	var childRuntimeOwners []*pageRuntimeOwner
 	p.frameMu.Lock()
 	var collectRuntimeOwners func(*Frame)
