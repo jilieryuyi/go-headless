@@ -20437,3 +20437,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The Page and child Frame HTTP 503 regression uses explicit iframe creation and insertion after the Page Document commits. The user reports `go test ./... -json -timeout=300s` passes on the corrected latest `main`.
 
 **Acceptance:** A fetched image response with a non-2xx status is retained in the committed Page or child Frame resource snapshot and produces the expected resource error without failing the Document navigation.
+
+
+## Stage 3284 — Cover committed image transport failures in Page and child Frame snapshots
+
+- [x] Add regression coverage in the existing `page_test.go` for image requests whose HTTP connection is closed before a response is received.
+- [x] Verify Page and child Frame each commit one load-specific resource error naming the failed image URL.
+- [x] Verify failed image requests do not create fabricated response entries; each snapshot contains only its own committed Document response.
+- [ ] Run the focused transport-error regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. Coverage is committed in `7816cc7` with a follow-up ensuring the HTTP handler does not call testing fatal methods from its server goroutine in `6d859b5`. No local Go test execution is claimed in this GitHub editing session.
+
+**Acceptance:** A failed image transport is exposed as a committed Page or child Frame resource error while the resource snapshot contains only responses that were actually received.
