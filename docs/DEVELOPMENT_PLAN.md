@@ -488,8 +488,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Finding and implementation:** `js/file.File.Position` now passes `col-1` to the source-map consumer and returns `mappedColumn+1`. This aligns the public 1-based `Position.Column` contract with Source Map v3's zero-based generated and original columns. ASCII, BMP, and supplementary-plane cases are covered in the existing `js/file/file_test.go` module. Completion is based on the user's latest full-suite report; no CI information was consulted.
 
-**Validation boundary:** The user reports the original integration regression persists: valid `@supports (overflow: clip)` and nested `@supports (display: grid)` rules still do not affect computed style, even after separating syntax parsing from support evaluation. Added assertions at the start of the integration test to isolate the two likely failure boundaries: direct condition evaluation and preservation of the parsed rule's supports metadata. These assertions are intended to distinguish evaluator failure from parser/collection failure on the next local run; no claim of validation is made. The earlier test-name discrepancy remains resolved only if the local checkout includes commit `73f6d13`. Next action must follow the new focused assertion output rather than changing the test expectation.
-
 
 ## Stage 3608 implementation update — 2026-12-26
 
@@ -546,9 +544,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Filter unsupported rules before cascade computation.
 - [x] Add regressions in the existing `css_test.go` for matching, nested, negated, unknown-property, invalid-value, and unsupported boolean conditions.
 - [x] Update parser and namespace-prelude regressions to reflect that supported conditional at-rules now contribute conditional rules rather than being skipped.
-- [ ] Run focused CSS @supports/parser tests and the complete local Go suite.
+- [x] Run focused CSS @supports/parser tests and the complete local Go suite; the user reports `go test ./... -json -timeout=300s` passing on the updated main checkout.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Scope:** This increment deliberately supports declaration conditions and `not` only. Nested `@supports` blocks compose as conjunctions. Inline `and`/`or` boolean expressions and `selector()` conditions fail closed rather than being partially interpreted; they remain explicit follow-up work. The supported-property allowlist prevents arbitrary unknown declarations from being treated as supported.
 
@@ -557,3 +555,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression), `2b75f9d` (malformed-negation fix), `ca538c0` (malformed-negation regression), `149cc1c` (legacy parser/namespace expectation updates).
 
 **Validation boundary:** The user next reported a remaining legacy test, `TestParseCSSSkipsNestedAtRuleWithCommentedDelimiters`, which still expected `@supports` contents to be discarded. The test now verifies that the nested rule is retained despite delimiter-like text inside a comment, that its supports condition remains attached, and that the following top-level rule is parsed without inheriting that condition. The same report showed namespace assertions expecting one rule, whereas the current `main` version of `TestCSSNamespaceBlockAtRulesCloseNamespacePrelude` explicitly expects two rules for `@media` and `@supports`; this discrepancy suggests the test run may have used an older checkout or stale test source. Confirm the local checkout includes commit `90459b8` (or later) before interpreting those namespace failures. This round changes tests only; no production parser change is indicated by the reported failures. Re-run focused parser/namespace/supports tests and the full Go suite on the latest `main`. Do not use CI results as validation.
+
+**Final validation and integration diagnosis — 2026-12-26:** The user initially reported that the supports integration test still produced black instead of red and omitted both valid custom-property markers. Added direct assertions to the existing integration test for `cssSupportsConditionApplies("(overflow: clip)")`, `cssSupportsConditionApplies("(display: grid)")`, and preservation of the parsed rule's supports metadata. The user subsequently reports the complete local Go suite passing. Stage 3611 is therefore accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**. The earlier failures are recorded as resolved by the combined parser/evaluator changes and diagnostic assertions; no CI result was consulted, and this environment did not execute Go tests.
+
+## Stage 3612 — Support CSS @supports boolean conditions
+
+- [ ] Parse declaration conditions, parenthesized condition groups, unary `not`, conjunction `and`, and disjunction `or` with explicit precedence and complete-input validation.
+- [ ] Keep malformed expressions fail-closed; do not allow negation to turn malformed syntax into a match.
+- [ ] Preserve the existing supported-property/value capability checks as the leaf evaluator; boolean parsing must not broaden the CSS feature surface.
+- [ ] Add focused regressions in the existing `css_test.go` for `and`, `or`, nested groups, negation precedence, mixed operators, comments/whitespace, malformed delimiters, and unsupported trailing tokens.
+- [ ] Verify nested `@supports` block conditions continue to compose with the inline expression result and preserve source order.
+- [ ] Run focused CSS supports tests and the complete local Go suite.
+
+**Status:** PLANNED
+
+**Scope:** This stage extends only the boolean condition grammar over the existing declaration leaf syntax. The `selector()` condition remains out of scope until selector parsing can be reused without claiming support for selector features the engine does not implement. Unsupported or malformed forms continue to fail closed.
