@@ -171,6 +171,49 @@ func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
 	}
 }
 
+type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
+
+func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	return f(ctx, request, maxBytes, budget)
+}
+
+func TestFetchResourceIsolatesMutableRequestMetadata(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/original")
+	if err != nil { t.Fatal(err) }
+	node := &xhtml.Node{Type: xhtml.ElementNode}
+	request := ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindStylesheet,
+		Method: http.MethodGet,
+		Header: http.Header{"X-Request": []string{"original"}},
+		node: node,
+		nodes: []*xhtml.Node{node},
+	}
+	fetcher := resourceFetcherFunc(func(_ context.Context, got ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+		if got.URL == request.URL { t.Fatal("fetcher received the caller-owned URL pointer") }
+		if got.Header == nil || got.Header.Get("X-Request") != "original" { t.Fatalf("fetcher header = %#v", got.Header) }
+		if got.node != node || len(got.nodes) != 1 || got.nodes[0] != node {
+			t.Fatal("isolating request metadata changed parser-owned node identity")
+		}
+		got.URL.Path = "/mutated"
+		got.Header.Set("X-Request", "mutated")
+		got.nodes[0] = nil
+		return &ResourceResponse{}, nil
+	})
+	if _, err := fetchResource(context.Background(), fetcher, request, 128, NewResourceBudget(128)); err != nil {
+		t.Fatalf("fetchResource: %v", err)
+	}
+	if request.URL.String() != "https://example.test/original" {
+		t.Fatalf("fetcher mutation changed caller URL: %s", request.URL)
+	}
+	if request.Header.Get("X-Request") != "original" {
+		t.Fatalf("fetcher mutation changed caller header: %q", request.Header.Get("X-Request"))
+	}
+	if len(request.nodes) != 1 || request.nodes[0] != node {
+		t.Fatal("fetcher mutation changed caller's parser node slice")
+	}
+}
+
 func TestCloneRequestSnapshotUsesGetBodyForIndependentReader(t *testing.T) {
 	const payload = "replayable request payload"
 	request := &http.Request{
