@@ -111,11 +111,23 @@ func (l *browserEventLoop) notifyRuntimeJobs() {
 func (l *browserEventLoop) waitForRuntimeJobs(ctx context.Context) error {
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
-	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+	l.wakeMu.Lock()
+	if l.closed {
+		l.wakeMu.Unlock()
+		return fmt.Errorf("goheadless: browser event loop is closed")
+	}
 	l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
+	wake := l.wake
+	l.wakeMu.Unlock()
 	select {
-	case <-ctx.Done(): return ctx.Err()
-	case <-l.wake: return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-wake:
+		l.wakeMu.Lock()
+		closed := l.closed
+		l.wakeMu.Unlock()
+		if closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+		return nil
 	}
 }
 
@@ -126,7 +138,11 @@ func (l *browserEventLoop) close() {
 		return
 	}
 	l.wakeMu.Lock()
-	l.closed = true
+	if !l.closed {
+		l.closed = true
+		l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
+		close(l.wake)
+	}
 	l.wakeMu.Unlock()
 	for i := range l.tasks {
 		l.tasks[i] = nil
