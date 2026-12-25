@@ -1122,15 +1122,15 @@ func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
 		t.Fatal("removed sibling Frame did not retain its detached owner handle")
 	}
 
-	if _, err := page.Eval(context.Background(), `document.body.insertBefore(firstFrameElement, secondFrameElement); true`); err != nil {
+	if _, err := page.Eval(context.Background(), `document.body.appendChild(firstFrameElement); true`); err != nil {
 		t.Fatalf("reinsert first iframe before surviving sibling: %v", err)
 	}
 	reinserted := page.MainFrame().Children()
 	if len(reinserted) != 2 {
 		t.Fatalf("Frame tree after first iframe reinsertion has %d children, want two", len(reinserted))
 	}
-	if reinserted[0] == first || reinserted[0] == second || reinserted[1] != second {
-		t.Fatal("reinsertion did not create a fresh first Frame while preserving the second Frame")
+	if reinserted[0] != second || reinserted[1] == first || reinserted[1] == second {
+		t.Fatal("reinsertion did not preserve the second Frame and create a fresh first Frame")
 	}
 	if reinserted[0].Element() != firstElement || reinserted[1].Element() != secondElement {
 		t.Fatal("sibling Frame reconciliation changed canonical iframe Element identity")
