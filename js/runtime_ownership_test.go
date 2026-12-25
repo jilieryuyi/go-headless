@@ -1134,3 +1134,45 @@ func TestRuntimePromisePanicPreservesAsyncBeforePromisePhaseOrdering(t *testing.
 		}
 	}
 }
+
+
+// TestRuntimePromisePanicRestoresDetachedTailBeforeReentrantEnqueue verifies the detached Promise batch tail stays ahead of work
+// enqueued reentrantly by the Promise job that later panics.
+func TestRuntimePromisePanicRestoresDetachedTailBeforeReentrantEnqueue(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "first")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "reentrant")
+		})
+		panic("first promise job failed")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "detached-tail")
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered != "first promise job failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "first promise job failed")
+	}
+	if len(order) != 1 || order[0] != "first" {
+		t.Fatalf("jobs executed before panic returned = %v, want [first]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{"first", "detached-tail", "reentrant"}
+	if len(order) != len(want) {
+		t.Fatalf("Promise job order after recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("Promise job order after recovery = %v, want %v", order, want)
+		}
+	}
+}
