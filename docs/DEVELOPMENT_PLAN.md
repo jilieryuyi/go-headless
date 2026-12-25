@@ -850,3 +850,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `d3321b4` (important cascade inside nested conditions).
 
 **Validation boundary:** This new regression has not been executed in the GitHub editing environment. The user's reported full-suite pass applies to Stage 3623, not this Stage 3624 test. Run the focused test and full local suite before accepting Stage 3624. CI results are excluded.
+
+## Stage 3625 — Preserve important cascade order across stylesheet boundaries
+
+- [x] Add a regression with important declarations in separate style elements and an intervening conditional stylesheet.
+- [x] Verify the inactive conditional stylesheet contributes no declaration and preserves the earlier important winner.
+- [x] Verify the active conditional stylesheet's important declaration wins over the earlier important declaration, while later normal declarations cannot override it.
+- [ ] Run the focused stylesheet-order regression and complete local Go test suite against this exact `main` state.
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements` to the existing `css_test.go`. The test combines three cascade boundaries: document order across separate style elements, media filtering for the middle stylesheet, and important-versus-normal precedence for later declarations. It expects the first important declaration when the media query is inactive and the conditional important declaration when active. No production code or public API was changed, and no new test file was created.
+
+**Commits:** `fc7ae78` (initial test) and `06e449d` (correct the assertions to distinguish active and inactive conditional outcomes).
+
+**Validation boundary:** This regression has not been executed in the GitHub editing environment. The user's last reported full-suite pass predates this Stage 3625 test. Run the focused test and full local suite before accepting Stage 3625. CI results are excluded.
