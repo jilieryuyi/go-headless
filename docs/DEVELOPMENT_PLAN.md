@@ -565,9 +565,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve the existing supported-property/value capability checks as the leaf evaluator; boolean parsing must not broaden the CSS feature surface.
 - [x] Add focused regressions in the existing `css_test.go` for `and`, `or`, nested groups, negation precedence, mixed operators, comments/whitespace, malformed delimiters, and unsupported trailing tokens.
 - [x] Verify nested `@supports` block conditions continue to compose with the inline expression result and preserve source order.
-- [ ] Run focused CSS supports tests and the complete local Go suite after this implementation.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` checkout after the boolean-condition implementation.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Scope:** This stage extends only the boolean condition grammar over the existing declaration leaf syntax. The `selector()` condition remains out of scope until selector parsing can be reused without claiming support for selector features the engine does not implement. Unsupported or malformed forms continue to fail closed.
 
@@ -576,3 +576,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** `da54481` (boolean condition parser), `ab8e9da` (boolean-expression regressions), `32e169c` (escape rune literal correction), `a296fec` (unary-not precedence), `1851b63` (not-precedence regression).
 
 **Validation boundary:** The user's preceding full-suite pass validates the Stage 3611 baseline only; it predates these Stage 3612 code and test changes. Local validation of this exact head remains pending. No CI result was consulted.
+
+
+## Stage 3612 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` checkout containing the Stage 3612 boolean-condition parser and regressions.
+- Stage 3612 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**. This report validates the state before Stage 3613; it does not validate later changes.
+- No CI information was consulted.
+
+## Stage 3613 — Support CSS @supports selector() conditions
+
+- [x] Reuse the existing unforgiving selector-list parser so selector feature queries match only selector syntax the engine actually accepts.
+- [x] Recognize the case-insensitive `selector()` function and require the function to consume the complete condition.
+- [x] Keep malformed, empty, partially invalid selector lists, unsupported pseudo-classes, and trailing tokens fail-closed.
+- [x] Preserve boolean composition by integrating selector queries as leaves in the existing supports-condition evaluator.
+- [x] Add direct condition and stylesheet/cascade integration regressions in the existing `css_test.go` module file.
+- [ ] Run focused CSS supports tests and `go test ./... -json -timeout=300s` locally against the updated `main`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Implementation:** `css.go` now evaluates `selector()` using `parseCSSUnforgivingSelectorList`, avoiding a second selector grammar and ensuring every selector-list branch is valid. The query is case-insensitive, supports the existing boolean-condition grammar, and fails closed on empty or malformed input and trailing tokens. The existing `css_test.go` covers simple/compound/list/functional selectors, mixed-case function names, boolean composition, unsupported pseudo-classes, partial selector-list rejection, and actual conditional cascade behavior. No new test file was created.
+
+**Validation boundary:** The user's full-suite pass reported at the start of this increment validates the Stage 3612 baseline only. It predates the Stage 3613 production and test changes and must not be presented as validation of this increment. The current GitHub editing environment does not provide a local Go checkout, so local Go test execution remains pending. CI results are excluded.
