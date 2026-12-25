@@ -51,7 +51,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 |---|---|---|---|
 | P2-01 | Engine-owned Node contract and coherent DOM mutation semantics | COMPLETED | `SetInnerHTML` replaces parsed child nodes while suppressing render-change notifications for equivalent serialized or identical input markup. No-op and changed-content regressions are covered; the user reports the full `go test ./... -json -timeout=300s` suite passing. |
 | P2-02 | DOM event propagation and form-control behavior | COMPLETED | The JavaScript host bridge provides EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration. `TestPageDOMEventPropagationCaptureTargetBubbleOrder` covers capture/target/bubble ordering and verifies that stopPropagation at an ancestor capture listener prevents reaching the target. The user reports `go test ./... -json -timeout=300s` passing, including this regression. |
-| P2-03 | Broader Web IDL conversions and host exception behavior | TODO | Shared conversion/error rules exercised across Window/Document/Element bindings. |
+| P2-03 | Broader Web IDL conversions and host exception behavior | IN_PROGRESS | Added a shared required-argument DOMString conversion helper for Document string APIs. It performs ECMAScript ToString for ordinary values/objects and throws TypeError for Symbol primitives; regression coverage checks object coercion, title assignment and Symbol rejection. Remaining: apply the same conversion contract to Element, Storage and event APIs, then validate full-suite behavior. |
 
 ### P3 — JavaScript scheduling and realms
 
@@ -85,4 +85,4 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 ## Immediate next action
 
-P2-02 is complete: EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration are covered by `TestPageDOMEventPropagationCaptureTargetBubbleOrder`; the user reports the full `go test ./... -json -timeout=300s` suite passing. Next, advance P2-03 with a focused, shared Web IDL conversion/error contract across Window/Document/Element bindings. Start by inventorying existing conversion helpers and host exception paths, then add integration coverage in the existing JS/DOM test modules before broadening API surface.
+P2-02 is complete. P2-03 is in progress: the Document bridge now centralizes required DOMString argument conversion through ECMAScript ToString, including custom object conversion and Symbol TypeError behavior. The next slice applies the same helper to Element and Storage string-taking methods, with regression coverage in `page_test.go`.
