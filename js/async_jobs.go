@@ -1,7 +1,7 @@
 package headlessjs
 
 // SetJobQueueAfterJob registers an owner-goroutine callback invoked after
-// each ECMAScript Promise/host job and before the next queued job is started.
+// each ECMAScript job-queue item and before the next queued item is started.
 // The callback may run JavaScript; nested RunJobs calls are suppressed until
 // the outer job drain completes.
 func (r *Runtime) SetJobQueueAfterJob(callback func()) {
