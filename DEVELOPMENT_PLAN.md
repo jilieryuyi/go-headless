@@ -22343,8 +22343,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the interrupted turn's stale Promise reaction is discarded, while the host async completion survives and runs on the next successful owner-side drain.
 - [x] Verify a Promise reaction newly queued by the surviving async completion runs after that completion, preserving async-before-Promise phase order.
 - [x] Clarify the `leaveAbrupt` lifecycle comment so it distinguishes discarded Promise jobs from retained host async completions.
-- [ ] Run focused interrupt/job-queue tests and the full local Go suite on this revision.
+- [x] Record user confirmation that `go test ./... -json -timeout=300s` passes on this revision.
 
-**Progress:** 80%. Commit `6b85751` adds deterministic coverage for interrupted-turn Promise cleanup and host async completion retention; `62f7cb5` documents the queue ownership distinction. The user confirms the previous revision passed the full suite; validation of these new changes remains pending.
+**Progress:** 100%. Commits `6b85751`, `62f7cb5`, and `69c656a` add the regression and clarify the public and internal interruption lifecycle documentation. The user confirms that the full local Go test suite passes after these changes. No CI result was used.
 
 **Acceptance:** An interrupted turn cannot leak stale Promise reactions into a later turn, while independently completed host async operations are neither lost nor executed on the wrong goroutine; newly generated Promise work follows the established phase order.
+
+## Stage 3437 — Audit async queue notifier panic and recovery boundaries
+
+- [ ] Trace notifier invocation from both `enqueueAsyncJob` and `SetJobQueueNotifier`, including callbacks that panic after queue mutation.
+- [ ] Establish whether notifier panics can lose queued completions, leave notifier state inconsistent, or make later owner-side drains unusable.
+- [ ] Add deterministic regression coverage to the existing `js/runtime_ownership_test.go` only if a concrete uncovered behavior is found.
+- [ ] Verify pending jobs remain FIFO and executable after a notifier panic, and confirm the intended panic propagation contract.
+- [ ] Run focused notifier tests repeatedly and the full local Go suite.
+
+**Progress:** 0%. This stage audits the boundary between queue mutation and host notification: jobs are appended under the queue mutex, but notifier callbacks execute after unlocking and may panic on producer goroutines. The intended contract should distinguish notification failure from loss of the already-enqueued completion.
+
+**Acceptance:** A notifier panic cannot corrupt the synchronized queue or discard already-enqueued work; panic propagation and subsequent notification/recovery behavior are explicit and regression-tested.
