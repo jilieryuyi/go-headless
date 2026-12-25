@@ -1413,17 +1413,32 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
 		_, err := parserSession.owner.doForGeneration(scriptCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
+			scriptTaskRan := false
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
+				scriptTaskRan = true
 				return executor.Execute(taskCtx, execution)
 			}); err != nil {
 				return nil, fmt.Errorf("%w: enqueue script task: %v", errScriptExecutionInfrastructure, err)
 			}
-			if ran, err := eventLoop.runNextTask(scriptCtx); err != nil {
-				label := sourceURL
-				if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
-				return nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
-			} else if !ran {
-				return nil, fmt.Errorf("%w: script task %d was not scheduled", errScriptExecutionInfrastructure, index+1)
+			// The event loop may already contain earlier tasks (for example,
+			// work queued by async completions or timers). Running one task is
+			// not sufficient evidence that this script ran: it could consume an
+			// unrelated task and incorrectly advance parser/defer ordering.
+			// Keep pumping FIFO tasks and their microtask checkpoints until this
+			// exact script task has completed.
+			for !scriptTaskRan {
+				if err := scriptCtx.Err(); err != nil {
+					return nil, fmt.Errorf("goheadless: execute script task %d interrupted: %w", index+1, err)
+				}
+				ran, err := eventLoop.runNextTask(scriptCtx)
+				if err != nil {
+					label := sourceURL
+					if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
+					return nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
+				}
+				if !ran {
+					return nil, fmt.Errorf("%w: script task %d was not scheduled", errScriptExecutionInfrastructure, index+1)
+				}
 			}
 			// The Runtime task may finish concurrently with navigation/observer
 			// cancellation. Recheck on the owner thread before publishing this
