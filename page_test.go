@@ -314,13 +314,14 @@ func TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections(t *
 	if got := cloneResourceResponses([]*ResourceResponse{}); got == nil || len(got) != 0 {
 		t.Fatalf("cloneResourceResponses(non-nil empty) = %#v, want non-nil empty", got)
 	}
-	published := cloneResourceResponses([]*ResourceResponse{resourceA})
+	source := []*ResourceResponse{resourceA}
+	published := cloneResourceResponses(source)
 	if len(published) != 1 || published[0] != resourceA {
 		t.Fatalf("cloneResourceResponses(non-empty) = %#v, want original response pointer", published)
 	}
 	published[0] = resourceB
-	if published[0] == resourceA {
-		t.Fatal("cloneResourceResponses returned the original slice storage")
+	if source[0] != resourceA {
+		t.Fatal("mutating cloneResourceResponses result changed the source slice")
 	}
 }
 
