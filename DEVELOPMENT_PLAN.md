@@ -23070,3 +23070,11 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 85%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain`. The test combines an active request, parent-triggered shutdown, a blocked cleanup callback that panics, a blocked first pending discard that then panics, a subsequent discard, and eight concurrent explicit Close callers. It now also checks that the first explicit Close caller is retained in the closed error and that every discard receives `errPageRuntimeOwnerClosed`. The user-reported full-suite pass applies to the prior committed test version, before these additional assertions; validation of the latest commit remains pending. Focused repeated execution is outstanding. No CI result is used.
 
 **Acceptance:** All concurrent Close callers wait for owner completion even when parent cancellation cleanup and pending discard callbacks panic; subsequent discards execute, cleanup runs once, and focused repeated plus full local suite validation passes. CI results are excluded.
+
+### Stage 3486 follow-up — compile diagnostic reconciliation (2026-12-25)
+
+- The reported local `go test ./... -json -timeout=300s` failure is a vet-format diagnostic in the combined panic-drain regression, not a failing test case.
+- Rechecked the current `main` source for `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain`: both `Fatalf` calls using `%q` pass the corresponding `got.kind` argument, and the `discardResult` declaration is valid Go.
+- The source correction is already present in commit `d67ac7f` (`fix: format combined panic drain test result type`); the current plan update is commit `354a063`.
+- The reported diagnostic therefore does not reproduce against the current GitHub `main` snapshot. Do not add a redundant code change based on a stale or divergent local snapshot.
+- **Remaining:** rerun the focused regression and full local suite against the latest `main` checkout. Until that result is available, Stage 3486 remains `IN_PROGRESS`; no CI result is consulted.
