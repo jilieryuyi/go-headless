@@ -1472,3 +1472,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `a22916bf` and `d8baa8e2` harden `HTTPResourceLoader.Fetch` against credential forwarding on HTTPS-to-HTTP redirects. The loader wraps redirect handling on a per-fetch client copy, preserving shared-client concurrency safety. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this implementation and regression. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
+
+
+## Stage 3671 — Prevent CookieJar credentials from reappearing after HTTPS downgrade
+
+- [x] Trace the redirect send path beyond the `CheckRedirect` callback and identify automatic CookieJar reapplication.
+- [x] Wrap the configured CookieJar on the per-fetch client copy, preserving the original shared client and jar.
+- [x] Continue allowing jar cookies on the initial HTTPS request, but suppress them for HTTP requests after a TLS downgrade.
+- [x] Preserve cookie-jar storage updates by delegating `SetCookies` to the configured jar.
+- [x] Extend the existing HTTPS downgrade regression to prove that a jar-managed cookie reaches HTTPS but not the downgraded HTTP destination.
+- [ ] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `3136d391` and `9db5be69` extend Stage 3670's per-fetch redirect hardening. Deleting `Cookie` in `CheckRedirect` is not sufficient when `http.Client.Jar` is configured: net/http can consult the jar again when sending the redirected request. A per-fetch `downgradeAwareCookieJar` now delegates normal cookie operations until a TLS-to-HTTP redirect occurs, then suppresses jar cookies for insecure redirect hops. The regression verifies the cookie jar is still active for the initial HTTPS request and does not leak its cookie to the HTTP destination. The preceding user-reported full-suite pass predates these Stage 3671 changes and does not validate them. CI is excluded.
