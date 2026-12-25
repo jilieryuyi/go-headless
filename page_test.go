@@ -7613,6 +7613,81 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 }
 
 
+func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
+	var secondRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/second" && secondRequests.Add(1) > 1 {
+			http.Error(w, "history target unavailable", http.StatusInternalServerError)
+			return
+		}
+		title := strings.TrimPrefix(r.URL.Path, "/")
+		_, _ = fmt.Fprintf(w, "<html><head><title>%s</title></head><body>%s</body></html>", title, title)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second", "/third"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	if page.historyIndex != 2 || len(page.history) != 3 {
+		t.Fatalf("initial history = %#v index %d; want three entries at 2", page.history, page.historyIndex)
+	}
+
+	committedThird := page.Document()
+	if err := page.Back(context.Background()); err == nil {
+		t.Fatal("Back to unavailable second entry succeeded")
+	}
+	if page.historyIndex != 2 || page.Document() != committedThird || page.URL() != server.URL+"/third" {
+		t.Fatalf("failed Back changed committed state: index=%d URL=%q", page.historyIndex, page.URL())
+	}
+
+	// The failed request did not poison the history cursor; a new top-level
+	// navigation can still commit, and traversal can proceed from that entry.
+	if err := page.Navigate(context.Background(), server.URL+"/fourth"); err != nil {
+		t.Fatalf("Navigate(fourth): %v", err)
+	}
+	if page.historyIndex != 3 || len(page.history) != 4 {
+		t.Fatalf("history after fourth navigation = %#v index %d", page.history, page.historyIndex)
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(fourth -> third): %v", err)
+	}
+	if page.historyIndex != 2 || page.URL() != server.URL+"/third" {
+		t.Fatalf("history after Back = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+	if err := page.Forward(context.Background()); err != nil {
+		t.Fatalf("Forward(third -> fourth): %v", err)
+	}
+	if page.historyIndex != 3 || page.URL() != server.URL+"/fourth" {
+		t.Fatalf("history after Forward = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+	if err := page.Forward(context.Background()); err == nil {
+		t.Fatal("Forward at the end of history succeeded")
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(fourth -> third) after end check: %v", err)
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(third -> first): %v", err)
+	}
+	if page.historyIndex != 0 || page.URL() != server.URL+"/first" {
+		t.Fatalf("history after second Back = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+	if err := page.Back(context.Background()); err == nil {
+		t.Fatal("Back at the beginning of history succeeded")
+	}
+}
+
 func TestPageSessionHistoryTracksCommittedNavigationAndReloadReplacement(t *testing.T) {
 	var firstRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
