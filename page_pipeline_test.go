@@ -7087,10 +7087,20 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 }
 
 func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/slow.js": 180 * time.Millisecond,
-		"/fast.js": 120 * time.Millisecond,
-	}}
+	slowRelease := make(chan struct{})
+	fastRelease := make(chan struct{})
+	var slowOnce, fastOnce sync.Once
+	releaseSlow := func() { slowOnce.Do(func() { close(slowRelease) }) }
+	releaseFast := func() { fastOnce.Do(func() { close(fastRelease) }) }
+	defer releaseSlow()
+	defer releaseFast()
+	fetcher := &concurrentScriptTestFetcher{
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/slow.js": slowRelease,
+			"/fast.js": fastRelease,
+		},
+		fetchCompleted: make(chan string, 2),
+	}
 	var mu sync.Mutex
 	var executed []string
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded")
@@ -7136,8 +7146,50 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	if _, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 32, candidate); err != nil {
-		t.Fatalf("execute document scripts: %v", err)
+	executionDone := make(chan error, 1)
+	go func() {
+		_, executeErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 32, candidate)
+		executionDone <- executeErr
+	}()
+	// Do not infer fetch completion order from wall-clock delays: under load,
+	// goroutine startup skew can exceed the configured delay difference. Hold
+	// both requests until they are in flight, then release them in a known order.
+	fetchDeadline := time.NewTimer(3 * time.Second)
+	defer fetchDeadline.Stop()
+	for {
+		fetcher.mu.Lock()
+		startedSlow, startedFast := false, false
+		for _, path := range fetcher.fetchStartedPaths {
+			startedSlow = startedSlow || path == "/slow.js"
+			startedFast = startedFast || path == "/fast.js"
+		}
+		fetcher.mu.Unlock()
+		if startedSlow && startedFast { break }
+		select {
+		case err := <-executionDone:
+			t.Fatalf("script execution returned before both async fetches started: %v", err)
+		case <-fetchDeadline.C:
+			t.Fatal("both async script fetches did not start")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	releaseFast()
+	select {
+	case completed := <-fetcher.fetchCompleted:
+		if completed != "/fast.js" {
+			t.Fatalf("first completed async fetch = %q, want /fast.js", completed)
+		}
+	case err := <-executionDone:
+		t.Fatalf("script execution returned before fast fetch completion: %v", err)
+	case <-fetchDeadline.C:
+		t.Fatal("fast async script fetch did not complete")
+	}
+	releaseSlow()
+	select {
+	case err := <-executionDone:
+		if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	case <-fetchDeadline.C:
+		t.Fatal("document script execution did not finish")
 	}
 	mu.Lock()
 	got := append([]string(nil), executed...)
