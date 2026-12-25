@@ -18892,3 +18892,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test ./... -json -timeout=300s` after this new integration regression. The user reported the suite passing before this test was added; this environment cannot independently run the Go test command and no CI results are consulted.
 
 **Progress:** Existing candidate publication/cancellation invariants were confirmed by code review and existing regressions. The missing end-to-end committed-resource ownership assertion is now covered; post-change local verification remains pending.
+
+ 
+## Stage 3163 follow-up — Correct HTTP header canonicalization in snapshot regressions
+
+- [x] Reproduce the reported failure at `TestFetchResourceSnapshotsMutableResponseMetadata` line 271 by tracing the exact Header construction and lookup.
+- [x] Identify the test-fixture issue: the literal map key `X-HTTP` is not the canonical MIME header key. `http.Header.Set` canonicalizes it to `X-Http`, while `Header.Get` also looks up the canonical spelling; the original noncanonical map entry therefore does not validate the intended snapshot value.
+- [x] Change the response snapshot test fixtures in `page_pipeline_test.go` and both main-frame/child-Frame integration tests in `page_test.go` to use the canonical `X-Http` key.
+- [x] Re-fetch both test files and verify no `X-HTTP` fixture literals remain.
+- [ ] Re-run `go test ./... -json -timeout=300s` after the fixture correction. The reported failing run predates this correction; this environment cannot independently run Go tests and no CI results are consulted.
+
+**Progress:** The reported assertion was caused by a noncanonical test Header key rather than a production snapshot alias. The test fixtures are corrected and committed; the full local test rerun is pending.
