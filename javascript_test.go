@@ -1447,3 +1447,60 @@ func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(
 	}
 }
 
+
+
+// Stage 3360: pending rejection capacity is bounded and recovers after handling.
+func TestBrowserEventLoopBoundsPendingPromiseRejectionsAndRecoversCapacity(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	promises := make([]*js.Promise, maxReportedMicrotaskErrors+1)
+
+	for i := range promises {
+		promise, _, _ := runtime.NewPromise()
+		promises[i] = promise
+		loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+	}
+
+	if got := len(loop.pendingPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection count = %d, want capacity %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection order length = %d, want capacity %d", got, maxReportedMicrotaskErrors)
+	}
+	if loop.droppedPromiseRejectionEvents != 1 {
+		t.Fatalf("dropped rejection events = %d, want 1 for the overflow Promise", loop.droppedPromiseRejectionEvents)
+	}
+
+	// A duplicate notification for an already-pending Promise is ignored and
+	// must not consume another capacity slot or increment the drop counter.
+	loop.trackPromiseRejection(promises[0], js.PromiseRejectionReject)
+	if loop.droppedPromiseRejectionEvents != 1 {
+		t.Fatalf("duplicate pending notification changed drop count to %d, want 1", loop.droppedPromiseRejectionEvents)
+	}
+
+	// Handling the oldest pending Promise releases one slot. A later rejection
+	// can then enter the queue without disturbing the surviving FIFO order.
+	loop.trackPromiseRejection(promises[0], js.PromiseRejectionHandle)
+	loop.trackPromiseRejection(promises[maxReportedMicrotaskErrors], js.PromiseRejectionReject)
+
+	if got := len(loop.pendingPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection count after capacity recovery = %d, want %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection order length after recovery = %d, want %d", got, maxReportedMicrotaskErrors)
+	}
+	for i := 1; i < maxReportedMicrotaskErrors; i++ {
+		if loop.pendingPromiseRejectionOrder[i-1] != promises[i] {
+			t.Fatalf("pending FIFO entry %d = %p, want Promise %d", i-1, loop.pendingPromiseRejectionOrder[i-1], i)
+		}
+	}
+	if got := loop.pendingPromiseRejectionOrder[maxReportedMicrotaskErrors-1]; got != promises[maxReportedMicrotaskErrors] {
+		t.Fatal("new rejection did not occupy the released tail slot")
+	}
+	if loop.pendingPromiseRejectionOrder[0] == promises[0] {
+		t.Fatal("handled oldest Promise remained in the pending queue")
+	}
+	if loop.droppedPromiseRejectionEvents != 1 {
+		t.Fatalf("drop count after capacity recovery = %d, want 1", loop.droppedPromiseRejectionEvents)
+	}
+}
