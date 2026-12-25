@@ -8442,6 +8442,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the committed child-frame shutdown boundary coverage to a nested descendant Frame.
 - [x] Add `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler` beside the existing child lifecycle shutdown tests in `page_test.go`.
 - [x] Assert Page.Close interrupts the nested child load handler, the committed nested navigation returns successfully, and both outer and nested Frames detach.
-- [ ] Run the focused nested lifecycle regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report preceded this new test. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree including this nested lifecycle regression. Ignore all CI results.
+- [ ] Run the focused nested lifecycle regression repeatedly on the exact updated `main` SHA; repeated stress validation has not been separately reported.
 
-**Progress:** 75%. The nested descendant shutdown path now has explicit regression coverage; post-change validation remains open.
+**Progress:** 90%. The full local suite is confirmed passing with the nested descendant shutdown regression included. Only repeated focused stress validation remains open.
+
+
+## Stage 3046 — Audit concurrent Page.Close completion across nested child Runtime shutdown (2026-12-25)
+
+- [x] Trace the Page.Close idempotency boundary: the first caller publishes `closed` and `closeDone`; later callers wait for `closeDone` rather than returning while teardown is in progress.
+- [x] Trace nested Frame teardown: Page.Close detaches the complete Frame tree under `frameMu`, then cancels each child navigation and retires its parser Runtime before closing `closeDone`.
+- [x] Review existing colocated coverage: `TestBrowserCloseWaitsForConcurrentPageClose`, `TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots`, and `TestPageCloseInterruptsNestedChildFrameWindowLoadHandler` cover adjacent owner, navigation, and nested-handler shutdown boundaries.
+- [ ] Add a deterministic regression proving a concurrent Page.Close caller waits for nested child Runtime cleanup (only if a reliable gate can be built without a production test hook); keep it beside the existing Page/Frame shutdown tests in `page_test.go`.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 60%. The teardown and completion-wait ordering has been traced, and adjacent tests were identified. The remaining work is to determine whether a deterministic test can isolate nested Runtime cleanup and, if so, add it without introducing test-only production hooks.
