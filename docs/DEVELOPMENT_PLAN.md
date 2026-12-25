@@ -1109,11 +1109,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit Page.Close cancellation and child-frame async script completion ownership.
 - [x] Add deterministic coverage for closing the Page after a child async classic-script response has completed but before its Runtime callback executes.
-- [ ] Verify Page.Close prevents stale script execution, releases pending completion state, and leaves no live child Runtime work through focused execution.
+- [x] Verify Page.Close prevents stale script execution, retires the child Runtime, and clears its Frame-owned Runtime references.
+- [x] Run focused and full local Go tests (user-reported `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit ba02f9b (with cleanup in 22f76af) adds the completed-response/DOMContentLoaded shutdown regression to `page_test.go`. The test verifies that Page.Close returns, the child navigation terminates, the Frame is detached, its parser Runtime and cancellation function are cleared, and the fetched async script never executes. The user subsequently reported that the full local `go test ./... -json -timeout=300s` suite passes against this regression. A further completion-queue shutdown assertion is tracked separately in Stage 3644. CI is excluded.
+
+**Acceptance:** Once Page.Close returns, child async classic-script work cannot execute against a closed Page, and the child Frame's Runtime owner has been retired.
+
+
+## Stage 3644 — Drain queued child Runtime completions during Page shutdown
+
+- [x] Extend the existing Page.Close async-script regression with a queued host completion on the child Runtime owner.
+- [x] Assert shutdown invokes the completion's discard callback with the owner-closed error, not its apply callback.
+- [x] Assert the child Runtime owner has fully stopped before Page.Close returns.
+- [x] Assert completion publication is rejected after shutdown.
 - [ ] Run focused and full local Go tests against the exact change.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, LOCAL VALIDATION PENDING
+**Status:** IN_PROGRESS — REGRESSION EXTENDED, LOCAL VALIDATION PENDING
 
-**Progress:** Commit ba02f9b (with a small follow-up cleanup in 22f76af) adds a deterministic Page lifecycle regression to the existing `page_test.go`. It gates the completed async response in the request observer, releases it after fetch completion, waits until the committed child Document is blocked inside DOMContentLoaded, then closes the owning Page. The test asserts that Page.Close returns, the child navigation terminates, the Frame is detached, its parser Runtime and cancellation function are cleared, and the fetched async script never executes. Code inspection confirms Page.Close invalidates each child navigation, cancels its context, and retires its parser Runtime after disconnecting the retained Document observer. The new test has not yet been executed locally; the previously reported full-suite pass predates this change. CI is excluded.
+**Progress:** Commit a7eee10 extends the existing `TestPageCloseDiscardsFetchedChildAsyncScriptBeforeExecution` in `page_test.go`. While the child Runtime is blocked in DOMContentLoaded, the test queues a host completion, then closes the Page. It verifies the queued completion is discarded with `errPageRuntimeOwnerClosed`, never applied, the owner goroutine's `done` channel is closed before Close returns, and further completion enqueue attempts are rejected. This exercises `pageRuntimeOwner.closePendingHostCompletions` through the actual Page lifecycle without creating a separate test file. The new assertions have not yet been run locally. CI is excluded.
 
-**Acceptance:** Once Page.Close returns, child async classic-script work cannot execute against a closed Page, and completion bookkeeping and Runtime-owned resources are released consistently.
+**Acceptance:** Page.Close fully stops every child Runtime owner and drains all queued host completions through their discard callbacks; no completion can be published after shutdown.
