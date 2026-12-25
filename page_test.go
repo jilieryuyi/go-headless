@@ -14602,6 +14602,27 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 		t.Fatalf("create Runtime owner: %v", err)
 	}
 
+	// Hold the owner goroutine inside a request while publishing completions.
+	// This guarantees shutdown, rather than normal queue consumption, owns
+	// their disposition regardless of scheduler timing.
+	requestStarted := make(chan struct{})
+	releaseRequest := make(chan struct{})
+	requestResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			close(requestStarted)
+			<-releaseRequest
+			return nil, nil
+		})
+		requestResult <- requestErr
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("owner request did not start")
+	}
+
 	var discarded atomic.Int32
 	reentrantResult := make(chan error, 1)
 	for _, kind := range []string{"reentrant", "following"} {
@@ -14623,6 +14644,7 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 			apply:      func(*headlessjs.Runtime, any, error) {},
 			discard:    discard,
 		}); err != nil {
+			close(releaseRequest)
 			owner.close()
 			t.Fatalf("enqueue %s completion: %v", kind, err)
 		}
@@ -14633,6 +14655,16 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 		owner.close()
 		close(closeDone)
 	}()
+	// Wait until close has actually published shutdown before allowing the
+	// active request to return and the owner to drain its pending queue.
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseRequest)
+		t.Fatal("Runtime owner shutdown was not published")
+	}
+	close(releaseRequest)
+
 	select {
 	case err := <-reentrantResult:
 		if !errors.Is(err, errPageRuntimeOwnerClosed) {
@@ -14640,6 +14672,14 @@ func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testi
 		}
 	case <-time.After(time.Second):
 		t.Fatal("shutdown discard callback deadlocked while re-entering completion publication")
+	}
+	select {
+	case requestErr := <-requestResult:
+		if requestErr != nil {
+			t.Fatalf("active owner request error = %v, want nil", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not finish after shutdown release")
 	}
 	select {
 	case <-closeDone:
