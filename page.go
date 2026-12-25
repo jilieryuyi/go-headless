@@ -918,6 +918,13 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if resource == nil {
 		return fmt.Errorf("goheadless: navigate frame to %s: %w", parsed.Redacted(), errResourceFetcherEmptyResponse)
 	}
+	childResources := []*ResourceResponse{resource}
+	childResourcesCommitted := false
+	defer func() {
+		if !childResourcesCommitted {
+			closeResourceResponses(childResources)
+		}
+	}()
 	finalURL := parsed
 	if resource.FinalURL != nil {
 		finalURL = resource.FinalURL
@@ -950,13 +957,6 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// uses the same bounded fetcher and transaction budget as the document,
 	// while keeping the parent Page's active stylesheet collection untouched.
 	doc.ensureStylesheetResources()
-	childResources := []*ResourceResponse{resource}
-	childResourcesCommitted := false
-	defer func() {
-		if !childResourcesCommitted {
-			closeResourceResponses(childResources)
-		}
-	}()
 	var childResourceErrors []error
 	processor := page.pipeline.stylesheetProcessor
 	if processor == nil {
