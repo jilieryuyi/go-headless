@@ -41938,3 +41938,136 @@ window.addEventListener("error", function (event) {
 		t.Fatalf("syntaxErrorFilename = %v, err = %v; want inline script source", filename, err)
 	}
 }
+
+func TestChildFrameSnapshotAccessorsRaceWithDOMDetachAndReattach(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe id="child"></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/missing.png">child snapshot</body></html>`)
+		case "/missing.png":
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	mainDocument := page.Document()
+	owner := mainDocument.QuerySelector("#child")
+	if owner == nil {
+		t.Fatal("child iframe owner not found")
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent has %d child Frames, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	wantDocument := child.Document()
+	wantURL := child.URL()
+	if wantDocument == nil || wantURL != server.URL+"/child" {
+		t.Fatalf("child committed snapshot = (%p, %q), want non-nil Document and %q", wantDocument, wantURL, server.URL+"/child")
+	}
+	if len(child.Resources()) == 0 || len(child.ResourceErrors()) != 1 {
+		t.Fatal("child did not commit resource and resource-error snapshots")
+	}
+
+	const workers = 4
+	start := make(chan struct{})
+	ready := make(chan struct{}, workers)
+	stop := make(chan struct{})
+	errs := make(chan error, workers)
+	var wg sync.WaitGroup
+	for worker := 0; worker < workers; worker++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			check := func() bool {
+				if got := child.Document(); got != wantDocument {
+					errs <- errors.New("child Document accessor lost its committed snapshot during DOM detach")
+					return false
+				}
+				if got := child.URL(); got != wantURL {
+					errs <- errors.New("child URL accessor lost its committed snapshot during DOM detach")
+					return false
+				}
+				if got := child.Resources(); len(got) == 0 || got[0] == nil {
+					errs <- errors.New("child Resources accessor lost its committed snapshot during DOM detach")
+					return false
+				}
+				if got := child.ResourceErrors(); len(got) != 1 || got[0] == nil {
+					errs <- errors.New("child ResourceErrors accessor lost its committed snapshot during DOM detach")
+					return false
+				}
+				_ = child.Children()
+				_ = child.Element()
+				_ = child.IsDetached()
+				if proxy := child.WindowProxy(); proxy != nil {
+					_ = proxy.Closed()
+					_ = proxy.URL()
+				}
+				return true
+			}
+			if !check() {
+				ready <- struct{}{}
+				return
+			}
+			ready <- struct{}{}
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				if !check() {
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	for worker := 0; worker < workers; worker++ {
+		<-ready
+	}
+	for iteration := 0; iteration < 40; iteration++ {
+		if err := owner.Remove(); err != nil {
+			t.Fatalf("remove child iframe at iteration %d: %v", iteration, err)
+		}
+		if !child.IsDetached() {
+			t.Fatalf("child Frame remained attached after iframe removal at iteration %d", iteration)
+		}
+		if err := mainDocument.QuerySelector("body").AppendChild(owner); err != nil {
+			t.Fatalf("reattach child iframe at iteration %d: %v", iteration, err)
+		}
+		if child.IsDetached() {
+			t.Fatalf("child Frame remained detached after iframe reattachment at iteration %d", iteration)
+		}
+	}
+	close(stop)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+	if child.Document() != wantDocument || child.URL() != wantURL {
+		t.Fatal("DOM detach/reattach changed the retained child Frame document snapshot")
+	}
+}
+
