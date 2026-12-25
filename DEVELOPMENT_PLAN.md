@@ -8199,3 +8199,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 95%. Worker-claimed, late-returning, and coordinator-drained jobs now share the same Runtime-shutdown classification. Local validation is pending.
 
+
+## Stage 3025 — Make the Runtime event-loop close race regression strictly bounded (2026-12-25)
+
+- [x] Revisit the reported five-minute timeout against the current `javascript_test.go` and confirm the regression itself is the only reported failing test.
+- [x] Strengthen the notify/close race test with a shared start barrier so notifier goroutines contend at the shutdown boundary.
+- [x] Read the closed state under `wakeMu`, then verify the wake channel using at most two non-blocking receives (one buffered notification plus the close observation); remove dependence on a drain loop whose termination is easy to regress.
+- [x] Keep the regression colocated in `javascript_test.go`; verify post-close notifications remain harmless.
+- [ ] Run `go test -count=100 -run '^TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose$' -timeout=2m .` and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 90%. The regression now uses a synchronized race start, explicitly checks the closed state, and bounds channel observation to two receives. Local validation is pending.
