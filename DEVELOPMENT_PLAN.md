@@ -22522,8 +22522,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where an async completion requests Runtime interruption during the normal owner-side drain.
 - [x] Assert the current turn completes its async batch in FIFO order.
 - [x] Assert the next JavaScript turn receives the interruption reason and the following turn succeeds after the interruption is consumed.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Run the focused regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 80%. Commits 19f5f0e and 4d146ce add TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn. The test captures the existing VM contract: Interrupt sets a pending VM flag, which is observed at the next JavaScript execution boundary; leaveAbrupt consumes it, allowing a subsequent turn. Local validation is pending user confirmation; no CI result is used.
+**Progress:** 100%. Commits 19f5f0e and 4d146ce add TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** An interruption requested by an async completion does not truncate the active Go completion batch, is surfaced on the next JavaScript turn with its original reason, and does not prevent later Runtime reuse.
+
+
+## Stage 3452 — Verify Promise job interruption does not truncate the active job batch
+
+- [ ] Add a regression where a Promise job requests Runtime interruption and queues an async completion.
+- [ ] Assert the detached Promise batch completes in FIFO order and the async phase runs afterward.
+- [ ] Assert the next JavaScript turn receives the original interruption and a subsequent turn succeeds.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Stage 3451 covers interruption requested by an async completion. This stage covers the complementary Promise-job phase, including work queued across the phase boundary. No CI result is used.
+
+**Acceptance:** An interruption requested by a Promise job does not truncate the detached Promise batch or lose async work enqueued during it; it is surfaced at the next JavaScript turn and the Runtime remains reusable.
