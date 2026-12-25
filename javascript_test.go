@@ -4446,6 +4446,7 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 			globalThis.errorTargetIsWindow = event.target === window;
 			event.preventDefault();
 		});
+		window.addEventListener("error", () => { throw new Error("error listener failure") });
 		queueMicrotask(() => { throw new Error("global microtask failure") });
 		queueMicrotask(() => { globalThis.followingMicrotaskRan = true });
 	`); err != nil { t.Fatalf("schedule microtasks: %v", err) }
@@ -4461,6 +4462,9 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 	if got := runtime.Get("errorType").String(); got != "error" { t.Fatalf("error event type = %q, want error", got) }
 	if got := runtime.Get("errorMessage").String(); !strings.Contains(got, "global microtask failure") { t.Fatalf("error message = %q", got) }
 	if len(loop.pendingScriptErrors) != 0 { t.Fatalf("pending script errors = %d, want 0", len(loop.pendingScriptErrors)) }
+	if len(loop.reportedErrors) != 1 || !strings.Contains(loop.reportedErrors[0].Error(), "error listener failure") {
+		t.Fatalf("error-listener diagnostics = %v, want one isolated listener exception", loop.reportedErrors)
+	}
 }
 
 // Stage 3589: window.onerror returning true suppresses the ErrorEvent default
