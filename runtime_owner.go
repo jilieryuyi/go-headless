@@ -652,6 +652,7 @@ func pageRuntimeOwnerCloseCaller() string {
 		frame, more := frames.Next()
 		name := frame.Function
 		if name != "" &&
+			name != "runtime.Callers" &&
 			!strings.HasSuffix(name, ".pageRuntimeOwnerCloseCaller") &&
 			!strings.HasSuffix(name, ".(*pageRuntimeOwner).requestClose") &&
 			!strings.HasSuffix(name, ".(*pageRuntimeOwner).close") {
