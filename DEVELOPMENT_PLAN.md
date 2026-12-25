@@ -24770,10 +24770,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Keep cleanup on the Runtime owner thread, consistent with the EventLoop close contract.
 - [ ] Run the queueMicrotask/EventLoop shutdown tests repeatedly (50 iterations).
 - [ ] Run the focused queueMicrotask and Promise rejection tests with the race detector.
-- [ ] Run `go test ./... -json -timeout=300s` locally after callback cleanup.
+- [x] Run `go test ./... -json -timeout=300s` locally after callback cleanup; the user reports that the complete suite passes on the updated checkout. This is user-provided validation, not an independently executed run in this GitHub editing session. CI results are excluded.
 
-**Status:** CALLBACK CLEANUP COMMITTED — LOCAL VALIDATION PENDING
+**Status:** CALLBACK CLEANUP IMPLEMENTED — FULL SUITE PASS REPORTED; STRESS/RACE VALIDATION PENDING
 
-**Progress:** 85%. Inspection of the EventLoop installation/close lifecycle found that installation registers three Runtime callbacks which capture the EventLoop: the per-job completion hook, asynchronous job notifier, and Promise rejection tracker. The close path previously cleared only the per-job hook. It now clears all three before dropping the Runtime reference, preventing a longer-lived Runtime from retaining the retired EventLoop through notifier/tracker closures. Stage 3597's full-suite pass is recorded from the user's report; the callback-cleanup follow-up has not yet been tested locally. CI results are excluded.
+**Progress:** 90%. Inspection of the EventLoop installation/close lifecycle found that installation registers three Runtime callbacks which capture the EventLoop: the per-job completion hook, asynchronous job notifier, and Promise rejection tracker. The close path now clears all three before dropping the Runtime reference, preventing a longer-lived Runtime from retaining the retired EventLoop through notifier/tracker closures. The user reports that the complete local Go test suite passes after this callback cleanup. This is user-provided validation, not an independently executed run in this GitHub editing session. Focused repetition and race-detector validation remain outstanding. CI results are excluded.
 
 **Acceptance:** After EventLoop shutdown, the Runtime no longer retains any of the EventLoop callbacks installed by `installBrowserEventLoopBindings`.
