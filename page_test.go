@@ -32615,3 +32615,75 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	}
 	assertDecodeFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
 }
+
+
+// TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted verifies that a
+// fetched image response with a non-success HTTP status remains in the
+// committed resource snapshot and publishes a status-specific resource error.
+func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/page-error", "/child-error":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="/unavailable-image.png"><p>document</p></body></html>`)
+		case "/unavailable-image.png":
+			w.Header().Set("Content-Type", "image/png")
+			http.Error(w, "image temporarily unavailable", http.StatusServiceUnavailable)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent navigation: %v", err)
+	}
+
+	assertStatusFailure := func(name, documentPath string, resources []*ResourceResponse, resourceErrors []error) {
+		t.Helper()
+		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+			t.Fatalf("%s resource errors = %v, want one HTTP status error", name, resourceErrors)
+		}
+		if !strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 503") ||
+			!strings.Contains(resourceErrors[0].Error(), "/unavailable-image.png") {
+			t.Fatalf("%s resource error = %v, want HTTP 503 for /unavailable-image.png", name, resourceErrors[0])
+		}
+		resourcePaths := make(map[string]bool, len(resources))
+		for _, resource := range resources {
+			if resource == nil || resource.Request.URL == nil {
+				t.Fatalf("%s contains an incomplete resource response: %#v", name, resource)
+			}
+			resourcePaths[resource.Request.URL.Path] = true
+		}
+		if len(resources) != 2 || !resourcePaths[documentPath] || !resourcePaths["/unavailable-image.png"] {
+			t.Fatalf("%s resources = %#v, want Document and HTTP error image response", name, resources)
+		}
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/page-error"); err != nil {
+		t.Fatalf("Page navigation with HTTP error image response: %v", err)
+	}
+	assertStatusFailure("Page", "/page-error", page.Resources(), page.ResourceErrors())
+
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child-error"); err != nil {
+		t.Fatalf("child Frame navigation with HTTP error image response: %v", err)
+	}
+	assertStatusFailure("child Frame", "/child-error", child.Resources(), child.ResourceErrors())
+}
