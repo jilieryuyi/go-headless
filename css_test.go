@@ -216,42 +216,50 @@ func TestCSSNestedMediaAndSupportsConditionsIntersect(t *testing.T) {
 
 func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
-		"#target { color: black; }" +
+		"#nested-target, #target { color: black; }" +
 		"@media (min-width: 600px) {" +
-		" @supports (display: grid) { #target { color: red; --first-conditional: yes; } }" +
-		" #target { color: green; --second-conditional: yes; }" +
+		" @supports (display: grid) {" +
+		"  #nested-target, #target { color: red; --first-conditional: yes; }" +
+		" }" +
+		" #nested-target, #target { color: green; --second-conditional: yes; }" +
 		"}" +
 		"#target { color: blue; --after-conditional: yes; }" +
-		"</style></head><body><div id='target'>target</div></body></html>"))
+		"</style></head><body><div id='nested-target'>nested</div><div id='target'>target</div></body></html>"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	nestedTarget := findCSSMatch(doc.root, "#nested-target")
 	target := findCSSMatch(doc.root, "#target")
-	if target == nil {
-		t.Fatal("target element was not parsed")
+	if nestedTarget == nil || target == nil {
+		t.Fatal("target elements were not parsed")
 	}
 
 	for _, tt := range []struct {
-		name          string
-		width         int
-		wantColor     string
-		wantFirst     bool
-		wantSecond    bool
+		name              string
+		width             int
+		wantNestedColor   string
+		wantTargetColor   string
+		wantConditional   bool
 	}{
-		{name: "media condition inactive", width: 500, wantColor: "blue"},
-		{name: "conditional rules retain order", width: 800, wantColor: "blue", wantFirst: true, wantSecond: true},
+		{name: "media condition inactive", width: 500, wantNestedColor: "black", wantTargetColor: "blue"},
+		{name: "nested and following top-level rules retain order", width: 800, wantNestedColor: "green", wantTargetColor: "blue", wantConditional: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, 800))
-			if got := style["color"]; got != tt.wantColor {
-				t.Errorf("computed color = %q, want %q", got, tt.wantColor)
+			rules := collectCSSRules(doc, tt.width, 800)
+			nestedStyle := computeNodeStyle(nestedTarget, rules)
+			targetStyle := computeNodeStyle(target, rules)
+			if got := nestedStyle["color"]; got != tt.wantNestedColor {
+				t.Errorf("nested computed color = %q, want %q", got, tt.wantNestedColor)
+			}
+			if got := targetStyle["color"]; got != tt.wantTargetColor {
+				t.Errorf("top-level computed color = %q, want %q", got, tt.wantTargetColor)
 			}
 			for property, want := range map[string]bool{
-				"--first-conditional": tt.wantFirst,
-				"--second-conditional": tt.wantSecond,
+				"--first-conditional": tt.wantConditional,
+				"--second-conditional": tt.wantConditional,
 				"--after-conditional": true,
 			} {
-				if got := style[property] == "yes"; got != want {
+				if got := targetStyle[property] == "yes"; got != want {
 					t.Errorf("%s present = %v, want %v", property, got, want)
 				}
 			}
