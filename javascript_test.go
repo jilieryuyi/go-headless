@@ -2025,7 +2025,7 @@ func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 		err := loop.performMicrotaskCheckpoint(ctx)
-		if !errors.Is(err, context.Canceled) {
+		if err != context.Canceled {
 			t.Fatalf("checkpoint error = %v, want context.Canceled", err)
 		}
 		if runtimeJobs != 0 || microtasks != 0 {
@@ -2057,7 +2057,7 @@ func TestBrowserEventLoopMicrotaskCheckpointHonorsContextCancellation(t *testing
 		}
 
 		err := loop.performMicrotaskCheckpoint(ctx)
-		if !errors.Is(err, context.Canceled) {
+		if err != context.Canceled {
 			t.Fatalf("checkpoint error = %v, want context.Canceled", err)
 		}
 		if firstCalls != 1 || secondCalls != 0 {
