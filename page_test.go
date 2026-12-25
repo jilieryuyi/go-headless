@@ -9251,10 +9251,14 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	if !bytes.Equal(snapshot.Body, expectedChildBody) {
 		t.Fatalf("fetcher mutation changed Frame.Resources Body: got=%q want=%q gotBytes=%x wantBytes=%x", snapshot.Body, expectedChildBody, snapshot.Body, expectedChildBody)
 	}
-	if snapshot.Response.Header.Get("X-Http") != "original" ||
-		snapshot.Response.Request.URL.String() != expectedChildURL ||
-		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
-		t.Fatalf("mutating fetcher-owned HTTP response changed committed Frame response metadata: header=%#v requestURL=%v requestHeader=%#v", snapshot.Response.Header, snapshot.Response.Request.URL, snapshot.Response.Request.Header)
+	if got := snapshot.Response.Header.Get("X-Http"); got != "original" {
+		t.Fatalf("fetcher mutation changed committed Frame HTTP Header: got=%q want=%q full=%#v", got, "original", snapshot.Response.Header)
+	}
+	if got := snapshot.Response.Request.URL.String(); got != expectedChildURL {
+		t.Fatalf("fetcher mutation changed committed Frame HTTP Request URL: got=%q want=%q", got, expectedChildURL)
+	}
+	if got := snapshot.Response.Request.Header.Get("X-Response-Request"); got != "original" {
+		t.Fatalf("fetcher mutation changed committed Frame HTTP Request Header: got=%q want=%q full=%#v", got, "original", snapshot.Response.Request.Header)
 	}
 	if title := child.Document().Title(); title != "child snapshot" {
 		t.Fatalf("committed child document title = %q, want child snapshot", title)
