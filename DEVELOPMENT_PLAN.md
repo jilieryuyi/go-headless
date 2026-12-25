@@ -20070,12 +20070,13 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3257 — Preserve committed child-Frame snapshots after detachment
 
 - [x] Extend the existing child-frame resource-error integration regression in `page_pipeline_test.go`; do not create a new test file.
+- [x] Explicitly call `child.Navigate` before asserting child-document image errors; frame-tree synchronization creates a Frame handle but does not itself perform the independent child navigation.
 - [x] Remove the owning iframe through the Page runtime and assert the retained child Frame reports detached.
 - [x] Assert detachment preserves the last committed child Document and resource-error cause snapshot.
-- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the detachment assertions; record the actual local result. Ignore CI.
+- [ ] Run the focused child-frame lifecycle regression and `go test ./... -json -timeout=300s` against the corrected fixture; record the actual local result. Ignore CI.
 
-**Status:** IN_PROGRESS (75%). The detachment assertions are committed in `page_pipeline_test.go` as an extension of `TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity`. The user-confirmed full-suite result applies to the prior child-frame identity version; the new detachment assertions still require local execution.
+**Status:** IN_PROGRESS (80%). The user reported a failure in the initial fixture: the child Frame existed but its resource-error snapshot was empty because the test had not independently navigated that Frame. The fixture now explicitly navigates the child to `/child` before checking its image-fetch error. Detachment assertions remain in place. The corrected test is committed as `77bcdb2`; it still requires local execution.
 
-**Commit:** `ccbc9e4` (child Frame committed diagnostics after detach regression).
+**Commits:** `ccbc9e4` (detached snapshot assertions), `77bcdb2` (explicit child navigation fixture correction).
 
-**Acceptance:** A detached child Frame remains a stable handle to its last committed Document and resource-error snapshot; detachment must not erase committed diagnostic state.
+**Acceptance:** A detached child Frame remains a stable handle to its last committed Document and resource-error snapshot; the regression must first perform the child's independent navigation and then prove detachment does not erase committed diagnostic state.
