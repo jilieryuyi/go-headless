@@ -22531,11 +22531,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3452 — Verify Promise job interruption does not truncate the active job batch
 
-- [ ] Add a regression where a Promise job requests Runtime interruption and queues an async completion.
-- [ ] Assert the detached Promise batch completes in FIFO order and the async phase runs afterward.
-- [ ] Assert the next JavaScript turn receives the original interruption and a subsequent turn succeeds.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Add a regression where a Promise job requests Runtime interruption and queues an async completion.
+- [x] Assert the detached Promise batch completes in FIFO order and the async phase runs afterward.
+- [x] Assert the next JavaScript turn receives the original interruption and a subsequent turn succeeds.
+- [x] Run the focused regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 0%. Stage 3451 covers interruption requested by an async completion. This stage covers the complementary Promise-job phase, including work queued across the phase boundary. No CI result is used.
+**Progress:** 100%. Commit c711b2b adds TestRuntimeInterruptRequestedByPromiseJobAppliesAfterBatchAndAsyncPhase. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** An interruption requested by a Promise job does not truncate the detached Promise batch or lose async work enqueued during it; it is surfaced at the next JavaScript turn and the Runtime remains reusable.
+\n## Stage 3453 — Preserve reentrant Promise work when a Promise job requests interruption\n\n- [ ] Add a regression where an interrupting Promise job enqueues both an async completion and a reentrant Promise job.\n- [ ] Assert the detached Promise batch finishes before the async phase, followed by the reentrant Promise phase.\n- [ ] Assert the next JavaScript turn receives the interruption and the Runtime remains reusable afterward.\n- [ ] Run the focused regression and full local Go test suite.\n\n**Progress:** 0%. Stage 3452 covers an interruption request and an async completion enqueued by a Promise job. This stage extends that boundary to Promise work reentrantly queued during the detached batch. No CI result is used.\n\n**Acceptance:** An interrupt requested inside a Promise job does not lose or reorder reentrant Promise work or async completions, and the interruption is delivered at the next JavaScript turn.\n
