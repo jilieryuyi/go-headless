@@ -21161,10 +21161,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3338 — Preserve fallback suppression when unhandledrejection is canceled
 
-- [ ] Add a regression in the existing JavaScript/event-loop test module where dispatch reports the `unhandledrejection` event as canceled.
-- [ ] Verify the host fallback reporter is not called, while the Promise remains in the reported/unhandled lifecycle state until a later handled transition.
+- [x] Add a regression in the existing JavaScript/event-loop test module where dispatch reports the `unhandledrejection` event as canceled.
+- [x] Verify the host fallback reporter is not called, while the Promise remains in the reported/unhandled lifecycle state until a later handled transition.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. The rejection flush uses the dispatch callback's cancellation result to decide whether to invoke the host fallback reporter. Explicitly pin this contract so cancellation does not accidentally discard lifecycle tracking or trigger duplicate reporting. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commits `ed2d580` and `ec46bd2` add `TestBrowserEventLoopCanceledUnhandledRejectionKeepsLifecycleState` to the existing `javascript_test.go`. The regression checks that a canceled dispatch suppresses host fallback reporting, retains the reported Promise/reason, and still queues a later handled transition. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** A canceled `unhandledrejection` dispatch suppresses the host fallback reporter but retains the reported Promise record needed to process a subsequent `rejectionhandled` transition.
