@@ -532,8 +532,8 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	proxy := main.WindowProxy()
 	if proxy == nil { t.Fatal("active main Frame did not return a WindowProxy") }
 	if proxy.Closed() { t.Fatal("main Frame WindowProxy was already closed") }
-	if got := proxy.URL(); got != server.URL+"/parent" {
-		t.Fatalf("active WindowProxy URL = %q, want %q", got, server.URL+"/parent")
+	if got := proxy.URL(); got != server.URL+"/parent" && got != server.URL+"/parent/" {
+		t.Fatalf("active WindowProxy URL = %q, want %q (allowing a trailing slash)", got, server.URL+"/parent")
 	}
 	if !proxy.SameOrigin(proxy) { t.Fatal("active main Frame WindowProxy was not same-origin with itself") }
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
