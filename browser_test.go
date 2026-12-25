@@ -1,0 +1,105 @@
+package goheadless
+
+import (
+	"sync"
+	"testing"
+	"time"
+)
+
+// TestBrowserContextPageConcurrentCloseConverges exercises the shared shutdown
+// boundary when callers close the same Page, BrowserContext, and Browser at
+// the same time. Every Close call must return only after the corresponding
+// lifecycle has reached its terminal state.
+func TestBrowserContextPageConcurrentCloseConverges(t *testing.T) {
+	const iterations = 25
+	for iteration := 0; iteration < iterations; iteration++ {
+		browser, err := New()
+		if err != nil {
+			t.Fatalf("iteration %d: New: %v", iteration, err)
+		}
+		browserContext, err := browser.NewContext()
+		if err != nil {
+			t.Fatalf("iteration %d: NewContext: %v", iteration, err)
+		}
+		page, err := browserContext.NewPage()
+		if err != nil {
+			t.Fatalf("iteration %d: NewPage: %v", iteration, err)
+		}
+
+		start := make(chan struct{})
+		errs := make(chan error, 6)
+		var callers sync.WaitGroup
+		for _, closeFn := range []func() error{
+			page.Close, page.Close,
+			browserContext.Close, browserContext.Close,
+			browser.Close, browser.Close,
+		} {
+			callers.Add(1)
+			go func(closeFn func() error) {
+				defer callers.Done()
+				<-start
+				errs <- closeFn()
+			}(closeFn)
+		}
+		close(start)
+
+		finished := make(chan struct{})
+		go func() {
+			callers.Wait()
+			close(finished)
+		}()
+		select {
+		case <-finished:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("iteration %d: concurrent Close calls did not converge", iteration)
+		}
+		close(errs)
+		for err := range errs {
+			if err != nil {
+				t.Fatalf("iteration %d: concurrent Close: %v", iteration, err)
+			}
+		}
+
+		page.navigation.mu.Lock()
+		pageClosed := page.closed
+		pageDone := page.closeDone
+		page.navigation.mu.Unlock()
+		if !pageClosed || pageDone == nil {
+			t.Fatalf("iteration %d: Page did not publish closed state", iteration)
+		}
+		select {
+		case <-pageDone:
+		default:
+			t.Fatalf("iteration %d: Page close completion was not published", iteration)
+		}
+
+		browserContext.mu.Lock()
+		contextClosed := browserContext.closed
+		contextDone := browserContext.closeDone
+		contextPages := len(browserContext.pages)
+		browserContext.mu.Unlock()
+		if !contextClosed || contextDone == nil || contextPages != 0 {
+			t.Fatalf("iteration %d: invalid Context terminal state: closed=%v done=%v pages=%d", iteration, contextClosed, contextDone != nil, contextPages)
+		}
+		select {
+		case <-contextDone:
+		default:
+			t.Fatalf("iteration %d: Context close completion was not published", iteration)
+		}
+
+		browser.mu.Lock()
+		browserClosed := browser.closed
+		browserDone := browser.closeDone
+		browserPages := len(browser.pages)
+		browserContexts := len(browser.contexts)
+		browser.mu.Unlock()
+		if !browserClosed || browserDone == nil || browserPages != 0 || browserContexts != 0 {
+			t.Fatalf("iteration %d: invalid Browser terminal state: closed=%v done=%v pages=%d contexts=%d", iteration, browserClosed, browserDone != nil, browserPages, browserContexts)
+		}
+		select {
+		case <-browserDone:
+		default:
+			t.Fatalf("iteration %d: Browser close completion was not published", iteration)
+		}
+	}
+}
