@@ -946,9 +946,10 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		t.Fatalf("remove reinserted iframe element: %v", err)
 	}
 	previousFrame := reinserted[0]
-	if !previousFrame.IsDetached() {
-		t.Fatal("removed iframe Frame remained attached before repeated reinsertion")
+	if !previousFrame.IsDetached() || !reinsertedProxy.Closed() || previousFrame.WindowProxy() != nil {
+		t.Fatal("removed iframe Frame retained its Go WindowProxy before repeated reinsertion")
 	}
+	previousProxy := reinsertedProxy
 
 	for generation := 0; generation < 3; generation++ {
 		if _, err := page.Eval(context.Background(), `document.body.appendChild(savedFrameElement); true`); err != nil {
@@ -980,6 +981,10 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		if currentFrame == previousFrame || currentFrame.IsDetached() || currentFrame.Parent() != page.MainFrame() {
 			t.Fatalf("Frame generation %d reused or detached the previous Frame handle", generation+1)
 		}
+		currentFrameProxy := currentFrame.WindowProxy()
+		if currentFrameProxy == nil || currentFrameProxy == previousProxy || currentFrameProxy.Closed() {
+			t.Fatalf("Frame generation %d did not receive a fresh live Go WindowProxy", generation+1)
+		}
 		if currentFrame.Element() != retiredFrame.Element() {
 			t.Fatalf("Frame generation %d did not retain the original canonical owner Element wrapper", generation+1)
 		}
@@ -997,14 +1002,14 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		if !currentFrame.IsDetached() || currentFrame.Parent() != nil {
 			t.Fatalf("Frame generation %d remained attached after owner removal", generation+1)
 		}
-		currentProxy := currentFrame.WindowProxy()
-		if currentProxy != nil || !reinsertedProxy.Closed() {
-			t.Fatalf("Frame generation %d retained or recreated a live Go WindowProxy after removal", generation+1)
+		if currentFrame.WindowProxy() != nil || !currentFrameProxy.Closed() {
+			t.Fatalf("Frame generation %d retained or recreated its Go WindowProxy after removal", generation+1)
 		}
 		if children := page.MainFrame().Children(); len(children) != 0 {
 			t.Fatalf("Frame tree after generation %d removal has %d children, want 0", generation+1, len(children))
 		}
 		previousFrame = currentFrame
+		previousProxy = currentFrameProxy
 	}
 }
 
