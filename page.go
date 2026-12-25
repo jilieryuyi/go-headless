@@ -1630,7 +1630,7 @@ func executeChildFrameParserScripts(
 			var sourceURL string
 			source, sourceURL, err = commitFetchedScriptResourceWithHost(execCtx, fetched, candidate,
 				func(request *http.Request, response *http.Response, body []byte) {
-					if !completed.observed { page.notifyFrameRequest(request, response, body, frame, sequence) }
+					page.notifyFrameRequest(request, response, body, frame, sequence)
 				},
 				func(_ *url.URL, cause error) error {
 					return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
