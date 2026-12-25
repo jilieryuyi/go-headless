@@ -3,11 +3,11 @@ package goheadless
 import (
 	"bytes"
 	"context"
-	"encoding/asn1"
+	"crypto/rsa"
 	"crypto/tls"
 	"crypto/x509"
-	"crypto/rsa"
 	"crypto/x509/pkix"
+	"encoding/asn1"
 	"errors"
 	"fmt"
 	"image"
