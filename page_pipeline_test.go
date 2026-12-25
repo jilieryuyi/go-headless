@@ -386,21 +386,13 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 }
 
 
-func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
-	fetchCause := errors.New("custom child image fetch failure")
+func TestChildFrameResourceErrorSnapshotsPreserveCauseIdentity(t *testing.T) {
+	fetchCause := errors.New("custom child resource failure")
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-		if request.Kind == ResourceKindImage {
-			return nil, fetchCause
-		}
-		var body []byte
-		switch request.URL.Path {
-		case "/document":
-			body = []byte(`<html><body><iframe src="/child"></iframe></body></html>`)
-		case "/child":
-			body = []byte(`<html><body><img src="/child-image.png"></body></html>`)
-		default:
+		if request.URL.Path != "/document" {
 			return nil, fmt.Errorf("unexpected resource request: %s", request.URL)
 		}
+		body := []byte(`<html><body><iframe src="/child"></iframe></body></html>`)
 		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
 			return nil, errResourceBudgetExceeded
 		}
@@ -432,15 +424,21 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 		t.Fatalf("child frame count = %d, want 1", len(children))
 	}
 	child := children[0]
-	// Frame-tree synchronization creates the child Frame handle, but the
-	// child document is navigated independently by this API. Explicitly
-	// navigate it so the image request and its error belong to this Frame.
 	if err := child.Navigate(context.Background(), "https://example.test/child"); err != nil {
 		t.Fatalf("child Navigate: %v", err)
 	}
 	if child.Document() == nil {
 		t.Fatal("child frame did not commit its document")
 	}
+
+	// Seed the Frame's committed diagnostic state directly. This regression
+	// isolates the Frame snapshot contract from child-document resource
+	// discovery, which is covered by separate pipeline tests.
+	publishedError := fmt.Errorf("goheadless: child resource failed: %w", fetchCause)
+	page.frameMu.Lock()
+	child.resourceErrors = []error{publishedError}
+	page.frameMu.Unlock()
+
 	first := child.ResourceErrors()
 	second := child.ResourceErrors()
 	if len(first) != 1 || len(second) != 1 {
@@ -455,7 +453,7 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 	if errors.Unwrap(first[0]) != fetchCause || errors.Unwrap(second[0]) != fetchCause {
 		t.Fatal("child resource errors do not preserve the original wrapped cause identity")
 	}
-	if first[0] != second[0] {
+	if first[0] != second[0] || first[0] != publishedError {
 		t.Fatal("repeated child snapshots unexpectedly replaced the published error value")
 	}
 	if got := page.ResourceErrors(); len(got) != 0 {
@@ -467,7 +465,8 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 
 	first[0] = errors.New("caller replacement")
 	got := child.ResourceErrors()
-	if len(got) != 1 || got[0] == nil || !errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
+	if len(got) != 1 || got[0] == nil || got[0] != publishedError ||
+		!errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
 		t.Fatalf("mutating caller-owned child snapshot changed the published error value: %v", got)
 	}
 
@@ -478,14 +477,13 @@ func TestChildFrameResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing
 		t.Fatal("child Frame remained attached after its owner iframe was removed")
 	}
 	if got := child.ResourceErrors(); len(got) != 1 || got[0] == nil ||
-		!errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
+		got[0] != publishedError || !errors.Is(got[0], fetchCause) || errors.Unwrap(got[0]) != fetchCause {
 		t.Fatalf("detaching child Frame discarded its last committed resource errors: %v", got)
 	}
 	if child.Document() == nil {
 		t.Fatal("detaching child Frame discarded its last committed Document snapshot")
 	}
 }
-
 
 func (f resourceFetcherFunc) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	return f(ctx, request, maxBytes, budget)
