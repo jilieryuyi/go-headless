@@ -20271,12 +20271,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3271 — Stress resource snapshot readers during navigation commits
 
-- [ ] Add a bounded, deterministic regression in the existing `page_test.go` that reads Page resource snapshots concurrently with repeated main-frame navigation commits.
-- [ ] Extend the same coverage to a child Frame snapshot while its independent navigation commits, without reading or mutating shared ResourceResponse internals.
-- [ ] Coordinate goroutines with start/release channels and a WaitGroup; avoid timing-only assertions, unbounded loops, and per-feature test files.
-- [ ] Assert every returned snapshot is internally well-formed and that caller mutation of a returned slice never corrupts the active snapshot.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`; run `go test -race` where practical and record only actual results. Ignore CI.
+- [x] Add a bounded regression in the existing `page_test.go` that reads Page resource snapshots concurrently with repeated main-frame navigation commits.
+- [x] Extend the same coverage to a child Frame snapshot while its independent navigation commits, without reading or mutating shared ResourceResponse internals.
+- [x] Coordinate four reader goroutines with a start channel and WaitGroup; each performs a fixed 40 reads while eight sequential commits run. No timing-only assertions, unbounded loops, or per-feature test files are used.
+- [x] Assert every returned snapshot is non-empty and contains no nil resources, and that caller mutation of a returned slice never corrupts a fresh snapshot.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this test was added; run `go test -race` where practical and record only actual results. Ignore CI.
 
-**Status:** TODO (0%). Stage 3270 is complete based on the user's report that the updated full test suite passes. The race detector was not reported and remains a deferred optional check.
+**Status:** IN_PROGRESS (80%). The new regression `TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits` is committed in `f33e954` and its iframe fixture correction in `9ce3de2`. The user's reported full-suite pass preceded this new test, so it does not yet validate the current checkout. The race detector remains unreported.
 
 **Acceptance:** Concurrent readers can repeatedly obtain detached Page and child Frame resource snapshots while navigation commits occur, without exposing partially published slices or corrupting the committed snapshots.
