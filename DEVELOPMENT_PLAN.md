@@ -19165,8 +19165,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit collection fields copied by the synthetic-certificate fallback for accidental nil/empty normalization.
 - [x] Preserve non-nil empty values for distinguished-name string collections, extended key usages, IP subject alternative names, and URI collections.
 - [x] Add `TestCloneCertificateSnapshotPreservesEmptyCollections` beside the existing certificate snapshot tests in `page_pipeline_test.go`.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). The fallback previously used `append([]T(nil), source...)` for several fields, collapsing non-nil empty slices to nil. The clone now reuses the nil-preserving string helper and explicitly allocates non-nil empty slices for the other affected collections. Production change: `4af6e63`; regression and formatting: `ee8bad7`, `d798890`. Local validation of these latest changes is pending; CI is ignored.
+**Status:** COMPLETED (100%). The fallback now preserves nil versus non-nil empty state for distinguished-name strings, extended key usages, IP SANs, and URI collections. Regression: `TestCloneCertificateSnapshotPreservesEmptyCollections` in `page_pipeline_test.go`. Production, test, and plan changes: `4af6e63`, `ee8bad7`, `a6f5842`. The user reports successful full local validation.
 
 **Acceptance:** Synthetic certificate snapshots preserve nil and non-nil empty collection states consistently for the audited fields, while non-empty collections remain detached.
+
+
+## Stage 3183 — Preserve nil-versus-empty semantics in synthetic certificate byte collections
+
+- [x] Audit raw DER buffers, signature and key identifiers, and extension payload bytes for nil/empty normalization.
+- [x] Add a shared byte-slice clone helper that preserves nil and non-nil empty values.
+- [x] Apply the helper to raw certificate fields and extension/extra-extension values.
+- [x] Add `TestCloneCertificateSnapshotPreservesEmptyByteCollections` in the existing `page_pipeline_test.go`.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (80%). Production change: `68f8561`; regression: `a719cb3`. The fallback previously collapsed empty byte slices to nil for raw DER fields, signatures, key identifiers, and extension values. `cloneCertificateBytes` now preserves nil-versus-empty semantics while detaching non-empty buffers. The test covers all affected fields and empty extension OIDs. Local validation is pending; CI is ignored.
+
+**Acceptance:** All audited certificate byte collections preserve nil versus non-nil empty state and detach non-empty source buffers; extension OIDs retain the same nil/empty distinction.
