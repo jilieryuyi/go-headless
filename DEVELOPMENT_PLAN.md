@@ -8281,6 +8281,8 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. The production startup guard and two deterministic regressions are committed, and the user confirms the complete local Go test suite passes. Focused repeated validation remains unconfirmed.
 
 
+- [x] Remove the superseded `TestStartAsyncScriptResourceFetchesRechecksOwnerBeforeStartingWorkerFetch`: it expected startup to succeed before worker-level owner rejection, but the stricter post-capability-check owner preflight now correctly rejects startup immediately. The dedicated owner-shutdown-during-capability-check regression covers this contract.
+
 ## Stage 3032 — Avoid resource-batch worker startup after capability-check cancellation (2026-12-25)
 
 - [x] Trace the shared `fetchResourceBatch` path and confirm workers already check the caller context before invoking the fetcher.
