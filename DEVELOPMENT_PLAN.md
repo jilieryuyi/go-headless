@@ -23121,10 +23121,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Start two concurrent Close callers and assert both remain blocked while the in-flight discard callback is held.
 - [x] Queue a later completion and verify shutdown drains it after the in-flight discard callback panics.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`. The in-flight apply callback now panics after explicit Close is published; its discard callback blocks and then panics; a later queued completion must still be discarded; and two concurrent Close callers must not return until the in-flight discard and subsequent queue drain complete. This covers the boundary between the in-flight completion error path and deferred shutdown queue drain. Test change committed to `main` as `bad1e0f`. The latest test change has not yet been run locally; no CI result is used.
+**Progress:** 90%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`. The in-flight apply callback now panics after explicit Close is published; its discard callback blocks and then panics; a later queued completion must still be discarded; and two concurrent Close callers must not return until the in-flight discard and subsequent queue drain complete. This covers the boundary between the in-flight completion error path and deferred shutdown queue drain. Test change committed to `main` as `bad1e0f`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
-**Acceptance:** In-flight apply panic is delivered to its discard callback exactly once; a discard panic is contained without skipping later queued completions; all concurrent Close callers wait for the entire drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** In-flight apply panic is delivered to its discard callback exactly once; a discard panic is contained without skipping later queued completions; all concurrent Close callers wait for the entire drain; the focused regression is stable under 100 repetitions and the full local Go suite passes. CI results are excluded.
