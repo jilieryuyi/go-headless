@@ -2652,7 +2652,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		return errors.New("goheadless: context must not be nil")
 	}
 
-	parsed, err := url.ParseRequestURI(rawURL)
+	parsed, err := url.Parse(rawURL)
 	if err != nil {
 		return fmt.Errorf("goheadless: invalid navigation URL: %w", err)
 	}
