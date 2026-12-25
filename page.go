@@ -971,7 +971,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: frame navigation context canceled: %w", err)
 	}
 	page.frameMu.Lock()
-	attached := !f.detached && page.containsFrameLocked(page.mainFrame, f)
+	attached := !f.detached &&
+		page.containsFrameLocked(page.mainFrame, f) &&
+		page.frameOwnerChainActiveLocked(f)
 	page.frameMu.Unlock()
 	if !attached {
 		page.navigation.mu.Unlock()
