@@ -214,6 +214,72 @@ func TestFetchResourceIsolatesMutableRequestMetadata(t *testing.T) {
 	}
 }
 
+func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/request")
+	if err != nil { t.Fatal(err) }
+	finalURL, err := url.Parse("https://example.test/final")
+	if err != nil { t.Fatal(err) }
+	responseURL, err := url.Parse("https://example.test/response-request")
+	if err != nil { t.Fatal(err) }
+	responseRequest := &http.Request{
+		Method: http.MethodPost,
+		URL: responseURL,
+		Header: http.Header{"X-Request": []string{"original"}},
+	}
+	body := []byte("original body")
+	response := &ResourceResponse{
+		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Input": []string{"original"}}},
+		FinalURL: finalURL,
+		StatusCode: http.StatusOK,
+		Header: http.Header{"X-Response": []string{"original"}},
+		Body: body,
+		Response: &http.Response{
+			StatusCode: http.StatusOK,
+			Header: http.Header{"X-HTTP": []string{"original"}},
+			Trailer: http.Header{"X-Trailer": []string{"original"}},
+			TransferEncoding: []string{"chunked"},
+			Request: responseRequest,
+			Body: io.NopCloser(bytes.NewReader(body)),
+		},
+	}
+	fetcher := resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+		return response, nil
+	})
+	got, err := fetchResource(context.Background(), fetcher, ResourceRequest{}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatalf("fetchResource: %v", err) }
+	if got == response || got.Response == response.Response {
+		t.Fatal("fetchResource retained fetcher-owned response pointers")
+	}
+	if got.FinalURL == response.FinalURL || got.Header == nil || got.Header.Get("X-Response") != "original" {
+		t.Fatal("top-level response URL/header were not snapshotted")
+	}
+	if &got.Body[0] == &response.Body[0] {
+		t.Fatal("response body bytes are still shared with fetcher")
+	}
+	response.FinalURL.Path = "/mutated"
+	response.Header.Set("X-Response", "mutated")
+	response.Body[0] = 'X'
+	response.Response.Header.Set("X-HTTP", "mutated")
+	response.Response.Trailer.Set("X-Trailer", "mutated")
+	response.Response.TransferEncoding[0] = "mutated"
+	response.Response.Request.URL.Path = "/mutated"
+	response.Response.Request.Header.Set("X-Request", "mutated")
+	if got.FinalURL.String() != "https://example.test/final" || got.Header.Get("X-Response") != "original" || string(got.Body) != "original body" {
+		t.Fatal("fetcher mutation changed the retained ResourceResponse snapshot")
+	}
+	if got.Response.Header.Get("X-HTTP") != "original" || got.Response.Trailer.Get("X-Trailer") != "original" || got.Response.TransferEncoding[0] != "chunked" {
+		t.Fatal("fetcher mutation changed retained HTTP response metadata")
+	}
+	if got.Response.Request.URL.String() != "https://example.test/response-request" || got.Response.Request.Header.Get("X-Request") != "original" {
+		t.Fatal("fetcher mutation changed retained response request metadata")
+	}
+	copiedBody, err := io.ReadAll(got.Response.Body)
+	if err != nil { t.Fatalf("read copied response body: %v", err) }
+	if string(copiedBody) != "original body" {
+		t.Fatalf("copied response body = %q, want original body", copiedBody)
+	}
+}
+
 func TestCloneRequestSnapshotUsesGetBodyForIndependentReader(t *testing.T) {
 	const payload = "replayable request payload"
 	request := &http.Request{
