@@ -21150,6 +21150,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 	descendantStarted := make(chan struct{})
 	releaseDescendant := make(chan struct{})
 	externalScriptRequested := make(chan struct{})
+	releaseExternalScript := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -21161,6 +21162,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
 			close(externalScriptRequested)
+			<-releaseExternalScript
 			_, _ = io.WriteString(w, `throw new Error("ancestor external script failure")`)
 		case "/descendant-candidate":
 			close(descendantStarted)
@@ -21229,6 +21231,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 		t.Fatal("descendant did not retain a committed Document and Runtime")
 	}
 	ownerDone := session.owner.done
+	close(releaseExternalScript)
 
 	select {
 	case err := <-ancestorResult:
