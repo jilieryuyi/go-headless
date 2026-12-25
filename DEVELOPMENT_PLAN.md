@@ -21827,8 +21827,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Strengthen the Stage 3391 regression in the existing `javascript_test.go` file by queueing the Runtime notification before either waiter starts.
 - [x] Start both the already-canceled waiter and active peer with the wake signal already pending, making both select alternatives available to the canceled waiter.
 - [x] Keep bounded startup and result waits across all 128 iterations.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the strengthened regression.
+
+**Progress:** 100%. Commit `eb3067c` makes the canceled-context and pending-wake cases simultaneously ready before the canceled waiter enters its select. The user reports that the full local Go test suite passes with this strengthened regression present. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** Across repeated runs, the canceled waiter returns `context.Canceled` and the active peer receives the preserved pending notification. The user-reported full local Go test suite passes.
+
+## Stage 3393 — Verify concurrent Runtime notifications remain safe during EventLoop close
+
+- [x] Add `TestBrowserEventLoopConcurrentRuntimeNotificationsAfterClose` to the existing `javascript_test.go` module test file.
+- [x] Race eight concurrent notifier workers against EventLoop close for 64 iterations.
+- [x] Verify the wake channel is closed, notification calls after close do not reopen it, and new waiters receive the closed-loop error.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commit `eb3067c` changes the regression so the pending wake exists before the canceled waiter begins waiting. This directly exercises the select race where both `ctx.Done()` and the wake channel are ready, and verifies the active peer ultimately receives the signal. The user-reported full-suite result predates this strengthening; local execution of the revised regression is pending.
+**Progress:** 75%. Commit `e69716b` adds concurrent notifier/close coverage without creating another test file. The regression checks the buffered wake channel's terminal state and confirms the closed EventLoop rejects subsequent wait attempts. Local execution is pending.
 
-**Acceptance:** Across repeated runs, the canceled waiter always returns `context.Canceled` and the active peer receives exactly the preserved pending notification. Focused repeated and full local Go test suites pass.
+**Acceptance:** Concurrent notification and close do not panic, reopen the wake channel, or allow new waiters to attach to a closed EventLoop. Focused repeated and full local Go test suites pass.
