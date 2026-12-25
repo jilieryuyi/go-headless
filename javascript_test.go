@@ -3284,22 +3284,23 @@ func TestBrowserEventLoopWaiterCancellationRacesWithMultiWaiterClose(t *testing.
 			}
 		}
 
-		raced := make(chan struct{})
+		cancelDone := make(chan struct{})
+		closeDone := make(chan struct{})
 		go func() {
 			for waiter := 0; waiter < waiterCount; waiter += 2 {
 				cancels[waiter]()
 			}
-			close(raced)
+			close(cancelDone)
 		}()
 		go func() {
 			loop.close()
-			close(raced)
+			close(closeDone)
 		}()
-		// Both cancellation and shutdown must be allowed to complete before
-		// collecting results; either outcome is valid for each waiter.
-		for completed := 0; completed < 2; completed++ {
+		// Both cancellation and shutdown must complete before collecting
+		// results; either outcome is valid for each waiter.
+		for _, done := range []<-chan struct{}{cancelDone, closeDone} {
 			select {
-			case <-raced:
+			case <-done:
 			case <-time.After(time.Second):
 				loop.close()
 				t.Fatalf("iteration %d: cancellation/close operation stalled", iteration)
