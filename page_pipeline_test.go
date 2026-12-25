@@ -17558,3 +17558,58 @@ func TestCloneHTTPHeaderPreservesNilAndEmptyValueSlices(t *testing.T) {
 		t.Fatal("cloned Header map changed after source mutation")
 	}
 }
+
+func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
+	nilSnapshot := cloneRequestMetadataSnapshot(&http.Request{})
+	if nilSnapshot == nil || nilSnapshot.TransferEncoding != nil || nilSnapshot.Form != nil || nilSnapshot.PostForm != nil {
+		t.Fatalf("nil request metadata shape changed: %#v", nilSnapshot)
+	}
+
+	source := &http.Request{
+		TransferEncoding: []string{},
+		Form: url.Values{
+			"nil":       nil,
+			"empty":     {},
+			"populated": {"first", "second"},
+		},
+		PostForm: url.Values{},
+	}
+	cloned := cloneRequestMetadataSnapshot(source)
+	if cloned == nil {
+		t.Fatal("cloneRequestMetadataSnapshot returned nil")
+	}
+	if cloned.TransferEncoding == nil || len(cloned.TransferEncoding) != 0 {
+		t.Fatalf("non-nil empty TransferEncoding changed: %#v", cloned.TransferEncoding)
+	}
+	if cloned.Form == nil || len(cloned.Form) != len(source.Form) {
+		t.Fatalf("Form map shape changed: %#v", cloned.Form)
+	}
+	if cloned.Form["nil"] != nil {
+		t.Fatalf("nil Form value changed: %#v", cloned.Form["nil"])
+	}
+	if cloned.Form["empty"] == nil || len(cloned.Form["empty"]) != 0 {
+		t.Fatalf("empty Form value changed: %#v", cloned.Form["empty"])
+	}
+	if !reflect.DeepEqual(cloned.Form["populated"], []string{"first", "second"}) {
+		t.Fatalf("populated Form value changed: %#v", cloned.Form["populated"])
+	}
+	if cloned.PostForm == nil || len(cloned.PostForm) != 0 {
+		t.Fatalf("non-nil empty PostForm map changed: %#v", cloned.PostForm)
+	}
+	if &cloned.Form["populated"][0] == &source.Form["populated"][0] {
+		t.Fatal("Form value backing array is shared with source")
+	}
+
+	source.TransferEncoding = append(source.TransferEncoding, "chunked")
+	source.Form["populated"][0] = "mutated"
+	source.Form["added"] = []string{"source only"}
+	if len(cloned.TransferEncoding) != 0 {
+		t.Fatalf("cloned TransferEncoding changed after source mutation: %#v", cloned.TransferEncoding)
+	}
+	if cloned.Form["populated"][0] != "first" {
+		t.Fatalf("cloned Form changed after source mutation: %#v", cloned.Form)
+	}
+	if _, ok := cloned.Form["added"]; ok {
+		t.Fatal("cloned Form map changed after source mutation")
+	}
+}
