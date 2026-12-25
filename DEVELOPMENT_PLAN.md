@@ -8081,3 +8081,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused Stage 3011/3012 regressions and `go test ./... -json -timeout=300s` locally on the exact current `main` SHA; record results. Ignore all CI results.
 
 **Progress:** 100%. Regression added in commit `b0e3fa1ebb44`; the user confirms `go test ./... -json -timeout=300s` passes with the regression included. CI results are excluded.
+
+
+## Stage 3013 — Dispatch Document.readyState transitions on the Document target (2026-12-25)
+
+- [x] Audit parser lifecycle dispatch shared by top-level and child Frame navigations; identify that the `complete` transition was dispatching `readystatechange` on Window because the same target was reused for `window.load`.
+- [x] Update `dispatchLifecycleEvent` so every readyState transition dispatches `readystatechange` on the Document, while the requested lifecycle event retains its own target.
+- [x] Add `TestChildFrameReadyStateChangeEventsTargetDocumentBeforeLoad` beside the child Frame lifecycle tests in `page_test.go`; no new test file.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally; record the tested SHA and result. Ignore all CI results.
+
+**Progress:** 80%. The shared lifecycle dispatcher and child Frame regression are committed. The regression verifies interactive/complete Document events, DOMContentLoaded state, and load state, and rejects a complete-state readystatechange event on Window. Local focused and full-suite validation are pending.
