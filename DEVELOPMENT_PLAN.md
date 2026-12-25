@@ -19817,10 +19817,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestPageCallerCancellationInterruptsScriptExecution` in `page_test.go`; reuse its synchronous non-terminating candidate script and cancellation flow.
 - [x] Capture the committed resource pointer and immutable body bytes before starting the script-bearing candidate navigation.
 - [x] Assert cancellation during JavaScript execution preserves the original resource collection, response reader, and byte snapshot.
-- [ ] Run the focused script-cancellation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new script-execution assertion. Ignore CI results.
-- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after the script-cancellation/resource assertions were added. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). The existing parser-script cancellation regression now also checks that the previous committed resource snapshot survives interruption of candidate JavaScript execution. Latest local verification remains pending.
+**Status:** COMPLETED (100%). The user's full test run passed with the parser-script cancellation regression in place. The test verifies that interruption of candidate JavaScript execution does not invalidate the previously committed resource or its response-body bytes.
 
 **Acceptance:** Cancellation during parser-script execution cannot invalidate previously committed resources or their response-body snapshots.
+
+---
+
+## Stage 3239 — Preserve committed resource snapshots when navigation is superseded
+
+- [x] Extend the existing `TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle` in `page_test.go`; reuse its old-script/new-request supersession sequence.
+- [x] Capture the stable committed resource pointer and byte snapshot before either candidate navigation begins.
+- [x] Assert both the superseded script candidate's cleanup and the canceled newer candidate leave the original committed resource, response reader, and byte snapshot intact.
+- [ ] Run the focused superseding-navigation/resource lifecycle test and `go test ./... -json -timeout=300s` after this latest test edit. The user's passing report preceded this new supersession assertion. Ignore CI results.
+- [ ] If verification exposes a production defect, repair ownership/cleanup at the narrowest correct layer and retain regression coverage.
+
+**Status:** IN_PROGRESS (75%). The existing overlapping-navigation regression now checks that deferred cleanup from the superseded script navigation cannot invalidate the stable committed resource while the newer navigation is active or after it is canceled. Latest local verification remains pending.
+
+**Acceptance:** Superseding an in-flight navigation cannot invalidate resources belonging to the last successfully committed document.
 
