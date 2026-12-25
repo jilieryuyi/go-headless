@@ -389,10 +389,15 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 func TestChildFrameResourceErrorSnapshotsPreserveCauseIdentity(t *testing.T) {
 	fetchCause := errors.New("custom child resource failure")
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-		if request.URL.Path != "/document" {
+		var body []byte
+		switch request.URL.Path {
+		case "/document":
+			body = []byte(`<html><body><iframe src="/child"></iframe></body></html>`)
+		case "/child":
+			body = []byte(`<html><body>child document</body></html>`)
+		default:
 			return nil, fmt.Errorf("unexpected resource request: %s", request.URL)
 		}
-		body := []byte(`<html><body><iframe src="/child"></iframe></body></html>`)
 		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
 			return nil, errResourceBudgetExceeded
 		}
