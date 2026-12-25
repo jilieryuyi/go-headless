@@ -11837,6 +11837,70 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesCancelsInFlightFetchWhenOwnerCloses(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1023, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner,
+		[]pageScript{{src: "/owner-close.js", order: 0}},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if err != nil {
+		owner.close()
+		t.Fatalf("start async fetches: %v", err)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("async fetch did not start")
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		close(fetcher.fetchRelease)
+		owner.close()
+		t.Fatal("Runtime owner close did not cancel and join the in-flight fetch")
+	}
+	select {
+	case result, open := <-results:
+		if !open {
+			t.Fatal("async result stream closed without a terminal fetch result")
+		}
+		if result.script.src != "/owner-close.js" {
+			t.Fatalf("result script = %q, want /owner-close.js", result.script.src)
+		}
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("fetch result error = %v, want Runtime owner closed", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner shutdown did not publish a terminal async fetch result")
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator error = %v, want nil", err)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("active fetch workers after owner shutdown = %d, want 0", active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
