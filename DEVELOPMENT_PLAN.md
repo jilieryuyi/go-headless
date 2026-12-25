@@ -24082,3 +24082,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. Commit `b455495` adds a deterministic regression for the navigation-intent preflight guarantee: a request whose context is already canceled must not advance the navigation sequence or cancel the active candidate. The user reports the complete local test suite passes on the updated main branch. The focused `-count=50` run remains outstanding and has not been independently executed in this environment. CI results are excluded.
 
 **Acceptance:** The focused repeated-run regression and complete local Go test suite pass; the active navigation commits unchanged after the rejected pre-canceled request. CI results are excluded.
+
+## Stage 3552 — Reject stale history traversal before it supersedes active navigation
+
+- [x] Revalidate the captured history cursor, target index, and target URL at the navigation-intent linearization point.
+- [x] Perform the validation while holding the navigation mutex and before canceling the previous navigation candidate.
+- [x] Preserve the established lock order (`navigation.mu` before `jsMu`) used by the document commit path.
+- [x] Add a module-level regression in `page_test.go` that changes the history cursor after a traversal snapshot, then verifies the stale traversal is rejected without advancing the navigation sequence or canceling a valid in-flight navigation.
+- [ ] Run `go test ./... -run '^TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` against these changes.
+- [ ] Run the Go race detector on the focused history traversal regressions where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 80%. Commits `0d0638f` and `34292ef` add an intent-time stale-history guard and a deterministic regression. The user reported the full Go suite passing before these changes; this does not validate the new code. Focused repetition, full-suite validation after the change, and race validation remain outstanding. CI results are excluded.
+
+**Acceptance:** A Back/Forward traversal whose captured cursor or target no longer matches must fail before changing the navigation sequence or canceling the active candidate. A valid active navigation must still commit its Document and URL. Focused repeated-run and full local test validation must pass.
