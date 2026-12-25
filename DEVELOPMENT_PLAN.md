@@ -8161,3 +8161,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 85%. Deterministic already-closed owners are rejected before any network work begins. A concurrent shutdown immediately after the entry check remains handled by the existing completion enqueue/discard path; local validation is pending.
 
+## Stage 3021 — Cancel in-flight async script fetches on Runtime owner shutdown (2026-12-25)
+
+- [x] Trace async fetch worker context ownership and confirm it was derived only from the navigation context, not Runtime owner shutdown.
+- [x] Add an owner-stop watcher that cancels the fetch context and is joined by the fetch coordinator.
+- [x] Add `TestStartAsyncScriptResourceFetchesCancelsInFlightFetchWhenOwnerCloses` in the existing async fetch lifecycle test group; verify owner close joins the worker and a terminal owner-closed result is delivered.
+- [ ] Run the focused owner-shutdown tests and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. In-flight network work now observes Runtime owner shutdown independently of parent navigation cancellation. Local validation is pending.
+
