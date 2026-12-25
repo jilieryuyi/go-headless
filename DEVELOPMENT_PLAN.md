@@ -19926,8 +19926,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add an integration test that commits resources in the main Frame and a child Frame, then runs concurrent `Page.Resources()` and `Frame.Resources()` calls while `Page.Close()` recursively detaches the child.
 - [x] Mutate each caller-owned returned slice during the race and verify the committed resource collections remain available afterward.
 - [x] Verify the child Frame is detached and both Page and detached Frame still expose their committed resource snapshots after shutdown.
-- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with the concurrent Page/Frame resource accessor shutdown regression test. CI is ignored.
 
-**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `f000540`. This adds concurrent API-level coverage for the accessor locks and the shutdown/detachment boundary. No local Go test execution was available in this turn.
+**Status:** COMPLETED (100%). The user confirmed the full local test suite passes with concurrent resource reads and caller-side slice mutation during Page.Close. No CI result was used.
 
 **Acceptance:** Concurrent resource collection reads and caller-side slice mutation do not lose committed snapshots or fail while Page.Close completes; the detached child retains its last committed resource collection.
