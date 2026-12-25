@@ -4658,7 +4658,7 @@ func TestSyntaxErrorEventReportsUTF16ColumnAfterTabsAndUnicode(t *testing.T) {
 	}{
 		{name: "tab and BMP character", source: "\tvar label = '界'; @;", column: 19},
 		{name: "tab and supplementary character", source: "\tvar label = '😀'; @;", column: 20},
-		{name: "tab after BMP character", source: "\tvar label = '界';\t@;", column: 20},
+		{name: "tab after BMP character", source: "\tvar label = '界';\t@;", column: 19},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
