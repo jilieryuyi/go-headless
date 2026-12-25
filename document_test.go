@@ -1316,6 +1316,38 @@ func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 }
 
 
+func TestRemovingSubtreeReleasesCachedResources(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head></head><body><section id="container"><img id="image"><style id="style">img { color: red }</style></section></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	container := doc.GetElementByID("container")
+	imageElement := doc.GetElementByID("image")
+	styleElement := doc.GetElementByID("style")
+	if container == nil || imageElement == nil || styleElement == nil {
+		t.Fatal("resource fixture elements were not found")
+	}
+	decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/style.css"}
+	doc.setImageResource(imageElement.node, decoded)
+	doc.setBackgroundImageResource(container.node, decoded)
+	doc.setParsedStylesheet(styleElement.node, parseCSS("img { color: red }", 0), baseURL)
+
+	if err := container.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(doc.imageResourcesSnapshot()); got != 0 {
+		t.Fatalf("image resources after subtree removal = %d, want 0", got)
+	}
+	if got := len(doc.backgroundImageResourcesSnapshot()); got != 0 {
+		t.Fatalf("background image resources after subtree removal = %d, want 0", got)
+	}
+	sources, parsed, baseURLs := doc.stylesheetResourcesSnapshot()
+	if len(sources) != 0 || len(parsed) != 0 || len(baseURLs) != 0 {
+		t.Fatalf("stylesheet resources remained after subtree removal: sources=%d parsed=%d baseURLs=%d", len(sources), len(parsed), len(baseURLs))
+	}
+}
+
 func TestImageResourceSettersIgnoreNilInputs(t *testing.T) {
 	doc := newDocument()
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "img"}
