@@ -235,7 +235,7 @@ func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 		Body: body,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: http.Header{"X-HTTP": []string{"original"}},
+			Header: http.Header{"X-Http": []string{"original"}},
 			Trailer: http.Header{"X-Trailer": []string{"original"}},
 			TransferEncoding: []string{"chunked"},
 			Request: responseRequest,
@@ -259,7 +259,7 @@ func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 	response.FinalURL.Path = "/mutated"
 	response.Header.Set("X-Response", "mutated")
 	response.Body[0] = 'X'
-	response.Response.Header.Set("X-HTTP", "mutated")
+	response.Response.Header.Set("X-Http", "mutated")
 	response.Response.Trailer.Set("X-Trailer", "mutated")
 	response.Response.TransferEncoding[0] = "mutated"
 	response.Response.Request.URL.Path = "/mutated"
@@ -267,7 +267,7 @@ func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 	if got.FinalURL.String() != "https://example.test/final" || got.Header.Get("X-Response") != "original" || string(got.Body) != "original body" {
 		t.Fatal("fetcher mutation changed the retained ResourceResponse snapshot")
 	}
-	if got.Response.Header.Get("X-HTTP") != "original" || got.Response.Trailer.Get("X-Trailer") != "original" || got.Response.TransferEncoding[0] != "chunked" {
+	if got.Response.Header.Get("X-Http") != "original" || got.Response.Trailer.Get("X-Trailer") != "original" || got.Response.TransferEncoding[0] != "chunked" {
 		t.Fatal("fetcher mutation changed retained HTTP response metadata")
 	}
 	if got.Response.Request.URL.String() != "https://example.test/response-request" || got.Response.Request.Header.Get("X-Request") != "original" {
