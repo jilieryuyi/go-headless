@@ -1983,3 +1983,63 @@ func TestRuntimeAsyncCompletionPanicDoesNotRunNestedDrain(t *testing.T) {
 		t.Fatalf("post-panic result = %#v, want 42", got)
 	}
 }
+
+func TestRuntimeAsyncAndPromiseJobPanicNilPreserveDetachedTails(t *testing.T) {
+	t.Run("async completion", func(t *testing.T) {
+		runtime := New()
+		var order []string
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-panics")
+			panic(nil)
+		})
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-tail")
+		})
+
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.RunJobs()
+		}()
+		if recovered == nil {
+			t.Fatal("RunJobs did not propagate panic(nil) from async completion")
+		}
+		if len(order) != 1 || order[0] != "async-panics" {
+			t.Fatalf("jobs executed before panic returned = %v, want [async-panics]", order)
+		}
+
+		runtime.RunJobs()
+		if len(order) != 2 || order[1] != "async-tail" {
+			t.Fatalf("async jobs after panic recovery = %v, want [async-panics async-tail]", order)
+		}
+	})
+
+	t.Run("Promise job", func(t *testing.T) {
+		runtime := New()
+		var order []string
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-panics")
+			panic(nil)
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-tail")
+		})
+
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.RunJobs()
+		}()
+		if recovered == nil {
+			t.Fatal("RunJobs did not propagate panic(nil) from Promise job")
+		}
+		if len(order) != 1 || order[0] != "promise-panics" {
+			t.Fatalf("jobs executed before panic returned = %v, want [promise-panics]", order)
+		}
+
+		runtime.RunJobs()
+		if len(order) != 2 || order[1] != "promise-tail" {
+			t.Fatalf("Promise jobs after panic recovery = %v, want [promise-panics promise-tail]", order)
+		}
+	})
+}
