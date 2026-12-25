@@ -40585,3 +40585,76 @@ func TestClosedPageRejectsLateFrameResourceSnapshotPublication(t *testing.T) {
 		t.Fatalf("child resource snapshot after Page.Close = %#v, want retained committed snapshot", got)
 	}
 }
+
+
+// TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation
+// verifies that publication checks the live iframe owner chain, not only the
+// cached Frame-tree membership and detached flag.
+func TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><p>committed child</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("Navigate(child): %v", err)
+	}
+	parentDocument := page.Document()
+	childDocument, childSession := child.Document(), child.parserSession
+	if parentDocument == nil || childDocument == nil || childSession == nil {
+		t.Fatal("parent or child navigation did not commit its Document and parser session")
+	}
+	committedResources := []*ResourceResponse{{}}
+	if !page.publishFrameResourcesIfActive(child, childDocument, childSession, committedResources) {
+		t.Fatal("active child Frame rejected its initial resource snapshot")
+	}
+
+	page.jsMu.Lock()
+	owner := child.Element()
+	body := parentDocument.QuerySelector("body")
+	if owner == nil || body == nil {
+		page.jsMu.Unlock()
+		t.Fatal("parent body or iframe owner is missing")
+	}
+	// Model the interval in which a DOM mutation has removed the owner but
+	// deferred structural reconciliation has not yet updated the Frame tree.
+	parentDocument.setMutationObserver(nil)
+	body.node.RemoveChild(owner.node)
+	page.jsMu.Unlock()
+
+	lateResources := []*ResourceResponse{{}, {}}
+	if page.publishFrameResourcesIfActive(child, childDocument, childSession, lateResources) {
+		t.Fatal("Frame accepted resource publication after its iframe owner left the Document")
+	}
+	got := child.Resources()
+	if len(got) != 1 || got[0] != committedResources[0] {
+		t.Fatalf("resource snapshot changed before Frame-tree reconciliation: %#v", got)
+	}
+
+	page.jsMu.Lock()
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !child.IsDetached() {
+		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
+	}
+}
