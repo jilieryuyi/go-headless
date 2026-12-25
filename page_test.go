@@ -31572,6 +31572,7 @@ func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
 	}
 
 	start := make(chan struct{})
+	ready := make(chan struct{}, 4)
 	stop := make(chan struct{})
 	errs := make(chan error, 4)
 	var wg sync.WaitGroup
@@ -31580,14 +31581,27 @@ func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			<-start
+			// Complete one accessor cycle before the shutdown begins. This
+			// prevents the test from passing merely because Close wins the
+			// scheduler race before any worker has started.
+			mainResources := page.Resources()
+			frameResources := child.Resources()
+			if len(mainResources) == 0 || len(frameResources) == 0 {
+				errs <- errors.New("resource accessor lost a committed snapshot before Page.Close")
+				ready <- struct{}{}
+				return
+			}
+			mainResources[0] = nil
+			frameResources[0] = nil
+			ready <- struct{}{}
 			for {
 				select {
 				case <-stop:
 					return
 				default:
 				}
-				mainResources := page.Resources()
-				frameResources := child.Resources()
+				mainResources = page.Resources()
+				frameResources = child.Resources()
 				if len(mainResources) == 0 || len(frameResources) == 0 {
 					errs <- errors.New("resource accessor lost a committed snapshot during Page.Close")
 					return
@@ -31600,6 +31614,9 @@ func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
 		}()
 	}
 	close(start)
+	for worker := 0; worker < cap(errs); worker++ {
+		<-ready
+	}
 	if err := page.Close(); err != nil {
 		t.Fatalf("Page.Close: %v", err)
 	}
