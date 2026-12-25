@@ -37726,3 +37726,97 @@ func TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown(t *tes
 		t.Fatal("Close did not return after request completion and owner shutdown")
 	}
 }
+
+
+// TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose
+// verifies an expired queued request deadline remains primary when owner
+// cancellation and explicit Close are published before the active request ends.
+func TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 387, nil)
+	if err != nil {
+		cancelOwner()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer cancelOwner()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 387, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return "active", nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		owner.close()
+		t.Fatal("active request did not start")
+	}
+
+	requestCtx, cancelRequest := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancelRequest()
+	var queuedCallbackCalls atomic.Int32
+	requestResult := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(requestCtx, 387, func(*headlessjs.Runtime) (any, error) {
+			queuedCallbackCalls.Add(1)
+			return "unexpected", nil
+		})
+		requestResult <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-requestCtx.Done():
+	case <-time.After(time.Second):
+		close(releaseActive)
+		owner.close()
+		t.Fatal("queued request deadline did not expire while owner was busy")
+	}
+
+	cancelOwner()
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+
+	select {
+	case got := <-requestResult:
+		if !errors.Is(got.err, context.DeadlineExceeded) {
+			close(releaseActive)
+			t.Fatalf("queued request error = %v, want request deadline ahead of parent cancellation and Close", got.err)
+		}
+		if got.value != nil {
+			close(releaseActive)
+			t.Fatalf("queued request value = %#v, want nil", got.value)
+		}
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("queued request did not return after deadline, parent cancellation, and Close")
+	}
+	if got := queuedCallbackCalls.Load(); got != 0 {
+		close(releaseActive)
+		t.Fatalf("queued callback calls = %d, want 0", got)
+	}
+
+	close(releaseActive)
+	select {
+	case activeErr := <-activeResult:
+		if !errors.Is(activeErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want owner context cancellation", activeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after active request finished")
+	}
+}
