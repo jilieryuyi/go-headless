@@ -7041,34 +7041,45 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 
 func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *testing.T) {
 	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
+	asyncRelease := make(chan struct{})
+	close(asyncRelease)
+	deferRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/async-1.js": 5 * time.Millisecond,
-			"/async-2.js": 10 * time.Millisecond,
-			"/async-3.js": 15 * time.Millisecond,
-			"/async-4.js": 20 * time.Millisecond,
-			"/defer.js": 120 * time.Millisecond,
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/async-1.js": asyncRelease,
+			"/async-2.js": asyncRelease,
+			"/async-3.js": asyncRelease,
+			"/async-4.js": asyncRelease,
+			"/defer.js":   deferRelease,
 		},
+		fetchCompleted: make(chan string, 4),
 		bodies: map[string][]byte{
 			"/async-1.js": largeSource,
 			"/async-2.js": largeSource,
 			"/async-3.js": largeSource,
 			"/async-4.js": largeSource,
-			"/defer.js": []byte("x"),
+			"/defer.js":   []byte("x"),
 		},
 	}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch")
 	page.pipeline = pagePipeline{
-			fetcher: fetcher,
-			scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
-		}
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	var first, last *xhtml.Node
 	appendScript := func(node *xhtml.Node) {
-		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		if first == nil {
+			first = node
+		} else {
+			last.NextSibling = node
+			node.PrevSibling = last
+		}
 		last = node
 	}
 	for i := 1; i <= 4; i++ {
@@ -7078,17 +7089,61 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 	}
 	appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}})
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
-	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
+
+	executionDone := make(chan error, 1)
+	go func() {
+		_, executeErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
+		executionDone <- executeErr
+	}()
+
+	// Hold the required defer response until every async fetch has reserved its
+	// full source body. This makes the budget revalidation boundary deterministic:
+	// the defer response must see all four async reservations, independent of
+	// scheduler load or wall-clock delays.
+	completedAsync := make(map[string]bool, 4)
+	deadline := time.NewTimer(5 * time.Second)
+	defer deadline.Stop()
+	for len(completedAsync) < 4 {
+		select {
+		case path := <-fetcher.fetchCompleted:
+			if !strings.HasPrefix(path, "/async-") {
+				close(deferRelease)
+				t.Fatalf("unexpected fetch completed before defer release: %s", path)
+			}
+			if completedAsync[path] {
+				close(deferRelease)
+				t.Fatalf("async resource fetched more than once: %s", path)
+			}
+			completedAsync[path] = true
+		case executeErr := <-executionDone:
+			close(deferRelease)
+			t.Fatalf("script execution returned before all async fetches completed: %v", executeErr)
+		case <-deadline.C:
+			close(deferRelease)
+			<-executionDone
+			t.Fatalf("timed out waiting for four async fetches; completed %d", len(completedAsync))
+		}
+	}
+	close(deferRelease)
+	err = <-executionDone
 	if err == nil || !errors.Is(err, errResourceBudgetExceeded) {
 		t.Fatalf("execution error = %v, want aggregate script source budget rejection", err)
 	}
 	if len(candidate.loadedResources) != 4 {
-		t.Fatalf("committed resources = %d, want only four async resources", len(candidate.loadedResources))
+		paths := make([]string, 0, len(candidate.loadedResources))
+		for _, resource := range candidate.loadedResources {
+			if resource != nil && resource.FinalURL != nil {
+				paths = append(paths, resource.FinalURL.Path)
+			}
+		}
+		t.Fatalf("committed resources = %d (%v), want only four async resources", len(candidate.loadedResources), paths)
 	}
 	for _, resource := range candidate.loadedResources {
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/defer.js" {
