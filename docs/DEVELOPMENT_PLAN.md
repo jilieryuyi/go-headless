@@ -1215,8 +1215,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Require HTML namespace for `audio[src]` and `video[src]` discovery.
 - [x] Require both the `track` element and its direct `audio`/`video` parent to be HTML elements.
 - [x] Add a regression in the existing `page_pipeline_test.go` proving SVG media-like elements do not trigger HTML media fetches while HTML media and owned tracks remain discoverable.
-- [ ] Run the focused namespace regression and `go test ./... -json -timeout=300s` against the updated main head.
+- [x] Run the focused namespace regression and `go test ./... -json -timeout=300s` against the updated main head (user-reported full-suite pass).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** HTML resource discovery previously dispatched on lowercased tag names without checking the node namespace. SVG content can contain media-like element names, so it could be incorrectly treated as HTML network resources. The discovery path now requires HTML namespace on media elements and on both ends of a track ownership relationship. The existing page-pipeline test module contains the regression; no new test file was created. Commits `e93b651f` and `e3887b01` contain the implementation and regression. This editing environment has no local repository checkout/Go workspace, so the user-reported pre-change test pass does not validate Stage 3651. CI is excluded.
+**Progress:** HTML resource discovery previously dispatched on lowercased tag names without checking the node namespace. SVG content can contain media-like element names, so it could be incorrectly treated as HTML network resources. The discovery path now requires HTML namespace on media elements and on both ends of a track ownership relationship. The existing page-pipeline test module contains the regression; no new test file was created. Commits `e93b651f` and `e3887b01` contain the implementation and regression. The user reports `go test ./... -json -timeout=300s` passes on the updated main head. CI is excluded.
+
