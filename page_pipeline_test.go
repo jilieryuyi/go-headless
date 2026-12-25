@@ -20575,3 +20575,110 @@ func TestNavigateRetainsTextTrackResponsesWithoutParsingThem(t *testing.T) {
 		t.Fatalf("track responses not both retained: %#v", found)
 	}
 }
+
+
+func TestNavigateMediaResourcesShareNavigationByteBudget(t *testing.T) {
+	markup := `<html><body><video src="/large.mp4"></video></body></html>`
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(markup))
+		case "/large.mp4":
+			mediaHits.Add(1)
+			_, _ = w.Write([]byte("media-payload-exceeds-remaining-budget"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-budget-test")
+	// The document consumes its exact body size; leave only a few bytes for
+	// subresources so the media fetch must fail against the shared budget.
+	page.pipeline.maxNavigationBytes = int64(len(markup) + 4)
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should commit despite a non-fatal media budget error: %v", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media requests = %d, want 1", got)
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/large.mp4" {
+			t.Fatal("over-budget media response was unexpectedly retained")
+		}
+	}
+	foundBudgetError := false
+	for _, err := range page.ResourceErrors() {
+		if errors.Is(err, errResourceBudgetExceeded) {
+			foundBudgetError = true
+			break
+		}
+	}
+	if !foundBudgetError {
+		t.Fatalf("resource errors = %#v, want navigation byte-budget error", page.ResourceErrors())
+	}
+}
+
+func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T) {
+	mediaStarted := make(chan struct{})
+	releaseMedia := make(chan struct{})
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body><video src="/slow.mp4"></video></body></html>`))
+		case "/slow.mp4":
+			mediaHits.Add(1)
+			close(mediaStarted)
+			<-releaseMedia
+			_, _ = w.Write([]byte("late-media-response"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	defer func() {
+		select {
+		case <-releaseMedia:
+		default:
+			close(releaseMedia)
+		}
+	}()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-cancel-test")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	navigateDone := make(chan error, 1)
+	go func() {
+		navigateDone <- page.Navigate(ctx, server.URL+"/index.html")
+	}()
+	select {
+	case <-mediaStarted:
+	case err := <-navigateDone:
+		t.Fatalf("Navigate returned before media request started: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("timed out waiting for media request")
+	}
+	cancel()
+	close(releaseMedia)
+	select {
+	case err := <-navigateDone:
+		if err == nil || !errors.Is(err, context.Canceled) {
+			t.Fatalf("Navigate error = %v, want context cancellation", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Navigate did not stop after media-fetch cancellation")
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media requests = %d, want 1", got)
+	}
+	if page.document != nil {
+		t.Fatal("canceled candidate unexpectedly committed its Document")
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/slow.mp4" {
+			t.Fatal("late media response from canceled navigation was retained")
+		}
+	}
+}
