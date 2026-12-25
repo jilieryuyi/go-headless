@@ -22763,8 +22763,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert automatic shutdown preserves the unadorned closed sentinel when no explicit caller exists.
 - [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 75%. Commit 42b8209 adds `TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller`. It verifies that context-driven shutdown alone does not fabricate an explicit close-caller diagnostic, complementing Stage 3466's explicit-close-after-cancellation case. The latest user-reported full-suite pass predates this new regression. No CI result is used.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 42b8209. This reported full-suite pass covers the automatic-shutdown diagnostic regression. It is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Automatic parent-context shutdown retains the original `errPageRuntimeOwnerClosed` sentinel without misleading first-explicit-close attribution.
