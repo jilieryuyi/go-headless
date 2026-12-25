@@ -22442,3 +22442,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** A Runtime can complete multiple interruption/recovery cycles, and each InterruptedError contains only the reason associated with that cycle.
 
+
+
+## Stage 3445 — Verify uncatchable interruption skips JavaScript finally blocks
+
+- [x] Add a regression in js/runtime_interrupt_test.go for an interruption requested synchronously from a host callback inside a try/finally statement.
+- [x] Assert the interruption remains an InterruptedError with the original reason.
+- [x] Assert the finally block is skipped during uncatchable interruption unwinding.
+- [x] Assert the Runtime remains reusable after the interrupted turn.
+- [ ] Run the focused interruption regression and the full local Go test suite.
+
+**Progress:** 75%. Commit 751d46d adds TestRuntimeInterruptSkipsFinallyAndRemainsReusable. The test verifies the documented uncatchable-exception path skips JavaScript finally handlers and checks post-interruption Runtime reuse. Local validation of this new regression is pending user confirmation; no CI result is used.
+
+**Acceptance:** An uncatchable Runtime interruption bypasses both catch and finally handlers, preserves its reason, unwinds safely, and leaves the Runtime reusable for a subsequent run.
