@@ -1344,34 +1344,34 @@ func (d *Document) invalidateResourcesInSubtree(root *xhtml.Node) {
 	if d == nil || root == nil {
 		return
 	}
-	var stylesheetNodes []*xhtml.Node
+	var nodes []*xhtml.Node
 	var visit func(*xhtml.Node)
 	visit = func(node *xhtml.Node) {
 		if node == nil {
 			return
 		}
-		if node.Type == xhtml.ElementNode && (node.Data == "style" || node.Data == "link") {
-			stylesheetNodes = append(stylesheetNodes, node)
+		if node.Type == xhtml.ElementNode {
+			nodes = append(nodes, node)
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			visit(child)
 		}
 	}
 	visit(root)
-	if len(stylesheetNodes) == 0 {
+	if len(nodes) == 0 {
 		return
 	}
 	d.resourceMu.Lock()
-	for _, node := range stylesheetNodes {
-		delete(d.parsedStyleSheets, node)
-		delete(d.externalStyleSheets, node)
-		delete(d.stylesheetBaseURLs, node)
-	}
-
-	for _, node := range stylesheetNodes {
+	defer d.resourceMu.Unlock()
+	for _, node := range nodes {
 		delete(d.imageResources, node)
 		delete(d.backgroundImageResources, node)
-	}	d.resourceMu.Unlock()
+		if node.Data == "style" || node.Data == "link" {
+			delete(d.parsedStyleSheets, node)
+			delete(d.externalStyleSheets, node)
+			delete(d.stylesheetBaseURLs, node)
+		}
+	}
 }
 
 func (d *Document) invalidateStylesheetForMutation(node *xhtml.Node) {
