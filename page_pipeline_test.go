@@ -7037,18 +7037,30 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	}
 	deferCommitted := false
 	var committedBytes int
-	asyncCommitted := 0
+	committedAsync := make(map[string]bool, 3)
 	for _, resource := range candidate.loadedResources {
 		if resource == nil || resource.FinalURL == nil {
 			t.Fatalf("committed resource has no final URL: %#v", resource)
 		}
-		if resource.FinalURL.Path == "/defer.js" {
+		path := resource.FinalURL.Path
+		if path == "/defer.js" {
 			deferCommitted = true
 		}
-		if strings.HasPrefix(resource.FinalURL.Path, "/async-") {
-			asyncCommitted++
+		if strings.HasPrefix(path, "/async-") {
+			if path == "/async-4.js" {
+				t.Fatal("fourth async resource committed despite aggregate budget exhaustion")
+			}
+			if committedAsync[path] {
+				t.Fatalf("async resource %q committed more than once", path)
+			}
+			committedAsync[path] = true
 		}
 		committedBytes += len(resource.Body)
+	}
+	for _, path := range []string{"/async-1.js", "/async-2.js", "/async-3.js"} {
+		if !committedAsync[path] {
+			t.Fatalf("expected async resource %q was not committed; committed set = %v", path, committedAsync)
+		}
 	}
 	if !deferCommitted {
 		t.Fatal("fast required defer resource was not committed before slower async siblings")
@@ -7057,8 +7069,8 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	if committedBytes != expectedCommittedBytes {
 		t.Fatalf("committed script bytes = %d, want exactly %d (defer plus three async scripts, within aggregate limit %d)", committedBytes, expectedCommittedBytes, maxTotalScriptBytes)
 	}
-	if len(candidate.loadedResources) != 4 || asyncCommitted != 3 {
-		t.Fatalf("committed script resources = %d (async=%d), want defer plus exactly three async resources", len(candidate.loadedResources), asyncCommitted)
+	if len(candidate.loadedResources) != 4 || len(committedAsync) != 3 {
+		t.Fatalf("committed script resources = %d (async=%d), want defer plus exactly three async resources", len(candidate.loadedResources), len(committedAsync))
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
