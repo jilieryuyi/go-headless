@@ -19143,7 +19143,7 @@ func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testi
 		case "/parent":
 			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
 		case "/child":
-			_, _ = w.Write([]byte(`<html><body><script>document.querySelector('script[src]').addEventListener('error', function () { document.body.setAttribute('data-script-error', 'yes') })</script><script src="/missing.js"></script><p>committed</p></body></html>`))
+			_, _ = w.Write([]byte(`<html><body><script>document.querySelector('script[src]').addEventListener('error', function () { document.body.setAttribute('data-script-error', 'yes') })</script><script async src="/missing.js"></script><p>committed</p></body></html>`))
 		default:
 			http.NotFound(w, r)
 		}
