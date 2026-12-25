@@ -20104,10 +20104,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the stable child and grandchild Documents each commit one non-fatal missing-image error.
 - [x] Capture each Frame's committed error interface value before starting concurrent pending navigations.
 - [x] After Page.Close cancels both pending navigations, assert child and grandchild still expose their respective original error values.
-- [ ] Run the focused nested-frame Page-close regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+- [x] Verify the updated checkout with `go test ./... -json -timeout=300s`; user reports all tests pass. Ignore CI.
 
-**Status:** IN_PROGRESS (80%). The existing nested Page.Close regression already verifies retention of main/child/grandchild resource-response snapshots and cancellation of concurrent child and grandchild navigations. This stage adds missing-image failures to both stable descendant documents, captures their committed error interface values before the pending navigations begin, and checks identity after Page.Close. The test change is committed as `b095960`; local execution is still required.
+**Status:** COMPLETED (100%). The nested Page.Close regression now commits a missing-image error in both the stable child and grandchild Documents, captures each published error interface value before concurrent pending navigations, and checks that Page.Close preserves both values after canceling the pending work. The user reports the full local Go test suite passes on the updated checkout; this is a user-reported result, not a test run performed in this environment.
 
 **Commits:** `5c1f5d3` (add nested resource failures), `b095960` (assert error identity across Page.Close).
 
 **Acceptance:** Closing a Page while nested Frame navigations are in flight preserves the last committed resource-error values independently at each descendant Frame, just as it preserves their Documents, URLs, and resource-response snapshots.
+
+---
+
+## Stage 3260 — Race nested Frame error snapshots against Page.Close
+
+- [x] Extend the existing `TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose` in `page_test.go`; do not create a new test file.
+- [x] Add a grandchild Frame with its own distinct committed error value to the existing synthetic Frame tree.
+- [x] Concurrently read Page, main Frame, child Frame, and grandchild Frame error snapshots while Page.Close runs; assert every accessor retains its exact published error value.
+- [x] Assert both descendant Frames are detached and the grandchild error snapshot remains available after Page.Close.
+- [ ] Run the focused race/accessor regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The existing accessor race test already stresses Page, main Frame, and child Frame error snapshots from multiple goroutines while Page.Close executes. This stage extends the same test tree by one level, giving the grandchild a distinct error value and including it in every concurrent snapshot check and the post-close retention assertions. The change is committed as `86b8246`; local execution is still required.
+
+**Commit:** `86b8246` (race nested Frame error snapshots with Page.Close).
+
+**Acceptance:** Concurrent snapshot reads across a nested Frame tree remain stable during Page.Close, and every descendant retains its own published error value after detachment.
