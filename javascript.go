@@ -3733,13 +3733,13 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	tokenList := element.ClassList()
 	if err := classList.Set("add", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
-		for i, arg := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
+		for i := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
 		if err := tokenList.Add(tokens...); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 	if err := classList.Set("remove", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
-		for i, arg := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
+		for i := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
 		if err := tokenList.Remove(tokens...); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
