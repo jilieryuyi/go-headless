@@ -3702,6 +3702,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	}
 	// Preserve callback availability for synthetic certificates without DER.
 	cloned := *certificate
+	// PublicKey is an interface whose standard x509 key implementations
+	// contain mutable big integers or byte slices. Round-trip the supported
+	// PKIX encodings so synthetic certificates do not retain aliases.
+	if certificate.PublicKey != nil {
+		if encoded, err := x509.MarshalPKIXPublicKey(certificate.PublicKey); err == nil {
+			if publicKey, err := x509.ParsePKIXPublicKey(encoded); err == nil {
+				cloned.PublicKey = publicKey
+			}
+		}
+	}
 	if certificate.SerialNumber != nil {
 		cloned.SerialNumber = new(big.Int).Set(certificate.SerialNumber)
 	}
