@@ -309,3 +309,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Progress:** Parser errors arrive as a structured `parser.ErrorList` with `file.Position` values, but the engine previously discarded that position while wrapping the error as `CompilerSyntaxError`. The compiler error now retains the parser position; the resulting Goja-compatible `Exception` exposes it through `Position()`. Window error reporting continues to prefer runtime stack frames for thrown exceptions and falls back to the compile-time position when the stack is empty. A Page integration test exercises an inline syntax error and verifies the error event metadata and parser continuation. No local Go test result is claimed.
+
+
+## Stage 3596 — Align navigation regressions with classic-script exception semantics
+
+- [x] Reconcile the three navigation regressions that treated an ordinary inline JavaScript exception as a fatal navigation failure with Stage 3594's recoverable classic-script contract.
+- [x] Verify that a candidate containing a throwing classic script still commits its Document, URL, response metadata, and lifecycle notifications, while later parser scripts continue.
+- [x] Verify that a newer navigation containing a recoverable script exception still supersedes an older in-flight navigation and that the older attempt returns a superseded error.
+- [x] Make the slow-response fixture release its blocked handler during test cleanup, including assertion-failure paths, so httptest.Server.Close cannot hang indefinitely.
+- [ ] Run the three focused navigation regressions and `go test ./... -json -timeout=300s` locally against this exact main head.
+- [ ] Reconcile any further failures with the documented distinction between recoverable script errors and fatal navigation/runtime-control failures; do not weaken production error classification to satisfy obsolete expectations.
+
+**Status:** TESTS UPDATED — VALIDATION PENDING
+
+**Progress:** The three tests now exercise the established behavior rather than asserting that ordinary JavaScript exceptions abort navigation: the candidate realm and lifecycle commit, following parser scripts execute, and a newer navigation intent continues to supersede an older candidate. The supersession fixture now releases its intentionally blocked HTTP handler through an idempotent cleanup path, including when an assertion fails. This stage changes tests and their expectations only; production script-error classification is unchanged. The GitHub editing environment does not provide a local Go workspace, so no local test result is claimed.
