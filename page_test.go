@@ -35336,7 +35336,11 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	var releaseDiscardOnce sync.Once
 	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
 	defer unblockDiscard()
-	type discardResult struct {\n\t\tkind string\n\t\terr error\n\t}\n\tdiscarded := make(chan discardResult, 2)
+	type discardResult struct {
+		kind string
+		err error
+	}
+	discarded := make(chan discardResult, 2)
 	for _, item := range []struct {
 		kind       string
 		panicAfter bool
