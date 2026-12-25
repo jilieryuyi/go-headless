@@ -427,3 +427,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused microtask error-event and previous-document rollback tests after synchronizing the local checkout.
 - [ ] Run the complete Go test suite and capture all failures.
 - Local Go validation remains pending; GitHub file editing cannot execute `gofmt` or `go test`.
+
+
+## Stage 3605 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the current `main` checkout after the Stage 3605 microtask source-location regression and fixture alignment changes.
+- Stage 3605 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**. This records the user's validation report; it is not represented as a command executed in the GitHub editing environment.
+- No CI result was consulted or used.
+
+## Stage 3606 — Verify JavaScript source-column semantics for syntax errors
+
+- [ ] Trace the parser/compiler source-position contract from tokenization through `CompilerSyntaxError` and Window `ErrorEvent` construction.
+- [ ] Determine whether columns count bytes, Unicode code points, UTF-16 code units, or visual tab-expanded columns; document the actual contract rather than assuming browser compatibility.
+- [ ] Add focused regressions for a syntax error following a tab and non-ASCII source text, grouped in the existing Page/JavaScript test modules.
+- [ ] Preserve positive filename/line/column metadata and SyntaxError identity without parsing formatted error strings.
+- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** TODO — SOURCE CONTRACT AUDIT REQUIRED
+
+**Progress:** Stage 3605's runtime microtask exception source-line regression is now user-reported as covered by a passing full-suite run. The remaining source-attribution gap is specifically compile-time syntax-error column semantics for tabs and non-ASCII input. This stage is deliberately limited to establishing and testing the parser's real coordinate convention before changing conversion logic. Keep tests in existing module files; do not create a new test file for this slice. CI results remain excluded.
