@@ -1105,11 +1105,14 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	outer := outerFrames[0]
 	outerElement := outer.Element()
 	outerWindowProxy := outer.WindowProxy()
-	outerDocument := outer.Document()
-	if outerElement == nil || outerWindowProxy == nil || outerDocument == nil {
-		t.Fatal("outer iframe has no owner Element, WindowProxy, or committed Document")
+	if outerElement == nil || outerWindowProxy == nil {
+		t.Fatal("outer iframe has no owner Element or WindowProxy")
 	}
 	if err := outer.Navigate(context.Background(), server.URL+"/nested"); err != nil { t.Fatalf("navigate outer Frame: %v", err) }
+	outerDocument := outer.Document()
+	if outerDocument == nil {
+		t.Fatal("outer iframe has no committed Document after navigation")
+	}
 	innerFrames := outer.Children()
 	if len(innerFrames) != 1 { t.Fatalf("nested Frame count = %d, want one", len(innerFrames)) }
 	inner := innerFrames[0]
