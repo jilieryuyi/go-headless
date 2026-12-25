@@ -1771,3 +1771,68 @@ func TestRuntimeJobQueueNotifierClearDuringInflightRegistrationPreservesPendingW
 		t.Fatalf("old notifier calls = %d, want 1", got)
 	}
 }
+
+// TestRuntimeJobQueueNotifierReregisterSurvivesClearedCallbackPanic verifies
+// a callback captured before clearing cannot disrupt a later registration.
+func TestRuntimeJobQueueNotifierReregisterSurvivesClearedCallbackPanic(t *testing.T) {
+	runtime := New()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	registrationDone := make(chan any, 1)
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	go func() {
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.SetJobQueueNotifier(func() {
+				oldCalls.Add(1)
+				close(callbackStarted)
+				<-releaseCallback
+				panic("cleared notifier callback panic")
+			})
+		}()
+		registrationDone <- recovered
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		t.Fatal("old registration callback did not start")
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	if got := newCalls.Load(); got != 1 {
+		close(releaseCallback)
+		t.Fatalf("replacement notifier registration calls = %d, want 1", got)
+	}
+
+	close(releaseCallback)
+	select {
+	case recovered := <-registrationDone:
+		if recovered != "cleared notifier callback panic" {
+			t.Fatalf("old callback panic = %v, want %q", recovered, "cleared notifier callback panic")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old registration callback did not return after release")
+	}
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 2 {
+		t.Fatalf("replacement notifier calls after stale panic = %d, want 2", got)
+	}
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 3 {
+		t.Fatalf("executed async jobs = %d, want 3", got)
+	}
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old notifier calls = %d, want 1", got)
+	}
+}
