@@ -552,6 +552,9 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	if child.Document() == nil {
 		t.Fatal("active child Frame did not expose its Document")
 	}
+	if child.IsDetached() {
+		t.Fatal("active child Frame unexpectedly reported detached")
+	}
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Frame Navigate: %v", err)
 	}
@@ -590,6 +593,18 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	}
 	if doc := child.Document(); doc != nil {
 		t.Fatalf("closed child Frame still exposed its Document: %p", doc)
+	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame did not report detached after Page.Close")
+	}
+	if got := child.URL(); got != "" {
+		t.Fatalf("closed child Frame URL = %q, want empty", got)
+	}
+	if got := child.Resources(); len(got) != 0 {
+		t.Fatalf("closed child Frame Resources = %v, want empty", got)
+	}
+	if got := child.ResourceErrors(); len(got) != 0 {
+		t.Fatalf("closed child Frame ResourceErrors = %v, want empty", got)
 	}
 	if got := childProxy.URL(); got != "" {
 		t.Fatalf("closed child WindowProxy URL = %q, want empty", got)
