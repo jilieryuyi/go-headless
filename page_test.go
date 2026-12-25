@@ -29565,3 +29565,151 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 		}
 	}
 }
+
+
+// lateSuccessfulImageResourceFetcher deliberately returns a successful image
+// response after its navigation context is canceled. It models a loader whose
+// underlying operation cannot be interrupted once response delivery is queued.
+type lateSuccessfulImageResourceFetcher struct {
+	delegate ResourceFetcher
+	started chan struct{}
+	release chan struct{}
+}
+
+func (f *lateSuccessfulImageResourceFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	if request.Kind != ResourceKindImage {
+		return f.delegate.Fetch(ctx, request, maxBytes, budget)
+	}
+	close(f.started)
+	<-f.release
+	body := []byte{
+		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+		0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+		0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+		0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+		0x89, 0x00, 0x00, 0x00, 0x0b, 0x49, 0x44, 0x41,
+		0x54, 0x78, 0x9c, 0x63, 0x60, 0x00, 0x02, 0x00,
+		0x00, 0x05, 0x00, 0x01, 0xa5, 0xf6, 0x45, 0x40,
+		0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44,
+		0xae, 0x42, 0x60, 0x82,
+	}
+	if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
+		return nil, errResourceBudgetExceeded
+	}
+	return &ResourceResponse{
+		Request: request,
+		FinalURL: cloneURL(request.URL),
+		StatusCode: http.StatusOK,
+		Header: http.Header{"Content-Type": []string{"image/png"}},
+		Body: body,
+	}, nil
+}
+
+func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/great-grandchild-stable":
+			_, _ = io.WriteString(w, "<html><body>stable</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><img src='/late.png'><p>candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+	greatGrandchild := grandchild.Children()[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
+		t.Fatalf("great-grandchild stable Navigate: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
+	page.ownerMu.Lock()
+	mainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
+	owners := []<-chan struct{}{mainOwner.done}
+	for _, frame := range []*Frame{child, grandchild, greatGrandchild} {
+		if frame.parserSession == nil || frame.parserSession.owner == nil {
+			t.Fatal("descendant Frame has no committed Runtime owner")
+		}
+		owners = append(owners, frame.parserSession.owner.done)
+	}
+
+	fetcher := &lateSuccessfulImageResourceFetcher{
+		delegate: &HTTPResourceLoader{Client: server.Client()},
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	page.pipeline.fetcher = fetcher
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-fetcher.started:
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild candidate did not start its image resource fetch")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during pending image completion: %v", err)
+	}
+	close(fetcher.release)
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("great-grandchild candidate committed after late image fetch succeeded following Page.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not return after late image fetch completed")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Error("Page.Close changed main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Error("Page.Close changed child committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Error("Page.Close changed grandchild committed snapshot")
+	}
+	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
+		t.Error("late image completion changed great-grandchild committed snapshot")
+	}
+	for i, done := range owners {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not retire Runtime owner %d", i)
+		}
+	}
+	if !child.IsDetached() || !grandchild.IsDetached() || !greatGrandchild.IsDetached() {
+		t.Error("Page.Close did not detach the full descendant Frame tree")
+	}
+}
