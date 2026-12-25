@@ -300,6 +300,11 @@ type resourceFetchResult struct {
 	err error
 }
 
+// fetchResource gives custom fetchers an isolated copy of mutable request metadata.
+func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	return fetchResource(ctx, fetcher, request, maxBytes, budget)
+}
+
 // fetchResourceBatch fetches independent resources concurrently only when the
 // configured fetcher explicitly advertises concurrency safety. Result slots
 // preserve request order regardless of completion order.
@@ -357,7 +362,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 					results[i].err = err
 					continue
 				}
-				results[i].response, results[i].err = fetcher.Fetch(ctx, cloneResourceRequest(requests[i]), maxBytes, budget)
+				results[i].response, results[i].err = fetchResource(ctx, fetcher, requests[i], maxBytes, budget)
 				if results[i].err == nil && results[i].response == nil {
 					results[i].err = errResourceFetcherEmptyResponse
 				}
