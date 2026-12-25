@@ -20744,3 +20744,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** FULL SUITE VALIDATED; FOCUSED REPETITION PENDING. Commits `7ff9311`, `b8316c9`, and `4a1ad55` establish per-Document iframe wrapper canonicalization and add the pre-navigation identity assertion. The user's full-suite pass after `d2d871a` also validates this prerequisite change.
 
 **Acceptance:** Every lookup of a retained iframe node through Document element collection returns its canonical caller-visible wrapper; Frame reconciliation preserves exact `*Element` identity without changing node identity, Document ownership, parentage, or retirement semantics.
+
+
+
+## Stage 3309 — Verify repeated iframe detach/reinsert across Frame and WindowProxy generations
+
+- [x] Extend the existing `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` in `page_test.go`; keep the regression in the existing Page lifecycle test module.
+- [x] Replace the JavaScript-only repeated proxy loop with three host-observed detach/reinsert cycles so every generation is checked through both the JavaScript WindowProxy and Go Frame APIs.
+- [x] For each reinsertion, assert a fresh attached Frame handle, correct parent membership, and exact reuse of the original canonical iframe `*Element` wrapper.
+- [x] For each removal, assert the current WindowProxy closes, the corresponding Frame becomes detached with no parent, and the active parent Frame tree becomes empty.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit `a3aae66` expands the prior one-cycle wrapper identity check into three additional host-observed lifecycle generations. The user's full-suite pass was reported before this test-only change and is not treated as validation of this commit. No production behavior changed.
+
+**Acceptance:** Across every repeated detach/reinsert cycle, the iframe DOM node and canonical Element wrapper remain stable, each attached browsing context receives a fresh Frame and WindowProxy generation, and each retired generation is detached and closed before the next generation becomes active.
