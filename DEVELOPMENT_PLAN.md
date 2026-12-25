@@ -24185,12 +24185,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Block Forward while it fetches the third history entry.
 - [x] Close the Page during the pending Forward traversal and assert Forward returns an error.
 - [x] Verify the closed Page retains its previously committed Document, URL, body, history entries, and cursor.
-- [ ] Run \`go test ./... -run '^TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot$' -count=50\`.
-- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
+- [ ] Run `go test ./... -run '^TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
 - [ ] Run the focused Page.Close/history traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit \`6bf7722\` adds a deterministic regression in \`page_test.go\` for Page.Close racing with an in-flight Forward traversal. It checks that shutdown cancels the candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit `6bf7722` adds a deterministic regression in `page_test.go` for Page.Close racing with an in-flight Forward traversal. It checks that shutdown cancels the candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
 
 **Acceptance:** Page.Close must cancel a pending Forward traversal before it can commit, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
