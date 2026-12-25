@@ -22375,12 +22375,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3439 — Audit interruption cleanup against nested Runtime entry points
 
-- [x] Trace interrupt propagation through top-level `RunProgram` and nested `Callable` execution via `runWrapped`.
-- [x] Confirm nested `runWrapped` clears temporary VM stack values but deliberately leaves interrupt cleanup to the outermost `RunProgram` frame.
-- [x] Add `TestRuntimeInterruptInNestedCallablePropagatesToOuterRun` to the existing `js/runtime_interrupt_test.go`. It interrupts a nested infinite-loop callable invoked from a Go bridge during an outer JavaScript run.
-- [x] Assert both nested and outer Go callers receive the same `InterruptedError`, outer JavaScript does not continue, and the Runtime is reusable afterward.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite on this revision.
+- [x] Trace interrupt propagation through top-level RunProgram and nested Callable execution via runWrapped.
+- [x] Confirm nested runWrapped clears temporary VM stack values but deliberately leaves interrupt cleanup to the outermost RunProgram frame.
+- [x] Add TestRuntimeInterruptInNestedCallablePropagatesToOuterRun to the existing js/runtime_interrupt_test.go. It interrupts a nested infinite-loop callable invoked from a Go bridge during an outer JavaScript run.
+- [x] Assert both nested and outer Go callers receive the same InterruptedError, outer JavaScript does not continue, and the Runtime is reusable afterward.
+- [x] Record user confirmation that go test ./... -json -timeout=300s passes on this revision.
 
-**Progress:** 80%. Commit `2a144fb` adds deterministic coverage for interruption originating inside a nested Callable and propagating to the outermost Runtime turn. The user confirms the prior revision passed the full suite; validation of this new regression remains pending.
+**Progress:** 100%. Commit 2a144fb adds deterministic coverage for interruption originating inside a nested Callable and propagating to the outermost Runtime turn. The user confirms that the full local Go test suite passes after this change. No CI result was used.
 
 **Acceptance:** An interrupt escaping nested Runtime entry points is reported consistently, cleanup is applied only at the outermost boundary, and subsequent Runtime use is safe without stale stack or Promise state.
+
+## Stage 3440 — Verify explicit ClearInterrupt behavior for idle Runtime reuse
+
+- [ ] Review the public synchronization contract for ClearInterrupt and the VM's atomic interrupt flag reset.
+- [ ] Add deterministic coverage in js/runtime_interrupt_test.go for clearing an interrupt requested while the Runtime is idle, before the next run begins.
+- [ ] Assert the cleared interrupt reason is not reported and the next JavaScript execution proceeds normally.
+- [ ] Verify a later interrupt can still be delivered after the explicit clear, with no stale reason or flag state.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+
+**Progress:** 0%. Existing coverage verifies that an interrupt requested while idle is delivered by the next run, but does not exercise the documented ClearInterrupt escape hatch. This stage tests the supported sequence: externally synchronized idle Interrupt, ClearInterrupt, then Runtime reuse.
+
+**Acceptance:** An idle interrupt can be explicitly cleared before the next owner-side run, the stale reason is not observed, and subsequent interrupt delivery still works correctly.
