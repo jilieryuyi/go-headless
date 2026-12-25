@@ -17045,8 +17045,16 @@ func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 		t.Fatalf("child Navigate: %v", err)
 	}
 	childDocument := child.Document()
-	if childDocument == nil || len(child.Children()) != 1 {
-		t.Fatal("child Document or nested Frame was not committed")
+	mainDocument := page.Document()
+	if childDocument == nil || mainDocument == nil || len(child.Children()) != 1 {
+		t.Fatal("main/child Document or nested Frame was not committed")
+	}
+
+	mainDocument.observerMu.RLock()
+	staleMainObserver := mainDocument.mutationObserver
+	mainDocument.observerMu.RUnlock()
+	if staleMainObserver == nil {
+		t.Fatal("main Document has no structural mutation observer")
 	}
 
 	// Capture the callback as if a mutation had already copied it from the
@@ -17070,7 +17078,14 @@ func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 	if observerAfterClose != nil {
 		t.Fatal("Page.Close retained the child Document's structural mutation observer")
 	}
+	mainDocument.observerMu.RLock()
+	mainObserverAfterClose := mainDocument.mutationObserver
+	mainDocument.observerMu.RUnlock()
+	if mainObserverAfterClose != nil {
+		t.Fatal("Page.Close retained the main Document's structural mutation observer")
+	}
 
+	staleMainObserver()
 	staleObserver()
 
 	if !child.IsDetached() || len(child.Children()) != 0 {
