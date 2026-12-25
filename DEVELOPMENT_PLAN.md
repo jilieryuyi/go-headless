@@ -20537,7 +20537,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Strengthen `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot` to capture the complete committed `Resources()` slice and its element identities.
 - [x] Verify every committed resource remains in the same order and retains pointer identity after detachment, iframe reinsertion, and navigation of the replacement Frame.
 - [x] Verify the replacement Frame's resource snapshot does not alias any resource in the retired Frame's snapshot after its clean navigation.
+- [x] Validate with the user's report that `go test ./... -json -timeout=300s` passes on the latest `main`. Ignore CI.
+
+**Status:** COMPLETED (100%). The user reports the full local test suite passes on the latest `main`. No production behavior was changed.
+
+## Stage 3293 — Verify caller-owned resource snapshot slice isolation
+
+- [ ] Extend detached child Frame coverage to mutate the caller-owned slice returned by `Resources()` and verify this does not alter the Frame's committed resource snapshot.
+- [ ] Verify a subsequent `Resources()` call returns the original response pointers in the original order, while a separate caller snapshot can be independently reordered or cleared.
+- [ ] Cover both the retired Frame and its replacement browsing context, without mutating the underlying `ResourceResponse` objects.
 - [ ] Run the focused detached-Frame regression and `go test ./... -json -timeout=300s` locally against the resulting commit. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The regression asserts the committed document and stylesheet response order, retained pointer identity across Frame retirement, and resource isolation for the replacement Frame. Test-only change; no production behavior was modified.
-
+**Status:** PLANNED. Test-only coverage of slice ownership; preserve response pointer identity and avoid mutating response contents.
