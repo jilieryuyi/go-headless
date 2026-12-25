@@ -21713,6 +21713,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep the regression in the existing `javascript_test.go` test module.
 - [ ] Run `go test ./... -run TestBrowserEventLoopCloseWakesRuntimeJobsWaiter -count=20` and `go test ./... -json -timeout=300s` locally.
 
-**Progress:** 50%. Commit `d673e60` strengthens Stage 3381 by ensuring the waiter has entered the wait path before shutdown, rather than allowing the test to pass if close wins the goroutine scheduling race. Validation is pending.
+**Progress:** 50%. Commit `d673e60` synchronizes the waiter test with wake-channel initialization. The user reported a compile failure (`undefined: time`) on their test run; inspection of the repository showed the import was present, so commit `50bd37a` now uses the explicit `timepkg` import alias at every reference to make the dependency unambiguous. The corrected revision still requires local validation.
 
 **Acceptance:** The test deterministically exercises shutdown of an already initialized Runtime wake channel and confirms the waiter returns the closed-loop error within a bounded interval. Focused repeated and full local Go tests pass.
