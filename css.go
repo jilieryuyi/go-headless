@@ -174,8 +174,8 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 	return filtered
 }
 
-// cssSupportsConditionApplies evaluates the supported declaration-condition
-// subset of @supports. Unsupported boolean-expression forms fail closed.
+// cssSupportsConditionApplies evaluates the supported @supports condition
+// subset. Unsupported or malformed conditions fail closed.
 func cssSupportsConditionApplies(condition string) bool {
 	parsed, supported := parseCSSSupportsCondition(condition)
 	return parsed && supported
@@ -235,7 +235,25 @@ func parseCSSSupportsCondition(condition string) (parsed, supported bool) {
 		}
 		return true, !operandSupported
 	}
+	if selectorParsed, selectorSupported := parseCSSSupportsSelectorCondition(condition); selectorParsed {
+		return true, selectorSupported
+	}
 	return parseCSSSupportsDeclarationCondition(condition)
+}
+
+// parseCSSSupportsSelectorCondition validates selector() against the selector
+// grammar implemented by this engine. A selector query is supported only when
+// every branch parses; partial selector-list matches are deliberately rejected.
+func parseCSSSupportsSelectorCondition(condition string) (parsed, supported bool) {
+	const functionName = "selector"
+	if len(condition) < len(functionName)+2 ||
+		!strings.EqualFold(condition[:len(functionName)], functionName) ||
+		condition[len(functionName)] != '(' ||
+		findCSSFunctionEnd(condition, len(functionName)) != len(condition)-1 {
+		return false, false
+	}
+	_, valid := parseCSSUnforgivingSelectorList(condition[len(functionName)+1 : len(condition)-1])
+	return true, valid
 }
 
 // hasCSSSupportsOuterParens reports whether one balanced pair encloses the
