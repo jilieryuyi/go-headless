@@ -19700,8 +19700,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the request Body replay helper's handling of unusual `GetBody` results, especially a non-nil reader returned together with an error.
 - [x] Ensure any reader rejected because replay failed is closed before falling back to the documented shallow-copy behavior.
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for reader cleanup, nil-reader success, and ordinary replay failure.
-- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). `cloneRequestBodyWithOwnership` now closes a non-nil reader returned alongside a `GetBody` error before retaining the source Body fallback. Regression tests cover exactly-once cleanup, preservation/readability of the source Body, nil-reader success, and the existing ordinary replay-error path. Local focused and full-suite validation remain pending.
+**Status:** COMPLETED (100%). `cloneRequestBodyWithOwnership` closes a non-nil reader returned alongside a `GetBody` error before retaining the source Body fallback. Regression coverage verifies exactly-once cleanup, source Body preservation, nil-reader fallback, and the existing ordinary replay-error path. The user confirms the full local test suite passes.
 
 **Acceptance:** Every non-nil reader rejected by the replay helper is closed exactly once; successful replay and fallback semantics remain unchanged.
+
+## Stage 3229 — Preserve request snapshot fallback when replay-reader cleanup fails
+
+- [ ] Audit the cleanup-error path when a custom `GetBody` returns both a reader and an error and that reader's `Close` also fails.
+- [ ] Keep replay failure as the primary outcome; cleanup errors must not replace the established source-Body fallback or cause repeated Close calls.
+- [ ] Add regression coverage in the existing `page_pipeline_test.go` for exactly-once Close attempts, ignored cleanup errors, and source Body readability.
+- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (75%). The implementation already ignores the rejected reader's Close error and preserves fallback semantics. A regression test now exercises a failing Close implementation and checks exactly-once cleanup and source Body readability; local validation is pending.
+
+**Acceptance:** A rejected replay reader receives exactly one Close attempt even when Close returns an error, and the original request Body remains the fallback without being consumed.
