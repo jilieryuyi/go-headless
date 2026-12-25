@@ -8066,6 +8066,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review `TestChildFrameNavigationSupersedesCandidateDuringScriptExecution` and adjacent supersession tests; add coverage specifically for an executor that ignores cancellation and returns success only after a newer descendant candidate has committed.
 - [x] Add `TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess` beside the child Frame navigation supersession tests in `page_test.go`; no new test file.
 - [x] Block the first candidate in the injected executor, commit a newer candidate, then release the first executor and assert the stale navigation cannot replace the newer Document, URL, or Runtime.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after correcting the remaining invalid function-value comparison in the Runtime assertion; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 75%. Stage 3010 is validated; the late-success supersession regression is committed and awaits focused plus full-suite validation.
+**Progress:** 75%. The user-reported build failure identified another comparison of `runtimeCancel` function values. The assertion now checks `parserSession` identity and that `runtimeCancel` remains non-nil; validation is pending.
