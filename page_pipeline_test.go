@@ -16433,3 +16433,37 @@ func TestCloneCertificateSnapshotDetachesURIPointers(t *testing.T) {
 		t.Fatalf("URI snapshot changed after source mutation: %#v", cloned.URIs)
 	}
 }
+
+
+func TestCloneCertificateSnapshotPreservesScalarMetadata(t *testing.T) {
+	notBefore := time.Date(2024, time.January, 2, 3, 4, 5, 0, time.UTC)
+	notAfter := time.Date(2034, time.January, 2, 3, 4, 5, 0, time.UTC)
+	certificate := &x509.Certificate{
+		Version: 3,
+		SignatureAlgorithm: x509.SHA256WithRSA,
+		PublicKeyAlgorithm: x509.RSA,
+		KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		NotBefore: notBefore,
+		NotAfter: notAfter,
+		BasicConstraintsValid: true,
+		IsCA: true,
+		MaxPathLen: 4,
+		MaxPathLenZero: false,
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if cloned.Version != certificate.Version ||
+		cloned.SignatureAlgorithm != certificate.SignatureAlgorithm ||
+		cloned.PublicKeyAlgorithm != certificate.PublicKeyAlgorithm ||
+		cloned.KeyUsage != certificate.KeyUsage ||
+		!cloned.NotBefore.Equal(notBefore) ||
+		!cloned.NotAfter.Equal(notAfter) ||
+		cloned.BasicConstraintsValid != certificate.BasicConstraintsValid ||
+		cloned.IsCA != certificate.IsCA ||
+		cloned.MaxPathLen != certificate.MaxPathLen ||
+		cloned.MaxPathLenZero != certificate.MaxPathLenZero {
+		t.Fatalf("scalar certificate metadata changed during clone: got %#v, want %#v", cloned, certificate)
+	}
+}
