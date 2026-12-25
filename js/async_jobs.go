@@ -1,7 +1,8 @@
 package headlessjs
 
 // SetJobQueueNotifier registers a host callback that is invoked when an
-// asynchronous operation queues work for this Runtime. The callback may be
+// asynchronous operation queues work for this Runtime, and immediately when
+// registration finds work already pending. The callback may be
 // invoked from any goroutine, including concurrently from multiple producers,
 // and must schedule RunJobs on the Runtime's owner goroutine; it must not execute
 // JavaScript or call RunJobs inline. The callback must be concurrency-safe.
