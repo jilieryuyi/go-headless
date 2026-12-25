@@ -21407,8 +21407,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue three new rejections from a fallback reporter, then handle the middle rejection before the next flush.
 - [x] Verify the handled Promise is removed from pending state and the two remaining entries retain their original relative order.
 - [x] Verify the next flush dispatches only the first and third queued siblings in FIFO order, without duplicates.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `6231fd8`.
+- [ ] Run the focused regression repeatedly (`-count=20`) on the revision containing commit `6231fd8`.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reported the full suite passed after commit `6231fd8`.
 
-**Progress:** 80%. Commit `6231fd8` adds mixed queue/cancel coverage after a fallback callback creates multiple rejections. It checks that removing a middle entry does not disturb the order of its remaining siblings. Local validation on this exact revision remains outstanding.
+**Progress:** 90%. Commit `6231fd8` adds mixed queue/cancel coverage after a fallback callback creates multiple rejections. It checks that removing a middle entry does not disturb the order of its remaining siblings. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** A newly queued rejection handled before the next flush is removed without reordering other queued rejections; the remaining entries are dispatched exactly once in FIFO order, and focused repeated and full local test suites pass.
