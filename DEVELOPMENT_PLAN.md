@@ -22566,3 +22566,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Commit 50414cd introduced `TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse` in `js/runtime_interrupt_test.go`; the user confirms `go test ./... -json -timeout=300s` passes on the revision containing the final regression. Commit 870e564 strengthens the same test by invoking `RunJobs` reentrantly from the Promise job immediately before it panics. The test verifies original panic propagation, detached Promise-tail retention, async-before-Promise recovery ordering, reentrant Promise retention, nested-drain no-op behavior, and Runtime reuse. Production `RunJobs` already guards nested drains with `runJobsRunning`; this stage adds regression coverage rather than changing production behavior. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** A panic from a Promise job is observable, does not silently discard later queued work, preserves documented queue ordering, and leaves the Runtime reusable after recovery.
+
+---
+
+## Stage 3455 — Prevent nested drains from overtaking a panicking async completion batch
+
+- [x] Add a regression in the existing Runtime ownership/job tests for an async completion that queues more async and Promise work, calls RunJobs reentrantly, and then panics.
+- [ ] Verify the nested RunJobs call is a no-op while the outer async batch is active.
+- [ ] Verify the detached async tail remains ahead of reentrant async work and the Promise phase retains its async-before-Promise ordering after recovery.
+- [ ] Verify the Runtime remains reusable after the panic and recovery drain.
+- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 20%. Commit 4210172 adds `TestRuntimeAsyncCompletionPanicDoesNotRunNestedDrain` to the existing `js/runtime_ownership_test.go`. It covers nested `RunJobs` from a panicking async completion, retention of the detached async tail, reentrant async work, existing and reentrant Promise jobs, phase ordering after recovery, and Runtime reuse. The regression has not yet been independently executed. Production `RunJobs` already returns immediately when `runJobsRunning` is true, so this stage adds targeted coverage rather than changing production scheduling. No CI result is used.
+
+**Acceptance:** A reentrant drain from an async completion cannot run work ahead of the active detached batch; after a panic, retained async work and Promise jobs remain drainable in their established order and the Runtime remains reusable.
