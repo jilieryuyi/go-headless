@@ -20562,3 +20562,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** IMPLEMENTED; VALIDATION PENDING. The reported four pointers are consistent with the committed-resource contract: HTTP error responses are still real fetched responses and remain in `Resources()`, while their failures are separately represented in `ResourceErrors()`. The previous assertion incorrectly expected only the Document and stylesheet and omitted both fetched image responses. The test now verifies the exact four URL paths and keeps the leading Document/stylesheet order check. This GitHub editing session cannot execute the Go test suite locally; no test pass is claimed.
 
 **Acceptance:** The detached Frame regression accepts exactly the committed Document, stylesheet, inline-image response, and CSS-background-image response; preserves their identities/order across detach and reinsertion; and the focused plus full local Go test suites pass.
+
+
+
+## Stage 3295 — Fix detached Frame test helper declaration order
+
+- [x] Reproduce the reported package compilation failure from the compiler diagnostic: the local `assertCallerOwnedResourceSlices` closure was referenced before its declaration.
+- [x] Move the helper closure above its first invocation in `TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot`.
+- [x] Keep the helper local to the existing module test and preserve all caller-owned slice isolation assertions.
+- [ ] Run `go test ./... -json -timeout=300s` locally against this exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The compile-time scope error is corrected by declaring the local closure before its first use. No production code or assertion semantics changed. Local Go execution is not available through the GitHub editing interface; no test pass is claimed.
+
+**Acceptance:** The package compiles, the focused detached-Frame test passes, and the complete local Go test suite passes.
