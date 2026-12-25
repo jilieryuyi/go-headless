@@ -1247,6 +1247,69 @@ func TestBrowserEventLoopFallbackCanCancelOneQueuedRejectionWithoutReorderingOth
 	}
 }
 
+// Stage 3359: repeated cancellations clear removed queue slots and preserve survivors.
+func TestBrowserEventLoopFallbackCanCancelMultipleQueuedRejections(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	third, _, _ := runtime.NewPromise()
+	fourth, _, _ := runtime.NewPromise()
+	fifth, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{first: runtime.ToValue("first")},
+		pendingPromiseRejectionOrder: []*js.Promise{first},
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		return false
+	}
+	fallbackCalls := 0
+	loop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+		fallbackCalls++
+		if rejection.Promise != first {
+			return
+		}
+		for _, promise := range []*js.Promise{second, third, fourth, fifth} {
+			loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+		}
+		// Remove a middle entry and then the head of the remaining queue.
+		loop.trackPromiseRejection(fourth, js.PromiseRejectionHandle)
+		loop.trackPromiseRejection(second, js.PromiseRejectionHandle)
+	}
+
+	loop.flushPromiseRejections()
+	if fallbackCalls != 1 || len(dispatched) != 1 || dispatched[0] != first {
+		t.Fatalf("first flush: fallback calls=%d, dispatched=%#v; want first only", fallbackCalls, dispatched)
+	}
+	if len(loop.pendingPromiseRejections) != 2 || len(loop.pendingPromiseRejectionOrder) != 2 ||
+		loop.pendingPromiseRejectionOrder[0] != third || loop.pendingPromiseRejectionOrder[1] != fifth {
+		t.Fatal("repeated cancellations did not preserve the surviving FIFO entries")
+	}
+	for _, queued := range loop.pendingPromiseRejectionOrder[len(loop.pendingPromiseRejectionOrder):cap(loop.pendingPromiseRejectionOrder)] {
+		if queued != nil {
+			t.Fatal("canceled Promise remains referenced in the pending-order backing array")
+		}
+	}
+
+	loop.flushPromiseRejections()
+	if fallbackCalls != 3 || len(dispatched) != 3 || dispatched[0] != first ||
+		dispatched[1] != third || dispatched[2] != fifth {
+		t.Fatalf("dispatch order = %#v, fallback calls = %d; want first, third, fifth", dispatched, fallbackCalls)
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("second flush retained pending Promise rejections")
+	}
+	loop.flushPromiseRejections()
+	if fallbackCalls != 3 || len(dispatched) != 3 {
+		t.Fatal("additional flush duplicated rejection dispatch")
+	}
+}
+
 // Stage 3354: closing from the host fallback reporter stops handled dispatch.
 func TestBrowserEventLoopCloseDuringFallbackReporterStopsHandledDispatch(t *testing.T) {
 	runtime := js.New()
