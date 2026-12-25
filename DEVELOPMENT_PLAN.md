@@ -23056,3 +23056,17 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 75%. Added `TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingCompletions`. The regression composes an active request, three queued completions, parent cancellation, a panicking cleanup callback, and a panicking first discard callback. It verifies the request returns `context.Canceled`, all three discard callbacks still run in FIFO order with the closed error, cleanup runs exactly once, and the owner reaches `done`. The user-reported full-suite pass predates the latest change that makes the first discard callback panic; validation of the latest test commit remains pending. Focused repeated execution is also outstanding. No CI result is used.
 
 **Acceptance:** Cleanup and discard callback panics are contained independently during parent-cancellation shutdown; all pending completions are discarded in FIFO order, cleanup runs once, the owner terminates, and focused repeated plus full local suite validation passes. CI results are excluded.
+## Stage 3486 — Keep concurrent Close callers blocked through combined panic drain
+
+- [x] Add a `page_test.go` regression for parent cancellation followed by cleanup and discard callback panics.
+- [x] Queue two pending completions and block the first discard callback before its panic.
+- [x] Start multiple explicit Close callers while cleanup is blocked and verify they remain pending through the discard drain.
+- [x] Verify the second discard callback runs after the first panics and all Close callers return only after owner shutdown.
+- [x] Assert cleanup executes exactly once.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain`. The test combines parent-triggered shutdown, a blocked cleanup callback that panics, a blocked first pending discard that then panics, a subsequent discard, and eight concurrent explicit Close callers. It checks that Close callers do not return while discard work is still blocked, later discards are not skipped, and cleanup remains exactly-once. Validation of the latest commit remains pending; the user-reported full-suite pass predates this test. No CI result is used.
+
+**Acceptance:** All concurrent Close callers wait for owner completion even when parent cancellation cleanup and pending discard callbacks panic; subsequent discards execute, cleanup runs once, and focused repeated plus full local suite validation passes. CI results are excluded.
