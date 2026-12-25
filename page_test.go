@@ -41818,8 +41818,8 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 	if state["laterScript"] != true {
 		t.Fatalf("later parser script = %#v, want true", state["laterScript"])
 	}
-	if state["errorEventCount"] != int64(1) && state["errorEventCount"] != float64(1) {
-		t.Fatalf("error listener invocation count = %#v, want 1", state["errorEventCount"])
+	if got := fmt.Sprint(state["errorEventCount"]); got != "1" {
+		t.Fatalf("error listener invocation count = %s, want 1", got)
 	}
 }
 
