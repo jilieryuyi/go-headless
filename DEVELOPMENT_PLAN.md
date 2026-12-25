@@ -22189,11 +22189,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3424 — Drain reentrant async completions before entering the Promise phase
 
-- [ ] Add a regression where an async completion enqueues another async completion while Promise jobs are already pending.
-- [ ] Verify both async completions run in FIFO order before any Promise reaction.
-- [ ] Verify Promise jobs execute in FIFO order after the async queue reaches quiescence.
+- [x] Add a regression where an async completion enqueues another async completion while Promise jobs are already pending.
+- [x] Verify both async completions run in FIFO order before any Promise reaction.
+- [x] Verify Promise jobs execute in FIFO order after the async queue reaches quiescence.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. This targets the normal (non-panic) phase transition: async work added while draining the async batch must be drained before the Promise phase begins.
+**Progress:** 75%. Commit `6c7743a` adds `TestRuntimeRunJobsDrainsReentrantAsyncBeforePromiseJobs`. It verifies that an async completion submitted by another async completion runs before pending Promise jobs, and that reentrant Promise work remains FIFO. The regression still requires local validation.
 
 **Acceptance:** RunJobs fully drains async completions, including reentrant async submissions, before executing pending Promise jobs.
