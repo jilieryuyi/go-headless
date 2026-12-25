@@ -1400,6 +1400,81 @@ func (p *Page) MainFrame() *Frame {
 	return p.mainFrame
 }
 
+// reconcileFrameTreeLocked rebuilds the active Frame tree from each
+// browsing context's own committed Document. The caller must hold frameMu.
+// Retained Frames are never transiently marked detached: only nodes absent
+// from the final tree are retired and returned to the caller.
+func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*Frame {
+	if p == nil || root == nil || rootDocument == nil {
+		return nil
+	}
+	existing := make(map[*xhtml.Node]*Frame)
+	var collect func(*Frame)
+	collect = func(frame *Frame) {
+		if frame == nil {
+			return
+		}
+		if frame.ownerElement != nil && frame.ownerElement.node != nil {
+			existing[frame.ownerElement.node] = frame
+		}
+		for _, child := range frame.children {
+			collect(child)
+		}
+	}
+	collect(root)
+
+	retained := make(map[*Frame]struct{}, len(existing))
+	var reconcile func(*Frame, *Document)
+	reconcile = func(frame *Frame, frameDocument *Document) {
+		if frame == nil || frameDocument == nil {
+			return
+		}
+		children := make([]*Frame, 0)
+		created := make(map[*xhtml.Node]*Frame)
+		for _, element := range frameDocument.GetElementsByTagName("iframe") {
+			parent := frame
+			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
+				if ancestor.node == nil || ancestor.node.Data != "iframe" {
+					continue
+				}
+				if candidate := created[ancestor.node]; candidate != nil {
+					parent = candidate
+				}
+				break
+			}
+			child := existing[element.node]
+			if child == nil {
+				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
+			}
+			child.page = p
+			child.parent = parent
+			if child.url == "" || child.url == "about:blank" {
+				child.origin = cloneURL(parent.origin)
+			}
+			child.ownerElement = element
+			child.detached = false
+			retained[child] = struct{}{}
+			children = append(children, child)
+			created[element.node] = child
+			reconcile(child, child.document)
+		}
+		frame.children = children
+	}
+	reconcile(root, rootDocument)
+
+	var retired []*Frame
+	for _, frame := range existing {
+		if _, ok := retained[frame]; ok {
+			continue
+		}
+		frame.parent = nil
+		frame.children = nil
+		frame.detached = true
+		retired = append(retired, frame)
+	}
+	return retired
+}
+
 // syncFrameTreeLocked rebuilds child frame nodes from the active document.
 // The caller must serialize document replacement (currently by holding p.jsMu)
 // and this method acquires p.frameMu. Retired frame work runs after frameMu unlock.
@@ -1419,77 +1494,10 @@ func (p *Page) syncFrameTreeLocked(doc *Document) []*Frame {
 		p.mainFrame.documentGeneration = p.jsGeneration
 	}
 	p.mainFrame.document = doc
-	// Reuse child Frame handles for iframe nodes that remain in this same
-	// committed Document. A navigation commit supplies a different Document,
-	// so its iframe nodes naturally receive fresh Frame handles.
-	existing := make(map[*xhtml.Node]*Frame)
-	var collect func(*Frame)
-	collect = func(frame *Frame) {
-		if frame == nil {
-			return
-		}
-		if frame.ownerElement != nil && frame.ownerElement.node != nil {
-			existing[frame.ownerElement.node] = frame
-		}
-		for _, child := range frame.children {
-			collect(child)
-		}
-	}
-	collect(p.mainFrame)
-	for _, frame := range existing {
-		frame.parent = nil
-		frame.children = nil
-		frame.detached = true
-		detachedFrames = append(detachedFrames, frame)
-	}
-	p.mainFrame.children = nil
-	// Reconcile each active Document independently. A Page-level DOM mutation
-	// must not discard descendants owned by a retained child Frame's Document:
-	// those browsing contexts are separate trees even though their Frame
-	// handles are reachable from the same Page root.
-	var reconcile func(*Frame, *Document)
-	reconcile = func(frame *Frame, frameDocument *Document) {
-		if frame == nil || frameDocument == nil {
-			return
-		}
-		created := make(map[*xhtml.Node]*Frame)
-		for _, element := range frameDocument.GetElementsByTagName("iframe") {
-			parent := frame
-			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-				if ancestor.node == nil || ancestor.node.Data != "iframe" {
-					continue
-				}
-				if candidate := created[ancestor.node]; candidate != nil {
-					parent = candidate
-				}
-				break
-			}
-			child := existing[element.node]
-			if child == nil {
-				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
-			}
-			child.page = p
-			child.parent = parent
-			// Reconciliation must preserve the origin of a retained browsing
-			// context after it commits its own navigation. Only initial or
-			// explicitly navigated about:blank documents inherit their creator's
-			// effective origin.
-			if child.url == "" || child.url == "about:blank" {
-				child.origin = cloneURL(parent.origin)
-			}
-			child.ownerElement = element
-			child.children = nil
-			child.detached = false
-			parent.children = append(parent.children, child)
-			created[element.node] = child
-
-			// A retained child keeps its own committed Document. Rebuild that
-			// Document's descendants too, rather than treating the temporary
-			// detach above as permanent removal.
-			reconcile(child, child.document)
-		}
-	}
-	reconcile(p.mainFrame, doc)
+	// Reconcile every active browsing context without transiently detaching
+	// retained Frames. A navigation commit supplies a different Document, so
+	// iframe nodes in that new Document naturally receive fresh Frame handles.
+	detachedFrames = p.reconcileFrameTreeLocked(p.mainFrame, doc)
 	return detachedFrames
 }
 
@@ -3212,66 +3220,7 @@ func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
 		p.frameMu.Unlock()
 		return
 	}
-	var retiredFrames []*Frame
-	existing := make(map[*xhtml.Node]*Frame)
-	var collect func(*Frame)
-	collect = func(frame *Frame) {
-		if frame == nil {
-			return
-		}
-		if frame.ownerElement != nil && frame.ownerElement.node != nil {
-			existing[frame.ownerElement.node] = frame
-		}
-		for _, child := range frame.children {
-			collect(child)
-		}
-	}
-	collect(p.mainFrame)
-	for _, frame := range existing {
-		frame.parent = nil
-		frame.children = nil
-		frame.detached = true
-		retiredFrames = append(retiredFrames, frame)
-	}
-	p.mainFrame.children = nil
-	// Reconcile each browsing context against its own committed Document.
-	// Parent-document mutations must not retire descendants belonging to a
-	// retained child Frame while its navigation is in flight.
-	var reconcile func(*Frame, *Document)
-	reconcile = func(frame *Frame, frameDocument *Document) {
-		if frame == nil || frameDocument == nil {
-			return
-		}
-		created := make(map[*xhtml.Node]*Frame)
-		for _, element := range frameDocument.GetElementsByTagName("iframe") {
-			parent := frame
-			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
-				if ancestor.node == nil || ancestor.node.Data != "iframe" {
-					continue
-				}
-				if candidate := created[ancestor.node]; candidate != nil {
-					parent = candidate
-				}
-				break
-			}
-			child := existing[element.node]
-			if child == nil {
-				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
-			}
-			child.page = p
-			child.parent = parent
-			if child.url == "" || child.url == "about:blank" {
-				child.origin = cloneURL(parent.origin)
-			}
-			child.ownerElement = element
-			child.children = nil
-			child.detached = false
-			parent.children = append(parent.children, child)
-			created[element.node] = child
-			reconcile(child, child.document)
-		}
-	}
-	reconcile(p.mainFrame, document)
+	retiredFrames := p.reconcileFrameTreeLocked(p.mainFrame, document)
 	p.frameMu.Unlock()
 	cancelDetachedFrameNavigations(retiredFrames)
 }
