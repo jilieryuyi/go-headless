@@ -22293,8 +22293,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Clear the notifier while its captured registration callback remains in flight.
 - [x] Enqueue additional work and verify the cleared notifier is not used for new callback snapshots.
 - [x] Register a replacement and verify it is notified about pending work, then verify subsequent enqueues use it.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly and the full local Go test suite after this addition.
 
-**Progress:** 80%. Commit `d8e3817` adds deterministic coverage for notifier clearing during an in-flight registration callback and re-registration while async work remains pending. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `d8e3817` adds deterministic coverage for notifier clearing during an in-flight registration callback and re-registration while async work remains pending. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** Clearing a notifier does not cancel callbacks already captured, future enqueues do not invoke the cleared callback, and pending work is announced when a replacement notifier is registered.
+
+## Stage 3433 — Preserve re-registration after a cleared notifier callback panics
+
+- [x] Add `TestRuntimeJobQueueNotifierReregisterSurvivesClearedCallbackPanic` to `js/runtime_ownership_test.go`.
+- [x] Block the immediate registration callback for pending work, then clear the notifier while it remains in flight.
+- [x] Queue additional work while the notifier is cleared and register a replacement callback.
+- [x] Release the stale callback and make it panic after the replacement is active.
+- [x] Verify the replacement continues receiving notifications and all queued jobs execute exactly once.
+- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+
+**Progress:** 80%. Commit `a25f689` adds deterministic coverage for clearing and re-registering while an older registration callback remains in flight, followed by a late panic from that stale callback. Local validation of this new test remains pending.
+
+**Acceptance:** A panic from a callback captured before notifier clearing cannot disturb a later registration or prevent pending and future async jobs from being drained.
