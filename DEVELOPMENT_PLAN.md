@@ -21309,4 +21309,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 75%. This stage covers ordering between the unhandled batch and reentrant handled transitions: the callback for one unhandled event handles two previously reported Promises, and the flush must finish the detached unhandled batch before draining the handled queue. The original commit `8356939` was affected by a malformed whole-file replacement: the fetched test-file content was incomplete, so the file lost its package/import header and preceding tests. Commit `155983c` restores the complete `javascript_test.go` from the last intact Stage 3348 revision and reapplies both the Stage 3349 and Stage 3350 regressions at the end of the file. No production code or new test file was added. The compile failure reported by the user is addressed in source, but this repaired revision still requires a fresh local full-suite run.
 
-**Acceptance:** Reentrant handled transitions created during unhandled dispatch are delivered after the unhandled batch, in the order the tracker observed them, exactly once.
+**Acceptance:** Reentrant handled transitions created during unhandled dispatch are delivered after the unhandled batch, in the order the tracker observed them, exactly once. The Promise that triggered the current `unhandledrejection` remains in `reportedPromiseRejections` until it is itself handled; only the two Promises explicitly transitioned to handled are removed.
+
+
+## Stage 3351 — Correct Stage 3350's remaining reported-Promise assertion
+
+- [x] Diagnose the reported failure: the test expected zero reported records even though it never handled the Promise that triggered the current `unhandledrejection` event.
+- [x] Update the existing `TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes` in `javascript_test.go` to assert that exactly the current unhandled Promise remains reported, with its original reason.
+- [x] Assert that both explicitly handled Promises are absent from the reported map.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+
+**Progress:** 75%. Commit `530fb9d` corrects the test's lifecycle expectation without changing production code. The remaining reported record is intentional: the callback handles the two other Promises, not the Promise whose unhandled event is being dispatched. The regression and full suite still require a fresh local run; no test pass is claimed.
+
+**Acceptance:** The test verifies FIFO phase ordering, exactly two handled transitions, and retention of only the still-unhandled current Promise; focused repeated and full-suite local tests pass.
