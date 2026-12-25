@@ -909,3 +909,78 @@ func TestRuntimeJobQueueNotifierReplacementSurvivesOldCallbackPanic(t *testing.T
 		t.Fatalf("executed async jobs = %d, want 3", got)
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic verifies an immediate callback captured during notifier
+// registration cannot disturb a replacement installed while that callback runs.
+func TestRuntimeJobQueueNotifierRegistrationReplacementSurvivesOldCallbackPanic(t *testing.T) {
+	runtime := New()
+	oldCallbackStarted := make(chan struct{})
+	releaseOldCallback := make(chan struct{})
+	oldRegistrationDone := make(chan any, 1)
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	// Pending work makes notifier registration invoke its callback immediately.
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	go func() {
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.SetJobQueueNotifier(func() {
+				oldCalls.Add(1)
+				close(oldCallbackStarted)
+				<-releaseOldCallback
+				panic("stale registration notifier panic")
+			})
+		}()
+		oldRegistrationDone <- recovered
+	}()
+
+	select {
+	case <-oldCallbackStarted:
+	case <-time.After(time.Second):
+		close(releaseOldCallback)
+		t.Fatal("old registration notifier callback did not start")
+	}
+
+	// Replacing the notifier while the old registration callback is in flight
+	// immediately notifies the replacement because work remains pending.
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	if got := newCalls.Load(); got != 1 {
+		close(releaseOldCallback)
+		t.Fatalf("replacement notifier calls after registration = %d, want 1", got)
+	}
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 2 {
+		close(releaseOldCallback)
+		t.Fatalf("replacement notifier calls after subsequent enqueue = %d, want 2", got)
+	}
+
+	close(releaseOldCallback)
+	select {
+	case recovered := <-oldRegistrationDone:
+		if recovered != "stale registration notifier panic" {
+			t.Fatalf("old registration notifier panic = %v, want %q", recovered, "stale registration notifier panic")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old notifier registration did not return after callback release")
+	}
+
+	// A stale registration callback must not undo the current registration.
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 3 {
+		t.Fatalf("replacement notifier calls after old callback panic = %d, want 3", got)
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 3 {
+		t.Fatalf("executed async jobs = %d, want 3", got)
+	}
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old registration notifier calls = %d, want 1", got)
+	}
+}
