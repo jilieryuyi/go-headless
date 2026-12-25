@@ -19072,8 +19072,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Inspect all certificate clone helper branches for interface values that cannot be detached by standard x509 PKIX encoding.
 - [x] Make unsupported custom `PublicKey` behavior explicit: clear the cloned key rather than retaining a mutable interface alias; preserve standard PKIX-supported keys.
 - [x] Add focused tests in the existing `page_pipeline_test.go` for unsupported-key behavior and nil public keys.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** The audit found a best-effort fallback that could leave an unsupported custom key aliased. The clone now clears `PublicKey` before attempting the PKIX round-trip, so failed or unsupported encodings cannot retain a mutable alias. Standard x509 key types remain detached; regressions cover unsupported custom and nil keys. Changes committed in `page.go` and `page_pipeline_test.go` (`d677add`, `b3e2c9f`). Local verification pending. CI is ignored.
+**Progress:** 100%. The audit found a best-effort fallback that could leave an unsupported custom key aliased. The clone now clears `PublicKey` before attempting the PKIX round-trip, so failed or unsupported encodings cannot retain a mutable alias. Standard x509 key types remain detached; regressions cover unsupported custom and nil keys. Changes committed in `page.go` and `page_pipeline_test.go` (`d677add`, `b3e2c9f`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** The synthetic certificate clone never silently claims to detach an unsupported mutable public-key implementation; unsupported behavior is explicit, tested, and consistent with snapshot API guarantees.
+
+
+## Stage 3175 — Harden synthetic Distinguished Name attribute value snapshots
+
+- [ ] Audit `pkix.AttributeTypeAndValue.Value` handling for interface values that may contain mutable pointers or slices.
+- [ ] Deep-copy supported mutable values including byte slices, OIDs, ASN.1 bit strings, and big integers; preserve immutable scalar values.
+- [ ] Explicitly drop unsupported custom values rather than retaining a mutable interface alias.
+- [ ] Add focused tests in the existing `page_pipeline_test.go` for big.Int and bit-string isolation, plus unsupported custom values.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; fix any failures before completion.
+
+**Progress:** The audit found that `cloneNameAttributes` previously copied unknown interface values verbatim. The helper now copies common mutable ASN.1 values and big integers, preserves immutable scalar values, and clears unknown custom values to prevent hidden aliases. Regression coverage is added to `page_pipeline_test.go` (commit `d4ec997`); import formatting is recorded in `page.go` (commit `44f1fed`). Local verification pending. CI is ignored.
+
+**Acceptance:** Synthetic distinguished-name attribute snapshots never retain unreviewed mutable interface aliases; supported ASN.1 values remain intact and detached.
