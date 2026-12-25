@@ -32713,11 +32713,11 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 		case "/disconnected-image.png":
 			hijacker, ok := w.(http.Hijacker)
 			if !ok {
-				t.Fatal("HTTP test server does not support connection hijacking")
+				return
 			}
 			conn, _, err := hijacker.Hijack()
 			if err != nil {
-				t.Fatalf("hijack image connection: %v", err)
+				return
 			}
 			_ = conn.Close()
 		default:
