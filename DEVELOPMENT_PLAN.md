@@ -7815,9 +7815,9 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 2986 — Prevent blocked Frame-navigation HTTP fixtures from hanging test teardown (2026-12-25)
 
 - [x] Reproduce the teardown risk by inspecting the Stage 2985 test's parser-blocking script and great-grandchild response handlers: both waited on release channels without observing request cancellation.
-- [x] Make both handlers select on their release channel or `r.Context().Done()`, so browser shutdown after an early test failure can unblock the handler and allow `httptest.Server.Close` to finish.
+- [x] Make all release-channel waits in the Stage 2982–2985 four-level descendant-navigation fixtures select on their release channel or `r.Context().Done()`, so browser shutdown after an early test failure can unblock handlers and allow `httptest.Server.Close` to finish.
 - [ ] Run the focused Stage 2985 regression and the complete `go test ./... -json -timeout=300s` suite locally; the latest user-reported suite timed out after 5m15s, so no pass is claimed. Ignore CI results.
 
-**Progress:** 66%. A concrete test-fixture teardown hazard has been removed, but it is not yet proven to be the cause of the reported full-suite timeout. Runtime validation is pending.
+**Progress:** 80%. A concrete test-fixture teardown hazard has been removed from all four related regressions. This is a defensive cleanup fix, not a confirmed diagnosis of the full-suite timeout. Runtime validation is pending.
 
-**Implementation commit:** `458ef81c1bd36aad65a3f12039987f968c7cdbc9`.
+**Implementation commits:** `458ef81c1bd36aad65a3f12039987f968c7cdbc9` (Stage 2985), `02357acad5a600560b8cc8bcdab7a23f55e8c4f2` (Stages 2982–2984).
