@@ -16067,3 +16067,34 @@ func TestCloneCertificateSnapshotDetachesStringCollections(t *testing.T) {
 		t.Fatalf("non-nil empty EmailAddresses slice changed during clone: %#v", cloned.EmailAddresses)
 	}
 }
+
+
+func TestCloneCertificateSnapshotDetachesOIDCollections(t *testing.T) {
+	policyOID := asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 11}
+	criticalOID := asn1.ObjectIdentifier{2, 5, 29, 15}
+	certificate := &x509.Certificate{
+		PolicyIdentifiers:           []asn1.ObjectIdentifier{policyOID, nil},
+		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{criticalOID, nil},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil || len(cloned.PolicyIdentifiers) != 2 ||
+		len(cloned.UnhandledCriticalExtensions) != 2 {
+		t.Fatalf("certificate OID collections were not preserved: %#v", cloned)
+	}
+	if cloned.PolicyIdentifiers[1] != nil || cloned.UnhandledCriticalExtensions[1] != nil {
+		t.Fatal("nil OID entries changed during clone")
+	}
+	if &cloned.PolicyIdentifiers[0][0] == &policyOID[0] ||
+		&cloned.UnhandledCriticalExtensions[0][0] == &criticalOID[0] {
+		t.Fatal("certificate OID backing arrays were not detached")
+	}
+
+	policyOID[0] = 9
+	criticalOID[0] = 9
+	certificate.PolicyIdentifiers[0] = nil
+	certificate.UnhandledCriticalExtensions[0] = nil
+	if !reflect.DeepEqual(cloned.PolicyIdentifiers[0], asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 11}) ||
+		!reflect.DeepEqual(cloned.UnhandledCriticalExtensions[0], asn1.ObjectIdentifier{2, 5, 29, 15}) {
+		t.Fatalf("certificate OID snapshot changed after source mutation: %#v", cloned)
+	}
+}
