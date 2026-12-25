@@ -8715,7 +8715,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestPageCloseCancelsNestedFrameRedirectedStylesheetImport`, which blocks the redirected final `@import` endpoint and checks cancellation, navigation termination, committed snapshot preservation, descendant detachment, and committed Runtime retirement.
 - [x] Add `TestPageCloseCancelsNestedFrameRedirectedImageRequest` with the equivalent assertions for a redirected ordinary image request.
 - [x] Keep both regressions in the existing `page_test.go`; no additional test file was created. Re-read the committed file and verify each test appears exactly once and the file retains exactly one `package goheadless` declaration.
-- [ ] Run the two focused tests repeatedly, then run `go test ./... -json -timeout=300s` against this commit; record only local results and ignore CI.
-- [x] User reported `go test ./... -json -timeout=300s` passing before these two regressions were added. Treat that as a pre-change baseline only, not validation of the new tests or the Stage 3067 stress command.
+- [x] User reports `go test ./... -json -timeout=300s` passes against the current `main` commit after both regressions were added. This is a full-suite result only; no focused repeated execution is inferred.
+- [ ] Run `go test . -run '^(TestPageCloseCancelsNestedFrameRedirectedStylesheetImport|TestPageCloseCancelsNestedFrameRedirectedImageRequest)
+ -count=25 -timeout=300s` and record the user's local result.
+- [ ] Keep Stage 3067's six-test nested Frame `-count=25` stress command open until it is separately executed and reported; do not substitute the full-suite pass.
+- [x] Ignore CI results; the recorded validation is based solely on the user's local test report.
 
-**Progress:** 60%. Both missing redirect-specific regressions are committed; focused repeated execution and post-change full-suite validation remain open.
+**Progress:** 70%. Both redirect-specific regressions are committed and the user reports the post-change full suite passing; focused repeated validation remains open.
