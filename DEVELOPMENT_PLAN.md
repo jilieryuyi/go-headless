@@ -18903,3 +18903,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run `go test ./... -json -timeout=300s` after the fixture correction. The reported failing run predates this correction; this environment cannot independently run Go tests and no CI results are consulted.
 
 **Progress:** The reported assertion was caused by a noncanonical test Header key rather than a production snapshot alias. The test fixtures are corrected and committed; the full local test rerun is pending.
+
+ 
+## Stage 3163 failure investigation — Snapshot assertions still failing
+
+- [x] Re-open the exact reported assertions and verify the prior Header-key correction is present in all three affected tests.
+- [x] Confirm `fetchResource` is the only direct custom-fetcher invocation in the inspected pipeline/page sources and that `cloneResourceResponse` is applied at that boundary.
+- [x] Expand failure diagnostics in the low-level and navigation integration tests to print the retained Header, Trailer, TransferEncoding, URL, and request Header values rather than collapsing distinct fields into one assertion.
+- [ ] Use the next local test output to identify which individual field remains aliased or unexpectedly normalized; do not weaken or remove the ownership assertions.
+- [ ] Fix the production snapshot boundary or the precise fixture/expectation defect, then rerun `go test ./... -json -timeout=300s`.
+
+**Progress:** The previous Header-key explanation was insufficient: the user reports all three snapshot tests still fail after that change. The exact field responsible is not yet established because the supplied output reports only aggregate assertion messages. Diagnostics are committed to make the next reproduction decisive. Full verification remains pending; no local Go test execution or CI result is claimed.
