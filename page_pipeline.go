@@ -366,6 +366,15 @@ func closeResourceResponses(resources []*ResourceResponse) {
 	}
 }
 
+// closeResourceFetchResults releases successful batch responses not transferred
+// to a navigation candidate or committed resource collection.
+func closeResourceFetchResults(results []resourceFetchResult) {
+	for i := range results {
+		closeResourceResponseBody(results[i].response)
+		results[i].response = nil
+	}
+}
+
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
