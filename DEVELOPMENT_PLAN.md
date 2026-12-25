@@ -20651,3 +20651,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** Replacing a Frame Document retires every descendant whose owner element belonged to the replaced Document and cancels its in-flight navigation, while nested Frames whose owner elements belong to a true ancestor Document remain attached and ancestor-managed.
 
+## Stage 3301 — Reject navigation from stale descendant owner-document chains
+
+- [x] Revisit the three reported great-grandchild failures after Stage 3300: tree membership alone is insufficient as a commit authorization if a stale descendant remains reachable while an ancestor Document has been replaced.
+- [x] Add `frameOwnerChainActiveLocked`, which validates each Frame's owner element against a still-active ancestor Frame Document and verifies that the owner node remains connected to that Document root.
+- [x] Apply the ownership-chain check at child navigation commit and post-commit lifecycle activity boundaries, in addition to Frame-tree membership checks.
+- [ ] Run the three reported great-grandchild cancellation/commit regressions, plus the Stage 3298 ancestor-owned nested Frame preservation/removal regression.
+- [ ] Run related Frame replacement/navigation lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI.
+
+**Status:** ADDITIONAL COMMIT-GUARD FIX COMMITTED; VALIDATION PENDING. Commit `63fe8a9` adds active owner-document-chain validation. This is a defensive commit-boundary guard; it does not claim to have established why the prior reconciliation predicate left the stale branch reachable.
+
+**Acceptance:** A descendant navigation cannot commit or continue lifecycle work when any Frame in its ancestry is backed by an iframe owner element from a replaced or disconnected Document, while genuinely ancestor-owned iframe nodes remain valid when their owning ancestor Document is active.
+
