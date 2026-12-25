@@ -19691,6 +19691,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for shared Request identity, GetBody invocation count, and independent source/snapshot Body behavior.
 - [ ] Run focused response graph tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** IN_PROGRESS (70%). The clone path now detects whether a response edge creates a Request snapshot and replays its Body only on that first edge. A regression test covers cyclic shared Request identity and verifies GetBody is called once; focused and full-suite validation remain.
+**Status:** IN_PROGRESS (85%). The clone path now detects the first Request edge and uses a lightweight Body-only replay helper, avoiding a redundant deep clone of the same cyclic Request/Response metadata graph. Regression coverage verifies shared identity and one GetBody call; focused and full-suite validation remain.
 
 **Acceptance:** Every source Request maps to exactly one snapshot Request throughout a cloned response graph, its replayable Body is initialized once, repeated references preserve pointer identity, and source streams remain unconsumed.

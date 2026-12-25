@@ -3601,13 +3601,24 @@ func cloneRequestSnapshotWithOwnership(request *http.Request) (*http.Request, bo
 	// GetBody is the only safe way to create an independent reader without
 	// consuming the source stream. If it is unavailable (or fails), retain
 	// net/http's documented shallow-copy behavior for Body.
-	if request.Body != nil && request.GetBody != nil {
-		if body, err := request.GetBody(); err == nil && body != nil {
-			snapshot.Body = body
-			return snapshot, true
-		}
+	if body, owned := cloneRequestBodyWithOwnership(request); owned {
+		snapshot.Body = body
+		return snapshot, true
 	}
 	return snapshot, false
+}
+
+// cloneRequestBodyWithOwnership creates an independent request-body reader
+// without consuming the source stream. It does not clone request metadata.
+func cloneRequestBodyWithOwnership(request *http.Request) (io.ReadCloser, bool) {
+	if request == nil || request.Body == nil || request.GetBody == nil {
+		return nil, false
+	}
+	body, err := request.GetBody()
+	if err != nil || body == nil {
+		return nil, false
+	}
+	return body, true
 }
 
 // cloneRequestMetadataSnapshot deep-copies mutable request metadata without
@@ -3667,9 +3678,8 @@ func cloneHTTPResponseMetadataGraph(response *http.Response, requests map[*http.
 	newRequestSnapshot := response.Request != nil && requests[response.Request] == nil
 	snapshot.Request = cloneRequestMetadataSnapshotGraph(response.Request, requests, responses)
 	if newRequestSnapshot && snapshot.Request != nil {
-		requestSnapshot, bodyOwned := cloneRequestSnapshotWithOwnership(response.Request)
-		if bodyOwned {
-			snapshot.Request.Body = requestSnapshot.Body
+		if body, bodyOwned := cloneRequestBodyWithOwnership(response.Request); bodyOwned {
+			snapshot.Request.Body = body
 		}
 	}
 	return snapshot
