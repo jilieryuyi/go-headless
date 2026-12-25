@@ -560,13 +560,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3612 — Support CSS @supports boolean conditions
 
-- [ ] Parse declaration conditions, parenthesized condition groups, unary `not`, conjunction `and`, and disjunction `or` with explicit precedence and complete-input validation.
-- [ ] Keep malformed expressions fail-closed; do not allow negation to turn malformed syntax into a match.
-- [ ] Preserve the existing supported-property/value capability checks as the leaf evaluator; boolean parsing must not broaden the CSS feature surface.
-- [ ] Add focused regressions in the existing `css_test.go` for `and`, `or`, nested groups, negation precedence, mixed operators, comments/whitespace, malformed delimiters, and unsupported trailing tokens.
-- [ ] Verify nested `@supports` block conditions continue to compose with the inline expression result and preserve source order.
-- [ ] Run focused CSS supports tests and the complete local Go suite.
+- [x] Parse declaration conditions, parenthesized condition groups, unary `not`, conjunction `and`, and disjunction `or` with `and` precedence over `or` and complete-input validation.
+- [x] Keep malformed expressions fail-closed; do not allow negation to turn malformed syntax into a match.
+- [x] Preserve the existing supported-property/value capability checks as the leaf evaluator; boolean parsing must not broaden the CSS feature surface.
+- [x] Add focused regressions in the existing `css_test.go` for `and`, `or`, nested groups, negation precedence, mixed operators, comments/whitespace, malformed delimiters, and unsupported trailing tokens.
+- [x] Verify nested `@supports` block conditions continue to compose with the inline expression result and preserve source order.
+- [ ] Run focused CSS supports tests and the complete local Go suite after this implementation.
 
-**Status:** PLANNED
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Scope:** This stage extends only the boolean condition grammar over the existing declaration leaf syntax. The `selector()` condition remains out of scope until selector parsing can be reused without claiming support for selector features the engine does not implement. Unsupported or malformed forms continue to fail closed.
+
+**Implementation:** `cssSupportsConditionApplies` now delegates to a recursive boolean-condition parser. Declaration conditions remain the only supported leaf form and continue to use the existing property/value capability checks. The parser supports parenthesized groups, unary `not`, `and`, and `or`; `and` binds more tightly than `or`. Operator scanning is restricted to top-level tokens and skips nested parentheses, quoted strings, and escapes. Each operand is parsed even when the accumulated boolean result is already determined, so malformed trailing operands cannot be hidden by short-circuit evaluation. Unbalanced delimiters, empty operands, and trailing operators fail closed. The existing `css_test.go` module now covers expression evaluation and integration through nested @supports blocks.
+
+**Commits:** `da54481` (boolean condition parser), `ab8e9da` (boolean-expression regressions).
+
+**Validation boundary:** The user's preceding full-suite pass validates the Stage 3611 baseline only; it predates these Stage 3612 code and test changes. Local validation of this exact head remains pending. No CI result was consulted.
