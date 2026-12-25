@@ -8957,7 +8957,17 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3090 — Verify concurrent main/child Page.Close regression (2026-12-25)
 
 - [ ] Run `TestPageCloseCancelsConcurrentMainAndChildFrameNavigations` repeatedly to check cancellation and teardown stability.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
-- [ ] Fix any failure in the existing `page_test.go` or implementation before proceeding. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree, including the new regression test. Ignore all CI results.
+- [x] No test failure was reported for the updated tree; no follow-up fix was indicated.
 
-**Progress:** 0%. Awaiting local verification.
+**Progress:** 75%. Full-suite verification is recorded from the user's report. The separately requested repeated targeted run has not been reported and remains outstanding.
+
+
+## Stage 3091 — Audit mixed direct/redirected concurrent main and child navigation cancellation (2026-12-25)
+
+- [ ] Review whether existing Page.Close tests cover a main-Frame document request that has followed a redirect while a child-Frame document request is active (and the inverse ordering).
+- [ ] Verify all active endpoints observe cancellation, both navigations return, and neither candidate replaces its committed snapshot.
+- [ ] Add a focused regression in the existing `page_test.go` only if the mixed redirect case is not already covered.
+- [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final tree. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
