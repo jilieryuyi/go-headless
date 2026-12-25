@@ -20662,6 +20662,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
+## Stage 3306 — Reconcile the repeated synthetic Frame nil-dereference report with the committed source
+
+- [x] Inspect the latest `main` implementation of `Frame.Element()`: it returns nil when `f.ownerElement == nil` before accessing the owner's Document.
+- [x] Inspect commit `c7933f5` directly and confirm its diff adds the missing nil guard immediately before the reported dereference.
+- [x] Confirm latest `main` includes `c7933f5` and the plan update `123db97`.
+- [ ] Obtain the exact local checkout revision used for the failing run (`git rev-parse HEAD`) and confirm it contains `c7933f5`.
+- [ ] If the checkout is current, capture the exact local `page.go` lines 675–685 and rerun the focused test with `-count=1` to determine whether line mapping or another nil receiver is responsible.
+- [ ] Run `TestPageFrameTreeOwnershipAndSnapshots` and the full `go test ./... -json -timeout=300s` on the exact synchronized commit. Ignore CI.
+
+**Status:** SOURCE FIX CONFIRMED ON REMOTE MAIN; LOCAL CHECKOUT MISMATCH OR NEWER FAILURE NOT YET DISAMBIGUATED. The reported stack still describes the pre-guard dereference, while the committed source has the guard. No additional production change is justified until the exact tested checkout and source lines are confirmed.
+
+**Acceptance:** The failing test is reproduced against an identified commit; either the local checkout is synchronized and the true nil path is fixed, or the stale checkout is corrected and the focused plus full suite pass on the current source.
+
 ## Stage 3305 — Canonicalize iframe wrappers across all DOM access paths
 
 - [x] Audit direct `Element` wrapper allocations in Document and Element lookup/traversal methods.
