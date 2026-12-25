@@ -167,12 +167,14 @@ func (d *Document) CreateElement(tagName string) (*Element, error) {
 		Data: tagName,
 	}
 	element := &Element{node: node, document: d}
-	d.elementMu.Lock()
-	if d.elements == nil {
-		d.elements = make(map[*xhtml.Node]*Element)
+	if tagName == "iframe" {
+		d.elementMu.Lock()
+		if d.elements == nil {
+			d.elements = make(map[*xhtml.Node]*Element)
+		}
+		d.elements[node] = element
+		d.elementMu.Unlock()
 	}
-	d.elements[node] = element
-	d.elementMu.Unlock()
 	return element, nil
 }
 
@@ -182,6 +184,9 @@ func (d *Document) CreateElement(tagName string) (*Element, error) {
 func (d *Document) elementForNode(node *xhtml.Node) *Element {
 	if d == nil || node == nil {
 		return nil
+	}
+	if node.Data != "iframe" {
+		return &Element{node: node, document: d}
 	}
 	d.elementMu.Lock()
 	defer d.elementMu.Unlock()
