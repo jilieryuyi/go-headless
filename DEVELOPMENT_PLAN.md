@@ -18671,6 +18671,16 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend the existing main-Document mutation-drainer replacement regression to capture the committed Document's structural observer before navigation.
 - [x] After navigation, assert the retired Document's observer slot is cleared, invoke the previously captured callback, and verify the replacement Document remains committed.
-- [ ] Run the focused `TestPageMutationDrainerDiscardsReplacedDocument` regression and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after the stale main-Document observer replacement regression was added. Record this as user-reported validation; ignore CI.
 
-**Progress:** 65%. The existing main-Document replacement regression now covers observer teardown and stale captured callbacks; validation of this extension remains pending.
+**Progress:** 100%. The retired main Document observer is verified cleared after navigation replacement, and a previously captured callback is verified harmless; the user reports the full suite passed.
+
+
+## Stage 3146 — Audit structural observer ownership across Document replacement and Frame retirement
+
+- [ ] Trace every main- and child-Document observer installation, replacement, detach, and Page shutdown path; verify each retired Document releases its observer exactly once or remains actively owned.
+- [ ] Review observer callback capture semantics and lock ordering so stale callbacks cannot mutate replacement Frame trees and teardown cannot race with an active reattachment.
+- [ ] Add focused regressions in existing page_test.go for any uncovered lifecycle boundary; avoid creating a new test file.
+- [ ] Run focused regressions and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+
+**Progress:** 0%. Stage 3145's replacement regression is validated; the next observer ownership audit is queued.
