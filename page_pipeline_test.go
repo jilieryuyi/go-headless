@@ -17613,3 +17613,65 @@ func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
 		t.Fatal("cloned Form map changed after source mutation")
 	}
 }
+
+func TestCloneMultipartFormPreservesFileCollectionShapes(t *testing.T) {
+	if got := cloneMultipartForm(nil); got != nil {
+		t.Fatalf("nil multipart form cloned as non-nil: %#v", got)
+	}
+	nilFileMap := cloneMultipartForm(&multipart.Form{})
+	if nilFileMap == nil || nilFileMap.File != nil {
+		t.Fatalf("nil File map shape changed: %#v", nilFileMap)
+	}
+	emptyFileMap := cloneMultipartForm(&multipart.Form{File: map[string][]*multipart.FileHeader{}})
+	if emptyFileMap == nil || emptyFileMap.File == nil || len(emptyFileMap.File) != 0 {
+		t.Fatalf("empty File map shape changed: %#v", emptyFileMap)
+	}
+
+	sourceHeader := textproto.MIMEHeader{
+		"Content-Type": {"text/plain"},
+	}
+	source := &multipart.Form{
+		Value: url.Values{"field": {"value"}},
+		File: map[string][]*multipart.FileHeader{
+			"nil-list":     nil,
+			"empty-list":   {},
+			"populated": {
+				nil,
+				{Filename: "sample.txt", Header: sourceHeader},
+			},
+		},
+	}
+	cloned := cloneMultipartForm(source)
+	if cloned == nil || cloned.File == nil || len(cloned.File) != len(source.File) {
+		t.Fatalf("File map was not retained: %#v", cloned)
+	}
+	if cloned.File["nil-list"] != nil {
+		t.Fatalf("nil file list changed: %#v", cloned.File["nil-list"])
+	}
+	if cloned.File["empty-list"] == nil || len(cloned.File["empty-list"]) != 0 {
+		t.Fatalf("empty file list changed: %#v", cloned.File["empty-list"])
+	}
+	files := cloned.File["populated"]
+	if len(files) != 2 || files[0] != nil || files[1] == nil {
+		t.Fatalf("file entry shape changed: %#v", files)
+	}
+	if files[1] == source.File["populated"][1] {
+		t.Fatal("FileHeader pointer is shared with source")
+	}
+	if files[1].Filename != "sample.txt" || files[1].Header.Get("Content-Type") != "text/plain" {
+		t.Fatalf("FileHeader metadata changed: %#v", files[1])
+	}
+	files[1].Header.Set("Content-Type", "application/octet-stream")
+	files[1].Filename = "changed.txt"
+	source.File["populated"][1].Header.Set("X-Source", "changed")
+	source.File["new-list"] = []*multipart.FileHeader{{Filename: "source-only"}}
+	if source.File["populated"][1].Header.Get("Content-Type") != "text/plain" {
+		t.Fatal("cloned FileHeader header mutation affected source")
+	}
+	if files[1].Filename != "changed.txt" {
+		t.Fatalf("cloned FileHeader filename changed unexpectedly: %q", files[1].Filename)
+	}
+	if _, ok := cloned.File["new-list"]; ok {
+		t.Fatal("cloned File map changed after source mutation")
+	}
+}
