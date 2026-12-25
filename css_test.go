@@ -122,6 +122,37 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	}
 }
 
+func TestCSSSupportsBooleanConditions(t *testing.T) {
+	tests := []struct {
+		name string
+		condition string
+		want bool
+	}{
+		{name: "and true", condition: "(overflow: clip) and (display: grid)", want: true},
+		{name: "and false", condition: "(overflow: clip) and (unknown-property: value)", want: false},
+		{name: "or true", condition: "(unknown-property: value) or (display: grid)", want: true},
+		{name: "or false", condition: "(unknown-property: value) or (another-unknown: value)", want: false},
+		{name: "and precedence over or", condition: "(unknown-property: value) and (display: grid) or (overflow: clip)", want: true},
+		{name: "grouped precedence", condition: "((unknown-property: value) or (display: grid)) and (overflow: clip)", want: true},
+		{name: "not group", condition: "not ((unknown-property: value) or (another-unknown: value))", want: true},
+		{name: "not supported", condition: "not (display: grid)", want: false},
+		{name: "comments and whitespace", condition: "(overflow: clip) /* c */ and /* d */ (display: grid)", want: true},
+		{name: "mixed case operators", condition: "(overflow: clip) AND (display: grid) Or (unknown-property: value)", want: true},
+		{name: "trailing operator", condition: "(overflow: clip) and", want: false},
+		{name: "leading operator", condition: "or (display: grid)", want: false},
+		{name: "unclosed group", condition: "((display: grid) or (overflow: clip)", want: false},
+		{name: "extra closing group", condition: "(display: grid))", want: false},
+		{name: "malformed negation", condition: "not ()", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := cssSupportsConditionApplies(tt.condition); got != tt.want {
+				t.Errorf("cssSupportsConditionApplies(%q) = %v, want %v", tt.condition, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 	if !cssSupportsConditionApplies("(overflow: clip)") {
 		t.Fatal("overflow: clip supports condition was rejected")
@@ -156,8 +187,17 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 		@supports (overflow: nonsense) {
 			#target { --supports-invalid-value: yes; }
 		}
-		@supports (overflow: clip) and (display: grid) {
-			#target { --supports-unsupported-boolean: yes; }
+ 		@supports (overflow: clip) and (display: grid) {
+			#target { --supports-and: yes; }
+		}
+		@supports (unknown-property: value) or (display: grid) {
+			#target { --supports-or: yes; }
+		}
+		@supports ((unknown-property: value) or (display: grid)) and (overflow: clip) {
+			#target { --supports-group: yes; }
+		}
+		@supports (overflow: clip) and {
+			#target { --supports-malformed-boolean: yes; }
 		}
 	</style></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
@@ -171,12 +211,12 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 	if got := style["color"]; got != "red" {
 		t.Errorf("computed color = %q, want red", got)
 	}
-	for _, property := range []string{"--supports-valid", "--supports-nested", "--supports-not"} {
+	for _, property := range []string{"--supports-valid", "--supports-nested", "--supports-not", "--supports-and", "--supports-or", "--supports-group"} {
 		if got := style[property]; got != "yes" {
 			t.Errorf("%s = %q, want yes", property, got)
 		}
 	}
-	for _, property := range []string{"--supports-unknown", "--supports-invalid-value", "--supports-unsupported-boolean", "--supports-not-malformed"} {
+	for _, property := range []string{"--supports-unknown", "--supports-invalid-value", "--supports-malformed-boolean", "--supports-not-malformed"} {
 		if _, ok := style[property]; ok {
 			t.Errorf("unsupported @supports condition unexpectedly applied %s", property)
 		}
