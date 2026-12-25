@@ -10590,7 +10590,7 @@ func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testin
 
 
 
-func TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending(t *testing.T) {
+func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
 	requests := []ResourceRequest{
@@ -10634,14 +10634,13 @@ func TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending(t 
 		t.Fatal("batch did not drain workers after cancellation")
 	}
 	if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
-	if results[0].err != nil || results[0].response == nil || string(results[0].response.Body) != "done" {
-		t.Fatalf("completed result = (%#v, %v), want retained successful response", results[0].response, results[0].err)
-	}
-	for i := 1; i < len(results); i++ {
-		if !errors.Is(results[i].err, context.Canceled) {
-			t.Errorf("pending result %d error = %v, want context.Canceled", i, results[i].err)
+	for i, result := range results {
+		if !errors.Is(result.err, context.Canceled) {
+			t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
 		}
-		if results[i].response != nil { t.Errorf("pending result %d unexpectedly returned a response", i) }
+		if result.response != nil {
+			t.Errorf("result %d exposed a response after batch cancellation: %#v", i, result.response)
+		}
 	}
 	if got := budget.Used(); got != int64(len("done")) {
 		t.Errorf("budget used after cancellation = %d, want %d", got, len("done"))
