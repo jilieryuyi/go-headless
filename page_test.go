@@ -1119,6 +1119,13 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	if got := fmt.Sprint(value); got != "true" {
 		t.Errorf("retained outer JavaScript WindowProxy closed = %s, want true", got)
 	}
+	value, err = page.Eval(context.Background(), `savedOuterFrameElement.contentWindow === null`)
+	if err != nil {
+		t.Fatalf("inspect detached iframe contentWindow: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "true" {
+		t.Errorf("detached iframe contentWindow is null = %s, want true", got)
+	}
 	for i, frame := range frames {
 		if !frame.IsDetached() || frame.Parent() != nil {
 			t.Errorf("Frame depth %d remained attached after ancestor iframe removal", i+1)
@@ -1180,13 +1187,14 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		return JSON.stringify([
 			savedOuterWindow.closed,
 			current.closed,
-			current !== savedOuterWindow
+			current !== savedOuterWindow,
+			current === outer.contentWindow
 		]);
 	})()`)
 	if err != nil {
 		t.Fatalf("inspect reinserted JavaScript WindowProxy generations: %v", err)
 	}
-	if got := fmt.Sprint(value); got != `[true,false,true]` {
+	if got := fmt.Sprint(value); got != `[true,false,true,true]` {
 		t.Errorf("outer JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxy", got)
 	}
 }
