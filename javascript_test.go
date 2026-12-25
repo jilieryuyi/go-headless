@@ -1981,7 +1981,7 @@ func TestBrowserEventLoopPreservesTaskTurnsAndMicrotaskQuiescence(t *testing.T) 
 		t.Fatalf("first runNextTask = (%v, %v), want (true, nil)", run, err)
 	}
 	want := []string{"task-1", "microtask-1", "microtask-2"}
-	if !strings.Join(order, ",") == strings.Join(want, ",") {
+	if strings.Join(order, ",") != strings.Join(want, ",") {
 		t.Fatalf("first turn order = %v, want %v", order, want)
 	}
 	if len(loop.tasks) != 3 || len(loop.microtasks) != 0 {
@@ -2002,7 +2002,7 @@ func TestBrowserEventLoopPreservesTaskTurnsAndMicrotaskQuiescence(t *testing.T) 
 		t.Fatalf("runNextTask after draining = (%v, %v), want (false, nil)", run, err)
 	}
 	want = []string{"task-1", "microtask-1", "microtask-2", "task-2", "task-3", "task-4"}
-	if !strings.Join(order, ",") == strings.Join(want, ",") {
+	if strings.Join(order, ",") != strings.Join(want, ",") {
 		t.Fatalf("final event-loop order = %v, want %v", order, want)
 	}
 }
