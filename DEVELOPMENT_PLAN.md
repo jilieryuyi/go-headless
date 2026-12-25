@@ -21448,8 +21448,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Close the EventLoop from the first `unhandledrejection` dispatch callback.
 - [x] Verify no later rejection or fallback notification is dispatched after the reentrant close.
 - [x] Verify pending maps, FIFO slices, handled/reporting histories, deduplication state, and dispatch callbacks are cleared.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `86fbee7`, which already contained the initial Stage 3361 regression.
+- [ ] Run the strengthened nil-collection assertions repeatedly (`-count=20`) and rerun `go test ./... -json -timeout=300s` after the latest test refinement.
 
-**Progress:** 50%. Commit `7988e94` adds a regression for closing the EventLoop from inside an `unhandledrejection` callback. It checks dispatch short-circuiting and cleanup of all Promise rejection lifecycle collections and callbacks. The user's reported full-suite pass on `354ad0b` predates this test and does not validate Stage 3361. A local checkout is not available in this execution environment; validation remains pending.
+**Progress:** 75%. Commit `7988e94` adds the reentrant-close regression; commit `49de8ec` strengthens it to assert that every rejection lifecycle map and slice is set to nil, rather than merely having zero length. The user reports the full suite passed on `86fbee7`, which includes the initial regression but predates the stricter nil assertions. This is recorded as user-reported verification, not an independently executed test run in this session. A local checkout is not available in this execution environment; the strengthened assertion still requires validation.
 
-**Acceptance:** Reentrant close terminates the detached rejection batch immediately, invokes no later fallback or event callbacks, and leaves no Promise rejection lifecycle references or callbacks retained. The focused repeated test and full local Go test suite pass.
+**Acceptance:** Reentrant close terminates the detached rejection batch immediately, invokes no later fallback or event callbacks, and leaves all Promise rejection lifecycle collections nil with no callbacks retained. The focused repeated test and full local Go test suite pass.
