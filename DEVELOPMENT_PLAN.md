@@ -24449,51 +24449,45 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Audit retained WindowProxy liveness against the complete Frame owner-chain invariant.
 - [x] Replace the immediate-owner-only check in `WindowProxy.Closed` with `frameOwnerChainActiveLocked`.
 - [x] Extend the existing nested Frame owner-removal regression to assert both ancestor and descendant WindowProxy handles transition from open to closed before tree reconciliation.
-- [ ] Run `go test ./... -run '^TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation
-- [ ] Re-run `go test ./... -json -timeout=300s` after the scheduler regression is fixed.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests passed after the subsequent scheduler fix.
+- [ ] Run `go test ./... -run '^TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation$' -count=50`.
 - [ ] Run focused Frame/WindowProxy lifecycle tests with the race detector where practical.
 
-**Status:** IMPLEMENTED — FULL SUITE BLOCKED BY SCRIPT SCHEDULER REGRESSION
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED VALIDATION PENDING
 
-**Progress:** 80%. Commit `5860b2f3dff18ab3b4518b76edba62d875556ca9` updates `WindowProxy.Closed` to use the same complete owner-chain liveness check as `Frame.IsDetached`. Commit `0e7ab94c518540d962015970128c8e6500205bfc` extends the existing `page_test.go` regression to retain both WindowProxy handles, verify they are initially open, and verify both close immediately when the ancestor iframe owner is removed while cached Frame-tree reconciliation is deferred. The user's latest full-suite run compiled the changes but failed in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`; the independent async/defer scheduler failure is being tracked in Stage 3575. Stage 3574 has not yet received a passing full-suite result. No local execution is claimed; CI results are excluded.
+**Progress:** 90%. Commit `5860b2f3dff18ab3b4518b76edba62d875556ca9` updates `WindowProxy.Closed` to use the same complete owner-chain liveness check as `Frame.IsDetached`. Commit `0e7ab94c518540d962015970128c8e6500205bfc` extends the existing `page_test.go` regression to retain both WindowProxy handles, verify they are initially open, and verify both close immediately when the ancestor iframe owner is removed while cached Frame-tree reconciliation is deferred. The user subsequently reports the full suite passes after the scheduler correction in Stage 3575. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A retained WindowProxy for any owner-backed descendant reports closed as soon as any iframe owner in its active ancestry leaves its owning Document, independently of delayed Mutation Observer delivery and cached Frame-tree reconciliation.
 
 
 ## Stage 3575 — Do not advance script scheduling before the exact queued script task executes
 
-- [x] Trace the reported async/defer ordering failure in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`.
+- [x] Trace the async/defer ordering failure in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`.
 - [x] Identify that `executeDocumentScripts` enqueued a script task but treated one successful `runNextTask` call as proof that the newly enqueued script had run, even though the event loop can contain earlier FIFO tasks.
 - [x] Change script execution to pump FIFO tasks and their microtask checkpoints until the exact enqueued script task has executed or the context/event loop fails.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests passed after this fix.
 - [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch$' -count=50`.
 - [ ] Run adjacent async/defer scheduler tests with repetition.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [ ] Run focused scheduler tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; FOCUSED VALIDATION PENDING
+
+**Progress:** 90%. Commit `f7e03645a0146dffa7fef768999442ae70e1bab5` updates `javascript.go`: each script task has an execution marker, and the scheduler continues pumping FIFO event-loop tasks until that task has executed and the event loop has completed its microtask checkpoint. This prevents a pre-existing queued task from being mistaken for completion of the newly enqueued parser/defer/async script. The user reports the full suite passes after this change. Focused repeated and race-detector runs remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** A script execution request cannot advance parser/defer ordering until its own queued task has completed and its event-loop microtask checkpoint has completed. Earlier queued tasks retain FIFO order and are pumped normally.
+
+
+## Stage 3576 — Make script-task completion markers reflect callback completion
+
+- [x] Review the Stage 3575 task marker against `browserEventLoop.runNextTask` semantics.
+- [x] Set the marker only after `ScriptExecutor.Execute` returns, rather than at callback entry.
+- [x] Retain the `runNextTask` boundary so completion is observed only after its microtask checkpoint succeeds.
+- [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after the marker refinement.
 - [ ] Run focused scheduler tests with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 80%. Commit `f7e03645a0146dffa7fef768999442ae70e1bab5` updates `javascript.go`: each script task now has an execution marker, and the scheduler continues pumping FIFO event-loop tasks until that marker is set. This prevents a pre-existing queued task from being mistaken for completion of the newly enqueued parser/defer/async script. The user's reported failure provides the regression target, but this patch has not been executed locally in this environment. CI results are excluded.
+**Progress:** 80%. Commit `acc912ee1dbef223185ea62f438e3ff3907cc26c` refines `javascript.go`: the completion flag is now set only after the executor callback returns. `runNextTask` then performs the microtask checkpoint before returning to the script scheduler, so the scheduler observes the flag only after both script execution and its checkpoint complete. The user's latest full-suite pass predates this small refinement and is not counted as validation for Stage 3576. No local execution is claimed; CI results are excluded.
 
-**Acceptance:** A script execution request cannot advance parser/defer ordering until its own queued task has actually run and its event-loop microtask checkpoint has completed. Earlier queued tasks retain FIFO order and are pumped normally.
- -count=50`.
-- [ ] Re-run `go test ./... -json -timeout=300s` after the scheduler regression is fixed.
-- [ ] Run focused Frame/WindowProxy lifecycle tests with the race detector where practical.
-
-**Status:** IMPLEMENTED — FULL SUITE BLOCKED BY SCRIPT SCHEDULER REGRESSION
-
-**Progress:** 80%. Commit `5860b2f3dff18ab3b4518b76edba62d875556ca9` updates `WindowProxy.Closed` to use the same complete owner-chain liveness check as `Frame.IsDetached`. Commit `0e7ab94c518540d962015970128c8e6500205bfc` extends the existing `page_test.go` regression to retain both WindowProxy handles, verify they are initially open, and verify both close immediately when the ancestor iframe owner is removed while cached Frame-tree reconciliation is deferred. The user's latest full-suite run compiled the changes but failed in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`; the independent async/defer scheduler failure is being tracked in Stage 3575. Stage 3574 has not yet received a passing full-suite result. No local execution is claimed; CI results are excluded.
-
-
-## Stage 3575 — Do not advance script scheduling before the exact queued script task executes
-
-- [x] Trace the reported async/defer ordering failure in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`.
-- [x] Identify that `executeDocumentScripts` enqueued a script task but treated one successful `runNextTask` call as proof that the newly enqueued script had run, even though the event loop can contain earlier FIFO tasks.
-- [x] Change script execution to pump FIFO tasks and their microtask checkpoints until the exact enqueued script task has executed or the context/event loop fails.
-- [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch$' -count=50`.
-- [ ] Run adjacent async/defer scheduler tests with repetition.
-- [ ] Run `go test ./... -json -timeout=300s`.
-- [ ] Run focused scheduler tests with the race detector where practical.
-
-**Status:** IMPLEMENTED — VALIDATION PENDING
-
-**Progress:** 80%. Commit `f7e03645a0146dffa7fef768999442ae70e1bab5` updates `javascript.go`: each script task now has an execution marker, and the scheduler continues pumping FIFO event-loop tasks until that marker is set. This prevents a pre-existing queued task from being mistaken for completion of the newly enqueued parser/defer/async script. The user's reported failure provides the regression target, but this patch has not been executed locally in this environment. CI results are excluded.
-
-**Acceptance:** A script execution request cannot advance parser/defer ordering until its own queued task has actually run and its event-loop microtask checkpoint has completed. Earlier queued tasks retain FIFO order and are pumped normally.
+**Acceptance:** The script scheduler's completion marker cannot become true merely because a callback has started; it becomes true only after the callback returns, and the scheduler proceeds only after `runNextTask` has also completed its microtask checkpoint.
