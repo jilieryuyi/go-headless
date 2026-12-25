@@ -18070,11 +18070,11 @@ func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
 		t.Fatal("nested FileHeader Header backing array is shared with source")
 	}
 
-	gotForm.Value.Set("field", "clone-value")
+	gotForm.Value["field"] = []string{"clone-value"}
 	gotFile.Filename = "clone.txt"
 	gotFile.Header.Set("Content-Type", "application/octet-stream")
 	gotFile.Header.Set("X-Clone", "clone-only")
-	if sourceRequest.MultipartForm.Value.Get("field") != "source-value" {
+	if got := sourceRequest.MultipartForm.Value["field"]; len(got) != 1 || got[0] != "source-value" {
 		t.Fatal("cloned MultipartForm Value mutation changed source")
 	}
 	if sourceFileHeader.Filename != "source.txt" {
