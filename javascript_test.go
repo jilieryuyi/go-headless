@@ -699,3 +699,56 @@ func TestBrowserEventLoopPreservesHandledPromiseNotificationOrder(t *testing.T) 
 		}
 	}
 }
+
+
+// Stage 3345: handled notifications queued by a dispatch callback belong to
+// the next flush, not the detached batch currently being dispatched.
+func TestBrowserEventLoopPreservesHandledNotificationQueuedDuringDispatch(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			first:  runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+	}
+	loop.trackPromiseRejection(first, js.PromiseRejectionHandle)
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("dispatch event = %q, want rejectionhandled", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		if rejection.Promise == first {
+			loop.trackPromiseRejection(second, js.PromiseRejectionHandle)
+		}
+		return false
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 1 || dispatched[0] != first {
+		t.Fatalf("first flush dispatched %#v, want only first Promise", dispatched)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 1 ||
+		loop.pendingHandledPromiseRejections[0].Promise != second {
+		t.Fatal("handled notification queued during dispatch was not retained for next flush")
+	}
+	if len(loop.handledPromiseRejections) != 2 ||
+		loop.handledPromiseRejections[1].Promise != second {
+		t.Fatal("reentrant handled transition was not recorded exactly once")
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 || dispatched[1] != second {
+		t.Fatalf("dispatches after second flush = %#v, want first then second", dispatched)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("second flush retained handled notifications")
+	}
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 {
+		t.Fatalf("additional flush duplicated dispatch; count = %d, want 2", len(dispatched))
+	}
+}
