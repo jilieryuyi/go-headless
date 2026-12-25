@@ -18696,3 +18696,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Ignore all CI results.
 
 **Progress:** 100%. Static lock/lifecycle review found no additional shutdown race requiring a production change. Page.Close's closed-state publication prevents replacement commits before child observer teardown begins; its existing close/observer regressions and the user's passing full-suite result provide the current validation baseline.
+
+
+## Stage 3148 — Audit WindowProxy authorization, generation guards, and lifecycle consistency
+
+- [x] Trace WindowProxy creation and stable identity, closed-state checks, same-origin authorization, URL reads, navigation delegation, and Document access paths.
+- [x] Verify authorization is linearized against Page.Close with the established Page navigation.mu → frameMu lock order; detached or closed Frames cannot mint proxies or authorize Document access.
+- [x] Verify same-origin checks reject unrelated Pages and cross-origin child navigations, while initial about:blank children inherit the creator origin.
+- [x] Verify child Document access returns a Frame-scoped generation, each successful child navigation advances it at the commit boundary, and stale generations are rejected by DocumentForGeneration and owner-thread snapshot/query APIs.
+- [x] Verify owner-thread query/snapshot callbacks revalidate attachment, source/target origin, Document identity, generation, parser-session identity, and Runtime owner before reading the Document.
+- [x] Review existing consolidated regressions in page_test.go (WindowProxy lifecycle/close coverage and Frame initial-about:blank/origin/generation coverage). Existing tests already exercise stable proxy identity, same-origin access, stale-generation rejection, detached-proxy denial, parent navigation, and Page.Close; no duplicate test or new file is warranted.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Treat it as user-reported local validation and ignore all CI results.
+
+**Progress:** 100%. The WindowProxy API's authorization and generation boundaries are covered by existing consolidated tests. Static review found no additional correctness gap requiring a production change or duplicate regression; the user reports the full Go test suite passed.
