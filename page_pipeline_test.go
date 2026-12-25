@@ -17816,6 +17816,21 @@ func TestCloneResourceResponsePreservesHeaderShapes(t *testing.T) {
 }
 
 func TestCloneResourceResponsePreservesHTTPResponseHeaderShapes(t *testing.T) {
+	// Header and Trailer maps preserve nil versus explicitly empty shape.
+	nilMaps := cloneResourceResponse(&ResourceResponse{Response: &http.Response{}})
+	if nilMaps.Response.Header != nil || nilMaps.Response.Trailer != nil {
+		t.Fatalf("nil nested maps changed: Header=%#v Trailer=%#v", nilMaps.Response.Header, nilMaps.Response.Trailer)
+	}
+	emptyMaps := cloneResourceResponse(&ResourceResponse{Response: &http.Response{
+		Header: http.Header{}, Trailer: http.Header{},
+	}})
+	if emptyMaps.Response.Header == nil || len(emptyMaps.Response.Header) != 0 {
+		t.Fatalf("empty response Header map changed: %#v", emptyMaps.Response.Header)
+	}
+	if emptyMaps.Response.Trailer == nil || len(emptyMaps.Response.Trailer) != 0 {
+		t.Fatalf("empty response Trailer map changed: %#v", emptyMaps.Response.Trailer)
+	}
+
 	source := &ResourceResponse{Response: &http.Response{
 		Header: http.Header{
 			"X-Nil":       nil,
