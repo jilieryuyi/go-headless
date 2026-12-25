@@ -30,6 +30,21 @@ import (
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
+
+type blockingStylesheetProcessor struct {
+	entered chan struct{}
+	release chan struct{}
+	once sync.Once
+}
+
+func (p *blockingStylesheetProcessor) ParseStylesheet(_ context.Context, source string, _ *url.URL) (*StylesheetModel, error) {
+	if strings.Contains(source, "block-navigation-stylesheet") {
+		p.once.Do(func() { close(p.entered) })
+		<-p.release // Deliberately ignore cancellation and report success later.
+	}
+	return &StylesheetModel{Source: source}, nil
+}
+
 type cancelOnSecondStylesheetParse struct {
 	calls int
 	onSecondParse func()
@@ -39439,6 +39454,96 @@ func TestSupersededMainFrameCandidateCannotCommitAfterParserScriptIgnoresCancell
 	}
 	if len(page.history) != 2 || page.historyIndex != 1 || page.history[1].url != replacementURL {
 		t.Fatalf("history after supersession = %#v index %d, want replacement as the second entry", page.history, page.historyIndex)
+	}
+}
+
+func TestSupersededMainFrameCandidateCannotCommitAfterStylesheetProcessorIgnoresCancellation(t *testing.T) {
+	processor := &blockingStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable main document</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><style>/* block-navigation-stylesheet */ p { color: red }</style></head><body>candidate main document</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement main document</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableHistory := append([]sessionHistoryEntry(nil), page.history...)
+	stableHistoryIndex := page.historyIndex
+	page.pipeline.stylesheetProcessor = processor
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- page.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		close(processor.release)
+		t.Fatal("candidate did not enter stylesheet processing")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		close(processor.release)
+		t.Fatalf("Navigate(replacement): %v", err)
+	}
+	replacementDocument := page.Document()
+	replacementURL := page.URL()
+	if got := replacementDocument.QuerySelector("body").TextContent(); got != "replacement main document" {
+		close(processor.release)
+		t.Fatalf("replacement body = %q", got)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 {
+		close(processor.release)
+		t.Fatalf("history after replacement = %#v index %d, want two entries at 1", page.history, page.historyIndex)
+	}
+
+	close(processor.release)
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("superseded candidate succeeded after its stylesheet processor ignored cancellation")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded candidate did not return after stylesheet processor was released")
+	}
+
+	if page.Document() != replacementDocument || page.Document() == stableDocument {
+		t.Fatal("late stylesheet processing replaced the newer committed Document")
+	}
+	if got := page.URL(); got != replacementURL {
+		t.Fatalf("URL after supersession = %q, want %q", got, replacementURL)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "replacement main document" {
+		t.Fatalf("Document body after supersession = %q", got)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 || page.history[1].url != replacementURL {
+		t.Fatalf("history after supersession = %#v index %d, want replacement as the second entry", page.history, page.historyIndex)
+	}
+	if stableHistoryIndex != 0 || len(stableHistory) != 1 {
+		t.Fatalf("initial history snapshot = %#v index %d, want one entry at 0", stableHistory, stableHistoryIndex)
 	}
 }
 
