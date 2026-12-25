@@ -1733,6 +1733,13 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		// abandoned when the pool was canceled.
 		for job := range jobs {
 			terminalErr := fetchCtx.Err()
+			// Distinguish Runtime shutdown from ordinary navigation or
+			// worker-pool cancellation for jobs that never reached a worker.
+			// The owner-closed error is the terminal outcome for every script
+			// whose Runtime handoff can no longer be performed.
+			if isClosed(owner.stop) || isClosed(owner.done) {
+				terminalErr = owner.closedError()
+			}
 			if terminalErr == nil {
 				terminalErr = context.Canceled
 			}
