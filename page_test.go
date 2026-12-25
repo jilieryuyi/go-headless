@@ -15064,6 +15064,61 @@ func TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest
 	}
 }
 
+// TestPageRuntimeOwnerParentCancellationCleanupPanicAfterReentrantRequestStillCloses verifies
+// parent cancellation keeps its error precedence when cleanup re-enters the
+// Runtime request API and then panics.
+func TestPageRuntimeOwnerParentCancellationCleanupPanicAfterReentrantRequestStillCloses(t *testing.T) {
+	const generation = 379
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	requestResult := make(chan error, 1)
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+			panic("cleanup panic after parent-cancellation Runtime request")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancelParent()
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("parent-cancellation cleanup reentrant Runtime request error = %v, want %v", requestErr, context.Canceled)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("parent-cancellation cleanup deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic after parent-cancellation Runtime request stranded owner shutdown")
+	}
+	owner.close()
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count after repeated close = %d, want 1", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 355, nil)
 	if err != nil {
