@@ -19496,9 +19496,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `multipart.Form.File` and each file list for nil versus non-nil empty map/slice states.
 - [x] Preserve a nil File map, non-nil empty File map, nil file lists, and non-nil empty file lists when cloning.
 - [x] Add `TestCloneMultipartFormPreservesFileCollectionShapes` to the existing `page_pipeline_test.go`, covering nil entries, detached FileHeader pointers and MIME headers, and map/source mutation isolation.
-- [ ] Run the focused multipart snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run the focused multipart snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Production commit: `0786d5e`; regression commits: `fa7fc1d` and `3badc9c`. Validation is pending.
+**Status:** COMPLETED (100%). Production commit: `0786d5e`; regression commits: `fa7fc1d` and `3badc9c`. The user confirms the full local suite passes, including multipart File map/list nil-empty shapes and FileHeader/MIME header isolation.
 
 **Ownership note:** FileHeader's exported metadata and MIME header are detached, while unexported backing-store fields remain shared so `FileHeader.Open` continues to address the original multipart storage. The underlying temporary file lifetime remains shared; snapshot consumers must not call `RemoveAll` on the shared form storage.
 
@@ -19510,8 +19510,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `http.Request.Clone` behavior for nil and empty Header/Trailer value slices.
 - [x] Explicitly clone Request.Header and Request.Trailer through the shared shape-preserving HTTP header helper.
 - [x] Extend `TestCloneRequestMetadataSnapshotPreservesSliceShapes` to cover nil/empty/populated Header and Trailer values and mutation isolation.
-- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Production commit: `dcbd042`; regression commit: `9799b2d`. Validation is pending.
+**Status:** COMPLETED (100%). Production commit: `dcbd042`; regression commit: `9799b2d`. The user confirms the full local suite passes, including Request Header/Trailer nil-empty shape and source-mutation isolation.
 
 **Acceptance:** Request Header and Trailer preserve nil/empty value distinctions and are independent of source map/value mutation.
+
+
+## Stage 3212 — Preserve ResourceRequest header and internal node slice shapes
+
+- [x] Audit `cloneResourceRequest` for Header nil/empty value shape and internal node slice nil/empty shape.
+- [x] Use the shared shape-preserving Header clone and allocate the node slice only when the source is non-nil.
+- [x] Add `TestCloneResourceRequestPreservesCollectionShapes` to the existing `page_pipeline_test.go`, covering nil/empty/populated collections, URL detachment, header backing-array isolation, and node-slice isolation while retaining DOM node identity.
+- [ ] Run focused ResourceRequest snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Production commit: `f48831c`; regression commit: `f7749af`. Validation is pending.
+
+**Acceptance:** ResourceRequest Header and internal node slices preserve nil/empty distinctions; mutable URL/header/slice containers are detached; DOM node pointers retain their intentional identity.
