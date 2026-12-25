@@ -972,11 +972,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit the `sourceURL` pointer copied by `cloneCSSRules`.
 - [x] Add regression coverage proving cloned rules own a distinct URL struct and preserve its value.
-- [ ] Run the focused URL clone regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commits. URL clone regression and full local Go test suite against this exact `main` state.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Commit `6d643496` adds `TestCloneCSSRulesCopiesSourceURL` in the existing `css_test.go` to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Commit `6d643496` adds `TestCloneCSSRulesCopiesSourceURL` in the existing `css_test.go` to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The user subsequently reports the full local Go test suite passes, covering this regression. CI is excluded.
 
 **Acceptance:** A cloned CSS rule has an independent non-nil source URL struct with equivalent initial fields; mutating its exported URL fields does not change the source URL.
 
@@ -986,10 +986,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit the base-URL map returned by `stylesheetResourcesSnapshot`.
 - [x] Extend the existing Document resource defensive-copy regression to cover setter and snapshot URL isolation.
-- [ ] Run the focused resource snapshot regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commits. resource snapshot regression and full local Go test suite against this exact `main` state.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** The existing defensive-copy test covered stylesheet source strings and parsed rules, but discarded the base-URL map returned by `stylesheetResourcesSnapshot`. The test now supplies a URL to both stylesheet setters, mutates the caller-owned URL after insertion, verifies the snapshot retains the original path and has a distinct pointer, then mutates the snapshot and verifies a subsequent snapshot remains unchanged. Commits `28a6bc83` and `e9984df8` contain this test-only change in `document_test.go`; no production behavior changed. The user subsequently reports the full local Go test suite passes, covering this regression. CI is excluded.
+
+**Acceptance:** Mutating the URL passed to a stylesheet setter or a URL returned by a stylesheet snapshot cannot mutate the Document's stored base URL.
+
+
+## Stage 3635 — Verify stylesheet base URL removal semantics
+
+- [x] Audit nil-base handling in both stylesheet setter methods.
+- [x] Add regression coverage that replacing a stylesheet without a base URL clears any previously stored base URL.
+- [ ] Run the focused setter regression and full local Go test suite against this exact `main` state.
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** The existing defensive-copy test covered stylesheet source strings and parsed rules, but discarded the base-URL map returned by `stylesheetResourcesSnapshot`. The test now supplies a URL to both stylesheet setters, mutates the caller-owned URL after insertion, verifies the snapshot retains the original path and has a distinct pointer, then mutates the snapshot and verifies a subsequent snapshot remains unchanged. Commits `28a6bc83` and `e9984df8` contain this test-only change in `document_test.go`; no production behavior changed. The latest user-reported full-suite pass predates this regression. CI is excluded.
+**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. A focused test is added to the existing `document_test.go` to guard both setter paths. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
-**Acceptance:** Mutating the URL passed to a stylesheet setter or a URL returned by a stylesheet snapshot cannot mutate the Document's stored base URL.
+**Acceptance:** Calling either stylesheet setter with a nil base URL removes a previously stored URL for that node, and the next stylesheet snapshot returns no base URL for it.
