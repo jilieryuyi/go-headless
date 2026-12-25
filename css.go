@@ -39,7 +39,7 @@ func (s ComputedStyle) Properties() map[string]string {
 
 type cssDeclaration struct { value string; important bool; order int }
 type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
-type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
+type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; media string; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
 type cssSpecificity struct {
 	inline int
 	ids int
@@ -109,7 +109,7 @@ func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 	return found
 }
 
-func collectCSSRules(document *Document) []cssRule {
+func collectCSSRules(document *Document, viewport ...int) []cssRule {
 	if document == nil || document.root == nil { return nil }
 	var rules []cssRule
 	externalSources, parsedStylesheets, stylesheetBaseURLs := document.stylesheetResourcesSnapshot()
@@ -146,7 +146,24 @@ func collectCSSRules(document *Document) []cssRule {
 			}
 		}
 	})
-	return rules
+	// Document.ComputedStyle has no viewport parameter, so it deliberately
+	// excludes viewport-dependent rules. Layout supplies its concrete viewport
+	// and receives only rules whose media conditions match it.
+	width, height := 0, 0
+	if len(viewport) >= 2 {
+		width, height = viewport[0], viewport[1]
+	}
+	filtered := rules[:0]
+	for _, rule := range rules {
+		if rule.media == "" {
+			filtered = append(filtered, rule)
+			continue
+		}
+		if width > 0 && height > 0 && stylesheetMediaAppliesForViewport(rule.media, width, height) {
+			filtered = append(filtered, rule)
+		}
+	}
+	return filtered
 }
 
 // cssStylesheetProcessor adapts the existing CSS parser to the navigation
@@ -300,10 +317,20 @@ func cssImportURLClose(source string) int {
 }
 
 func parseCSS(source string, baseOrder int) []cssRule {
+	return parseCSSWithMedia(source, baseOrder, "", nil, nil)
+}
+
+// parseCSSWithMedia parses nested rule lists while retaining the active media
+// condition and namespace environment. Media conditions are evaluated later,
+// when the caller has the actual layout viewport.
+func parseCSSWithMedia(source string, baseOrder int, activeMedia string, inheritedNamespaces map[string]string, inheritedDefaultNamespace *string) []cssRule {
 	var rules []cssRule
 	order := baseOrder
-	namespaces := make(map[string]string)
-	var defaultNamespace *string
+	namespaces := make(map[string]string, len(inheritedNamespaces))
+	for prefix, uri := range inheritedNamespaces {
+		namespaces[prefix] = uri
+	}
+	defaultNamespace := inheritedDefaultNamespace
 	charsetPrelude := true
 	importPrelude := true
 	namespacePrelude := true
@@ -359,6 +386,16 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			charsetPrelude = false
 			importPrelude = false
 			namespacePrelude = false
+			name, nameEnd := cssAtRuleNameToken(header)
+			if name == "media" {
+				condition := trimCSSWhitespace(header[nameEnd:])
+				if condition != "" {
+					combined := combineCSSMediaConditions(activeMedia, condition)
+					nested := parseCSSWithMedia(body, order, combined, namespaces, defaultNamespace)
+					rules = append(rules, nested...)
+					order += len(nested)
+				}
+			}
 			continue
 		}
 		charsetPrelude = false
@@ -375,10 +412,46 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			selectors[index].namespaces = bindings
 			selectors[index].defaultNamespace = defaultBinding
 		}
-		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, namespaces: bindings, defaultNamespace: defaultBinding})
+		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, media: activeMedia, namespaces: bindings, defaultNamespace: defaultBinding})
 		order++
 	}
 	return rules
+}
+
+
+// combineCSSMediaConditions computes the intersection of a parent and nested
+// @media query list. Each comma-separated alternative in one list is paired
+// with every alternative in the other list, preserving the query-list OR
+// semantics while combining each pair with AND.
+func combineCSSMediaConditions(parent, child string) string {
+	if parent == "" {
+		return child
+	}
+	parents, parentOK := splitCSSMediaList(parent)
+	children, childOK := splitCSSMediaList(child)
+	if !parentOK || !childOK || len(parents) == 0 || len(children) == 0 {
+		// "not all" is a valid, always-false media query. Malformed nested
+		// conditions therefore fail closed instead of accidentally applying.
+		return "not all"
+	}
+	combined := make([]string, 0, len(parents)*len(children))
+	for _, parentClause := range parents {
+		parentClause = trimCSSWhitespace(parentClause)
+		if parentClause == "" {
+			continue
+		}
+		for _, childClause := range children {
+			childClause = trimCSSWhitespace(childClause)
+			if childClause == "" {
+				continue
+			}
+			combined = append(combined, parentClause+" and "+childClause)
+		}
+	}
+	if len(combined) == 0 {
+		return "not all"
+	}
+	return strings.Join(combined, ", ")
 }
 
 // findCSSStatementEnd finds a semicolon outside CSS strings and simple blocks.
