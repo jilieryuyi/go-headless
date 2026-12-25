@@ -19472,9 +19472,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `cloneHTTPHeader` for nil maps, empty maps, nil value slices, non-nil empty value slices, and populated values.
 - [x] Add `TestCloneHTTPHeaderPreservesNilAndEmptyValueSlices` to the existing `page_pipeline_test.go`, proving map/value shape preservation and independent backing storage.
 - [x] Correct the clone to preserve non-nil empty value slices without changing nil-header behavior.
-- [ ] Run the focused header snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run the focused header snapshot regression and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. The clone now explicitly preserves nil and non-nil empty value slices, and the regression covers nil/empty maps and values plus map/backing-array isolation. Production commit: `e56cbe4`; test commit: `3c6de86`. Validation is pending.
+**Status:** COMPLETED (100%). Production commit: `e56cbe4`; test commit: `3c6de86`. The user confirms the full local suite passes, including nil/empty Header maps and value slices plus map/backing-array isolation.
 
 **Acceptance:** Nil and empty Header maps remain distinguishable; nil and non-nil empty value slices remain distinguishable; populated value slices and maps are detached from their source.
 
@@ -19484,8 +19484,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `cloneRequestMetadataSnapshot` and `cloneURLValues` for nil versus non-nil empty TransferEncoding, Form, and PostForm collections.
 - [x] Add `TestCloneRequestMetadataSnapshotPreservesSliceShapes` to the existing `page_pipeline_test.go`, verifying nil/empty value shape and source-mutation isolation for request metadata snapshots.
 - [x] Preserve non-nil empty TransferEncoding and nested Form/PostForm value slices without changing nil behavior. Production commit: `06508f8`; regression commit: `bd77fb9`.
-- [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
+**Status:** COMPLETED (100%). Production commit: `06508f8`; regression commit: `bd77fb9`. The user confirms the full local suite passes, including nil/empty TransferEncoding, Form, and PostForm shapes and source-mutation isolation.
 
 **Acceptance:** Request TransferEncoding, Form, and PostForm preserve nil/empty distinctions and are independent of subsequent source mutation.
+
+
+## Stage 3210 — Preserve multipart form file collection shapes
+
+- [x] Audit `multipart.Form.File` and each file list for nil versus non-nil empty map/slice states.
+- [x] Preserve a nil File map, non-nil empty File map, nil file lists, and non-nil empty file lists when cloning.
+- [x] Add `TestCloneMultipartFormPreservesFileCollectionShapes` to the existing `page_pipeline_test.go`, covering nil entries, detached FileHeader pointers and MIME headers, and map/source mutation isolation.
+- [ ] Run the focused multipart snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS. Production commit: `0786d5e`; regression commits: `fa7fc1d` and `3badc9c`. Validation is pending.
+
+**Ownership note:** FileHeader's exported metadata and MIME header are detached, while unexported backing-store fields remain shared so `FileHeader.Open` continues to address the original multipart storage. The underlying temporary file lifetime remains shared; snapshot consumers must not call `RemoveAll` on the shared form storage.
+
+**Acceptance:** Multipart File map/list nil-versus-empty shape is retained, nil file entries stay nil, FileHeader metadata and MIME headers are detached, and source map/header/filename mutation cannot alter the snapshot.
