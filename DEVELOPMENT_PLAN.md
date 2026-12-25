@@ -22170,8 +22170,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where a Promise job enqueues another Promise job and then panics while a later Promise job remains in the detached batch.
 - [x] Verify the detached Promise tail is restored before the newly enqueued Promise job.
 - [x] Verify panic propagation and exactly-once FIFO execution on the next owner-side drain.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `943f872` adds `TestRuntimePromisePanicRestoresDetachedTailBeforeReentrantEnqueue`. The test verifies that the panic propagates, the detached batch tail is restored before the Promise job enqueued by the panicking callback, and both execute exactly once in FIFO order on the next drain. The new regression still requires local validation.
+**Progress:** 100%. Commit `943f872` adds `TestRuntimePromisePanicRestoresDetachedTailBeforeReentrantEnqueue`. The test verifies that the panic propagates, the detached batch tail is restored before the Promise job enqueued by the panicking callback, and both execute exactly once in FIFO order on the next drain. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** When a Promise job panics after enqueuing more Promise work, the detached batch tail remains ahead of newly enqueued work and all remaining jobs execute exactly once.
+
+## Stage 3423 — Preserve cross-queue order after a Promise job both enqueues and panics
+
+- [ ] Add a regression where a Promise job queues async work and a reentrant Promise job before panicking, with a detached Promise tail already pending.
+- [ ] Verify the next drain runs the async completion first, then the detached Promise tail, then the reentrant Promise job.
+- [ ] Verify the original panic propagates and every queued job executes exactly once.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. This combines the independently tested async-before-Promise phase rule and Promise detached-tail FIFO restoration into one recovery scenario.
+
+**Acceptance:** After a Promise panic, async completions retain phase priority while restored Promise work preserves FIFO order ahead of reentrant Promise submissions.
