@@ -8468,3 +8468,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused nested parser-script cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
 
 **Progress:** 75%. The nested descendant parser-blocking fetch cancellation regression is committed; post-change local validation remains open.
+
+
+## Stage 3048 — Verify Page.Close cancels stylesheet imports in nested descendant Frames (2026-12-25)
+
+- [x] Review existing Page.Close stylesheet-import cancellation coverage and identify that it exercises only a direct child Frame.
+- [x] Add `TestPageCloseCancelsNestedFrameStylesheetImport` beside the existing Page.Close stylesheet and resource cancellation tests in `page_test.go`.
+- [x] Exercise a grandchild navigation blocked on a recursive CSS `@import`, then close the owning Page and assert request cancellation, navigation failure, committed snapshot preservation, and Frame detachment.
+- [ ] Run the focused nested stylesheet-import cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The nested descendant stylesheet-import cancellation regression is committed; post-change local validation remains open.
