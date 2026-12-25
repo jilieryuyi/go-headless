@@ -265,6 +265,18 @@ func TestCloseResourceFetchResultsReleasesUnclaimedResponses(t *testing.T) {
 	}
 }
 
+func TestCloseResourceResponsesReleasesEachBodyOnlyOnce(t *testing.T) {
+	body := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
+	response := &ResourceResponse{Response: &http.Response{Body: body}}
+	resources := []*ResourceResponse{response, response}
+
+	closeResourceResponses(resources)
+	closeResourceResponses(resources)
+	if body.closeCalls != 1 {
+		t.Errorf("shared response Body Close calls = %d, want exactly 1", body.closeCalls)
+	}
+}
+
 func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) {
 	uncommittedBody := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
 	uncommitted := &navigationCandidate{
