@@ -22683,12 +22683,29 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3462 — Preserve concurrent async enqueue order across Promise panic(nil) nested drains
 
 - [x] Add a regression combining a Promise job's reentrant `RunJobs` call, `panic(nil)`, an async completion queued by that Promise job, and a concurrent host-side async enqueue.
-- [ ] Verify the nested drain cannot execute the detached Promise tail or either async completion before panic propagation.
-- [ ] Verify the next owner-side drain preserves FIFO async enqueue order before the restored Promise tail and reentrant Promise job.
-- [ ] Run the focused Runtime ownership tests and the full local Go suite on the revision containing this regression.
+- [x] Verify the nested drain cannot execute the detached Promise tail or either async completion before panic propagation.
+- [x] Verify the next owner-side drain preserves FIFO async enqueue order before the restored Promise tail and reentrant Promise job.
+- [x] Run the focused Runtime ownership tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 25%. Commit a0d3866 adds `TestRuntimePromisePanicNilNestedDrainPreservesConcurrentAsyncOrder` to the existing `js/runtime_ownership_test.go`. This combines two previously separate invariants: Promise panic(nil) must suppress a reentrant drain, and concurrent host enqueue must retain async FIFO ordering relative to work queued by the active Promise job. The test has not yet been executed locally.
+**Progress:** 100%. Commit a0d3866 adds `TestRuntimePromisePanicNilNestedDrainPreservesConcurrentAsyncOrder` to `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the test. It combines Promise panic(nil) nested-drain suppression with concurrent host enqueue and verifies async FIFO order before the restored Promise batch. Validation is based on the user's local test report; no CI result is used.
 
 **Acceptance:** A Promise job that enqueues async and Promise work, calls `RunJobs` reentrantly, and then panics with nil cannot run nested work or lose the detached Promise tail; after recovery, async completions run in enqueue order before the restored Promise tail and reentrant Promise work.
+
+
+---
+
+## Stage 3463 — Document job queue notifier callback execution and panic semantics
+
+- [x] Confirm notifier callbacks are invoked after releasing `asyncJobsMu`, on the goroutine that enqueues work or registers the notifier.
+- [x] Confirm existing Runtime ownership tests cover callback panic propagation and retention of already queued work for both enqueue and immediate registration.
+- [x] Update the exported `SetJobQueueNotifier` GoDoc to state synchronous callback invocation, owner-goroutine scheduling requirements, concurrency safety, and panic propagation.
+- [x] Keep the documentation change in the existing `js/async_jobs.go`; do not add a new file.
+- [x] Run the full local Go suite on the revision containing the documentation change.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. Commit edc10c8 clarifies that the notifier runs synchronously on the enqueue/registration caller, must schedule `RunJobs` on the owner goroutine rather than invoking it inline, and must be concurrency-safe. It also documents that callback panics propagate while already queued work remains pending. Existing tests `TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork` and `TestRuntimeAsyncJobNotifierRegistrationPanicKeepsPendingWork` already exercise both panic paths. The user confirms the full local suite passes on the preceding main revision; the documentation-only commit does not alter executable code. No CI result is used.
+
+**Acceptance:** Public GoDoc accurately describes the notifier's invocation context, scheduling contract, concurrency requirement, and panic behavior, consistent with implementation and existing regression tests.
