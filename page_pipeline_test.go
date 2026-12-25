@@ -17776,3 +17776,41 @@ func TestCloneResourceRequestPreservesCollectionShapes(t *testing.T) {
 		t.Fatalf("cloned URL changed after source mutation: %q", cloned.URL.Path)
 	}
 }
+
+func TestCloneResourceResponsePreservesHeaderShapes(t *testing.T) {
+	nilSource := &ResourceResponse{}
+	nilClone := cloneResourceResponse(nilSource)
+	if nilClone.Header != nil {
+		t.Fatalf("nil Header changed: %#v", nilClone.Header)
+	}
+
+	emptySource := &ResourceResponse{Header: http.Header{}}
+	emptyClone := cloneResourceResponse(emptySource)
+	if emptyClone.Header == nil || len(emptyClone.Header) != 0 {
+		t.Fatalf("empty Header map changed: %#v", emptyClone.Header)
+	}
+
+	source := &ResourceResponse{Header: http.Header{
+		"X-Nil":       nil,
+		"X-Empty":     {},
+		"X-Populated": {"before"},
+	}}
+	cloned := cloneResourceResponse(source)
+	if cloned.Header["X-Nil"] != nil || cloned.Header["X-Empty"] == nil || len(cloned.Header["X-Empty"]) != 0 {
+		t.Fatalf("Header value shape changed: %#v", cloned.Header)
+	}
+	if !reflect.DeepEqual(cloned.Header["X-Populated"], []string{"before"}) {
+		t.Fatalf("Header values changed: %#v", cloned.Header["X-Populated"])
+	}
+	if &cloned.Header["X-Populated"][0] == &source.Header["X-Populated"][0] {
+		t.Fatal("Header backing array is shared with source")
+	}
+	source.Header["X-Populated"][0] = "after"
+	source.Header["X-Added"] = []string{"source only"}
+	if cloned.Header["X-Populated"][0] != "before" {
+		t.Fatalf("cloned Header changed after source mutation: %#v", cloned.Header)
+	}
+	if _, ok := cloned.Header["X-Added"]; ok {
+		t.Fatal("cloned Header map changed after source mutation")
+	}
+}
