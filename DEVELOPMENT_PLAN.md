@@ -7535,3 +7535,14 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. The three-level navigation-driven replacement regression is committed; focused and full-suite validation remain outstanding.
 
 **Test commit:** `34f8b963f12748f4ae95c4ea7a2285f590a30989`.
+
+## Stage 2961 — Preserve descendant navigation when an ancestor navigation candidate is canceled (2026-12-25)
+
+- [x] Add `TestCanceledAncestorNavigationPreservesDescendantNavigation` in `page_test.go`: start a descendant navigation, then start and cancel an uncommitted ancestor navigation candidate.
+- [x] Assert the canceled ancestor candidate preserves its committed Document/URL and does not detach or cancel the existing descendant Frame.
+- [x] Release the descendant response and assert it can still commit its own Document and URL.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 50%. The cancellation/rollback regression is committed; focused and full-suite validation remain outstanding.
+
+**Test commit:** `2e2f3dbedc60f7b65403cf57ea7d8ac9fc3ee613`.
