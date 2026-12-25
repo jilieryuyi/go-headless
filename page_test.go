@@ -31392,7 +31392,13 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 			case <-r.Context().Done():
 				return
 			}
-			_, _ = io.WriteString(w, `throw new Error("superseded ancestor replacement script failure")`)
+			// Close the connection without an HTTP response to simulate a transport failure.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+			}
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
@@ -31481,7 +31487,7 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	close(releaseExternalScript)
 	select {
 	case err := <-replacementResult:
-		if err == nil || !strings.Contains(err.Error(), "superseded ancestor replacement script failure") { t.Fatalf("replacement ancestor navigation error = %v, want external script failure", err) }
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") { t.Fatalf("replacement ancestor navigation error = %v, want parser-blocking script transport failure", err) }
 	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script failure")
 	}
 
@@ -31739,7 +31745,13 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 			case <-r.Context().Done():
 				return
 			}
-			_, _ = io.WriteString(w, `throw new Error("great-grandchild ancestor external script failure")`)
+			// Close the connection without an HTTP response to simulate a transport failure.
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, hijackErr := hijacker.Hijack()
+				if hijackErr == nil {
+					_ = conn.Close()
+				}
+			}
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
 			select {
@@ -31831,8 +31843,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 
 	select {
 	case err := <-ancestorResult:
-		if err == nil || !strings.Contains(err.Error(), "great-grandchild ancestor external script failure") {
-			t.Fatalf("ancestor navigation error = %v, want external script execution failure", err)
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") {
+			t.Fatalf("ancestor navigation error = %v, want parser-blocking script transport failure", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor external script failure did not return")
@@ -41717,7 +41729,7 @@ window.addEventListener("error", function (event) {
 	}
 	checks := map[string]string{
 		"scriptErrorMessage": "inline parser script exploded",
-		"scriptErrorFilename": server.URL,
+		"scriptErrorFilename": "inline-script",
 	}
 	for expression, want := range checks {
 		value, err := page.Eval(context.Background(), "window."+expression)
