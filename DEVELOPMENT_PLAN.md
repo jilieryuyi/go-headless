@@ -19121,8 +19121,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review `cloneCertificateIPRanges` for independent `IP` and `Mask` storage, including nil entries.
 - [x] Add or strengthen regression coverage for source mutation of both network address and mask bytes.
 - [x] Confirm nil range entries remain safe to clone.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** The existing helper already allocates independent `net.IP` and `net.IPMask` buffers and preserves nil range entries. Added `TestCloneCertificateSnapshotDetachesIPRangeBytes` to verify both permitted and excluded range pointer/buffer isolation, including source mutation and nil entries (`11ddc54`). Local verification pending. CI is ignored.
+**Progress:** 100%. The existing helper allocates independent `net.IP` and `net.IPMask` buffers and preserves nil range entries. `TestCloneCertificateSnapshotDetachesIPRangeBytes` verifies permitted and excluded range pointer/buffer isolation, source mutation, and nil entries (`11ddc54`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Certificate IP range snapshots do not share mutable address or mask bytes with their source and safely preserve nil entries.
+
+
+## Stage 3179 — Verify synthetic certificate IP subject alternative name isolation
+
+- [ ] Audit `x509.Certificate.IPAddresses` cloning for independent nested `net.IP` byte buffers and nil entries.
+- [ ] Add regression coverage for source mutation, distinct IP slice storage, and nil IP entries.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** Stage 3178 is accepted based on the user's full-suite pass report. The next check covers the separate IP subject alternative name slice, which is cloned independently from the IP range constraints. Local verification pending. CI is ignored.
+
+**Acceptance:** Every non-nil IP SAN has independent backing bytes, nil entries remain safe, and source mutation cannot alter a snapshot.
