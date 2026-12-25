@@ -18402,6 +18402,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audited child navigation commit ordering: candidate Documents are parsed and prepared off-tree; descendant Frame replacement occurs only inside the final attached/sequence-checked commit via `syncChildFramesLocked`. Failed fetch/stylesheet/script paths return before that tree publication boundary.
 - [x] Extended the existing stylesheet-import failure regression: the committed child Document contains a stable nested iframe, while the failing candidate contains a different nested iframe. After candidate failure, asserted the original descendant Frame identity, parent, attachment state, and owner iframe element remain intact; the candidate subtree is never published.
+- [x] Fixed the reported Go compile error in the owner-element assertion by unpacking the two return values from `Element.GetAttribute("id")`.
 - [x] Kept coverage in existing child-frame navigation tests in `page_test.go`; no new test file.
 - [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the nested Frame tree isolation assertions. Ignore all CI results.
 
@@ -18412,6 +18413,6 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audited the successful child-navigation commit path: `syncChildFramesLocked` detaches the previous descendant subtree at the same commit boundary that publishes the new child Document and its nested Frame tree; detached navigations and Runtime owners are retired after navigation/frame locks are released.
 - [x] Extended the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to give the first and replacement child Documents distinct nested iframe elements, navigate the original grandchild to acquire its own Runtime, then verify replacement detaches that old Frame, clears its Runtime references, closes its owner, and publishes a fresh correctly-owned nested Frame.
-- [ ] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` locally after these new assertions. Record the user's actual result; ignore all CI results.
+- [ ] Re-run focused lifecycle regressions and `go test ./... -json -timeout=300s` after fixing the reported compile error and adding successful descendant-retirement assertions. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Successful replacement now has explicit descendant identity, attachment, ownership, and Runtime-retirement assertions; latest additions await local test verification.
