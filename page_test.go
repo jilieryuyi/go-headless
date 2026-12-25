@@ -32385,6 +32385,11 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 		t.Fatalf("child resource errors before detach = %v, want one missing-image error", beforeDetach)
 	}
 	committedError := beforeDetach[0]
+	beforeDetachResources := child.Resources()
+	if len(beforeDetachResources) == 0 || beforeDetachResources[0] == nil {
+		t.Fatalf("child resources before detach = %v, want committed resources", beforeDetachResources)
+	}
+	committedResource := beforeDetachResources[0]
 	candidateResult := make(chan error, 1)
 	go func() { candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
 	select {
@@ -32410,6 +32415,13 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if len(afterDetach) != 1 || afterDetach[0] != committedError {
 		t.Fatalf("child resource errors after detach = %v, want retained committed error %v", afterDetach, committedError)
 	}
+	afterDetachResources := child.Resources()
+	if len(afterDetachResources) == 0 || afterDetachResources[0] != committedResource {
+		t.Fatalf("child resources after detach = %v, want retained committed resource %p", afterDetachResources, committedResource)
+	}
+	if len(beforeDetachResources) == 0 || beforeDetachResources[0] != committedResource {
+		t.Fatalf("caller-held pre-detach resource snapshot changed: %v", beforeDetachResources)
+	}
 	if len(beforeDetach) != 1 || beforeDetach[0] != committedError {
 		t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
 	}
@@ -32434,6 +32446,9 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
 		t.Fatalf("retired Frame resource errors changed after reinsertion: %v", got)
 	}
+	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
+		t.Fatalf("retired Frame resources changed after reinsertion: %v", got)
+	}
 
 	if err := newChild.Navigate(context.Background(), server.URL+"/child-clean"); err != nil {
 		t.Fatalf("navigate reinserted Frame: %v", err)
@@ -32443,5 +32458,8 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	}
 	if got := child.ResourceErrors(); len(got) != 1 || got[0] != committedError {
 		t.Fatalf("new Frame navigation changed retired Frame snapshot: %v", got)
+	}
+	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
+		t.Fatalf("new Frame navigation changed retired Frame resources: %v", got)
 	}
 }
