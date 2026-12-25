@@ -20676,15 +20676,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A descendant navigation cannot commit or continue lifecycle work when any Frame in its ancestry is backed by an iframe owner element from a replaced or disconnected Document, while genuinely ancestor-owned iframe nodes remain valid when their owning ancestor Document is active.
 
 
+## Stage 3302 — Preserve caller-held iframe Element wrappers during reconciliation
 
-- [x] Revisit the three reported great-grandchild failures after Stage 3300: tree membership alone is insufficient as a commit authorization if a stale descendant remains reachable while an ancestor Document has been replaced.
-- [x] Add `frameOwnerChainActiveLocked`, which validates each Frame's owner element against a still-active ancestor Frame Document and verifies that the owner node remains connected to that Document root.
-- [x] Apply the ownership-chain check at child navigation commit and post-commit lifecycle activity boundaries, in addition to Frame-tree membership checks.
-- [x] Pass the replaced Document explicitly into child-tree reconciliation and prohibit preservation of any descendant branch whose iframe owner element belongs to that exact Document, ensuring retirement/cancellation is scheduled even if stale parent links would otherwise make it appear ancestor-owned (commit `f622b18`).
-- [ ] Run the three reported great-grandchild cancellation/commit regressions, plus the Stage 3298 ancestor-owned nested Frame preservation/removal regression.
-- [ ] Run related Frame replacement/navigation lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI.
+- [x] Trace the Stage 3298 regression failure to unconditional reassignment of `Frame.ownerElement` when reconciliation rediscovers the same underlying iframe node through a newly allocated Element wrapper.
+- [x] Preserve the existing owner Element wrapper when the retained Frame still references the same `*xhtml.Node`; replace it only when the underlying node identity changes.
+- [x] Keep the fix in the existing `page.go` reconciliation path and reuse the existing regression in `page_test.go`; do not add another test file.
+- [ ] Run `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` and verify both ancestor- and child-Document removal behavior.
+- [ ] Run the related Frame lifecycle regressions and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
 
-**Status:** RECONCILIATION AND COMMIT-GUARD FIXES COMMITTED; VALIDATION PENDING. Commit `63fe8a9` adds active owner-document-chain validation; follow-up commit `f622b18` explicitly excludes the replaced Document from preservation so its descendants enter the retirement and cancellation path. Neither change has yet been validated by a local Go test run.
+**Status:** PRODUCTION FIX COMMITTED; VALIDATION PENDING. Commit `1887c70` preserves the original Element wrapper for retained iframe nodes. No local Go test pass is claimed.
 
-**Acceptance:** A descendant navigation cannot commit or continue lifecycle work when any Frame in its ancestry is backed by an iframe owner element from a replaced or disconnected Document, while genuinely ancestor-owned iframe nodes remain valid when their owning ancestor Document is active.
+**Acceptance:** Reconciliation preserves the exact caller-visible `*Element` wrapper for a retained iframe node, while still replacing the wrapper when the underlying node changes; Frame identity, owner Document, parentage, and detach behavior remain correct.
 
