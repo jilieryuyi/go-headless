@@ -18400,9 +18400,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3122 — Ensure failed child navigation cannot mutate the committed Frame subtree
 
-- [ ] Audit candidate child-frame creation and frame-tree reconciliation during child navigation, especially failures before candidate commit.
-- [ ] Add regression coverage proving a failed candidate with nested iframe markup does not attach candidate descendants to the committed Frame tree or detach existing descendants.
+- [x] Audited child navigation commit ordering: candidate Documents are parsed and prepared off-tree; descendant Frame replacement occurs only inside the final attached/sequence-checked commit via `syncChildFramesLocked`. Failed fetch/stylesheet/script paths return before that tree publication boundary.
+- [x] Extended the existing stylesheet-import failure regression: the committed child Document contains a stable nested iframe, while the failing candidate contains a different nested iframe. After candidate failure, asserted the original descendant Frame identity, parent, attachment state, and owner iframe element remain intact; the candidate subtree is never published.
 - [ ] Keep coverage in existing child-frame navigation tests in `page_test.go`; avoid a new test file.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after changes. Record the user's actual result; ignore all CI results.
 
-**Progress:** 20%. Existing frame-tree ownership tests cover static attachment and defensive Children snapshots; candidate-navigation tree isolation remains to be verified.
+**Progress:** 80%. The code audit confirms tree synchronization is commit-only, and a regression now verifies that failed candidate preparation preserves the committed nested Frame subtree. Latest assertions await local test verification.
