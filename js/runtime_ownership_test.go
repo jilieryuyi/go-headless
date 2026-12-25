@@ -1704,3 +1704,70 @@ func TestRuntimeJobQueueNotifierRegistrationPanicAfterConcurrentDrainPreservesRe
 		t.Fatalf("old registration notifier calls = %d, want 1", got)
 	}
 }
+
+// TestRuntimeJobQueueNotifierClearDuringInflightRegistrationPreservesPendingWork
+// verifies clearing a notifier does not cancel an already captured registration
+// callback and that work queued afterward is announced by the next registration.
+func TestRuntimeJobQueueNotifierClearDuringInflightRegistrationPreservesPendingWork(t *testing.T) {
+	runtime := New()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	registrationDone := make(chan struct{})
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	go func() {
+		runtime.SetJobQueueNotifier(func() {
+			oldCalls.Add(1)
+			close(callbackStarted)
+			<-releaseCallback
+		})
+		close(registrationDone)
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		t.Fatal("registration notifier callback did not start")
+	}
+
+	// Clearing only changes future callback snapshots; the captured callback
+	// remains in flight while newly queued jobs accumulate without notification.
+	runtime.SetJobQueueNotifier(nil)
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old notifier calls after clear and enqueue = %d, want 1", got)
+	}
+	if got := jobsRun.Load(); got != 0 {
+		t.Fatalf("jobs executed before owner drain = %d, want 0", got)
+	}
+
+	// Registering a new callback observes all still-pending work exactly once.
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	if got := newCalls.Load(); got != 1 {
+		t.Fatalf("new notifier registration calls = %d, want 1", got)
+	}
+
+	close(releaseCallback)
+	select {
+	case <-registrationDone:
+	case <-time.After(time.Second):
+		t.Fatal("old registration callback did not return after release")
+	}
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 2 {
+		t.Fatalf("new notifier calls after subsequent enqueue = %d, want 2", got)
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 3 {
+		t.Fatalf("executed async jobs = %d, want 3", got)
+	}
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old notifier calls = %d, want 1", got)
+	}
+}
