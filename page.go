@@ -3523,7 +3523,13 @@ func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Re
 			}
 			tlsSnapshot.SignedCertificateTimestamps = append(response.TLS.SignedCertificateTimestamps[:0:0], response.TLS.SignedCertificateTimestamps...)
 			for i, timestamp := range tlsSnapshot.SignedCertificateTimestamps {
-				tlsSnapshot.SignedCertificateTimestamps[i] = append(timestamp[:0:0], timestamp...)
+				if timestamp == nil {
+					tlsSnapshot.SignedCertificateTimestamps[i] = nil
+					continue
+				}
+				clonedTimestamp := make([]byte, len(timestamp))
+				copy(clonedTimestamp, timestamp)
+				tlsSnapshot.SignedCertificateTimestamps[i] = clonedTimestamp
 			}
 			tlsSnapshot.OCSPResponse = append(response.TLS.OCSPResponse[:0:0], response.TLS.OCSPResponse...)
 			tlsSnapshot.TLSUnique = append(response.TLS.TLSUnique[:0:0], response.TLS.TLSUnique...)
