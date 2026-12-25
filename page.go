@@ -1227,7 +1227,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		// main Page Document. Keep it separate from Runtime notifications:
 		// iframe insertion/removal must reconcile even while the child
 		// Runtime owner is executing and its change delivery is deferred.
-		doc.setMutationObserver(func() { page.reconcileFrameTreeAfterDOMMutation(doc) })
+		doc.setMutationObserver(func() { page.reconcileFrameTreeForFrame(f, doc) })
 		// net/http may normalize an authority-only request URL by adding
 		// the implicit root path "/". Preserve the caller-visible URL spelling
 		// when the effective response URL differs only by that default path;
@@ -3247,25 +3247,32 @@ func (p *Page) frameForDocumentLocked(root *Frame, document *Document) *Frame {
 	return nil
 }
 
-func (p *Page) reconcileFrameTreeForDocument(document *Document) {
-	if p == nil || document == nil {
+func (p *Page) reconcileFrameTreeForFrame(root *Frame, document *Document) {
+	if p == nil || root == nil || document == nil || p.isClosed() {
 		return
 	}
-	// Structural reconciliation only needs frameMu. Resolve the exact
-	// browsing context by Document identity so a child mutation can update
-	// only that context's descendants, never the main Document's whole tree.
-	if p.isClosed() {
-		return
-	}
+	// The observer is installed by the Frame that commits this Document.
+	// Revalidate both identities under frameMu: a stale callback must not
+	// reconcile a replacement Document or a detached browsing context.
 	p.frameMu.Lock()
-	root := p.frameForDocumentLocked(p.mainFrame, document)
-	if root == nil || root.detached {
+	if p.closed || root.detached || root.document != document ||
+		!p.containsFrameLocked(p.mainFrame, root) {
 		p.frameMu.Unlock()
 		return
 	}
 	retiredFrames := p.reconcileFrameTreeLocked(root, document)
 	p.frameMu.Unlock()
 	cancelDetachedFrameNavigations(retiredFrames)
+}
+
+func (p *Page) reconcileFrameTreeForDocument(document *Document) {
+	if p == nil || document == nil || p.isClosed() {
+		return
+	}
+	p.frameMu.Lock()
+	root := p.frameForDocumentLocked(p.mainFrame, document)
+	p.frameMu.Unlock()
+	p.reconcileFrameTreeForFrame(root, document)
 }
 
 func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
