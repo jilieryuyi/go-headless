@@ -480,6 +480,14 @@ func TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic(t *testing.T) {
 	if len(order) != 3 || order[0] != "panic" || order[1] != "pending" || order[2] != "new" {
 		t.Fatalf("job execution order after recovery = %v, want [panic pending new]", order)
 	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime execution after async completion panic: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("Runtime result after async completion panic = %#v, want 42", got)
+	}
 }
 
 
