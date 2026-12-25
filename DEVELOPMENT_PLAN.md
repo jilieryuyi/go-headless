@@ -22971,10 +22971,25 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Hold an active owner request so accepted completions remain pending while producers race cancellation.
 - [x] Race 128 completion producers against parent-context cancellation and accept only closed or queue-full rejections.
 - [x] Assert every accepted completion is discarded exactly once after the active request is released.
+- [x] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. Added a parent-cancellation counterpart to the explicit-close concurrent publication test. It exercises the cancellation gate while publication is contending, then verifies the accepted set is drained exactly once and the owner terminates. The test is added to the existing `page_test.go` module test file; production code and dependencies are unchanged. The user-reported full-suite run exposed a compile-time `undefined: discardEntered` error in the preceding shutdown diagnostic test. The user repeated the same undefined-symbol compiler error after the declaration had been committed. To remove dependence on that additional signal entirely, the regression now waits directly for its existing buffered `reentrantResult` channel and uses `closeDone` to distinguish premature owner termination. The user-reported Stage 3480 run reached the active-request assertion and showed `context.Canceled`, not `nil`. This matches `doForGeneration` and the owner request loop: parent-context cancellation interrupts the in-flight request, and after the callback returns the owner explicitly replaces its result with `ctx.Err()`. The regression now asserts `errors.Is(requestErr, context.Canceled)`. The user confirms `go test ./... -json -timeout=300s` passes on the current revision. The active request correctly reports `context.Canceled` after parent cancellation; the earlier `want nil` assertion was inconsistent with the owner loop's post-callback context check. The test now validates the correct cancellation result together with exactly-once discard of every accepted completion. This is user-reported local validation; no CI result is used.
+
+**Acceptance:** Under concurrent producer/cancellation contention, every accepted completion is discarded exactly once, every rejected publication returns a documented closed/queue-full error, and the owner terminates without deadlock. The focused test is stable under repetition and the full local suite passes. CI results are excluded.
+
+
+## Stage 3481 — Contain cleanup callback panic during live parent cancellation
+
+- [ ] Start a Runtime owner with a cleanup handler that records entry and then panics.
+- [ ] Cancel the owner parent context after successful construction.
+- [ ] Assert cleanup runs exactly once, the owner reaches `done`, and the panic does not strand shutdown.
+- [ ] Call explicit `close()` after cancellation and verify it returns without rerunning cleanup.
 - [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added a parent-cancellation counterpart to the explicit-close concurrent publication test. It exercises the cancellation gate while publication is contending, then verifies the accepted set is drained exactly once and the owner terminates. The test is added to the existing `page_test.go` module test file; production code and dependencies are unchanged. The user-reported full-suite run exposed a compile-time `undefined: discardEntered` error in the preceding shutdown diagnostic test. The user repeated the same undefined-symbol compiler error after the declaration had been committed. To remove dependence on that additional signal entirely, the regression now waits directly for its existing buffered `reentrantResult` channel and uses `closeDone` to distinguish premature owner termination. The user-reported Stage 3480 run reached the active-request assertion and showed `context.Canceled`, not `nil`. This matches `doForGeneration` and the owner request loop: parent-context cancellation interrupts the in-flight request, and after the callback returns the owner explicitly replaces its result with `ctx.Err()`. The regression now asserts `errors.Is(requestErr, context.Canceled)`. The latest revision still requires a focused repeated run and the full local suite.
+**Progress:** 0%. Existing coverage verifies cleanup panic containment on explicit close and when the parent context is already canceled before construction. This stage covers the distinct live-owner parent-cancellation exit path, ensuring deferred cleanup panic containment and exactly-once cleanup remain intact after normal startup.
 
-**Acceptance:** Under concurrent producer/cancellation contention, every accepted completion is discarded exactly once, every rejected publication returns a documented closed/queue-full error, and the owner terminates without deadlock. The focused test is stable under repetition and the full local suite passes. CI results are excluded.
+**Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, and the focused and full local Go suites pass. CI results are excluded.
