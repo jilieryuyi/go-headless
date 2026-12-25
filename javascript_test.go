@@ -1821,3 +1821,60 @@ func TestBrowserEventLoopReentrantPromiseRejectionFlushThenCloseClearsState(t *t
 		}
 	}
 }
+
+
+// Stage 3366: a handled transition queued during dispatch must not overtake
+// the remainder of the detached handled-transition FIFO batch.
+func TestBrowserEventLoopReentrantHandledRejectionFlushPreservesFIFO(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	third, _, _ := runtime.NewPromise()
+	firstReason := runtime.ToValue("first")
+	secondReason := runtime.ToValue("second")
+	thirdReason := runtime.ToValue("third")
+	loop := &browserEventLoop{
+		reportedPromiseRejections: map[*js.Promise]js.Value{
+			first: firstReason,
+			second: secondReason,
+			third: thirdReason,
+		},
+		pendingHandledPromiseRejections: []browserPromiseRejection{
+			{Promise: first, Reason: firstReason},
+			{Promise: second, Reason: secondReason},
+		},
+	}
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "rejectionhandled" {
+			t.Fatalf("event = %q, want rejectionhandled", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		if rejection.Promise == first {
+			loop.trackPromiseRejection(third, js.PromiseRejectionHandle)
+			loop.flushPromiseRejections()
+			if len(dispatched) != 1 {
+				t.Fatalf("nested flush dispatched %d transitions, want 0 additional", len(dispatched)-1)
+			}
+		}
+		return true
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 2 || dispatched[0] != first || dispatched[1] != second {
+		t.Fatalf("first flush order = %v, want [first second]", dispatched)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 1 ||
+		loop.pendingHandledPromiseRejections[0].Promise != third ||
+		loop.pendingHandledPromiseRejections[0].Reason.String() != "third" {
+		t.Fatal("reentrant handled transition was not retained for the next checkpoint")
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 3 || dispatched[2] != third {
+		t.Fatalf("final dispatch order = %v, want [first second third]", dispatched)
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handled transition queue was not drained")
+	}
+}
