@@ -980,8 +980,17 @@ func TestBrowserEventLoopDefersHandledNotificationsUntilUnhandledBatchCompletes(
 	if fallbackReports != 0 {
 		t.Fatalf("fallback reports = %d, want 0 for canceled unhandled dispatch", fallbackReports)
 	}
-	if len(loop.reportedPromiseRejections) != 0 {
-		t.Fatalf("reported Promise records = %d, want 0 after both handled transitions", len(loop.reportedPromiseRejections))
+	if len(loop.reportedPromiseRejections) != 1 {
+		t.Fatalf("reported Promise records = %d, want only the still-unhandled Promise", len(loop.reportedPromiseRejections))
+	}
+	if got := loop.reportedPromiseRejections[unhandled]; got.String() != "unhandled" {
+		t.Fatalf("remaining reported Promise reason = %q, want the unhandled Promise reason", got.String())
+	}
+	if _, retained := loop.reportedPromiseRejections[handledFirst]; retained {
+		t.Fatal("first handled Promise remained in reported rejection records")
+	}
+	if _, retained := loop.reportedPromiseRejections[handledSecond]; retained {
+		t.Fatal("second handled Promise remained in reported rejection records")
 	}
 	if len(loop.handledPromiseSet) != 2 {
 		t.Fatalf("handled Promise set size = %d, want 2", len(loop.handledPromiseSet))
