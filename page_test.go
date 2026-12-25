@@ -42502,8 +42502,13 @@ childLifecycleStarted:
 	}
 	select {
 	case err := <-childNavigation:
-		if err == nil || !strings.Contains(err.Error(), "canceled") {
-			t.Fatalf("child navigation after Page.Close = %v, want cancellation", err)
+		// Once the child Document has committed, Page.Close detaches its
+		// Frame and interrupts the lifecycle turn. navigateChild treats that
+		// post-commit retirement as a successful termination (nil); if the
+		// navigation observes cancellation before that retirement check, a
+		// cancellation error is also valid.
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("child navigation after Page.Close = %v, want successful retirement or cancellation", err)
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("child navigation did not finish after Page.Close")
