@@ -21266,8 +21266,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch` to the existing `javascript_test.go`.
 - [x] Queue two handled notifications, close the EventLoop from the first dispatch callback, and verify the second notification is not dispatched.
 - [x] Verify close clears the retained Promise lifecycle maps, histories, and pending queues.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 75%. Commit `1b84a9d` adds the regression alongside the existing EventLoop Promise lifecycle tests. The production loop already checks the closed state before each detached handled notification; this test protects that shutdown boundary and retained-state cleanup. No production code or new test file was added. The user's full-suite pass report applies to the prior revision and does not independently verify this newly added test.
+**Progress:** 100% for the full-suite acceptance gate; focused repetition remains pending. Commit `1b84a9d` adds the regression alongside the existing EventLoop Promise lifecycle tests. The production loop already checks the closed state before each detached handled notification; this test protects that shutdown boundary and retained-state cleanup. No production code or new test file was added. The user reports the full local suite passes with this regression included; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** If a `rejectionhandled` dispatch closes the EventLoop, no later notification from the detached batch is dispatched and all retained Promise lifecycle state remains cleared.
