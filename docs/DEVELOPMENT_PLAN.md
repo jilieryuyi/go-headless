@@ -1167,10 +1167,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing concurrent Page.Close retirement regression to include a nested child branch and a separate sibling Frame, each with a committed Runtime owner.
 - [x] Hold the final sibling's navigation teardown lock and verify the nested child and grandchild Runtime owners have already exited while the sibling owner remains alive.
 - [x] Verify a concurrent Page.Close caller waits until the final sibling Runtime is retired and all child Frames are detached.
-- [ ] Run the focused regression and full local Go test suite against the exact change.
+- [x] Run the focused regression and full local Go test suite against the exact change (user-reported full-suite pass on current `main`).
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit 0aff6d2 extends `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in the existing `page_test.go`. The fixture now has two root children, with one child owning a grandchild and the other acting as the final sibling in Page.Close's post-order retirement traversal. The test holds the sibling's navigation lock, then checks that the child and grandchild owners have exited while the sibling owner has not. A second concurrent Page.Close caller must remain blocked until the sibling teardown lock is released; both callers must then return only after all three child Runtime owners have exited and all Frames are detached. Commit 91b8f12 corrects the initial test edit's assertion block, and e3b967c explicitly checks the done signal for each of the three Runtime owners after both Close calls return. The first direct-stop implementation failed this contract by stopping the sibling before its navigation lock was released. Commits b437d84 and d2a271f replace eager owner shutdown with a Page-wide completion fence while leaving actual owner retirement in the existing post-order per-Frame loop. The user has now reported that `go test ./... -json -timeout=300s` passes against the current `main` state, validating the sibling-lock and nested completion-discard regressions. CI is excluded.
 
 **Acceptance:** Concurrent Page.Close callers cannot return while the final sibling Runtime owner remains active, even after earlier nested owners have already been retired.
+
+## Stage 3648 — Race Page.Close against child Runtime completion publication
+
+- [ ] Add deterministic integration coverage for completion publishers racing Page.Close across nested and sibling child Runtime owners.
+- [ ] Verify every accepted completion is applied at most once before the close barrier or discarded exactly once after it; no completion may apply after its owner is marked closing.
+- [ ] Verify publications attempted after the barrier are rejected with the owner-closed error.
+- [ ] Preserve post-order Runtime retirement: nested owners exit before the final sibling, and Page.Close does not return while any child owner remains active.
+- [ ] Run the focused race regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+
+**Status:** TODO — INTEGRATION RACE COVERAGE NOT YET IMPLEMENTED
+
+**Rationale:** Stages 3646 and 3647 now have user-reported full-suite validation. They cover queued completion draining and ordered owner retirement under controlled scheduling. The next useful lifecycle gate is the boundary between concurrent completion publication and Page.Close's per-owner completion fence, so that accepted/rejected publication semantics are verified at the Page integration level rather than only by Runtime Owner unit tests. CI is excluded.
