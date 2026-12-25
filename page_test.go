@@ -1281,6 +1281,46 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	if got := fmt.Sprint(value); got != `[true,false,true,true]` {
 		t.Errorf("third-generation JavaScript WindowProxy = %s, want retired old and distinct stable live proxy", got)
 	}
+	if err := thirdChildren[0].Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("third-generation child navigation: %v", err)
+	}
+	thirdGrandchildren := thirdChildren[0].Children()
+	if len(thirdGrandchildren) != 1 {
+		t.Fatalf("third-generation child Frame children = %d, want one", len(thirdGrandchildren))
+	}
+	thirdGrandchild := thirdGrandchildren[0]
+	if err := thirdGrandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("third-generation grandchild navigation: %v", err)
+	}
+	thirdGreatGrandchildren := thirdGrandchild.Children()
+	if len(thirdGreatGrandchildren) != 1 {
+		t.Fatalf("third-generation grandchild Frame children = %d, want one", len(thirdGreatGrandchildren))
+	}
+	thirdGreatGrandchild := thirdGreatGrandchildren[0]
+	if err := thirdGreatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("third-generation great-grandchild navigation: %v", err)
+	}
+	thirdDescendants := []*Frame{thirdGrandchild, thirdGreatGrandchild}
+	thirdDescendantProxies := make([]*WindowProxy, len(thirdDescendants))
+	for i, frame := range thirdDescendants {
+		thirdDescendantProxies[i] = frame.WindowProxy()
+		if thirdDescendantProxies[i] == nil || thirdDescendantProxies[i].Closed() {
+			t.Fatalf("third-generation descendant depth %d has no live WindowProxy", i+2)
+		}
+		for oldGeneration, oldProxy := range proxies {
+			if thirdDescendantProxies[i] == oldProxy {
+				t.Fatalf("third-generation descendant depth %d reused first-generation proxy at depth %d", i+2, oldGeneration+1)
+			}
+		}
+		for oldGeneration, oldProxy := range secondDescendantProxies {
+			if thirdDescendantProxies[i] == oldProxy {
+				t.Fatalf("third-generation descendant depth %d reused second-generation proxy at depth %d", i+2, oldGeneration+2)
+			}
+		}
+		if thirdDescendantProxies[i] == secondProxy {
+			t.Fatalf("third-generation descendant depth %d reused second-generation outer proxy", i+2)
+		}
+	}
 }
 
 func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
