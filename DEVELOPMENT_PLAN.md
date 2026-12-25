@@ -19097,9 +19097,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend `cloneNameAttributes` to deep-copy `asn1.RawValue` and `*asn1.RawValue` byte buffers.
 - [x] Preserve nil pointer values and verify FullBytes/Bytes do not alias the source.
 - [x] Add focused regressions in the existing `page_pipeline_test.go`.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** Both value and pointer forms are detached, including preservation of typed nil pointers. Regression coverage is committed in `page_pipeline_test.go` (`23db67b`, `430c48c`). Local verification pending. CI is ignored.
+**Progress:** 100%. Both value and pointer forms are detached, including preservation of typed nil pointers. Regression coverage is committed in `page_pipeline_test.go` (`23db67b`, `430c48c`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Raw ASN.1 attribute payload bytes are detached in both value and pointer forms, while nil values remain nil.
 
