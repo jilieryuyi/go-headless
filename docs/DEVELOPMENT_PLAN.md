@@ -963,6 +963,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** `cloneCSSRules` already copies selector/rule namespace maps, declaration maps, and default-namespace string pointers. The existing regression focused on nil/empty slices and did not verify those other mutable fields. Stage 3632 adds mutation-isolation assertions in the existing `css_test.go`; no production behavior is changed. The latest user-reported full-suite pass predates this test-only change. CI is excluded.
+**Progress:** `cloneCSSRules` already copies selector/rule namespace maps, declaration maps, and default-namespace string pointers. The existing regression focused on nil/empty slices and did not verify those other mutable fields. Commit `efcd204d` adds `TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers` with mutation-isolation assertions in the existing `css_test.go`; no production behavior is changed. The latest user-reported full-suite pass predates this test-only change. CI is excluded.
 
 **Acceptance:** Mutating cloned selector/rule namespace maps, declaration maps, or default-namespace pointers cannot mutate the source CSS rule graph.
