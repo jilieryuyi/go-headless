@@ -41345,6 +41345,20 @@ func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
 			}
 			time.Sleep(time.Millisecond)
 		}
+		// Ensure the context's own Close call has claimed Page.Close before
+		// Browser.Close joins the same in-flight Page cleanup.
+		for {
+			pages[i].navigation.mu.Lock()
+			pageCloseStarted := pages[i].closeDone != nil
+			pages[i].navigation.mu.Unlock()
+			if pageCloseStarted {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("Page %d Close did not start after its context began closing", i)
+			}
+			time.Sleep(time.Millisecond)
+		}
 	}
 
 	browserClose := make(chan error, 1)
@@ -41356,16 +41370,20 @@ func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	// Completing the first context must not let Browser.Close pass the
-	// second context's still-blocked cleanup barrier.
+	// Completing the first Page must not let Browser.Close pass the second
+	// context's still-blocked cleanup barrier. Wait for Page.Close itself,
+	// not the context's later registry-deregistration step.
 	unlockPage(0)
+	pages[0].navigation.mu.Lock()
+	firstPageCloseDone := pages[0].closeDone
+	pages[0].navigation.mu.Unlock()
+	if firstPageCloseDone == nil {
+		t.Fatal("first Page.Close did not publish its completion signal")
+	}
 	select {
-	case err := <-contextCloses[0]:
-		if err != nil {
-			t.Errorf("first BrowserContext.Close: %v", err)
-		}
+	case <-firstPageCloseDone:
 	case <-time.After(3 * time.Second):
-		t.Fatal("first BrowserContext.Close did not finish after its Page was released")
+		t.Fatal("first Page.Close did not finish after its JavaScript lock was released")
 	}
 	select {
 	case err := <-browserClose:
@@ -41381,7 +41399,7 @@ func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
 				t.Errorf("BrowserContext %d.Close: %v", i, err)
 			}
 		case <-time.After(3 * time.Second):
-			t.Errorf("BrowserContext %d.Close did not finish after its Page was released", i)
+			t.Errorf("BrowserContext %d.Close did not finish after all Page cleanup was released", i)
 		}
 	}
 	select {

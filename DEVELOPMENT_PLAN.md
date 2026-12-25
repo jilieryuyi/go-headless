@@ -24586,3 +24586,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. The user reports that `go test ./... -json -timeout=300s` passed after Stage 3581. This report is recorded as user-provided validation for the preceding stage, not as independent execution in this environment. The Stage 3582 regression deterministically holds Browser.mu while Context.Close publishes `closed`, then starts NewPage before releasing the registry lock. It asserts NewPage is rejected, Context.Close completes, both Page registries remain empty, and the context is removed from Browser. The test is added to the existing `page_test.go`; no new test file is introduced. Local focused repetition and race validation remain pending. CI results are excluded.
 
 **Acceptance:** A BrowserContext never accepts or registers a new Page after its Close operation has published the closed state, including while Browser registry deregistration is pending.
+
+
+## Stage 3583 — Stabilize multi-context shutdown regression synchronization
+
+- [x] Triage the reported failure in `TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup` at the first Context.Close completion wait.
+- [x] Tighten the test barrier: confirm each context has started its Page.Close before Browser.Close joins, and wait for the first Page's closeDone signal before checking that Browser.Close remains blocked on the second Page.
+- [ ] Repeat the repaired multi-context regression 50 times.
+- [ ] Run focused lifecycle tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated commit.
+
+**Status:** TEST SYNCHRONIZATION REVISED — VALIDATION PENDING
+
+**Progress:** 65%. The user reported that the prior version timed out waiting for Context 0.Close after releasing Page 0. The previous test asserted completion of the entire context operation at an intermediate point while Browser.Close was concurrently joining the same Page.Close operations. The revised test separates the Page cleanup barrier from the subsequent context registry-deregistration completion: it first waits for Page 0's closeDone, verifies Browser.Close is still blocked by Page 1, then releases Page 1 and waits for both context operations. This is a test-harness correction, not a claim that a production deadlock has been ruled out. Local execution is unavailable in this environment; the reported failure remains unresolved until the updated test passes. CI results are excluded.
+
+**Acceptance:** The regression deterministically proves Browser.Close waits for both independently gated context Page cleanups and all context completion signals close, without relying on intermediate goroutine scheduling.
