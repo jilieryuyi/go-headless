@@ -1277,12 +1277,34 @@ func scriptErrorSourceLabel(record ScriptRecord) string {
 
 type headlessJSScriptExecutor struct{}
 
+func scriptExecutionSourceName(record ScriptRecord) string {
+	if record.SourceURL != nil {
+		return record.SourceURL.Redacted()
+	}
+	if record.Order > 0 {
+		return fmt.Sprintf("inline-script-%d", record.Order)
+	}
+	return "inline-script"
+}
+
 func (headlessJSScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
 	runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 	if !ok || runtime == nil {
 		return fmt.Errorf("JavaScript realm is not initialized")
 	}
-	return runPageJavaScript(ctx, runtime, execution.Source)
+	if ctx == nil {
+		return fmt.Errorf("JavaScript context must not be nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// Preserve the script URL in the engine's compiled Program so runtime
+	// exceptions carry a real filename and source position in their stack.
+	_, err := runtime.RunScript(scriptExecutionSourceName(execution.Record), execution.Source)
+	if err == nil && ctx.Err() != nil {
+		err = ctx.Err()
+	}
+	return err
 }
 
 // boundedScriptTextContent copies script text only while both the per-script
@@ -3716,19 +3738,56 @@ func (b *jsDOMBridge) eventPropagationPath(target *headlessjs.Object) []*headles
 }
 
 
+type scriptErrorEventDetails struct {
+	message  string
+	filename string
+	line     int
+	column   int
+	error    headlessjs.Value
+}
+
+// scriptErrorDetails extracts source metadata from the JavaScript engine's
+// exception stack. The original thrown value is exposed as ErrorEvent.error;
+// host-side errors retain a string fallback.
+func scriptErrorDetails(scriptErr error) scriptErrorEventDetails {
+	details := scriptErrorEventDetails{message: scriptErr.Error()}
+	var exception *headlessjs.Exception
+	if !errors.As(scriptErr, &exception) || exception == nil {
+		details.error = headlessjs.Undefined()
+		return details
+	}
+	details.error = exception.Value()
+	for _, frame := range exception.Stack() {
+		position := frame.Position()
+		if position.Filename == "" && position.Line == 0 && position.Column == 0 {
+			continue
+		}
+		details.filename = position.Filename
+		details.line = position.Line
+		details.column = position.Column
+		break
+	}
+	return details
+}
+
 // dispatchScriptError reports an ordinary script exception on the Window. Errors
 // raised by error listeners are retained as diagnostics by EventTarget dispatch;
 // they are deliberately not fed back into this queue.
 func (b *jsDOMBridge) dispatchScriptError(scriptErr error) bool {
 	if b == nil || b.runtime == nil || b.windowTarget == nil || b.closed || scriptErr == nil { return false }
 	rt := b.runtime
+	details := scriptErrorDetails(scriptErr)
 	init := rt.NewObject()
 	_ = init.Set("cancelable", true)
-	_ = init.Set("message", scriptErr.Error())
-	_ = init.Set("filename", "")
-	_ = init.Set("lineno", 0)
-	_ = init.Set("colno", 0)
-	_ = init.Set("error", rt.ToValue(scriptErr.Error()))
+	_ = init.Set("message", details.message)
+	_ = init.Set("filename", details.filename)
+	_ = init.Set("lineno", details.line)
+	_ = init.Set("colno", details.column)
+	if details.error == nil {
+		_ = init.Set("error", rt.ToValue(details.message))
+	} else {
+		_ = init.Set("error", details.error)
+	}
 	event, err := rt.New(rt.Get("ErrorEvent"), rt.ToValue("error"), init)
 	if err != nil {
 		b.reportDOMEventListenerError("error", "event construction", err)
