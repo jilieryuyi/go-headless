@@ -385,6 +385,48 @@ func TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts(t *testing
 }
 
 
+func TestRuntimeRepeatedInterruptCyclesUseCurrentReason(t *testing.T) {
+	runtime := New()
+
+	const firstReason = "first interruption cycle"
+	runtime.Interrupt(firstReason)
+	_, err := runtime.RunString("1 + 1")
+	first, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("first RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := first.Value(); got != firstReason {
+		t.Fatalf("first interruption value = %#v, want %q", got, firstReason)
+	}
+
+	value, err := runtime.RunString("20 + 22")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable between interruption cycles: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("between-cycle result = %#v, want 42", got)
+	}
+
+	const secondReason = "second interruption cycle"
+	runtime.Interrupt(secondReason)
+	_, err = runtime.RunString("2 + 2")
+	second, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("second RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := second.Value(); got != secondReason {
+		t.Fatalf("second interruption value = %#v, want %q", got, secondReason)
+	}
+
+	value, err = runtime.RunString("40 + 2")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after second interruption: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-cycle result = %#v, want 42", got)
+	}
+}
+
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 	runtime := New()
 	const reason = "host callback interruption"
