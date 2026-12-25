@@ -4050,6 +4050,15 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 	}
 	stableStatus := page.StatusCode()
 	stableHeaders := page.ResponseHeaders()
+	stableResources := page.Resources()
+	if len(stableResources) == 0 || stableResources[0] == nil {
+		t.Fatal("stable navigation did not publish a resource snapshot")
+	}
+	stableResource := stableResources[0]
+	if stableResource.Response == nil || stableResource.Response.Body == nil {
+		t.Fatal("stable resource has no response-body snapshot")
+	}
+	stableResourceBytes := append([]byte(nil), stableResource.Body...)
 
 	requestCalls, changeCalls, loadCalls := 0, 0, 0
 	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
@@ -4100,6 +4109,23 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 	}
 	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
 		t.Fatalf("canceled candidate lifecycle callbacks: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+	resourcesAfterCancel := page.Resources()
+	if len(resourcesAfterCancel) != len(stableResources) || resourcesAfterCancel[0] != stableResource {
+		t.Fatalf("resources after canceled navigation = %#v, want original committed resource %p", resourcesAfterCancel, stableResource)
+	}
+	if stableResource.Response.Body == nil {
+		t.Fatal("canceled navigation detached the committed response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(stableResource.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response body after canceled navigation: %v", readErr)
+	}
+	if !bytes.Equal(retainedBody, stableResourceBytes) {
+		t.Errorf("committed response body after canceled navigation = %q, want %q", retainedBody, stableResourceBytes)
+	}
+	if !bytes.Equal(stableResource.Body, stableResourceBytes) {
+		t.Errorf("committed resource byte snapshot changed after canceled navigation: got %q, want %q", stableResource.Body, stableResourceBytes)
 	}
 
 	value, evalErr := page.Eval(context.Background(), `
