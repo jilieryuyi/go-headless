@@ -8664,4 +8664,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Keep all related tests in the existing `page_test.go`; do not add a new test file for this same Frame/navigation module.
 - [ ] Run `go test ./... -json -timeout=300s` after any resulting code/test change and record only local results. Ignore CI.
 
-**Progress:** 0%. This is a validation-focused follow-up to Stages 3054–3064; no new production behavior is assumed until repeated execution demonstrates a defect.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` tree. This records the full-suite checkpoint only; it does not substitute for repeated focused runs.
+
+**Progress:** 25%. Full-suite success is user-reported; focused repetition and stress validation remain open.
+
+## Stage 3066 — Verify Page.Close cancels redirected nested descendant parser-blocking script requests (2026-12-25)
+
+- [ ] Review existing Page.Close parser-blocking script cancellation coverage and confirm the missing case is a nested descendant script fetch that has followed an HTTP redirect.
+- [ ] Add `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest` beside the related Page.Close nested Frame cancellation tests in `page_test.go`; do not create a new test file.
+- [ ] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
+- [ ] Run the focused regression and then `go test ./... -json -timeout=300s`; record local results only and ignore CI.
+
+**Progress:** 0%. This fills the remaining redirect-specific Page.Close gap for parser-blocking scripts alongside the existing nested stylesheet and image cancellation coverage.
