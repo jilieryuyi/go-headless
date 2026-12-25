@@ -7891,3 +7891,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. This is a diagnostic refinement, not a production fix. It distinguishes a failed baseline setup from a descendant Runtime being retired or detached while a superseding ancestor candidate is in flight. The reported failure has not yet been explained conclusively.
 
 **Implementation commit:** `1ffc6c754a3ebb02c13443cfc4eecea799ac41be`.
+
+
+## Stage 2994 — Correct great-grandchild Runtime preconditions and harden transport-failure fixture signals (2026-12-25)
+
+- [x] Trace the two reported “did not retain its committed Document and Runtime” failures: both tests created the great-grandchild Frame but asserted committed parser state without first navigating it. Add a stable baseline endpoint and explicit successful great-grandchild navigation before starting ancestor candidates.
+- [x] Inspect the external-script transport-failure fixture's close-of-closed-channel panic. Make its one-shot synchronization notifications idempotent with sync.Once, so duplicate HTTP handler invocations cannot panic before the intended connection teardown.
+- [x] Keep all changes in the existing page_test.go; no new test file and no production-code change without evidence of a production lifecycle defect.
+- [ ] Run the three focused regressions and go test ./... -json -timeout=300s locally. Runtime validation is pending; ignore all CI results.
+
+**Progress:** 80%. The two missing committed-runtime preconditions are now explicit, and the external-script fixture's channel notifications are idempotent. The transport-failure behavior and all three regressions still require local execution; no test pass is claimed.
