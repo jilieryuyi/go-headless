@@ -89,6 +89,19 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>stable</title></head><body>committed snapshot</body></html>")
+	}))
+	defer server.Close()
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial stable navigation: %v", err)
+	}
+	stableDocument, stableURL := page.Document(), page.URL()
+	stableResources := page.Resources()
+	if stableDocument == nil || len(stableResources) == 0 {
+		t.Fatal("initial navigation did not establish a committed document/resource snapshot")
+	}
+	stableBody := append([]byte(nil), stableResources[0].Body...)
 
 	fetcher := &lateNavigationDocumentFetcher{started: make(chan struct{}), release: make(chan struct{})}
 	var releaseOnce sync.Once
@@ -131,8 +144,20 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	if fetcher.body.closeCalls != 1 {
 		t.Errorf("fetcher-owned late response Body Close calls = %d, want exactly 1", fetcher.body.closeCalls)
 	}
-	if page.Document() != nil || page.URL() != "" {
-		t.Errorf("late navigation published state after close: document=%p url=%q", page.Document(), page.URL())
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Errorf("late navigation changed committed snapshot after close: document=%p url=%q", page.Document(), page.URL())
+	}
+	gotResources := page.Resources()
+	if len(gotResources) != len(stableResources) {
+		t.Fatalf("Page.Close changed committed resource count: got %d, want %d", len(gotResources), len(stableResources))
+	}
+	for i := range stableResources {
+		if gotResources[i] != stableResources[i] {
+			t.Errorf("Page.Close replaced committed resource %d", i)
+		}
+	}
+	if !bytes.Equal(gotResources[0].Body, stableBody) {
+		t.Errorf("Page.Close changed committed resource body: got %q, want %q", gotResources[0].Body, stableBody)
 	}
 }
 
