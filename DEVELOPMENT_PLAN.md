@@ -18577,7 +18577,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend direct DOM mutation reconciliation to locate and reconcile either the main Frame or an attached child Frame by Document identity.
 - [x] Add TestChildFrameDocumentMutationReconcilesItsNestedFrames to the existing page_test.go, covering iframe insertion and removal inside a committed child Document and verifying nested Frame ownership/detachment.
 - [ ] Run the new focused regression, existing child navigation/Runtime tests, related Frame lifecycle tests, and go test ./... -json -timeout=300s. Record the user's actual local result; ignore CI results.
-- [ ] Review concurrency/race behavior, especially child Runtime notifications racing with parent navigation and Frame detachment; add targeted tests if a concrete uncovered invariant is found.
+- [x] Review lifecycle/race boundaries for Page close, parent Document replacement, Frame detachment, and stale Document identity; the remaining concurrent interleaving audit is tracked separately in Stage 3140.
 
 **Progress:** 90%. Commits c8a34ad, 625851f, eb1e99f, and c8c28ff contain the reconciliation-root fix, child-Document routing, close guard, and regression test. User-reported full local test suite passed; concurrency review remains.
 
@@ -18586,7 +18586,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Trace child Runtime asynchronous notification dispatch through Page close, parent Document replacement, and nested Frame detachment. Closed Pages reject reconciliation; detached or replaced Documents cannot be resolved to an active Frame under frameMu.
 - [x] Add `TestDetachedChildDocumentMutationCannotReconcileReplacementTree` to `page_test.go`, proving a retained stale child Document cannot change the replacement parent's active Frame tree after navigation.
-- [ ] Keep child-Document reconciliation scoped to the exact active Frame identity and preserve the existing nonblocking Runtime-owner shutdown invariant.
+- [x] Keep child-Document reconciliation scoped to the exact active Frame identity and preserve the existing nonblocking Runtime-owner shutdown invariant.
 - [x] Keep child-Document reconciliation scoped to the exact active Frame/Document identity; stale callbacks revalidate attachment and Document ownership under frameMu before reconciling.
 - [x] Preserve nonblocking Runtime-owner shutdown: detached Frame navigation cancellation and Runtime retirement occur only after frameMu is released; Page.Close publishes closed state before taking frameMu and retires descendant owners after releasing it.
 - [x] Run the focused stale-Document/child-mutation lifecycle regressions and `go test ./... -json -timeout=300s`; the user reports the complete suite passed. Ignore CI results.
