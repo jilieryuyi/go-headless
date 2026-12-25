@@ -19986,12 +19986,14 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3251 — Preserve committed resource-error snapshots across navigation lifecycle
 
-- [ ] Trace when main-frame and child-frame resource-error collections are published relative to successful navigation commit, failed candidate navigation, cancellation, and supersession.
-- [ ] Verify that caller-held resource-error slices remain detached and unchanged when a later navigation replaces the current collection.
-- [ ] Extend existing Page/Frame lifecycle tests in their module test files; do not create a per-feature test file.
-- [ ] Cover failed or canceled candidate navigation preserving the last committed error collection, and successful replacement publishing a new collection without mutating the old one.
-- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
+- [x] Trace publication points for main-frame and child-frame resource-error collections: both are assigned only inside their successful commit critical sections; failed, canceled, detached, and superseded candidates return before publication.
+- [x] Use the nil/empty-preserving clone helper at both Page and child Frame commit boundaries instead of append-to-nil copies.
+- [x] Extend the existing Page pipeline lifecycle test to prove failed navigation preserves the committed errors, successful replacement clears the current errors, and the caller-held prior slice remains unchanged.
+- [x] Extend the existing child Frame cancellation test to prove a canceled candidate preserves both the committed Document and committed resource-error snapshot.
+- [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s` on the updated checkout; record the actual local result. Ignore CI.
 
-**Status:** TODO (0%). Resource-body snapshots already have lifecycle coverage across commit, failure, cancellation, supersession, and shutdown. Equivalent ownership/lifetime guarantees for the newly exposed resource-error snapshots have not yet been established.
+**Status:** IN_PROGRESS (80%). Code and regression tests are committed. Main Page and child Frame resource-error collections are published atomically with their respective successful navigation commits. Both commit paths now preserve nil-versus-empty shape through `cloneResourceErrors`. Regression coverage now checks failed and successful main-frame replacement plus canceled child-frame navigation. The user reported the full suite passing before these latest changes; these new changes have not yet been locally executed in this environment, so verification remains open.
+
+**Commits:** `bdcbddd` (commit-time shape preservation), `8813a60` (main-frame lifecycle regression), `3ca986b` (child-frame cancellation regression).
 
 **Acceptance:** A failed, canceled, or superseded candidate cannot mutate or invalidate the last committed Page/Frame resource-error snapshot; a successful commit publishes a new collection while caller-held prior slices remain unchanged.
