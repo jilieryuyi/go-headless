@@ -2858,8 +2858,9 @@ func (r *Runtime) leave() {
 }
 
 // called when the top level function returns (i.e. control is passed outside the Runtime) but it was due to an interrupt.
-// Jobs queued before the abrupt completion are discarded: they belong to the
-// interrupted turn and must not unexpectedly run during a later Runtime turn.
+// Promise jobs belong to the interrupted JavaScript turn and are discarded.
+// Host async completions live in a separate queue and remain pending for the
+// next owner-side drain; an interruption does not cancel the host operation.
 func (r *Runtime) leaveAbrupt() {
 	r.jobQueue = nil
 	r.ClearInterrupt()
