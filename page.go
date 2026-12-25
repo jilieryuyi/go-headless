@@ -3661,11 +3661,12 @@ func cloneHTTPResponseMetadataGraph(response *http.Response, requests map[*http.
 		snapshot.TransferEncoding = append(make([]string, 0, len(response.TransferEncoding)), response.TransferEncoding...)
 	}
 	snapshot.TLS = cloneTLSConnectionState(response.TLS)
+	// A request can be referenced by several responses in one redirect graph.
+	// Replay its Body only when this edge creates the request snapshot; later
+	// edges must preserve the already-established snapshot pointer and reader.
+	newRequestSnapshot := response.Request != nil && requests[response.Request] == nil
 	snapshot.Request = cloneRequestMetadataSnapshotGraph(response.Request, requests, responses)
-	// Reuse the established request snapshot path for Body ownership. It
-	// reports whether GetBody produced an independent reader without relying
-	// on interface comparison or changing non-replayable stream semantics.
-	if response.Request != nil && snapshot.Request != nil {
+	if newRequestSnapshot && snapshot.Request != nil {
 		requestSnapshot, bodyOwned := cloneRequestSnapshotWithOwnership(response.Request)
 		if bodyOwned {
 			snapshot.Request.Body = requestSnapshot.Body

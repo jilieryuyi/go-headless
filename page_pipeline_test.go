@@ -18154,6 +18154,50 @@ func TestCloneResourceResponseDetachesNestedRequestBody(t *testing.T) {
 }
 
 
+func TestCloneResourceResponsePreservesSharedRequestSnapshotIdentity(t *testing.T) {
+	const payload = "shared response request body"
+	getBodyCalls := 0
+	sourceRequest := &http.Request{
+		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		GetBody: func() (io.ReadCloser, error) {
+			getBodyCalls++
+			return io.NopCloser(bytes.NewBufferString(payload)), nil
+		},
+	}
+	redirectResponse := &http.Response{Request: sourceRequest}
+	rootResponse := &http.Response{Request: sourceRequest}
+	sourceRequest.Response = redirectResponse
+
+	cloned := cloneResourceResponse(&ResourceResponse{Response: rootResponse})
+	if cloned == nil || cloned.Response == nil || cloned.Response.Request == nil {
+		t.Fatal("cloned response is missing its Request snapshot")
+	}
+	snapshotRequest := cloned.Response.Request
+	if snapshotRequest.Response == nil || snapshotRequest.Response.Request != snapshotRequest {
+		t.Fatal("shared Request references must preserve snapshot pointer identity")
+	}
+	if getBodyCalls != 1 {
+		t.Fatalf("GetBody called %d times, want exactly once for the shared Request", getBodyCalls)
+	}
+	if snapshotRequest.Body == nil || snapshotRequest.Body == sourceRequest.Body {
+		t.Fatal("shared Request snapshot must own an independent Body")
+	}
+	body, err := io.ReadAll(snapshotRequest.Body)
+	if err != nil {
+		t.Fatalf("read snapshot Request Body: %v", err)
+	}
+	if string(body) != payload {
+		t.Fatalf("snapshot Request Body = %q, want %q", body, payload)
+	}
+	sourceBody, err := io.ReadAll(sourceRequest.Body)
+	if err != nil {
+		t.Fatalf("read source Request Body: %v", err)
+	}
+	if string(sourceBody) != payload {
+		t.Fatalf("source Request Body = %q, want %q", sourceBody, payload)
+	}
+}
+
 func TestCloneResourceResponsePreservesNestedRequestBodyWhenGetBodyFails(t *testing.T) {
 	const payload = "non-replayable nested request body"
 	sourceBody := io.NopCloser(bytes.NewBufferString(payload))
