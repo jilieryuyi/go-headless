@@ -17053,6 +17053,119 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	closeAncestor := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/ancestor-failure":
+			close(ancestorStarted)
+			<-closeAncestor
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err == nil {
+				_ = conn.Close()
+			}
+		case "/descendant-candidate":
+			close(descendantStarted)
+			<-releaseDescendant
+			_, _ = w.Write([]byte("<html><body><p>descendant survives failed ancestor</p></body></html>"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	initialDocument, initialURL := inner.Document(), inner.URL()
+
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-failure") }()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor failure candidate did not start")
+	}
+
+	descendantResult := make(chan error, 1)
+	go func() { descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant navigation did not start")
+	}
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil {
+			t.Fatalf("descendant navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not commit")
+	}
+	committedDocument, committedURL := inner.Document(), inner.URL()
+	session := inner.parserSession
+	if committedDocument == nil || committedDocument == initialDocument || session == nil || session.owner == nil {
+		t.Fatal("descendant did not commit a fresh Document and Runtime")
+	}
+	ownerDone := session.owner.done
+
+	close(closeAncestor)
+	select {
+	case err := <-ancestorResult:
+		if err == nil {
+			t.Fatal("ancestor candidate unexpectedly succeeded after its connection was closed")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("failed ancestor candidate did not return")
+	}
+	select {
+	case <-ownerDone:
+		t.Fatal("failed ancestor candidate retired the committed descendant Runtime")
+	default:
+	}
+	if inner.IsDetached() || inner.Parent() != outer {
+		t.Fatal("failed ancestor candidate detached the committed descendant Frame")
+	}
+	if inner.Document() != committedDocument || inner.URL() != committedURL {
+		t.Fatal("failed ancestor candidate changed descendant's committed Document/URL")
+	}
+	if inner.parserSession != session || inner.runtimeCancel == nil {
+		t.Fatal("failed ancestor candidate replaced descendant's committed Runtime")
+	}
+	if outer.URL() != server.URL+"/outer" {
+		t.Fatalf("outer URL = %q after failed candidate, want previous committed URL", outer.URL())
+	}
+	if initialDocument == nil || initialURL == "" {
+		t.Fatal("initial descendant snapshot was not initialized")
+	}
+}
+
 func TestSupersededAncestorCandidatePreservesDescendantNavigation(t *testing.T) {
 	firstStarted := make(chan struct{})
 	secondStarted := make(chan struct{})
