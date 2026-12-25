@@ -22058,8 +22058,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork` to `js/runtime_ownership_test.go`.
 - [x] Verify notifier panic propagates to the enqueue caller without dropping the queued job.
 - [x] Verify the notifier can be detached after panic and the owner can still drain the retained job.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `b86b0f0` adds the regression. It confirms the notifier panic propagates, the already-appended job does not run inline or disappear, and after detaching the notifier the owner drains that job exactly once. Validation of this new test is pending.
+**Progress:** 100%. Commit `b86b0f0` adds the regression. It confirms the notifier panic propagates, the already-appended job does not run inline or disappear, and after detaching the notifier the owner drains that job exactly once. The user confirms the full local Go test suite passes on the revision containing this test. This is user-reported verification; this session did not independently execute Go tests.
 
 **Acceptance:** A panicking notifier does not lose the async job or poison the queue; after the host detaches the notifier, a later owner-side `RunJobs()` executes the retained job exactly once.
+
+## Stage 3413 — Preserve pending work when notifier registration panics
+
+- [ ] Add a regression for registering a panicking notifier while async work is already pending.
+- [ ] Verify registration-time notification panic propagates without executing or dropping the pending job.
+- [ ] Verify detaching the notifier allows a later owner-side drain to execute the job exactly once.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. `SetJobQueueNotifier` immediately invokes a newly registered notifier when async work is already queued. This is a separate callback path from enqueue-time notification and needs explicit panic/recovery coverage.
+
+**Acceptance:** A panic from the immediate notification performed during notifier registration propagates to the registering caller, while pending async work remains queued and can subsequently be drained exactly once.
