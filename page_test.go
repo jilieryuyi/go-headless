@@ -42056,8 +42056,15 @@ func TestChildFrameSnapshotAccessorsRaceWithDOMDetachAndReattach(t *testing.T) {
 		if err := mainDocument.QuerySelector("body").AppendChild(owner); err != nil {
 			t.Fatalf("reattach child iframe at iteration %d: %v", iteration, err)
 		}
-		if child.IsDetached() {
-			t.Fatalf("child Frame remained detached after iframe reattachment at iteration %d", iteration)
+		// A removed Frame handle remains a stable detached snapshot even
+		// when the same iframe DOM node is later reinserted. Reconciliation
+		// creates a fresh Frame for the reinserted owner.
+		if !child.IsDetached() {
+			t.Fatalf("retired child Frame became attached again after iframe reattachment at iteration %d", iteration)
+		}
+		current := page.MainFrame().Children()
+		if len(current) != 1 || current[0] == child || current[0].Element() == nil {
+			t.Fatalf("iframe reattachment at iteration %d did not publish a fresh child Frame", iteration)
 		}
 	}
 	close(stop)
