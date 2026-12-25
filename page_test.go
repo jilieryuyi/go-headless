@@ -9119,6 +9119,68 @@ func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
 }
 
 
+func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	requestURL, err := url.Parse("https://example.test/document")
+	if err != nil { t.Fatal(err) }
+	finalURL, err := url.Parse("https://example.test/final-document")
+	if err != nil { t.Fatal(err) }
+	responseRequestURL, err := url.Parse("https://example.test/response-request")
+	if err != nil { t.Fatal(err) }
+	originalBody := []byte("<html><head><title>snapshot</title></head><body>committed</body></html>")
+	original := &ResourceResponse{
+		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
+		FinalURL: finalURL,
+		StatusCode: http.StatusOK,
+		Header: http.Header{"X-Resource": []string{"original"}},
+		Body: originalBody,
+		Response: &http.Response{
+			StatusCode: http.StatusOK,
+			Header: http.Header{"X-HTTP": []string{"original"}},
+			Trailer: http.Header{"X-Trailer": []string{"original"}},
+			Request: &http.Request{Method: http.MethodGet, URL: responseRequestURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
+			Body: io.NopCloser(bytes.NewReader(originalBody)),
+		},
+	}
+	page.pipeline.fetcher = resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+		return original, nil
+	})
+	if err := page.Navigate(context.Background(), requestURL.String()); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	retained := page.Resources()
+	if len(retained) != 1 { t.Fatalf("Page.Resources count = %d, want 1", len(retained)) }
+	snapshot := retained[0]
+	if snapshot == original || snapshot.Response == original.Response {
+		t.Fatal("Page retained fetcher-owned response pointers")
+	}
+	original.FinalURL.Path = "/mutated"
+	original.Header.Set("X-Resource", "mutated")
+	original.Body[0] = 'X'
+	original.Response.Header.Set("X-HTTP", "mutated")
+	original.Response.Trailer.Set("X-Trailer", "mutated")
+	original.Response.Request.URL.Path = "/mutated"
+	original.Response.Request.Header.Set("X-Response-Request", "mutated")
+	if snapshot.FinalURL.String() != "https://example.test/final-document" ||
+		snapshot.Header.Get("X-Resource") != "original" ||
+		string(snapshot.Body) != string(originalBody) {
+		t.Fatal("mutating fetcher-owned response changed Page.Resources snapshot")
+	}
+	if snapshot.Response.Header.Get("X-HTTP") != "original" ||
+		snapshot.Response.Trailer.Get("X-Trailer") != "original" ||
+		snapshot.Response.Request.URL.String() != "https://example.test/response-request" ||
+		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
+		t.Fatal("mutating fetcher-owned HTTP response changed committed response metadata")
+	}
+	if title := page.Document().Title(); title != "snapshot" {
+		t.Fatalf("committed document title = %q, want snapshot", title)
+	}
+}
+
 func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/fallback.js")
 	if err != nil { t.Fatal(err) }
