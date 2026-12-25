@@ -15729,12 +15729,15 @@ func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testin
 		!bytes.Equal(got.AuthorityKeyId, []byte{18, 19}) {
 		t.Fatal("raw certificate byte slices changed after source mutation")
 	}
-	if got.Extensions[0].Id[2] != 4 || !bytes.Equal(got.Extensions[0].Value, []byte{20, 21}) ||
-		got.ExtraExtensions[0].Id[2] != 4 || !bytes.Equal(got.ExtraExtensions[0].Value, []byte{22, 23}) {
+	if !reflect.DeepEqual(got.Extensions[0].Id, asn1.ObjectIdentifier{2, 5, 4, 3}) ||
+		!bytes.Equal(got.Extensions[0].Value, []byte{20, 21}) ||
+		!reflect.DeepEqual(got.ExtraExtensions[0].Id, asn1.ObjectIdentifier{2, 5, 4, 4}) ||
+		!bytes.Equal(got.ExtraExtensions[0].Value, []byte{22, 23}) {
 		t.Fatal("certificate extension metadata changed after source mutation")
 	}
-	if got.Subject.Names[0].Type[2] != 4 || !bytes.Equal(got.Subject.Names[0].Value.([]byte), []byte{24, 25}) ||
-		got.Subject.ExtraNames[0].Type[2] != 4 ||
+	if !reflect.DeepEqual(got.Subject.Names[0].Type, asn1.ObjectIdentifier{2, 5, 4, 10}) ||
+		!bytes.Equal(got.Subject.Names[0].Value.([]byte), []byte{24, 25}) ||
+		!reflect.DeepEqual(got.Subject.ExtraNames[0].Type, asn1.ObjectIdentifier{2, 5, 4, 11}) ||
 		!reflect.DeepEqual(got.Subject.ExtraNames[0].Value, asn1.ObjectIdentifier{1, 2, 3, 4}) {
 		t.Fatal("distinguished-name attribute metadata changed after source mutation")
 	}
