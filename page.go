@@ -3646,7 +3646,9 @@ func cloneRequestMetadataSnapshot(request *http.Request) *http.Request {
 		return nil
 	}
 	snapshot := request.Clone(request.Context())
-	snapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
+	if request.TransferEncoding != nil {
+		snapshot.TransferEncoding = append(make([]string, 0, len(request.TransferEncoding)), request.TransferEncoding...)
+	}
 	snapshot.Form = cloneURLValues(request.Form)
 	snapshot.PostForm = cloneURLValues(request.PostForm)
 	snapshot.MultipartForm = cloneMultipartForm(request.MultipartForm)
@@ -3660,7 +3662,11 @@ func cloneURLValues(values url.Values) url.Values {
 	}
 	cloned := make(url.Values, len(values))
 	for key, entries := range values {
-		cloned[key] = append([]string(nil), entries...)
+		if entries == nil {
+			cloned[key] = nil
+			continue
+		}
+		cloned[key] = append(make([]string, 0, len(entries)), entries...)
 	}
 	return cloned
 }
