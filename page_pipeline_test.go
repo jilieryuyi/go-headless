@@ -17079,6 +17079,55 @@ func TestCloneCertificateSnapshotPreservesNilNestedCertificateValues(t *testing.
 }
 
 
+func TestCloneCertificateSnapshotDetachesGoX509Policies(t *testing.T) {
+	policyDER := []byte{0x2a, 0x03} // 1.2.3
+	var sourcePolicy x509.OID
+	if err := sourcePolicy.UnmarshalBinary(policyDER); err != nil {
+		t.Fatalf("unmarshal source policy OID: %v", err)
+	}
+	largePolicy, err := x509.ParseOID("2.999999999999999999999.3")
+	if err != nil {
+		t.Fatalf("parse large policy OID: %v", err)
+	}
+	source := &x509.Certificate{
+		Policies: []x509.OID{
+			sourcePolicy,
+			largePolicy,
+			{},
+		},
+	}
+	cloned := cloneCertificateSnapshot(source)
+	if cloned == nil || cloned == source {
+		t.Fatal("synthetic certificate was not cloned")
+	}
+	if cloned.Policies == nil || len(cloned.Policies) != len(source.Policies) ||
+		!cloned.Policies[0].Equal(source.Policies[0]) ||
+		!cloned.Policies[1].Equal(source.Policies[1]) ||
+		cloned.Policies[2].String() != "" {
+		t.Fatalf("x509 policy OIDs were not retained: source=%v clone=%v", source.Policies, cloned.Policies)
+	}
+
+	// UnmarshalBinary deliberately retains its input slice. Mutating that
+	// caller-owned DER therefore detects a shallow copy of x509.OID's state.
+	policyDER[1] = 0x04
+	if source.Policies[0].String() == cloned.Policies[0].String() {
+		t.Fatal("cloned x509 policy OID aliases source DER storage")
+	}
+	if cloned.Policies[0].String() != "1.2.3" ||
+		!cloned.Policies[1].Equal(largePolicy) {
+		t.Fatalf("cloned x509 policy OIDs changed after source DER mutation: %v", cloned.Policies)
+	}
+
+	empty := cloneCertificateSnapshot(&x509.Certificate{Policies: []x509.OID{}})
+	if empty.Policies == nil || len(empty.Policies) != 0 {
+		t.Fatalf("non-nil empty policy slice was not preserved: %#v", empty.Policies)
+	}
+	if nilSnapshot := cloneCertificateSnapshot(&x509.Certificate{}); nilSnapshot.Policies != nil {
+		t.Fatalf("nil policy slice was not preserved: %#v", nilSnapshot.Policies)
+	}
+}
+
+
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
