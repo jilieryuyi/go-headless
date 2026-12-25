@@ -19250,9 +19250,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit standard RSA, ECDSA, and Ed25519 public-key snapshot ownership.
 - [x] Add `TestCloneCertificateSnapshotDetachesStandardPublicKeys` with mutation-isolation checks for each supported key representation.
 - [x] Replace PKIX round-trip cloning with explicit deep copies for RSA modulus, ECDSA coordinates, and Ed25519 key bytes after the reported Ed25519 retention failure.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed.
 
-**Status:** IN_PROGRESS. The latest local test report showed that the valid deterministic Ed25519 fixture was still dropped by the PKIX round-trip fallback. `page.go` now clones the three standard public-key representations directly, preserving key values while detaching mutable big integers and byte storage. Unsupported custom implementations remain omitted. Production commits: `0d33532`, `eae1d05`. Fresh local validation is still required; CI ignored.
+**Status:** COMPLETED (100%). The synthetic-certificate path now directly deep-copies RSA `N`, ECDSA `X`/`Y`, and Ed25519 key bytes. The user confirms the complete local test suite passes after the fix. Production commits: `0d33532`, `eae1d05`.
 
 **Acceptance:** Standard RSA, ECDSA, and Ed25519 public keys survive synthetic-certificate snapshot cloning with their values preserved and mutable backing data detached from the source.
 
@@ -19262,8 +19262,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the fallback behavior when a custom public-key implementation cannot be safely cloned.
 - [x] Add `TestCloneCertificateSnapshotDropsUnsupportedPublicKey` to verify unsupported mutable keys are omitted rather than aliased.
 - [x] Keep unsupported-key behavior explicit in the direct standard-key clone switch.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed.
 
-**Status:** IN_PROGRESS. The unsupported-key regression remains part of the same snapshot contract; the implementation now retains only explicitly supported standard key types and drops unknown implementations. Fresh local validation is pending. CI ignored.
+**Status:** COMPLETED (100%). Only explicitly supported standard public-key representations are retained by the synthetic-certificate snapshot path; unknown custom implementations are omitted to avoid retaining mutable aliases. The user confirms the complete local test suite passes. Test commit: `bd431a2`; implementation commit: `0d33532`.
 
 **Acceptance:** Unsupported custom public-key implementations never remain aliased in synthetic certificate snapshots; supported standard key implementations remain independently cloned.
+
+
+## Stage 3191 — Preserve nil and empty values in standard public-key snapshots
+
+- [x] Audit nil component handling for RSA and ECDSA keys and nil-versus-empty handling for Ed25519 key slices.
+- [x] Add `TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues` to the existing `page_pipeline_test.go` module test file.
+- [ ] Run the focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Added coverage for an RSA key with a nil modulus, an ECDSA key with nil coordinates, and nil versus non-nil empty Ed25519 public-key slices. The test is colocated with existing certificate snapshot tests; no new test file was created. Test commit: `3a941c3`. Local validation of this new regression test is pending.
+
+**Acceptance:** Standard public-key snapshots preserve nil component values and distinguish nil from non-nil empty Ed25519 key slices without introducing aliases or panics.
+
+
