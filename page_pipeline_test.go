@@ -16103,13 +16103,13 @@ func TestCloneCertificateSnapshotDetachesOIDCollections(t *testing.T) {
 func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
 	certificate := &x509.Certificate{
 		Subject: pkix.Name{
-			Country:          []string{},
-			Organization:     []string{},
+			Country:            []string{},
+			Organization:       []string{},
 			OrganizationalUnit: []string{},
-			Locality:         []string{},
-			Province:         []string{},
-			StreetAddress:    []string{},
-			PostalCode:       []string{},
+			Locality:           []string{},
+			Province:           []string{},
+			StreetAddress:      []string{},
+			PostalCode:         []string{},
 		},
 		Issuer: pkix.Name{
 			Country: []string{},
