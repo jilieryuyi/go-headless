@@ -1450,9 +1450,6 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 			child.page = p
 			child.ownerElement = element
 			child.detached = false
-			if child.url == "" || child.url == "about:blank" {
-				child.origin = cloneURL(frame.origin)
-			}
 			retained[child] = struct{}{}
 			framesByNode[element.node] = child
 			framesInDocument = append(framesInDocument, child)
@@ -1471,6 +1468,9 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 				break
 			}
 			child.parent = parent
+			if child.url == "" || child.url == "about:blank" {
+				child.origin = cloneURL(parent.origin)
+			}
 			childrenByParent[parent] = append(childrenByParent[parent], child)
 		}
 		for _, child := range framesInDocument {
