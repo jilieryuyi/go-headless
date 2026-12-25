@@ -23249,10 +23249,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify explicit IDs advance the high-water mark and generated IDs are never reused.
 - [x] Verify every producer publishes once and the final atomic sequence matches the queue high-water mark.
 - [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` against the latest Stage 3497 test commit; the user confirms all packages pass.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 90%. Added `TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder` to the existing `page_test.go`. It races 32 explicit-ID publishers with 32 generated-ID publishers, then inspects the queue in publication order to verify that every generated ID follows the high-water mark established by all earlier publications. It also checks unique producer payloads, generated ID uniqueness, and the final sequence value. The test is committed to `main` as `4aec9fc` and its fixture was refined in `958cb9a` to keep explicit IDs disjoint from the generated-ID range while asserting global ID uniqueness. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
+
+**Acceptance:** Mixed explicit and generated publication is serialized consistently with queue order; generated IDs never collide with the prior high-water mark or wrap; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3498 — Verify sliding completion dedup-window expiration
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Advance the completion high-water mark from 500 to 756.
+- [x] Verify ID 501, exactly 255 behind the high-water mark, remains valid.
+- [x] Verify ID 500, exactly 256 behind the high-water mark, is rejected when it reappears.
+- [x] Verify the expired completion is discarded exactly once and never applied.
+- [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder` to the existing `page_test.go`. It races 32 explicit-ID publishers with 32 generated-ID publishers, then inspects the queue in publication order to verify that every generated ID follows the high-water mark established by all earlier publications. It also checks unique producer payloads, generated ID uniqueness, and the final sequence value. The test is committed to `main` as `4aec9fc` and its fixture was refined in `958cb9a` to keep explicit IDs disjoint from the generated-ID range while asserting global ID uniqueness. New-test local execution has not yet been performed; no CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerSlidingDedupWindowRejectsReappearingExpiredID` to the existing `page_test.go`. It advances the applied completion high-water mark from 500 to 756, verifies the exact in-window boundary at 501 remains accepted, and verifies that the reappearing ID 500 is rejected as invalid exactly once. The test is committed to `main` as `caa4623`. New-test local execution has not yet been performed; no CI result is used.
 
-**Acceptance:** Mixed explicit and generated publication is serialized consistently with queue order; generated IDs never collide with the prior high-water mark or wrap; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** The sliding 256-ID dedup window accepts IDs within the boundary, rejects IDs at or beyond the expired boundary even after their prior dedup entry is evicted, and never applies/discards an expired completion more than once. Focused 100-run repetition and the full local Go suite pass. CI results are excluded.
