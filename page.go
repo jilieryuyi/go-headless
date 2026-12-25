@@ -772,15 +772,17 @@ func (f *Frame) IsDetached() bool {
 	if f == nil || f.page == nil {
 		return true
 	}
+	// Main-frame identity is stable for the Page lifetime. Page.Close shuts
+	// down its browsing context but does not detach or replace this handle.
+	if f.IsMainFrame() {
+		return false
+	}
 	page := f.page
 	unlock, open := page.lockOpenFrameTree()
 	if !open {
 		return true
 	}
 	defer unlock()
-	if f == page.mainFrame {
-		return false
-	}
 	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
 		return true
 	}
