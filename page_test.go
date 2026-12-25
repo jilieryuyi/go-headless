@@ -2559,6 +2559,17 @@ func TestBrowserContextCloseIsIdempotentAndBrowserCloseOwnsAllContexts(t *testin
  otherPage,err:=other.NewPage(); if err!=nil {t.Fatal(err)}
  if err:=browser.Close(); err!=nil {t.Fatal(err)}
  if !otherPage.isClosed() {t.Fatal("browser close did not close context page")}
+ other.mu.Lock()
+ otherClosed := other.closed
+ otherCloseDone := other.closeDone
+ other.mu.Unlock()
+ if !otherClosed || otherCloseDone == nil {t.Fatal("browser close did not publish the context close completion signal")}
+ select {
+ case <-otherCloseDone:
+ default:
+  t.Fatal("browser close returned before completing the context close signal")
+ }
+ if err:=other.Close(); err!=nil {t.Fatal(err)}
  if _,err:=other.NewPage(); err==nil {t.Fatal("browser-closed context accepted a page")}
 }
 
