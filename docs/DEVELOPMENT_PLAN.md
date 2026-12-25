@@ -180,7 +180,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify canceled error events do not remain in the default diagnostic report.
 - [x] Verify a throwing interval remains scheduled for its next tick.
 - [ ] Run focused timer regressions and the full Go test suite against the Stage 3590 commits.
-- [ ] Extend coverage to timer error events that are not canceled and to timer callback scheduling/clearing from within error handlers.
+- [x] Extend coverage to uncanceled timer errors and verify the bounded diagnostic report retains them.
+- [x] Verify an error handler can clear another pending timer before it fires.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
@@ -192,3 +193,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Test `clearTimeout`/`clearInterval` from an error listener and verify no stale timer fires.
 - Review timer task queue semantics when multiple timers are due at the same time and one error handler schedules more timers.
 - Then unify ordinary script execution failures with the same global error-event path and begin source-location metadata work.
+
+
+## Stage 3590 test expansion — 2026-12-26
+
+- Added an uncanceled timeout regression proving the exception remains in the bounded default diagnostic report.
+- Added an error-handler cancellation regression proving `clearTimeout` can remove a separate pending timer before its callback executes.
+- The focused and full test commands remain pending for the current Stage 3590 head.
