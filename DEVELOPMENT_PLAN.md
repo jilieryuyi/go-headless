@@ -21602,7 +21602,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a later checkpoint can resume Runtime Jobs and drain the preserved microtask.
 - [x] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
 
-**Progress:** 100%. The user reports that `go test ./... -json -timeout=300s` passes on current main, covering this regression and the repaired rejection-dispatch path. Commits `2425d69` and `3cede59` add the regression and assert the full resumed Runtime Jobs/microtask callback order. The user's build report exposed compile errors in the neighboring Promise rejection flush panic-recovery loops; commits `6a0d328` and `9f1e71d` correct the shadowed indexes. The current revision still requires the focused and full test runs; no Go tests were independently executed in this session.
+**Progress:** 100%. The user reports that `go test ./... -json -timeout=300s` passes on current main, covering this regression and the repaired rejection-dispatch path. Commits `2425d69` and `3cede59` add the regression and assert the full resumed Runtime Jobs/microtask callback order. The user's build report exposed compile errors in the neighboring Promise rejection flush panic-recovery loops; commit `6a61536` removes the problematic indexes and restores pending work using independent FIFO slices. The user reports a passing full-suite run on the repaired revision; tests were not independently executed in this session.
 
 **Acceptance:** A Runtime Jobs panic propagates, leaves pending microtasks intact, and does not prevent a subsequent checkpoint from completing them. Focused repeated and full local Go tests pass.
 
