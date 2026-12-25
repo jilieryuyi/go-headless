@@ -210,6 +210,7 @@ type Runtime struct {
 	asyncJobsMu      sync.Mutex
 	asyncJobs        []func()
 	jobQueueNotifier func()
+	jobQueueAfterJob func()
 
 	promiseRejectionTracker PromiseRejectionTracker
 	asyncContextTracker     AsyncContextTracker
