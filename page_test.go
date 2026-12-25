@@ -39710,3 +39710,87 @@ func TestDetachedChildFrameDoesNotCommitAfterStylesheetProcessorIgnoresCancellat
 	}
 }
 
+func TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessorIgnoresCancellation(t *testing.T) {
+	processor := &blockingStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement parent document</body></html>")
+		case "/stable-child":
+			_, _ = io.WriteString(w, "<html><body>stable descendant document</body></html>")
+		case "/candidate-child":
+			_, _ = io.WriteString(w, "<html><head><style>/* block-navigation-stylesheet */ p { color: red }</style></head><body>candidate descendant document</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
+		t.Fatalf("Navigate(stable child): %v", err)
+	}
+	stableDocument := child.Document()
+	stableURL := child.URL()
+	processorPage := page
+	processorPage.pipeline.stylesheetProcessor = processor
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate-child")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		close(processor.release)
+		t.Fatal("descendant candidate did not enter stylesheet processing")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		close(processor.release)
+		t.Fatalf("Navigate(replacement parent): %v", err)
+	}
+	if !child.IsDetached() {
+		close(processor.release)
+		t.Fatal("replacing the ancestor Document did not detach its child Frame")
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "replacement parent document" {
+		close(processor.release)
+		t.Fatalf("replacement parent body = %q", got)
+	}
+
+	close(processor.release)
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("late successful stylesheet processor allowed descendant navigation to commit after ancestor replacement")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("descendant navigation did not return after stylesheet processor was released")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("late stylesheet processor success replaced the last committed descendant snapshot after ancestor replacement")
+	}
+}
+
