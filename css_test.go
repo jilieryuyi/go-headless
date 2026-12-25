@@ -6173,14 +6173,26 @@ func TestParseCSSSkipsMalformedNestedAtRuleAndRecoversFollowingRule(t *testing.T
 	}
 }
 
-func TestParseCSSSkipsNestedAtRuleWithCommentedDelimiters(t *testing.T) {
+func TestParseCSSParsesNestedAtRuleWithCommentedDelimiters(t *testing.T) {
 	source := `@supports (display: grid) { /* } ] ) { */ p { color: red; } } span { color: blue; }`
 	rules := parseCSS(source, 0)
-	if len(rules) != 1 {
-		t.Fatalf("parseCSS returned %d rules, want only the top-level span rule", len(rules))
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want nested conditional and top-level rules", len(rules))
 	}
-	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "span" {
-		t.Fatalf("retained selector = %q, want span", got)
+	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "p" {
+		t.Fatalf("nested selector = %q, want p", got)
+	}
+	if len(rules[0].supports) != 1 || rules[0].supports[0] != "(display: grid)" {
+		t.Fatalf("nested supports conditions = %#v, want display:grid", rules[0].supports)
+	}
+	if got := rules[0].declarations["color"].value; got != "red" {
+		t.Fatalf("nested rule color = %q, want red", got)
+	}
+	if got := strings.Join(rules[1].selectors[0].parts, " "); got != "span" {
+		t.Fatalf("following selector = %q, want span", got)
+	}
+	if len(rules[1].supports) != 0 {
+		t.Fatalf("following top-level rule unexpectedly inherited supports: %#v", rules[1].supports)
 	}
 }
 
