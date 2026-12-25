@@ -2856,15 +2856,18 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// the navigation budget and remain owned by this candidate transaction.
 	var stylesheetRequests []ResourceRequest
 	hasImageRequests := false
+	hasPassiveMediaRequests := false
 	for _, request := range candidate.resources.Resources {
 		switch request.Kind {
 		case ResourceKindStylesheet:
 			stylesheetRequests = append(stylesheetRequests, request)
 		case ResourceKindImage:
 			hasImageRequests = true
+		case ResourceKindMedia, ResourceKindTextTrack:
+			hasPassiveMediaRequests = true
 		}
 	}
-	if len(stylesheetRequests) > 0 || hasImageRequests {
+	if len(stylesheetRequests) > 0 || hasImageRequests || hasPassiveMediaRequests {
 		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
 	}
 	processor := p.pipeline.stylesheetProcessor
@@ -3089,6 +3092,70 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 						doc.setImageResource(imageNode, decoded)
 					}
 				}
+			}
+		}
+	}
+
+
+	// Audio/video and text-track resources are fetched as opaque host resources.
+	// This stage deliberately does not decode media, parse WebVTT, or create
+	// playback state. It shares the navigation byte budget and cancellation
+	// context, retains responses in discovery order, and reports failures through
+	// the same non-fatal resource error channel used for images.
+	var passiveRequests []ResourceRequest
+	var passiveURLs []*url.URL
+	for _, discovered := range candidate.resources.Resources {
+		if discovered.Kind != ResourceKindMedia && discovered.Kind != ResourceKindTextTrack {
+			continue
+		}
+		accept := "*/*"
+		if discovered.Kind == ResourceKindMedia {
+			accept = "audio/*,video/*,*/*;q=0.1"
+		} else {
+			accept = "text/vtt,*/*;q=0.1"
+		}
+		passiveURLs = append(passiveURLs, cloneURL(discovered.URL))
+		passiveRequests = append(passiveRequests, ResourceRequest{
+			URL: cloneURL(discovered.URL), Kind: discovered.Kind,
+			Initiator: discovered.Initiator, Order: discovered.Order,
+			node: discovered.node, nodes: append([]*xhtml.Node(nil), discovered.nodes...),
+			Method: http.MethodGet,
+			Header: http.Header{"Accept": []string{accept}},
+		})
+	}
+	if len(passiveRequests) > 0 {
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 {
+			limit = defaultMaxResourceBytes
+		}
+		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, passiveRequests, limit, candidate.budget)
+		defer closeResourceFetchResults(results)
+		for i, result := range results {
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			resourceURL := passiveURLs[i]
+			if result.err != nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: %w", passiveRequests[i].Kind, resourceURL.Redacted(), result.err))
+				continue
+			}
+			loaded := result.response
+			if loaded == nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: resource loader returned an empty response", passiveRequests[i].Kind, resourceURL.Redacted()))
+				continue
+			}
+			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			results[i].response = nil
+			request := &http.Request{Method: http.MethodGet, URL: cloneURL(resourceURL), Header: passiveRequests[i].Header.Clone()}
+			response := resourceHTTPResponseSnapshot(loaded)
+			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+			response.Request = request
+			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, resourceURL.Redacted(), loaded.StatusCode))
 			}
 		}
 	}
