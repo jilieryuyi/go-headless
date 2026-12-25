@@ -348,7 +348,12 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 			if source.Response.TLS.VerifiedChains != nil {
 				state.VerifiedChains = make([][]*x509.Certificate, len(source.Response.TLS.VerifiedChains))
 				for i, chain := range source.Response.TLS.VerifiedChains {
+					// Assign nil explicitly: the outer slice is newly allocated, so
+					// its zero value already represents a nil chain, but spelling
+					// out the branch makes the nil/empty distinction invariant
+					// across future changes to the allocation strategy.
 					if chain == nil {
+						state.VerifiedChains[i] = nil
 						continue
 					}
 					clonedChain := make([]*x509.Certificate, len(chain))
