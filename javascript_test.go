@@ -4320,16 +4320,11 @@ func TestBrowserEventLoopTimerBindingsExecuteOnOwnerTaskTurn(t *testing.T) {
 	if !deadline.Equal(wantDeadline) {
 		t.Fatalf("timer deadline = %v, want %v", deadline, wantDeadline)
 	}
-	// Other task sources may already have queued work; the timer assertion is
-	// about its deadline, not whether the entire event loop is globally idle.
+	// Other task sources may already have queued work; drain the owner task
+	// queue after advancing the clock rather than assuming it was globally idle.
 	now = wantDeadline
-	for i := 0; i < 10; i++ {
-		if _, err := loop.runNextTask(context.Background()); err != nil {
-			t.Fatalf("run due timer task: %v", err)
-		}
-		value, err := runtime.RunString(`timerHits`)
-		if err != nil { t.Fatalf("read timer callback count: %v", err) }
-		if value.ToInteger() == 1 { break }
+	if err := loop.runUntilIdle(context.Background()); err != nil {
+		t.Fatalf("run due timer tasks: %v", err)
 	}
 	value, err := runtime.RunString(`timerHits`)
 	if err != nil { t.Fatalf("read timer callback count: %v", err) }
