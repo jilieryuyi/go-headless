@@ -17053,6 +17053,112 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestCanceledAncestorNavigationPreservesDescendantNavigation(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	ancestorCanceled := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-r.Context().Done()
+			close(ancestorCanceled)
+		case "/descendant-candidate":
+			close(descendantStarted)
+			select {
+			case <-releaseDescendant:
+				_, _ = w.Write([]byte("<html><body><p>descendant committed</p></body></html>"))
+			case <-r.Context().Done():
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	initialDocument, initialURL := outer.Document(), outer.URL()
+
+	descendantResult := make(chan error, 1)
+	go func() {
+		descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant navigation request did not start")
+	}
+
+	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
+	ancestorResult := make(chan error, 1)
+	go func() {
+		ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate")
+	}()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor replacement request did not start")
+	}
+	cancelAncestor()
+
+	select {
+	case err := <-ancestorResult:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
+	}
+	select {
+	case <-ancestorCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not observe cancellation")
+	}
+	if outer.IsDetached() || inner.IsDetached() || inner.Parent() != outer {
+		t.Fatal("canceling an uncommitted ancestor navigation detached its existing descendant Frame")
+	}
+	if outer.Document() != initialDocument || outer.URL() != initialURL {
+		t.Fatal("canceled ancestor navigation changed the committed ancestor Document or URL")
+	}
+
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil {
+			t.Fatalf("descendant navigation failed after ancestor candidate cancellation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not finish after ancestor candidate cancellation")
+	}
+	if inner.URL() != server.URL+"/descendant-candidate" {
+		t.Fatalf("descendant committed URL = %q, want descendant candidate URL", inner.URL())
+	}
+	if doc := inner.Document(); doc == nil || doc.QuerySelector("p") == nil || doc.QuerySelector("p").TextContent() != "descendant committed" {
+		t.Fatal("descendant candidate Document was not committed")
+	}
+}
+
 func TestAncestorFrameNavigationCancelsDeepDescendantNavigation(t *testing.T) {
 	started := make(chan struct{})
 	requestCanceled := make(chan struct{})
