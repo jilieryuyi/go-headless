@@ -14402,6 +14402,59 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	owner.close()
 }
 
+func TestPageRuntimeOwnerCleanupCannotReenterCompletionPublication(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	cleanupResult := make(chan error, 1)
+	var owner *pageRuntimeOwner
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		356,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			cleanupResult <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 356,
+				kind:       "published-from-cleanup",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case publishErr := <-cleanupResult:
+		if !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("cleanup reentrant publication error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", publishErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler deadlocked while re-entering completion publication")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner close did not finish after cleanup callback")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count = %d, want exactly 1", got)
+	}
+	if publishErr := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 356,
+		kind:       "after-cleanup",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(publishErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("publication after cleanup error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", publishErr)
+	}
+}
+
 func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 355, nil)
 	if err != nil {

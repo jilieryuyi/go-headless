@@ -22855,10 +22855,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Re-enter `enqueueNextHostCompletion` from a shutdown discard callback.
 - [x] Assert reentrant publication promptly returns `errPageRuntimeOwnerClosed` rather than deadlocking or accepting work.
 - [x] Verify every pending completion is discarded exactly once and close completes.
+- [x] Run the focused regression and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the reentrant shutdown-discard regression. This user-reported local validation covers prompt closed-sentinel rejection, complete exactly-once draining, and close completion. No CI result is used.
+
+**Acceptance:** Shutdown closes publication before invoking discard callbacks outside the completion mutex, allowing callbacks to safely re-enter publication APIs and receive the closed sentinel without preventing the remaining drain.
+
+---
+
+## Stage 3474 — Reject completion publication re-entered from cleanup
+
+- [x] Add a regression in the existing `page_test.go` Runtime owner lifecycle group with an owner cleanup handler.
+- [x] Attempt `enqueueNextHostCompletion` from inside the cleanup handler.
+- [x] Assert the attempt returns `errPageRuntimeOwnerClosed` promptly and cleanup runs exactly once.
+- [x] Verify the owner reaches completion and subsequent publication remains rejected.
 - [ ] Run the focused regression and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Added a regression that exercises the completion-drain lock boundary by attempting publication from within a discard callback. The callback must observe the already-closed publication state while the remaining pending callbacks are still drained. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`; no CI result is used.
+**Progress:** 85%. Added coverage for the cleanup callback boundary: explicit shutdown has already closed the stop signal, so completion publication attempted reentrantly by cleanup must fail immediately rather than be accepted into a queue that is about to be drained. The user's full-suite pass predates this new test; validation is pending. The test remains in `page_test.go`; no CI result is used.
 
-**Acceptance:** Shutdown closes publication before invoking discard callbacks outside the completion mutex, allowing callbacks to safely re-enter publication APIs and receive the closed sentinel without preventing the remaining drain.
+**Acceptance:** Cleanup callbacks cannot publish work into a shutting-down owner, and reentrant publication rejection does not deadlock or cause duplicate cleanup.
