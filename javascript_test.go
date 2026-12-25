@@ -3663,3 +3663,37 @@ func TestBrowserEventLoopWaitersRaceWithNotifyAndCloseFromZeroValue(t *testing.T
 		}
 	}
 }
+
+// TestBrowserEventLoopCoalescesBurstRuntimeNotifications verifies that the
+// capacity-one wake channel represents pending work, not a count of callbacks.
+func TestBrowserEventLoopCoalescesBurstRuntimeNotifications(t *testing.T) {
+	const iterations = 64
+	const burstSize = 32
+
+	for iteration := 0; iteration < iterations; iteration++ {
+		loop := &browserEventLoop{}
+		for notification := 0; notification < burstSize; notification++ {
+			loop.notifyRuntimeJobs()
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+			loop.close()
+			t.Fatalf("iteration %d: first wait error = %v, want nil", iteration, err)
+		}
+
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
+		err := loop.waitForRuntimeJobs(ctx)
+		cancel()
+		if err != context.DeadlineExceeded {
+			loop.close()
+			t.Fatalf("iteration %d: second wait error = %v, want context deadline", iteration, err)
+		}
+
+		loop.notifyRuntimeJobs()
+		if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+			loop.close()
+			t.Fatalf("iteration %d: wait after a fresh notification = %v, want nil", iteration, err)
+		}
+		loop.close()
+	}
+}
