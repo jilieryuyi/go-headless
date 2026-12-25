@@ -1204,8 +1204,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Classify explicit `audio[src]` and `video[src]` URLs as `ResourceKindMedia` requests in document order.
 - [x] Discover `track[src]` only when it is a direct child of an audio or video element; ignore orphan tracks and inert template descendants.
 - [x] Add focused coverage for media kind, initiator, URL resolution, document order, orphan tracks, and template inertness.
-- [ ] Run focused resource-discovery tests and `go test ./... -json -timeout=300s` locally.
+- [x] Run focused resource-discovery tests and `go test ./... -json -timeout=300s` (user-reported full-suite pass on current main).
 
-**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Scope:** This increment adds resource discovery only. It does not claim media source selection, media decoding/playback, text-track parsing, or a Media Source implementation. In particular, `source[src]` candidate selection is deferred rather than downloading every candidate indiscriminately. CI is excluded.
+**Scope:** This increment adds resource discovery only. It does not claim media source selection, media decoding/playback, text-track parsing, or a Media Source implementation. In particular, `source[src]` candidate selection is deferred rather than downloading every candidate indiscriminately. The user reports the full local suite passing after this stage's implementation and regression tests. CI is excluded.
+
+## Stage 3651 — Restrict media resource discovery to HTML namespace
+
+- [x] Require HTML namespace for `audio[src]` and `video[src]` discovery.
+- [x] Require both the `track` element and its direct `audio`/`video` parent to be HTML elements.
+- [x] Add a regression in the existing `page_pipeline_test.go` proving SVG media-like elements do not trigger HTML media fetches while HTML media and owned tracks remain discoverable.
+- [ ] Run the focused namespace regression and `go test ./... -json -timeout=300s` against the updated main head.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** HTML resource discovery previously dispatched on lowercased tag names without checking the node namespace. SVG content can contain media-like element names, so it could be incorrectly treated as HTML network resources. The discovery path now requires HTML namespace on media elements and on both ends of a track ownership relationship. The existing page-pipeline test module contains the regression; no new test file was created. Commits `e93b651f` and `e3887b01` contain the implementation and regression. This editing environment has no local repository checkout/Go workspace, so the user-reported pre-change test pass does not validate Stage 3651. CI is excluded.
