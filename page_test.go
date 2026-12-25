@@ -22196,6 +22196,9 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 		t.Fatalf("inner child count = %d, want one grandchild Frame", len(grandchildren))
 	}
 	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("initial grandchild navigation: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
 	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
 	greatGrandchild := greatGrandchildren[0]
@@ -22245,7 +22248,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 
 	select {
 	case err := <-ancestorResult:
-		if err == nil || !strings.Contains(err.Error(), "deep ancestor external script failure") {
+		if err == nil || !strings.Contains(err.Error(), "great-grandchild ancestor external script failure") {
 			t.Fatalf("ancestor navigation error = %v, want external script execution failure", err)
 		}
 	case <-time.After(3 * time.Second):
