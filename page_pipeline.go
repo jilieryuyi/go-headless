@@ -284,7 +284,10 @@ type ResourceResponse struct {
 // Header values from ResourceResponse.Request. The zero value preserves the fallback
 // behavior for existing custom fetcher implementations. Fetch receives an isolated
 // copy of the request URL, headers, and internal node slice; mutating those fields
-// does not mutate the caller's ResourceRequest.
+// does not mutate the caller's ResourceRequest. Returning a non-nil ResourceResponse
+// transfers ownership of Response.Body to the pipeline: it is closed after the
+// response metadata and canonical Body bytes have been snapshotted, including when
+// Fetch also returns an error.
 type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
@@ -352,6 +355,11 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
+	if response != nil && response.Response != nil && response.Response.Body != nil {
+		// Fetch transfers ownership of its response body when it returns a
+		// response. The retained snapshot gets a new reader backed by Body bytes.
+		defer response.Response.Body.Close()
+	}
 	if err != nil {
 		return nil, err
 	}
