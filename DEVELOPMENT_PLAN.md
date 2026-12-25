@@ -7841,3 +7841,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The identified handler waits now have a cancellation exit path, reducing the chance that an early assertion failure strands server handlers during teardown. This is defensive test cleanup and is not proof of the cause of the earlier full-suite timeout.
 
 **Implementation commit:** `b7fe386d322f264e16db495bce2a3f3c003e0aa3`.
+
+## Stage 2989 — Make the original descendant-navigation HTTP fixtures cancellation-aware (2026-12-25)
+
+- [x] Audit the earlier two-level ancestor-script failure, failed ancestor transport, superseded ancestor, and ancestor-commit regressions adjacent to the newer deep-descendant tests.
+- [x] Change all seven test-controlled HTTP handler waits in these four regressions to return on request-context cancellation.
+- [ ] Run the focused descendant-navigation regressions and full `go test ./... -json -timeout=300s` suite locally. Runtime validation remains pending; ignore all CI results.
+
+**Progress:** 80%. The earlier two-level fixtures now have the same cancellation-safe teardown behavior as the later deep-descendant fixtures. This is a defensive test-harness improvement, not a confirmed diagnosis of the reported full-suite timeout.
+
+**Implementation commit:** `9d443cc56e3e4748d6dfaf17970eeb28fba844db`.
