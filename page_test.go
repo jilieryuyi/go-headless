@@ -21646,3 +21646,130 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 		t.Fatal("superseding and canceling ancestor navigation changed deep descendant committed state")
 	}
 }
+
+
+func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	closeAncestor := make(chan struct{})
+	deepDescendantStarted := make(chan struct{})
+	releaseDeepDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/inner":
+			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
+		case "/ancestor-failure":
+			close(ancestorStarted)
+			<-closeAncestor
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, err := hijacker.Hijack()
+				if err == nil {
+					_ = conn.Close()
+				}
+			}
+		case "/deep-descendant-candidate":
+			close(deepDescendantStarted)
+			<-releaseDeepDescendant
+			_, _ = io.WriteString(w, "<html><body><p>deep descendant survives failed ancestor</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("initial inner navigation: %v", err)
+	}
+	grandchildren := inner.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("inner child count = %d, want one grandchild Frame", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	outerDocument, outerURL := outer.Document(), outer.URL()
+	innerDocument, innerURL := inner.Document(), inner.URL()
+
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-failure") }()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor failure candidate did not start")
+	}
+
+	deepResult := make(chan error, 1)
+	go func() { deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
+	select {
+	case <-deepDescendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("deep descendant navigation did not start")
+	}
+	close(releaseDeepDescendant)
+	select {
+	case err := <-deepResult:
+		if err != nil {
+			t.Fatalf("deep descendant navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("deep descendant navigation did not commit")
+	}
+	committedDocument, committedURL := grandchild.Document(), grandchild.URL()
+	session := grandchild.parserSession
+	if committedDocument == nil || session == nil || session.owner == nil || grandchild.runtimeCancel == nil {
+		t.Fatal("deep descendant did not commit a fresh Document and Runtime")
+	}
+	ownerDone := session.owner.done
+
+	close(closeAncestor)
+	select {
+	case err := <-ancestorResult:
+		if err == nil {
+			t.Fatal("ancestor candidate unexpectedly succeeded after its connection was closed")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("failed ancestor candidate did not return")
+	}
+	select {
+	case <-ownerDone:
+		t.Fatal("failed ancestor candidate retired the committed deep descendant Runtime")
+	default:
+	}
+	if outer.IsDetached() || inner.IsDetached() || grandchild.IsDetached() {
+		t.Fatal("failed ancestor candidate detached an existing nested Frame")
+	}
+	if outer.Document() != outerDocument || outer.URL() != outerURL ||
+		inner.Document() != innerDocument || inner.URL() != innerURL {
+		t.Fatal("failed ancestor candidate changed a committed ancestor snapshot")
+	}
+	if grandchild.Parent() != inner || inner.Parent() != outer {
+		t.Fatal("failed ancestor candidate changed nested Frame parent links")
+	}
+	if grandchild.Document() != committedDocument || grandchild.URL() != committedURL {
+		t.Fatal("failed ancestor candidate changed deep descendant's committed Document/URL")
+	}
+	if grandchild.parserSession != session || grandchild.runtimeCancel == nil {
+		t.Fatal("failed ancestor candidate replaced deep descendant's committed Runtime")
+	}
+	if outer.URL() != server.URL+"/outer" {
+		t.Fatalf("outer URL = %q after failed candidate, want previous committed URL", outer.URL())
+	}
+}
