@@ -20758,3 +20758,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Regression implementation is committed as `a3aae66`. The user reports `go test ./... -json -timeout=300s` passes against the updated work. Focused `-count=20` repetition remains pending. It expands the prior one-cycle wrapper identity check into three additional host-observed lifecycle generations. No production behavior changed.
 
 **Acceptance:** Across every repeated detach/reinsert cycle, the iframe DOM node and canonical Element wrapper remain stable, each attached browsing context receives a fresh Frame and WindowProxy generation, and each retired generation is detached and closed before the next generation becomes active.
+
+
+## Stage 3310 — Preserve unaffected iframe siblings during detach/reinsert reconciliation
+
+- [x] Add `TestIframeSiblingRemovalPreservesUnchangedFrameGeneration` to the existing `page_test.go` module test file.
+- [x] Verify removing one iframe closes only its WindowProxy and detaches only its Frame while the sibling Frame, parent relationship, and canonical owner Element remain unchanged.
+- [x] Verify reinserting the removed DOM node creates a fresh Frame and WindowProxy generation without replacing the surviving sibling Frame.
+- [x] Verify both iframe nodes retain their original canonical `*Element` wrappers across reconciliation.
+- [ ] Run the focused sibling lifecycle regression repeatedly and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `61a106a` adds sibling-isolation coverage without production changes or additional test files. The user's reported full-suite pass predates this new regression and does not validate it.
+
+**Acceptance:** A mutation to one iframe owner node retires only its browsing-context generation; unaffected sibling Frame and WindowProxy identities remain stable, and reinsertion creates a fresh generation for the changed node while preserving both canonical DOM Element wrappers.
