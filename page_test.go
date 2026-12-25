@@ -20716,7 +20716,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	select {
 	case err := <-secondClose:
 		sibling.navigation.mu.Unlock()
-		t.Fatalf("concurrent Page.Close returned before grandchild Runtime retirement: %v", err)
+		t.Fatalf("concurrent Page.Close returned before sibling Runtime retirement: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 	select {
@@ -20732,9 +20732,6 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 			sibling.navigation.mu.Unlock()
 			t.Fatalf("%s Runtime was not retired before Page.Close reached the final sibling", name)
 		}
-	}
-	
-	default:
 	}
 
 	sibling.navigation.mu.Unlock()
@@ -20754,7 +20751,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 	select {
 	case <-ownerDone["grandchild"]:
 	default:
-		t.Fatal("concurrent Page.Close callers returned before the grandchild Runtime owner exited")
+		t.Fatal("concurrent Page.Close callers returned before all nested and sibling Runtime owners exited")
 	}
 	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild, "sibling": sibling} {
 		if frame.parserSession != nil || frame.runtimeCancel != nil {
