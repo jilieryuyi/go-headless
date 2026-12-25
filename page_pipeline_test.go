@@ -16574,6 +16574,28 @@ func TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues(t *testin
 }
 
 
+func TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey(t *testing.T) {
+	source := ed25519.PublicKey{1, 2, 3, 4, 5}
+	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
+	got, ok := cloned.PublicKey.(ed25519.PublicKey)
+	if !ok {
+		t.Fatalf("non-canonical Ed25519 public key type was not retained: %T", cloned.PublicKey)
+	}
+	if len(got) != len(source) {
+		t.Fatalf("non-canonical Ed25519 public key length changed: got %d, want %d", len(got), len(source))
+	}
+	for i := range source {
+		if got[i] != source[i] {
+			t.Fatalf("non-canonical Ed25519 public key byte %d changed: got %d, want %d", i, got[i], source[i])
+		}
+	}
+	source[0] = 99
+	if got[0] != 1 {
+		t.Fatalf("snapshot shares non-canonical Ed25519 key storage: got first byte %d", got[0])
+	}
+}
+
+
 func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
