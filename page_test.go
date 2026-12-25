@@ -16547,8 +16547,13 @@ func TestChildFrameDocumentTransportFailurePreservesCommittedDocumentAndRuntime(
 	stableDocument := child.Document()
 	stableSession := child.parserSession
 	stableURL := child.URL()
+	stableResources := child.Resources()
+	stableResourceErrors := child.ResourceErrors()
 	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child navigation did not commit its Document and Runtime")
+	}
+	if len(stableResources) == 0 {
+		t.Fatal("stable child navigation did not retain its document resource")
 	}
 
 	err = child.Navigate(context.Background(), server.URL+"/reset-document")
@@ -16563,6 +16568,17 @@ func TestChildFrameDocumentTransportFailurePreservesCommittedDocumentAndRuntime(
 	}
 	if got := child.URL(); got != stableURL {
 		t.Fatalf("child URL after failed candidate = %q, want committed URL %q", got, stableURL)
+	}
+	if got := child.Resources(); len(got) != len(stableResources) || got[0] != stableResources[0] {
+		t.Fatal("main-document transport failure changed the committed child resource snapshot")
+	}
+	if got := child.ResourceErrors(); len(got) != len(stableResourceErrors) {
+		t.Fatalf("main-document transport failure changed committed child resource errors: got %d, want %d", len(got), len(stableResourceErrors))
+	}
+	select {
+	case <-stableSession.owner.done:
+		t.Fatal("main-document transport failure retired the committed child Runtime owner")
+	default:
 	}
 	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
 		t.Fatal("committed child DOM was not preserved after main-document transport failure")
