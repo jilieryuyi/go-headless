@@ -730,8 +730,12 @@ func (f *Frame) URL() string {
 	return f.url
 }
 
-// Document returns this frame's active Document. Child frames own an isolated
-// initial about:blank Document and replace it on successful Frame.Navigate.
+// Document returns the Document currently associated with this Frame.
+// Child frames own an isolated initial about:blank Document and replace it on
+// successful Frame.Navigate. A detached child Frame retains its last committed
+// Document, but the returned Document is still a live, mutable DOM handle, not
+// an immutable snapshot. Callers must serialize direct DOM access across
+// goroutines; see Document for the concurrency contract.
 func (f *Frame) Document() *Document {
 	if f == nil || f.page == nil {
 		return nil
@@ -2896,7 +2900,11 @@ func (p *Page) Close() error {
 	return nil
 }
 
-// Document returns the page's current document.
+// Document returns the Page's currently committed Document. The returned
+// pointer is a live DOM handle: after a later successful navigation it remains
+// usable as a handle to the previous Document, but it is no longer the Page's
+// active Document. Direct DOM access requires caller-provided synchronization;
+// see Document for details.
 func (p *Page) Document() *Document {
 	if p == nil { return nil }
 	p.jsMu.Lock()
