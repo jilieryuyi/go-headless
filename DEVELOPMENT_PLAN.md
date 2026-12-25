@@ -7518,9 +7518,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 2959 — Verify recursive cancellation through a three-level Frame subtree (2026-12-25)
 
-- [ ] Extend the existing ancestor-detach regression in `page_test.go` to include a grandchild Frame with a committed Runtime and an in-flight navigation.
-- [ ] Remove the top-level iframe ancestor and verify both descendant Frame handles detach, the grandchild request is canceled, and its committed Runtime owner exits.
-- [ ] Keep the regression alongside existing Frame lifecycle tests; do not add a new test file.
+- [x] Add `TestAncestorFrameRemovalCancelsDeepDescendantNavigation` in `page_test.go`, creating a three-level iframe subtree and starting a navigation in the deepest Frame after it has committed a Runtime.
+- [x] Assert removal of the top-level iframe detaches every Frame in the subtree, cancels the deepest request, retires its committed Runtime, preserves its last committed Document/URL, and clears parent links.
 - [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Progress:** 0%. This checks recursive teardown beyond a single nested child and guards against cancellation being applied only to direct descendants.
+**Progress:** 50%. The deeper recursive-detach regression is committed; execution and full-suite validation remain outstanding.
+
+**Test commit:** `c7497a6a53d825ee6234d83f9bd4e397130c1c0e`.
