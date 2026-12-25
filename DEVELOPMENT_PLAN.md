@@ -7747,9 +7747,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildRuntime` beside the related superseded ancestor navigation regressions in `page_test.go`; no new test file.
 - [x] Start an ancestor candidate, supersede it with a replacement, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
 - [x] Fail the replacement candidate's HTTP transport and assert the original candidate observes cancellation while the replacement failure leaves all four Frames attached, committed snapshots and parent links unchanged, and the great-grandchild's Document/URL, parser session, Runtime owner, and cancellation handle intact.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation of this newly added test are pending.
+**Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including this superseded replacement transport-failure regression. Validation is based on the user's explicit report; CI results are ignored.
 
 
 
@@ -7758,6 +7758,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDuringFetch` beside the existing ancestor-commit descendant-retirement regressions in `page_test.go`; no new test file.
 - [x] Start an ancestor candidate, supersede it with a replacement candidate, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
 - [x] Commit the replacement ancestor response and assert the first candidate observes cancellation, all old descendant Frames detach with parser Runtime state retired, the committed great-grandchild Document/URL snapshot remains readable, and the replacement child Frame is installed.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for updated `main`; ignore all CI results.
 
-**Progress:** 75%. Regression implemented and committed; focused and full-suite validation are pending.
+**Progress:** 100%. The user reports the complete local Go test suite passes on updated `main`, including this superseded ancestor replacement commit-retirement regression. Validation is based on the user's explicit report; CI results are ignored.
