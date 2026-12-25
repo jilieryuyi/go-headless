@@ -22789,10 +22789,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression in the existing Runtime owner lifecycle tests for the complete close-caller diagnostic shape.
 - [x] Assert the diagnostic includes both the first caller's function name and the originating Go source file/line.
 - [x] Verify repeated close calls preserve the exact diagnostic string and sentinel error compatibility.
-- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+- [x] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 80%. Commit a5bd50d adds `TestPageRuntimeOwnerCloseAttributionIncludesSourceLocation`. Earlier tests checked caller function attribution and stability, but did not lock down the source-location portion already emitted by `close()`. This regression checks that the diagnostic includes the helper name and `page_test.go:` line location, and remains byte-for-byte stable after repeated closes. The latest user-reported full-suite pass predates this new test. No CI result is used.
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. The full-suite result covers the source-location assertion, repeated-close stability, and `errors.Is` compatibility. This is user-reported local validation; no CI result is used.
 
 **Acceptance:** First-close diagnostics identify the actual Go call site (function and file/line), remain stable across repeated closes, and preserve `errors.Is` compatibility.
+
+---
+
+## Stage 3470 — Verify source-location attribution under concurrent Runtime owner close
+
+- [ ] Add two distinct close-call helpers to the existing Runtime owner lifecycle tests.
+- [ ] Race both helpers against the same owner and verify exactly one caller wins the first-close attribution.
+- [ ] Assert the winning diagnostic includes the corresponding helper function and `page_test.go:` source location.
+- [ ] Assert the complete diagnostic remains unchanged after additional close calls.
+- [ ] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
+- [ ] Run focused Runtime owner lifecycle tests and the full local Go suite.
+
+**Status:** TODO
+
+**Progress:** 0%. Existing tests separately cover concurrent first-caller selection and source-location formatting, but do not combine both guarantees in one concurrent regression. Keep the test in the existing `page_test.go`; do not create another test file.
+
+**Acceptance:** Under concurrent close calls, one complete caller identity (function plus file/line) wins atomically, remains stable after repeated close calls, and retains sentinel error compatibility.
