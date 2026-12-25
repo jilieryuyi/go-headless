@@ -8984,9 +8984,9 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3093 — Audit Page.Close cancellation when one concurrent Frame navigation fails before close (2026-12-25)
 
 - [x] Audited `page_test.go`: failure/redirect-loop preservation tests exist for individual navigations, and concurrent close tests cover active direct/redirected requests, but no test coordinates one Frame's redirect failure with the other Frame's still-active document request.
-- [ ] Add a controlled two-Frame regression for both failure orderings (main redirect failure while child remains active, and child redirect failure while main remains active); verify the surviving request is canceled by `Page.Close`, snapshots remain committed, and Runtime owners retire.
-- [ ] Implement the focused regression in the existing `page_test.go`; avoid production changes unless a concrete defect is found.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
+- [x] Defined both missing failure-vs-active orderings and their required cancellation, snapshot, and Runtime lifecycle assertions.
+- [x] Confirmed a focused regression was appropriate; implementation is tracked in Stage 3094.
+- [x] The user subsequently reported the updated full suite passing after the Stage 3094 test was added. Ignore all CI results.
 
 **Progress:** 100%. The audit confirmed the missing concurrent failure-vs-active ordering and defined both directions for focused regression coverage.
 
@@ -8995,15 +8995,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Added `TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure`, covering main redirect failure with an active child request and child redirect failure with an active main request.
 - [x] The regression asserts malformed redirect errors, cancellation and return of the sibling navigation after `Page.Close`, preservation of both committed snapshots, and retirement/detachment of Runtime owners.
-- [ ] Record a fresh user-reported `go test ./... -json -timeout=300s` result after this test was added. The user's report in this turn preceded the code change and does not verify this new test. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree, including this regression. Ignore all CI results.
 
-**Progress:** 75%. Both failure orderings are implemented; post-change test verification remains outstanding.
+**Progress:** 100%. Both failure orderings are implemented and the user reports the updated full suite passing.
 
 
 ## Stage 3095 — Verify sibling redirect-failure Page.Close regression (2026-12-25)
 
 - [ ] Run `TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure` repeatedly.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree.
 - [ ] Fix any reported failures before proceeding. Ignore all CI results.
 
-**Progress:** 0%. Awaiting local verification.
+**Progress:** 50%. Full-suite verification is recorded from the user's report; repeated targeted execution remains outstanding.
+
+## Stage 3096 — Audit nested Frame redirect-failure cancellation against active ancestor/descendant navigation (2026-12-25)
+
+- [ ] Review whether existing tests cover a redirect failure in a grandchild or deeper Frame while an ancestor/other descendant document request remains active during Page.Close.
+- [ ] Check preservation of all committed Frame snapshots, cancellation of the still-active request, and Runtime owner retirement across the nested tree.
+- [ ] Add focused coverage to the existing `page_test.go` only if this nested ordering is not already exercised.
+- [ ] Record the user's local `go test ./... -json -timeout=300s` result after any code change. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
