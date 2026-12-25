@@ -172,6 +172,32 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 	}
 }
 
+func TestCSSSupportsDeclarationConditionParsingSeparatesSyntaxFromSupport(t *testing.T) {
+	for _, tc := range []struct {
+		condition string
+		parsed    bool
+		supported bool
+	}{
+		{"(overflow: clip)", true, true},
+		{"(display: grid)", true, true},
+		{"(unknown-property: value)", true, false},
+		{"(overflow: nonsense)", true, false},
+		{"(--theme: arbitrary tokens)", true, true},
+		{"()", false, false},
+		{"(overflow: clip; display: grid)", false, false},
+		{"(overflow:)", false, false},
+		{"(overflow: clip) trailing", false, false},
+	} {
+		t.Run(tc.condition, func(t *testing.T) {
+			parsed, supported := parseCSSSupportsDeclarationCondition(tc.condition)
+			if parsed != tc.parsed || supported != tc.supported {
+				t.Errorf("parseCSSSupportsDeclarationCondition(%q) = (%v, %v), want (%v, %v)",
+					tc.condition, parsed, supported, tc.parsed, tc.supported)
+			}
+		})
+	}
+}
+
 func TestCSSSelectorListAndDescendant(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><p class="note">ok</p></main></body></html>`))
 	if err != nil { t.Fatal(err) }
