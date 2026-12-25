@@ -20662,16 +20662,26 @@ Implementation progress: 100% test implementation and validation. The regression
 **Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
+## Stage 3307 — Bound iframe wrapper canonicalization to actual iframe element nodes and verify reinsertion identity
+
+- [x] Re-audit every `elementForNode` call site in Document lookup and Element traversal APIs; callers route element nodes through the resolver, and nil Document receivers safely return nil.
+- [x] Tighten the resolver predicate to require both `xhtml.ElementNode` and the iframe tag name, avoiding canonical-cache entries for any non-element node whose data happens to equal "iframe".
+- [x] Add a regression in the existing `page_test.go` proving that a caller-held iframe wrapper remains canonical after detach and reinsert, and is returned consistently by ID and selector lookup.
+- [ ] Run `TestDocumentIframeElementWrapperIdentitySurvivesDetachAndReinsert` with `-count=20`.
+- [ ] Run the existing Frame ownership/wrapper identity regressions and `go test ./... -json -timeout=300s` against the exact latest commit. Ignore CI.
+
+**Status:** DEFENSIVE PRODUCTION GUARD AND DETACH/REINSERT REGRESSION COMMITTED; VALIDATION PENDING. Production commit `1141f2a`; test commit `6011d96`. The user reports the complete suite passed immediately before these Stage 3307 changes; that pass does not validate this stage.
+
+**Acceptance:** Only actual iframe element nodes enter the per-Document canonical wrapper cache, and a detached/reinserted iframe retains the original caller-visible wrapper across Document lookups.
+
 ## Stage 3306 — Reconcile the repeated synthetic Frame nil-dereference report with the committed source
 
 - [x] Inspect the latest `main` implementation of `Frame.Element()`: it returns nil when `f.ownerElement == nil` before accessing the owner's Document.
 - [x] Inspect commit `c7933f5` directly and confirm its diff adds the missing nil guard immediately before the reported dereference.
 - [x] Confirm latest `main` includes `c7933f5` and the plan update `123db97`.
-- [ ] Obtain the exact local checkout revision used for the failing run (`git rev-parse HEAD`) and confirm it contains `c7933f5`.
-- [ ] If the checkout is current, capture the exact local `page.go` lines 675–685 and rerun the focused test with `-count=1` to determine whether line mapping or another nil receiver is responsible.
-- [ ] Run `TestPageFrameTreeOwnershipAndSnapshots` and the full `go test ./... -json -timeout=300s` on the exact synchronized commit. Ignore CI.
+- [x] The user subsequently reports `go test ./... -json -timeout=300s` passes on the synchronized current source, resolving the repeated nil-panic report.
 
-**Status:** SOURCE FIX CONFIRMED ON REMOTE MAIN; LOCAL CHECKOUT MISMATCH OR NEWER FAILURE NOT YET DISAMBIGUATED. The reported stack still describes the pre-guard dereference, while the committed source has the guard. No additional production change is justified until the exact tested checkout and source lines are confirmed.
+**Status:** FULL SUITE VALIDATED BY USER REPORT. Commit `c7933f5` supplies the nil guard; the latest user-reported full-suite pass confirms the panic no longer reproduces.
 
 **Acceptance:** The failing test is reproduced against an identified commit; either the local checkout is synchronized and the true nil path is fixed, or the stale checkout is corrected and the focused plus full suite pass on the current source.
 
