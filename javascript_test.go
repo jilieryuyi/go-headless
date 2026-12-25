@@ -100,41 +100,61 @@ func TestBrowserEventLoopCloseDiscardsPendingWork(t *testing.T) {
 func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 	loop := &browserEventLoop{}
 	const workers = 16
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(workers)
 	for i := 0; i < workers; i++ {
 		go func() {
 			defer wg.Done()
+			<-start
 			for j := 0; j < 100; j++ {
 				loop.notifyRuntimeJobs()
 			}
 		}()
 	}
+
+	// Release all notifiers together with shutdown so both sides contend for
+	// wakeMu. close must serialize the closed-state transition with sends.
+	close(start)
 	loop.close()
 	wg.Wait()
 
-	// A closed channel remains readable forever. Consume at most its
-	// buffered notification plus one receive that observes closure.
-	if loop.wake == nil {
+	loop.wakeMu.Lock()
+	closed := loop.closed
+	wake := loop.wake
+	loop.wakeMu.Unlock()
+	if !closed {
+		t.Fatal("event loop did not enter the closed state")
+	}
+	if wake == nil {
 		t.Fatal("close did not initialize the Runtime wake channel")
 	}
-	closed := false
-	for i := 0; i <= cap(loop.wake); i++ {
-		_, open := <-loop.wake
-		if !open {
-			closed = true
+
+	// The buffer can contain at most one notification. Consume at most that
+	// notification and the receive that observes channel closure.
+	observedClosed := false
+	for i := 0; i < 2; i++ {
+		select {
+		case _, open := <-wake:
+			if !open {
+				observedClosed = true
+			}
+		default:
+			t.Fatal("Runtime wake channel was neither buffered nor closed")
+		}
+		if observedClosed {
 			break
 		}
 	}
-	if !closed {
-		t.Fatal("Runtime wake channel was not closed after event-loop shutdown")
+	if !observedClosed {
+		t.Fatal("Runtime wake channel remained open after event-loop shutdown")
 	}
 
-	// A post-close notification must be ignored without reopening or sending
-	// to the closed channel (which would panic).
+	// A post-close notification must be ignored without sending to the
+	// closed channel (which would panic).
 	loop.notifyRuntimeJobs()
 	select {
-	case _, open := <-loop.wake:
+	case _, open := <-wake:
 		if open {
 			t.Fatal("closed event loop accepted a Runtime wake notification")
 		}
