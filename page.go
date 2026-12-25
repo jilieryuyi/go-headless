@@ -1764,22 +1764,55 @@ func executeChildFrameParserScripts(
 		}
 	}
 
-	// Deliver observer callbacks for async responses that have already
-	// completed, before publishing the candidate. An observer may cancel
-	// navigation synchronously; in that case the previously committed Document
-	// must remain active. Execution remains deferred until after DOMContentLoaded.
+	// Deliver async request observers before publishing the candidate. When
+	// observers are registered, wait for every outstanding async fetch response:
+	// an observer may cancel synchronously and must still be able to preserve the
+	// previously committed Document. This waits for fetches, never for async
+	// script execution; execution remains deferred until after DOMContentLoaded.
+	page.jsMu.Lock()
+	waitForAsyncObservers := len(page.onRequest) > 0
+	page.jsMu.Unlock()
 	for asyncResults != nil {
+		if waitForAsyncObservers && len(pendingAsync) >= asyncRemaining {
+			break
+		}
 		select {
 		case completed, open := <-asyncResults:
-			if !open { return resources, errors.New("goheadless: child-frame async result stream closed early") }
+			if !open {
+				return resources, errors.New("goheadless: child-frame async result stream closed early")
+			}
 			if completed.fetched != nil {
 				page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
 				completed.observed = true
 			}
 			pendingAsync = append(pendingAsync, completed)
-			if err := execCtx.Err(); err != nil { return resources, err }
-		default:
-			goto asyncObserversSettled
+			if err := execCtx.Err(); err != nil {
+				return resources, err
+			}
+			if !waitForAsyncObservers {
+				// Without request observers, only collect completions already
+				// available; async network work must not delay candidate commit.
+				select {
+				case completed, open := <-asyncResults:
+					if !open {
+						return resources, errors.New("goheadless: child-frame async result stream closed early")
+					}
+					if completed.fetched != nil {
+						page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
+						completed.observed = true
+					}
+					pendingAsync = append(pendingAsync, completed)
+					if err := execCtx.Err(); err != nil {
+						return resources, err
+					}
+				default:
+					goto asyncObserversSettled
+				}
+			}
+		case <-execCtx.Done():
+			return resources, execCtx.Err()
+		case <-session.owner.done:
+			return resources, session.owner.closedError()
 		}
 	}
 asyncObserversSettled:
