@@ -265,6 +265,44 @@ func TestCloseResourceFetchResultsReleasesUnclaimedResponses(t *testing.T) {
 	}
 }
 
+type reentrantResourceResponseBody struct {
+	closeCalls int
+	onClose func()
+}
+
+func (body *reentrantResourceResponseBody) Read([]byte) (int, error) {
+	return 0, io.EOF
+}
+
+func (body *reentrantResourceResponseBody) Close() error {
+	body.closeCalls++
+	if body.onClose != nil {
+		body.onClose()
+	}
+	return nil
+}
+
+func TestCloseResourceResponseBodyDetachesBeforeClosing(t *testing.T) {
+	body := &reentrantResourceResponseBody{}
+	response := &ResourceResponse{Response: &http.Response{Body: body}}
+	detachedDuringClose := false
+	body.onClose = func() {
+		detachedDuringClose = response.Response.Body == nil
+		closeResourceResponseBody(response)
+	}
+
+	closeResourceResponseBody(response)
+	if !detachedDuringClose {
+		t.Error("response Body was still attached while Close was running")
+	}
+	if body.closeCalls != 1 {
+		t.Errorf("reentrant response Body Close calls = %d, want exactly 1", body.closeCalls)
+	}
+	if response.Response.Body != nil {
+		t.Error("response Body was restored after cleanup")
+	}
+}
+
 func TestCloseResourceResponsesReleasesEachBodyOnlyOnce(t *testing.T) {
 	body := &closeTrackingResourceBody{Reader: bytes.NewReader(nil)}
 	response := &ResourceResponse{Response: &http.Response{Body: body}}
