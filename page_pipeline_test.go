@@ -7161,6 +7161,51 @@ func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
 }
 
 
+func TestRuntimeJobNotifierCloseWaitsForInFlightSignal(t *testing.T) {
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var calls atomic.Int32
+	notifier := newRuntimeJobNotifier(func() {
+		calls.Add(1)
+		close(entered)
+		<-release
+	})
+
+	signaled := make(chan struct{})
+	go func() {
+		notifier.signal()
+		close(signaled)
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("runtime notifier callback did not start")
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		notifier.close()
+		close(closed)
+	}()
+	close(release)
+
+	select {
+	case <-signaled:
+	case <-time.After(time.Second):
+		t.Fatal("in-flight runtime notifier signal did not finish")
+	}
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("closing runtime notifier did not finish after the in-flight signal")
+	}
+
+	notifier.signal()
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("runtime notifier callback count = %d, want 1 after close", got)
+	}
+}
+
 func TestBrowserEventLoopCloseUnblocksRuntimeWait(t *testing.T) {
 	loop := &browserEventLoop{}
 	result := make(chan error, 1)
