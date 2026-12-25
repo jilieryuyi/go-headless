@@ -911,7 +911,7 @@ func (e *Element) RemoveChild(child *Element) error {
 		return errors.New("goheadless: cannot remove a child owned by another document")
 	}
 	if e.document != nil {
-		e.document.invalidateStylesheetResourcesInSubtree(child.node)
+		e.document.invalidateResourcesInSubtree(child.node)
 	}
 	e.node.RemoveChild(child.node)
 	e.notifyChange()
@@ -952,7 +952,7 @@ func (e *Element) ReplaceChild(newChild, oldChild *Element) error {
 	}
 	detachElementNode(newChild.node)
 	if e.document != nil {
-		e.document.invalidateStylesheetResourcesInSubtree(oldChild.node)
+		e.document.invalidateResourcesInSubtree(oldChild.node)
 	}
 	e.node.InsertBefore(newChild.node, oldChild.node)
 	e.node.RemoveChild(oldChild.node)
@@ -969,7 +969,7 @@ func (e *Element) Remove() error {
 	if e.node.Parent != nil {
 		parent := e.node.Parent
 		if e.document != nil {
-			e.document.invalidateStylesheetResourcesInSubtree(e.node)
+			e.document.invalidateResourcesInSubtree(e.node)
 		}
 		parent.RemoveChild(e.node)
 		// Notify through the former parent: the removed element is detached
@@ -1103,7 +1103,7 @@ func (e *Element) SetTextContent(value string) error {
 	}
 	for e.node.FirstChild != nil {
 		if e.document != nil {
-			e.document.invalidateStylesheetResourcesInSubtree(e.node.FirstChild)
+			e.document.invalidateResourcesInSubtree(e.node.FirstChild)
 		}
 		e.node.RemoveChild(e.node.FirstChild)
 	}
@@ -1154,7 +1154,7 @@ func (e *Element) SetInnerHTML(markup string) error {
 	// the serialized content actually changes.
 	for e.node.FirstChild != nil {
 		if e.document != nil {
-			e.document.invalidateStylesheetResourcesInSubtree(e.node.FirstChild)
+			e.document.invalidateResourcesInSubtree(e.node.FirstChild)
 		}
 		e.node.RemoveChild(e.node.FirstChild)
 	}
@@ -1340,7 +1340,7 @@ func (e *Element) notifyChange() {
 	}
 }
 
-func (d *Document) invalidateStylesheetResourcesInSubtree(root *xhtml.Node) {
+func (d *Document) invalidateResourcesInSubtree(root *xhtml.Node) {
 	if d == nil || root == nil {
 		return
 	}
@@ -1367,7 +1367,11 @@ func (d *Document) invalidateStylesheetResourcesInSubtree(root *xhtml.Node) {
 		delete(d.externalStyleSheets, node)
 		delete(d.stylesheetBaseURLs, node)
 	}
-	d.resourceMu.Unlock()
+
+	for _, node := range stylesheetNodes {
+		delete(d.imageResources, node)
+		delete(d.backgroundImageResources, node)
+	}	d.resourceMu.Unlock()
 }
 
 func (d *Document) invalidateStylesheetForMutation(node *xhtml.Node) {
