@@ -19364,10 +19364,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Extend valid-DER fixture coverage to include IP, email, and URI SANs, subject/issuer names, key identifiers, policy OIDs, and distribution/OCSP URL metadata.
 - [x] Add `TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata` to the existing `page_pipeline_test.go` module test file; verify raw TBSCertificate/SPKI/subject/issuer/signature buffers and nested SAN values are independently owned.
-- [ ] Run the focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run the focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Added the regression test in commit `4e2b57b`. It creates and parses a real ECDSA certificate with multiple SAN and metadata forms, checks representative backing-storage separation, then mutates source slices, nested IP/URI values, distinguished-name fields, OIDs, and URL lists to verify the snapshot remains unchanged. Validation is pending; the preceding full-suite pass applies to Stage 3198 and predates this new test.
+**Status:** COMPLETED (100%). Test commit: `4e2b57b`. The regression creates and parses a real ECDSA certificate with multiple SAN and metadata forms, checks representative backing-storage separation, then mutates source slices, nested IP/URI values, distinguished-name fields, OIDs, and URL lists to verify the snapshot remains unchanged. The user confirms the complete local test suite passes on the updated `main` checkout.
 
 **Acceptance:** The valid-DER parse path produces an independent snapshot for raw certificate buffers, parsed SAN entries, issuer/subject metadata, key identifiers, policy OIDs, and distribution/OCSP URL slices.
+
+---
+
+## Stage 3200 — Verify parsed name-constraint and CA policy snapshot isolation
+
+- [x] Add a real DER certificate fixture with CA constraints, key usage, extended key usage, unknown extended-key-usage OIDs, and permitted/excluded DNS, email, URI, and IP name constraints.
+- [x] Add `TestCloneCertificateSnapshotDetachesParsedNameConstraints` to the existing `page_pipeline_test.go` module test file; assert the parsed policy metadata is retained and mutable strings, OIDs, IP addresses, and IP masks do not alias the source.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Regression test committed in `f83c01a`; fixture cleanup committed in `a317746`. It exercises the valid-DER parse path with CA and name-constraint extensions, then mutates source constraint strings, OID arcs, and nested IPNet buffers. Validation is pending; the user's preceding full-suite pass predates this new test.
+
+**Acceptance:** Valid-DER snapshots retain CA/name-constraint semantics while detaching all mutable parsed name-constraint storage from the source certificate.
 
 
