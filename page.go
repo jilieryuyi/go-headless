@@ -1457,6 +1457,11 @@ func executeChildFrameParserScripts(
 			return err
 		}
 		if completed.err != nil {
+			if errors.Is(completed.err, context.Canceled) && execCtx.Err() == nil {
+				// A sibling's fatal fetch may cancel this worker. Preserve the
+				// original fatal completion rather than surfacing pool cancellation.
+				return nil
+			}
 			if errors.Is(completed.err, errResourceBudgetExceeded) || errors.Is(completed.err, errScriptSourceBudgetExceeded) {
 				return completed.err
 			}
