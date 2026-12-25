@@ -22645,3 +22645,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Commit 4cc28d9 adds `TestRuntimeAsyncPanicNilPreservesConcurrentEnqueueAndPromisePhaseOrder` to `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. It mirrors the existing non-nil panic regression and verifies the nil-panic path preserves the detached async tail, concurrent async enqueue ordering, and async-before-Promise phase semantics. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** An async completion that panics with nil propagates the panic, restores its detached tail ahead of concurrently enqueued async work, and allows a subsequent drain to finish all async completions before Promise jobs in FIFO order.
+
+---
+
+## Stage 3460 — Prevent nested drains after async panic(nil)
+
+- [x] Add a regression mirroring the existing async completion nested-drain panic test, with the active completion using `panic(nil)`.
+- [ ] Verify a reentrant `RunJobs` call cannot execute detached async tails or queued Promise jobs before panic propagation.
+- [ ] Verify a subsequent owner-side drain preserves async batch order, reentrant async work, and Promise phase ordering.
+- [ ] Verify the Runtime can execute JavaScript after recovering from panic(nil).
+- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 20%. Commit 08f193f adds `TestRuntimeAsyncPanicNilDoesNotRunNestedDrain` to `js/runtime_ownership_test.go`. It mirrors the existing non-nil nested-drain regression and checks panic propagation, retained batch order, reentrant async/Promise work, and Runtime reuse. The new regression has not yet been independently executed. Validation will use the user's local Go test report; no CI result is used.
+
+**Acceptance:** An async completion that calls `RunJobs` reentrantly and then panics with nil cannot trigger a nested drain or lose pending work; a later owner-side drain completes in phase order and the Runtime remains usable.
