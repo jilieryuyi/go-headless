@@ -113,25 +113,33 @@ func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 	loop.close()
 	wg.Wait()
 
-	// Drain notifications that won the race before close acquired wakeMu.
-	if loop.wake != nil {
-		for {
-			select {
-			case <-loop.wake:
-			default:
-				goto drained
-			}
+	// A closed channel remains readable forever. Consume at most its
+	// buffered notification plus one receive that observes closure.
+	if loop.wake == nil {
+		t.Fatal("close did not initialize the Runtime wake channel")
+	}
+	closed := false
+	for i := 0; i <= cap(loop.wake); i++ {
+		_, open := <-loop.wake
+		if !open {
+			closed = true
+			break
 		}
 	}
+	if !closed {
+		t.Fatal("Runtime wake channel was not closed after event-loop shutdown")
+	}
 
-drained:
+	// A post-close notification must be ignored without reopening or sending
+	// to the closed channel (which would panic).
 	loop.notifyRuntimeJobs()
-	if loop.wake != nil {
-		select {
-		case <-loop.wake:
+	select {
+	case _, open := <-loop.wake:
+		if open {
 			t.Fatal("closed event loop accepted a Runtime wake notification")
-		default:
 		}
+	default:
+		t.Fatal("closed Runtime wake channel unexpectedly became unreadable")
 	}
 }
 
