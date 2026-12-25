@@ -1041,10 +1041,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify image and stylesheet resources owned by removed descendants are invalidated.
 - [x] Verify background-image resources owned by removed descendants are invalidated.
 - [x] Verify background-image resources owned by a retained container survive SetTextContent and SetInnerHTML, but are released when that container itself is removed or replaced.
-- [ ] Re-run focused and full local Go tests against the latest regression.
+- [x] Re-run focused and full local Go tests against the latest regression (user-reported `go test ./... -json -timeout=300s` passed).
 
-**Status:** IN PROGRESS — RESOURCE OWNERSHIP REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** The initial failing fixture registered a background-image resource on the container, although SetTextContent and SetInnerHTML retain that container. Commit b034b6b moved the removed-descendant resource to the image element. A further refinement in commit 67db9ca deliberately seeds both owners and asserts the distinction: resources on removed descendants are cleared, while a resource owned by the retained container remains for the two child-replacement operations and is cleared when the container itself is removed or replaced. This tests the intended ownership semantics rather than merely forcing the cache count to zero. The user-reported failure predates these latest changes and cannot validate them. CI is excluded.
+**Progress:** The initial failing fixture registered a background-image resource on the container, although SetTextContent and SetInnerHTML retain that container. Commit b034b6b moved the removed-descendant resource to the image element. A further refinement in commit 67db9ca deliberately seeds both owners and asserts the distinction: resources on removed descendants are cleared, while a resource owned by the retained container remains for the two child-replacement operations and is cleared when the container itself is removed or replaced. This tests the intended ownership semantics rather than merely forcing the cache count to zero. The user subsequently reported a successful full local `go test ./... -json -timeout=300s` run against the latest main. CI is excluded.
 
 **Acceptance:** Every supported DOM mutation path that removes a subtree invalidates cached image and stylesheet resources for removed descendants, without leaving stale resource-map entries.
+
+
+## Stage 3639 — Race child-frame snapshot accessors with DOM detach and reattach
+
+- [x] Add a concurrent regression that repeatedly reads a child Frame's Document, URL, resources, resource errors, children, owner element, detached state, and WindowProxy while its iframe owner is removed and reinserted.
+- [ ] Run focused and full local Go tests after the new regression.
+- [ ] Resolve any race or lifecycle failures before expanding the P0-06 audit.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
+
+**Progress:** Commit df19a4a adds concurrent accessor coverage for an already committed child Frame while its owning iframe repeatedly leaves and re-enters the active DOM tree. The test also verifies that the retained child Document, URL, resource snapshot, and resource-error snapshot remain stable. This is a targeted extension of the existing Page.Close accessor-race coverage; CI is excluded.
+
+**Acceptance:** Child Frame snapshot accessors remain race-free and preserve committed snapshots while DOM mutation detaches and reattaches the owning iframe.
