@@ -323,3 +323,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TESTS UPDATED — VALIDATION PENDING
 
 **Progress:** The three tests now exercise the established behavior rather than asserting that ordinary JavaScript exceptions abort navigation: the candidate realm and lifecycle commit, following parser scripts execute, and a newer navigation intent continues to supersede an older candidate. The supersession fixture now releases its intentionally blocked HTTP handler through an idempotent cleanup path, including when an assertion fails. This stage changes tests and their expectations only; production script-error classification is unchanged. The GitHub editing environment does not provide a local Go workspace, so no local test result is claimed.
+
+
+## Stage 3597 — Repair incomplete external classic-script error regression
+
+- [x] Restore the missing remainder and closing braces of `TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues` so the test package parses again.
+- [x] Remove external-script assertions that had accidentally been appended to the inline-script regression; keep each test scoped to its own source and expectations.
+- [x] Complete external error-event checks for URL, source location, original Error value, Window target, listener microtask, listener exception isolation, and parser continuation.
+- [ ] Run `gofmt` and the focused inline/external classic-script error tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally on this exact main head.
+
+**Status:** SOURCE REPAIRED — VALIDATION PENDING
+
+**Progress:** The reported EOF syntax error was caused by an incomplete external-script regression at the end of `page_test.go`. The preceding inline regression also contained assertions for `/broken.js` that belonged to the external test. Both tests have been reconstructed with separate, complete assertions and balanced function bodies. No production code or error-classification behavior was changed. Local Go execution is unavailable in the GitHub editing environment; compilation and tests remain unverified until run in a Go workspace.
