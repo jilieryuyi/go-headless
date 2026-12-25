@@ -1306,14 +1306,7 @@ func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testin
 	defer redirect.Close()
 	requestURL, err := url.Parse(redirect.URL + "/start")
 	if err != nil { t.Fatal(err) }
-	jar, err := cookiejar.New(nil)
-	if err != nil { t.Fatal(err) }
-	jarURL, err := url.Parse(redirect.URL)
-	if err != nil { t.Fatal(err) }
-	jar.SetCookies(jarURL, []*http.Cookie{{Name: "jar-session", Value: "secret", Path: "/"}})
-	client := redirect.Client()
-	client.Jar = jar
-	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{
 			"Authorization": []string{"Bearer secret"},
@@ -1364,7 +1357,14 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 
 	requestURL, err := url.Parse(redirect.URL + "/start")
 	if err != nil { t.Fatal(err) }
-	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
+	jar, err := cookiejar.New(nil)
+	if err != nil { t.Fatal(err) }
+	jarURL, err := url.Parse(redirect.URL)
+	if err != nil { t.Fatal(err) }
+	jar.SetCookies(jarURL, []*http.Cookie{{Name: "jar-session", Value: "secret", Path: "/"}})
+	client := redirect.Client()
+	client.Jar = jar
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{
 			"Authorization": []string{"Bearer secret"},
