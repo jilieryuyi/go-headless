@@ -675,7 +675,12 @@ func (f *Frame) Element() *Element {
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	// The main frame has no ownerElement; child frames retain theirs even
-	// after detachment so the original iframe node can be reinserted.
+	// after detachment so the original iframe node can be reinserted. Resolve
+	// the canonical wrapper from the owning Document on every read: DOM query
+	// APIs may have produced transient wrappers for the same iframe node.
+	if f.ownerElement.document != nil && f.ownerElement.node != nil {
+		return f.ownerElement.document.elementForNode(f.ownerElement.node)
+	}
 	return f.ownerElement
 }
 
