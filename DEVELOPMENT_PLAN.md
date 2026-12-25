@@ -22433,12 +22433,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3444 — Verify repeated interruption cycles do not leak prior reasons
 
-- [ ] Add a deterministic regression that interrupts a Runtime, reuses it successfully, then interrupts it again with a different reason.
-- [ ] Assert each InterruptedError reports the reason for its own interruption cycle.
-- [ ] Assert successful execution between interruption cycles remains unaffected.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+- [x] Add a deterministic regression that interrupts a Runtime, reuses it successfully, then interrupts it again with a different reason.
+- [x] Assert each InterruptedError reports the reason for its own interruption cycle.
+- [x] Assert successful execution between interruption cycles remains unaffected.
+- [x] Run focused interruption tests repeatedly and the full local Go suite; record the user's subsequent full-suite confirmation.
 
-**Progress:** 80%. Commit bcff3e0 adds TestRuntimeRepeatedInterruptCyclesUseCurrentReason. It performs two distinct idle interruption cycles on one Runtime, checks each exact InterruptedError reason, and verifies successful execution both between and after the cycles. Validation is pending.
+**Progress:** 100%. Commit bcff3e0 adds TestRuntimeRepeatedInterruptCyclesUseCurrentReason. It performs two distinct idle interruption cycles on one Runtime, checks each exact InterruptedError reason, and verifies successful execution both between and after the cycles. Subsequent user-reported go test ./... -json -timeout=300s runs passed, including the latest revision. No CI result was used.
 
 **Acceptance:** A Runtime can complete multiple interruption/recovery cycles, and each InterruptedError contains only the reason associated with that cycle.
 
