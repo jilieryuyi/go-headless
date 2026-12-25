@@ -10572,10 +10572,11 @@ func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T
 		};
 		el.id = asString("renamed");
 		el.className = asString("first");
+		const classNameConverted = el.className === "first";
 		el.textContent = asString("hello");
 		el.classList.add(asString("second"));
+		const classNameRemainsLive = el.className === "first second";
 		const idConverted = el.id === "renamed";
-		const classNameConverted = el.className === "first";
 		const textContentConverted = el.textContent === "hello";
 		const classListConverted = el.classList.contains("second");
 		const idRejected = expectTypeError(() => { el.id = Symbol("id"); });
@@ -10584,12 +10585,12 @@ func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T
 		const toggleRejected = expectTypeError(() => el.classList.toggle(Symbol("token")));
 		const replaceRejected = expectTypeError(() => el.classList.replace("first", Symbol("token")));
 		const valueRejected = expectTypeError(() => { el.classList.value = Symbol("value"); });
-		return [idConverted, classNameConverted, textContentConverted, classListConverted,
+		return [idConverted, classNameConverted, classNameRemainsLive, textContentConverted, classListConverted,
 			idRejected, textRejected, addRejected, toggleRejected, replaceRejected, valueRejected].join("|");
 	})()`)
 	if err != nil { t.Fatalf("Eval Element accessor/ClassList DOMString conversion: %v", err) }
-	if value != "true|true|true|true|true|true|true|true|true|true" {
-		t.Fatalf("Element accessor/ClassList DOMString conversion diagnostic = %#v, want true|true|true|true|true|true|true|true|true|true", value)
+	if value != "true|true|true|true|true|true|true|true|true|true|true" {
+		t.Fatalf("Element accessor/ClassList DOMString conversion diagnostic = %#v, want true|true|true|true|true|true|true|true|true|true|true", value)
 	}
 }
 
