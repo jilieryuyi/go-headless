@@ -7614,12 +7614,7 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 
 
 func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
-	var secondRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/second" && secondRequests.Add(1) == 2 {
-			http.Error(w, "history target unavailable", http.StatusInternalServerError)
-			return
-		}
 		title := strings.TrimPrefix(r.URL.Path, "/")
 		_, _ = fmt.Fprintf(w, "<html><head><title>%s</title></head><body>%s</body></html>", title, title)
 	}))
@@ -7642,6 +7637,20 @@ func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 	if page.historyIndex != 2 || len(page.history) != 3 {
 		t.Fatalf("initial history = %#v index %d; want three entries at 2", page.history, page.historyIndex)
 	}
+
+	// Inject a deterministic fetch failure for the first traversal to /second.
+	// HTTP 500 is a valid committed navigation response, so it cannot model an
+	// unavailable history entry.
+	delegate := page.pipeline.fetcher
+	var failSecondFetch atomic.Bool
+	failSecondFetch.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil &&
+			request.URL.Path == "/second" && failSecondFetch.CompareAndSwap(true, false) {
+			return nil, errors.New("simulated history target fetch failure")
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
 
 	committedThird := page.Document()
 	if err := page.Back(context.Background()); err == nil {
