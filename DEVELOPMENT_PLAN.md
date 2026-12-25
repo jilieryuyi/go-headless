@@ -21194,10 +21194,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3341 — Bound handled Promise lifecycle retention
 
-- [ ] Add a regression in the existing `javascript_test.go` that transitions more reported Promises to handled than the configured retention limit.
-- [ ] Verify handled deduplication, diagnostic history, and pending notification queues remain bounded; overflow is counted and only retained notifications dispatch.
+- [x] Add a regression in the existing `javascript_test.go` that transitions more reported Promises to handled than the configured retention limit.
+- [x] Verify handled deduplication, diagnostic history, and pending notification queues remain bounded; overflow is counted and only retained notifications dispatch.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. The handled path has three bounded structures: the handled-Promise deduplication set, handled diagnostic history, and queued `rejectionhandled` notifications. Pin their capacity and overflow behavior to prevent unbounded retention during bursts. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `fceed4d` adds `TestBrowserEventLoopBoundsHandledPromiseLifecycle` to the existing `javascript_test.go`. It transitions one more reported Promise than the cap, checks the handled deduplication set/history/notification queue bounds, verifies overflow accounting and reported-record cleanup, and confirms flush dispatches only retained handled notifications. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** Handling more reported Promises than the configured limit never grows lifecycle collections beyond the cap, counts dropped handled notifications, and dispatches only the retained notifications.
