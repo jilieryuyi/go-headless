@@ -1465,6 +1465,45 @@ func TestHTTPResourceLoaderClosesBodyAndPreservesBudgetOnResponseSizeLimit(t *te
 	}
 }
 
+
+func TestHTTPResourceLoaderClosesBodyWhenFirstChunkExceedsResponseLimit(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/initial-oversized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &resourceBodyChunks{chunks: [][]byte{[]byte("12345")}}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(16, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, 4, resourceClass)
+	if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+		t.Fatalf("fetch error = %v, want response-size limit error", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("initial oversized fetch returned partial response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after initial response-size rejection")
+	}
+	if got := resourceClass.Used(); got != 0 {
+		t.Errorf("resource-class budget used = %d, want 0 for rejected first chunk", got)
+	}
+	if got := navigation.Used(); got != 0 {
+		t.Errorf("navigation budget used = %d, want 0 for rejected first chunk", got)
+	}
+}
+
 func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/partial")
 	if err != nil {
