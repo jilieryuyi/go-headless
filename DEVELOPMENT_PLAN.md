@@ -7993,6 +7993,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review child navigation sequence cancellation and parser-script executor lifecycle; each navigation sequence cancels the previous attempt context.
 - [x] Add a regression beside existing child navigation supersession tests in `page_test.go`; no new test file.
 - [x] Block the first candidate inside parser-script execution, start a replacement navigation, and verify the first candidate exits while only the replacement Document/Runtime/URL/DOM commits.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; the user reports that the full suite passed on the updated `main`. Ignore all CI results.
 
-**Progress:** 75%. The in-flight parser-script supersession regression is committed. Local focused and full-suite verification is pending.
+**Progress:** 100%. The in-flight parser-script supersession regression is committed, and the user confirms the full local Go test suite passed. Validation is complete; ignore all CI results.
+
+
+## Stage 3004 — Cancel descendant parser-script execution when an ancestor Frame is replaced (2026-12-25)
+
+- [x] Review existing ancestor/descendant cancellation tests: they cover blocked descendant resource fetches and committed Runtime retirement, but do not exercise detachment while the descendant candidate is inside parser-blocking script execution.
+- [x] Add `TestAncestorFrameReplacementCancelsDescendantParserScriptExecution` beside the existing child/ancestor Frame navigation tests in `page_test.go`; no new test file.
+- [x] Assert ancestor replacement cancels the in-flight descendant script executor, the descendant cannot commit its candidate Document, and the detached Frame retains neither a parser session nor a Runtime cancel handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
+
+**Progress:** 75%. The new regression is committed. Local focused and full-suite validation is pending; no test pass is claimed for this stage.
