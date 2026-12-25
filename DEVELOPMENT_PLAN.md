@@ -20449,3 +20449,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the latest `main`. The regression confirms Page and child Frame retain transport errors while excluding responses for requests that never received an HTTP response.
 
 **Acceptance:** A failed image transport is exposed as a committed Page or child Frame resource error while the resource snapshot contains only responses that were actually received.
+
+
+## Stage 3285 — Cover committed CSS background image decode failures in Page and child Frame snapshots
+
+- [x] Add regression coverage in the existing `page_test.go` for a CSS background image that returns HTTP 200 with undecodable image bytes.
+- [x] Verify committed Page and child Frame navigations each publish one decode-specific error naming the background image URL.
+- [x] Verify each snapshot retains exactly its own Document, stylesheet, and fetched background image responses.
+- [ ] Run the focused CSS background decode regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. Coverage is committed in `6248bbf`. No local Go test execution is claimed in this GitHub editing session.
+
+**Acceptance:** CSS background images use the same committed resource error and response snapshot guarantees as inline images for both Page and child Frame navigations.
