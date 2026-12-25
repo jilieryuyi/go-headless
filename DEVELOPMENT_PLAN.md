@@ -23717,3 +23717,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. Commit `a35c88a` strengthens `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: it now proves that every async fetch observed before releasing the defer response is committed exactly once, and that no unrelated resource is committed. The user reports the full suite passes on the Stage 3526 revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The regression must prove one-to-one identity between all four completed async fetches and the four committed candidate resources, while the defer resource is rejected by the aggregate source budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3527 — Make required-first async script budget race deterministic
+
+- [x] Inspect the inverse-order budget regression `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins`.
+- [x] Replace relative async/defer sleep durations with an explicit gate that holds async fetch responses until the defer script has executed.
+- [x] Preserve assertions that the defer resource and exactly three async resources fit the aggregate budget, the fourth async resource is rejected, and workers have settled before return.
+- [ ] Run the focused inverse-order budget regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this synchronization change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `cc5d365` updates the existing test in `page_pipeline_test.go` to gate async responses until the defer script's executor callback confirms that the required resource has been committed and executed. This removes the previous 5 ms versus 100 ms timing assumption. The user reports that the full suite passed on the preceding Stage 3526 revision; this new test synchronization has not yet been executed. CI results are excluded.
+
+**Acceptance:** The required defer resource must deterministically win the budget race, exactly three async resources must subsequently commit, the fourth async resource must fail with `errResourceBudgetExceeded`, and all fetch workers must settle before return. The focused repeated-run test and full Go suite must pass. CI results are excluded.
