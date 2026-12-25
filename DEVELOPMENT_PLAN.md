@@ -24260,3 +24260,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The user reports the complete local Go suite passes after this regression was added. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A superseded main-frame candidate must not commit after a stylesheet processor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
+
+
+## Stage 3563 — Reject late stylesheet-processor success after Page.Close
+
+- [x] Commit a stable main-frame Document and retain its URL, body, history entries, and cursor.
+- [x] Start a replacement navigation and block its inline stylesheet processor while it ignores cancellation.
+- [x] Close the Page while stylesheet processing remains blocked.
+- [x] Release the processor and verify the navigation fails without replacing the committed Document or mutating session history.
+- [ ] Run `go test ./... -run '^TestPageCloseDoesNotCommitMainFrameCandidateAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [ ] Run focused Page.Close/navigation commit-boundary tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. Commit `c2c6e9dd5e8e433c4b0eb4704b2bbff797a7e369` adds a deterministic regression to the existing `page_test.go`, complementing Stage 3560's parser-script case and Stage 3562's superseding-navigation case. It verifies that a stylesheet processor which ignores cancellation and later reports success cannot publish a candidate after Page.Close. No local execution is claimed in this environment. CI results are excluded.
+
+**Acceptance:** Page.Close remains authoritative even if main-frame stylesheet processing ignores cancellation and later returns success. The previously committed Document, URL, body, and complete session-history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
