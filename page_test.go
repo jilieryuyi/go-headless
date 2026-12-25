@@ -29866,7 +29866,7 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 	}
 
 	mainDocument, mainURL := page.Document(), page.URL()
-	childDocument, childURL := child.Document(), child.URL()
+	childDocument := child.Document()
 	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
 	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
 	lockHeld := make(chan struct{})
