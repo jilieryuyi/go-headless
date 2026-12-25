@@ -409,3 +409,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run the focused Runtime lifecycle, recoverable-script commit, and navigation-supersession regressions together.
 - [ ] Run the complete `go test ./... -json -timeout=300s` suite and record the full failure list, if any.
 - Local Go validation remains pending; GitHub file editing cannot execute `go test` or `gofmt`.
+
+
+## Stage 3604 — Finish fatal script fixture audit and observer regression precision
+
+- [x] Replace the remaining invalid-inline-syntax navigation rollback fixture with a parser-blocking external script HTTP failure. The test now checks candidate rollback using a genuinely fatal resource-loading error rather than a recoverable JavaScript syntax exception.
+- [x] Refine the two recoverable-script lifecycle fixtures to mutate an existing connected element by ID, matching the already-covered script DOM mutation path and avoiding special-case body text replacement behavior.
+- [ ] Run the focused script rollback and recoverable-script lifecycle tests locally.
+- [ ] Run the full Go test suite and collect every failure, not only the last three.
+- Local Go validation remains pending; remote GitHub editing cannot execute `gofmt` or `go test`.
