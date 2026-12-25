@@ -1197,6 +1197,47 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	if got := fmt.Sprint(value); got != `[true,false,true,true]` {
 		t.Errorf("outer JavaScript WindowProxy generations after ancestor reinsertion = %s, want retired old and distinct live new proxy", got)
 	}
+
+	secondProxy := reinsertedChild.WindowProxy()
+	if _, err := page.Eval(context.Background(), `globalThis.savedSecondOuterWindow = document.getElementById("outer").contentWindow; true`); err != nil {
+		t.Fatalf("retain second-generation JavaScript WindowProxy: %v", err)
+	}
+	if err := body.RemoveChild(reinsertedChild.Element()); err != nil {
+		t.Fatalf("remove reinserted outer iframe owner: %v", err)
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify([savedSecondOuterWindow.closed, savedOuterFrameElement.contentWindow === null])`)
+	if err != nil {
+		t.Fatalf("inspect second-generation proxy retirement: %v", err)
+	}
+	if got := fmt.Sprint(value); got != `[true,true]` {
+		t.Errorf("second-generation JavaScript WindowProxy retirement = %s, want [true,true]", got)
+	}
+	if !reinsertedChild.IsDetached() || reinsertedChild.WindowProxy() != nil || secondProxy == nil || !secondProxy.Closed() {
+		t.Error("second-generation Go Frame or WindowProxy remained live after the second removal")
+	}
+	if _, err := page.Eval(context.Background(), `document.body.appendChild(savedOuterFrameElement); true`); err != nil {
+		t.Fatalf("reinsert outer iframe owner for third generation: %v", err)
+	}
+	thirdChildren := page.MainFrame().Children()
+	if len(thirdChildren) != 1 || thirdChildren[0] == reinsertedChild || thirdChildren[0].IsDetached() {
+		t.Fatal("second reinsertion did not create a third attached Frame generation")
+	}
+	thirdProxy := thirdChildren[0].WindowProxy()
+	if thirdProxy == nil || thirdProxy.Closed() || thirdProxy == secondProxy {
+		t.Fatal("third Frame generation did not receive a fresh live Go WindowProxy")
+	}
+	for oldGeneration, oldProxy := range append(proxies, secondProxy) {
+		if thirdProxy == oldProxy {
+			t.Fatalf("third Frame generation reused retired Go WindowProxy from generation %d", oldGeneration+1)
+		}
+	}
+	value, err = page.Eval(context.Background(), `(() => { const current = document.getElementById("outer").contentWindow; return JSON.stringify([savedSecondOuterWindow.closed, current.closed, current !== savedSecondOuterWindow, current === document.getElementById("outer").contentWindow]); })()`)
+	if err != nil {
+		t.Fatalf("inspect third-generation JavaScript WindowProxy: %v", err)
+	}
+	if got := fmt.Sprint(value); got != `[true,false,true,true]` {
+		t.Errorf("third-generation JavaScript WindowProxy = %s, want retired old and distinct stable live proxy", got)
+	}
 }
 
 func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
