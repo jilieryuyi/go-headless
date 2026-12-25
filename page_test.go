@@ -42380,3 +42380,133 @@ oldLifecycleStarted:
 	}
 }
 
+
+
+func TestPageCloseDiscardsFetchedChildAsyncScriptBeforeExecution(t *testing.T) {
+	asyncObserved := make(chan struct{})
+	releaseObserver := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p id="marker"></p>
+				<script>
+					document.addEventListener("DOMContentLoaded", function() {
+						document.getElementById("marker").setAttribute("data-dcl", "started");
+						while (true) {}
+					});
+				</script>
+				<script async src="/ready.js"></script>
+			</body></html>`)
+		case "/ready.js":
+			_, _ = io.WriteString(w, `document.getElementById("marker").setAttribute("data-async", "ran");`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/ready.js" {
+			close(asyncObserved)
+			<-releaseObserver
+		}
+	})
+
+	childNavigation := make(chan error, 1)
+	go func() {
+		childNavigation <- child.Navigate(context.Background(), server.URL+"/child")
+	}()
+	select {
+	case <-asyncObserved:
+	case <-time.After(3 * time.Second):
+		t.Fatal("completed child async script fetch was not observed before Page.Close")
+	}
+	close(releaseObserver)
+
+	var oldDocument *Document
+	var marker *Element
+	deadline := time.After(3 * time.Second)
+	for oldDocument == nil || marker == nil {
+		select {
+		case <-deadline:
+			t.Fatal("child Document did not commit after async response observation")
+		default:
+			oldDocument = child.Document()
+			if oldDocument != nil {
+				marker = oldDocument.GetElementByID("marker")
+			}
+			if marker == nil {
+				time.Sleep(time.Millisecond)
+			}
+		}
+	}
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("child DOMContentLoaded handler did not start")
+		default:
+			if value, ok := marker.GetAttribute("data-dcl"); ok && value == "started" {
+				goto childLifecycleStarted
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+childLifecycleStarted:
+	if _, ok := marker.GetAttribute("data-async"); ok {
+		t.Fatal("child async script executed before Page.Close")
+	}
+	oldRuntime := child.parserSession
+	if oldRuntime == nil {
+		t.Fatal("child parser Runtime was not committed before Page.Close")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not retire the child Runtime blocked in DOMContentLoaded")
+	}
+	select {
+	case err := <-childNavigation:
+		if err == nil || !strings.Contains(err.Error(), "canceled") {
+			t.Fatalf("child navigation after Page.Close = %v, want cancellation", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not finish after Page.Close")
+	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after Page.Close")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("Page.Close retained the child parser Runtime or cancellation function")
+	}
+	if _, ok := marker.GetAttribute("data-async"); ok {
+		t.Fatal("Page.Close allowed an already-fetched async script to execute on the retired Document")
+	}
+	if got := marker.TextContent(); got != "" {
+		t.Fatalf("retired child Document marker text = %q, want unchanged empty text", got)
+	}
+	if oldRuntime.owner == nil {
+		t.Fatal("retired child Runtime lost its owner unexpectedly")
+	}
+}
