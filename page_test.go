@@ -35935,3 +35935,128 @@ func TestPageRuntimeOwnerParentCancellationRacesCompletionPublication(t *testing
 		t.Fatalf("publication after parent cancellation error = %v, want closed", err)
 	}
 }
+
+func TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder(t *testing.T) {
+	const generation = 368
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	const producerCount = 32
+	start := make(chan struct{})
+	var producers sync.WaitGroup
+	producerErrors := make(chan error, producerCount*2)
+	for i := 0; i < producerCount; i++ {
+		i := i
+		producers.Add(2)
+		go func() {
+			defer producers.Done()
+			<-start
+			err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+				generation: generation,
+				id:         uint64(1000 + i),
+				kind:       "mixed-explicit-id",
+				data:       i,
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+			producerErrors <- err
+		}()
+		go func() {
+			defer producers.Done()
+			<-start
+			err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: generation,
+				kind:       "mixed-generated-id",
+				data:       i,
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+			producerErrors <- err
+		}()
+	}
+	close(start)
+	producers.Wait()
+	close(producerErrors)
+	for publishErr := range producerErrors {
+		if publishErr != nil {
+			t.Fatalf("mixed completion publication failed: %v", publishErr)
+		}
+	}
+	if got := len(owner.completions); got != producerCount*2 {
+		t.Fatalf("queued mixed completions = %d, want %d", got, producerCount*2)
+	}
+
+	highWater := uint64(0)
+	generatedIDs := make(map[uint64]struct{}, producerCount)
+	explicitPayloads := make(map[int]struct{}, producerCount)
+	generatedPayloads := make(map[int]struct{}, producerCount)
+	for position := 0; position < producerCount*2; position++ {
+		completion := <-owner.completions
+		switch completion.kind {
+		case "mixed-explicit-id":
+			if completion.id != uint64(1000+completion.data.(int)) {
+				t.Fatalf("explicit completion ID = %d, payload = %v", completion.id, completion.data)
+			}
+			if _, duplicate := explicitPayloads[completion.data.(int)]; duplicate {
+				t.Fatalf("duplicate explicit producer payload %v", completion.data)
+			}
+			explicitPayloads[completion.data.(int)] = struct{}{}
+			if completion.id > highWater {
+				highWater = completion.id
+			}
+		case "mixed-generated-id":
+			if completion.id != highWater+1 {
+				t.Fatalf("generated ID at queue position %d = %d, want high-water successor %d", position, completion.id, highWater+1)
+			}
+			if _, duplicate := generatedIDs[completion.id]; duplicate {
+				t.Fatalf("generated completion ID %d was reused", completion.id)
+			}
+			generatedIDs[completion.id] = struct{}{}
+			if _, duplicate := generatedPayloads[completion.data.(int)]; duplicate {
+				t.Fatalf("duplicate generated producer payload %v", completion.data)
+			}
+			generatedPayloads[completion.data.(int)] = struct{}{}
+			highWater = completion.id
+		default:
+			t.Fatalf("unexpected completion kind %q", completion.kind)
+		}
+	}
+	if len(explicitPayloads) != producerCount || len(generatedPayloads) != producerCount {
+		t.Fatalf("published payload counts: explicit=%d generated=%d, want %d each", len(explicitPayloads), len(generatedPayloads), producerCount)
+	}
+	if got := owner.completionSequence.Load(); got != highWater {
+		t.Fatalf("published completion sequence = %d, queue high-water = %d", got, highWater)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+}
