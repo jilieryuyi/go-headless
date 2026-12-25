@@ -932,10 +932,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing clone regression to cover nil and non-nil empty top-level rule slices.
 - [x] Cover nil and non-nil empty selector-list slices independently of nested selector parts.
 - [x] Keep all cases in the existing `TestCloneCSSRulesPreservesNilAndEmptySlices` test in `css_test.go`.
-- [ ] Run the focused clone regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the added top-level collection assertions.
 
-**Status:** TEST COVERAGE COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `32d546ef` extends the existing module test to verify `cloneCSSRules(nil)`, a non-nil empty rule list, a non-nil empty selector list, and a nil selector list. This completes coverage of the collection levels handled by `cloneCSSRules` without introducing another test file or changing production behavior. The user's latest full-suite pass predates this additional test-only commit. CI is excluded.
+**Progress:** Commit `32d546ef` extends the existing module test to verify `cloneCSSRules(nil)`, a non-nil empty rule list, a non-nil empty selector list, and a nil selector list. Commit `279aa14e` aligns the fixture formatting. The user subsequently reports the full local Go test suite passes, validating this test coverage. CI is excluded.
 
 **Acceptance:** The clone helper preserves nil versus empty semantics at the top-level rule and selector-list boundaries as well as nested selector/support slices.
+
+
+## Stage 3631 — Preserve nil versus empty background-image resource snapshots
+
+- [x] Audit background-image snapshot cloning for nil and non-nil empty slice preservation.
+- [x] Preserve nil and non-nil empty per-node image-layer slices in `backgroundImageResourcesSnapshot`.
+- [x] Add a focused regression for nil, empty, populated, and mutation-isolated snapshot slices in the existing `document_test.go`.
+- [ ] Run the focused snapshot regression and full local Go test suite against this exact `main` state.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** The previous `append([]image.Image(nil), decoded...)` snapshot clone converted a non-nil empty layer slice into nil. Commit `8a6f36eb` now allocates and copies only for non-nil source slices, retaining nil/empty distinctions and independent slice storage. Commit `2cd5a582` adds `TestBackgroundImageResourceSnapshotPreservesNilAndEmptySlices` to the existing document resource tests. The latest user-reported full-suite pass predates these Stage 3631 commits and does not validate them. CI is excluded.
+
+**Acceptance:** Background-image resource snapshots preserve nil versus non-nil empty per-node layer slices and isolate mutations to the returned slice without claiming to deep-copy arbitrary `image.Image` implementations.
