@@ -7161,6 +7161,33 @@ func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
 }
 
 
+func TestBrowserEventLoopCloseUnblocksRuntimeWait(t *testing.T) {
+	loop := &browserEventLoop{}
+	result := make(chan error, 1)
+	go func() {
+		result <- loop.waitForRuntimeJobs(context.Background())
+	}()
+
+	loop.close()
+	select {
+	case err := <-result:
+		if err == nil || !strings.Contains(err.Error(), "browser event loop is closed") {
+			t.Fatalf("wait error = %v, want closed event-loop error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("closing the event loop did not unblock the runtime waiter")
+	}
+}
+
+func TestBrowserEventLoopWaitRejectsPendingWakeAfterClose(t *testing.T) {
+	loop := &browserEventLoop{}
+	loop.notifyRuntimeJobs()
+	loop.close()
+	if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "browser event loop is closed") {
+		t.Fatalf("wait error = %v, want closed event-loop error", err)
+	}
+}
+
 func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
 	var loop browserEventLoop
 	ctx, cancel := context.WithCancel(context.Background())
