@@ -8048,6 +8048,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review Stage 3005 coverage: it releases the descendant executor after ancestor cancellation and runs the actual JavaScript executor; add a complementary case where the injected executor deliberately ignores its context and returns success late.
 - [x] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess` beside the existing canceled-ancestor parser-script tests in `page_test.go`; no new test file.
 - [x] Cancel only the ancestor candidate while the descendant executor is blocked, then release it and assert the still-attached descendant commits its candidate Document/Runtime while the ancestor snapshot remains unchanged.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the complete suite passed with the regression included. Ignore all CI results.
+
+**Progress:** 100%. The user confirms the complete local Go test suite passed with this regression included. Validation is complete; all CI results remain excluded.
+
+## Stage 3010 — Preserve committed descendant state after a late parser-executor error (2026-12-25)
+
+- [x] Review late parser-executor outcomes: Stage 3009 covers a late success after ancestor cancellation; add the complementary late-error path to verify a failed candidate cannot disturb the descendant's already committed Document and Runtime.
+- [ ] Add `TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScriptError` beside the canceled-ancestor parser-script regressions in `page_test.go`; no new test file.
+- [ ] Cancel the ancestor candidate while a descendant candidate is blocked in an executor that ignores cancellation, then return a sentinel error and assert the descendant's original Document, URL, parser session, and Runtime remain intact.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 75%. Stage 3008 validation is complete; the complementary cancellation-scope regression is committed and awaits focused plus full-suite validation.
+**Progress:** 25%. Stage 3009 is validated; the complementary late-error rollback regression is being added.
