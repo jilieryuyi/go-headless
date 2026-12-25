@@ -9110,9 +9110,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The regression holds the great-grandchild navigation mutex at its final commit boundary while its ancestor Frame commits a replacement document.
 - [x] Assertions verify the stale great-grandchild candidate fails, the ancestor replacement commits, the main and prior descendant snapshots remain stable, and the removed descendant subtree is detached with parser Runtime state cleared.
 - [x] Reused `page_test.go`; no new test file or production-code change.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the tree containing this regression. Ignore all CI results.
+
+**Progress:** 100%. Deep ancestor-replacement commit-boundary regression and user-reported full-suite verification complete.
+
+## Stage 3106 — Audit great-grandchild commit boundary during direct parent Frame replacement
+
+- [x] Added `TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement` to the existing `page_test.go`.
+- [x] The regression pauses a great-grandchild candidate at its final commit-lock boundary while its direct parent Frame commits a replacement document.
+- [x] Assertions verify the stale candidate fails, the direct parent replacement commits, unrelated ancestor snapshots remain stable, and the detached great-grandchild retains its previous Document/URL snapshot with parser Runtime state cleared.
+- [x] Reused `page_test.go`; no new test file or production-code change.
 - [ ] Await user-reported focused and full-suite test results after this addition. Ignore all CI results.
 
-**Progress:** 75%. Deep ancestor-replacement commit-boundary regression implemented; validation pending.
+**Progress:** 75%. Direct-parent/deep-descendant commit-boundary regression implemented; validation pending.
 ## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
 
 - [ ] Inspect the boundary where a descendant response has completed but candidate parsing/commit is pending while Page.Close starts.
