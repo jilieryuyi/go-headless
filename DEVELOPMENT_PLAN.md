@@ -20422,7 +20422,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify each committed resource snapshot retains exactly its own Document response and the successfully fetched invalid-image response; assert the expected Document path separately for Page and child Frame.
 - [ ] Re-run the focused decode-error regression and `go test ./... -json -timeout=300s` locally against the latest `main` after correcting the fixture's iframe ownership. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported a later full-suite failure because the test navigated away from the Document containing its iframe before looking up the child Frame. The committed Page fixture now retains its own iframe, so the child Frame is reconciled from the Document under test. Fix committed in `985f31c`.
+**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported that a child Frame was still absent. Investigation showed that this implementation does not materialize a Frame for a parser-created empty iframe in this fixture; the prior HTML-only correction was insufficient. The regression now creates and appends the iframe through `Document.CreateElement` and `AppendChild` after the tested Page Document commits, matching established frame-tree test setup. Fix committed in `59e20bd`.
 
 **Acceptance:** A successful image fetch with undecodable bytes is represented as a committed decode error without dropping the fetched response, for both Page and child Frame navigation.
 
@@ -20434,6 +20434,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the non-success image response remains in the resource snapshot alongside the correct Document response.
 - [ ] Run the focused HTTP-status regression and `go test ./... -json -timeout=300s` locally against the latest `main` after correcting the fixture's iframe ownership. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Regression coverage is committed in `bf4a047`; the same fixture correction is committed in `985f31c` so the iframe belongs to the Page Document whose child Frame is subsequently navigated. No local Go test execution is claimed in this GitHub editing session.
+**Status:** IMPLEMENTED; VALIDATION PENDING. Regression coverage is committed in `bf4a047`; the child Frame setup now uses the established `Document.CreateElement`/`AppendChild` path after the Page Document commits. Fix committed in `59e20bd`. No local Go test execution is claimed in this GitHub editing session.
 
 **Acceptance:** A fetched image response with a non-2xx status is retained in the committed Page or child Frame resource snapshot and produces the expected resource error without failing the Document navigation.
