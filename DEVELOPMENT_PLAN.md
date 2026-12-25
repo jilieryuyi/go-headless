@@ -18422,9 +18422,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited `syncChildFramesLocked` and `cancelDetachedFrameNavigations`: tree reconciliation temporarily detaches existing descendants, then cancellation must distinguish nodes reattached into the published tree from truly retired nodes.
 - [x] Extended the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to hold a nested Frame navigation in flight while an unrelated mutation reconciles the ancestor's Frame tree, then verify the retained nested Frame remains attached and its navigation commits.
 - [x] Kept coverage in the existing child-frame lifecycle test in `page_test.go`; no new test file and no production change.
-- [ ] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` after these new assertions. Record the user's actual result; ignore all CI results.
+- [x] Run focused lifecycle regressions and `go test ./... -json -timeout=300s` after these new assertions. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. The in-flight navigation preservation regression is committed; local validation remains pending.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
 
 ---
 
@@ -18433,9 +18433,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited the existing iframe remove/reinsert regression and the Frame accessors: detachment clears tree membership and parent linkage, while the retired Frame intentionally retains its original owner Element and committed snapshots.
 - [x] Extended the existing `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` in `page_test.go` to retain the original Go Frame handle before removal, assert it becomes detached with no parent while retaining its owner Element, then reinsert the same iframe DOM element and assert the new attached Frame is a distinct handle.
 - [x] Kept the regression in the existing iframe/Frame lifecycle test; no new test file and no production behavior change.
-- [ ] Run the focused iframe reinsertion and Frame lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the actual result; ignore all CI results.
+- [x] Run the focused iframe reinsertion and Frame lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the actual result; ignore all CI results.
 
-**Progress:** 80%. The regression and documentation are committed; validation of the latest test changes is pending.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
 
 
 ## Stage 3126 — Preserve nested Frame subtrees during Page-level DOM reconciliation
@@ -18443,18 +18443,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reproduce the reported `TestChildFrameNavigationOwnsAndRetiresParserRuntime` failure: a top-level Document mutation rebuilt only the main Document's direct iframe list, clearing the retained child Frame's descendants and canceling the in-flight grandchild navigation.
 - [x] Change `syncFrameTreeLocked` to reconcile iframe descendants recursively against each retained Frame's own committed Document. Keep the existing Frame handle keyed by its owner iframe node, and let the existing post-reconciliation retirement pass cancel only Frames that remain detached from the published tree.
 - [x] Keep the regression in the existing `page_test.go` child-frame lifecycle test; no additional test file.
-- [ ] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame reconciliation/lifecycle tests, and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+- [x] Run `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame reconciliation/lifecycle tests, and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Production reconciliation now recursively preserves nested browsing contexts and their active navigation sequences across unrelated ancestor mutations. Full local validation is pending.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
 
 
 ## Stage 3127 — Apply recursive Frame reconciliation at the direct DOM mutation boundary
 
 - [x] Trace the repeated failure after Stage 3126: the failing mutation path is `reconcileFrameTreeAfterDOMMutation`, invoked directly by the Document mutation observer before the normal `notifyChangeSync` queue. Stage 3126 updated `syncFrameTreeLocked` but left this independent fast-path implementation unchanged.
 - [x] Update the direct mutation reconciliation path to recursively reconcile each retained Frame against its own committed Document, preserving nested Frame identities and in-flight navigations while still retiring truly removed frames.
-- [ ] Run the focused regression, related Frame detach/reinsert and navigation lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+- [x] Run the focused regression, related Frame detach/reinsert and navigation lifecycle tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. Both reconciliation entry points now use recursive semantics. Validation is pending.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
 
 
 ## Stage 3128 — Eliminate transient detachment during Frame-tree reconciliation
@@ -18462,6 +18462,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Repeated regression confirms recursive traversal alone did not solve the cancellation: both reconciliation entry points still marked every existing Frame detached and cleared all parent/child links before rebuilding. A concurrent navigation could therefore observe a transiently invalid tree and have its per-Frame sequence invalidated.
 - [x] Consolidate both entry points on `reconcileFrameTreeLocked`: construct each active browsing context's new child slice first, preserve retained Frame attachment continuously, and mark/retire only Frames absent from the final reachable tree.
 - [x] Keep the change in `page.go`; no additional test files.
-- [ ] Run the focused regression and related Frame detach/reinsert/navigation tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+- [x] Run the focused regression and related Frame detach/reinsert/navigation tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
-**Progress:** 80%. The structural race is addressed in both reconciliation paths; local validation is pending.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
