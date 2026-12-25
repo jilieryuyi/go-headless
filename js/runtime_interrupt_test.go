@@ -466,6 +466,56 @@ func TestRuntimeInterruptSkipsFinallyAndRemainsReusable(t *testing.T) {
 	}
 }
 
+
+func TestRuntimeInterruptDuringFinallySkipsRemainingHandlers(t *testing.T) {
+	runtime := New()
+	const reason = "interrupt during finally"
+	if err := runtime.Set("requestFinallyInterrupt", func() {
+		runtime.Interrupt(reason)
+	}); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	}
+	for _, name := range []string{"innerFinallyContinued", "outerCatchRan", "outerFinallyRan"} {
+		if err := runtime.Set(name, false); err != nil {
+			t.Fatalf("initialize %s: %v", name, err)
+		}
+	}
+
+	_, err := runtime.RunString(`try {
+		try {
+			// The inner finally is entered normally; interruption occurs inside it.
+		} finally {
+			requestFinallyInterrupt();
+			innerFinallyContinued = true;
+		}
+	} catch (err) {
+		outerCatchRan = true;
+	} finally {
+		outerFinallyRan = true;
+	}`)
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := interrupted.Value(); got != reason {
+		t.Fatalf("interruption value = %#v, want %q", got, reason)
+	}
+	for _, name := range []string{"innerFinallyContinued", "outerCatchRan", "outerFinallyRan"} {
+		if runtime.Get(name).ToBoolean() {
+			t.Fatalf("%s became true after an uncatchable interruption", name)
+		}
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after interruption in finally: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
+
+
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 	runtime := New()
 	const reason = "host callback interruption"
