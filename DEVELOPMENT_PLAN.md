@@ -18965,8 +18965,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Identify abandoned successful fetches: failed main-frame candidates, failed child-frame candidates, stylesheet parse failures before candidate retention, and unconsumed successes in a batch after an earlier error.
 - [x] Preserve committed `Page.Resources()` / `Frame.Resources()`, Document, Runtime, URL, and descendant Frame state by releasing only candidate-owned response readers before commit.
 - [x] Add focused candidate and unclaimed-batch cleanup regressions to the existing `page_pipeline_test.go`; no new test files.
-- [ ] Run the focused regressions and full `go test ./... -json -timeout=300s`; update this stage only from verified outcomes.
+- [x] User reports the focused regressions and full `go test ./... -json -timeout=300s` pass after these changes.
 
-**Progress:** Added candidate cleanup for failed main-frame navigations, child-frame cleanup from the document fetch onward, immediate tracking of fetched stylesheets before parsing, and cleanup of successful batch results not transferred to a candidate. This last audit found a leak case where a stylesheet batch returned one error before later successful slots were consumed. Batch results now have explicit transfer-or-close ownership. Unit regressions cover candidate commit-vs-abandon and unclaimed batch cleanup. Local validation is pending. CI is ignored.
+**Progress:** Added candidate cleanup for failed main-frame navigations, child-frame cleanup from the document fetch onward, immediate tracking of fetched stylesheets before parsing, and cleanup of successful batch results not transferred to a candidate. This last audit found a leak case where a stylesheet batch returned one error before later successful slots were consumed. Batch results now have explicit transfer-or-close ownership. Unit regressions cover candidate commit-vs-abandon and unclaimed batch cleanup. The user reports the full local test suite passes after these changes. CI is ignored.
 
 **Acceptance:** No response body reader leaks when navigation candidate resources are abandoned; rollback never mutates the previously committed resource snapshot; cancellation and failure return paths are covered without weakening existing invariants.
+
+
+## Stage 3166 — Audit Page.Close and in-flight resource loading concurrency
+
+- [ ] Trace Page.Close, navigation cancellation, fetch worker completion, and candidate cleanup for races and double-close.
+- [ ] Verify that late successful fetches after cancellation are closed exactly once and cannot publish into a closed Page.
+- [ ] Verify committed resource snapshots remain readable and stable while Page.Close retires runtimes and frame state.
+- [ ] Add focused concurrency/lifecycle regressions to existing page and pipeline test files.
+- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Acceptance:** Page.Close safely cancels in-flight work; late results are released exactly once; no candidate or callback can mutate committed state after close. CI is ignored.
