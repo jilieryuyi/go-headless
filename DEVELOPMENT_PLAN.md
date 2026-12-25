@@ -22603,13 +22603,13 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3457 — Preserve async FIFO ordering after concurrent enqueue during panic(nil)
 
 - [x] Add a deterministic regression in the existing Runtime ownership/job tests where an async completion blocks, a concurrent producer appends work, and the completion panics with nil.
-- [ ] Verify the original detached async tail is restored ahead of the concurrently enqueued completion.
-- [ ] Verify no queued completion executes before the panic propagates and the concurrent producer finishes.
-- [ ] Verify a subsequent owner-side RunJobs drains both completions in FIFO order.
-- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
+- [x] Verify the original detached async tail is restored ahead of the concurrently enqueued completion.
+- [x] Verify no queued completion executes before the panic propagates and the concurrent producer finishes.
+- [x] Verify a subsequent owner-side RunJobs drains both completions in FIFO order.
+- [x] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 20%. Commit 18123a4 adds `TestRuntimeAsyncPanicNilRestoresDetachedTailBeforeConcurrentEnqueue` to `js/runtime_ownership_test.go`. The test mirrors the existing non-nil async panic/concurrent-enqueue regression, but uses `panic(nil)` and asserts that the detached tail remains ahead of work appended by a concurrent producer. The test has not yet been independently executed. Validation will use the user's local Go test report; no CI result is used.
+**Progress:** 100%. Commit 18123a4 adds `TestRuntimeAsyncPanicNilRestoresDetachedTailBeforeConcurrentEnqueue` to `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. The test mirrors the existing non-nil async panic/concurrent-enqueue regression, but uses `panic(nil)` and asserts that the detached tail remains ahead of work appended by a concurrent producer. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** An async completion that panics with nil propagates the panic, restores the detached tail ahead of concurrently enqueued work, and allows a later owner-side drain to execute both in FIFO order.
