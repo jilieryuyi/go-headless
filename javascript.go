@@ -997,8 +997,16 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	}
 	_, err := s.owner.doForGeneration(execCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		execution.Runtime = runtime
+		executionSucceeded := false
 		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
-			return s.executor.Execute(taskCtx, execution)
+			executeErr := s.executor.Execute(taskCtx, execution)
+			if executeErr != nil {
+				if !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
+				s.eventLoop.reportScriptError(fmt.Errorf("classic script %s: %w", scriptErrorSourceLabel(record), executeErr))
+				return nil
+			}
+			executionSucceeded = true
+			return nil
 		}); err != nil {
 			return nil, fmt.Errorf("%w: enqueue parser script task: %v", errScriptExecutionInfrastructure, err)
 		}
@@ -1007,10 +1015,12 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 		} else if !ran {
 			return nil, fmt.Errorf("%w: parser script task was not scheduled", errScriptExecutionInfrastructure)
 		}
-		if candidate != nil {
-			recorded := execution
-			recorded.Runtime = nil
-			candidate.scripts = append(candidate.scripts, recorded)
+		if candidate != nil && executionSucceeded {
+			if scriptExecutionSucceeded {
+				recorded := execution
+				recorded.Runtime = nil
+				candidate.scripts = append(candidate.scripts, recorded)
+			}
 		}
 		return nil, nil
 	})
@@ -1261,6 +1271,12 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 // headlessJSScriptExecutor adapts the page's existing Goja realm to the engine-neutral
 // ScriptExecutor contract. Replacing the engine no longer changes navigation's
 // script discovery, resource loading, or scheduling code.
+func scriptErrorSourceLabel(record ScriptRecord) string {
+	if record.SourceURL != nil { return record.SourceURL.Redacted() }
+	if record.Order > 0 { return fmt.Sprintf("inline script %d", record.Order) }
+	return "inline script"
+}
+
 type headlessJSScriptExecutor struct{}
 
 func (headlessJSScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
@@ -1456,10 +1472,17 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		_, err := parserSession.owner.doForGeneration(scriptCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 			scriptTaskCompleted := false
+			scriptExecutionSucceeded := false
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				executeErr := executor.Execute(taskCtx, execution)
 				scriptTaskCompleted = true
-				return executeErr
+				if executeErr != nil {
+					if !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
+					eventLoop.reportScriptError(fmt.Errorf("classic script %s: %w", scriptErrorSourceLabel(record), executeErr))
+					return nil
+				}
+				scriptExecutionSucceeded = true
+				return nil
 			}); err != nil {
 				return nil, fmt.Errorf("%w: enqueue script task: %v", errScriptExecutionInfrastructure, err)
 			}
