@@ -19905,3 +19905,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes after the two affected tests were updated to use explicit `runtimeFrames` declarations. The earlier repeated compiler diagnostics are resolved in the verified `main` source. No CI result was used.
 
 **Acceptance:** Both affected tests compile with independent `resourceFrames` and `runtimeFrames` slices, and the full local test suite passes.
+
+---
+
+## Stage 3245 — Verify defensive resource collection snapshots on Page and detached Frames
+
+- [x] Add an integration regression test that commits main-frame and child-frame resources, then mutates the slices returned by `Page.Resources()` and `Frame.Resources()`.
+- [x] Verify slice mutation cannot alter either owner's retained committed resource collection.
+- [x] Close the Page and verify a detached child Frame continues exposing the same committed resource pointer and body bytes through a fresh defensive slice.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `901ee2b`. This adds API-level coverage for the documented contract that resource accessors copy the collection slice while retaining read-only resource pointers, including the detached-Frame lifetime after Page.Close. No local Go test execution was available in this turn.
+
+**Acceptance:** Mutating a returned Page or Frame resource slice cannot mutate internal resource ownership, and Page.Close does not discard the detached child's last committed resource snapshot.
