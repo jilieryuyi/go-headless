@@ -20755,6 +20755,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] For each removal, assert the current WindowProxy closes, the corresponding Frame becomes detached with no parent, and the active parent Frame tree becomes empty.
 - [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit `a3aae66` expands the prior one-cycle wrapper identity check into three additional host-observed lifecycle generations. The user's full-suite pass was reported before this test-only change and is not treated as validation of this commit. No production behavior changed.
+**Task state:** IN_PROGRESS. The regression implementation is committed as `a3aae66`; focused repetition and full local validation remain pending. It expands the prior one-cycle wrapper identity check into three additional host-observed lifecycle generations. The user's full-suite pass was reported before this test-only change and is not treated as validation of this commit. No production behavior changed.
 
 **Acceptance:** Across every repeated detach/reinsert cycle, the iframe DOM node and canonical Element wrapper remain stable, each attached browsing context receives a fresh Frame and WindowProxy generation, and each retired generation is detached and closed before the next generation becomes active.
