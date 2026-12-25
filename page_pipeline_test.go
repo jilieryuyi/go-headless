@@ -7093,7 +7093,6 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 			"/async-4.js": asyncRelease,
 			"/defer.js":   deferRelease,
 		},
-		fetchCompleted: make(chan string, 4),
 		bodies: map[string][]byte{
 			"/async-1.js": largeSource,
 			"/async-2.js": largeSource,
@@ -7103,9 +7102,15 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 		},
 	}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch")
+	asyncExecuted := make(chan string, 4)
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			if execution.Record.SourceURL != nil && strings.HasPrefix(execution.Record.SourceURL.Path, "/async-") {
+				asyncExecuted <- execution.Record.SourceURL.Path
+			}
+			return nil
+		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
 	if err != nil {
@@ -7144,35 +7149,46 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 		executionDone <- executeErr
 	}()
 
-	// Hold the required defer response until every async fetch has reserved its
-	// full source body. This makes the budget revalidation boundary deterministic:
-	// the defer response must see all four async reservations, independent of
-	// scheduler load or wall-clock delays.
+	// Fetch completion is earlier than navigation commit: workers publish
+	// their result only after Fetch returns, and the navigation goroutine must
+	// still apply the completion on its owner thread. Wait for each async script
+	// executor callback so the candidate definitely contains all four async
+	// resources before allowing the required defer response to proceed.
 	completedAsync := make(map[string]bool, 4)
+	deferReleased := false
+	releaseDefer := func() {
+		if !deferReleased {
+			close(deferRelease)
+			deferReleased = true
+		}
+	}
 	deadline := time.NewTimer(5 * time.Second)
 	defer deadline.Stop()
 	for len(completedAsync) < 4 {
 		select {
-		case path := <-fetcher.fetchCompleted:
-			if !strings.HasPrefix(path, "/async-") {
-				close(deferRelease)
-				t.Fatalf("unexpected fetch completed before defer release: %s", path)
-			}
+		case path := <-asyncExecuted:
 			if completedAsync[path] {
-				close(deferRelease)
-				t.Fatalf("async resource fetched more than once: %s", path)
+				releaseDefer()
+				t.Fatalf("async resource executed more than once: %s", path)
 			}
 			completedAsync[path] = true
 		case executeErr := <-executionDone:
-			close(deferRelease)
-			t.Fatalf("script execution returned before all async fetches completed: %v", executeErr)
+			releaseDefer()
+			t.Fatalf("script execution returned before all async scripts executed: %v", executeErr)
 		case <-deadline.C:
-			close(deferRelease)
+			releaseDefer()
 			<-executionDone
-			t.Fatalf("timed out waiting for four async fetches; completed %d", len(completedAsync))
+			t.Fatalf("timed out waiting for four async scripts to execute; completed %d", len(completedAsync))
 		}
 	}
-	close(deferRelease)
+	for _, path := range []string{"/async-1.js", "/async-2.js", "/async-3.js", "/async-4.js"} {
+		if !completedAsync[path] {
+			releaseDefer()
+			<-executionDone
+			t.Fatalf("async script %q did not execute; executed set = %v", path, completedAsync)
+		}
+	}
+	releaseDefer()
 	err = <-executionDone
 	if err == nil || !errors.Is(err, errResourceBudgetExceeded) {
 		t.Fatalf("execution error = %v, want aggregate script source budget rejection", err)
