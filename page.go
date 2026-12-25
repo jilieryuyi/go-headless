@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -19,6 +20,7 @@ import (
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -3721,6 +3723,12 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 		}
 	case *ecdsa.PublicKey:
 		if publicKey != nil {
+			if !isStandardCertificateCurve(publicKey.Curve) {
+				// Curve is an interface and custom implementations may carry
+				// mutable state. Do not retain an unknown implementation.
+				cloned.PublicKey = nil
+				break
+			}
 			keyCopy := *publicKey
 			if publicKey.X != nil {
 				keyCopy.X = new(big.Int).Set(publicKey.X)
@@ -3808,6 +3816,17 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.IssuingCertificateURL = cloneCertificateStrings(certificate.IssuingCertificateURL)
 	cloned.CRLDistributionPoints = cloneCertificateStrings(certificate.CRLDistributionPoints)
 	return &cloned
+}
+
+func isStandardCertificateCurve(curve elliptic.Curve) bool {
+	if curve == nil {
+		return false
+	}
+	curveType := reflect.TypeOf(curve)
+	return curveType == reflect.TypeOf(elliptic.P224()) ||
+		curveType == reflect.TypeOf(elliptic.P256()) ||
+		curveType == reflect.TypeOf(elliptic.P384()) ||
+		curveType == reflect.TypeOf(elliptic.P521())
 }
 
 func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.AttributeTypeAndValue {
