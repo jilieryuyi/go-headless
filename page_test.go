@@ -10507,6 +10507,39 @@ func TestPageEvalStorageMethodsUseDOMStringConversion(t *testing.T) {
 	if value != true { t.Fatalf("Storage DOMString conversion result = %#v, want true", value) }
 }
 
+// Stage 823d: EventTarget listener names use Web IDL DOMString conversion.
+func TestPageEvalEventTargetUsesDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const target = document.getElementById("target");
+		const type = { toString() { return "custom"; } };
+		let calls = 0;
+		const listener = () => calls++;
+		target.addEventListener(type, listener);
+		target.dispatchEvent(new Event("custom"));
+		target.removeEventListener({ toString() { return "custom"; } }, listener);
+		target.dispatchEvent(new Event("custom"));
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		return calls === 1 && expectTypeError(() => target.addEventListener(Symbol("custom"), listener)) &&
+			expectTypeError(() => target.removeEventListener(Symbol("custom"), listener));
+	})()`)
+	if err != nil { t.Fatalf("Eval EventTarget DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("EventTarget DOMString conversion result = %#v, want true", value) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
