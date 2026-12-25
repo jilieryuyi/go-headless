@@ -1159,33 +1159,76 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	page.navigation.mu.Unlock()
 	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
-		if embeddedStyleErr != nil || node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) { return }
-		if doc.hasParsedStylesheet(node) { return }
-		var sourceBuilder strings.Builder
-		for child := node.FirstChild; child != nil; child = child.NextSibling { if child.Type == xhtml.TextNode { sourceBuilder.WriteString(child.Data) } }
-		source := sourceBuilder.String()
-		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight) { doc.setParsedStylesheet(node, nil, nil); return }
-		if err := navigationCtx.Err(); err != nil { embeddedStyleErr = frameNavigationCancellationError(err); return }
-		model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalURL)
-		if parseErr != nil {
-			if navigationCtx.Err() != nil { embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err()) } else { embeddedStyleErr = fmt.Errorf("goheadless: parse child frame embedded stylesheet: %w", parseErr) }
+		if embeddedStyleErr != nil || node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) {
 			return
 		}
-		if err := navigationCtx.Err(); err != nil { embeddedStyleErr = frameNavigationCancellationError(err); return }
-		if model == nil { embeddedStyleErr = errors.New("goheadless: parse child frame embedded stylesheet: processor returned an empty model"); return }
+		if doc.hasParsedStylesheet(node) {
+			return
+		}
+		var sourceBuilder strings.Builder
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode {
+				sourceBuilder.WriteString(child.Data)
+			}
+		}
+		source := sourceBuilder.String()
+		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight) {
+			doc.setParsedStylesheet(node, nil, nil)
+			return
+		}
+		if err := navigationCtx.Err(); err != nil {
+			embeddedStyleErr = frameNavigationCancellationError(err)
+			return
+		}
+		model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalURL)
+		if parseErr != nil {
+			if navigationCtx.Err() != nil {
+				embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
+			} else {
+				embeddedStyleErr = fmt.Errorf("goheadless: parse child frame embedded stylesheet: %w", parseErr)
+			}
+			return
+		}
+		if err := navigationCtx.Err(); err != nil {
+			embeddedStyleErr = frameNavigationCancellationError(err)
+			return
+		}
+		if model == nil {
+			embeddedStyleErr = errors.New("goheadless: parse child frame embedded stylesheet: processor returned an empty model")
+			return
+		}
 		rootKey := stylesheetURLKey(finalURL)
-		importCandidate := &navigationCandidate{budget: budget, observerFrame: f, observerSequence: sequence}
-		expandedSource, importErr := page.expandStylesheetImports(navigationCtx, source, finalURL, pageNavigationSequence, budget, processor, importCandidate, map[string]struct{}{rootKey: {}}, inlineImportCache, inlineImportSegmentsCache, 0, new(int))
+		importCandidate := &navigationCandidate{
+			budget: budget, observerFrame: f, observerSequence: sequence,
+		}
+		expandedSource, importErr := page.expandStylesheetImports(
+			navigationCtx, source, finalURL, pageNavigationSequence, budget, processor,
+			importCandidate, map[string]struct{}{rootKey: {}}, inlineImportCache,
+			inlineImportSegmentsCache, 0, new(int),
+		)
 		childResources = append(childResources, importCandidate.loadedResources...)
-		if importErr != nil { embeddedStyleErr = importErr; return }
+		if importErr != nil {
+			embeddedStyleErr = importErr
+			return
+		}
 		if expandedSource != source {
 			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalURL)
 			if parseErr != nil {
-				if navigationCtx.Err() != nil { embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err()) } else { embeddedStyleErr = fmt.Errorf("goheadless: parse expanded child frame embedded stylesheet: %w", parseErr) }
+				if navigationCtx.Err() != nil {
+					embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
+				} else {
+					embeddedStyleErr = fmt.Errorf("goheadless: parse expanded child frame embedded stylesheet: %w", parseErr)
+				}
 				return
 			}
-			if err := navigationCtx.Err(); err != nil { embeddedStyleErr = frameNavigationCancellationError(err); return }
-			if model == nil { embeddedStyleErr = errors.New("goheadless: parse expanded child frame embedded stylesheet: processor returned an empty model"); return }
+			if err := navigationCtx.Err(); err != nil {
+				embeddedStyleErr = frameNavigationCancellationError(err)
+				return
+			}
+			if model == nil {
+				embeddedStyleErr = errors.New("goheadless: parse expanded child frame embedded stylesheet: processor returned an empty model")
+				return
+			}
 		}
 		model.Href = cloneURL(finalURL)
 		model.Order = styleOrder
@@ -1195,7 +1238,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		styleOrder++
 		doc.setParsedStylesheet(node, model.rules, finalURL)
 	})
-	if embeddedStyleErr != nil { return embeddedStyleErr }
+	if embeddedStyleErr != nil {
+		return embeddedStyleErr
+	}
 	// Images are discovered only after child stylesheets and their imports
 	// have populated the child Document's CSS cascade.
 	imageRequests := make([]ResourceRequest, 0)
