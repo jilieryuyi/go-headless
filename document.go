@@ -1247,13 +1247,31 @@ func (e *Element) notifyChange() {
 	if e == nil || e.document == nil || e.node == nil || e.document.root == nil {
 		return
 	}
-	// Mutations to detached nodes do not change the Document tree. Once the
-	// node is connected, mutations anywhere in its subtree are observable.
 	for node := e.node; node != nil; node = node.Parent {
 		if node == e.document.root {
+			e.document.invalidateStylesheetForMutation(e.node)
 			e.document.notifyChange()
 			return
 		}
+	}
+}
+
+func (d *Document) invalidateStylesheetForMutation(node *xhtml.Node) {
+	if d == nil {
+		return
+	}
+	for current := node; current != nil; current = current.Parent {
+		if current.Type != xhtml.ElementNode || (current.Data != "style" && current.Data != "link") {
+			continue
+		}
+		d.resourceMu.Lock()
+		delete(d.parsedStyleSheets, current)
+		if current.Data == "link" {
+			delete(d.externalStyleSheets, current)
+			delete(d.stylesheetBaseURLs, current)
+		}
+		d.resourceMu.Unlock()
+		return
 	}
 }
 
