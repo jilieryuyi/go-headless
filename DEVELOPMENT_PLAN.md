@@ -19204,8 +19204,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reuse nil-preserving byte and OID clone helpers for byte slices, IP values, OIDs, ASN.1 bit strings, and raw values.
 - [x] Preserve nil versus non-nil empty buffers in both value and pointer forms of ASN.1 raw values.
 - [x] Add `TestCloneNameAttributesPreservesEmptyBuffers` to the existing `page_pipeline_test.go`.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). The name-attribute clone previously used append-to-nil expressions for OIDs and byte-backed ASN.1 values, which normalized non-nil empty buffers to nil. It now delegates to `cloneCertificateOID` and `cloneCertificateBytes` for attribute types, byte slices, IPs, OIDs, bit-string bytes, and both raw-value forms. The regression covers nil and empty distinctions across those representations. Changes: `40f6cac`, `9256d18`, `9355da2`. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). The name-attribute clone delegates to `cloneCertificateOID` and `cloneCertificateBytes` for attribute types, byte slices, IPs, OIDs, bit-string bytes, and both raw-value forms. `TestCloneNameAttributesPreservesEmptyBuffers` covers nil and empty distinctions across those representations. Production, regression, and plan changes: `40f6cac`, `9256d18`, `9355da2`, `cc4e26a`. The user confirms successful full local validation.
 
 **Acceptance:** Supported mutable distinguished-name attribute values are detached and retain their original nil-versus-empty buffer state, including ASN.1 RawValue value and pointer representations.
+
+
+## Stage 3186 — Preserve empty IP address and network-range buffers
+
+- [x] Audit IP SAN, permitted/excluded IP range address, and mask cloning for append-to-nil normalization.
+- [x] Reuse the nil-preserving byte clone helper for IP and mask buffers.
+- [x] Add `TestCloneCertificateSnapshotPreservesEmptyIPBuffers` beside existing IP snapshot regressions.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (80%). IP SAN and IP range clones previously used append-to-nil expressions, collapsing non-nil empty `net.IP` and `net.IPMask` buffers to nil. They now use `cloneCertificateBytes`, retaining nil/empty distinctions and detaching populated buffers. The regression covers empty and nil SAN entries, empty and nil range IP/mask buffers, and mutation isolation. Changes: `c6c3417`, `5abfa63`. Local validation pending; CI ignored.
+
+**Acceptance:** Certificate IP SANs and permitted/excluded IP network ranges preserve nil-versus-empty semantics for every address and mask buffer and remain detached from source storage.
