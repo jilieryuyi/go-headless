@@ -8298,6 +8298,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit both sequential and concurrent `fetchResourceBatch` completion paths and identify that a fetcher which returns a late success after cancellation could leave a response visible to callers.
 - [x] Normalize every result slot to the context cancellation error when cancellation has occurred by batch completion; clear any late response in both execution paths.
 - [x] Add `TestFetchResourceBatchDiscardsLateResponsesAfterCancellation` beside the existing resource-batch tests, covering both the single-request sequential path and multi-request concurrent path with a cancellation-ignoring fetcher.
+- [x] Update the earlier mixed-completion cancellation regression to assert the same batch-wide discard contract: even a response fetched before cancellation is not exposed when the batch completes canceled; retain its budget-accounting assertion.
 - [x] Keep the regression in `page_pipeline_test.go`; no new test file.
 - [ ] Run the focused late-response regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
@@ -8312,3 +8313,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused loader and batch cancellation tests repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 85%. The final-EOF cancellation guard and deterministic regression are committed; local validation is pending.
+
+### Stage 3033 follow-up — Reconcile legacy mixed-completion expectation (2026-12-25)
+
+- [x] Investigate the reported failure in `TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending`.
+- [x] Confirm the assertion conflicted with Stage 3033's deliberate batch-wide cancellation contract, which clears every response when cancellation is observed at batch completion.
+- [x] Rename the regression to `TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending` and assert that every slot is canceled with no exposed response, while preserving the assertion that already-reserved bytes remain accounted.
+- [x] Keep the test in `page_pipeline_test.go`; no additional test file.
+- [ ] Re-run the focused cancellation tests and the full Go test suite locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 90%. The stale expectation is aligned with the established cancellation contract; runtime validation remains pending.
