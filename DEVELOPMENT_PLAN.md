@@ -19677,9 +19677,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the redirect snapshot audit from a single request/response back-reference to a multi-request, multi-response cycle.
 - [x] Add a regression test in the existing `page_pipeline_test.go` that clones a ResourceResponse whose Request and redirect chain eventually point back to the root response.
 - [x] Verify all request/response nodes are detached, graph identity is preserved, the root response body uses the ResourceResponse-owned reader, and metadata mutation cannot escape to source nodes.
-- [x] Fix nested response-associated Requests so a successful GetBody replay detaches their consumable Body without consuming the source; retain shallow sharing when replay is unavailable.
-- [ ] Run focused redirect graph tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [ ] Fix nested response-associated Requests so a successful GetBody replay detaches their consumable Body without consuming the source; retain shallow sharing when replay is unavailable.
+- [ ] Re-run the failing nested request Body regression, focused redirect graph tests, and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** IN_PROGRESS (90%). Regression coverage exercises multi-node cyclic redirect graphs, and nested response-associated request bodies are now replayed when possible; validation remains.
+**Status:** IN_PROGRESS (90%). A reported test failure showed the first replay attempt did not satisfy the nested request Body ownership assertion; replay is now isolated into an explicit helper at the response-graph clone boundary. Validation remains.
 
 **Acceptance:** Multi-node redirect graphs clone without recursion, preserve all internal back-references, isolate mutable metadata, replay nested request bodies when possible without consuming source streams, and retain ResourceResponse body ownership.
