@@ -23665,10 +23665,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the detached handled-notification batch is delivered in FIFO order and fully consumed.
 - [x] Reuse the post-dispatch Context check introduced in Stage 3522; no duplicate production logic is needed.
 - [ ] Run `TestBrowserEventLoopHandledRejectionDispatchCancellationIsReturned` repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass on the Stage 3523 revision.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 75%. Commit `cb8a102` adds the focused regression to `javascript_test.go`. It verifies that cancellation from the first `rejectionhandled` callback is returned by the enclosing checkpoint after the synchronous handled-event FIFO batch completes. The user reports the full Go suite passes on the Stage 3523 revision. The focused repeated-run test remains outstanding. Stage 3524 extends the cancellation coverage to the fallback rejection reporter. CI results are excluded.
+
+**Acceptance:** Cancellation from a `rejectionhandled` dispatch callback must be returned as `context.Canceled` after the batch is consumed in FIFO order. The focused repeated-run tests and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3524 — Propagate cancellation triggered by the fallback rejection reporter
+
+- [x] Add a regression to the existing `javascript_test.go` for cancellation from `reportUnhandledPromiseRejection` during a microtask checkpoint.
+- [x] Verify fallback reporting drains the detached unhandled-rejection batch in FIFO order.
+- [x] Reuse the post-flush Context check introduced in Stage 3522; no duplicate production logic is needed.
+- [ ] Run `TestBrowserEventLoopFallbackRejectionReporterCancellationIsReturned` repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Commit `cb8a102` adds the focused regression to `javascript_test.go`. It verifies that cancellation from the first `rejectionhandled` callback is returned by the enclosing checkpoint after the synchronous handled-event FIFO batch completes. Validation remains outstanding. CI results are excluded.
+**Progress:** 50%. Commit `a0946ed` adds a focused regression in `javascript_test.go`. It verifies that cancellation from the fallback reporter is returned as `context.Canceled` after the synchronous FIFO fallback batch completes. Validation remains outstanding. CI results are excluded.
 
-**Acceptance:** Cancellation from a `rejectionhandled` dispatch callback must be returned as `context.Canceled` after the batch is consumed in FIFO order. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** If the fallback unhandled-rejection reporter cancels the active context, the checkpoint must finish draining the synchronous FIFO batch and return `context.Canceled`, never nil. The focused repeated-run test and full Go suite must pass. CI results are excluded.
