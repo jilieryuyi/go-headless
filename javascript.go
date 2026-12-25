@@ -1991,8 +1991,21 @@ func fetchScriptResourceWithRequest(
 	resourceRequest.Header = resourceRequest.Header.Clone()
 	if resourceRequest.Header == nil { resourceRequest.Header = make(http.Header) }
 	if resourceRequest.Header.Get("Accept") == "" { resourceRequest.Header.Set("Accept", "*/*") }
+	// ResourceFetcher implementations are caller-supplied and may not
+	// reliably short-circuit an already-canceled context. Do not start a
+	// request after cancellation, and let cancellation win over a late
+	// transport error or successful response.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	resource, err := fetcher.Fetch(ctx, resourceRequest, maxBytes, budget)
 	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if resource == nil {
