@@ -8250,6 +8250,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Recheck `ctx.Err()` immediately after capability negotiation and before allocating the job queue or launching worker goroutines.
 - [x] Add `TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck` using the existing gated concurrent-fetcher helper; assert cancellation is returned and no request or worker activity begins.
 - [x] Keep the regression with the existing async script fetch tests in `page_pipeline_test.go`, avoiding a new test file.
-- [ ] Run the focused cancellation-during-capability-check regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused cancellation-during-capability-check regression repeatedly on the exact updated `main` SHA; focused repetition has not been separately reported. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 80%. The post-negotiation cancellation guard and deterministic regression are committed; local validation is pending.
+**Progress:** 90%. The post-negotiation cancellation guard and deterministic regression are committed, and the user confirms the complete local Go test suite passes. Focused repeated validation remains unconfirmed.
