@@ -35336,7 +35336,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	var releaseDiscardOnce sync.Once
 	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
 	defer unblockDiscard()
-	discarded := make(chan string, 2)
+	type discardResult struct {\n\t\tkind string\n\t\terr error\n\t}\n\tdiscarded := make(chan discardResult, 2)
 	for _, item := range []struct {
 		kind       string
 		panicAfter bool
@@ -35349,8 +35349,8 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 			generation: generation,
 			kind:       item.kind,
 			apply:      func(*headlessjs.Runtime, any, error) {},
-			discard: func(error) {
-				discarded <- item.kind
+			discard: func(discardErr error) {
+				discarded <- discardResult{kind: item.kind, err: discardErr}
 				if item.panicAfter {
 					close(discardStarted)
 					<-releaseDiscard
@@ -35405,6 +35405,9 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	case <-time.After(time.Second):
 		t.Fatal("concurrent Close callers did not publish the stop signal")
 	}
+	if closeErr := owner.closedError(); !strings.Contains(closeErr.Error(), name) {
+		t.Fatalf("closed error does not retain explicit Close caller: %v", closeErr)
+	}
 
 	unblockCleanup()
 	select {
@@ -35421,16 +35424,22 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	unblockDiscard()
 	select {
 	case got := <-discarded:
-		if got != "first" {
-			t.Fatalf("first discard kind = %q, want first", got)
+		if got.kind != "first" {
+			t.Fatalf("first discard kind = %q, want first", got.kind)
+		}
+		if !errors.Is(got.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("first discard error = %v, want Runtime owner closed", got.err)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("first discard callback did not complete")
 	}
 	select {
 	case got := <-discarded:
-		if got != "second" {
-			t.Fatalf("second discard kind = %q, want second after first panic")
+		if got.kind != "second" {
+			t.Fatalf("second discard kind = %q, want second after first panic", got.kind)
+		}
+		if !errors.Is(got.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("second discard error = %v, want Runtime owner closed", got.err)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("second discard callback was skipped after first discard panic")
