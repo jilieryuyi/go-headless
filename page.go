@@ -1424,13 +1424,24 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 	collect(root)
 
 	retained := make(map[*Frame]struct{}, len(existing))
+	childrenByParent := make(map[*Frame][]*Frame)
+	visited := make(map[*Frame]struct{})
 	var reconcile func(*Frame, *Document)
 	reconcile = func(frame *Frame, frameDocument *Document) {
 		if frame == nil || frameDocument == nil {
 			return
 		}
-		children := make([]*Frame, 0)
+		if _, ok := visited[frame]; ok {
+			return
+		}
+		visited[frame] = struct{}{}
+
+		// An iframe element nested inside another iframe element in this
+		// Document belongs to that iframe's Frame, not to the Document's
+		// root Frame. Keep those DOM-owned descendants while also walking
+		// each Frame's separately committed Document below.
 		created := make(map[*xhtml.Node]*Frame)
+		var documentFrames []*Frame
 		for _, element := range frameDocument.GetElementsByTagName("iframe") {
 			parent := frame
 			for ancestor := element.ParentElement(); ancestor != nil; ancestor = ancestor.ParentElement() {
@@ -1454,13 +1465,36 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 			child.ownerElement = element
 			child.detached = false
 			retained[child] = struct{}{}
-			children = append(children, child)
+			childrenByParent[parent] = append(childrenByParent[parent], child)
 			created[element.node] = child
+			documentFrames = append(documentFrames, child)
+		}
+		for _, child := range documentFrames {
 			reconcile(child, child.document)
 		}
-		frame.children = children
 	}
 	reconcile(root, rootDocument)
+
+	// Publish complete child slices only after every active browsing context
+	// has contributed its iframe elements. This prevents a child's own
+	// Document walk from erasing nested iframe ownership discovered in its
+	// ancestor Document.
+	var publish func(*Frame)
+	published := make(map[*Frame]struct{})
+	publish = func(frame *Frame) {
+		if frame == nil {
+			return
+		}
+		if _, ok := published[frame]; ok {
+			return
+		}
+		published[frame] = struct{}{}
+		frame.children = childrenByParent[frame]
+		for _, child := range frame.children {
+			publish(child)
+		}
+	}
+	publish(root)
 
 	var retired []*Frame
 	for _, frame := range existing {
