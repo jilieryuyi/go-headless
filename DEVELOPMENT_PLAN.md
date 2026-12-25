@@ -21988,9 +21988,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Race eight async-job producers against four notifier replacement workers.
 - [x] Verify all workers complete within a bounded timeout without deadlock.
 - [x] Drain the Runtime queue and verify every enqueued job executes exactly once.
+- [x] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`; the user reports all tests passed on the revision containing this regression.
+
+**Progress:** 100%. Commit `7d62daa` adds concurrent notifier replacement/enqueue coverage. The user reports that the full local test suite passes after this regression was committed. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** Concurrent notifier replacement and async enqueue complete without deadlock; every queued job executes exactly once when the owner drains the queue. The user-reported full local Go test suite passes.
+
+## Stage 3407 — Drain Runtime async jobs while producers continue enqueueing
+
+- [x] Add `TestRuntimeAsyncJobsConcurrentDrainAndEnqueue` to `js/runtime_ownership_test.go`.
+- [x] Run the owner-side `RunJobs()` drain loop while eight host goroutines enqueue 4,000 async completions.
+- [x] Bound the drain operation with a five-second timeout.
+- [x] Verify all 4,000 completions execute exactly once after producers finish.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
 
-**Progress:** 75%. Commit `7d62daa` adds concurrent notifier replacement/enqueue coverage. The test asserts that notifier churn cannot lose queued async jobs and that producers and notifier setters can make progress concurrently. Local verification is pending.
+**Progress:** 75%. Commits `734da4d` and `4a23d8f` add the concurrent drain/enqueue regression and keep its producer-completion waiter singular rather than spawning waiters on each drain iteration. Local verification is pending.
 
-**Acceptance:** Concurrent notifier replacement and async enqueue complete without deadlock; every queued job executes exactly once when the owner drains the queue. Focused and full local Go test suites pass.
+**Acceptance:** Concurrent async enqueue and owner-side draining complete without deadlock or lost/duplicated jobs. Focused and full local Go test suites pass.
 
