@@ -176,3 +176,26 @@ func TestGetSourceFilename(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPositionTranslatesSourceMapLines(t *testing.T) {
+	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AAAA;AAAEK"}`)
+	sourceMap, err := sourcemap.Parse("", mappingJSON)
+	if err != nil {
+		t.Fatalf("parse source map: %v", err)
+	}
+
+	file := NewFile("generated.js", "a\nb", 0)
+	file.SetSourceMap(sourceMap)
+
+	position := file.Position(2)
+	if position.Filename != "original.js" {
+		t.Errorf("Position(2).Filename = %q, want %q", position.Filename, "original.js")
+	}
+	if position.Line != 2 {
+		t.Errorf("Position(2).Line = %d, want 2", position.Line)
+	}
+	if position.Column != 6 {
+		t.Errorf("Position(2).Column = %d, want 6", position.Column)
+	}
+}
