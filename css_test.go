@@ -133,6 +133,7 @@ func TestCSSSupportsBooleanConditions(t *testing.T) {
 		{name: "or true", condition: "(unknown-property: value) or (display: grid)", want: true},
 		{name: "or false", condition: "(unknown-property: value) or (another-unknown: value)", want: false},
 		{name: "and precedence over or", condition: "(unknown-property: value) and (display: grid) or (overflow: clip)", want: true},
+		{name: "not precedence over and", condition: "not (unknown-property: value) and (another-unknown: value)", want: false},
 		{name: "grouped precedence", condition: "((unknown-property: value) or (display: grid)) and (overflow: clip)", want: true},
 		{name: "not group", condition: "not ((unknown-property: value) or (another-unknown: value))", want: true},
 		{name: "not supported", condition: "not (display: grid)", want: false},
