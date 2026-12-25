@@ -2836,7 +2836,7 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 				loop.close()
 				t.Fatalf("iteration %d: waiter did not initialize wake channel", i)
 			}
-			timepkg.Sleep(time.Millisecond)
+			timepkg.Sleep(timepkg.Millisecond)
 		}
 
 		start := make(chan struct{})
