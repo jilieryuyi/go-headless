@@ -20543,9 +20543,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3293 — Verify caller-owned resource snapshot slice isolation
 
-- [ ] Extend detached child Frame coverage to mutate the caller-owned slice returned by `Resources()` and verify this does not alter the Frame's committed resource snapshot.
-- [ ] Verify a subsequent `Resources()` call returns the original response pointers in the original order, while a separate caller snapshot can be independently reordered or cleared.
-- [ ] Cover both the retired Frame and its replacement browsing context, without mutating the underlying `ResourceResponse` objects.
+- [x] Extend detached child Frame coverage to mutate the caller-owned slice returned by `Resources()` and verify this does not alter the Frame's committed resource snapshot.
+- [x] Verify a subsequent `Resources()` call returns the original response pointers in the original order, while a separate caller snapshot can be independently reordered or cleared.
+- [x] Cover both the retired Frame and its replacement browsing context, without mutating the underlying `ResourceResponse` objects.
 - [ ] Run the focused detached-Frame regression and `go test ./... -json -timeout=300s` locally against the resulting commit. Ignore CI.
 
-**Status:** PLANNED. Test-only coverage of slice ownership; preserve response pointer identity and avoid mutating response contents.
+**Status:** IMPLEMENTED; VALIDATION PENDING. The regression mutates two independently returned slices and confirms subsequent snapshots retain their original length, order, and response identities. Test-only change; no production behavior was modified.
