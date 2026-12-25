@@ -32500,7 +32500,38 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	if len(beforeDetachResources) == 0 || beforeDetachResources[0] == nil {
 		t.Fatalf("child resources before detach = %v, want committed resources", beforeDetachResources)
 	}
-	committedResource := beforeDetachResources[0]
+	committedResources := append([]*ResourceResponse(nil), beforeDetachResources...)
+	if len(committedResources) != 2 || committedResources[0] == nil || committedResources[1] == nil {
+		t.Fatalf("child resources before detach = %v, want document and stylesheet responses", committedResources)
+	}
+	for index, resource := range committedResources {
+		if resource.Request.URL == nil {
+			t.Fatalf("committed resource %d has no request URL: %#v", index, resource)
+		}
+	}
+	if committedResources[0].Request.URL.Path != "/child" || committedResources[1].Request.URL.Path != "/child.css" {
+		t.Fatalf("committed resource order = [%v %v], want document then stylesheet", committedResources[0].Request.URL, committedResources[1].Request.URL)
+	}
+	assertRetiredResources := func(stage string) {
+		got := child.Resources()
+		if len(got) != len(committedResources) {
+			t.Fatalf("%s retired resources = %v, want %d entries", stage, got, len(committedResources))
+		}
+		for index := range committedResources {
+			if got[index] != committedResources[index] {
+				t.Fatalf("%s retired resource %d identity/order changed: got %p, want %p", stage, index, got[index], committedResources[index])
+			}
+		}
+	}
+	assertIndependentResources := func(stage string) {
+		for _, resource := range newChild.Resources() {
+			for index, retired := range committedResources {
+				if resource == retired {
+					t.Fatalf("%s replacement resource aliases retired resource %d", stage, index)
+				}
+			}
+		}
+	}
 	candidateResult := make(chan error, 1)
 	go func() { candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
 	select {
@@ -32531,12 +32562,14 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			t.Fatalf("child resource errors after detach changed: %v", afterDetach)
 		}
 	}
-	afterDetachResources := child.Resources()
-	if len(afterDetachResources) == 0 || afterDetachResources[0] != committedResource {
-		t.Fatalf("child resources after detach = %v, want retained committed resource %p", afterDetachResources, committedResource)
-	}
-	if len(beforeDetachResources) == 0 || beforeDetachResources[0] != committedResource {
+	assertRetiredResources("after detach")
+	if len(beforeDetachResources) != len(committedResources) {
 		t.Fatalf("caller-held pre-detach resource snapshot changed: %v", beforeDetachResources)
+	}
+	for index := range committedResources {
+		if beforeDetachResources[index] != committedResources[index] {
+			t.Fatalf("caller-held pre-detach resource snapshot changed at index %d", index)
+		}
 	}
 	if len(beforeDetach) != len(committedErrors) {
 		t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
@@ -32573,9 +32606,7 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			}
 		}
 	}
-	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
-		t.Fatalf("retired Frame resources changed after reinsertion: %v", got)
-	}
+	assertRetiredResources("after iframe reinsertion")
 
 	if err := newChild.Navigate(context.Background(), server.URL+"/child-clean"); err != nil {
 		t.Fatalf("navigate reinserted Frame: %v", err)
@@ -32592,9 +32623,8 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 			}
 		}
 	}
-	if got := child.Resources(); len(got) == 0 || got[0] != committedResource {
-		t.Fatalf("new Frame navigation changed retired Frame resources: %v", got)
-	}
+	assertRetiredResources("after replacement Frame navigation")
+	assertIndependentResources("after replacement Frame navigation")
 }
 
 
