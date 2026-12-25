@@ -21130,8 +21130,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Guard the Promise rejection tracker against callbacks received after the browser event loop has closed.
 - [x] Add a regression that replays both reject and handle notifications for a retained Promise after close.
 - [x] Assert late notifications do not recreate queues, maps, diagnostics, or dropped-event counts.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s` locally. The user reports the complete suite passed after the Stage 3335 production and regression commits; focused repetition (`-count=20`) remains pending. Ignore CI.
 
-**Task state:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Commits `97e02b8` and `f72964a` make `trackPromiseRejection` a no-op after EventLoop close and verify both rejection-tracker transitions cannot repopulate cleared state. The regression reuses `page_pipeline_test.go`; no new test file was added. Stage 3334's full-suite validation is recorded separately from this new change.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commits `97e02b8` and `f72964a` make `trackPromiseRejection` a no-op after EventLoop close and verify both rejection-tracker transitions cannot repopulate cleared state. The regression reuses `page_pipeline_test.go`; no new test file was added. The user confirms `go test ./... -json -timeout=300s` passes on the updated `main`.
 
 **Acceptance:** Promise rejection tracker callbacks arriving after Runtime retirement must not retain Promise references, recreate lifecycle records, or mutate dropped-event accounting.
+
+
+## Stage 3336 — Stop handled-rejection dispatch after EventLoop shutdown
+
+- [ ] Add a regression to the existing JavaScript/event-loop test module that queues multiple `rejectionhandled` notifications, closes the owning EventLoop from the first dispatch callback, and verifies later notifications are not dispatched.
+- [ ] Assert shutdown leaves pending handled/unhandled queues and retained Promise lifecycle maps cleared, including when the active dispatch callback closes the loop reentrantly.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Progress:** 0%. Inspection of `browserEventLoop.flushPromiseRejections` shows the handled-notification loop checks `closed` before each dispatch, matching the existing unhandled-notification shutdown guard. The missing acceptance coverage is the reentrant close boundary while draining the handled queue. Reuse `javascript_test.go`; do not add a separate test file.
+
+**Acceptance:** If a `rejectionhandled` callback closes its EventLoop, the current flush must stop before dispatching any remaining handled notifications, and shutdown must not retain pending Promise lifecycle state.
