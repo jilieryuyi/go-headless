@@ -1265,12 +1265,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3655 — Text track resource semantics
 
-- [ ] Decide whether text tracks need a distinct resource kind without breaking existing public enum values or downstream switches.
-- [ ] Document the current boundary between fetching a track resource and parsing WebVTT.
-- [ ] Add focused coverage for track resource classification, fetch retention, and malformed track responses.
-- [ ] Preserve direct HTML media ownership and namespace filtering.
+- [x] Add a distinct text-track resource kind without renumbering existing public resource kinds.
+- [x] Keep track discovery restricted to direct HTML audio/video ownership.
+- [x] Add focused coverage for resource-kind stability, string classification, and HTML/SVG discovery boundaries.
+- [ ] Add fetch-retention and malformed-response integration coverage.
 - [ ] Run focused track tests and `go test ./... -json -timeout=300s` against the updated main head.
 
-**Status:** PLANNED
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
 
-**Scope:** Do not claim WebVTT parsing or cue-timing support unless implemented and tested.
+**Progress:** Appended `ResourceKindTextTrack` after the existing enum values, preserving `ResourceKindMedia` and all earlier numeric values. HTML `track[src]` now uses the distinct `text-track` kind while remaining a normal fetched resource. Tests verify enum stability and that SVG track-like nodes remain excluded. This is classification only: no WebVTT parsing, cue timing, or playback behavior is claimed. Commits `fc7d4372` and `1c374bd4` contain the change and focused tests. The user-reported full-suite pass validates the previous Stage 3653 head, not these new changes. CI is excluded.
