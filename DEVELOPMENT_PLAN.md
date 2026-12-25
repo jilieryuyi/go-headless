@@ -19028,8 +19028,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit exported resource snapshot APIs and comments; confirm Page/Frame resource accessors return defensive slices while documenting shared read-only response pointers.
 - [x] Review clone/accessor boundaries for URLs, headers, trailers, request metadata, body readers, and TLS connection/certificate metadata.
 - [x] Add `TestCloneResourceResponseDetachesTLSMetadata` to verify TLS byte slices, peer certificates, verified-chain certificates, and nested certificate fields are detached.
-- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+- [x] The user subsequently reports repeated successful local runs of `go test ./... -json -timeout=300s` after the resource snapshot lifecycle and TLS test changes.
 
-**Progress:** Existing clone boundaries already detached the reviewed HTTP metadata; added explicit TLS metadata isolation coverage for nested certificate and connection-state data. Local validation is pending. CI is ignored.
+**Progress:** 100%. Exported resource accessors document shallow collection snapshots and immutable-by-convention resource values; `OpenBody()` provides independent readers; fetcher response metadata and TLS certificates are detached at the fetch boundary. The user reports the full local suite passing. CI is ignored.
 
-**Acceptance:** Exported resource APIs state and uphold consistent ownership and mutability contracts; retained snapshots cannot be mutated through accidental aliases at documented copy boundaries. CI is ignored.
+**Acceptance:** Exported resource APIs state and uphold consistent ownership and mutability contracts; retained snapshots cannot be mutated through accidental aliases at documented copy boundaries.
+
+## Stage 3171 — Exercise synthetic X.509 certificate snapshot deep-copy boundaries
+
+- [x] Extend the existing `page_pipeline_test.go` TLS snapshot coverage without creating a new test file.
+- [x] Verify TLS scalar negotiation metadata survives snapshotting.
+- [x] Mutate synthetic certificate Subject organization, IP address bytes, URI values, permitted DNS domains, OCSP URLs, and CRL distribution URLs after cloning; assert the retained certificate remains unchanged.
+- [ ] Run the focused certificate snapshot tests and `go test ./... -json -timeout=300s` on the local main checkout; resolve any failures before marking this stage complete.
+
+**Progress:** The regression is committed in `page_pipeline_test.go` (commits `d0f3816`, `08ea148`). The test specifically exercises the synthetic-certificate fallback path, complementing the existing parsed-DER and TLS byte-slice coverage. Local verification is pending; no test result is claimed from the GitHub editing environment. CI is ignored.
+
+**Acceptance:** Mutable nested fields of synthetic X.509 certificates and the scalar TLS handshake metadata are preserved/detached correctly by `cloneResourceResponse`.
