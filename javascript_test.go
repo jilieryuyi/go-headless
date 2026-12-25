@@ -804,6 +804,63 @@ func TestBrowserEventLoopPreservesUnhandledRejectionQueuedDuringDispatch(t *test
 }
 
 
+// Stage 3348: handling a later pending Promise from an earlier
+// unhandledrejection callback must cancel that Promise in the detached batch.
+func TestBrowserEventLoopDispatchCanCancelLaterPendingRejection(t *testing.T) {
+	runtime := js.New()
+	first, _, _ := runtime.NewPromise()
+	second, _, _ := runtime.NewPromise()
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first:  runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{first, second},
+	}
+
+	var dispatched []*js.Promise
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatched = append(dispatched, rejection.Promise)
+		if rejection.Promise == first {
+			loop.trackPromiseRejection(second, js.PromiseRejectionHandle)
+		}
+		return true
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(dispatched) != 1 || dispatched[0] != first {
+		t.Fatalf("unhandledrejection dispatches = %#v, want only first Promise", dispatched)
+	}
+	if _, pending := loop.pendingPromiseRejections[second]; pending {
+		t.Fatal("handled Promise remained in pending rejection map")
+	}
+	if len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatalf("live pending rejection order length = %d, want 0", len(loop.pendingPromiseRejectionOrder))
+	}
+	if len(loop.reportedPromiseRejections) != 1 {
+		t.Fatalf("reported Promise count = %d, want only first Promise", len(loop.reportedPromiseRejections))
+	}
+	if _, reported := loop.reportedPromiseRejections[first]; !reported {
+		t.Fatal("first Promise was not retained as reported")
+	}
+	if _, reported := loop.reportedPromiseRejections[second]; reported {
+		t.Fatal("canceled second Promise was incorrectly marked reported")
+	}
+	if len(loop.pendingHandledPromiseRejections) != 0 {
+		t.Fatal("handling a not-yet-reported Promise queued rejectionhandled")
+	}
+
+	loop.flushPromiseRejections()
+	if len(dispatched) != 1 {
+		t.Fatalf("subsequent flush duplicated or reported canceled Promise; dispatch count = %d", len(dispatched))
+	}
+}
+
+
 // Stage 3347: closing from a rejectionhandled listener must stop the detached
 // notification batch and release the remaining Promise lifecycle state.
 func TestBrowserEventLoopCloseDuringHandledRejectionDispatchStopsBatch(t *testing.T) {
