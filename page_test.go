@@ -36377,6 +36377,11 @@ func TestPageRuntimeOwnerApplyPanicStillConsumesCompletionID(t *testing.T) {
 	if got := duplicateApply.Load(); got != 0 {
 		t.Fatalf("duplicate apply count = %d, want 0", got)
 	}
+	select {
+	case <-followUpApplied:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not apply the valid completion after rejecting duplicate")
+	}
 	if got := followUpApply.Load(); got != 1 {
 		t.Fatalf("follow-up apply count = %d, want 1", got)
 	}
