@@ -3779,6 +3779,7 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.UnknownExtKeyUsage = cloneCertificateOIDs(certificate.UnknownExtKeyUsage)
 	cloned.UnhandledCriticalExtensions = cloneCertificateOIDs(certificate.UnhandledCriticalExtensions)
 	cloned.PolicyIdentifiers = cloneCertificateOIDs(certificate.PolicyIdentifiers)
+	cloned.Policies = cloneCertificatePolicies(certificate.Policies)
 	cloned.PermittedDNSDomains = cloneCertificateStrings(certificate.PermittedDNSDomains)
 	cloned.ExcludedDNSDomains = cloneCertificateStrings(certificate.ExcludedDNSDomains)
 	cloned.PermittedEmailAddresses = cloneCertificateStrings(certificate.PermittedEmailAddresses)
