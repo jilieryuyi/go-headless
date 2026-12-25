@@ -23112,3 +23112,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Strengthened `TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic` to cover the explicit-stop path with two concurrent Close callers. The first discard panics, the second callback blocks, and the test asserts neither Close caller returns until that callback is released; the final callback must then run before both callers return. This complements Stage 3487's parent-cancellation path and checks that panic recovery does not weaken the explicit Close wait guarantee. Test change committed as `53a01e3`; a follow-up inspection caught and corrected a stale `closeDone` reference after converting the test to a multi-caller result channel. The correction is committed as `9e01030`. The user confirms the full local Go suite passes against the latest test revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** Explicit Close continues draining in FIFO order after a discard panic; concurrent Close callers remain blocked until every pending discard callback returns and owner shutdown completes; the focused regression is stable under 100 repetitions and the full local Go suite passes. CI results are excluded.
+
+
+## Stage 3489 — Wait for in-flight completion discard panic before Close returns
+
+- [x] Extend the in-flight completion panic regression in the existing `page_test.go` Runtime owner lifecycle group.
+- [x] Make an in-flight completion panic during explicit shutdown and its discard callback block before panicking.
+- [x] Start two concurrent Close callers and assert both remain blocked while the in-flight discard callback is held.
+- [x] Queue a later completion and verify shutdown drains it after the in-flight discard callback panics.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Strengthened `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`. The in-flight apply callback now panics after explicit Close is published; its discard callback blocks and then panics; a later queued completion must still be discarded; and two concurrent Close callers must not return until the in-flight discard and subsequent queue drain complete. This covers the boundary between the in-flight completion error path and deferred shutdown queue drain. Test change committed to `main` as `bad1e0f`. The latest test change has not yet been run locally; no CI result is used.
+
+**Acceptance:** In-flight apply panic is delivered to its discard callback exactly once; a discard panic is contained without skipping later queued completions; all concurrent Close callers wait for the entire drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
