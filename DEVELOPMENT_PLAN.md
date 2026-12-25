@@ -18200,3 +18200,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Record the user's local test result after changes. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
+
+## Stage 3102 — Fix unused local in great-grandchild ancestor-replacement regression (2026-12-25)
+
+- [x] Reproduced the reported compile-time issue by inspecting `TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement`: `childURL` was captured but never referenced; the existing assertions already validate the replacement child URL directly.
+- [x] Removed only the unused `childURL` binding while retaining the committed child Document snapshot and all existing navigation/race assertions.
+- [x] Kept the correction in the existing `page_test.go`; no new test file and no production-code change.
+- [ ] Re-run `go test ./... -json -timeout=300s` on the updated local `main` tree and report the result. Ignore all CI results.
+
+**Progress:** 75%. The compile-blocking source correction is committed to `main`; local full-suite verification is pending.
