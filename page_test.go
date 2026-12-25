@@ -5071,7 +5071,6 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 	slowResponseAttempted := make(chan struct{})
 	var releaseOnce sync.Once
 	release := func() { releaseOnce.Do(func() { close(releaseSlow) }) }
-	defer release()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
@@ -5090,6 +5089,7 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 		}
 	}))
 	defer server.Close()
+	defer release()
 
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
