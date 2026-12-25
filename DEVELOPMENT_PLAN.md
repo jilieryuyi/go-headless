@@ -8704,3 +8704,5 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Re-check the current `main` branch after the repeated compiler report: `page_test.go` now has exactly one `package goheadless` declaration (line 1); line 24147 is the `TestPageCloseCancelsNestedFrameParserBlockingScriptRequest` function declaration, not a package declaration.
 - [x] User's passing full-suite report after the repair confirms the local checkout was reconciled sufficiently to compile and test the corrected source.
+
+- [x] User reports a further successful local `go test ./... -json -timeout=300s` run on 2026-12-25. This is recorded as another full-suite checkpoint only; no focused `-count=25` stress execution is inferred, and no CI result is used.
