@@ -44,6 +44,14 @@ The public API is exposed through Browser, Page, Document, and Element. Browser 
 Lifecycle hooks observe implemented boundaries: `OnLoad` fires after HTML parsing, supported classic-script scheduling (parser-blocking, deferred, and asynchronous external scripts), and the resulting Document commit have completed. Parser-blocking scripts execute at their parser boundary; deferred scripts retain document order; asynchronous external scripts may execute as their fetches complete. The runtime remains deliberately incomplete: module scripts and the full browser event-loop API are not implemented.
 
 
+## Concurrency and DOM handle ownership
+
+A `Document` and its `Element` values are live handles to the same mutable DOM tree, not immutable snapshots. Calls that traverse or mutate that tree (including selector queries, text/HTML reads, and element mutations) are not generally safe when made concurrently from multiple goroutines. Callers must serialize direct Go access to a given document and its elements, and must not assume that the Page's internal locks make retained DOM handles independently thread-safe.
+
+`Page.Eval` serializes JavaScript execution within a Page, but that serialization does not extend to arbitrary direct Go calls on `Document` or `Element` handles. Avoid mixing direct DOM access with JavaScript execution or other DOM operations from concurrent goroutines unless the application provides synchronization.
+
+This limitation is distinct from APIs that explicitly provide synchronized resource access or defensive snapshots; those guarantees apply only to the documented resource/snapshot APIs and do not make the underlying DOM tree safe for concurrent traversal or mutation.
+
 ## Design goals
 
 - **Pure Go:** keep the core buildable with `CGO_ENABLED=0`.
