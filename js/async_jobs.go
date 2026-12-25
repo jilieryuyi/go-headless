@@ -5,6 +5,8 @@ package headlessjs
 // invoked from any goroutine, including concurrently from multiple producers,
 // and must schedule RunJobs on the Runtime's owner goroutine; it must not execute
 // JavaScript or call RunJobs inline. The callback must be concurrency-safe.
+// Replacing or clearing the notifier affects future enqueue snapshots only; it
+// does not cancel or wait for callbacks that already captured the old function.
 func (r *Runtime) SetJobQueueNotifier(notifier func()) {
 	r.asyncJobsMu.Lock()
 	r.jobQueueNotifier = notifier
