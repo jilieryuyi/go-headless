@@ -20006,6 +20006,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Add deterministic synchronization (channels/barriers, not sleeps) and extend existing Page/Frame test modules rather than creating a new test file.
 - [ ] Run focused lifecycle tests and `go test ./... -json -timeout=300s`; record the actual local result. Ignore CI.
 
-**Status:** TODO (0%). Stage 3251 covers failed/canceled candidates and successful replacement. This stage targets races between candidate publication, supersession, and shutdown.
+**Status:** IN PROGRESS (20%). Initial source audit confirms the main Page commit rechecks the navigation sequence and context while holding the commit lock before publishing `candidate.resourceErrors`; child Frame commit similarly checks its per-Frame sequence, cancellation, and attachment before assigning `childResourceErrors`. `Page.Close` marks the Page closed and increments the main navigation sequence before canceling in-flight work, then retires child Frames. Existing tests already cover latest-intent main navigation, child-frame supersession, and Page.Close from request callbacks, but do not assert resource-error snapshot contents/ownership across those race paths. Next: extend those existing tests with deterministic barriers and explicit snapshot assertions.
 
 **Acceptance:** Across deterministic overlap and close scenarios, only the current successful navigation can publish resource-error snapshots; snapshots already returned to callers remain detached and unchanged.
