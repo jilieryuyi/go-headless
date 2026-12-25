@@ -41095,3 +41095,102 @@ func TestBrowserContextConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 		t.Fatal("BrowserContext.Close returned while the context remained registered with its Browser")
 	}
 }
+
+
+// Stage 3579: Browser.Close and BrowserContext.Close coordinate when both
+// begin while the same Page is still completing its shutdown.
+func TestBrowserCloseWaitsForConcurrentBrowserContextClose(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Keep Page.Close inside its cleanup path while both owning Close calls
+	// publish their closing state. This forces the two shutdown paths to
+	// overlap without relying on scheduler timing.
+	page.jsMu.Lock()
+	var unlockOnce sync.Once
+	unlockPage := func() { unlockOnce.Do(page.jsMu.Unlock) }
+	defer unlockPage()
+
+	contextClose := make(chan error, 1)
+	go func() { contextClose <- browserContext.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	var contextCloseDone <-chan struct{}
+	for {
+		browserContext.mu.Lock()
+		closed := browserContext.closed
+		contextCloseDone = browserContext.closeDone
+		browserContext.mu.Unlock()
+		if closed && contextCloseDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("BrowserContext.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+
+	deadline = time.Now().Add(2 * time.Second)
+	for {
+		browser.mu.Lock()
+		closed := browser.closed
+		browserCloseDone := browser.closeDone
+		browser.mu.Unlock()
+		if closed && browserCloseDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Browser.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	select {
+	case err := <-contextClose:
+		t.Fatalf("BrowserContext.Close returned before its Page cleanup was released: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	select {
+	case err := <-browserClose:
+		t.Fatalf("Browser.Close returned before the overlapping Page/Context cleanup: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	unlockPage()
+	for name, done := range map[string]<-chan error{
+		"BrowserContext.Close": contextClose,
+		"Browser.Close":        browserClose,
+	} {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("%s did not finish after Page cleanup was released", name)
+		}
+	}
+
+	select {
+	case <-contextCloseDone:
+	default:
+		t.Fatal("overlapping close operations returned before BrowserContext cleanup completed")
+	}
+	if !page.isClosed() {
+		t.Fatal("overlapping close operations returned before Page shutdown completed")
+	}
+}
