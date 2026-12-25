@@ -107,6 +107,7 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 type cancelOnEOFReadCloser struct {
 	io.ReadCloser
 	cancel context.CancelFunc
+	closed bool
 }
 
 var _ io.ReadCloser = (*cancelOnEOFReadCloser)(nil)
@@ -117,6 +118,11 @@ func (r *cancelOnEOFReadCloser) Read(p []byte) (int, error) {
 		r.cancel()
 	}
 	return n, err
+}
+
+func (r *cancelOnEOFReadCloser) Close() error {
+	r.closed = true
+	return r.ReadCloser.Close()
 }
 
 
@@ -921,26 +927,34 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	body := &cancelOnEOFReadCloser{
+		ReadCloser: io.NopCloser(strings.NewReader("complete body")),
+		cancel: cancel,
+	}
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
 			Header: make(http.Header),
-			Body: &cancelOnEOFReadCloser{
-				ReadCloser: io.NopCloser(strings.NewReader("complete body")),
-				cancel: cancel,
-			},
+			Body: body,
 			Request: request,
 		}, nil
 	})}
 	loader := &HTTPResourceLoader{Client: client}
+	budget := NewResourceBudget(64)
 	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument,
-	}, 64, NewResourceBudget(64))
+	}, 64, budget)
 	if !errors.Is(fetchErr, context.Canceled) {
 		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
 	}
 	if response != nil {
 		t.Fatalf("loader returned response after cancellation at EOF: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after cancellation at EOF")
+	}
+	if got, want := budget.Used(), int64(len("complete body")); got != want {
+		t.Errorf("budget used = %d, want %d for bytes consumed before final EOF cancellation", got, want)
 	}
 }
 
