@@ -8209,3 +8209,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run `go test -count=100 -run '^TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose$' -timeout=2m .` and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 90%. The regression now uses a synchronized race start, explicitly checks the closed state, and bounds channel observation to two receives. Local validation is pending.
+
+
+## Stage 3026 — Initialize async fetch-start synchronization in late-error regression (2026-12-25)
+
+- [x] Trace `TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses` and confirm the timeout occurred before the owner-shutdown behavior was exercised.
+- [x] Identify that the test waited on `fetcher.fetchStarted` while leaving that channel nil; the shared test fetcher intentionally emits the start signal only when the channel is initialized.
+- [x] Initialize `fetchStarted` in the regression's `concurrentScriptTestFetcher` fixture, keeping the test beside the other async-fetch lifecycle tests in `page_pipeline_test.go`.
+- [ ] Run the focused late-error regression, related async-fetch shutdown regressions, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 85%. The deterministic test-fixture defect is fixed and committed; local execution remains pending.
