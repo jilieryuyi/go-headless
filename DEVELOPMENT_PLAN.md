@@ -23453,10 +23453,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the request returns `context.DeadlineExceeded` and discards its callback result.
 - [x] Verify Close waits for the in-flight callback and owner shutdown.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+- [x] Run `go test ./... -json -timeout=300s` after the regression commit; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClose` to the existing `page_test.go` in commit `8d701bf`. This complements the queued and cleanup-reentry deadline cases by expiring the request deadline while its Runtime callback is actively executing, then making parent cancellation and explicit Close observable before releasing the callback. It asserts deadline-error precedence, result discard, and Close waiting for the active callback. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+**Progress:** 80%. Added `TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClose` to the existing `page_test.go` in commit `8d701bf`. This complements the queued and cleanup-reentry deadline cases by expiring the request deadline while its Runtime callback is actively executing, then making parent cancellation and explicit Close observable before releasing the callback. It asserts deadline-error precedence, result discard, and Close waiting for the active callback. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+The user confirms `go test ./... -json -timeout=300s` passes after the regression commit. The focused 100-run repetition remains outstanding; CI results are excluded.
 
 **Acceptance:** If an in-flight request deadline expires before its callback finishes, the caller must receive `context.DeadlineExceeded` even when parent cancellation and explicit Close also occur before callback completion. The callback result must be discarded, Close must wait for owner shutdown, and focused repetition plus the full local Go suite must pass. CI results are excluded.
