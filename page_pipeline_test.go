@@ -8870,6 +8870,38 @@ func TestBrowserEventLoopStopsRejectionFlushWhenClosedDuringDispatch(t *testing.
 	}
 }
 
+func TestBrowserEventLoopIgnoresPromiseRejectionNotificationsAfterClose(t *testing.T) {
+	runtime := headlessjs.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`globalThis.closedRejection = Promise.reject("closed");`); err != nil {
+		t.Fatalf("create rejected promise: %v", err)
+	}
+	promise, ok := runtime.Get("closedRejection").Export().(*headlessjs.Promise)
+	if !ok || promise == nil {
+		t.Fatal("export rejected Promise")
+	}
+	loop.close()
+
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionHandle)
+
+	if loop.pendingPromiseRejections != nil ||
+		loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil ||
+		loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil ||
+		loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil {
+		t.Fatal("late Promise tracker notification retained state after close")
+	}
+	if loop.droppedPromiseRejectionEvents != 0 {
+		t.Fatalf("late tracker notifications incremented dropped count to %d", loop.droppedPromiseRejectionEvents)
+	}
+}
+
 func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
