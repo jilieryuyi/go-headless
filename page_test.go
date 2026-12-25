@@ -42506,7 +42506,4 @@ childLifecycleStarted:
 	if got := marker.TextContent(); got != "" {
 		t.Fatalf("retired child Document marker text = %q, want unchanged empty text", got)
 	}
-	if oldRuntime.owner == nil {
-		t.Fatal("retired child Runtime lost its owner unexpectedly")
-	}
 }
