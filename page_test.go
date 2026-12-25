@@ -5895,6 +5895,12 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 	var releaseOnce sync.Once
 	release := func() { releaseOnce.Do(func() { close(releaseApply) }) }
 	defer release()
+	releaseDiscard := make(chan struct{})
+	var releaseDiscardOnce sync.Once
+	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
+	defer unblockDiscard()
+	discardStarted := make(chan struct{})
+	queuedDiscarded := make(chan struct{}, 1)
 
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 48,
@@ -5908,11 +5914,23 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 		discard: func(err error) {
 			discarded.Add(1)
 			discardResult <- err
+			close(discardStarted)
+			<-releaseDiscard
+			panic("discard panic after parent cancellation")
 		},
 	}); err != nil {
-		t.Fatalf("enqueue completion: %v", err)
+		t.Fatalf("enqueue in-flight completion: %v", err)
 	}
-
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 48,
+		kind:       "queued-after-parent-cancel-in-flight-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			queuedDiscarded <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue queued completion: %v", err)
+	}
 	select {
 	case <-applyStarted:
 	case <-time.After(time.Second):
@@ -5936,9 +5954,25 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 		t.Fatal("in-flight callback panic was not delivered to discard")
 	}
 	select {
+	case <-discardStarted:
+	case <-time.After(time.Second):
+		t.Fatal("in-flight discard callback did not start")
+	}
+	select {
+	case <-owner.done:
+		t.Fatal("owner exited while in-flight discard callback was blocked")
+	case <-time.After(20 * time.Millisecond):
+	}
+	unblockDiscard()
+	select {
+	case <-queuedDiscarded:
+	case <-time.After(time.Second):
+		t.Fatal("queued completion was not discarded after in-flight discard panic")
+	}
+	select {
 	case <-owner.done:
 	case <-time.After(time.Second):
-		t.Fatal("owner did not exit after parent cancellation and callback panic")
+		t.Fatal("owner did not exit after complete parent-cancellation drain")
 	}
 
 	if got := applied.Load(); got != 1 {
