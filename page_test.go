@@ -41733,18 +41733,11 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 	}
 	if state["locationValid"] != true { t.Fatalf("inline script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
 	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
-	if filename, _ := state["filename"].(string); !strings.Contains(filename, "/broken.js") {
-		t.Fatalf("external script error filename = %q, want /broken.js", filename)
-	}
-	if state["locationValid"] != true { t.Fatalf("external script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
-	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
 	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
 	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
 	if state["laterScript"] != true { t.Fatalf("later parser script = %#v, want true", state["laterScript"]) }
 }
 
-// Stage 3592: external classic-script exceptions are reported to Window and
-// do not abort parser progress or the navigation commit.
 func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -41807,9 +41800,29 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 	if got, _ := state["message"].(string); !strings.Contains(got, "external classic script exploded") {
 		t.Fatalf("global error message = %q", got)
 	}
+	if filename, _ := state["filename"].(string); !strings.Contains(filename, "/broken.js") {
+		t.Fatalf("external script error filename = %q, want /broken.js", filename)
+	}
+	if state["locationValid"] != true {
+		t.Fatalf("external script error location = (%#v, %#v), want positive line and column", state["line"], state["column"])
+	}
+	if state["errorIsError"] != true {
+		t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"])
+	}
+	if state["target"] != true {
+		t.Fatalf("error event target = %#v, want Window", state["target"])
+	}
+	if state["microtask"] != true {
+		t.Fatalf("error-listener microtask = %#v, want true", state["microtask"])
+	}
+	if state["laterScript"] != true {
+		t.Fatalf("later parser script = %#v, want true", state["laterScript"])
+	}
+	if state["errorEventCount"] != int64(1) && state["errorEventCount"] != float64(1) {
+		t.Fatalf("error listener invocation count = %#v, want 1", state["errorEventCount"])
+	}
+}
 
-// Stage 3595: compile-time syntax errors retain parser source locations and
-// are reported through Window without stopping subsequent parser scripts.
 func TestPageClassicScriptSyntaxErrorDispatchesWindowErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<!doctype html><html><body>
