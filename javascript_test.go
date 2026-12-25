@@ -102,7 +102,7 @@ func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 	const workers = 16
 	start := make(chan struct{})
 	var wg sync.WaitGroup
-	wg.Add(workers)
+	wg.Add(workers + 1)
 	for i := 0; i < workers; i++ {
 		go func() {
 			defer wg.Done()
@@ -113,10 +113,14 @@ func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 		}()
 	}
 
-	// Release all notifiers together with shutdown so both sides contend for
+	// Release notifiers and shutdown together so both sides contend for
 	// wakeMu. close must serialize the closed-state transition with sends.
+	go func() {
+		defer wg.Done()
+		<-start
+		loop.close()
+	}()
 	close(start)
-	loop.close()
 	wg.Wait()
 
 	loop.wakeMu.Lock()
