@@ -699,3 +699,63 @@ func TestRuntimeJobQueueNotifierCallbacksMayOverlap(t *testing.T) {
 	}
 	runtime.RunJobs()
 }
+
+
+// TestRuntimeJobQueueNotifierDetachDoesNotWaitForInflightCallback verifies
+// clearing the notifier is not a quiescence barrier for callbacks already
+// captured by concurrent async enqueues.
+func TestRuntimeJobQueueNotifierDetachDoesNotWaitForInflightCallback(t *testing.T) {
+	runtime := New()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	callbackDone := make(chan struct{})
+	enqueueDone := make(chan struct{})
+	var calls atomic.Int32
+
+	runtime.SetJobQueueNotifier(func() {
+		calls.Add(1)
+		close(callbackStarted)
+		<-releaseCallback
+		close(callbackDone)
+	})
+
+	go func() {
+		runtime.enqueueAsyncJob(func() {})
+		close(enqueueDone)
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		t.Fatal("notifier callback did not start")
+	}
+
+	// Detachment must only update the registered callback; it must not wait
+	// for a callback that an enqueue operation has already captured.
+	runtime.SetJobQueueNotifier(nil)
+	select {
+	case <-callbackDone:
+		t.Fatal("in-flight notifier callback unexpectedly finished before release")
+	default:
+	}
+
+	// Future enqueues observe the cleared notifier and do not invoke it.
+	runtime.enqueueAsyncJob(func() {})
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("notifier calls after detachment = %d, want 1", got)
+	}
+
+	close(releaseCallback)
+	select {
+	case <-enqueueDone:
+	case <-time.After(time.Second):
+		t.Fatal("enqueue with in-flight notifier did not return after callback release")
+	}
+	select {
+	case <-callbackDone:
+	case <-time.After(time.Second):
+		t.Fatal("in-flight notifier callback did not finish")
+	}
+
+	runtime.RunJobs()
+}
