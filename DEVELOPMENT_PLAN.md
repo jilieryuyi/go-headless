@@ -8113,3 +8113,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused invalid-target regression, lifecycle ordering regression, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 100%. Validation now precedes state mutation, and `TestDispatchLifecycleEventRejectsInvalidTargetWithoutChangingReadyState` covers the failure path. The user confirms `go test ./... -json -timeout=300s` passes on the updated main tree. CI results are ignored.
+
+## Stage 3016 — Release Runtime waiters when the browser event loop closes (2026-12-25)
+
+- [x] Review the event-loop wake lifecycle and identify that `close()` marked the loop closed without waking goroutines blocked in `waitForRuntimeJobs`.
+- [x] Synchronize the wait path's closed-state check with close/notify and close the wake channel exactly once during shutdown.
+- [x] Add `TestBrowserEventLoopCloseUnblocksRuntimeWait` and `TestBrowserEventLoopWaitRejectsPendingWakeAfterClose` beside the existing event-loop tests in `page_pipeline_test.go`.
+- [ ] Run the focused shutdown/wait regressions, related event-loop tests, and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. Event-loop shutdown now wakes blocked waiters and the wait path checks closed state under the wake mutex. Regression tests cover blocked and already-signaled waiters; local validation is pending.
