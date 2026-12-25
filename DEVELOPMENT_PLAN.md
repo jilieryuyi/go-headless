@@ -22986,7 +22986,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Cancel the owner parent context after successful construction.
 - [x] Assert cleanup runs exactly once, the owner reaches `done`, and the panic does not strand shutdown.
 - [x] Call explicit `close()` after cancellation and verify it returns without rerunning cleanup.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+- [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reports the complete suite passes on the current revision.
 
 **Status:** IN_PROGRESS
 
@@ -23000,7 +23001,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trigger the wake handler and cancel the live owner's parent context while it is running.
 - [x] Release the handler and assert the panic is contained and the owner reaches `done`.
 - [x] Assert the wake handler and cleanup handler each run exactly once, including after a subsequent explicit close.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+- [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reports the complete suite passes on the current revision.
 
 **Status:** IN_PROGRESS
 
@@ -23014,7 +23016,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Cancel the parent context while the callback is in flight, then release the callback.
 - [x] Assert the caller receives `context.Canceled` and no partial result.
 - [x] Assert the owner terminates and cleanup executes exactly once, including after repeated close.
-- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+- [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reports the complete suite passes on the current revision.
 
 **Status:** IN_PROGRESS
 
