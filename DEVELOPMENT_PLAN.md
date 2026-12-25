@@ -18991,8 +18991,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Confirm retained snapshots use one canonical `Body` byte slice, with `Response.Body` as an independent reader over that slice; candidate rollback drops its resource slice, while committed Page/Frame snapshots intentionally retain shared resource pointers.
 - [x] Confirm public `Page.Resources()` / `Frame.Resources()` return defensive slice copies while resource objects remain read-only shared snapshots; candidate cleanup closes only uncommitted readers.
 - [x] Extend the existing candidate lifecycle regression to read `Response.Body` and verify canonical `Body` bytes after committed candidate cleanup.
-- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+- [x] User reports full local `go test ./... -json -timeout=300s` passes.
 
 **Progress:** No additional production change was justified by this audit: the retained response reader references the same canonical copied byte slice as `ResourceResponse.Body`, and committed Page/Frame resource collections intentionally own those snapshots. Added a regression proving candidate cleanup does not close or invalidate a committed response reader. Local validation is pending. CI is ignored.
 
 **Acceptance:** Committed resources remain readable and immutable from prior snapshots; abandoned candidates and temporary batch state do not retain unnecessary response bodies. CI is ignored.
+
+
+## Stage 3168 — Resource snapshot immutability and concurrent read contract
+
+- [ ] Audit public resource accessors and response metadata for mutable aliases into committed snapshots.
+- [ ] Verify concurrent independent reads of committed response bodies do not race or interfere with each other.
+- [ ] Verify caller mutation of returned resource collections or metadata cannot corrupt Page/Frame committed state; preserve documented API semantics.
+- [ ] Add focused regression tests in existing resource and page test files.
+- [ ] Run focused regressions and full `go test ./... -json -timeout=300s`; mark completion only from verified local results.
+
+**Acceptance:** Concurrent readers remain independent, and public accessors do not accidentally expose mutable aliases that can corrupt committed resource state. CI is ignored.
