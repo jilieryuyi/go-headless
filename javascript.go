@@ -282,7 +282,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	// observable unhandledrejection event order nondeterministic.
 	pendingOrder := l.pendingPromiseRejectionOrder
 	l.pendingPromiseRejectionOrder = nil
-	for i, promise := range pendingOrder {
+	for _, promise := range pendingOrder {
 		// Dispatch can synchronously retire this Runtime. Do not repopulate
 		// diagnostics or dispatch further notifications after close cleared
 		// the event loop's retained state. This queue is detached from the
