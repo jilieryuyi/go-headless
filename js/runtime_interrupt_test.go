@@ -380,3 +380,42 @@ func TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts(t *testing
 		t.Fatalf("post-interruption result = %#v, want 42", got)
 	}
 }
+
+
+func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
+	runtime := New()
+	const reason = "host callback interruption"
+	if err := runtime.Set("requestInterrupt", func() {
+		runtime.Interrupt(reason)
+	}); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	}
+	if err := runtime.Set("afterInterrupt", false); err != nil {
+		t.Fatalf("initialize continuation marker: %v", err)
+	}
+
+	_, err := runtime.RunString(`try {
+		requestInterrupt();
+		afterInterrupt = true;
+	} catch (err) {
+		afterInterrupt = true;
+	}`)
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := interrupted.Value(); got != reason {
+		t.Fatalf("interruption value = %#v, want %q", got, reason)
+	}
+	if continued := runtime.Get("afterInterrupt").ToBoolean(); continued {
+		t.Fatal("JavaScript continued or caught an interruption requested by its host callback")
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after host callback interruption: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
