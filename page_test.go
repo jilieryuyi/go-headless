@@ -21718,6 +21718,8 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 				if hijackErr == nil {
 					_ = conn.Close()
 				}
+			} else {
+				panic(http.ErrAbortHandler)
 			}
 		case "/descendant-candidate":
 			close(descendantStarted)
@@ -29021,6 +29023,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 				if hijackErr == nil {
 					_ = conn.Close()
 				}
+			} else {
+				panic(http.ErrAbortHandler)
 			}
 		case "/descendant-candidate":
 			close(descendantStarted)
@@ -30448,6 +30452,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 				if hijackErr == nil {
 					_ = conn.Close()
 				}
+			} else {
+				panic(http.ErrAbortHandler)
 			}
 		case "/deep-descendant-candidate":
 			close(deepDescendantStarted)
@@ -31418,6 +31424,8 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 				if hijackErr == nil {
 					_ = conn.Close()
 				}
+			} else {
+				panic(http.ErrAbortHandler)
 			}
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
@@ -31771,6 +31779,8 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 				if hijackErr == nil {
 					_ = conn.Close()
 				}
+			} else {
+				panic(http.ErrAbortHandler)
 			}
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
