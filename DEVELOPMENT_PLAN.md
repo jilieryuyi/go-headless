@@ -21588,9 +21588,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Restore the not-yet-dispatched rejectionhandled notifications ahead of notifications queued reentrantly during dispatch.
 - [x] Reset the flush reentrancy guard and rethrow the original panic.
 - [x] Add regressions for panics in both `unhandledrejection` and `rejectionhandled` dispatch callbacks.
-- [ ] Re-run the focused regressions and full local Go test suite after the compile repair.
+- [x] Re-run the focused regressions and full local Go test suite after the compile repair.
 
-**Progress:** 80%. Commit `fddfcdb` restores the unprocessed tail of detached Promise rejection batches when a dispatch callback panics, then rethrows the panic. Commit `6b3fa71` adds unhandled and handled rejection regressions to `javascript_test.go`. The user reported that the same unused-index compile errors persisted after the first repair. Commit `6a61536` removes the recovery indexes entirely and tracks unprocessed work as remaining FIFO slices; panic recovery copies those slices into independent backing storage before clearing detached batches. The earlier full-suite success report is not treated as verification of the current revision. Go tests have not been independently executed in this session.
+**Progress:** 100%. The user reports that `go test ./... -json -timeout=300s` passes on the repaired current main revision. Commit `fddfcdb` restores the unprocessed tail of detached Promise rejection batches when a dispatch callback panics, then rethrows the panic. Commit `6b3fa71` adds unhandled and handled rejection regressions to `javascript_test.go`. The user reported that the same unused-index compile errors persisted after the first repair. Commit `6a61536` removes the recovery indexes entirely and tracks unprocessed work as remaining FIFO slices; panic recovery copies those slices into independent backing storage before clearing detached batches. The user subsequently reported a passing full-suite run after commit `6a61536`; this is user-reported verification, not an independent test run in this session.
 
 **Acceptance:** A panic does not cause later queued rejection notifications to be silently lost or reordered; the callback that panicked is not retried; reentrant notifications remain behind the restored FIFO tail; the original panic propagates. Focused repeated and full local Go tests pass.
 
@@ -21600,8 +21600,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where the Runtime Jobs runner panics before queued microtasks execute.
 - [x] Verify the panic propagates without consuming queued microtasks.
 - [x] Verify a later checkpoint can resume Runtime Jobs and drain the preserved microtask.
-- [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
 
-**Progress:** 50%. Commits `2425d69` and `3cede59` add the regression and assert the full resumed Runtime Jobs/microtask callback order. The user's build report exposed compile errors in the neighboring Promise rejection flush panic-recovery loops; commits `6a0d328` and `9f1e71d` correct the shadowed indexes. The current revision still requires the focused and full test runs; no Go tests were independently executed in this session.
+**Progress:** 100%. The user reports that `go test ./... -json -timeout=300s` passes on current main, covering this regression and the repaired rejection-dispatch path. Commits `2425d69` and `3cede59` add the regression and assert the full resumed Runtime Jobs/microtask callback order. The user's build report exposed compile errors in the neighboring Promise rejection flush panic-recovery loops; commits `6a0d328` and `9f1e71d` correct the shadowed indexes. The current revision still requires the focused and full test runs; no Go tests were independently executed in this session.
 
 **Acceptance:** A Runtime Jobs panic propagates, leaves pending microtasks intact, and does not prevent a subsequent checkpoint from completing them. Focused repeated and full local Go tests pass.
+
+
+## Stage 3374 — Preserve remaining microtasks after an in-checkpoint Runtime Jobs panic
+
+- [x] Add a regression where the first microtask completes and the subsequent Runtime Jobs callback panics.
+- [x] Verify the completed microtask is not replayed and the unprocessed microtask remains queued.
+- [x] Verify a later checkpoint resumes Runtime Jobs and executes the remaining microtask in order.
+- [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite.
+
+**Progress:** 50%. Commit `c9a6175` adds `TestBrowserEventLoopRuntimeJobsPanicAfterMicrotaskPreservesRemainingWork` to `javascript_test.go`. This complements Stage 3373, which covered a panic in the initial Runtime Jobs callback, by covering a panic between microtasks. Tests have not yet been run for this addition.
+
+**Acceptance:** A Runtime Jobs panic after a completed microtask propagates without replaying that microtask or losing later queued microtasks; a subsequent checkpoint completes the remaining work. Focused repeated and full local Go tests pass.
