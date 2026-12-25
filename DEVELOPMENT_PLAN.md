@@ -19425,7 +19425,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestCloneResourceResponsePreservesTLSNilAndEmptyCollections` covering nil TLS state, nil versus non-nil empty top-level collections, nil and empty nested chains/timestamps, and post-clone source-field replacement.
 - [ ] Re-run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` after correcting nil inner-chain preservation. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; the regression verifies nil/empty shape and nested nil entries. A later full-suite run exposed that nil entries in `VerifiedChains` were materialized as non-nil empty slices. Production handling now explicitly preserves nil inner chains; validation is pending.
+**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The resource-snapshot helper in `page_pipeline.go` used unconditional `make` for nested TLS slices and dereferenced nil certificate entries. This converted nil chains to empty chains. The helper now preserves nil versus empty top-level and nested collections, skips nil certificate entries, and retains empty-but-non-nil OCSP/TLSUnique byte slices. Validation is pending.
 
 **Acceptance:** TLS snapshots preserve nil-versus-empty distinctions and nested collection shape while remaining independent from subsequent source-field replacement.
 
@@ -19436,7 +19436,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestCloneResourceResponsePreservesTLSCertificateEntryShape` covering nil entries, nil versus empty chains, repeated source pointers, independent cloned certificate values, and source-mutation isolation.
 - [ ] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `7da433c`. Each TLS certificate slot is cloned independently, including repeated source pointers; the test fixes this isolation contract and guards nil entries in peer and verified-chain collections. Validation is pending; the user's preceding passing run predates this test.
+**Status:** IN_PROGRESS. Regression commit: `7da433c`. Each TLS certificate slot is cloned independently, including repeated source pointers. The test run exposed a separate bug in `cloneResourceResponse` (in `page_pipeline.go`), now fixed alongside nil chain preservation. Validation is pending.
 
 **Acceptance:** TLS peer and verified-chain snapshots preserve collection shape and nil entries, and each non-nil certificate slot is independently detached from the source and every other slot.
 
