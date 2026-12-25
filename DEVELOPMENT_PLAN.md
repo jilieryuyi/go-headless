@@ -8879,10 +8879,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3083 — Audit Page.Close cancellation coverage for media resource requests (2026-12-25)
 
-- [ ] Trace whether the document/resource discovery pipeline initiates audio/video media fetches and identify their cancellation owner.
-- [ ] Compare any supported media fetch path with Page.Close cancellation behavior for document, script, image, stylesheet, and CSS background resources.
-- [ ] Add a redirected main-Frame media cancellation regression to the existing `page_test.go` only if an actual media request path exists; do not create a new test file.
-- [ ] If no media fetch path exists, record the boundary and avoid speculative tests or unrelated implementation expansion.
+- [x] Trace `DiscoverResources` in `page_pipeline.go`: the document walk enqueues linked stylesheets, scripts, and `<img>` requests, but has no `<audio>`/`<video>` resource cases.
+- [x] Confirm `ResourceKindMedia` is currently only an enum/string classification; no document-discovery path initiates media requests for Page.Close to cancel.
+- [x] Do not add a speculative media cancellation regression: no audio/video fetch path currently exists in the inspected discovery pipeline.
+- [x] Record the current implementation boundary; no production code or test changes are warranted for unsupported media fetching.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete. Audio/video resources are not currently fetched by document discovery; no speculative test or production change was added.
+
+
+## Stage 3084 — Audit Page.Close cancellation coverage for module-script requests (2026-12-25)
+
+- [ ] Trace module-script discovery, fetch scheduling, and cancellation ownership during main Frame navigation.
+- [ ] Review existing Page.Close tests for module-script fetch cancellation, including redirected requests.
+- [ ] If a coverage gap exists, add a focused regression beside the related tests in the existing `page_test.go`; do not create a new test file.
+- [ ] Assert cancellation, navigation termination, committed snapshot preservation, and Runtime owner retirement as applicable to the actual module-script lifecycle.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
