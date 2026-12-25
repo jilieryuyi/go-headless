@@ -8508,6 +8508,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing batch image cancellation coverage and identify that it exercises only a direct child Frame.
 - [x] Add `TestPageCloseCancelsAllInFlightNestedFrameImageRequests` beside the existing Page.Close image-batch regression in `page_test.go`.
 - [x] Exercise a grandchild navigation with two concurrently blocked image requests, then close the owning Page and assert both requests are canceled, navigation fails, the committed snapshot is preserved, and the Frame detaches.
-- [ ] Run the focused nested image-batch cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on `main` including the nested descendant image-batch cancellation regression. Ignore all CI results.
+- [ ] Run the focused nested image-batch cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 75%. The nested descendant image-batch cancellation regression is committed; post-change local validation remains open.
+**Progress:** 90%. The nested descendant image-batch cancellation regression is included and the user confirms the full local suite passes. Only repeated focused stress validation remains open.
+
+
+## Stage 3052 — Verify Page.Close cancels concurrent image navigations across separate nested Frame branches (2026-12-25)
+
+- [x] Review the nested image-batch cancellation coverage and identify that it exercises multiple requests in one Frame, not simultaneous resource loads in separate branches of the Frame tree.
+- [x] Add `TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames` in `page_test.go`.
+- [x] Exercise simultaneous image loads in a grandchild Frame and a sibling child Frame; assert both requests are canceled, both navigations fail without replacing committed snapshots, and all descendant Frames detach.
+- [ ] Run the focused concurrent nested-branch cancellation regression and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. The latest user pass report predates this new regression. Ignore all CI results.
+
+**Progress:** 75%. The concurrent nested-branch image cancellation regression is committed; post-change local validation remains open.
