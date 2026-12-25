@@ -198,3 +198,89 @@ func TestBrowserContextCloseSerializesConcurrentPageCreation(t *testing.T) {
 		}
 	}
 }
+
+
+// TestBrowserCloseSerializesConcurrentContextCreation verifies that a context
+// created before Browser.Close is included in shutdown, while later creations
+// are rejected. Every successful context must be fully closed on return.
+func TestBrowserCloseSerializesConcurrentContextCreation(t *testing.T) {
+	const (
+		iterations = 50
+		creators   = 8
+	)
+	for iteration := 0; iteration < iterations; iteration++ {
+		browser, err := New()
+		if err != nil {
+			t.Fatalf("iteration %d: New: %v", iteration, err)
+		}
+
+		start := make(chan struct{})
+		var callers sync.WaitGroup
+		var contextsMu sync.Mutex
+		contexts := make([]*BrowserContext, 0, creators)
+		errs := make(chan error, creators)
+		for i := 0; i < creators; i++ {
+			callers.Add(1)
+			go func() {
+				defer callers.Done()
+				<-start
+				browserContext, createErr := browser.NewContext()
+				if createErr != nil {
+					errs <- createErr
+					return
+				}
+				contextsMu.Lock()
+				contexts = append(contexts, browserContext)
+				contextsMu.Unlock()
+			}()
+		}
+
+		closeDone := make(chan error, 1)
+		callers.Add(1)
+		go func() {
+			defer callers.Done()
+			<-start
+			closeDone <- browser.Close()
+		}()
+		close(start)
+
+		finished := make(chan struct{})
+		go func() {
+			callers.Wait()
+			close(finished)
+		}()
+		select {
+		case <-finished:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("iteration %d: concurrent context creation and browser close did not converge", iteration)
+		}
+		close(errs)
+		for createErr := range errs {
+			if createErr == nil {
+				t.Fatalf("iteration %d: received nil context creation error", iteration)
+			}
+		}
+		if closeErr := <-closeDone; closeErr != nil {
+			t.Fatalf("iteration %d: Browser.Close: %v", iteration, closeErr)
+		}
+
+		contextsMu.Lock()
+		createdContexts := append([]*BrowserContext(nil), contexts...)
+		contextsMu.Unlock()
+		for contextIndex, browserContext := range createdContexts {
+			browserContext.mu.Lock()
+			closed := browserContext.closed
+			done := browserContext.closeDone
+			retainedPages := len(browserContext.pages)
+			browserContext.mu.Unlock()
+			if !closed || done == nil || retainedPages != 0 {
+				t.Fatalf("iteration %d context %d: invalid terminal state: closed=%v done=%v pages=%d", iteration, contextIndex, closed, done != nil, retainedPages)
+			}
+			select {
+			case <-done:
+			default:
+				t.Fatalf("iteration %d context %d: context close completion was not published", iteration, contextIndex)
+			}
+		}
+	}
+}
