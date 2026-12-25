@@ -20807,10 +20807,7 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/stable":
-			_, _ = io.WriteString(w, "<html><body><p>stable</p><iframe></iframe><img src='/pixel'></body></html>")
-		case "/pixel":
-			w.Header().Set("Content-Type", "image/gif")
-			_, _ = w.Write([]byte("GIF89a"))
+			_, _ = io.WriteString(w, "<html><body><p>stable</p><iframe></iframe></body></html>")
 		case "/candidate":
 			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>candidate</p></body></html>")
 		default:
