@@ -19318,10 +19318,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add table-driven coverage for P-224, P-256, P-384, and P-521 synthetic ECDSA keys.
 - [x] Verify standard curve identity is retained while X and Y big integers are independently cloned.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. Added `TestCloneCertificateSnapshotRetainsStandardECDSACurves` to the existing `page_pipeline_test.go` test module. It covers all four standard curves and coordinate mutation isolation. Test commit: `c1b8a86`. Local validation is pending.
+**Status:** COMPLETED (100%). Added `TestCloneCertificateSnapshotRetainsStandardECDSACurves` to the existing `page_pipeline_test.go` test module. It covers all four standard curves and coordinate mutation isolation. Test commit: `c1b8a86`. The user confirms the full local test suite passes.
 
 **Acceptance:** All four standard Go elliptic curves remain supported by synthetic certificate snapshots, with curve identity preserved and mutable coordinates detached.
+
+
+## Stage 3196 — Preserve synthetic metadata when certificate DER is invalid
+
+- [x] Audit the non-empty `Certificate.Raw` fast path and its parse-failure fallback.
+- [x] Add `TestCloneCertificateSnapshotFallsBackForInvalidRawDER` to verify malformed DER does not discard synthetic metadata.
+- [x] Verify raw bytes, serial number, DNS names, and distinguished-name slices are detached from the source.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Added a regression test for malformed non-empty DER, confirming the clone falls back to field-wise snapshotting and independently copies mutable values. Test commit: `4653f0b`. Local validation is pending.
+
+**Acceptance:** Invalid DER does not cause synthetic certificate metadata to be lost or retain mutable aliases; the fallback preserves values and snapshot isolation.
 
 
