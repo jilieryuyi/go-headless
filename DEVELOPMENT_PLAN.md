@@ -8607,6 +8607,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review direct child Frame cancellation coverage: Page.Close is covered for redirected CSS background-image requests, but replacement of the main Frame Document during the same in-flight child request is not directly covered.
 - [x] Add `TestMainFrameReplacementCancelsRedirectedChildCSSBackgroundImage` beside the existing child CSS background-image cancellation tests in `page_test.go`; no new test file.
 - [x] Serve the child CSS background image through an HTTP redirect to a blocked endpoint; navigate the main Frame to a replacement Document and assert the final request and child navigation stop, the committed child Document/URL snapshot remains unchanged, and the child Frame detaches.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on updated `main` including the main Frame replacement redirected child CSS background-image cancellation regression. Ignore all CI results.
+- [ ] Run the focused main Frame replacement redirected child CSS background-image cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 70%. The colocated main Frame replacement regression is committed to `main`; focused and full local validation remain pending.
+**Progress:** 90%. The regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
