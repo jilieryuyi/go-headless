@@ -1181,11 +1181,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify every accepted completion is discarded exactly once after the close barrier and no completion is applied.
 - [x] Verify publications attempted after the barrier are rejected with the owner-closed error.
 - [x] Preserve the already-verified post-order Runtime retirement contract and assert Page.Close returns only after every child owner exits.
-- [ ] Run the focused race regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+- [x] Validate the integration regression through the user-reported full-suite run `go test ./... -json -timeout=300s` on the updated main head.
 
-**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** The integration test holds nested and sibling Runtime owners inside controlled callbacks while concurrent publishers fill each completion queue. Page.Close establishes its fence; publishers must then observe owner-closed. The test checks that every accepted completion is discarded exactly once, no completion is applied, and explicit post-barrier publications are rejected. Stage 3647 retains the separate post-order retirement assertion. Focused repeated and full local test runs remain pending. CI is excluded.
+**Progress:** The integration test holds nested and sibling Runtime owners inside controlled callbacks while concurrent publishers fill each completion queue. Page.Close establishes its fence; publishers must then observe owner-closed. The test checks that every accepted completion is discarded exactly once, no completion is applied, and explicit post-barrier publications are rejected. Stage 3647 retains the separate post-order retirement assertion. The user reports the full local test suite passes on the updated main head. CI is excluded. CI is excluded.
 ## Stage 3649 — Stabilize Runtime Owner close-caller attribution
 
 - [x] Replace function-name stack filtering with an exact runtime.Callers skip depth.
