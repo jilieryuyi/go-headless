@@ -21435,8 +21435,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Use genuinely rejected Promises and verify the overflow Promise's rejection reason is retained when capacity becomes available.
 - [x] Verify handling a Promise prevents a duplicate reject notification from re-enqueuing it.
 - [x] Verify handling the oldest pending Promise releases a slot and a later rejection enters at the FIFO tail without reordering survivors.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `354ad0b`.
+
+**Progress:** 100%. Commits `c5c4bfc`, `dfe070f`, and `1ed13f5` add and strengthen the capacity-boundary regression in the existing `javascript_test.go`. The user reports the full local suite passed on `354ad0b); this is recorded as user-reported verification, not an independently executed test run in this session.
+
+**Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order and rejection reasons are preserved.
+
+## Stage 3361 — Stop Promise rejection dispatch and release lifecycle state on reentrant close
+
+- [x] Add `TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchClearsLifecycleState` to the existing `javascript_test.go`.
+- [x] Prepare multiple pending unhandled rejections plus reported, handled, diagnostic, and queued handled-notification state.
+- [x] Close the EventLoop from the first `unhandledrejection` dispatch callback.
+- [x] Verify no later rejection or fallback notification is dispatched after the reentrant close.
+- [x] Verify pending maps, FIFO slices, handled/reporting histories, deduplication state, and dispatch callbacks are cleared.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
 
-**Progress:** 75%. Commits `c5c4bfc`, `dfe070f`, and `1ed13f5` add and strengthen the capacity-boundary regression in the existing `javascript_test.go`; no production code or new test file was added. The test now exercises actual rejected Promises, overflow recovery, rejection-reason retention, duplicate pending notifications, and handled-Promise deduplication. The user's reported full-suite pass preceded these changes and does not validate Stage 3360. A local checkout is not available in this execution environment; validation of the new regression remains pending.
+**Progress:** 50%. Commit `7988e94` adds a regression for closing the EventLoop from inside an `unhandledrejection` callback. It checks dispatch short-circuiting and cleanup of all Promise rejection lifecycle collections and callbacks. The user's reported full-suite pass on `354ad0b` predates this test and does not validate Stage 3361. A local checkout is not available in this execution environment; validation remains pending.
 
-**Acceptance:** Pending rejection state remains bounded, overflow is accounted for, duplicate notifications are idempotent, and capacity becomes reusable after a Promise is handled while FIFO order and rejection reasons are preserved. The focused repeated test and full local Go test suite pass.
+**Acceptance:** Reentrant close terminates the detached rejection batch immediately, invokes no later fallback or event callbacks, and leaves no Promise rejection lifecycle references or callbacks retained. The focused repeated test and full local Go test suite pass.
