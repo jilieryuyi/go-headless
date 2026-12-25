@@ -19563,11 +19563,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3216 — Audit HTTP Response.Request metadata snapshot fidelity
 
-- [ ] Trace how `cloneResourceResponse` snapshots `http.Response.Request` and how observer fallback metadata is merged from `ResourceResponse.Request`.
-- [ ] Verify nil Request, nil URL, nil/empty Header and Trailer, TransferEncoding, Form/PostForm, and MultipartForm behavior without duplicating existing request-snapshot coverage.
-- [ ] Add only the missing regression cases to the existing `page_pipeline_test.go`; preserve intentional request-body reader ownership semantics.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Trace `cloneResourceResponse` through `cloneRequestSnapshot` and `cloneRequestMetadataSnapshot`; confirm the nested request receives detached URL, Header, Trailer, TransferEncoding, Form, PostForm, and MultipartForm metadata, while non-replayable Body ownership remains intentionally shallow.
+- [x] Review existing direct request-snapshot and HTTP redirect tests; avoid duplicating their field-level coverage.
+- [x] Add `TestCloneResourceResponseDetachesNestedRequestMetadata` to the existing `page_pipeline_test.go`, verifying nested Request pointer/URL/collection isolation and source-mutation independence.
+- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s` on the updated commit; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Depends on Stage 3215 completion.
+**Status:** IN_PROGRESS (80%). Regression commit: `7f1f72b`. Local validation of this new regression is pending.
 
 **Acceptance:** Nested `http.Response.Request` snapshots preserve required mutable metadata shape and isolation, while documented body ownership and observer fallback behavior remain unchanged.
