@@ -3164,6 +3164,15 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	stableResources := page.Resources()
+	if len(stableResources) == 0 || stableResources[0] == nil {
+		t.Fatal("stable navigation did not publish a resource snapshot")
+	}
+	stableResource := stableResources[0]
+	if stableResource.Response == nil || stableResource.Response.Body == nil {
+		t.Fatal("stable resource has no response-body snapshot")
+	}
+	stableResourceBytes := append([]byte(nil), stableResource.Body...)
 
 	page.OnRequest(func(req *http.Request, _ *http.Response) {
 		if req.URL.Path == "/script" { close(scriptRequested) }
@@ -3203,6 +3212,23 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	}
 	if title, err := page.Title(); err != nil || title != "stable" {
 		t.Fatalf("committed title = %q, err = %v; want stable", title, err)
+	}
+	resourcesAfterSupersession := page.Resources()
+	if len(resourcesAfterSupersession) != len(stableResources) || resourcesAfterSupersession[0] != stableResource {
+		t.Fatalf("resources after superseded navigations = %#v, want original committed resource %p", resourcesAfterSupersession, stableResource)
+	}
+	if stableResource.Response.Body == nil {
+		t.Fatal("superseded navigation cleanup detached the committed response-body snapshot")
+	}
+	retainedBody, readErr := io.ReadAll(stableResource.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read committed response body after superseded navigations: %v", readErr)
+	}
+	if !bytes.Equal(retainedBody, stableResourceBytes) {
+		t.Errorf("committed response body after superseded navigations = %q, want %q", retainedBody, stableResourceBytes)
+	}
+	if !bytes.Equal(stableResource.Body, stableResourceBytes) {
+		t.Errorf("committed resource byte snapshot changed after superseded navigations: got %q, want %q", stableResource.Body, stableResourceBytes)
 	}
 }
 
