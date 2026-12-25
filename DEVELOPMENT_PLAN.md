@@ -23571,3 +23571,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. The fast async script now queues a Promise reaction that queues another Promise reaction. The lifecycle assertion requires both reactions to complete before the slow async sibling executes, proving the checkpoint drains chained Promise work to quiescence at the async-script task boundary. The user again reports the complete Go suite passes on the current `main` revision (after plan commit `5dc7b96`). The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The concurrent async lifecycle must observe `...|fast|fast-microtask|fast-nested-microtask|slow`, with both Promise reactions drained before the slower async script executes. The focused repeated regression and full local Go suite must pass. CI results are excluded.
+
+## Stage 3517 — Preserve queued event-loop work when a running task is canceled
+
+- [x] Add a focused regression to the existing `javascript_test.go`; do not create a new test file.
+- [x] Verify cancellation triggered by a running task consumes only the active task.
+- [x] Verify queued tasks and microtasks remain pending and execute in FIFO/task-checkpoint order after recovery with a live context.
+- [ ] Run `TestBrowserEventLoopTaskCancellationPreservesPendingWork` repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this regression change and record the result reported for this revision.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 60%. Commit `2145317` adds the regression to `javascript_test.go`. It exercises the boundary where a task starts successfully but cancels its context before the post-task microtask checkpoint: the active task must remain consumed, while the next task and queued microtask must remain intact. A subsequent live-context turn must execute the pending task before draining the microtask. Validation is outstanding; the user's preceding full-suite pass predates this test addition. CI results are excluded.
+
+**Acceptance:** `runNextTask` returns `(true, context.Canceled)` after the active task, without running or dropping queued work. A subsequent live-context turn executes the pending task and then its microtask, leaving both queues empty. Focused repetition and the full local Go suite must pass. CI results are excluded.
+
