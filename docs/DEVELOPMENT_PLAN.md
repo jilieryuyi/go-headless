@@ -551,8 +551,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Scope:** This increment deliberately supports declaration conditions and `not` only. Nested `@supports` blocks compose as conjunctions. Inline `and`/`or` boolean expressions and `selector()` conditions fail closed rather than being partially interpreted; they remain explicit follow-up work. The supported-property allowlist prevents arbitrary unknown declarations from being treated as supported.
 
-**Implementation:** `css.go` now carries inherited `@supports` conditions on each parsed CSS rule, recursively parses nested blocks, and filters rules before cascade application. The existing `StylesheetProcessor` interface is unchanged. Regression coverage remains in `css_test.go`.
+**Implementation:** `css.go` now carries inherited `@supports` conditions on each parsed CSS rule, recursively parses nested blocks, and filters rules before cascade application. The existing `StylesheetProcessor` interface is unchanged. Negation is applied only to a well-formed declaration condition, so malformed syntax cannot become true merely by prefixing it with `not`. Regression coverage remains in `css_test.go`.
 
-**Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression).
+**Commits:** `d5c42dc` (parser and condition evaluation), `3cb0adf` (declaration/nesting regressions), `d5995ff` (fail-closed boolean syntax regression), `2b75f9d` (malformed-negation fix), `ca538c0` (malformed-negation regression).
 
 **Validation boundary:** No local Go tests were run in this editing environment. Stage 3611 remains open until focused tests and the full suite pass on the updated `main` checkout. Do not use CI results as validation.
