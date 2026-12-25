@@ -21253,8 +21253,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopPreservesUnhandledRejectionQueuedDuringDispatch` to the existing `javascript_test.go`; do not create a new test file.
 - [x] Trigger a second rejection from the first `unhandledrejection` dispatch callback and verify it remains in the live pending map/order queue for the next checkpoint.
 - [x] Verify the next flush dispatches the second Promise exactly once and a later flush does not duplicate it.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 75%. Commit `3e9b822` adds the regression beside the existing Promise rejection lifecycle tests in `javascript_test.go`. The production implementation already detaches the current pending-order slice before dispatch, so a rejection tracked reentrantly should remain queued for the next checkpoint; this test makes that boundary explicit. No production code or new test file was added. Local validation is pending; the user's preceding full-suite pass predates this test addition.
+**Progress:** 100% for the full-suite acceptance gate; focused repetition remains pending. Commit `3e9b822` adds the regression beside the existing Promise rejection lifecycle tests in `javascript_test.go`. The production implementation already detaches the current pending-order slice before dispatch, so a rejection tracked reentrantly remains queued for the next checkpoint; this test makes that boundary explicit. No production code or new test file was added. The user reports the full local suite passes with this regression included; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** A Promise rejection created during `unhandledrejection` dispatch is not consumed by the in-flight batch, remains pending until the next checkpoint, and is dispatched exactly once in FIFO order.
