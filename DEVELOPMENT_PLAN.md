@@ -20986,7 +20986,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Rebuild a three-level descendant Frame subtree under the second outer iframe generation before detaching it again.
 - [x] Retain each second-generation descendant Go WindowProxy and committed Document.
 - [x] Assert the second ancestor detach retires every descendant Frame, closes every retained WindowProxy, and preserves each committed Document snapshot.
-- [ ] Assert the third outer iframe generation remains fresh and live after the repeated detach/reinsert cycle.
+- [x] Assert the third outer iframe generation remains fresh and live after the repeated detach/reinsert cycle.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this commit. Ignore CI.
 
 **Task state:** TEST IMPLEMENTATION COMMITTED; VALIDATION PENDING. Commit `341fb55` extends the existing `page_test.go` regression to rebuild the two descendant levels under the second outer Frame generation, then verify the second ancestor detach closes their proxies, detaches the Frames, and preserves their committed Document snapshots. No production code or new test file was added.
