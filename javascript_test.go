@@ -3406,3 +3406,61 @@ func TestBrowserEventLoopPendingRuntimeWakeRacesWithMultiWaiterClose(t *testing.
 		}
 	}
 }
+
+func TestBrowserEventLoopConcurrentCloseIsIdempotent(t *testing.T) {
+	const closerCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		loop.notifyRuntimeJobs()
+
+		start := make(chan struct{})
+		completed := make(chan struct{}, closerCount)
+		for closer := 0; closer < closerCount; closer++ {
+			go func() {
+				<-start
+				loop.close()
+				completed <- struct{}{}
+			}()
+		}
+		close(start)
+
+		for closer := 0; closer < closerCount; closer++ {
+			select {
+			case <-completed:
+			case <-time.After(time.Second):
+				t.Fatalf("iteration %d: concurrent closer %d did not finish", iteration, closer)
+			}
+		}
+
+		loop.wakeMu.Lock()
+		closed := loop.closed
+		wake := loop.wake
+		loop.wakeMu.Unlock()
+		if !closed {
+			t.Fatalf("iteration %d: EventLoop remained open after concurrent close", iteration)
+		}
+		if wake == nil {
+			t.Fatalf("iteration %d: close did not initialize wake channel", iteration)
+		}
+		select {
+		case _, open := <-wake:
+			if open {
+				select {
+				case _, stillOpen := <-wake:
+					if stillOpen {
+						t.Fatalf("iteration %d: wake channel remained open", iteration)
+					}
+				case <-time.After(time.Second):
+					t.Fatalf("iteration %d: wake channel did not close", iteration)
+				}
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: wake channel did not become readable after close", iteration)
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+			t.Fatalf("iteration %d: wait after concurrent close error = %v, want closed-loop error", iteration, err)
+		}
+		loop.close()
+	}
+}
