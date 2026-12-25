@@ -1001,7 +1001,7 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
 			executeErr := s.executor.Execute(taskCtx, execution)
 			if executeErr != nil {
-				if !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
+				if _, isRuntimeExecutor := s.executor.(headlessJSScriptExecutor); !isRuntimeExecutor || !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
 				s.eventLoop.reportScriptError(fmt.Errorf("classic script %s: %w", scriptErrorSourceLabel(record), executeErr))
 				return nil
 			}
@@ -1477,7 +1477,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				executeErr := executor.Execute(taskCtx, execution)
 				scriptTaskCompleted = true
 				if executeErr != nil {
-					if !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
+					if _, isRuntimeExecutor := executor.(headlessJSScriptExecutor); !isRuntimeExecutor || !isRecoverableClassicScriptFailure(executeErr) { return executeErr }
 					eventLoop.reportScriptError(fmt.Errorf("classic script %s: %w", scriptErrorSourceLabel(record), executeErr))
 					return nil
 				}
