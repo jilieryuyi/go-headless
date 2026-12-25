@@ -23470,10 +23470,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify `context.DeadlineExceeded` takes precedence over callback panic, parent cancellation, and Close.
 - [x] Verify the callback result is nil and Close waits for the panicking callback and owner shutdown.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+- [x] Run `go test ./... -json -timeout=300s` after the regression commit; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackPanicAndShutdown` to the existing `page_test.go` in commit `6405cec`. This extends Stage 3509's in-flight deadline precedence coverage to the callback-panic path: the request deadline is allowed to expire while the callback is blocked, parent cancellation and explicit Close are then published, and the callback panics when released. The test asserts the deadline error remains primary, no value escapes, and Close waits for owner termination. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+**Progress:** 80%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackPanicAndShutdown` to the existing `page_test.go` in commit `6405cec`. This extends Stage 3509's in-flight deadline precedence coverage to the callback-panic path: the request deadline is allowed to expire while the callback is blocked, parent cancellation and explicit Close are then published, and the callback panics when released. The test asserts the deadline error remains primary, no value escapes, and Close waits for owner termination. The user confirms the full Go suite passes after this regression commit. Focused 100-run repetition remains outstanding. CI results are excluded.
 
 **Acceptance:** An in-flight request whose deadline expires before callback completion must return `context.DeadlineExceeded`, even if callback panic, parent cancellation, and explicit Close are all observable before the owner finishes the callback. The callback result must be nil and Close must wait for shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
