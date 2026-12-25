@@ -14408,6 +14408,7 @@ func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *tes
 
 	cleanupResult := make(chan error, 1)
 	var discardCalls atomic.Int32
+	var owner *pageRuntimeOwner
 	owner, err := newPageRuntimeOwnerForGeneration(
 		ctx,
 		357,
