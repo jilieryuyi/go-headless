@@ -2674,3 +2674,33 @@ func TestBrowserEventLoopCloseDuringCheckpointStopsRemainingWork(t *testing.T) {
 		if len(loop.microtasks) != 0 { t.Fatalf("microtasks retained after close = %d, want 0", len(loop.microtasks)) }
 	})
 }
+// Stage 3379: closing the EventLoop from a task callback prevents the
+// post-task microtask checkpoint from starting any Runtime Jobs or microtasks.
+func TestBrowserEventLoopCloseDuringTaskStopsCheckpoint(t *testing.T) {
+	loop := &browserEventLoop{}
+	var taskCalls, runtimeCalls, microtaskCalls int
+	loop.runRuntimeJobs = func() { runtimeCalls++ }
+	if err := loop.enqueueTask(func(context.Context) error {
+		taskCalls++
+		loop.close()
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue task: %v", err)
+	}
+	if err := loop.enqueueMicrotask(func(context.Context) error {
+		microtaskCalls++
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue microtask: %v", err)
+	}
+	run, err := loop.runNextTask(context.Background())
+	if !run || err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+		t.Fatalf("runNextTask = (%v, %v), want (true, closed EventLoop error)", run, err)
+	}
+	if taskCalls != 1 || runtimeCalls != 0 || microtaskCalls != 0 {
+		t.Fatalf("callback counts = task:%d Runtime:%d microtask:%d, want 1, 0, 0", taskCalls, runtimeCalls, microtaskCalls)
+	}
+	if len(loop.tasks) != 0 || len(loop.microtasks) != 0 {
+		t.Fatalf("queues retained after task-triggered close: tasks=%d microtasks=%d", len(loop.tasks), len(loop.microtasks))
+	}
+}
