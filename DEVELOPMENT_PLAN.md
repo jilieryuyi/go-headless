@@ -21562,8 +21562,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend cancellation regression coverage for a Runtime Jobs callback that cancels the checkpoint context.
 - [x] Add a self-replenishing microtask regression that reaches the per-checkpoint budget.
 - [x] Verify the budget error leaves the next microtask queued and a subsequent checkpoint can drain it.
-- [ ] Run the focused regressions repeatedly (`-count=20`) and the full local Go test suite after these changes.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing Stage 3370.
 
-**Progress:** 50%. Commit `98ad92d` closes the cancellation gap after Runtime Jobs and before Promise rejection dispatch. Commit `c8c5426` adds coverage for Runtime Jobs cancellation and checkpoint-budget recovery in `javascript_test.go`. The user's full-suite report in this turn applies to the preceding revision and does not verify Stage 3370.
+**Progress:** 100%. Commit `98ad92d` closes the cancellation gap after Runtime Jobs and before Promise rejection dispatch. Commit `c8c5426` adds coverage for Runtime Jobs cancellation and checkpoint-budget recovery in `javascript_test.go`. The user reports that the complete local Go test suite passes on the current `main` revision containing these changes. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** Cancellation from Runtime Jobs prevents microtask execution and rejection dispatch. Hitting the microtask checkpoint budget returns an error without dropping queued callbacks; a later checkpoint can resume and drain the retained work. Focused repeated and full local Go tests pass.
+**Acceptance:** Cancellation from Runtime Jobs prevents microtask execution and rejection dispatch. Hitting the microtask checkpoint budget returns an error without dropping queued callbacks; a later checkpoint can resume and drain the retained work. The user-reported full suite passes.
+
+
+## Stage 3371 — Preserve queued work after callback errors
+
+- [x] Add a task-failure regression proving later tasks and queued microtasks remain available.
+- [x] Add a microtask-failure regression proving the failing callback is consumed while later microtasks and tasks remain queued.
+- [x] Verify a subsequent event-loop turn resumes in task FIFO order and reaches the retained microtask.
+- [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
+
+**Progress:** 50%. Commit `773275f` adds `TestBrowserEventLoopCallbackErrorsPreservePendingWork` to `javascript_test.go`. The test exercises task and microtask callback errors using a canceled error value and verifies queue lengths and resumed callback order. The user's full-suite report applies to the prior revision and does not verify this new regression. Local Go execution is unavailable in this session.
+
+**Acceptance:** A failing task is removed but does not discard later tasks or queued microtasks; a failing microtask is removed but does not discard later microtasks. A subsequent turn can resume remaining work without reordering it. Focused repeated and full local Go tests pass.
