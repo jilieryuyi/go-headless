@@ -142,6 +142,9 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 		@supports (overflow: nonsense) {
 			#target { --supports-invalid-value: yes; }
 		}
+		@supports (overflow: clip) and (display: grid) {
+			#target { --supports-unsupported-boolean: yes; }
+		}
 	</style></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -159,7 +162,7 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 			t.Errorf("%s = %q, want yes", property, got)
 		}
 	}
-	for _, property := range []string{"--supports-unknown", "--supports-invalid-value"} {
+	for _, property := range []string{"--supports-unknown", "--supports-invalid-value", "--supports-unsupported-boolean"} {
 		if _, ok := style[property]; ok {
 			t.Errorf("unsupported @supports condition unexpectedly applied %s", property)
 		}
