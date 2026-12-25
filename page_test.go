@@ -86,6 +86,10 @@ func (c *observedErrContext) Err() error {
 func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, "<!doctype html><html><body><iframe></iframe></body></html>")
+			return
+		}
 		_, _ = fmt.Fprintf(w, "<!doctype html><html><body><p>%s</p></body></html>", r.URL.Path)
 	}))
 	defer server.Close()
