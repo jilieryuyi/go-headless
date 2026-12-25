@@ -4300,3 +4300,57 @@ func TestBrowserTimerSchedulerRejectsNilCallback(t *testing.T) {
 		t.Fatal("nil scheduler accepted a timer")
 	}
 }
+
+
+func TestBrowserEventLoopTimerBindingsExecuteOnOwnerTaskTurn(t *testing.T) {
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	runtime := js.New()
+	loop := &browserEventLoop{timers: newBrowserTimerScheduler(func() time.Time { return now })}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`globalThis.timerHits = 0; globalThis.timerID = setTimeout(() => timerHits++, 10);`); err != nil {
+		t.Fatalf("schedule JavaScript timer: %v", err)
+	}
+	if _, err := loop.runNextTask(context.Background()); err != nil {
+		t.Fatalf("run before timer deadline: %v", err)
+	} else {
+		t.Fatal("runNextTask reported work before the timer deadline")
+	}
+	now = now.Add(10 * time.Millisecond)
+	if ran, err := loop.runNextTask(context.Background()); err != nil || !ran {
+		t.Fatalf("run due timer = (%v, %v), want (true, nil)", ran, err)
+	}
+	value, err := runtime.RunString(`timerHits`)
+	if err != nil { t.Fatalf("read timer callback count: %v", err) }
+	if got := value.ToInteger(); got != 1 {
+		t.Fatalf("timer callback count = %d, want 1", got)
+	}
+}
+
+func TestBrowserEventLoopTimerBindingsClearTimeoutAndInterval(t *testing.T) {
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	runtime := js.New()
+	loop := &browserEventLoop{timers: newBrowserTimerScheduler(func() time.Time { return now })}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.timerHits = 0;
+		const timeoutID = setTimeout(() => timerHits++, 1);
+		clearTimeout(timeoutID);
+		const intervalID = setInterval(() => timerHits++, 1);
+		clearInterval(intervalID);
+	`); err != nil {
+		t.Fatalf("schedule and clear JavaScript timers: %v", err)
+	}
+	now = now.Add(time.Second)
+	if ran, err := loop.runNextTask(context.Background()); err != nil || ran {
+		t.Fatalf("run after cleared timers = (%v, %v), want (false, nil)", ran, err)
+	}
+	value, err := runtime.RunString(`timerHits`)
+	if err != nil { t.Fatalf("read timer callback count: %v", err) }
+	if got := value.ToInteger(); got != 0 {
+		t.Fatalf("cleared timer callback count = %d, want 0", got)
+	}
+}
