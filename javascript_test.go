@@ -3037,3 +3037,71 @@ func TestBrowserEventLoopSeparateRuntimeNotificationsWakeSeparateWaiters(t *test
 		t.Fatal("remaining waiter did not wake after EventLoop close")
 	}
 }
+
+// Stage 3390: canceling one Runtime waiter must not disrupt its peers.
+func TestBrowserEventLoopCancelOneRuntimeWaiterPreservesPeerDelivery(t *testing.T) {
+	const waiterCount = 3
+	type waiterResult struct {
+		id  int
+		err error
+	}
+
+	loop := &browserEventLoop{}
+	results := make(chan waiterResult, waiterCount)
+	ready := make(chan int, waiterCount)
+	contexts := make([]context.Context, waiterCount)
+	cancels := make([]context.CancelFunc, waiterCount)
+
+	for i := 0; i < waiterCount; i++ {
+		contexts[i], cancels[i] = context.WithCancel(context.Background())
+		id, ctx := i, contexts[i]
+		go func() {
+			ready <- id
+			results <- waiterResult{id: id, err: loop.waitForRuntimeJobs(ctx)}
+		}()
+	}
+	defer func() {
+		for _, cancel := range cancels {
+			cancel()
+		}
+		loop.close()
+	}()
+
+	for i := 0; i < waiterCount; i++ {
+		select {
+		case <-ready:
+		case <-time.After(time.Second):
+			t.Fatal("Runtime waiter did not start")
+		}
+	}
+
+	cancels[0]()
+	select {
+	case result := <-results:
+		if result.id != 0 || result.err != context.Canceled {
+			t.Fatalf("canceled waiter result = {id:%d err:%v}, want {id:0 err:context.Canceled}", result.id, result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("canceled Runtime waiter did not return")
+	}
+
+	loop.notifyRuntimeJobs()
+	select {
+	case result := <-results:
+		if result.id == 0 || result.err != nil {
+			t.Fatalf("peer waiter result = {id:%d err:%v}, want a non-canceled waiter with nil error", result.id, result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Runtime notification did not reach a remaining waiter")
+	}
+
+	loop.close()
+	select {
+	case result := <-results:
+		if result.id == 0 || result.err == nil || !strings.Contains(result.err.Error(), "event loop is closed") {
+			t.Fatalf("last waiter result = {id:%d err:%v}, want closed EventLoop error", result.id, result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("last Runtime waiter did not exit after EventLoop close")
+	}
+}
