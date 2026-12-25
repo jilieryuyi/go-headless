@@ -20258,11 +20258,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3270 — Audit resource snapshot access and concurrency contracts
 
-- [ ] Review the synchronization and publication paths for main-frame Page resource snapshots and child Frame resource snapshots.
-- [ ] Verify that Resources() and ResourceErrors() return detached slice storage consistently while preserving documented nil-versus-empty semantics.
-- [ ] Add focused concurrency and lifecycle regression coverage to the existing module test files; do not create per-feature test files.
-- [ ] Run focused tests, the race detector where practical, and go test ./... -json -timeout=300s; record actual local results. Ignore CI.
+- [x] Review the synchronization and publication paths for main-frame Page resource snapshots and child Frame resource snapshots; Page snapshots are guarded by jsMu and child Frame snapshots by frameMu at both publication and read boundaries.
+- [x] Verify that Resources() and ResourceErrors() return detached slice storage consistently while preserving nil-versus-empty semantics; add a shared cloneResourceResponses helper so resource slices preserve nil and non-nil empty states just like error slices.
+- [x] Add focused snapshot-isolation and nil/empty regression coverage to the existing page_test.go; no new test file was created. The test also verifies that element pointers and error values retain identity while only the slice storage is detached.
+- [ ] Run the focused regression, the race detector where practical, and go test ./... -json -timeout=300s after these changes; record actual local results. Ignore CI.
 
-**Status:** TODO (0%). Stage 3268 and 3269 are complete based on the user's report that the full Go test suite passes. The next task is to audit snapshot synchronization across Page and Frame APIs without changing their documented pointer/error identity semantics.
+**Status:** IN_PROGRESS (75%). Implementation and regression coverage are committed in 023405e and 441f3ae. The user's reported full-suite pass predates these latest changes, so Stage 3270 remains open until the updated checkout is locally verified. Stage 3268 and 3269 remain complete.
 
 **Acceptance:** Resource snapshot access is race-safe under supported concurrent navigation/lifecycle operations, returned slice storage is caller-owned, and nil/empty behavior remains covered by tests.
