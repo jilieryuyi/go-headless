@@ -1407,3 +1407,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `08d95008` and `70818d89` add `TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit` and align its assertions with the actual `ResourceResponse` snapshot fields. The test covers the media response notification path where `OnRequest` panics but an `OnRequestError` handler is registered: the panic is reported, observer dispatch remains contained, and the fetched media body is still committed. The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this handled observer-panic regression. CI is excluded.
+
+
+## Stage 3666 — Preserve committed state when a media observer panic is unhandled
+
+- [x] Commit a baseline Document, URL, and resource snapshot before candidate navigation.
+- [x] Panic from the media `OnRequest` observer without registering `OnRequestError`.
+- [x] Assert the original panic value propagates to the `Navigate` caller.
+- [x] Assert the candidate does not replace the committed Document, URL, or resource snapshot.
+- [ ] Run the focused unhandled-panic regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `022b0f45` and `d813ebe1` add `TestNavigateMediaObserverPanicWithoutErrorHandlerPreservesCommittedState` and correct its test block structure. This complements Stage 3665: without an `OnRequestError` handler, the original observer panic must propagate rather than being swallowed, and the incomplete candidate must not commit over the baseline page. The user's full-suite pass predates this new regression. Local validation is pending; CI is excluded.
