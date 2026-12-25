@@ -1772,50 +1772,47 @@ func executeChildFrameParserScripts(
 	page.jsMu.Lock()
 	waitForAsyncObservers := len(page.onRequest) > 0
 	page.jsMu.Unlock()
-	for asyncResults != nil {
-		if waitForAsyncObservers && len(pendingAsync) >= asyncRemaining {
-			break
+	collectAsyncObserver := func(completed completedScriptFetch) error {
+		if completed.fetched != nil {
+			page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
+			completed.observed = true
 		}
-		select {
-		case completed, open := <-asyncResults:
-			if !open {
-				return resources, errors.New("goheadless: child-frame async result stream closed early")
-			}
-			if completed.fetched != nil {
-				page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
-				completed.observed = true
-			}
-			pendingAsync = append(pendingAsync, completed)
-			if err := execCtx.Err(); err != nil {
-				return resources, err
-			}
-			if !waitForAsyncObservers {
-				// Without request observers, only collect completions already
-				// available; async network work must not delay candidate commit.
-				select {
-				case completed, open := <-asyncResults:
-					if !open {
-						return resources, errors.New("goheadless: child-frame async result stream closed early")
-					}
-					if completed.fetched != nil {
-						page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)
-						completed.observed = true
-					}
-					pendingAsync = append(pendingAsync, completed)
-					if err := execCtx.Err(); err != nil {
-						return resources, err
-					}
-				default:
-					goto asyncObserversSettled
+		pendingAsync = append(pendingAsync, completed)
+		return execCtx.Err()
+	}
+	if waitForAsyncObservers {
+		for asyncResults != nil && len(pendingAsync) < asyncRemaining {
+			select {
+			case completed, open := <-asyncResults:
+				if !open {
+					return resources, errors.New("goheadless: child-frame async result stream closed early")
 				}
+				if err := collectAsyncObserver(completed); err != nil {
+					return resources, err
+				}
+			case <-execCtx.Done():
+				return resources, execCtx.Err()
+			case <-session.owner.done:
+				return resources, session.owner.closedError()
 			}
-		case <-execCtx.Done():
-			return resources, execCtx.Err()
-		case <-session.owner.done:
-			return resources, session.owner.closedError()
+		}
+	} else {
+		for asyncResults != nil {
+			select {
+			case completed, open := <-asyncResults:
+				if !open {
+					return resources, errors.New("goheadless: child-frame async result stream closed early")
+				}
+				if err := collectAsyncObserver(completed); err != nil {
+					return resources, err
+				}
+			default:
+				goto asyncObserversSettled
+			}
 		}
 	}
 asyncObserversSettled:
+
 	// Publish the candidate before DOMContentLoaded so handlers and callers
 	// observe the same active Document. Async scripts remain outstanding.
 	if commitCandidate != nil {
