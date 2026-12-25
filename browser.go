@@ -210,6 +210,7 @@ type BrowserContext struct {
 	mu        sync.Mutex
 	pages     map[*Page]struct{}
 	closed    bool
+	closeDone chan struct{}
 }
 
 // newBrowserContext creates an isolated HTTP cookie jar while reusing the
@@ -314,10 +315,16 @@ func (c *BrowserContext) Close() error {
 	}
 	c.mu.Lock()
 	if c.closed {
+		closeDone := c.closeDone
 		c.mu.Unlock()
+		if closeDone != nil {
+			<-closeDone
+		}
 		return nil
 	}
 	c.closed = true
+	c.closeDone = make(chan struct{})
+	closeDone := c.closeDone
 	pages := make([]*Page, 0, len(c.pages))
 	for p := range c.pages {
 		pages = append(pages, p)
@@ -335,6 +342,7 @@ func (c *BrowserContext) Close() error {
 		delete(c.browser.contexts, c)
 		c.browser.mu.Unlock()
 	}
+	close(closeDone)
 	return nil
 }
 
@@ -371,9 +379,17 @@ func (b *Browser) Close() error {
 		pages = append(pages, page)
 	}
 	b.pages = nil
+	var contextCloseDone []chan struct{}
+	var contextCloseWait []chan struct{}
 	for ctx := range b.contexts {
 		ctx.mu.Lock()
-		ctx.closed = true
+		if !ctx.closed {
+			ctx.closed = true
+			ctx.closeDone = make(chan struct{})
+			contextCloseDone = append(contextCloseDone, ctx.closeDone)
+		} else if ctx.closeDone != nil {
+			contextCloseWait = append(contextCloseWait, ctx.closeDone)
+		}
 		ctx.pages = nil
 		ctx.client = nil
 		ctx.cookieJar = nil
@@ -388,6 +404,12 @@ func (b *Browser) Close() error {
 	}
 	if transport, ok := b.client.Transport.(*http.Transport); ok {
 		transport.CloseIdleConnections()
+	}
+	for _, contextDone := range contextCloseDone {
+		close(contextDone)
+	}
+	for _, contextDone := range contextCloseWait {
+		<-contextDone
 	}
 	close(closeDone)
 	return nil
