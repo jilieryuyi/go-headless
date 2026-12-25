@@ -138,7 +138,7 @@ func (d *Document) setExternalStylesheet(node *xhtml.Node, source string, rules 
 	if d.externalStyleSheets == nil { d.externalStyleSheets = make(map[*xhtml.Node]string) }
 	if d.parsedStyleSheets == nil { d.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
 	d.externalStyleSheets[node] = source
-	d.parsedStyleSheets[node] = append([]cssRule(nil), rules...)
+	d.parsedStyleSheets[node] = cloneCSSRules(rules)
 	if baseURL != nil {
 		if d.stylesheetBaseURLs == nil { d.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
 		d.stylesheetBaseURLs[node] = cloneURL(baseURL)
