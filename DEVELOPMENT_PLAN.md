@@ -19354,7 +19354,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Mutate source Raw DER, serial number, DNS names, subject organization, extension OID/value, and ECDSA X coordinate after cloning.
 - [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
 
-**Status:** IN_PROGRESS. Expanded `TestCloneCertificateSnapshotParsesAndDetachesValidRawDER` in the existing `page_pipeline_test.go` file to verify the parse-based clone independently owns parsed metadata, extension storage, and ECDSA coordinates. Commits: `d21242d`, `4f81914`. Local validation is pending.
+**Status:** IN_PROGRESS. Expanded `TestCloneCertificateSnapshotParsesAndDetachesValidRawDER` in the existing `page_pipeline_test.go` file to verify the parse-based clone independently owns parsed metadata, extension storage, and ECDSA coordinates. Commits: `d21242d`, `4f81914`, `ca8dec5`. The test locates the custom extension by OID so it remains robust when the certificate also contains automatically generated extensions. Local validation is pending.
 
 **Acceptance:** Mutating any tested parsed source field after snapshot creation cannot change the cloned valid-DER certificate.
 
