@@ -3,7 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
@@ -324,7 +324,7 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 		response.Body = io.NopCloser(bytes.NewReader(cloned.Body))
 		if source.Response.TLS != nil {
 			state := *source.Response.TLS
-			state.PeerCertificates = append([]*x509.Certificate(nil), source.Response.TLS.PeerCertificates...)
+			state.PeerCertificates = append(source.Response.TLS.PeerCertificates[:0:0], source.Response.TLS.PeerCertificates...)
 			for i, certificate := range state.PeerCertificates {
 				state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
 			}
