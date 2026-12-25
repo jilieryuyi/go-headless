@@ -21374,3 +21374,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Commit `b4d759a` adds coverage for the fallback callback boundary. The flush implementation detaches the pending rejection order before invoking callbacks, so reentrant new rejections remain queued for the next checkpoint. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** A rejection created by a host fallback callback is not folded into the in-progress unhandled batch, is delivered on the next flush in FIFO order, and is never duplicated; focused repeated and full local test suites pass.
+
+## Stage 3356 — Cancel a fallback-queued rejection handled before the next flush
+
+- [x] Add `TestBrowserEventLoopFallbackReporterCanCancelNewlyQueuedRejection` to the existing `javascript_test.go`.
+- [x] Queue a second Promise rejection from the first Promise's host fallback reporter, then synchronously report that second Promise as handled.
+- [x] Verify the handled transition removes the second Promise from both the pending map and FIFO queue.
+- [x] Verify the next flush does not dispatch the canceled rejection or invoke its fallback reporter.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `b46b09a`.
+
+**Progress:** 80%. Commits `85b6685` and `b46b09a` add a regression for a rejection that is created and handled within the same fallback callback. The existing tracker removes handled pending entries from the detached-order remainder; local validation on this exact revision remains outstanding.
+
+**Acceptance:** A rejection queued reentrantly by the fallback reporter and handled before the next flush is canceled completely, produces no unhandled event, and leaves no stale pending-order entry; focused repeated and full local test suites pass.
