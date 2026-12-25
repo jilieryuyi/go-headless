@@ -8046,8 +8046,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3009 — Preserve descendant parser execution across canceled ancestor candidates with a late executor return (2026-12-25)
 
 - [x] Review Stage 3005 coverage: it releases the descendant executor after ancestor cancellation and runs the actual JavaScript executor; add a complementary case where the injected executor deliberately ignores its context and returns success late.
-- [ ] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess` beside the existing canceled-ancestor parser-script tests in `page_test.go`; no new test file.
-- [ ] Cancel only the ancestor candidate while the descendant executor is blocked, then release it and assert the still-attached descendant commits its candidate Document/Runtime while the ancestor snapshot remains unchanged.
+- [x] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess` beside the existing canceled-ancestor parser-script tests in `page_test.go`; no new test file.
+- [x] Cancel only the ancestor candidate while the descendant executor is blocked, then release it and assert the still-attached descendant commits its candidate Document/Runtime while the ancestor snapshot remains unchanged.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 25%. Stage 3008 validation is complete; this complementary cancellation-scope regression is being added.
+**Progress:** 75%. Stage 3008 validation is complete; the complementary cancellation-scope regression is committed and awaits focused plus full-suite validation.
