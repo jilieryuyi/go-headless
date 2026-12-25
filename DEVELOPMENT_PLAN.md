@@ -8242,3 +8242,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
 **Progress:** 95%. The worker-boundary guard and deterministic race regression are committed, and the user confirms the complete local Go test suite passes. Focused repetition remains unconfirmed.
+
+
+## Stage 3029 — Recheck caller cancellation after concurrent-fetch capability negotiation (2026-12-25)
+
+- [x] Identify that `SupportsConcurrentFetch()` is invoked after the initial context preflight and may block while the caller context is canceled.
+- [x] Recheck `ctx.Err()` immediately after capability negotiation and before allocating the job queue or launching worker goroutines.
+- [x] Add `TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck` using the existing gated concurrent-fetcher helper; assert cancellation is returned and no request or worker activity begins.
+- [x] Keep the regression with the existing async script fetch tests in `page_pipeline_test.go`, avoiding a new test file.
+- [ ] Run the focused cancellation-during-capability-check regression repeatedly and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The post-negotiation cancellation guard and deterministic regression are committed; local validation is pending.
