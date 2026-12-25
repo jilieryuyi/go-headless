@@ -19931,3 +19931,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user confirmed the full local test suite passes with concurrent resource reads and caller-side slice mutation during Page.Close. No CI result was used.
 
 **Acceptance:** Concurrent resource collection reads and caller-side slice mutation do not lose committed snapshots or fail while Page.Close completes; the detached child retains its last committed resource collection.
+
+---
+
+## Stage 3247 — Make the concurrent resource-access shutdown regression deterministic at startup
+
+- [x] Add a readiness barrier so every resource-access worker completes an initial Page/Frame accessor cycle before Page.Close begins.
+- [x] Keep all workers looping through both accessors and mutating only caller-owned slices while shutdown proceeds.
+- [ ] Run the focused test and `go test ./... -json -timeout=300s`; record the user's actual local result. Ignore CI.
+
+**Status:** IMPLEMENTED; VERIFICATION PENDING. Commit: `8b20563`. Inspection showed the previous race test could let Page.Close win scheduling before any worker performed an accessor call. The readiness barrier closes that startup gap while retaining concurrent accessor activity during shutdown. No local Go test execution was available in this turn.
+
+**Acceptance:** Every worker has entered the accessor path before shutdown starts, concurrent loops remain active during Page.Close, and the post-close assertions continue to verify retained snapshots and detachment.
