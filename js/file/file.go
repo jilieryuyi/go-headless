@@ -174,8 +174,11 @@ func (fl *File) Position(offset int) Position {
 	}
 
 	if fl.sourceMap != nil {
-		if source, _, row, col, ok := fl.sourceMap.Source(row, col); ok {
+		// Source Map v3 generated columns and returned original columns are
+		// zero-based, while Position exposes one-based columns.
+		if source, _, row, mappedColumn, ok := fl.sourceMap.Source(row, col-1); ok {
 			sourceUrlStr := source
+			col = mappedColumn + 1
 			sourceURL := ResolveSourcemapURL(fl.Name(), source)
 			if sourceURL != nil {
 				sourceUrlStr = sourceURL.String()
