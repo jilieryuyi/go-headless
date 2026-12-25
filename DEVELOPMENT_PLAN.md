@@ -25154,11 +25154,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Keep the CSS test imports in gofmt order.
 - [x] Correct the external setter's nil-base-URL branch in commit `d6cef48a`.
 - [x] Confirm the current `main` source and the commit diff both contain `delete(d.stylesheetBaseURLs, node)` in `setExternalStylesheet`.
-- [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` against a checkout that includes `d6cef48a`.
+- [x] Re-run the focused regression and full `go test ./... -json -timeout=300s` against a checkout that includes `d6cef48a` (user-reported full-suite pass received after the fix).
 
-**Status:** IN_PROGRESS — SOURCE FIX CONFIRMED; REPORTED FAILURE DOES NOT MATCH CURRENT MAIN; VALIDATION REQUIRED
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the cache refresh semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. The reported failure shows the external setter retaining the old URL. Inspection of current `main` at the time of this update confirms that commit `d6cef48a` adds the missing nil branch, and inspection of that commit's GitHub diff independently confirms the exact deletion. Thus the reported test result appears to come from a checkout that predates `d6cef48a`, or otherwise does not contain the current source. Commit `65e20f54` keeps test imports gofmt-ordered. No Go tests were executed in this GitHub editing session; the failure is not being marked resolved until the focused test and full suite pass against a checkout containing `d6cef48a`. CI is excluded.
+**Progress:** Commits `69cb8bab` and `8b9f3b15` introduced the cache refresh semantics and `TestStylesheetCacheRefreshClearsStaleBaseURL`. A follow-up source audit caught the missing nil branch in the external setter; commit `d6cef48a` adds the deletion. After the corrected source and subsequent regression changes were committed, the user reported that `go test ./... -json -timeout=300s` passes. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Refreshing either parsed inline or external stylesheet cache state without a base URL cannot retain a stale URL from an earlier version.
 
@@ -25171,10 +25171,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Seed a concrete HTTPS base URL in `TestReplaceChildReleasesRemovedStylesheetSubtreeCaches`.
 - [x] Seed a concrete HTTPS base URL in `TestRemoveChildReleasesStylesheetSubtreeCaches`.
 - [x] Assert each external stylesheet base-URL cache entry exists and matches the seeded URL before performing the removal or replacement.
-- [ ] Run the four focused subtree cleanup regressions and the full `go test ./... -json -timeout=300s` suite against the latest `main` snapshot.
+- [x] Run the four focused subtree cleanup regressions and the full `go test ./... -json -timeout=300s` suite against the latest `main` snapshot (user-reported full-suite pass received after the fixture changes).
 
-**Status:** IN PROGRESS — TEST FIXTURES COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `79281622` adds real base URLs and pre-mutation presence checks to all four subtree cache lifecycle regressions, so their post-mutation base-URL absence assertions can no longer pass merely because the cache was never populated. Commit `e5f85ad4` and `13e6584e` normalize the edited fixture formatting. These are test-only changes; no production behavior was changed in this stage. Go tests were not executed in this GitHub editing session, and CI is excluded. Stage 3621's setter-refresh regression remains separately awaiting a focused and full-suite pass against a checkout containing `d6cef48a`.
+**Progress:** Commit `79281622` adds real base URLs and pre-mutation presence checks to all four subtree cache lifecycle regressions, so their post-mutation base-URL absence assertions cannot pass merely because the cache was never populated. Commits `e5f85ad4` and `13e6584e` normalize the edited fixture formatting. The user subsequently reported that `go test ./... -json -timeout=300s` passes after these changes. This stage changes tests only; no production behavior was changed. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** Each subtree removal/replacement regression proves that a real stylesheet base-URL cache entry existed before mutation and that all relevant stylesheet cache entries are absent afterward.
+
+
+## Stage 3623 — Verify stylesheet base-URL cache snapshot isolation
+
+- [x] Audit the ownership boundaries for stylesheet base URLs stored by cache setters and returned by `stylesheetResourcesSnapshot`.
+- [x] Add a table-driven regression for parsed and external stylesheet cache setters.
+- [x] Verify mutating the caller-owned URL after insertion does not mutate the cached URL.
+- [x] Verify mutating a URL returned by a snapshot does not mutate the cache or a subsequent snapshot.
+- [ ] Run the focused snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `67880815` adds `TestStylesheetBaseURLCacheOwnsURLSnapshots` in `css_test.go`. It covers both `setParsedStylesheet` and `setExternalStylesheet`, and checks both insertion-time and snapshot-time URL ownership boundaries. The current setters and snapshot helper use `cloneURL`; the regression makes that defensive-copy contract explicit. No production code was changed. Go tests have not yet been run against this new commit in this GitHub editing session; CI is excluded.
+
+**Acceptance:** Neither mutation of the URL supplied to a setter nor mutation of a URL returned from a resource snapshot can alter the document's cached stylesheet base URL.
