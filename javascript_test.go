@@ -1937,3 +1937,72 @@ func TestBrowserEventLoopReentrantHandledFlushThenCloseClearsQueues(t *testing.T
 		}
 	}
 }
+
+
+// Stage 3368: tasks queued by tasks or microtasks are deferred to later turns,
+// while microtasks queued during a checkpoint drain before the next task.
+func TestBrowserEventLoopPreservesTaskTurnsAndMicrotaskQuiescence(t *testing.T) {
+	loop := &browserEventLoop{}
+	var order []string
+
+	if err := loop.enqueueTask(func(context.Context) error {
+		order = append(order, "task-1")
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "task-3")
+			return nil
+		}); err != nil {
+			return err
+		}
+		return loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "microtask-1")
+			if err := loop.enqueueTask(func(context.Context) error {
+				order = append(order, "task-4")
+				return nil
+			}); err != nil {
+				return err
+			}
+			return loop.enqueueMicrotask(func(context.Context) error {
+				order = append(order, "microtask-2")
+				return nil
+			})
+		})
+	}); err != nil {
+		t.Fatalf("enqueue first task: %v", err)
+	}
+	if err := loop.enqueueTask(func(context.Context) error {
+		order = append(order, "task-2")
+		return nil
+	}); err != nil {
+		t.Fatalf("enqueue second task: %v", err)
+	}
+
+	run, err := loop.runNextTask(context.Background())
+	if err != nil || !run {
+		t.Fatalf("first runNextTask = (%v, %v), want (true, nil)", run, err)
+	}
+	want := []string{"task-1", "microtask-1", "microtask-2"}
+	if !reflect.DeepEqual(order, want) {
+		t.Fatalf("first turn order = %v, want %v", order, want)
+	}
+	if len(loop.tasks) != 3 || len(loop.microtasks) != 0 {
+		t.Fatalf("queues after first turn = tasks:%d microtasks:%d, want tasks:3 microtasks:0", len(loop.tasks), len(loop.microtasks))
+	}
+
+	for _, expected := range []string{"task-2", "task-3", "task-4"} {
+		run, err = loop.runNextTask(context.Background())
+		if err != nil || !run {
+			t.Fatalf("runNextTask for %s = (%v, %v), want (true, nil)", expected, run, err)
+		}
+		if got := order[len(order)-1]; got != expected {
+			t.Fatalf("last callback = %q, want %q (full order %v)", got, expected, order)
+		}
+	}
+	run, err = loop.runNextTask(context.Background())
+	if err != nil || run {
+		t.Fatalf("runNextTask after draining = (%v, %v), want (false, nil)", run, err)
+	}
+	want = []string{"task-1", "microtask-1", "microtask-2", "task-2", "task-3", "task-4"}
+	if !reflect.DeepEqual(order, want) {
+		t.Fatalf("final event-loop order = %v, want %v", order, want)
+	}
+}
