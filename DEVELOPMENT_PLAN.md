@@ -23069,6 +23069,8 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Progress:** 85%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain`. The test combines an active request, parent-triggered shutdown, a blocked cleanup callback that panics, a blocked first pending discard that then panics, a subsequent discard, and eight concurrent explicit Close callers. It now also checks that the first explicit Close caller is retained in the closed error and that every discard receives `errPageRuntimeOwnerClosed`. The user-reported full-suite pass applies to the prior committed test version, before these additional assertions; validation of the latest commit remains pending. Focused repeated execution is outstanding. No CI result is used.
 
+**Compile-failure follow-up (2026-12-25):** The user's local compiler reported `undefined: name` in the caller-attribution assertion. The assertion referenced an undeclared identifier. Replaced it with the exact test function name, matching the established neighboring regression pattern that checks the captured explicit Close caller in `closedError()`. Fix committed as `b98bea8`. Local Go execution is unavailable through the GitHub repository interface; focused repeated and full-suite validation remain pending.
+
 **Acceptance:** All concurrent Close callers wait for owner completion even when parent cancellation cleanup and pending discard callbacks panic; subsequent discards execute, cleanup runs once, and focused repeated plus full local suite validation passes. CI results are excluded.
 
 ### Stage 3486 follow-up — compile diagnostic reconciliation (2026-12-25)
