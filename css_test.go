@@ -31639,3 +31639,32 @@ func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 		t.Fatalf("replaced subtree retained stylesheet resources: inline=%v externalParsed=%v externalSource=%v externalBase=%v", inlineCached, externalParsed, externalSource, externalBase)
 	}
 }
+
+
+func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="parent"><section id="child"><style id="inline">#target { color: red; }</style><link id="external" rel="stylesheet" href="theme.css"></section></div><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := doc.GetElementByID("parent")
+	child := doc.GetElementByID("child")
+	inline := doc.GetElementByID("inline")
+	external := doc.GetElementByID("external")
+	if parent == nil || child == nil || inline == nil || external == nil {
+		t.Fatal("removal fixture was not parsed")
+	}
+	doc.setParsedStylesheet(inline.node, parseCSS("#target { color: red; }", 0), nil)
+	doc.setExternalStylesheet(external.node, "#target { color: blue; }", parseCSS("#target { color: blue; }", 0), nil)
+	if err := parent.RemoveChild(child); err != nil {
+		t.Fatal(err)
+	}
+	doc.resourceMu.RLock()
+	_, inlineCached := doc.parsedStyleSheets[inline.node]
+	_, externalParsed := doc.parsedStyleSheets[external.node]
+	_, externalSource := doc.externalStyleSheets[external.node]
+	_, externalBase := doc.stylesheetBaseURLs[external.node]
+	doc.resourceMu.RUnlock()
+	if inlineCached || externalParsed || externalSource || externalBase {
+		t.Fatalf("RemoveChild left stylesheet resources cached: inline=%v externalParsed=%v externalSource=%v externalBase=%v", inlineCached, externalParsed, externalSource, externalBase)
+	}
+}
