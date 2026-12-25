@@ -302,7 +302,7 @@ type resourceFetchResult struct {
 
 // fetchResource gives custom fetchers an isolated copy of mutable request metadata.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-	return fetchResource(ctx, fetcher, request, maxBytes, budget)
+	return fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
 }
 
 // fetchResourceBatch fetches independent resources concurrently only when the
