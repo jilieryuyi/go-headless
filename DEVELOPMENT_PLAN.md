@@ -18934,3 +18934,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run the complete test suite before marking the stage verified.
 
 **Progress:** The latest failure output visually showed the retained URL, Header, and Body as their expected values, but the old combined assertion did not identify which comparison evaluated true. The test now reports the exact failing field and, for Body, both byte sequences. No production change is justified until this isolated result identifies a real snapshot defect.
+
+## Stage 3163 follow-up — Isolate child HTTP response snapshot metadata
+
+- [x] Split the remaining combined assertion in `TestChildFrameRetainsFetcherResponseSnapshotAfterCommit` into independent checks for `Response.Header`, `Response.Request.URL`, and `Response.Request.Header`.
+- [x] Include exact got/want values and full header diagnostics so the next local run identifies the precise mutable field if the test still fails.
+- [ ] Run the focused child-frame snapshot test and `go test ./... -json -timeout=300s` on the updated main checkout.
+- [ ] Fix a production snapshot defect only if the isolated assertion demonstrates an alias; otherwise correct the exact test fixture/expectation.
+ 
+**Progress:** The prior integration regression isolated the top-level `FinalURL`, `Header`, and `Body` assertions, but still grouped three nested `http.Response` metadata fields. Those nested checks are now independent. This environment has no local checkout/Go test runner, so no test result is claimed; the next user-provided local run will identify any remaining failing field. CI is ignored.
