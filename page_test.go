@@ -586,6 +586,15 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	childDocumentSnapshot := child.Document()
 	childURLSnapshot := child.URL()
 	childResourcesSnapshot := child.Resources()
+	if len(childResourcesSnapshot) == 0 {
+		t.Fatal("committed child navigation returned no document resource")
+	}
+	// Resource accessors expose defensive snapshots, not the Frame's backing slice.
+	childResourcesSnapshot[0] = nil
+	if got := child.Resources(); len(got) == 0 || got[0] == nil {
+		t.Fatal("mutating Resources snapshot changed the committed Frame resource list")
+	}
+	childResourcesSnapshot = child.Resources()
 	childResourceErrorsSnapshot := child.ResourceErrors()
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
 	if main.IsDetached() {
