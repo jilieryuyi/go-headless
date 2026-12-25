@@ -23527,3 +23527,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. The user reported that `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` observed `inline-async|deferred|fast|slow|DOMContentLoaded` instead of the expected order. Inspection of `javascript.go` found that `drainReadyAsyncResults` ran after each deferred script and once more immediately before DOMContentLoaded. A slow async sibling could therefore complete while a fast sibling was being applied, then be drained before lifecycle dispatch. Commit `95538b2` removes those drains at the defer-to-DOMContentLoaded boundary. Async completions continue to be processed after DOMContentLoaded, and the existing pump during a blocking external deferred fetch remains intact. The user confirms the full Go suite passes on the fixed commit. Focused repeated execution remains outstanding. CI results are excluded.
 
 **Acceptance:** Deferred scripts complete before DOMContentLoaded; late async completions do not hold up that event. The focused lifecycle regression and full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3514 — Preserve DOMContentLoaded microtask checkpoint before late async scripts
+
+- [x] Extend the existing `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` in `page_pipeline_test.go`; do not create a new test file.
+- [x] Queue a Promise microtask from the DOMContentLoaded listener and assert it runs after the event listener but before remaining async scripts.
+- [ ] Run the focused lifecycle regression repeatedly and confirm the event/microtask/async ordering.
+- [ ] Run `go test ./... -json -timeout=300s` after this test change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `fdfdaed` adds the Promise-microtask assertion to the existing deterministic async-script lifecycle regression. This checks that dispatching DOMContentLoaded does not merely precede late async scripts: the event's microtask checkpoint must also complete before the next async script task is applied. The change has not yet been locally executed; no test result is inferred from the previous full-suite pass.
+
+**Acceptance:** The observed order must be `inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|fast|slow`; the focused repeated test and full local Go suite must pass. CI results are excluded.
