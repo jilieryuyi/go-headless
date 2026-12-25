@@ -22559,10 +22559,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the active detached Promise batch follows the established panic contract without silently losing unexecuted work.
 - [x] Verify queued async completions and reentrant Promise work remain drainable in their specified phase order after recovery.
 - [x] Verify the Runtime accepts a subsequent JavaScript turn after the panic has been observed and the retained work has drained.
-- [ ] Run focused Runtime job tests and the full local Go test suite on the revision containing the final nested-drain assertion.
+- [x] Run focused Runtime job tests and the full local Go test suite on the revision containing the final nested-drain assertion.
 
-**Status:** IN_PROGRESS
+**Status:** COMPLETED
 
-**Progress:** 80%. Commit 50414cd introduced `TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse` in `js/runtime_interrupt_test.go`; the user now confirms `go test ./... -json -timeout=300s` passes with that regression. Commit 870e564 strengthens the same test by invoking `RunJobs` reentrantly from the Promise job immediately before it panics. The existing test already verifies original panic propagation, detached Promise-tail retention, async-before-Promise recovery ordering, reentrant Promise retention, and Runtime reuse. The additional nested-drain assertion ensures queued work cannot run early or overtake the detached batch. That final assertion has not yet been independently run, so the stage remains IN_PROGRESS pending a test run on the latest revision. Production `RunJobs` already guards nested drains with `runJobsRunning`; this is regression coverage, not a production behavior change. No CI result is used.
+**Progress:** 100%. Commit 50414cd introduced `TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse` in `js/runtime_interrupt_test.go`; the user confirms `go test ./... -json -timeout=300s` passes on the revision containing the final regression. Commit 870e564 strengthens the same test by invoking `RunJobs` reentrantly from the Promise job immediately before it panics. The test verifies original panic propagation, detached Promise-tail retention, async-before-Promise recovery ordering, reentrant Promise retention, nested-drain no-op behavior, and Runtime reuse. Production `RunJobs` already guards nested drains with `runJobsRunning`; this stage adds regression coverage rather than changing production behavior. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** A panic from a Promise job is observable, does not silently discard later queued work, preserves documented queue ordering, and leaves the Runtime reusable after recovery.
