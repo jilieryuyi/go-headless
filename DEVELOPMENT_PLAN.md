@@ -18759,3 +18759,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] No production change or additional test was justified: the identity, parent reassignment, detach, reinsertion, and nested-runtime behaviors are already covered by existing tests in `page_test.go`.
 
 **Progress:** 100%. Frame-tree reconciliation preserves identity for continuously connected iframe nodes, while a removed-and-reinserted node receives a new browsing-context handle. Existing tests cover the reviewed transitions; no uncovered defect was found.
+
+
+## Stage 3153 — Audit cross-Document iframe ownership and observer handoff
+
+- [x] Trace child-Document observer installation during child navigation commit: the previous committed Document observer is disconnected before the new committed Document receives its Frame-scoped reconciliation callback, while the Frame navigation lock serializes this handoff with detached-frame cleanup.
+- [x] Trace stale observer callback behavior: reconciliation revalidates Page open state, root Frame attachment, and exact root Document identity under the Page navigation/tree locks before it can publish any tree changes.
+- [x] Verify detached-frame cleanup rechecks attachment under the Frame navigation lock and disconnects the retained Document observer before releasing that lock, preventing stale cleanup from erasing a replacement navigation's observer.
+- [x] Inspect the public DOM insertion boundary in `document.go`: `validateElementInsertion` rejects insertion when parent and child belong to different Documents. Therefore cross-Document iframe-node adoption/movement is not currently a supported operation; no unsupported adoption behavior is assumed by Frame reconciliation.
+- [x] Verify supported same-Document moves are reconciled by node identity, while replacing a browsing context's committed Document naturally creates Frame handles for iframe nodes in the new Document.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the current code. This is user-reported local validation; ignore all CI results.
+- [x] No production change or additional test was justified: the cross-Document operation is explicitly rejected at the DOM API boundary, and the supported observer/ownership handoff is already guarded by existing lifecycle tests.
+
+**Progress:** 100%. Observer ownership is serialized with child navigation and detach cleanup. Cross-Document DOM adoption is explicitly unsupported, so Frame reconciliation does not need to preserve an iframe browsing context across that operation.
