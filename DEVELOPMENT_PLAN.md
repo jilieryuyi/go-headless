@@ -21240,8 +21240,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` where a `rejectionhandled` dispatch callback handles another already-reported Promise.
 - [x] Verify the in-progress batch is not re-entered or corrupted, the newly queued notification remains pending, and a subsequent flush dispatches it exactly once.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression included. Ignore CI.
+- [ ] Run the focused regression repeatedly (`-count=20`) when a local checkout is available.
 
-**Progress:** 75%. Commit `73e8a4d` adds `TestBrowserEventLoopPreservesHandledNotificationQueuedDuringDispatch` to the existing `javascript_test.go`. It has the first dispatch callback handle a second reported Promise, verifies the new notification remains queued for the next flush, and confirms subsequent flushes dispatch it exactly once. No production code or new test file was added. Local validation of this new regression is pending.
+**Progress:** 100% for the full-suite acceptance gate; focused repetition remains pending. Commit `73e8a4d` adds `TestBrowserEventLoopPreservesHandledNotificationQueuedDuringDispatch` to the existing `javascript_test.go`. It has the first dispatch callback handle a second reported Promise, verifies the new notification remains queued for the next flush, and confirms subsequent flushes dispatch it exactly once. No production code or new test file was added. The user reports the full local suite passes with this regression included; this is recorded as user-reported verification, not an independently executed test run in this session.
 
 **Acceptance:** A handled notification enqueued from inside a dispatch callback survives for the next flush, while the current batch completes in order and no notification is duplicated.
