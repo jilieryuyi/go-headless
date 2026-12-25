@@ -1497,8 +1497,21 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document) []*
 		}
 	}
 	for _, child := range root.children {
-		if child != nil && child.ownerElement != nil &&
-			child.ownerElement.document != nil && child.ownerElement.document != rootDocument {
+		if child == nil || child.ownerElement == nil || child.ownerElement.document == nil {
+			continue
+		}
+		// A different Document is not necessarily an ancestor Document: after
+		// root navigation, descendants still point at the replaced root's old
+		// Document. Preserve a branch only when its owner element is actually
+		// backed by one of the root Frame's ancestor browsing contexts.
+		ancestorOwned := false
+		for ancestor := root.parent; ancestor != nil; ancestor = ancestor.parent {
+			if ancestor.document == child.ownerElement.document {
+				ancestorOwned = true
+				break
+			}
+		}
+		if ancestorOwned {
 			preserveAncestorOwnedBranch(child)
 			childrenByParent[root] = append(childrenByParent[root], child)
 		}
