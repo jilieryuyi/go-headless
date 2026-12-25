@@ -103,3 +103,98 @@ func TestBrowserContextPageConcurrentCloseConverges(t *testing.T) {
 		}
 	}
 }
+
+
+// TestBrowserContextCloseSerializesConcurrentPageCreation verifies that a
+// context close either observes each successfully created page or prevents
+// that page from being created. No page may remain live after Close returns.
+func TestBrowserContextCloseSerializesConcurrentPageCreation(t *testing.T) {
+	const (
+		iterations = 50
+		creators   = 8
+	)
+	for iteration := 0; iteration < iterations; iteration++ {
+		browser, err := New()
+		if err != nil {
+			t.Fatalf("iteration %d: New: %v", iteration, err)
+		}
+		browserContext, err := browser.NewContext()
+		if err != nil {
+			t.Fatalf("iteration %d: NewContext: %v", iteration, err)
+		}
+
+		start := make(chan struct{})
+		var callers sync.WaitGroup
+		var pagesMu sync.Mutex
+		pages := make([]*Page, 0, creators)
+		errs := make(chan error, creators)
+		for i := 0; i < creators; i++ {
+			callers.Add(1)
+			go func() {
+				defer callers.Done()
+				<-start
+				page, createErr := browserContext.NewPage()
+				if createErr != nil {
+					errs <- createErr
+					return
+				}
+				pagesMu.Lock()
+				pages = append(pages, page)
+				pagesMu.Unlock()
+			}()
+		}
+
+		closeDone := make(chan error, 1)
+		callers.Add(1)
+		go func() {
+			defer callers.Done()
+			<-start
+			closeDone <- browserContext.Close()
+		}()
+		close(start)
+
+		finished := make(chan struct{})
+		go func() {
+			callers.Wait()
+			close(finished)
+		}()
+		select {
+		case <-finished:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("iteration %d: concurrent page creation and context close did not converge", iteration)
+		}
+		close(errs)
+		for createErr := range errs {
+			if createErr == nil {
+				t.Fatalf("iteration %d: received nil page creation error", iteration)
+			}
+		}
+		if closeErr := <-closeDone; closeErr != nil {
+			t.Fatalf("iteration %d: BrowserContext.Close: %v", iteration, closeErr)
+		}
+
+		pagesMu.Lock()
+		createdPages := append([]*Page(nil), pages...)
+		pagesMu.Unlock()
+		for pageIndex, page := range createdPages {
+			page.navigation.mu.Lock()
+			closed := page.closed
+			done := page.closeDone
+			page.navigation.mu.Unlock()
+			if !closed || done == nil {
+				t.Fatalf("iteration %d page %d: created page remained open after context close", iteration, pageIndex)
+			}
+			select {
+			case <-done:
+			default:
+				t.Fatalf("iteration %d page %d: page close completion was not published", iteration, pageIndex)
+			}
+		}
+		if got := browserContext.PageCount(); got != 0 {
+			t.Fatalf("iteration %d: context retained %d pages after close", iteration, got)
+		}
+		if err := browser.Close(); err != nil {
+			t.Fatalf("iteration %d: Browser.Close: %v", iteration, err)
+		}
+	}
+}
