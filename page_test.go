@@ -28483,3 +28483,124 @@ func TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapsh
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
+
+
+// Stage 3089: Page.Close cancels simultaneous main-Frame and child-Frame
+// document navigations without replacing either committed snapshot.
+func TestPageCloseCancelsConcurrentMainAndChildFrameNavigations(t *testing.T) {
+	started := map[string]chan struct{}{
+		"/main-candidate":  make(chan struct{}),
+		"/child-candidate": make(chan struct{}),
+	}
+	canceled := map[string]chan struct{}{
+		"/main-candidate":  make(chan struct{}),
+		"/child-candidate": make(chan struct{}),
+	}
+	var canceledOnce sync.Map
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable-main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe>stable main</body></html>")
+		case "/stable-child":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/main-candidate", "/child-candidate":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><body>candidate")
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(started[r.URL.Path])
+			<-r.Context().Done()
+			value, _ := canceledOnce.LoadOrStore(r.URL.Path, &sync.Once{})
+			value.(*sync.Once).Do(func() { close(canceled[r.URL.Path]) })
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable-main"); err != nil {
+		t.Fatalf("stable main navigation: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("main Frame has %d children, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
+		t.Fatalf("stable child navigation: %v", err)
+	}
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	page.ownerMu.Lock()
+	mainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	childSession := child.parserSession
+	if mainDocument == nil || childDocument == nil || mainOwner == nil || childSession == nil || childSession.owner == nil {
+		t.Fatal("expected committed main and child Documents with Runtime owners")
+	}
+	mainOwnerDone, childOwnerDone := mainOwner.done, childSession.owner.done
+
+	mainResult, childResult := make(chan error, 1), make(chan error, 1)
+	go func() { mainResult <- page.MainFrame().Navigate(context.Background(), server.URL+"/main-candidate") }()
+	go func() { childResult <- child.Navigate(context.Background(), server.URL+"/child-candidate") }()
+	for path, ch := range started {
+		select {
+		case <-ch:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("%s request did not reach the server", path)
+		}
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during concurrent main/child navigations: %v", err)
+	}
+	for path, ch := range canceled {
+		select {
+		case <-ch:
+		case <-time.After(3 * time.Second):
+			t.Fatalf("Page.Close did not cancel %s", path)
+		}
+	}
+	for name, result := range map[string]<-chan error{"main": mainResult, "child": childResult} {
+		select {
+		case err := <-result:
+			if err == nil {
+				t.Errorf("%s navigation succeeded after Page.Close", name)
+			}
+		case <-time.After(3 * time.Second):
+			t.Errorf("%s navigation did not return after Page.Close", name)
+		}
+	}
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Fatal("canceled main navigation replaced the committed main snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Fatal("canceled child navigation replaced the committed child snapshot")
+	}
+	for name, done := range map[string]<-chan struct{}{"main": mainOwnerDone, "child": childOwnerDone} {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not retire the committed %s Runtime owner", name)
+		}
+	}
+	page.ownerMu.Lock()
+	remainingMainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingMainOwner != nil {
+		t.Fatal("closed Page retained its main Runtime owner")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil || !child.IsDetached() {
+		t.Fatal("closed Page retained or failed to detach the child Frame Runtime")
+	}
+}
