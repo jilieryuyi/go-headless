@@ -18039,10 +18039,23 @@ func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
 		t.Fatalf("MultipartForm Value = %#v, want %#v", gotForm.Value, sourceRequest.MultipartForm.Value)
 	}
 	gotFiles := gotForm.File["upload"]
+	sourceFiles := sourceRequest.MultipartForm.File["upload"]
 	if len(gotFiles) != 1 || gotFiles[0] == nil {
 		t.Fatalf("cloned upload entries = %#v, want one FileHeader", gotFiles)
 	}
+	if &gotFiles[0] == &sourceFiles[0] {
+		t.Fatal("nested MultipartForm File slice backing array is shared with source")
+	}
 	gotFile := gotFiles[0]
+	gotFiles[0] = &multipart.FileHeader{Filename: "clone-only.txt"}
+	if sourceFiles[0] != sourceFileHeader {
+		t.Fatal("cloned MultipartForm File slice mutation changed source")
+	}
+	gotFiles[0] = gotFile
+	gotForm.File["clone-only"] = []*multipart.FileHeader{}
+	if _, ok := sourceRequest.MultipartForm.File["clone-only"]; ok {
+		t.Fatal("cloned MultipartForm File map mutation changed source")
+	}
 	if gotFile == sourceFileHeader {
 		t.Fatal("nested FileHeader pointer is shared with source")
 	}
