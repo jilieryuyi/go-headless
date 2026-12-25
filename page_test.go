@@ -32187,12 +32187,15 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
-		case "/stable.css", "/stale.css", "/winner.css":
+		case "/stable.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/stable-background-missing.png'); }")
+		case "/stale.css", "/winner.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/winner.css"></head><body><p>winner</p></body></html>`)
-		case "/stable-missing.png", "/stale-missing.png":
+		case "/stable-missing.png", "/stale-missing.png", "/stable-background-missing.png":
 			http.NotFound(w, r)
 		default:
 			http.NotFound(w, r)
@@ -32209,10 +32212,15 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 		t.Fatalf("initial navigation: %v", err)
 	}
 	previousErrors := page.ResourceErrors()
-	if len(previousErrors) != 1 || previousErrors[0] == nil {
-		t.Fatalf("initial resource errors = %v, want one missing-image error", previousErrors)
+	if len(previousErrors) != 2 || previousErrors[0] == nil || previousErrors[1] == nil {
+		t.Fatalf("initial resource errors = %v, want inline and CSS background missing-image errors", previousErrors)
 	}
-	previousMessage := previousErrors[0].Error()
+	previousMessages := []string{previousErrors[0].Error(), previousErrors[1].Error()}
+	allPreviousMessages := strings.Join(previousMessages, " ")
+	if !strings.Contains(allPreviousMessages, "/stable-missing.png") ||
+		!strings.Contains(allPreviousMessages, "/stable-background-missing.png") {
+		t.Fatalf("initial resource errors = %v, want both inline and CSS background image failures", previousErrors)
+	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		close(staleScriptStarted)
@@ -32256,8 +32264,13 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 	if got := page.ResourceErrors(); len(got) != 0 {
 		t.Fatalf("winning navigation resource errors = %v, want empty", got)
 	}
-	if len(previousErrors) != 1 || previousErrors[0] == nil || previousErrors[0].Error() != previousMessage {
-		t.Fatalf("caller-held pre-navigation error snapshot changed: %v", previousErrors)
+	if len(previousErrors) != len(previousMessages) {
+		t.Fatalf("caller-held error snapshot changed: %v", previousErrors)
+	}
+	for i, previousError := range previousErrors {
+		if previousError == nil || previousError.Error() != previousMessages[i] {
+			t.Fatalf("caller-held error snapshot changed: %v", previousErrors)
+		}
 	}
 }
 
@@ -32275,12 +32288,15 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
-		case "/stable.css", "/stale.css", "/winner.css":
+		case "/stable.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, "body { background-image: url('/stable-background-missing.png'); }")
+		case "/stale.css", "/winner.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/winner.css"></head><body><p>winner</p></body></html>`)
-		case "/stable-missing.png", "/stale-missing.png":
+		case "/stable-missing.png", "/stale-missing.png", "/stable-background-missing.png":
 			http.NotFound(w, r)
 		default:
 			http.NotFound(w, r)
@@ -32301,10 +32317,15 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 		t.Fatalf("initial child navigation: %v", err)
 	}
 	previousErrors := child.ResourceErrors()
-	if len(previousErrors) != 1 || previousErrors[0] == nil {
-		t.Fatalf("initial child resource errors = %v, want one missing-image error", previousErrors)
+	if len(previousErrors) != 2 || previousErrors[0] == nil || previousErrors[1] == nil {
+		t.Fatalf("initial child resource errors = %v, want inline and CSS background missing-image errors", previousErrors)
 	}
-	previousMessage := previousErrors[0].Error()
+	previousMessages := []string{previousErrors[0].Error(), previousErrors[1].Error()}
+	allPreviousMessages := strings.Join(previousMessages, " ")
+	if !strings.Contains(allPreviousMessages, "/stable-missing.png") ||
+		!strings.Contains(allPreviousMessages, "/stable-background-missing.png") {
+		t.Fatalf("initial child resource errors = %v, want both inline and CSS background image failures", previousErrors)
+	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		close(staleScriptStarted)
@@ -32348,8 +32369,13 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 	if got := child.ResourceErrors(); len(got) != 0 {
 		t.Fatalf("winning child resource errors = %v, want empty", got)
 	}
-	if len(previousErrors) != 1 || previousErrors[0] == nil || previousErrors[0].Error() != previousMessage {
-		t.Fatalf("caller-held child error snapshot changed: %v", previousErrors)
+	if len(previousErrors) != len(previousMessages) {
+		t.Fatalf("caller-held error snapshot changed: %v", previousErrors)
+	}
+	for i, previousError := range previousErrors {
+		if previousError == nil || previousError.Error() != previousMessages[i] {
+			t.Fatalf("caller-held error snapshot changed: %v", previousErrors)
+		}
 	}
 }
 
