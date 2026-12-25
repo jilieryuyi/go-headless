@@ -461,6 +461,9 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if readErr != nil { return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, readErr) }
 		if n == 0 { return nil, io.ErrNoProgress }
 	}
+	// Cancellation can race with the final EOF read; check again before
+	// publishing a completed response snapshot.
+	if err := ctx.Err(); err != nil { return nil, err }
 	finalURL := req.URL
 	if resp.Request != nil && resp.Request.URL != nil { finalURL = resp.Request.URL }
 	responseSnapshot := new(http.Response)
