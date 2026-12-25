@@ -21629,3 +21629,11 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 65%. Commit `b2246c8` adds unconditional cleanup for the detached unhandled and handled rejection batches. Panic recovery first copies the unprocessed tails into independent storage when the loop remains open, then clears the entire old backing arrays and rethrows the original panic. The user's four-test failure report is the baseline; this session cannot independently run the repository's Go test suite, so implementation validation remains pending.
 
 **Acceptance:** Closing during either rejection-dispatch path releases every Promise and reason retained anywhere in the detached batch, including the currently dispatched entry. Normal completion also releases consumed backing-array entries. Panic recovery preserves the unprocessed FIFO tail without aliasing the cleared detached arrays. Focused repeated tests and the complete local Go suite pass.
+### Stage 3375 follow-up — Make detached batches explicitly owned by the EventLoop
+
+- [x] The first cleanup-only implementation was insufficient according to the user's repeated failures; do not treat that attempt as validated.
+- [x] Register both detached dispatch batches on the EventLoop while a flush is active, so `close()` can synchronously zero the exact backing arrays observed by reentrant callbacks and regression tests.
+- [x] Clear active-batch ownership in the flush defer on normal return and panic; preserve independent FIFO restoration before clearing on panic.
+- [ ] Re-run the three reported close/reentrancy regressions (`-count=20`) and the full local suite.
+
+**Follow-up implementation:** Commit `6460b8e` adds explicit active-batch fields for unhandled and handled rejection slices. `close()` now zeroes those arrays directly instead of relying solely on a later stack-frame cleanup. The earlier `b2246c8` implementation did not resolve the user's reported failures and remains unverified; this follow-up is also awaiting local execution.
