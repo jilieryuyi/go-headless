@@ -11849,6 +11849,45 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetches(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1022, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		ctx, owner,
+		[]pageScript{{src: "/must-not-fetch.js", order: 0}},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("start async fetches with canceled context error = %v, want context.Canceled", err)
+	}
+	if results != nil || done != nil {
+		t.Fatalf("canceled-context start returned channels (%v, %v), want nil channels", results, done)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+		t.Fatal("fetch started after caller context was already canceled")
+	default:
+	}
+	fetcher.mu.Lock()
+	started := append([]string(nil), fetcher.fetchStartedPaths...)
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if len(started) != 0 || active != 0 {
+		t.Fatalf("fetches started with canceled context: paths=%v active=%d", started, active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
