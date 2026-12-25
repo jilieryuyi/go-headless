@@ -22241,8 +22241,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Coordinate a host goroutine enqueueing another async completion while the detached async batch is active.
 - [x] Verify panic propagation and that no tail or Promise job runs before the panic returns.
 - [x] Verify the next drain runs the restored async tail, concurrent async work, and only then Promise jobs in FIFO order.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly and the full local Go test suite after this addition.
 
-**Progress:** 80%. Commit `731a764` adds a deterministic regression combining async panic recovery, concurrent host enqueue, and Promise phase ordering. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `731a764` adds a deterministic regression combining async panic recovery, concurrent host enqueue, and Promise phase ordering. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** Async panic recovery preserves detached-tail-before-concurrent-enqueue order, and all pending async completions finish before Promise reactions resume.
+
+## Stage 3429 — Preserve notifier replacement across a detached async batch
+
+- [x] Add `TestRuntimeJobQueueNotifierReplacementDuringDetachedAsyncDrain` to `js/runtime_ownership_test.go`.
+- [x] Block the first job after the async queue has been detached by the owner-side drain.
+- [x] Replace the notifier while the detached batch is still executing.
+- [x] Enqueue additional host work and verify only the replacement notifier receives its notification.
+- [x] Verify the detached batch remains uninterrupted and the newly enqueued job executes afterward.
+- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+
+**Progress:** 80%. Commit `fe4ab5a` adds a deterministic regression for notifier replacement while a detached async batch is in flight. Local validation of this new test remains pending.
+
+**Acceptance:** Replacing the notifier during detached execution affects subsequent enqueue snapshots, preserves the detached batch, and delivers the new enqueue notification to the replacement callback exactly once.
