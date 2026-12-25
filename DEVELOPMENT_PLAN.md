@@ -20768,6 +20768,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify both iframe nodes retain their original canonical `*Element` wrappers across reconciliation.
 - [ ] Run the focused sibling lifecycle regression repeatedly and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
 
-**Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `61a106a` adds sibling-isolation coverage without production changes or additional test files. The user's reported full-suite pass predates this new regression and does not validate it.
+**Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. Test commit `61a106a` adds sibling-isolation coverage without production changes or additional test files. The user reports `go test ./... -json -timeout=300s` passes after this regression was committed. Focused `-count=20` repetition remains pending.
 
 **Acceptance:** A mutation to one iframe owner node retires only its browsing-context generation; unaffected sibling Frame and WindowProxy identities remain stable, and reinsertion creates a fresh generation for the changed node while preserving both canonical DOM Element wrappers.
