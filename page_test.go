@@ -30278,11 +30278,11 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	}
 
 	mainFrame := page.MainFrame()
-	frames := []*Frame{mainFrame, child, grandchild, greatGrandchild}
+	resourceFrames := []*Frame{mainFrame, child, grandchild, greatGrandchild}
 	frameNames := []string{"main", "child", "grandchild", "great-grandchild"}
-	committedResources := make([]*ResourceResponse, len(frames))
-	committedResourceBytes := make([][]byte, len(frames))
-	for i, frame := range frames {
+	committedResources := make([]*ResourceResponse, len(resourceFrames))
+	committedResourceBytes := make([][]byte, len(resourceFrames))
+	for i, frame := range resourceFrames {
 		resources := frame.Resources()
 		if len(resources) == 0 || resources[0] == nil {
 			t.Fatalf("%s Frame has no committed resource snapshot", frameNames[i])
@@ -30367,7 +30367,7 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	if greatGrandchild.Document() != greatGrandchildDocument || greatGrandchild.URL() != greatGrandchildURL {
 		t.Fatal("Page.Close changed the great-grandchild committed snapshot")
 	}
-	for i, frame := range frames {
+	for i, frame := range resourceFrames {
 		resources := frame.Resources()
 		want := committedResources[i]
 		if len(resources) == 0 || resources[0] != want {
@@ -30576,11 +30576,11 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	}
 
 	mainFrame := page.MainFrame()
-	frames := []*Frame{mainFrame, child, grandchild, greatGrandchild}
+	resourceFrames := []*Frame{mainFrame, child, grandchild, greatGrandchild}
 	frameNames := []string{"main", "child", "grandchild", "great-grandchild"}
-	committedResources := make([]*ResourceResponse, len(frames))
-	committedResourceBytes := make([][]byte, len(frames))
-	for i, frame := range frames {
+	committedResources := make([]*ResourceResponse, len(resourceFrames))
+	committedResourceBytes := make([][]byte, len(resourceFrames))
+	for i, frame := range resourceFrames {
 		resources := frame.Resources()
 		if len(resources) == 0 || resources[0] == nil {
 			t.Fatalf("%s Frame has no committed resource snapshot", frameNames[i])
@@ -30666,7 +30666,7 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
 		t.Error("Page.Close changed great-grandchild committed snapshot")
 	}
-	for i, frame := range frames {
+	for i, frame := range resourceFrames {
 		resources := frame.Resources()
 		want := committedResources[i]
 		if len(resources) == 0 || resources[0] != want {
