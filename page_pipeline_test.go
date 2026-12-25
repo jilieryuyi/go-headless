@@ -8838,6 +8838,38 @@ func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t
 }
 
 
+func TestBrowserEventLoopStopsRejectionFlushWhenClosedDuringDispatch(t *testing.T) {
+	runtime := headlessjs.New()
+	loop := &browserEventLoop{}
+	runtime.SetPromiseRejectionTracker(loop.trackPromiseRejection)
+	if _, err := runtime.RunString(`
+		Promise.reject("first");
+		Promise.reject("second");
+	`); err != nil {
+		t.Fatalf("create rejected promises: %v", err)
+	}
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(string, browserPromiseRejection) bool {
+		dispatches++
+		loop.close()
+		return false
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	if dispatches != 1 {
+		t.Fatalf("rejection dispatches after close = %d, want exactly 1", dispatches)
+	}
+	if loop.pendingPromiseRejections != nil ||
+		loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil ||
+		loop.reportedPromiseRejections != nil ||
+		loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil {
+		t.Fatal("Promise rejection state was repopulated after event-loop close")
+	}
+}
+
 func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
