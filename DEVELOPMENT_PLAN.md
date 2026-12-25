@@ -19481,11 +19481,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3209 — Preserve request snapshot transfer-encoding and form-value shapes
 
-- [ ] Audit `cloneRequestMetadataSnapshot` and `cloneURLValues` for nil versus non-nil empty TransferEncoding, Form, and PostForm collections.
-- [ ] Add a focused regression to the existing `page_pipeline_test.go` verifying nil/empty value shape and source-mutation isolation for request metadata snapshots.
-- [ ] Fix only demonstrated nil/empty shape loss in the request metadata clone helpers.
+- [x] Audit `cloneRequestMetadataSnapshot` and `cloneURLValues` for nil versus non-nil empty TransferEncoding, Form, and PostForm collections.
+- [x] Add `TestCloneRequestMetadataSnapshotPreservesSliceShapes` to the existing `page_pipeline_test.go`, verifying nil/empty value shape and source-mutation isolation for request metadata snapshots.
+- [x] Preserve non-nil empty TransferEncoding and nested Form/PostForm value slices without changing nil behavior. Production commit: `06508f8`; regression commit: `bd77fb9`.
 - [ ] Run focused request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO. This continues the response ownership audit into the adjacent request metadata snapshot helper, which copies the same classes of mutable slices and maps.
+**Status:** IN_PROGRESS. Implementation and regression coverage are committed; local validation is pending.
 
 **Acceptance:** Request TransferEncoding, Form, and PostForm preserve nil/empty distinctions and are independent of subsequent source mutation.
