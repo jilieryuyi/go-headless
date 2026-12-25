@@ -2404,11 +2404,51 @@ func (p *Page) Reload(ctx context.Context) error {
 	return p.navigateWithHistory(ctx, rawURL, navigationHistoryReplace)
 }
 
+// Back navigates to the previous committed session-history entry.
+// The history cursor moves only after the target document commits successfully.
+func (p *Page) Back(ctx context.Context) error {
+	if p == nil {
+		return errors.New("goheadless: page is not initialized")
+	}
+	p.jsMu.Lock()
+	expectedIndex := p.historyIndex
+	targetIndex := expectedIndex - 1
+	if expectedIndex < 0 || targetIndex < 0 || targetIndex >= len(p.history) {
+		p.jsMu.Unlock()
+		return errors.New("goheadless: no previous session history entry")
+	}
+	targetURL := p.history[targetIndex].url
+	p.jsMu.Unlock()
+	return p.navigateHistoryTarget(ctx, targetURL, navigationHistoryTraverse, targetIndex, expectedIndex)
+}
+
+// Forward navigates to the next committed session-history entry.
+// The history cursor moves only after the target document commits successfully.
+func (p *Page) Forward(ctx context.Context) error {
+	if p == nil {
+		return errors.New("goheadless: page is not initialized")
+	}
+	p.jsMu.Lock()
+	expectedIndex := p.historyIndex
+	targetIndex := expectedIndex + 1
+	if expectedIndex < 0 || targetIndex < 0 || targetIndex >= len(p.history) {
+		p.jsMu.Unlock()
+		return errors.New("goheadless: no next session history entry")
+	}
+	targetURL := p.history[targetIndex].url
+	p.jsMu.Unlock()
+	return p.navigateHistoryTarget(ctx, targetURL, navigationHistoryTraverse, targetIndex, expectedIndex)
+}
+
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	return p.navigateWithHistory(ctx, rawURL, navigationHistoryAppend)
 }
 
 func (p *Page) navigateWithHistory(ctx context.Context, rawURL string, historyMode navigationHistoryMode) error {
+	return p.navigateHistoryTarget(ctx, rawURL, historyMode, -1, -1)
+}
+
+func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, historyMode navigationHistoryMode, targetIndex, expectedIndex int) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
 	}
@@ -2823,6 +2863,15 @@ func (p *Page) navigateWithHistory(ctx context.Context, rawURL string, historyMo
 		p.navigation.mu.Unlock()
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
+	if historyMode == navigationHistoryTraverse {
+		p.jsMu.Lock()
+		validTarget := p.historyIndex == expectedIndex && targetIndex >= 0 && targetIndex < len(p.history) && p.history[targetIndex].url == finalURL.String()
+		p.jsMu.Unlock()
+		if !validTarget {
+			p.navigation.mu.Unlock()
+			return errors.New("goheadless: session history changed during traversal")
+		}
+	}
 	if err := navigationCtx.Err(); err != nil {
 		p.navigation.mu.Unlock()
 		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
@@ -2842,7 +2891,11 @@ func (p *Page) navigateWithHistory(ctx context.Context, rawURL string, historyMo
 	}
 	p.mainFrame.origin = cloneURL(finalURL)
 	p.current = finalURL
-	p.commitHistoryEntry(finalURL.String(), historyMode)
+	if historyMode == navigationHistoryTraverse {
+		p.historyIndex = targetIndex
+	} else {
+		p.commitHistoryEntry(finalURL.String(), historyMode)
+	}
 	p.jsGeneration = navigationSeq
 	// Keep frame reconciliation on a dedicated mutation hook. The parser
 	// session's onChange hook may defer observer delivery while its Runtime
