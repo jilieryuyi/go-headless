@@ -1012,10 +1012,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit nil receiver, nil node, and nil decoded-image guards on Document image resource setters.
 - [x] Add regression coverage for ignored inputs and unchanged resource maps.
-- [ ] Run the focused setter regression and full local Go test suite against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commit.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Both image resource setters intentionally ignore nil receivers, nil DOM nodes, and nil decoded images. Existing tests exercise normal resource insertion and snapshots but do not lock down these no-op guards. Commit `c6b513c9` adds `TestImageResourceSettersIgnoreNilInputs` in the existing `document_test.go` to ensure invalid inputs do not create map entries or nil background-image layers. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** Both image resource setters intentionally ignore nil receivers, nil DOM nodes, and nil decoded images. Existing tests exercise normal resource insertion and snapshots but do not lock down these no-op guards. Commit `c6b513c9` adds `TestImageResourceSettersIgnoreNilInputs` in the existing `document_test.go` to ensure invalid inputs do not create map entries or nil background-image layers. No production behavior is changed. The user subsequently reports the full local Go test suite passes, covering this regression. CI is excluded.
 
 **Acceptance:** Nil inputs to either image resource setter are harmless no-ops; resource snapshots remain empty and no nil image entries/layers are introduced.
+
+
+## Stage 3637 — Release cached resources when DOM subtrees are detached
+
+- [x] Audit subtree-removal paths and identify resource maps that retained detached element nodes.
+- [x] Extend subtree invalidation to remove image and background-image entries for every element in the removed subtree.
+- [x] Preserve stylesheet cache invalidation for `style` and `link` elements.
+- [x] Add a regression covering image, background-image, parsed stylesheet, and base URL cleanup.
+- [ ] Run the focused removal regression and full local Go test suite against this exact `main` state.
+
+**Status:** FIX AND REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** Subtree removal already invalidated stylesheet caches, but image and background-image maps retained entries keyed by detached DOM nodes. This could keep decoded image data and detached nodes reachable for the lifetime of the Document, and expose stale resources through snapshots. The shared helper is now named `invalidateResourcesInSubtree`; it traverses all element descendants, removes image and background-image entries, and continues removing stylesheet source/rule/base-URL entries only for `style` and `link` elements. Commit `413a16b2` contains the production fix and `7035fd83` adds `TestRemovingSubtreeReleasesCachedResources`. The latest user-reported full-suite pass predates these changes. CI is excluded.
+
+**Acceptance:** Removing an element subtree releases all cached image and background-image resources for its element descendants and continues to invalidate stylesheet resources for removed stylesheet elements. Snapshot maps contain no entries for the removed subtree.
