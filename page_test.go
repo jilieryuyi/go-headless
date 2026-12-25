@@ -14935,10 +14935,12 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("explicit close did not signal stop")
 	}
-	select {
-	case <-closeDone:
-		t.Fatal("owner close returned before the active callback was released")
-	default:
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+			t.Fatal("Close caller returned before the active callback was released")
+		default:
+		}
 	}
 
 	release()
