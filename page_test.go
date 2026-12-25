@@ -16822,6 +16822,120 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
+	started := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/stable":
+			_, _ = w.Write([]byte("<html><body><p>stable nested document</p></body></html>"))
+		case "/slow":
+			close(started)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer child frame: %v", err)
+	}
+	nested := outer.Children()
+	if len(nested) != 1 {
+		t.Fatalf("outer child count = %d, want one nested Frame", len(nested))
+	}
+	inner := nested[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial nested navigation: %v", err)
+	}
+	stableDocument, stableURL := inner.Document(), inner.URL()
+	stableSession := inner.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || inner.runtimeCancel == nil {
+		t.Fatal("nested Frame did not retain its committed Document and Runtime")
+	}
+	stableOwnerDone := stableSession.owner.done
+
+	result := make(chan error, 1)
+	go func() {
+		result <- inner.Navigate(context.Background(), server.URL+"/slow")
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("nested child navigation request did not start")
+	}
+
+	inner.navigation.mu.Lock()
+	sequenceBeforeDetach := inner.navigation.sequence
+	cancelRegistered := inner.navigation.cancel != nil
+	inner.navigation.mu.Unlock()
+	if !cancelRegistered {
+		t.Fatal("in-flight nested navigation has no registered cancellation function")
+	}
+
+	if err := page.Document().QuerySelector("body").RemoveChild(outer.Element()); err != nil {
+		t.Fatalf("remove ancestor iframe during nested navigation: %v", err)
+	}
+	if !outer.IsDetached() || !inner.IsDetached() {
+		t.Fatal("removing the ancestor iframe did not detach every nested Frame")
+	}
+	inner.navigation.mu.Lock()
+	sequenceAfterDetach := inner.navigation.sequence
+	cancelStillRegistered := inner.navigation.cancel != nil
+	inner.navigation.mu.Unlock()
+	if sequenceAfterDetach <= sequenceBeforeDetach || cancelStillRegistered {
+		t.Fatalf("ancestor detachment did not invalidate nested navigation: sequence %d -> %d, cancel still registered=%v", sequenceBeforeDetach, sequenceAfterDetach, cancelStillRegistered)
+	}
+
+	select {
+	case err := <-result:
+		if err == nil {
+			t.Fatal("nested navigation succeeded after its ancestor Frame was detached")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("detaching the ancestor Frame did not cancel nested navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor Frame detachment did not cancel the nested request context")
+	}
+	select {
+	case <-stableOwnerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor Frame detachment did not retire the nested committed Runtime")
+	}
+	if inner.parserSession != nil || inner.runtimeCancel != nil {
+		t.Fatal("detached nested Frame retained its committed parser Runtime")
+	}
+	if inner.Document() != stableDocument || inner.URL() != stableURL {
+		t.Fatal("detached nested Frame changed its last committed Document or URL snapshot")
+	}
+	if outer.Parent() != nil || inner.Parent() != nil {
+		t.Fatal("detached nested Frame subtree retained parent links")
+	}
+}
+
 func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
 	started := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
