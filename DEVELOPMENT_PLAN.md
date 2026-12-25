@@ -18678,9 +18678,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3146 — Audit structural observer ownership across Document replacement and Frame retirement
 
-- [ ] Trace every main- and child-Document observer installation, replacement, detach, and Page shutdown path; verify each retired Document releases its observer exactly once or remains actively owned.
-- [ ] Review observer callback capture semantics and lock ordering so stale callbacks cannot mutate replacement Frame trees and teardown cannot race with an active reattachment.
-- [ ] Add focused regressions in existing page_test.go for any uncovered lifecycle boundary; avoid creating a new test file.
+- [x] Trace main- and child-Document observer installation, replacement, detach, and Page shutdown paths. Confirm committed Documents receive one structural observer, replaced/detached Documents are disconnected, and Page.Close clears the main and child observer slots.
+- [x] Review callback snapshot semantics and lock ordering. Found a detach-cleanup window: the Frame navigation lock was released before clearing its retained Document observer, allowing a later commit to race with stale teardown. Keep the navigation lock through observer disconnection, using navigation.mu → frameMu → observerMu ordering.
+- [x] Extend the existing detached-child observer regression to block observer teardown and assert the Frame navigation lock remains held until the observer slot is cleared; no new test file.
 - [ ] Run focused regressions and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
 
-**Progress:** 0%. Stage 3145's replacement regression is validated; the next observer ownership audit is queued.
+**Progress:** 75%. Observer lifecycle audit identified and fixed a detach-cleanup/reattachment synchronization window; a deterministic lock-boundary regression is committed. Post-change validation remains pending.
