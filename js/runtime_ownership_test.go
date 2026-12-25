@@ -1491,3 +1491,71 @@ func TestRuntimeAsyncPanicPreservesConcurrentEnqueueAndPromisePhaseOrder(t *test
 		}
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierReplacementDuringDetachedAsyncDrain verifies
+// replacing the notifier while an async batch is detached routes subsequent
+// host enqueues to the replacement notifier without interrupting the batch.
+func TestRuntimeJobQueueNotifierReplacementDuringDetachedAsyncDrain(t *testing.T) {
+	runtime := New()
+	firstStarted := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	drainDone := make(chan struct{})
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var order []string
+
+	runtime.SetJobQueueNotifier(func() { oldCalls.Add(1) })
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "detached-first")
+		close(firstStarted)
+		<-releaseFirst
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "detached-tail")
+	})
+
+	go func() {
+		runtime.RunJobs()
+		close(drainDone)
+	}()
+	select {
+	case <-firstStarted:
+	case <-time.After(time.Second):
+		close(releaseFirst)
+		t.Fatal("first detached async job did not start")
+	}
+
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "after-replacement")
+	})
+	if got := newCalls.Load(); got != 1 {
+		close(releaseFirst)
+		t.Fatalf("replacement notifier calls after enqueue = %d, want 1", got)
+	}
+	if got := oldCalls.Load(); got != 2 {
+		close(releaseFirst)
+		t.Fatalf("old notifier calls = %d, want 2", got)
+	}
+
+	close(releaseFirst)
+	select {
+	case <-drainDone:
+	case <-time.After(time.Second):
+		t.Fatal("RunJobs did not finish after releasing detached batch")
+	}
+
+	want := []string{"detached-first", "detached-tail", "after-replacement"}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+	if got := newCalls.Load(); got != 1 {
+		t.Fatalf("replacement notifier calls = %d, want 1", got)
+	}
+}
