@@ -14545,6 +14545,49 @@ func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *tes
 	}
 }
 
+
+// TestPageRuntimeOwnerParentCancellationContainsCleanupPanic verifies a
+// cleanup panic on the live parent-cancellation exit path cannot strand owner
+// shutdown or cause cleanup to run again on a subsequent close.
+func TestPageRuntimeOwnerParentCancellationContainsCleanupPanic(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	cleanupStarted := make(chan struct{})
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		360,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			close(cleanupStarted)
+			panic("parent-cancellation cleanup panic")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancel()
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler did not start after parent cancellation")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic stranded Runtime owner shutdown")
+	}
+
+	owner.close()
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls after repeated close = %d, want exactly 1", got)
+	}
+}
+
 func TestPageRuntimeOwnerCleanupCannotReenterCompletionPublication(t *testing.T) {
 	var cleanupCalls atomic.Int32
 	cleanupResult := make(chan error, 1)
