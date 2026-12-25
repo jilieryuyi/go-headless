@@ -22990,20 +22990,34 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. It checks cleanup entry, owner termination after the contained panic, and exactly-once cleanup after a subsequent explicit close. The focused regression and full local suite still require user-side execution.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsCleanupPanic` to cover the live-owner parent-cancellation exit path. The user confirms the full local suite `go test ./... -json -timeout=300s` passes on the current revision, which includes this regression. The focused 100-run repetition has not yet been reported.
 
-**Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, and the focused and full local Go suites pass. CI results are excluded.
+**Acceptance:** A cleanup panic during live parent cancellation is contained, the owner closes its `done` channel, repeated close does not invoke cleanup again, the focused regression is stable under repetition, and the full local Go suite passes. CI results are excluded.
 
 ## Stage 3482 — Contain wake-handler panic during live parent cancellation
 
-- [ ] Start a Runtime owner with a wake handler that blocks, then panics after release.
-- [ ] Trigger the wake handler and cancel the live owner's parent context while it is running.
-- [ ] Release the handler and assert the panic is contained and the owner reaches `done`.
-- [ ] Assert the wake handler and cleanup handler each run exactly once, including after a subsequent explicit close.
+- [x] Start a Runtime owner with a wake handler that blocks, then panics after release.
+- [x] Trigger the wake handler and cancel the live owner's parent context while it is running.
+- [x] Release the handler and assert the panic is contained and the owner reaches `done`.
+- [x] Assert the wake handler and cleanup handler each run exactly once, including after a subsequent explicit close.
 - [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationContainsWakePanic`. It holds the wake handler across parent cancellation, then panics after release and verifies owner termination plus exactly-once wake and cleanup callbacks. This covers the wake-loop exit path separately from cleanup panic coverage in Stage 3481. The focused regression and full local suite still require user-side execution.
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationContainsWakePanic`. The user confirms the full local suite `go test ./... -json -timeout=300s` passes on the current revision, which includes this regression. The focused 100-run repetition has not yet been reported.
 
-**Acceptance:** A wake-handler panic after parent cancellation is contained, the owner terminates, cleanup runs exactly once, and the focused and full local Go suites pass. CI results are excluded.
+**Acceptance:** A wake-handler panic after parent cancellation is contained, the owner terminates, cleanup runs exactly once, the focused regression is stable under repetition, and the full local Go suite passes. CI results are excluded.
+
+## Stage 3483 — Preserve parent cancellation when an in-flight request panics
+
+- [x] Start an owner request whose callback blocks and then panics.
+- [x] Cancel the parent context while the callback is in flight, then release the callback.
+- [x] Assert the caller receives `context.Canceled` and no partial result.
+- [x] Assert the owner terminates and cleanup executes exactly once, including after repeated close.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationOverridesRequestPanic`. Existing coverage checked cancellation precedence over ordinary callback errors and a separate case where request and owner contexts are both canceled during a panic. This regression isolates parent cancellation alone racing an in-flight panicking callback and verifies cancellation remains the caller-visible result while cleanup completes exactly once. Local validation is pending.
+
+**Acceptance:** Parent cancellation takes precedence over a panic in an in-flight request, the request returns a nil value with `context.Canceled`, the owner terminates with exactly-once cleanup, and the focused and full local Go suites pass. CI results are excluded.
