@@ -30042,3 +30042,138 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 		t.Error("detached great-grandchild retained parser Runtime state")
 	}
 }
+
+
+// Stage 3101: Page.Close must win when an ancestor Frame navigation has
+// finished parser execution but is blocked immediately before its commit lock.
+func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe><p>stable child</p></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><p>stable grandchild</p></body></html>")
+		case "/child-candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.candidate = true</script><p>candidate child</p><iframe></iframe></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	page.ownerMu.Lock()
+	mainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	childOwner := child.parserSession.owner
+	grandchildOwner := grandchild.parserSession.owner
+	if mainOwner == nil || childOwner == nil || grandchildOwner == nil {
+		t.Fatal("expected committed Runtime owners for all Frames")
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		// Hold the exact lock used by the Frame commit path. Page.Close can
+		// publish closed/detached state before it reaches this lock to cancel
+		// the in-flight child navigation.
+		child.navigation.mu.Lock()
+		close(scriptEntered)
+		return nil
+	})
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- child.Navigate(context.Background(), server.URL+"/child-candidate")
+	}()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor Frame candidate did not reach the commit boundary")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- page.Close() }()
+	deadline := time.After(3 * time.Second)
+	for {
+		page.navigation.mu.Lock()
+		closed := page.closed
+		page.navigation.mu.Unlock()
+		if closed && child.IsDetached() && grandchild.IsDetached() {
+			break
+		}
+		select {
+		case <-deadline:
+			child.navigation.mu.Unlock()
+			t.Fatal("Page.Close did not publish closed state and detach the descendant tree")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	child.navigation.mu.Unlock()
+
+	select {
+	case err := <-closeResult:
+		if err != nil { t.Fatalf("Page.Close: %v", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish after the commit lock was released")
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("ancestor Frame navigation committed after Page.Close published shutdown")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor Frame navigation did not return after Page.Close")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Error("Page.Close changed main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Error("late ancestor candidate changed child committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Error("Page.Close changed grandchild committed snapshot")
+	}
+	for name, done := range map[string]<-chan struct{}{
+		"main": mainOwner.done,
+		"child": childOwner.done,
+		"grandchild": grandchildOwner.done,
+	} {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not retire %s Runtime owner", name)
+		}
+	}
+	page.ownerMu.Lock()
+	remainingMainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild} {
+		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("Page.Close retained or failed to detach %s Frame Runtime", name)
+		}
+	}
+}
+
