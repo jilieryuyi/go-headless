@@ -20191,8 +20191,23 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the committed child Document contain a failed image request so its resource-error snapshot is non-empty.
 - [x] Force the next child main-document request to fail at the transport layer.
 - [x] Assert the failed candidate preserves the exact committed error value and the caller-held error snapshot.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The regression extension is committed as `9c64051`. It strengthens the existing transport-failure preservation test, which previously compared only the length of an empty resource-error slice; the new setup verifies identity preservation for a real committed error.
+**Status:** COMPLETED (100%). The user reported a passing full-suite run after the transport-failure regression was committed.
+
+**Commit:** `9c64051` (child resource-error retention after document transport failure).
 
 **Acceptance:** A child Frame's failed candidate navigation cannot clear or replace its previously committed resource-error snapshot, including when the candidate fails before document parsing completes.
+
+
+## Stage 3266 — Preserve child resource-error snapshots after script execution failure
+
+- [x] Extend the existing `TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime` in `page_test.go`; do not add a test file.
+- [x] Give the committed child Document a real failed-image resource error.
+- [x] Inject a candidate parser-script execution failure after the candidate has been parsed.
+- [x] Assert the previous committed error object and caller-held snapshot remain unchanged.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record actual output. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The regression extension is committed as `62c4f6a`. It strengthens an existing failed-script-navigation test so it checks identity preservation of a non-empty committed resource-error snapshot rather than only comparing empty-slice lengths.
+
+**Acceptance:** A candidate child navigation that fails during script execution leaves the previously committed resource-error snapshot intact, including the identity of its error values.
