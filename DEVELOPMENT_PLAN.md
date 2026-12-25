@@ -8965,9 +8965,18 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3091 — Audit mixed direct/redirected concurrent main and child navigation cancellation (2026-12-25)
 
-- [ ] Review whether existing Page.Close tests cover a main-Frame document request that has followed a redirect while a child-Frame document request is active (and the inverse ordering).
-- [ ] Verify all active endpoints observe cancellation, both navigations return, and neither candidate replaces its committed snapshot.
-- [ ] Add a focused regression in the existing `page_test.go` only if the mixed redirect case is not already covered.
-- [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final tree. Ignore all CI results.
+- [x] Reviewed existing tests: direct+direct concurrent navigation and redirected requests per Frame were covered, but mixed main/child direct+redirected document requests were not covered in one Page.Close race.
+- [x] Added `TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations` with both orderings: main redirected/child direct, and main direct/child redirected. Each subtest checks final-endpoint cancellation, both navigation errors, committed snapshot preservation, and Runtime retirement.
+- [x] Added the focused regression to the existing `page_test.go`; no new test file or production-code change.
+- [ ] Record a fresh user-reported `go test ./... -json -timeout=300s` result after this regression was added. Ignore all CI results.
 
-**Progress:** 0%. Audit not started.
+**Progress:** 80%. Audit and both mixed redirect-order regression subtests are implemented; post-change test verification is pending.
+
+
+## Stage 3092 — Verify mixed redirect concurrent Frame cancellation regression (2026-12-25)
+
+- [ ] Run `TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations` repeatedly.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated tree and record the result.
+- [ ] Fix any reported failures before proceeding. Ignore all CI results.
+
+**Progress:** 0%. Awaiting local verification.
