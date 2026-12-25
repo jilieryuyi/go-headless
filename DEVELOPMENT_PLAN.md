@@ -7973,6 +7973,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review the child-frame image batch path and existing image-loading tests; HTTP and decode failures are collected as recoverable child resource errors.
 - [x] Extend the existing child-frame image resource test in `page_test.go` to include invalid image bytes; no new test file.
 - [x] Verify HTTP and image-decode failures are both reported without aborting the candidate Document/Runtime commit, while valid inline/background images and unaffected DOM content remain available.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; the user reports that the full suite passed. Ignore all CI results.
+
+**Progress:** 100%. The user reports that the full local `go test ./... -json -timeout=300s` suite passed with both HTTP and image-decode failure cases included.
+
+
+## Stage 3002 — Preserve committed child context when candidate parser-script execution fails (2026-12-25)
+
+- [ ] Review child-frame parser-script execution error paths and existing script-failure tests.
+- [ ] Add a focused regression beside the existing child-frame external-script tests in `page_test.go`; do not create a new test file.
+- [ ] Verify a candidate script execution failure retires only the candidate Runtime and preserves the committed Document, parser session/Runtime, URL, and DOM state.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` suite locally; record the tested `main` SHA. Ignore all CI results.
 
-**Progress:** 75%. The existing image-resource regression now covers both HTTP failure and invalid image payload decode failure. Runtime verification is pending.
+**Progress:** 0%. Scope selected from the child-frame candidate Runtime/script execution transaction; review, regression, and runtime verification are pending.
