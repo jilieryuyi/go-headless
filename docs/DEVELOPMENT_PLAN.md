@@ -33,7 +33,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 | P0-02 | Stable main Frame, navigation controller, frame tree and iframe association | COMPLETED | Frame ownership and navigation regressions in existing page tests. |
 | P0-03 | Child Frame initial about:blank state, detach/retirement and independent HTTP(S) navigation | COMPLETED | Child-frame lifecycle, cancellation, attached-frame commit and navigation coverage in existing page tests. |
 | P0-04 | Child-frame bounded subresources and independent parser-script execution | COMPLETED | Child stylesheets/imports/images and isolated parser-blocking classic scripts are implemented in the page pipeline. |
-| P0-05 | Child-frame async/defer classic-script scheduling and frame lifecycle event ordering | IN_PROGRESS (implementation committed; local validation pending) | Parser-blocking and external defer scripts run in document order; external async fetches use the bounded concurrent fetcher and are executed serially in completion order. Async completions are pumped while defer resources load; DOMContentLoaded follows defer but precedes waiting for remaining async work; load waits for async settlement and commit. Regression coverage is in page_test.go. Run the full local suite and add cancellation/race coverage before marking complete. |
+| P0-05 | Child-frame async/defer classic-script scheduling and frame lifecycle event ordering | IN_PROGRESS (implementation committed; local validation pending) | Parser-blocking and external defer scripts run in document order; external async fetches use the bounded concurrent fetcher and are executed serially in completion order. Async completions are pumped while defer resources load; DOMContentLoaded follows defer but precedes waiting for remaining async work; load waits for async settlement and commit. Regression coverage in page_test.go now exercises async-before-defer completion, DOMContentLoaded-before-async settlement, async HTTP error dispatch, and observer-triggered cancellation. Run the full local suite and add detach/Close race coverage before marking complete. |
 | P0-06 | Race/cancellation audit across child navigation, script execution, detach and Page.Close | TODO | Deterministic concurrent tests demonstrate no stale commit, callback-after-detach, leaked runtime owner or blocked shutdown. |
 
 ### P1 — Navigation and resource foundation
@@ -57,7 +57,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 | ID | Task | Status | Acceptance / evidence |
 |---|---|---|---|
-| P3-01 | Complete frame-local classic async/defer scheduling (shared with P0-05) | IN_PROGRESS (implementation committed; local validation pending) | Parser-blocking/defer order, async completion order, recoverable failures, aggregate budgets, cancellation and lifecycle ordering. |
+| P3-01 | Complete frame-local classic async/defer scheduling (shared with P0-05) | IN_PROGRESS (implementation committed; local validation pending) | Parser-blocking/defer order, async completion order, async HTTP failure dispatch, aggregate budgets, observer cancellation and lifecycle ordering; detach/Close race coverage and local validation remain pending. |
 | P3-02 | Task/microtask checkpoints, timers and rejection lifecycle | TODO | Deterministic scheduler tests; no reliance on wall-clock sleeps. |
 | P3-03 | Module script graph | DEFERRED | Requires a defined module loader, origin policy and graph budget. |
 
