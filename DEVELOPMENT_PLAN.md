@@ -18653,6 +18653,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit Page.Close's frame retirement path and identify that it clears the main Document observer but not observers attached to child Frame Documents.
 - [x] Clear each child Frame Document's structural mutation observer while Page.Close retires the detached child Frames.
 - [x] Extend the existing captured-observer Page.Close regression to assert the child Document observer slot is cleared, while an already-captured callback remains harmless.
-- [ ] Run the focused Page.Close observer regression and `go test ./... -json -timeout=300s` after this shutdown-path fix; record user-reported results and ignore CI.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after the child-observer Page.Close cleanup and regression extension. Record this as user-reported validation; ignore CI.
 
-**Progress:** 75%. The shutdown-path omission is fixed and the existing regression is extended; post-change validation remains pending.
+**Progress:** 100%. Page.Close now clears main and child Document observers; the user reports the full suite passed after the shutdown-path fix and regression extension.
+
+
+## Stage 3144 — Verify stale main- and child-Document observer callbacks after Page.Close
+
+- [x] Extend the existing Page.Close stale-observer regression to capture both main and child Document structural callbacks before shutdown.
+- [x] Assert Page.Close clears both observer slots, then invoke both previously captured callbacks after shutdown and verify the detached Frame tree remains empty.
+- [ ] Run the focused Page.Close observer regression and `go test ./... -json -timeout=300s` after extending this regression; record user-reported results and ignore CI.
+
+**Progress:** 65%. Main/child stale callback coverage is committed; validation of the expanded regression remains pending.
