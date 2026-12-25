@@ -19775,12 +19775,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3235 — Audit committed resource snapshot replacement across navigation
 
-- [ ] Trace when a successful subsequent navigation replaces the Page's published resource slice and determine whether previously returned resource snapshots remain valid and readable.
-- [ ] Trace response Body ownership for old committed resources versus candidate resources discarded by failed, canceled, or superseded navigation.
-- [ ] Add focused regression coverage in the existing resource/Page test file(s), reusing existing module tests rather than creating a one-off file.
-- [ ] Preserve the current ownership contract unless code inspection demonstrates a concrete leak or premature close; document any intentional reader lifetime.
-- [ ] Run focused resource lifecycle tests and `go test ./... -json -timeout=300s` locally after any code change. Ignore CI results.
+- [x] Trace the top-level navigation commit: the Page publishes a fresh shallow resource slice only after the candidate is ready to commit; candidate cleanup releases response bodies only when the candidate did not reach the committed phase.
+- [x] Verify that replacing `Page.resources` does not mutate previously returned `ResourceResponse` objects: the prior response body is a detached reader over its immutable byte snapshot, and the old response is not included in abandoned-candidate cleanup.
+- [x] Add `TestPageResourcesSnapshotRemainsReadableAfterNavigationReplacement` beside the existing Page lifecycle/resource tests in `page_test.go`; assert the new navigation publishes a distinct current resource while the caller-held prior response body and byte snapshot remain readable.
+- [ ] Run the focused resource/Page lifecycle tests and `go test ./... -json -timeout=300s` locally after this regression test commit. The user's last passing report predates this new test. Ignore CI results.
+- [ ] Document any resulting ownership/lifetime contract if further API changes prove necessary; do not close previously committed readers without an explicit public ownership rule.
 
-**Status:** TODO (0%). This stage begins only after the Page.Close lifetime contract is covered. It will establish whether a caller-held snapshot remains usable after a later successful navigation publishes a new resource set, and distinguish that case from cleanup of never-committed candidate responses.
+**Status:** IN_PROGRESS (75%). Source inspection confirms committed resources are shallow-published to callers and their detached response readers are not part of abandoned-candidate cleanup. The regression test is committed; local validation is pending. No production behavior was changed.
 
-**Acceptance:** Replacing the Page's current resource slice does not silently invalidate a previously returned snapshot unless the public API explicitly documents transfer/expiration; discarded candidate readers are still released exactly once.
+**Acceptance:** A caller-held resource snapshot from a successful navigation remains readable after a later successful navigation replaces the Page's current resource slice, while `Page.Resources()` reports the new committed resource set.
+
