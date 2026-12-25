@@ -1294,8 +1294,16 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 
 	childResources, err = executeChildFrameParserScripts(navigationCtx, page, f, doc, finalURL, sequence, budget, parserSession, childResources, commitCandidate)
 	if err != nil {
-		if sessionCommitted && !frameIsActive() {
-			return nil
+		if sessionCommitted {
+			// Once the candidate has committed, a newer navigation may cancel
+			// its still-running lifecycle handler before the replacement commits.
+			// That retirement is not a failure of the already committed navigation.
+			f.navigation.mu.Lock()
+			superseded := f.navigation.sequence != sequence
+			f.navigation.mu.Unlock()
+			if superseded || !frameIsActive() {
+				return nil
+			}
 		}
 		if navigationCtx.Err() != nil {
 			return frameNavigationCancellationError(navigationCtx.Err())
