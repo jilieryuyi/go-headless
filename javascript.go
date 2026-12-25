@@ -891,6 +891,17 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 // fetch, HTTP-status and execution failures.
 func isRecoverableClassicScriptFailure(err error) bool {
 	if err == nil { return false }
+	// Goja interruptions are uncatchable execution-control signals. Some carry
+	// context cancellation/deadline errors (handled below), but arbitrary host
+	// interrupts must never be converted into ordinary Window script errors.
+	var interrupted *headlessjs.InterruptedError
+	if errors.As(err, &interrupted) {
+		return false
+	}
+	var stackOverflow *headlessjs.StackOverflowError
+	if errors.As(err, &stackOverflow) {
+		return false
+	}
 	return !errors.Is(err, context.Canceled) &&
 		!errors.Is(err, context.DeadlineExceeded) &&
 		!errors.Is(err, errPageRuntimeOwnerClosed) &&
