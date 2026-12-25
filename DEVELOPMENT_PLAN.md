@@ -7689,8 +7689,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime` beside the existing ancestor external-script failure regression in `page_test.go`; no new test file.
 - [x] Hold an ancestor parser-blocking external script, let a great-grandchild commit a fresh Document and Runtime, then release the script to throw.
 - [x] Assert the failed ancestor candidate preserves all four Frame attachments and parent links, ancestor Document/URL snapshots, and the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2974 regression. Ignore all CI results.
 
-**Progress:** 80%. The four-level external-script failure regression is committed. The user's latest full-suite pass predates this new Stage 2974 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the four-level ancestor external-script failure regression. CI results are ignored.
 
 **Test commits:** `f44e0e236e2c2898cabc8ba60169432ce5e290f5` (initial regression), `6646cc329801d73413908595d0e8bcbb39e3cd33` (fixture initialization and assertion correction).
+
+
+## Stage 2975 — Preserve committed great-grandchild Runtime when an ancestor navigation is canceled (2026-12-25)
+
+- [x] Add `TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime` beside the existing ancestor-cancellation regression in `page_test.go`; no new test file.
+- [x] Cancel an ancestor candidate only after a great-grandchild has committed a fresh Document and Runtime.
+- [x] Assert cancellation preserves all four Frame attachments and parent links, committed ancestor snapshots, and the great-grandchild's exact Document, URL, parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The four-level ancestor-cancellation regression is committed. The user's latest full-suite pass predates this new Stage 2975 test; it still requires focused and full-suite execution.
+
+**Test commit:** `ae300347548881e86f46705ddf6c3112e06192b6`.
