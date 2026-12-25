@@ -251,9 +251,10 @@ func cloneResourceRequest(request ResourceRequest) ResourceRequest {
 }
 
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
-// Resource slice accessors copy only the slice, not the pointed-to responses or
-// their fields. Consumers must treat this value and its referenced data (including
-// URLs, headers, body bytes, and Response) as read-only.
+// The fetch boundary copies custom fetcher responses, including URL, header, body,
+// and HTTP response metadata, before retaining them. Resource slice accessors copy
+// only the slice, not the pointed-to responses or their fields. Consumers must
+// treat this value and its referenced data as read-only.
 type ResourceResponse struct {
 	Request ResourceRequest
 	FinalURL *url.URL
