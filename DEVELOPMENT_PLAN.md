@@ -22399,13 +22399,25 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3441 — Verify interruption requested synchronously from a host callback
 
-- [ ] Add TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch to js/runtime_interrupt_test.go.
-- [ ] Verify a host callback can request interruption while JavaScript is executing and the VM observes it immediately after the callback returns.
-- [ ] Assert the uncatchable interruption cannot be swallowed by JavaScript try/catch and later statements do not execute.
-- [ ] Verify the Runtime remains reusable after this callback-originated interruption.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+- [x] Add TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch to js/runtime_interrupt_test.go.
+- [x] Verify a host callback can request interruption while JavaScript is executing and the VM observes it immediately after the callback returns.
+- [x] Assert the uncatchable interruption cannot be swallowed by JavaScript try/catch and later statements do not execute.
+- [x] Verify the Runtime remains reusable after this callback-originated interruption.
+- [x] Record user confirmation that go test ./... -json -timeout=300s passes on the latest revision.
 
-**Progress:** 80%. Commit 996f369 adds a deterministic regression for an interrupt requested synchronously from a Go host callback, including an uncatchable try/catch boundary, a continuation sentinel, the exact interruption reason, and post-interruption Runtime reuse. Validation is pending.
+**Progress:** 100%. Commit 996f369 adds a deterministic regression for an interrupt requested synchronously from a Go host callback, including an uncatchable try/catch boundary, a continuation sentinel, the exact interruption reason, and post-interruption Runtime reuse. The user confirms the full local Go suite passes on the resulting revision. No CI result was used.
 
 **Acceptance:** Host callbacks can request interruption without requiring a separate producer goroutine; the next VM interruption check aborts the current turn, JavaScript cannot catch or continue past it, and the Runtime can be reused.
+
+## Stage 3442 — Verify ClearInterrupt reason publication and reset semantics
+
+- [ ] Review how Interrupt publishes interruptVal under interruptLock and how ClearInterrupt resets the atomic flag.
+- [ ] Add deterministic coverage that clears an idle interrupt and then issues a new interrupt with a different reason.
+- [ ] Assert the subsequent InterruptedError contains only the new reason and no stale value is observed.
+- [ ] Confirm the behavior remains race-safe under the documented external synchronization contract.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+
+**Progress:** 0%. Current ClearInterrupt coverage proves that the flag can be cleared and that a later interrupt is delivered, but it does not directly assert that the interrupt reason exposed after clearing and re-issuing is the newly published reason. This stage tightens the regression around the reason/flag relationship without changing the documented synchronization contract.
+
+**Acceptance:** After an externally synchronized idle ClearInterrupt, a later Interrupt publishes a fresh reason that is the one reported by the next interrupted run; no stale interrupt reason leaks across the reset boundary.
 
