@@ -20628,9 +20628,14 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3299 — Keep ancestor Document authoritative for preserved nested Frame retirement
 
 - [x] Extend the Stage 3298 regression in the existing `page_test.go` to remove the ancestor-Document-owned nested iframe after a child Frame navigation has preserved it.
-- [x] Assert that ancestor Document removal still detaches the nested Frame, clears its parent relationship, and removes it from the outer Frame's children.
+- [x] Assert that child-Document reconciliation contributes a new child-owned iframe without replacing the preserved ancestor-owned branch.
+- [x] Assert that removing the child-owned iframe retires only that Frame and leaves the ancestor-owned branch attached.
+- [x] Assert that subsequent ancestor-Document removal still detaches the preserved branch and clears its parent relationship.
 - [ ] Run the focused `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` repeatedly, related child/ancestor Frame lifecycle tests, and `go test ./... -json -timeout=300s` against the exact test commit. Ignore CI.
 
-**Status:** TEST IMPLEMENTED; VALIDATION PENDING. This is a regression-coverage extension only; no production behavior changed in Stage 3299.
+**Status:** EXPANDED REGRESSION IMPLEMENTED; VALIDATION PENDING. The existing regression now exercises both ownership domains and independent retirement; no production behavior changed in Stage 3299.
 
 **Acceptance:** Child-Document reconciliation preserves ancestor-owned iframe branches, while subsequent mutations to the ancestor Document remain authoritative and retire those branches.
+
+
+- Follow-up test refinement (commit `4b83751`): the child navigation response now contains its own iframe. The regression verifies that child-owned and ancestor-owned branches coexist after reconciliation, then removes each iframe from its owning Document and checks that only the corresponding Frame is retired.
