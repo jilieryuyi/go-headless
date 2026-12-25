@@ -8695,9 +8695,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace the reported compiler error at the second `package goheadless` declaration in `page_test.go` to an accidentally appended second full-file copy.
 - [x] Restore a single complete `page_test.go` by retaining the appended newer copy, which contains the original file content plus the newer regression tests, including `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest`.
 - [x] Verify the corrected source text has exactly one top-level `package goheadless` declaration.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the repair; investigate any further compile or test failures before proceeding with Stage 3067 stress validation.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the source repair and checkout reconciliation. Record this as user-reported full-suite validation; no CI result is used.
+- [ ] Run the focused nested Frame cancellation cases repeatedly to complete the separate Stage 3067 stress objective.
 
-**Progress:** 75%. The source-level duplication is fixed and committed; post-fix Go compilation and test execution are not yet verified.
+**Progress:** 100%. The duplicate package content is repaired and committed, the current `main` source has one package declaration, and the user confirms the full test suite passes. Repeated focused stress validation remains tracked in Stage 3067.
 
 - [x] Re-check the current `main` branch after the repeated compiler report: `page_test.go` now has exactly one `package goheadless` declaration (line 1); line 24147 is the `TestPageCloseCancelsNestedFrameParserBlockingScriptRequest` function declaration, not a package declaration.
 - [ ] Reconcile the user's local checkout with current `main` (`7725e48` / file blob `d43e0cd`) and rerun the full test command; if the same diagnostic persists, capture the exact local `git rev-parse HEAD` and `page_test.go` lines 24140–24152 to identify a stale checkout or different worktree.
