@@ -18212,7 +18212,7 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil { t.Fatalf("replacement child navigation: %v", err) }
 	replacementDocument := child.Document()
 	replacementSession := child.parserSession
-	if replacementDocument == nil || replacementSession == nil || replacementRuntimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
+	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
 	if replacementDocument == stableDocument { t.Fatal("replacement navigation did not replace the stable Document") }
 
 	close(releaseScript)
