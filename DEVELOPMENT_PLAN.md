@@ -21120,6 +21120,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add the regression to the existing `page_pipeline_test.go` event-loop test section.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
 
-**Task state:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Commits `edc6288` and `720b71c` guard Promise rejection flushing against synchronous Runtime closure during event dispatch or host reporting. The regression queues two rejected Promises, closes the event loop during the first notification, and verifies no later notification is dispatched and no rejection state is repopulated after cleanup. The fix changes production behavior; the test reuses `page_pipeline_test.go` and adds no new test file.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commits `edc6288` and `720b71c` guard Promise rejection flushing against synchronous Runtime closure during event dispatch or host reporting. The regression queues two rejected Promises, closes the event loop during the first notification, and verifies no later notification is dispatched and no rejection state is repopulated after cleanup. The user reports the full suite passes with this fix and regression included. The test reuses `page_pipeline_test.go` and adds no new test file.
 
 **Acceptance:** Once the owning Runtime closes during Promise rejection notification, the current flush terminates immediately. No subsequent unhandled or handled rejection event is dispatched, and all Promise-rejection queues and diagnostics remain cleared.
+
+
+## Stage 3335 — Ignore late Promise rejection tracker callbacks after close
+
+- [x] Guard the Promise rejection tracker against callbacks received after the browser event loop has closed.
+- [x] Add a regression that replays both reject and handle notifications for a retained Promise after close.
+- [x] Assert late notifications do not recreate queues, maps, diagnostics, or dropped-event counts.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Commits `97e02b8` and `f72964a` make `trackPromiseRejection` a no-op after EventLoop close and verify both rejection-tracker transitions cannot repopulate cleared state. The regression reuses `page_pipeline_test.go`; no new test file was added. Stage 3334's full-suite validation is recorded separately from this new change.
+
+**Acceptance:** Promise rejection tracker callbacks arriving after Runtime retirement must not retain Promise references, recreate lifecycle records, or mutate dropped-event accounting.
