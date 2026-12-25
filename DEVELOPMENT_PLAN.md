@@ -24661,3 +24661,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 65%. The supplied failure expects zero, but the current repository's test expects a positive line number. The current implementation preserves the JavaScript exception's structured source position and exposes it through `ErrorEvent.lineno`; the observed value 16 is therefore correct. Changing production behavior to force zero would discard useful and standards-aligned diagnostic information. The current remote test source already contains the positive-line assertion, so no production or test-code change is justified from this failure alone. The local Go suite cannot be executed through the GitHub file interface used for this inspection; no local test pass is claimed. CI results are excluded.
 
 **Acceptance:** The local checkout uses the current `main` test assertion; the focused ErrorEvent regressions and full local Go suite pass without suppressing JavaScript source locations.
+
+## Stage 3592 — Preserve queueMicrotask ErrorEvent source-column metadata
+
+- [x] Reproduce the reported mismatch against the current `main` source: `ErrorEvent.colno` is populated from Goja's exception stack position, while the regression test incorrectly required zero.
+- [x] Preserve production source metadata; do not normalize a valid positive exception column to zero.
+- [x] Update the existing `javascript_test.go` assertion to require a positive source column, matching the preceding positive-line assertion.
+- [ ] Run `go test ./... -run '^TestQueueMicrotask(ExceptionDispatchesWindowErrorEvent|ErrorEventSupportsWindowOnerror)$' -count=1` locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST EXPECTATION CORRECTED — LOCAL VALIDATION PENDING
+
+**Progress:** 75%. Commit `002eb29d5661c50e540c2684c34e156ef599a07c` updates the existing JavaScript module test. The previous assertion expected `ErrorEvent.colno == 0`, but Goja supplies a valid source column (the reported value is 32), and `scriptErrorDetails` intentionally forwards that metadata. The test now requires a positive source column, just as it already requires a positive line. No production code was changed because doing so would erase useful exception location data. The GitHub file interface cannot execute Go tests; local focused and full-suite validation remain pending and are not claimed. CI results are excluded.
+
+**Acceptance:** The queueMicrotask ErrorEvent regression verifies that both line and column source positions are retained as positive values, while continuing to validate event dispatch, cancellation, original error value, listener isolation, and subsequent microtask execution.
