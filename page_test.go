@@ -3362,11 +3362,9 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="stable"></div></body></html>`))
 		case "/older-candidate":
 			close(slowStarted)
-			select {
-			case <-releaseSlow:
-			case <-r.Context().Done():
-				return
-			}
+			// Deliberately ignore request cancellation: this fixture models a
+			// server that sends a late response after the client has superseded it.
+			<-releaseSlow
 			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
 			close(slowResponseWritten)
 		case "/newer-failure":
@@ -23767,7 +23765,13 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
-				if err == nil { _ = conn.Close() }
+				if err == nil {
+					// Return a deliberately truncated successful response. Closing
+					// before Content-Length bytes arrive must surface as an
+					// unexpected-EOF transport error in the script fetcher.
+					_, _ = conn.Write([]byte("HTTP/1.1 200 OK\\r\\nContent-Type: application/javascript\\r\\nContent-Length: 128\\r\\nConnection: close\\r\\n\\r\\nshort"))
+					_ = conn.Close()
+				}
 			}
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
