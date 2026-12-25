@@ -330,7 +330,7 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 	cloned := *source
 	cloned.Request = cloneResourceRequest(source.Request)
 	cloned.FinalURL = cloneURL(source.FinalURL)
-	cloned.Header = source.Header.Clone()
+	cloned.Header = cloneHTTPHeader(source.Header)
 	if source.Body != nil {
 		cloned.Body = append(make([]byte, 0, len(source.Body)), source.Body...)
 	}
