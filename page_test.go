@@ -30079,6 +30079,9 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 	if !grandchild.IsDetached() || !greatGrandchild.IsDetached() {
 		t.Error("ancestor Frame replacement did not detach the full descendant subtree")
 	}
+	if grandchild.IsMainFrame() || greatGrandchild.IsMainFrame() {
+		t.Error("detached descendant Frame was incorrectly identified as the Page main Frame")
+	}
 	if grandchild.parserSession != nil || grandchild.runtimeCancel != nil ||
 		greatGrandchild.parserSession != nil || greatGrandchild.runtimeCancel != nil {
 		t.Error("detached descendant retained parser Runtime state")
@@ -30180,6 +30183,9 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 		t.Error("late great-grandchild candidate rewrote its last committed snapshot")
 	}
 	if !greatGrandchild.IsDetached() { t.Error("great-grandchild Frame was not detached by its parent replacement") }
+	if greatGrandchild.IsMainFrame() {
+		t.Error("detached great-grandchild Frame was incorrectly identified as the Page main Frame")
+	}
 	if greatGrandchild.parserSession != nil || greatGrandchild.runtimeCancel != nil {
 		t.Error("detached great-grandchild retained parser Runtime state")
 	}
@@ -30316,6 +30322,9 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
 			t.Errorf("Page.Close retained or failed to detach %s Frame Runtime", name)
 		}
+	}
+	if child.IsMainFrame() || grandchild.IsMainFrame() {
+		t.Error("closed descendant Frame was incorrectly identified as the Page main Frame")
 	}
 }
 
