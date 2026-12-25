@@ -1508,6 +1508,9 @@ func executeChildFrameParserScripts(
 			if reportErr := session.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
 				return reportErr
 			}
+			// A fetched source consumes the aggregate budget even when its
+			// JavaScript throws and is reported through the script element.
+			session.totalBytes += len(source)
 		}
 		return nil
 	}
@@ -1550,7 +1553,7 @@ func executeChildFrameParserScripts(
 		source := script.code
 		if script.src != "" {
 			parsed, _ := url.Parse(script.src)
-			remaining := int64(maxTotalScriptBytes - session.totalBytes)
+			remaining := int64(maxTotalScriptBytes-session.totalBytes) - int64(asyncBudget.Used())
 			if remaining <= 0 {
 				return resources, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 			}
@@ -1681,6 +1684,7 @@ func executeChildFrameParserScripts(
 			record := ScriptRecord{node: script.node, SourceURL: resolved, Kind: ScriptKindClassic, Scheduling: ScriptSchedulingDefer, Order: script.order, External: true}
 			if err := session.Execute(execCtx, candidate, record, source); err != nil {
 				if reportErr := session.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return resources, reportErr }
+				session.totalBytes += len(source)
 			}
 		}
 	deferSettled:
@@ -1689,6 +1693,13 @@ func executeChildFrameParserScripts(
 			if err != nil { return resources, err }
 			if !processed { break }
 		}
+	}
+
+	// DOMContentLoaded waits for the ordered deferred queue, but not for
+	// outstanding async scripts. The frame's later load event is dispatched
+	// only after the async queue settles and the candidate has committed.
+	if err := session.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", "interactive"); err != nil {
+		return resources, fmt.Errorf("goheadless: dispatch child frame DOMContentLoaded: %w", err)
 	}
 
 	// The frame cannot commit or dispatch its load lifecycle until all async
