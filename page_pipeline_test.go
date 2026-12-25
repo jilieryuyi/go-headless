@@ -17127,6 +17127,105 @@ func TestCloneCertificateSnapshotDetachesGoX509Policies(t *testing.T) {
 }
 
 
+func TestCloneNameAttributesDetachesSupportedMutableValues(t *testing.T) {
+	byteValue := []byte{1, 2, 3}
+	ipValue := net.IP{192, 0, 2, 10}
+	oidValue := asn1.ObjectIdentifier{1, 2, 840, 113549}
+	bitStringValue := asn1.BitString{Bytes: []byte{4, 5}, BitLength: 9}
+	rawValue := asn1.RawValue{
+		Class: 2, Tag: 3, IsCompound: true,
+		Bytes: []byte{6, 7}, FullBytes: []byte{8, 9},
+	}
+	rawPointer := &asn1.RawValue{
+		Class: 1, Tag: 4,
+		Bytes: []byte{10, 11}, FullBytes: []byte{12, 13},
+	}
+	bigPointer := big.NewInt(123456)
+	bigValue := *big.NewInt(654321)
+	var nilRawPointer *asn1.RawValue
+	var nilBigPointer *big.Int
+	attributes := []pkix.AttributeTypeAndValue{
+		{Value: byteValue},
+		{Value: ipValue},
+		{Value: oidValue},
+		{Value: bitStringValue},
+		{Value: rawValue},
+		{Value: rawPointer},
+		{Value: bigPointer},
+		{Value: bigValue},
+		{Value: nilRawPointer},
+		{Value: nilBigPointer},
+	}
+	cloned := cloneNameAttributes(attributes)
+	if len(cloned) != len(attributes) {
+		t.Fatalf("cloned %d attributes, want %d", len(cloned), len(attributes))
+	}
+
+	clonedBytes, ok := cloned[0].Value.([]byte)
+	if !ok || &clonedBytes[0] == &byteValue[0] {
+		t.Fatalf("byte attribute was not detached: %#v", cloned[0].Value)
+	}
+	clonedIP, ok := cloned[1].Value.(net.IP)
+	if !ok || &clonedIP[0] == &ipValue[0] {
+		t.Fatalf("IP attribute was not detached: %#v", cloned[1].Value)
+	}
+	clonedOID, ok := cloned[2].Value.(asn1.ObjectIdentifier)
+	if !ok || &clonedOID[0] == &oidValue[0] {
+		t.Fatalf("OID attribute was not detached: %#v", cloned[2].Value)
+	}
+	clonedBits, ok := cloned[3].Value.(asn1.BitString)
+	if !ok || &clonedBits.Bytes[0] == &bitStringValue.Bytes[0] {
+		t.Fatalf("BitString attribute was not detached: %#v", cloned[3].Value)
+	}
+	clonedRaw, ok := cloned[4].Value.(asn1.RawValue)
+	if !ok || &clonedRaw.Bytes[0] == &rawValue.Bytes[0] ||
+		&clonedRaw.FullBytes[0] == &rawValue.FullBytes[0] {
+		t.Fatalf("RawValue attribute was not detached: %#v", cloned[4].Value)
+	}
+	clonedRawPointer, ok := cloned[5].Value.(*asn1.RawValue)
+	if !ok || clonedRawPointer == rawPointer ||
+		&clonedRawPointer.Bytes[0] == &rawPointer.Bytes[0] ||
+		&clonedRawPointer.FullBytes[0] == &rawPointer.FullBytes[0] {
+		t.Fatalf("RawValue pointer attribute was not detached: %#v", cloned[5].Value)
+	}
+	clonedBigPointer, ok := cloned[6].Value.(*big.Int)
+	if !ok || clonedBigPointer == bigPointer || clonedBigPointer.Cmp(bigPointer) != 0 {
+		t.Fatalf("big.Int pointer attribute was not detached: %#v", cloned[6].Value)
+	}
+	clonedBigValue, ok := cloned[7].Value.(big.Int)
+	if !ok || clonedBigValue.Cmp(&bigValue) != 0 {
+		t.Fatalf("big.Int value attribute was not preserved: %#v", cloned[7].Value)
+	}
+	if cloned[8].Value != (*asn1.RawValue)(nil) ||
+		cloned[9].Value != (*big.Int)(nil) {
+		t.Fatalf("typed nil pointer attributes changed: %#v, %#v", cloned[8].Value, cloned[9].Value)
+	}
+
+	byteValue[0] = 99
+	ipValue[0] = 99
+	oidValue[0] = 9
+	bitStringValue.Bytes[0] = 99
+	rawValue.Bytes[0] = 99
+	rawValue.FullBytes[0] = 99
+	rawPointer.Bytes[0] = 99
+	rawPointer.FullBytes[0] = 99
+	bigPointer.SetInt64(999)
+	bigValue.SetInt64(999)
+	if !bytes.Equal(clonedBytes, []byte{1, 2, 3}) ||
+		!bytes.Equal(clonedIP, []byte{192, 0, 2, 10}) ||
+		!reflect.DeepEqual(clonedOID, asn1.ObjectIdentifier{1, 2, 840, 113549}) ||
+		!bytes.Equal(clonedBits.Bytes, []byte{4, 5}) ||
+		!bytes.Equal(clonedRaw.Bytes, []byte{6, 7}) ||
+		!bytes.Equal(clonedRaw.FullBytes, []byte{8, 9}) ||
+		!bytes.Equal(clonedRawPointer.Bytes, []byte{10, 11}) ||
+		!bytes.Equal(clonedRawPointer.FullBytes, []byte{12, 13}) ||
+		clonedBigPointer.Int64() != 123456 ||
+		clonedBigValue.Int64() != 654321 {
+		t.Fatal("a cloned mutable name attribute changed after source mutation")
+	}
+}
+
+
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
