@@ -23080,3 +23080,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - The source correction is already present in commit `d67ac7f` (`fix: format combined panic drain test result type`); the current plan update is commit `354a063`.
 - The reported diagnostic therefore does not reproduce against the current GitHub `main` snapshot. Do not add a redundant code change based on a stale or divergent local snapshot.
 - **Remaining:** rerun the focused regression and full local suite against the latest `main` checkout. Until that result is available, Stage 3486 remains `IN_PROGRESS`; no CI result is consulted.
+
+
+## Stage 3487 — Keep concurrent Close callers blocked through the final discard callback
+
+- [x] Extend the combined parent-cancellation/cleanup-panic/discard-panic regression in `page_test.go`.
+- [x] Block the second discard callback after the first discard callback panics.
+- [x] Assert no concurrent explicit Close caller returns while the second discard callback remains blocked.
+- [x] Release the final discard callback and retain the existing assertions for owner termination, exactly-once cleanup, FIFO discard order, and closed errors.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against the latest test commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 85%. Extended `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain` so the second pending discard callback also blocks. The test now proves that a panic in the first discard does not merely allow the next callback to start: all concurrent explicit Close callers must continue waiting until that final callback returns and owner shutdown completes. The change is committed to `main` as `170a6f4`. Local Go execution is unavailable through the GitHub repository editing interface; focused repeated execution and the full local suite remain pending. No CI result is used.
+
+**Acceptance:** After the first discard callback panics, the second callback still executes; every explicit Close caller remains blocked until the second callback is released and the owner terminates; cleanup executes exactly once; and focused repeated plus full local suite validation passes. CI results are excluded.
