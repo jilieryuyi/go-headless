@@ -3816,14 +3816,20 @@ func (p *Page) Close() error {
 	// contexts as one phase (before waiting for any owner) prevents an earlier
 	// child or the root owner from delaying cancellation of later siblings.
 	var cancelChildRuntimes []context.CancelFunc
+	var childRuntimeOwners []*pageRuntimeOwner
 	p.frameMu.Lock()
 	var collectRuntimeCancels func(*Frame)
 	collectRuntimeCancels = func(frame *Frame) {
 		if frame == nil {
 			return
 		}
-		if frame != p.mainFrame && frame.runtimeCancel != nil {
-			cancelChildRuntimes = append(cancelChildRuntimes, frame.runtimeCancel)
+		if frame != p.mainFrame {
+			if frame.runtimeCancel != nil {
+				cancelChildRuntimes = append(cancelChildRuntimes, frame.runtimeCancel)
+			}
+			if frame.parserSession != nil && frame.parserSession.owner != nil {
+				childRuntimeOwners = append(childRuntimeOwners, frame.parserSession.owner)
+			}
 		}
 		for _, child := range frame.children {
 			collectRuntimeCancels(child)
@@ -3833,6 +3839,13 @@ func (p *Page) Close() error {
 	p.frameMu.Unlock()
 	for _, cancel := range cancelChildRuntimes {
 		cancel()
+	}
+	// Signal every child owner directly before releasing the navigation lock.
+	// Frame navigation cancellation is not a substitute for the Runtime
+	// owner's stop channel: parser sessions can outlive the navigation context
+	// that originally created their committed Document.
+	for _, childOwner := range childRuntimeOwners {
+		childOwner.requestClose()
 	}
 	p.navigation.mu.Unlock()
 
