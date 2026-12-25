@@ -18519,10 +18519,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Revert the Stage 3133 change that reconciled child commits from the main Frame; restore the proven child-Document reconciliation boundary so normal child navigation can rebuild its nested Frame tree and retain its parser Runtime.
 - [x] Remove the regression assertion that depended on the invalid root-wide approach; keep related tests in the existing `page_test.go`.
-- [x] Re-run the focused child-navigation tests and full `go test ./... -json -timeout=300s`; the user confirms the complete test suite passes on the updated `main`. Ignore CI.
+- [ ] Re-run the focused child-navigation tests and full `go test ./... -json -timeout=300s`. The user's subsequent run reports nine failures, including missing nested Frames, missing committed child parser Runtime, and a nil Document dereference. The earlier passing result is superseded; do not mark this rollback validated.
+- [x] Confirm the current remote `main` implementation routes child commits through `syncChildFramesLocked(parent, doc)` and calls `reconcileFrameTreeLocked(parent, doc)`; the rejected main-Frame-root approach is not present in the fetched current source.
+- [ ] Trace the reported failures against the exact child navigation entry point, commit guard, asynchronous DOM notifications, and parser Runtime owner lifecycle. Determine why a navigation can return without a usable committed Document/Runtime before changing the ownership algorithm.
 - [ ] Design a targeted cross-Document ownership merge that preserves ancestor-Document-owned nested iframes without replacing the child navigation's own Document as the reconciliation root; carry this forward as Stage 3135.
 
-**Progress:** 100% for rollback and regression recovery. The user's full-suite pass confirms the restored child-Document reconciliation boundary is stable. The remaining cross-Document ownership enhancement is explicitly separated into Stage 3135 and is not claimed as implemented.
+**Progress:** 60% for rollback/source inspection, validation blocked. The user reports nine regressions despite the child-Document reconciliation boundary being present in the current remote source. The earlier full-suite pass is superseded; do not claim this path stable.
 
 
 ## Stage 3135 — Model cross-Document iframe ownership without disrupting child commits
@@ -18533,4 +18535,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Design reconciliation as a targeted merge of ownership contributions, preserving the child navigation's own Document as its reconciliation root and avoiding whole-tree reconciliation from the wrong Document.
 - [ ] Implement only after the ownership and retirement rules are explicit; validate focused Frame lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI results.
 
-**Progress:** 15%. The Stage 3133 root-wide approach was correctly reverted after causing nine regressions. Stage 3135 starts with a model audit; no speculative production change is made until the two ancestry relationships and their commit/retirement boundaries are explicit.
+**Progress:** 5%. The user has reported nine child-navigation regressions after the previous passing result. The remote source currently has the child-Document reconciliation boundary restored, so the failure must be traced through commit timing and Runtime ownership before changing the cross-Document algorithm.
+
+## Stage 3136 — Diagnose child Frame navigation commit and parser Runtime regressions
+
+- [ ] Reproduce/trace the nine reported failures, beginning with the three supplied cases: nested Frame publication, committed parser Runtime ownership, and child Document availability after navigation.
+- [ ] Audit the complete `Frame.navigateChild` flow: navigation sequence/cancellation, candidate Runtime creation, commit lock order, attachment check, Document/URL publication, reconciliation, and post-commit lifecycle dispatch.
+- [ ] Audit asynchronous DOM mutation notifications and Frame retirement for stale callbacks that could detach or clear a just-committed child Frame or Runtime.
+- [ ] Add the smallest regression assertions to the existing child Frame tests in `page_test.go`; do not create another test file and do not weaken existing expectations.
+- [ ] Fix the underlying lifecycle/ordering defect while preserving the child-Document reconciliation root and the ancestor-Document ownership distinction.
+- [ ] Run focused child Frame navigation/Runtime tests, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual local result; ignore CI.
+
+**Progress:** 10%. The current remote source has been inspected and the earlier invalid main-root reconciliation is absent. The remaining failure path is the interaction between child commit, asynchronous reconciliation, and Runtime ownership; no unverified production change is being marked complete.
