@@ -32187,11 +32187,11 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
-		case "/stable.css", "/stale.css":
+		case "/stable.css", "/stale.css", "/winner.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
-			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/winner.css"></head><body><p>winner</p></body></html>`)
 		case "/stable-missing.png", "/stale-missing.png":
 			http.NotFound(w, r)
 		default:
@@ -32235,8 +32235,9 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 	if err := page.Navigate(context.Background(), server.URL+"/winner"); err != nil {
 		t.Fatalf("winning navigation: %v", err)
 	}
-	if got := page.Resources(); len(got) != 0 {
-		t.Fatalf("winning navigation resources = %v, want clean empty collection", got)
+	winningResources := page.Resources()
+	if len(winningResources) != 1 || winningResources[0] == nil || winningResources[0].Request.URL == nil || winningResources[0].Request.URL.Path != "/winner.css" {
+		t.Fatalf("winning navigation resources = %#v, want only /winner.css", winningResources)
 	}
 	if len(committedResources) == 0 || committedResources[0] != committedResource {
 		t.Fatalf("caller-held committed resource snapshot changed: %v", committedResources)
@@ -32267,11 +32268,11 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stable.css"></head><body><img src="/stable-missing.png"><p>stable</p></body></html>`)
 		case "/stale":
 			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/stale.css"></head><body><img src="/stale-missing.png"><script>window.stale = true</script></body></html>`)
-		case "/stable.css", "/stale.css":
+		case "/stable.css", "/stale.css", "/winner.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = io.WriteString(w, "body { color: black; }")
 		case "/winner":
-			_, _ = io.WriteString(w, `<html><body><p>winner</p></body></html>`)
+			_, _ = io.WriteString(w, `<html><head><link rel="stylesheet" href="/winner.css"></head><body><p>winner</p></body></html>`)
 		case "/stable-missing.png", "/stale-missing.png":
 			http.NotFound(w, r)
 		default:
@@ -32319,8 +32320,9 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 	if err := child.Navigate(context.Background(), server.URL+"/winner"); err != nil {
 		t.Fatalf("winning child navigation: %v", err)
 	}
-	if got := child.Resources(); len(got) != 0 {
-		t.Fatalf("winning child navigation resources = %v, want clean empty collection", got)
+	winningResources := child.Resources()
+	if len(winningResources) != 1 || winningResources[0] == nil || winningResources[0].Request.URL == nil || winningResources[0].Request.URL.Path != "/winner.css" {
+		t.Fatalf("winning child navigation resources = %#v, want only /winner.css", winningResources)
 	}
 	if len(committedResources) == 0 || committedResources[0] != committedResource {
 		t.Fatalf("caller-held child resource snapshot changed: %v", committedResources)
