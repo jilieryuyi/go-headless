@@ -1329,3 +1329,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
 
 **Progress:** Commit `6c30e4b0` adds a 404 navigation regression. The current passive-resource pipeline intentionally retains any completed HTTP response before classifying non-2xx status as a non-fatal resource error; this matches the existing image-resource diagnostic behavior and preserves response metadata/body for inspection. The test asserts that contract explicitly, including observer notification. No Go tests were run in this environment. CI is excluded.
+
+
+## Stage 3660 — Correct media-cancellation transaction regression baseline
+
+- [x] Inspect the initialized Page lifecycle and identify the pre-navigation Document baseline.
+- [x] Change the cancellation regression to assert Document identity is unchanged, rather than incorrectly requiring a nil Document.
+- [x] Preserve the existing assertions that navigation returns context.Canceled and no late media response is retained.
+- [ ] Run the focused cancellation/budget regressions and full local Go test suite against the exact updated main head.
+
+**Status:** TEST ASSERTION CORRECTED — LOCAL VALIDATION PENDING
+
+**Progress:** BrowserContext.NewPage initializes every Page with an about:blank Document before the first navigation. The previous regression incorrectly treated page.document != nil as proof that the canceled candidate committed, so it failed even when the original Document remained active. The test now captures the initial Document and verifies pointer identity after cancellation. This corrects the false-positive assertion without weakening the transactional requirement: a canceled candidate must not replace the already committed Document, and its late media response must not be retained. No local Go test execution is available in this session; do not mark the stage complete until the focused and full suites pass. CI is excluded.
