@@ -22613,3 +22613,19 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. Commit 18123a4 adds `TestRuntimeAsyncPanicNilRestoresDetachedTailBeforeConcurrentEnqueue` to `js/runtime_ownership_test.go`. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing this regression. The test mirrors the existing non-nil async panic/concurrent-enqueue regression, but uses `panic(nil)` and asserts that the detached tail remains ahead of work appended by a concurrent producer. Validation is based on the user's local Go test report; no CI result is used.
 
 **Acceptance:** An async completion that panics with nil propagates the panic, restores the detached tail ahead of concurrently enqueued work, and allows a later owner-side drain to execute both in FIFO order.
+
+---
+
+## Stage 3458 — Preserve Promise panic(nil) ordering with concurrent async enqueue
+
+- [x] Add a deterministic Promise-job regression where a host goroutine enqueues an async completion while the active Promise job is about to panic with nil.
+- [ ] Verify the panic is observable and no detached Promise-tail work runs before panic propagation.
+- [ ] Verify recovery drains the concurrently enqueued async completion before the detached Promise tail and reentrant Promise work.
+- [ ] Verify the Runtime remains usable after the recovery drain.
+- [ ] Run focused Runtime ownership/job tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 20%. Commit 9187dc2 adds `TestRuntimePromisePanicNilPreservesConcurrentAsyncEnqueueOrder` to `js/runtime_ownership_test.go`. It mirrors the existing non-nil Promise-panic/concurrent-async-enqueue test, using `panic(nil)` and asserting async-before-Promise phase order on recovery. The new regression has not yet been independently executed. Validation will use the user's local Go test report; no CI result is used.
+
+**Acceptance:** A Promise job that panics with nil propagates the panic without losing its detached Promise tail; concurrently enqueued async work runs before the retained and reentrant Promise jobs on the next owner-side drain, and the Runtime remains reusable.
