@@ -21368,8 +21368,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Queue a second Promise rejection synchronously from the fallback reporter for the first Promise.
 - [x] Verify the first flush dispatches only the original Promise and retains the new rejection in the pending map and FIFO order.
 - [x] Verify the second flush dispatches the newly queued Promise exactly once and a later flush does not duplicate it.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `b4d759a`.
+- [ ] Run the focused regression repeatedly (`-count=20`) on the revision containing commit `b4d759a`.
+- [x] Run `go test ./... -json -timeout=300s` locally; the user reported the full suite passed after commit `b4d759a`.
 
-**Progress:** 80%. Commit `b4d759a` adds coverage for the fallback callback boundary. The flush implementation detaches the pending rejection order before invoking callbacks, so reentrant new rejections should remain queued for the next checkpoint; local validation on this exact revision remains outstanding.
+**Progress:** 90%. Commit `b4d759a` adds coverage for the fallback callback boundary. The flush implementation detaches the pending rejection order before invoking callbacks, so reentrant new rejections remain queued for the next checkpoint. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** A rejection created by a host fallback callback is not folded into the in-progress unhandled batch, is delivered on the next flush in FIFO order, and is never duplicated; focused repeated and full local test suites pass.
