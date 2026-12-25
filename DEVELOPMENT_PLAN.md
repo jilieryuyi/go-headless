@@ -24753,10 +24753,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert shutdown releases the Runtime reference, per-job execution hook, and script-error dispatch callback.
 - [ ] Run the focused shutdown regression repeatedly (50 iterations).
 - [ ] Run the focused queueMicrotask/ErrorEvent tests with the race detector.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this addition.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this regression test.
 
-**Status:** REGRESSION COVERAGE ADDED — LOCAL VALIDATION PENDING
+**Status:** REGRESSION COVERAGE ADDED — FULL SUITE PASS REPORTED; CALLBACK CLEANUP FOLLOW-UP PENDING
 
-**Progress:** 80%. Stage 3596's full-suite pass is recorded from the user's report. This stage checks the lifecycle boundary where the Window error listener closes the EventLoop from inside the Runtime's per-job completion hook. The regression ensures subsequent queueMicrotask wrappers observe the closed loop and do not invoke their callbacks, while close clears the Runtime hook and dispatch references. The GitHub file interface cannot execute Go tests; all validation for this newly added test remains pending. CI results are excluded.
+**Progress:** 90%. Stage 3596's full-suite pass is recorded from the user's report. This stage checks the lifecycle boundary where the Window error listener closes the EventLoop from inside the Runtime's per-job completion hook. The regression ensures subsequent queueMicrotask wrappers observe the closed loop and do not invoke their callbacks, while close clears the Runtime hook and dispatch references. The user reports that the full Go test suite passes with this regression test. This is user-provided validation, not independent execution in this environment. CI results are excluded.
 
 **Acceptance:** Closing the EventLoop during Window error dispatch prevents later queued queueMicrotask callbacks from running and releases the Runtime completion hook and error-dispatch references.
+
+
+## Stage 3598 — Release all Runtime callbacks when the browser EventLoop closes
+
+- [x] Clear the Runtime's per-job completion hook during EventLoop shutdown.
+- [x] Clear the Runtime's asynchronous job-queue notifier during EventLoop shutdown.
+- [x] Clear the Runtime's Promise rejection tracker during EventLoop shutdown.
+- [x] Keep cleanup on the Runtime owner thread, consistent with the EventLoop close contract.
+- [ ] Run the queueMicrotask/EventLoop shutdown tests repeatedly (50 iterations).
+- [ ] Run the focused queueMicrotask and Promise rejection tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally after callback cleanup.
+
+**Status:** CALLBACK CLEANUP COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** 85%. Inspection of the EventLoop installation/close lifecycle found that installation registers three Runtime callbacks which capture the EventLoop: the per-job completion hook, asynchronous job notifier, and Promise rejection tracker. The close path previously cleared only the per-job hook. It now clears all three before dropping the Runtime reference, preventing a longer-lived Runtime from retaining the retired EventLoop through notifier/tracker closures. Stage 3597's full-suite pass is recorded from the user's report; the callback-cleanup follow-up has not yet been tested locally. CI results are excluded.
+
+**Acceptance:** After EventLoop shutdown, the Runtime no longer retains any of the EventLoop callbacks installed by `installBrowserEventLoopBindings`.
