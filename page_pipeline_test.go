@@ -17573,6 +17573,15 @@ func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
 			"populated": {"first", "second"},
 		},
 		PostForm: url.Values{},
+		Header: http.Header{
+			"X-Nil":       nil,
+			"X-Empty":     {},
+			"X-Populated": {"header"},
+		},
+		Trailer: http.Header{
+			"X-Nil":   nil,
+			"X-Empty": {},
+		},
 	}
 	cloned := cloneRequestMetadataSnapshot(source)
 	if cloned == nil {
@@ -17596,6 +17605,18 @@ func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
 	if cloned.PostForm == nil || len(cloned.PostForm) != 0 {
 		t.Fatalf("non-nil empty PostForm map changed: %#v", cloned.PostForm)
 	}
+	if cloned.Header["X-Nil"] != nil || cloned.Header["X-Empty"] == nil || len(cloned.Header["X-Empty"]) != 0 {
+		t.Fatalf("request Header value shape changed: %#v", cloned.Header)
+	}
+	if !reflect.DeepEqual(cloned.Header["X-Populated"], []string{"header"}) {
+		t.Fatalf("request Header values changed: %#v", cloned.Header["X-Populated"])
+	}
+	if cloned.Trailer["X-Nil"] != nil || cloned.Trailer["X-Empty"] == nil || len(cloned.Trailer["X-Empty"]) != 0 {
+		t.Fatalf("request Trailer value shape changed: %#v", cloned.Trailer)
+	}
+	if &cloned.Header["X-Populated"][0] == &source.Header["X-Populated"][0] {
+		t.Fatal("request Header value backing array is shared with source")
+	}
 	if &cloned.Form["populated"][0] == &source.Form["populated"][0] {
 		t.Fatal("Form value backing array is shared with source")
 	}
@@ -17603,6 +17624,9 @@ func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
 	source.TransferEncoding = append(source.TransferEncoding, "chunked")
 	source.Form["populated"][0] = "mutated"
 	source.Form["added"] = []string{"source only"}
+	source.Header["X-Populated"][0] = "mutated"
+	source.Header["X-Added"] = []string{"source only"}
+	source.Trailer["X-Added"] = []string{"source only"}
 	if len(cloned.TransferEncoding) != 0 {
 		t.Fatalf("cloned TransferEncoding changed after source mutation: %#v", cloned.TransferEncoding)
 	}
@@ -17611,6 +17635,15 @@ func TestCloneRequestMetadataSnapshotPreservesSliceShapes(t *testing.T) {
 	}
 	if _, ok := cloned.Form["added"]; ok {
 		t.Fatal("cloned Form map changed after source mutation")
+	}
+	if cloned.Header["X-Populated"][0] != "header" {
+		t.Fatalf("cloned Header changed after source mutation: %#v", cloned.Header)
+	}
+	if _, ok := cloned.Header["X-Added"]; ok {
+		t.Fatal("cloned Header map changed after source mutation")
+	}
+	if _, ok := cloned.Trailer["X-Added"]; ok {
+		t.Fatal("cloned Trailer map changed after source mutation")
 	}
 }
 
