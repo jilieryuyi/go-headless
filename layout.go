@@ -70,7 +70,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	if int64(viewportWidth) > maxPixels/int64(viewportHeight) {
 		return nil, errors.New("goheadless: layout viewport exceeds the maximum pixel budget")
 	}
-	rules := collectCSSRules(d)
+	rules := collectCSSRules(d, viewportWidth, viewportHeight)
 	imageResources := d.imageResourcesSnapshot()
 	var boxes []*LayoutBox
 	cursor := 0.0
