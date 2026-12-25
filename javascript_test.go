@@ -3322,3 +3322,44 @@ func TestBrowserEventLoopWaiterCancellationRacesWithMultiWaiterClose(t *testing.
 		loop.close()
 	}
 }
+
+func TestBrowserEventLoopCloseDoesNotDeliverPendingRuntimeWake(t *testing.T) {
+	const waiterCount = 16
+	for iteration := 0; iteration < 64; iteration++ {
+		loop := &browserEventLoop{}
+		loop.notifyRuntimeJobs()
+
+		loop.wakeMu.Lock()
+		wake := loop.wake
+		loop.wakeMu.Unlock()
+		if wake == nil {
+			t.Fatalf("iteration %d: notification did not initialize wake channel", iteration)
+		}
+
+		loop.close()
+		for waiter := 0; waiter < waiterCount; waiter++ {
+			if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "event loop is closed") {
+				t.Fatalf("iteration %d: waiter %d error = %v, want closed-loop error", iteration, waiter, err)
+			}
+		}
+
+		// Closing a channel preserves buffered values. Drain the pending wake
+		// and verify the next receive observes closure rather than another signal.
+		select {
+		case _, open := <-wake:
+			if !open {
+				t.Fatalf("iteration %d: pending Runtime notification was unexpectedly lost", iteration)
+			}
+		default:
+			t.Fatalf("iteration %d: expected the buffered Runtime notification", iteration)
+		}
+		select {
+		case _, open := <-wake:
+			if open {
+				t.Fatalf("iteration %d: wake channel delivered more than one notification", iteration)
+			}
+		default:
+			t.Fatalf("iteration %d: wake channel did not report closure after draining notification", iteration)
+		}
+	}
+}
