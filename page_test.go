@@ -41071,7 +41071,10 @@ func TestBrowserContextConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 	default:
 		t.Fatal("BrowserContext.Close returned before closing closeDone")
 	}
-	if !page.closed {
+	page.navigation.mu.Lock()
+	pageClosed := page.closed
+	page.navigation.mu.Unlock()
+	if !pageClosed {
 		t.Fatal("BrowserContext.Close returned before its Page was closed")
 	}
 	browser.mu.Lock()
