@@ -6593,7 +6593,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	}
 	var mu sync.Mutex
 	var executed []string
-	asyncFirstExecuted, asyncLaterExecuted, asyncThirdExecuted := false, false, false
+	asyncFirstExecuted, asyncLaterExecuted := false, false
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-async-completion-during-later-defer-fetch")
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
@@ -6625,7 +6625,6 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 				case "/async-later.js":
 					asyncLaterExecuted = true
 				case "/async-third.js":
-					asyncThirdExecuted = true
 					// The later deferred fetch is held until this async task is
 					// pumped by that fetch's wait loop.
 					releaseLaterDeferOnce.Do(func() { close(laterDeferRelease) })
@@ -6652,7 +6651,6 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	deferredLater := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer-later.js"}, {Key: "defer", Val: ""}}}
 	nodes := []*xhtml.Node{listener, async, asyncLater, asyncThird, deferred, deferredLater}
 	for i, node := range nodes {
-		node.Parent = &xhtml.Node{Type: xhtml.ElementNode, Data: "body"}
 		if i > 0 {
 			nodes[i-1].NextSibling = node
 			node.PrevSibling = nodes[i-1]
