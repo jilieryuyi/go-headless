@@ -19081,12 +19081,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3175 — Harden synthetic Distinguished Name attribute value snapshots
 
-- [ ] Audit `pkix.AttributeTypeAndValue.Value` handling for interface values that may contain mutable pointers or slices.
-- [ ] Deep-copy supported mutable values including byte slices, OIDs, ASN.1 bit strings, and big integers; preserve immutable scalar values.
-- [ ] Explicitly drop unsupported custom values rather than retaining a mutable interface alias.
-- [ ] Add focused tests in the existing `page_pipeline_test.go` for big.Int and bit-string isolation, plus unsupported custom values.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; fix any failures before completion.
+- [x] Audit `pkix.AttributeTypeAndValue.Value` handling for interface values that may contain mutable pointers or slices.
+- [x] Deep-copy supported mutable values including byte slices, OIDs, ASN.1 bit strings, and big integers; preserve immutable scalar values.
+- [x] Explicitly drop unsupported custom values rather than retaining a mutable interface alias.
+- [x] Add focused tests in the existing `page_pipeline_test.go` for big.Int and bit-string isolation, plus unsupported custom values.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** The audit found that `cloneNameAttributes` previously copied unknown interface values verbatim. The helper now copies common mutable ASN.1 values and big integers, preserves immutable scalar values, and clears unknown custom values to prevent hidden aliases. Regression coverage is added to `page_pipeline_test.go` (commit `d4ec997`); import formatting is recorded in `page.go` (commit `44f1fed`). Local verification pending. CI is ignored.
+**Progress:** 100%. The helper copies common mutable ASN.1 values and big integers, preserves immutable scalar values, and clears unknown custom values to prevent hidden aliases. Regression coverage is in `page_pipeline_test.go` (commit `d4ec997`); import formatting is recorded in `page.go` (commit `44f1fed`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Synthetic distinguished-name attribute snapshots never retain unreviewed mutable interface aliases; supported ASN.1 values remain intact and detached.
+
+
+## Stage 3176 — Detach ASN.1 RawValue distinguished-name attributes
+
+- [ ] Extend `cloneNameAttributes` to deep-copy `asn1.RawValue` and `*asn1.RawValue` byte buffers.
+- [ ] Preserve nil pointer values and verify FullBytes/Bytes do not alias the source.
+- [ ] Add focused regressions in the existing `page_pipeline_test.go`.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** The attribute-value audit identified ASN.1 RawValue as another supported representation with mutable `Bytes` and `FullBytes` slices. Stage 3175 is accepted based on the user's full-suite pass report. This stage closes the remaining standard ASN.1 raw-value aliasing path. Local verification pending. CI is ignored.
+
+**Acceptance:** Raw ASN.1 attribute payload bytes are detached in both value and pointer forms, while nil values remain nil.
