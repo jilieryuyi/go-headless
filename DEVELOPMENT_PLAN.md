@@ -22254,8 +22254,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Replace the notifier while the detached batch is still executing.
 - [x] Enqueue additional host work and verify only the replacement notifier receives its notification.
 - [x] Verify the detached batch remains uninterrupted and the newly enqueued job executes afterward.
-- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+- [x] Run the focused regression repeatedly and the full local Go test suite after this addition.
 
-**Progress:** 80%. Commit `fe4ab5a` adds a deterministic regression for notifier replacement while a detached async batch is in flight. Local validation of this new test remains pending.
+**Progress:** 100%. Commit `fe4ab5a` adds a deterministic regression for notifier replacement while a detached async batch is in flight. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** Replacing the notifier during detached execution affects subsequent enqueue snapshots, preserves the detached batch, and delivers the new enqueue notification to the replacement callback exactly once.
+
+## Stage 3430 — Preserve notifier replacement while an old callback remains in flight
+
+- [x] Add `TestRuntimeJobQueueNotifierReplacementDuringDetachedDrainWithInflightCallback` to `js/runtime_ownership_test.go`.
+- [x] Block a producer inside an old notifier callback after it has captured the callback snapshot.
+- [x] Drain the queued async job while the old callback remains blocked.
+- [x] Replace the notifier and enqueue new work, verifying the replacement receives the notification.
+- [x] Release the old callback and verify it returns without disturbing the replacement.
+- [ ] Run the focused regression repeatedly and the full local Go test suite after this addition.
+
+**Progress:** 80%. Commit `fc32f59` adds a deterministic regression combining an in-flight stale callback, owner-side detached draining, notifier replacement, and subsequent host enqueue. Local validation of this new test remains pending.
+
+**Acceptance:** A callback captured before replacement may finish independently, while subsequent enqueues use the replacement notifier and all async jobs remain executable exactly once.
