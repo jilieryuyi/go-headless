@@ -3312,16 +3312,21 @@ func TestPageJavaScriptElementTreeNavigation(t *testing.T) {
 
 
 func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
-	request := 0
+	navigationCount := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		request++
-		switch request {
+		if r.URL.Path == "/missing.js" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte("not found"))
+			return
+		}
+		navigationCount++
+		switch navigationCount {
 		case 1:
 			_, _ = w.Write([]byte(`<html><body><script>globalThis.pageMarker = "first";</script></body></html>`))
 		case 2:
 			_, _ = w.Write([]byte(`<html><body><p id="target">second</p></body></html>`))
 		default:
-			_, _ = w.Write([]byte(`<html><body><script>function ( {</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><body><script src="/missing.js"></script></body></html>`))
 		}
 	}))
 	defer server.Close()
@@ -3338,7 +3343,7 @@ func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	if page.jsOwner == nil || page.jsOwner == firstOwner { t.Fatal("successful navigation did not replace the runtime owner") }
 	committedDocument, committedOwner := page.Document(), page.jsOwner
-	if err := page.Navigate(context.Background(), server.URL); err == nil { t.Fatal("Navigate succeeded for invalid JavaScript") }
+	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "load script") { t.Fatalf("Navigate succeeded for failed external script: %v", err) }
 	if page.Document() != committedDocument || page.jsOwner != committedOwner {
 		t.Fatal("failed navigation replaced part of the active document/runtime state")
 	}
@@ -4022,7 +4027,7 @@ func TestPageRecoverableScriptFailureCommitsLifecycleState(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/bad" {
 			w.Header().Set("X-Page-Version", "candidate")
-			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>throw new Error("script failed")</script><script>globalThis.afterFailure = true</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>throw new Error("script failed")</script><script>globalThis.afterFailure = true; document.body.textContent = "continued after failure"</script></body></html>`))
 			return
 		}
 		w.Header().Set("X-Page-Version", "committed")
@@ -5083,7 +5088,7 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 			close(slowResponseAttempted)
 			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
 		case "/newer-failure":
-			_, _ = w.Write([]byte(`<html><head><title>newer candidate</title></head><body><script>throw new Error("candidate script failed")</script><script>globalThis.newerScriptContinued = true</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><head><title>newer candidate</title></head><body><script>throw new Error("candidate script failed")</script><script>globalThis.newerScriptContinued = true; document.body.textContent = "newer candidate continued"</script></body></html>`))
 		default:
 			http.NotFound(w, r)
 		}
