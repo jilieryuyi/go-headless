@@ -8912,10 +8912,21 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3086 — Audit Page.Close cancellation coverage for parser-blocking classic scripts in the main Frame (2026-12-25)
 
-- [ ] Review the main-Frame parser-blocking classic-script fetch path and its navigation context ownership.
-- [ ] Compare existing child-frame and main-frame Page.Close parser-blocking script cancellation regressions, including redirect handling.
-- [ ] Add or refine a main-Frame regression in the existing `page_test.go` only if a meaningful uncovered cancellation boundary remains.
-- [ ] Verify navigation termination and committed snapshot/Runtime ownership invariants for the selected boundary.
+- [x] Trace main-Frame parser-blocking script execution through the parser checkpoint scheduler and its navigation context; the external fetch runs within the active navigation transaction.
+- [x] Compare coverage: child-frame parser-blocking script fetches have direct and redirected cancellation tests; main-frame parser-blocking scripts have a redirected cancellation test that blocks the final redirect target.
+- [x] No additional test needed: the redirected main-frame test exercises cancellation after redirect resolution, a stricter boundary than a direct single-hop fetch, and is colocated with related Page.Close tests in `page_test.go`.
+- [x] Existing regression asserts request context cancellation, navigation termination, preservation of committed Document/URL, and retirement/clearing of the committed Runtime owner.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the current `main` tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete; existing redirected main-frame parser-blocking script cancellation coverage already verifies the relevant lifecycle invariants, so no redundant test was added.
+
+
+## Stage 3087 — Audit Page.Close cancellation coverage for main-Frame document redirects (2026-12-25)
+
+- [ ] Review the existing main-Frame navigation cancellation tests for direct and redirected document requests.
+- [ ] Confirm Page.Close cancels the active document request and prevents an uncommitted candidate from replacing the committed snapshot.
+- [ ] Check that navigation returns and the committed Runtime owner is retired/cleared.
+- [ ] Add a regression beside related tests in the existing `page_test.go` only if a real coverage gap remains; do not create a new test file.
 - [ ] Record the user's local `go test ./... -json -timeout=300s` result for the final code tree. Ignore all CI results.
 
 **Progress:** 0%. Audit not started.
