@@ -20400,3 +20400,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after these Page and child Frame regression assertions were committed. No `go test -race` result was supplied.
 
 **Acceptance:** Page and child Frame winning commits publish only their own resource response collections, while caller-held snapshots from the retired committed Document remain stable.
+
+
+## Stage 3281 — Correct winning-navigation resource snapshot assertions
+
+- [x] Investigate the two reported failures in `TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded` and `TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded`.
+- [x] Replace the invalid assumption that the winning document has no resources with a deterministic winning stylesheet fixture (`/winner.css`).
+- [x] Assert that each winning Page/Frame snapshot contains exactly the winning document's stylesheet, not an empty slice; retain the old-snapshot identity checks.
+- [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against this correction. Ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported that the previous assertions failed because the winning navigation legitimately published a non-empty resource collection. The fixture and assertions are corrected in commit `22d150c`; no Go tests have been executed in this GitHub editing session.
+
+**Acceptance:** The Page and child Frame tests verify the exact `/winner.css` resource is published by the winning navigation while caller-held prior snapshots remain unchanged and the superseded candidate cannot overwrite the committed result.
