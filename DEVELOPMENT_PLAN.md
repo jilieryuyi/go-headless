@@ -24516,6 +24516,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a `closeDone` completion signal; repeated calls now wait for the first close operation to finish.
 - [x] Integrate Browser.Close with context completion signals: it initializes and completes signals for contexts it closes, and waits for contexts whose close operation was already in progress.
 - [x] Add `TestBrowserContextConcurrentCloseWaitsForCleanupCompletion` to hold the first context close at the final Browser registry update and assert that a second caller waits.
+- [x] Extend `TestBrowserContextCloseIsIdempotentAndBrowserCloseOwnsAllContexts` to assert Browser.Close publishes and completes the context close signal before returning.
 - [ ] Run focused BrowserContext/Page close tests repeatedly.
 - [ ] Run focused Browser/BrowserContext/Page shutdown tests with the race detector.
 - [ ] Run `go test ./... -json -timeout=300s` after these changes.
