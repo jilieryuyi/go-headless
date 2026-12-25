@@ -18007,7 +18007,6 @@ func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing
 	}
 }
 
-
 func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
 	sourceFileHeader := &multipart.FileHeader{
 		Filename: "source.txt",
