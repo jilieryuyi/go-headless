@@ -1,0 +1,64 @@
+name: CSS has relative-selector fuzz
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "css.go"
+      - "css_test.go"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/css-has-fuzz.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "css.go"
+      - "css_test.go"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/css-has-fuzz.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz CSS selector and dependency boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: Run bounded relative-selector fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run='^$' -fuzz='^FuzzCSSHasRelativeSelectorNoPanic$' -fuzztime=30s .
+      - name: Run bounded CSS comment-removal fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run='^$' -fuzz='^FuzzCSSCommentRemovalDeterminism$' -fuzztime=30s .
+      - name: Run bounded custom-property cycle graph fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run='^$' -fuzz='^FuzzCSSCustomPropertyCycleGraph$' -fuzztime=30s .
+
+      - name: Run bounded CSS declaration-scanner fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run=^$ -fuzz=FuzzCSSDeclarationScannerDeterminism -fuzztime=30s .
+
+      - name: Run bounded CSS namespace at-rule fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run=^$ -fuzz=FuzzCSSNamespaceAtRuleDeterminism -fuzztime=30s .

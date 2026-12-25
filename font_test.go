@@ -1,0 +1,264 @@
+package goheadless
+
+import (
+ "encoding/binary"
+ "bytes"
+ "image/png"
+ "context"
+ "net/http"
+ "net/http/httptest"
+ "testing"
+)
+
+func TestFontContainer(t *testing.T) {
+ data:=make([]byte,32)
+ copy(data,"OTTO")
+ binary.BigEndian.PutUint16(data[4:6],1)
+ copy(data[12:16],"head")
+ binary.BigEndian.PutUint32(data[20:24],28)
+ binary.BigEndian.PutUint32(data[24:28],4)
+ copy(data[28:],"test")
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ data[28]='X'
+ table,ok:=f.Table("head");if !ok||string(table)!="test"{t.Fatalf("table=%q",table)}
+ table[0]='Y'
+ table,_=f.Table("head");if string(table)!="test"{t.Fatal("table aliases font")}
+ if _,ok:=f.Table("missing");ok{t.Fatal("unexpected table")}
+ for _,bad:=range [][]byte{nil,[]byte("wOFF00000000"),data[:20]} {
+  if _,err:=ParseFontContainer(bad);err==nil{t.Fatal("accepted invalid font")}
+ }
+ binary.BigEndian.PutUint32(data[20:24],31)
+ if _,err:=ParseFontContainer(data);err==nil{t.Fatal("accepted out-of-bounds table")}
+}
+
+func TestFontMetricsAndCmap(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[6:],0xff38)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],100)
+ cmap:=make([]byte,40)
+ binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ s:=cmap[12:];binary.BigEndian.PutUint16(s,12);binary.BigEndian.PutUint32(s[4:],28);binary.BigEndian.PutUint32(s[12:],1)
+ binary.BigEndian.PutUint32(s[16:],0x1f600);binary.BigEndian.PutUint32(s[20:],0x1f601);binary.BigEndian.PutUint32(s[24:],7)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"cmap",cmap}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ m,err:=f.Metrics();if err!=nil||m.UnitsPerEm!=1000||m.Ascent!=800||m.Descent!=-200||m.GlyphCount!=100{t.Fatalf("metrics=%+v err=%v",m,err)}
+ for _,tc:=range []struct{r rune;want uint16}{{0x1f600,7},{0x1f601,8},{'A',0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
+ if _,err:=f.GlyphIndex(0xd800);err==nil{t.Fatal("accepted surrogate")}
+}
+
+func TestFontCmap4(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],100)
+ cmap:=make([]byte,12+34);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],1);binary.BigEndian.PutUint32(cmap[8:],12)
+ s:=cmap[12:];binary.BigEndian.PutUint16(s,4);binary.BigEndian.PutUint16(s[2:],34);binary.BigEndian.PutUint16(s[6:],4)
+ binary.BigEndian.PutUint16(s[14:],65);binary.BigEndian.PutUint16(s[16:],0xffff)
+ binary.BigEndian.PutUint16(s[20:],65);binary.BigEndian.PutUint16(s[22:],0xffff)
+ binary.BigEndian.PutUint16(s[24:],0);binary.BigEndian.PutUint16(s[26:],1)
+ binary.BigEndian.PutUint16(s[28:],4);binary.BigEndian.PutUint16(s[32:],9)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"cmap",cmap}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{r rune;want uint16}{{'A',9},{'B',0},{0xffff,0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
+}
+
+func TestFontHorizontalMetrics(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ hmtx:=make([]byte,10);binary.BigEndian.PutUint16(hmtx,500);binary.BigEndian.PutUint16(hmtx[2:],10);binary.BigEndian.PutUint16(hmtx[4:],600);binary.BigEndian.PutUint16(hmtx[6:],20);binary.BigEndian.PutUint16(hmtx[8:],0xfffb)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{g uint16;a uint16;b int16}{{0,500,10},{1,600,20},{2,600,-5}}{a,b,err:=f.GlyphHorizontalMetrics(tc.g);if err!=nil||a!=tc.a||b!=tc.b{t.Fatalf("glyph %d: %d %d %v",tc.g,a,b,err)}}
+ if _,_,err:=f.GlyphHorizontalMetrics(3);err==nil{t.Fatal("accepted invalid glyph")}
+}
+
+func TestSimpleGlyphOutline(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],2)
+ loca:=make([]byte,12);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],17)
+ glyf:=make([]byte,17);binary.BigEndian.PutUint16(glyf,1);binary.BigEndian.PutUint16(glyf[10:],1)
+ glyf[14]=0x31;glyf[15]=0x33;glyf[16]=20
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ o,err:=f.SimpleGlyphOutline(0);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ if o.Contours[0][0]!=(GlyphPoint{0,0,true})||o.Contours[0][1]!=(GlyphPoint{20,0,true}){t.Fatalf("points=%+v",o.Contours)}
+ o,err=f.SimpleGlyphOutline(1);if err!=nil||len(o.Contours)!=0{t.Fatalf("empty=%+v err=%v",o,err)}
+ if _,err=f.SimpleGlyphOutline(2);err==nil{t.Fatal("accepted invalid glyph")}
+}
+
+func TestCompositeGlyphOutline(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ simple:=make([]byte,17);binary.BigEndian.PutUint16(simple,1);binary.BigEndian.PutUint16(simple[10:],1);simple[14]=0x31;simple[15]=0x33;simple[16]=20
+ comp:=make([]byte,20);binary.BigEndian.PutUint16(comp,0xffff);binary.BigEndian.PutUint16(comp[10:],0x0b);binary.BigEndian.PutUint16(comp[12:],0);binary.BigEndian.PutUint16(comp[14:],10);binary.BigEndian.PutUint16(comp[16:],5);binary.BigEndian.PutUint16(comp[18:],8192)
+ cycle:=make([]byte,16);binary.BigEndian.PutUint16(cycle,0xffff);binary.BigEndian.PutUint16(cycle[10:],3);binary.BigEndian.PutUint16(cycle[12:],2)
+ glyf:=append(append(append([]byte{},simple...),comp...),cycle...)
+ loca:=make([]byte,16);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],37);binary.BigEndian.PutUint32(loca[12:],53)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
+ if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted cyclic composite")}
+}
+
+func TestPointMatchedCompositeGlyph(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ simple:=make([]byte,17);binary.BigEndian.PutUint16(simple,1);binary.BigEndian.PutUint16(simple[10:],1);simple[14]=0x31;simple[15]=0x33;simple[16]=20
+ // First component is translated; second attaches its first point to the first component's second point.
+ comp:=make([]byte,26);binary.BigEndian.PutUint16(comp,0xffff)
+ binary.BigEndian.PutUint16(comp[10:],0x23);binary.BigEndian.PutUint16(comp[12:],0);binary.BigEndian.PutUint16(comp[14:],10)
+ binary.BigEndian.PutUint16(comp[18:],1);binary.BigEndian.PutUint16(comp[20:],0);binary.BigEndian.PutUint16(comp[22:],1)
+ bad:=append([]byte{},comp...);binary.BigEndian.PutUint16(bad[22:],9)
+ glyf:=append(append(append(append([]byte{},simple...),comp...),bad...),[]byte{}...)
+ loca:=make([]byte,16);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ if o.Contours[0][1]!=o.Contours[1][0]||o.Contours[1][1]!=(GlyphPoint{50,0,true}){t.Fatalf("points=%+v",o.Contours)}
+ if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
+}
+
+func TestFontLegacyKerning(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
+ kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1)
+ binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1)
+ binary.BigEndian.PutUint16(kern[10:],1)
+ binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2)
+ binary.BigEndian.PutUint16(kern[22:],uint16(65506))
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{l,r uint16;want int}{{1,2,-30},{2,1,0},{0,0,0}} {
+  got,err:=f.Kerning(tc.l,tc.r);if err!=nil||got!=tc.want{t.Fatalf("pair %d,%d: got %d err %v",tc.l,tc.r,got,err)}
+ }
+ if _,err:=f.Kerning(4,0);err==nil{t.Fatal("accepted invalid glyph")}
+}
+
+func TestSFNTShaper(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[6:],uint16(65536-200));binary.BigEndian.PutUint16(hhea[34:],3)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ hmtx:=make([]byte,12);for i:=0;i<3;i++{binary.BigEndian.PutUint16(hmtx[4*i:],500)}
+ cmap:=make([]byte,40);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ binary.BigEndian.PutUint16(cmap[12:],12);binary.BigEndian.PutUint32(cmap[16:],28);binary.BigEndian.PutUint32(cmap[24:],1)
+ binary.BigEndian.PutUint32(cmap[28:],65);binary.BigEndian.PutUint32(cmap[32:],66);binary.BigEndian.PutUint32(cmap[36:],1)
+ kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1);binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1);binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2);binary.BigEndian.PutUint16(kern[22:],65506)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},{"kern",kern}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ // Whole-run selection respects candidate order and missing glyphs.
+ selected,err:=SelectSFNTFont("AB",[]*FontContainer{f,f})
+ if err!=nil||selected!=f{t.Fatalf("font selection: %v",err)}
+ if _,err=SelectSFNTFont("AC",[]*FontContainer{f});err==nil{t.Fatal("accepted missing glyph")}
+ if _,err=SelectSFNTFont("A",nil);err==nil{t.Fatal("accepted empty font list")}
+ if _,err=SelectSFNTFont("A",[]*FontContainer{nil});err==nil{t.Fatal("accepted nil candidate")}
+ if _,err=SelectSFNTFont(string([]byte{0xff}),[]*FontContainer{f});err==nil{t.Fatal("accepted invalid UTF-8")}
+ selected,err=SelectSFNTFont("",[]*FontContainer{f})
+ if err!=nil||selected!=f{t.Fatalf("empty text selection: %v",err)}
+ s:=SFNTShaper{Font:f};style:=TextStyle{FontSize:"20px"}
+ shaped,err:=s.ShapeText("AB",style);if err!=nil{t.Fatal(err)}
+ if shaped.Ascent!=16||shaped.Descent!=4||len(shaped.Clusters)!=2||shaped.Clusters[0].Advance!=9.4||shaped.Clusters[1].Advance!=10{t.Fatalf("shaped=%+v",shaped)}
+ empty,err:=s.ShapeText("",style);if err!=nil||empty.Ascent!=16||len(empty.Clusters)!=0{t.Fatalf("empty=%+v err=%v",empty,err)}
+ if _,err=s.ShapeText("AB",TextStyle{FontSize:"bad"});err==nil{t.Fatal("accepted invalid size")}
+ if _,err=(SFNTShaper{}).ShapeText("AB",style);err==nil{t.Fatal("accepted nil font")}
+}
+
+func TestSFNTRasterizer(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[34:],1)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],1)
+ hmtx:=make([]byte,4);binary.BigEndian.PutUint16(hmtx,600)
+ cmap:=make([]byte,28);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ binary.BigEndian.PutUint16(cmap[12:],12);binary.BigEndian.PutUint32(cmap[16:],16)
+ // Four on-curve points: (0,0), (500,0), (500,700), (0,700).
+ glyf:=make([]byte,34);binary.BigEndian.PutUint16(glyf,1);binary.BigEndian.PutUint16(glyf[10:],3)
+ glyf[14]=0x31;glyf[15]=0x21;glyf[16]=0x11;glyf[17]=0x21
+ binary.BigEndian.PutUint16(glyf[18:],500);binary.BigEndian.PutUint16(glyf[20:],uint16(65536-500));binary.BigEndian.PutUint16(glyf[22:],700)
+ glyf=glyf[:24]
+ loca:=make([]byte,8);binary.BigEndian.PutUint32(loca[4:],uint32(len(glyf)))
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ s:=SFNTRasterizer{Font:f};style:=TextStyle{FontSize:"20px"}
+ mask,err:=s.RasterizeText("A",style);if err!=nil||mask==nil{t.Fatalf("mask=%v err=%v",mask,err)}
+ if mask.Bounds().Min.X!=0||mask.Bounds().Min.Y!=-14||mask.Bounds().Max.X!=10||mask.Bounds().Max.Y!=0{t.Fatalf("bounds=%v",mask.Bounds())}
+ if mask.AlphaAt(5,-7).A!=255{t.Fatalf("interior=%v",mask.AlphaAt(5,-7))}
+ empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
+ if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
+ // Exercise the same font through display-list compositing and PNG encoding.
+ list:=&DisplayList{Viewport:Rect{Width:20,Height:20},Items:[]PaintCommand{
+  {Kind:PaintBackground,Rect:Rect{Width:20,Height:20},Color:"white"},
+  {Kind:PaintText,Rect:Rect{X:2},Baseline:16,Text:"A",Color:"red",TextStyle:style},
+ }}
+ pngData,err:=EncodePNGWithText(list,s);if err!=nil{t.Fatal(err)}
+ img,err:=png.Decode(bytes.NewReader(pngData));if err!=nil{t.Fatal(err)}
+ red,green,blue,alpha:=img.At(7,9).RGBA()
+ if red!=65535||green!=0||blue!=0||alpha!=65535{t.Fatalf("PNG glyph pixel=%d,%d,%d,%d",red,green,blue,alpha)}
+  // Exercise the real page pipeline with the same shaper and rasterizer.
+ server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  w.Header().Set("Content-Type","text/html")
+  _,_=w.Write([]byte("<html><body style='margin:0;background:white'><span style='font-size:20px;color:red'>A</span></body></html>"))
+ }))
+ defer server.Close()
+ browser,err:=New();if err!=nil{t.Fatal(err)}
+ defer browser.Close()
+ page,err:=browser.NewPage();if err!=nil{t.Fatal(err)}
+ if err=page.Navigate(context.Background(),server.URL);err!=nil{t.Fatal(err)}
+ shot,err:=page.ScreenshotPNGWithText(SFNTShaper{Font:f},s)
+ if err!=nil{t.Fatal(err)}
+ rendered,err:=png.Decode(bytes.NewReader(shot));if err!=nil{t.Fatal(err)}
+ found:=false
+ for y:=rendered.Bounds().Min.Y;y<rendered.Bounds().Max.Y&&!found;y++ {
+  for x:=rendered.Bounds().Min.X;x<rendered.Bounds().Max.X;x++ {
+   r,g,b,a:=rendered.At(x,y).RGBA()
+   if r>60000&&g<10000&&b<10000&&a>60000{found=true;break}
+  }
+ }
+ if !found{t.Fatal("page screenshot has no red SFNT glyph pixels")}
+ // Two oppositely wound rectangles: the inner contour must remain a hole.
+ ring:=make([]byte,24+32)
+ binary.BigEndian.PutUint16(ring,2)
+ binary.BigEndian.PutUint16(ring[10:],3);binary.BigEndian.PutUint16(ring[12:],7)
+ for i:=0;i<8;i++{ring[16+i]=1}
+ xs:=[]int16{0,500,500,0,100,100,400,400}
+ ys:=[]int16{0,0,700,700,100,600,600,100}
+ pos:=24;var prev int16
+ for _,v:=range xs{binary.BigEndian.PutUint16(ring[pos:],uint16(v-prev));pos+=2;prev=v}
+ prev=0
+ for _,v:=range ys{binary.BigEndian.PutUint16(ring[pos:],uint16(v-prev));pos+=2;prev=v}
+ tables[len(tables)-1].data=ring
+ binary.BigEndian.PutUint32(loca[4:],uint32(len(ring)))
+ data=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ mask,err=(SFNTRasterizer{Font:f}).RasterizeText("A",style);if err!=nil||mask==nil{t.Fatalf("ring: %v",err)}
+ if mask.AlphaAt(5,-7).A!=0||mask.AlphaAt(0,-7).A==0{t.Fatalf("ring hole or rim incorrect")}
+
+ // An off-curve first point uses the last on-curve point as the start.
+ data[len(data)-len(ring)+16]=0
+ curved,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ curvedMask,err:=(SFNTRasterizer{Font:curved}).RasterizeText("A",style)
+ if err!=nil||curvedMask==nil{t.Fatalf("quadratic contour: %v",err)}
+ if curvedMask.AlphaAt(5,-7).A!=0{t.Fatal("quadratic contour lost inner hole")}
+ if bytes.Equal(mask.Pix,curvedMask.Pix){t.Fatal("off-curve point did not change coverage")}
+ partial:=false
+ for _,a:=range curvedMask.Pix{if a>0&&a<255{partial=true;break}}
+ if !partial{t.Fatal("quadratic edge has no antialiased coverage")}
+
+}

@@ -1,0 +1,64 @@
+package goheadless
+
+import (
+ "encoding/binary"
+ "errors"
+)
+
+// GlyphPoint is a TrueType outline point in font design units.
+type GlyphPoint struct { X,Y int; OnCurve bool }
+// GlyphOutline contains contours of a simple TrueType glyph.
+type GlyphOutline struct { Contours [][]GlyphPoint }
+
+// SimpleGlyphOutline reads an unhinted simple glyf outline. Composite glyphs
+// are deliberately rejected until component transforms are implemented.
+func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
+ var out GlyphOutline
+ bad:=errors.New("goheadless: invalid glyph outline")
+ m,err:=f.Metrics();if err!=nil{return out,err}
+ if glyph>=m.GlyphCount{return out,bad}
+ head,ok:=f.Table("head");if !ok||len(head)<54{return out,bad}
+ loca,ok:=f.Table("loca");if !ok{return out,bad}
+ glyf,ok:=f.Table("glyf");if !ok{return out,bad}
+ u16:=func(b []byte)uint16{return binary.BigEndian.Uint16(b)}
+ var start,end uint32
+ i:=int(glyph)
+ switch int16(u16(head[50:])) {
+ case 0:
+  if len(loca)<2*(int(m.GlyphCount)+1){return out,bad}
+  start=uint32(u16(loca[2*i:]))*2;end=uint32(u16(loca[2*i+2:]))*2
+ case 1:
+  if len(loca)<4*(int(m.GlyphCount)+1){return out,bad}
+  start=binary.BigEndian.Uint32(loca[4*i:]);end=binary.BigEndian.Uint32(loca[4*i+4:])
+ default:return out,bad
+ }
+ if start>end||uint64(end)>uint64(len(glyf)){return out,bad}
+ if start==end{return out,nil}
+ b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
+ count:=int(int16(u16(b)));if count<0{return out,errors.New("goheadless: composite glyph not supported")}
+ if count>(len(b)-10)/2{return out,bad}
+ pos:=10;ends:=make([]int,count);points:=0
+ for j:=range ends{v:=int(u16(b[pos:]));pos+=2;if v<points{return out,bad};ends[j]=v;points=v+1}
+ if pos+2>len(b){return out,bad}
+ ins:=int(u16(b[pos:]));pos+=2;if ins>len(b)-pos{return out,bad};pos+=ins
+ flags:=make([]byte,0,points)
+ for len(flags)<points {
+  if pos>=len(b){return out,bad};flag:=b[pos];pos++;repeat:=1
+  if flag&8!=0{if pos>=len(b){return out,bad};repeat+=int(b[pos]);pos++}
+  if repeat>points-len(flags){return out,bad}
+  for k:=0;k<repeat;k++{flags=append(flags,flag)}
+ }
+ pts:=make([]GlyphPoint,points)
+ for j,flag:=range flags{pts[j].OnCurve=flag&1!=0}
+ for axis:=0;axis<2;axis++{
+  coord:=0
+  for j,flag:=range flags{
+   short,same:=byte(2),byte(16);if axis==1{short,same=4,32}
+   delta:=0
+   if flag&short!=0{if pos>=len(b){return out,bad};delta=int(b[pos]);pos++;if flag&same==0{delta=-delta}}else if flag&same==0{if pos+2>len(b){return out,bad};delta=int(int16(u16(b[pos:])));pos+=2}
+   coord+=delta;if axis==0{pts[j].X=coord}else{pts[j].Y=coord}
+  }
+ }
+ first:=0;for _,last:=range ends{out.Contours=append(out.Contours,pts[first:last+1]);first=last+1}
+ return out,nil
+}
