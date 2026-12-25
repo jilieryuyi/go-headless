@@ -10475,6 +10475,38 @@ func TestPageEvalElementMethodsUseDOMStringConversion(t *testing.T) {
 	if value != true { t.Fatalf("Element DOMString conversion result = %#v, want true", value) }
 }
 
+// Stage 823c: Storage methods use the same Web IDL DOMString conversion as DOM methods.
+func TestPageEvalStorageMethodsUseDOMStringConversion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body>storage</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const key = { toString() { return "converted-key"; } };
+		const value = { toString() { return "converted-value"; } };
+		localStorage.setItem(key, value);
+		const converted = localStorage.getItem("converted-key") === "converted-value";
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		const symbolsRejected = expectTypeError(() => localStorage.getItem(Symbol("key"))) &&
+			expectTypeError(() => localStorage.setItem("key", Symbol("value"))) &&
+			expectTypeError(() => localStorage.removeItem(Symbol("key")));
+		localStorage.removeItem({ toString() { return "converted-key"; } });
+		return converted && symbolsRejected && localStorage.getItem("converted-key") === null;
+	})()`)
+	if err != nil { t.Fatalf("Eval Storage DOMString conversion: %v", err) }
+	if value != true { t.Fatalf("Storage DOMString conversion result = %#v, want true", value) }
+}
+
 // Stage 824: child mutation methods reject values that are not bridge Elements.
 func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
