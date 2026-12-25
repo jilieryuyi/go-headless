@@ -41511,3 +41511,70 @@ func TestBrowserContextCloseRejectsConcurrentNewPageBeforeRegistryRemoval(t *tes
 		t.Fatal("BrowserContext.Close returned while the context remained registered with Browser")
 	}
 }
+
+// TestBrowserCloseRejectsNewContextAfterShutdownBegins verifies that the
+// Browser closed-state publication prevents new contexts while existing Page
+// cleanup is still in progress.
+func TestBrowserCloseRejectsNewContextAfterShutdownBegins(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.jsMu.Lock()
+	var unlockPageOnce sync.Once
+	unlockPage := func() { unlockPageOnce.Do(page.jsMu.Unlock) }
+	defer unlockPage()
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	var browserDone <-chan struct{}
+	for {
+		browser.mu.Lock()
+		closed := browser.closed
+		browserDone = browser.closeDone
+		browser.mu.Unlock()
+		if closed && browserDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Browser.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	if ctx, err := browser.NewContext(); err == nil {
+		if ctx != nil {
+			_ = ctx.Close()
+		}
+		t.Fatal("Browser.NewContext succeeded after Browser.Close published the closed state")
+	}
+
+	browser.mu.Lock()
+	contextCount := len(browser.contexts)
+	browser.mu.Unlock()
+	if contextCount != 0 {
+		t.Errorf("Browser retained %d contexts after shutdown began", contextCount)
+	}
+
+	unlockPage()
+	select {
+	case err := <-browserClose:
+		if err != nil {
+			t.Errorf("Browser.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Browser.Close did not finish after Page cleanup was released")
+	}
+	select {
+	case <-browserDone:
+	default:
+		t.Error("Browser completion signal remained open")
+	}
+}
