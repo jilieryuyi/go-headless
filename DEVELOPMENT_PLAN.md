@@ -24939,11 +24939,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the response body is closed and no unread bytes are charged to the resource budget.
 - [ ] Run the focused transport-time cancellation and final-EOF cancellation tests repeatedly.
 - [ ] Run HTTPResourceLoader cancellation/lifecycle tests with the race detector.
-- [ ] Run go test ./... -json -timeout=300s after this change.
+- [x] User reports go test ./... -json -timeout=300s passes on the commit containing this change.
 
-**Status:** IMPLEMENTATION COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — FULL SUITE PASS REPORTED BY USER; FOCUSED STRESS/RACE VALIDATION REMAINS OPTIONAL
 
-**Progress:** 80%. Existing coverage checks cancellation during body reading and at final EOF. The adjacent boundary is a custom RoundTripper that cancels the request but still returns a successful response. HTTPResourceLoader must not publish that response, must close its body, and must not charge bytes it never reads. The new regression verifies all three lifecycle properties. No production change was needed because the existing cancellation check at the top of the body-read loop and deferred close already enforce the contract. The user's full-suite pass report applies to Stage 3607, not this new test. CI results are excluded.
+**Progress:** 100%. Existing coverage checks cancellation during body reading and at final EOF. The adjacent boundary is a custom RoundTripper that cancels the request but still returns a successful response. HTTPResourceLoader must not publish that response, must close its body, and must not charge bytes it never reads. The new regression verifies all three lifecycle properties. No production change was needed because the existing cancellation check at the top of the body-read loop and deferred close already enforce the contract. The user reports the full suite passes on the commit containing this regression test. This is user-provided validation, not independently executed in this GitHub editing session. Focused stress and race runs remain optional follow-up. CI results are excluded.
 
 **Acceptance:** If a transport returns a response after canceling the request context, Fetch returns the context error, returns no response, closes the transport body, and reserves no body bytes.
 
