@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -10,6 +11,26 @@ import (
 
 	js "github.com/jilieryuyi/go-headless/js"
 )
+
+// Stage 3594: runtime interruption and stack exhaustion are execution-control
+// failures, not recoverable classic-script exceptions.
+func TestClassicScriptFailureClassificationKeepsRuntimeControlErrorsFatal(t *testing.T) {
+	if isRecoverableClassicScriptFailure(&js.InterruptedError{}) {
+		t.Fatal("Goja InterruptedError must remain fatal even without a context error")
+	}
+	if isRecoverableClassicScriptFailure(&js.StackOverflowError{}) {
+		t.Fatal("Goja StackOverflowError must remain fatal")
+	}
+	if isRecoverableClassicScriptFailure(context.Canceled) {
+		t.Fatal("context cancellation must remain fatal")
+	}
+	if isRecoverableClassicScriptFailure(context.DeadlineExceeded) {
+		t.Fatal("context deadline must remain fatal")
+	}
+	if !isRecoverableClassicScriptFailure(errors.New("ordinary script exception")) {
+		t.Fatal("ordinary script exception should remain recoverable")
+	}
+}
 
 // Stage 835: a bridge must only resolve host objects it created itself.
 func TestJSDOMBridgeRejectsForeignAndPlainObjects(t *testing.T) {
