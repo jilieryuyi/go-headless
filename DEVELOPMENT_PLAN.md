@@ -19423,9 +19423,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `tls.ConnectionState` snapshot handling for peer certificates, verified chains, signed certificate timestamps, OCSP response, and TLSUnique.
 - [x] Add `TestCloneResourceResponsePreservesTLSNilAndEmptyCollections` covering nil TLS state, nil versus non-nil empty top-level collections, nil and empty nested chains/timestamps, and post-clone source-field replacement.
-- [x] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests passed. CI is ignored.
+- [ ] Re-run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` after correcting nil inner-chain preservation. CI is ignored.
 
-**Status:** COMPLETED (100%). Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; the regression verifies nil/empty shape and nested nil entries. The user confirms the full local suite passed on the updated `main` checkout.
+**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The implementation already uses capacity-limited copies for TLS slices; the regression verifies nil/empty shape and nested nil entries. A later full-suite run exposed that nil entries in `VerifiedChains` were materialized as non-nil empty slices. Production handling now explicitly preserves nil inner chains; validation is pending.
 
 **Acceptance:** TLS snapshots preserve nil-versus-empty distinctions and nested collection shape while remaining independent from subsequent source-field replacement.
 
