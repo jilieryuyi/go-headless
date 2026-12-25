@@ -23040,3 +23040,16 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 85%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. It composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. The test waits for the explicit-close stop signal, verifies `closedError()` exposes the first explicit close caller while cleanup remains blocked and preserves `errors.Is(err, errPageRuntimeOwnerClosed)`, then verifies no close caller returns before cleanup finishes, all callers return afterward, and cleanup runs exactly once. The user now confirms the full local Go suite passes on the revision containing this assertion. Only the focused 100-run stress repetition remains outstanding; local execution is not available through the repository editing interface. No CI result is used.
  
 **Acceptance:** Concurrent explicit close callers all wait for parent-cancellation cleanup to finish even when cleanup panics; cleanup executes once, the owner terminates, the focused regression is stable under 100 repeated runs, and the full local Go suite passes. CI results are excluded.
+
+## Stage 3485 — Preserve pending completion drain after parent-cancellation cleanup panic
+
+- [x] Add a regression to the existing `page_test.go` Runtime owner lifecycle test group.
+- [x] Hold an owner request in flight while publishing three pending host completions.
+- [x] Cancel the parent context, release the request, and make the cleanup callback panic.
+- [x] Assert the request reports `context.Canceled`, every pending completion is discarded in FIFO order, and each discard receives the closed error.
+- [x] Assert cleanup executes exactly once and the owner reaches `done`.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against this commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 70%. Added `TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingCompletions`. This composes an active request, queued completions, parent cancellation, and a panicking cleanup callback to verify the deferred shutdown drain still runs afterward. The user-reported full-suite pass predates this new regression; validation of this commit remains pending. Focused repeated execution is also outstanding. No CI result is used.
