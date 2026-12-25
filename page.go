@@ -163,7 +163,7 @@ func (w *WindowProxy) Closed() bool {
 	if frame.detached || !page.containsFrameLocked(page.mainFrame, frame) {
 		return true
 	}
-	if frame == page.mainFrame && frame.parent == nil {
+	if frame == page.mainFrame {
 		return false
 	}
 	if owner := frame.ownerElement; owner != nil && owner.node != nil {
@@ -679,7 +679,7 @@ func (f *Frame) IsMainFrame() bool {
 	if f == nil || f.page == nil { return false }
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
-	return f.page.mainFrame == f && f.parent == nil
+	return f.page.mainFrame == f
 }
 
 // URL returns this frame's committed URL. Child frames initially report
@@ -694,7 +694,7 @@ func (f *Frame) runtimeURL() string {
 	}
 	p := f.page
 	p.frameMu.Lock()
-	main := p.mainFrame == f && f.parent == nil
+	main := p.mainFrame == f
 	if !main {
 		if f.ownerElement == nil {
 			p.frameMu.Unlock()
@@ -773,7 +773,7 @@ func (f *Frame) IsDetached() bool {
 		return true
 	}
 	defer unlock()
-	if f == page.mainFrame && f.parent == nil {
+	if f == page.mainFrame {
 		return false
 	}
 	if f.detached || !page.containsFrameLocked(page.mainFrame, f) {
