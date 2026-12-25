@@ -7653,8 +7653,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime` beside the existing ancestor external-script regression in `page_test.go`; no new test file.
 - [x] Hold the ancestor's external parser-blocking script response, let a grandchild commit a new Document and Runtime, then release a throwing script.
 - [x] Assert the script failure preserves all nested Frame attachments and ancestor snapshots, plus the deep descendant's exact Document, URL, parser session, Runtime owner, and cancellation handle.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed Stage 2971 regression. Ignore all CI results.
 
-**Progress:** 80%. The deep-descendant external-script failure regression is committed. The user's latest full-suite pass predates this new Stage 2971 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the deep-descendant external-script failure regression. CI results are ignored.
 
 **Test commit:** `ab592b1912adb8c15ec7523ec826d1ccae005c3b`.
+
+
+## Stage 2972 — Retire committed deep-descendant Runtime when an ancestor navigation commits (2026-12-25)
+
+- [x] Add `TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch` beside the existing ancestor-commit retirement regression in `page_test.go`; no new test file.
+- [x] Build a three-level Frame tree, hold an ancestor candidate, and let the grandchild commit a fresh Document and Runtime before the ancestor commits a replacement Document.
+- [x] Assert the successful ancestor commit detaches the old nested Frame subtree, retires both descendant parser runtimes and cancellation handles, preserves the detached grandchild's last committed Document/URL snapshot, and creates a distinct replacement child Frame.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The deep-descendant ancestor-commit retirement regression is committed. The user's latest full-suite pass predates this new Stage 2972 test; it still requires focused and full-suite execution.
+
+**Test commit:** `0402747bc1dd5dd1a50b61e0c1cd747d58a66e74`.
