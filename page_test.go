@@ -21776,12 +21776,11 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 	}
 }
 
-func TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
-	firstStarted := make(chan struct{})
-	failFirst := make(chan struct{})
-	firstCanceled := make(chan struct{})
-	secondStarted := make(chan struct{})
-	secondCanceled := make(chan struct{})
+func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	closeAncestor := make(chan struct{})
+	replacementStarted := make(chan struct{})
+	replacementCanceled := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
 	releaseGreatGrandchild := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -21794,25 +21793,23 @@ func TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRunt
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
-		case "/ancestor-first-failure":
-			close(firstStarted)
-			select {
-			case <-r.Context().Done():
-				close(firstCanceled)
-			case <-failFirst:
-				if hijacker, ok := w.(http.Hijacker); ok {
-					conn, _, err := hijacker.Hijack()
-					if err == nil { _ = conn.Close() }
+		case "/ancestor-replacement":
+			close(replacementStarted)
+			<-r.Context().Done()
+			close(replacementCanceled)
+		case "/ancestor-failure":
+			close(ancestorStarted)
+			<-closeAncestor
+			if hijacker, ok := w.(http.Hijacker); ok {
+				conn, _, err := hijacker.Hijack()
+				if err == nil {
+					_ = conn.Close()
 				}
 			}
-		case "/ancestor-replacement":
-			close(secondStarted)
-			<-r.Context().Done()
-			close(secondCanceled)
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
 			<-releaseGreatGrandchild
-			_, _ = io.WriteString(w, "<html><body><p>great-grandchild survives superseded ancestor</p></body></html>")
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild survives ancestor transport failure</p></body></html>")
 		default:
 			http.NotFound(w, r)
 		}
@@ -21856,28 +21853,12 @@ func TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRunt
 	innerDocument, innerURL := inner.Document(), inner.URL()
 	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
 
-	firstResult := make(chan error, 1)
-	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first-failure") }()
+	ancestorResult := make(chan error, 1)
+	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-failure") }()
 	select {
-	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first ancestor candidate did not start")
-	}
-	secondContext, cancelSecond := context.WithCancel(context.Background())
-	defer cancelSecond()
-	secondResult := make(chan error, 1)
-	go func() { secondResult <- outer.Navigate(secondContext, server.URL+"/ancestor-replacement") }()
-	select {
-	case <-secondStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate did not start")
-	}
-	select {
-	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first request did not observe cancellation")
-	}
-	select {
-	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first navigation unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first navigation did not return")
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor failure candidate did not start")
 	}
 
 	greatGrandchildResult := make(chan error, 1)
@@ -21903,46 +21884,58 @@ func TestSupersededAncestorTransportFailurePreservesCommittedGreatGrandchildRunt
 	}
 	ownerDone := session.owner.done
 
-	close(failFirst)
+	close(closeAncestor)
 	select {
-	case err := <-secondResult:
-		t.Fatalf("replacement ancestor returned before cancellation: %v", err)
-	case <-time.After(100 * time.Millisecond):
+	case err := <-ancestorResult:
+		if err == nil {
+			t.Fatal("ancestor candidate unexpectedly succeeded after its connection was closed")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor transport failure followed by replacement cancellation did not return")
 	}
-	cancelSecond()
+
+	replacementContext, cancelReplacement := context.WithCancel(context.Background())
+	defer cancelReplacement()
+	replacementResult := make(chan error, 1)
+	go func() { replacementResult <- outer.Navigate(replacementContext, server.URL+"/ancestor-replacement") }()
 	select {
-	case err := <-secondResult:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("replacement error = %v, want context.Canceled", err) }
-	case <-time.After(3 * time.Second): t.Fatal("canceled replacement did not return")
+	case <-replacementStarted:
+	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate did not start")
+	}
+	cancelReplacement()
+	select {
+	case err := <-replacementResult:
+		if !errors.Is(err, context.Canceled) { t.Fatalf("replacement navigation error = %v, want context.Canceled", err) }
+	case <-time.After(3 * time.Second): t.Fatal("canceled replacement navigation did not return")
 	}
 	select {
-	case <-secondCanceled:
+	case <-replacementCanceled:
 	case <-time.After(2 * time.Second): t.Fatal("replacement request did not observe cancellation")
 	}
 	select {
 	case <-ownerDone:
-		t.Fatal("superseded ancestor transport failure retired the committed great-grandchild Runtime")
+		t.Fatal("ancestor transport failure followed by replacement cancellation retired the committed great-grandchild Runtime")
 	default:
 	}
 	if outer.IsDetached() || inner.IsDetached() || grandchild.IsDetached() || greatGrandchild.IsDetached() {
-		t.Fatal("superseded ancestor transport failure detached an existing nested Frame")
+		t.Fatal("ancestor transport failure followed by replacement cancellation detached an existing nested Frame")
 	}
 	if outer.Document() != outerDocument || outer.URL() != outerURL ||
 		inner.Document() != innerDocument || inner.URL() != innerURL ||
 		grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
-		t.Fatal("superseded ancestor transport failure changed a committed ancestor snapshot")
+		t.Fatal("ancestor transport failure followed by replacement cancellation changed a committed ancestor snapshot")
 	}
 	if greatGrandchild.Parent() != grandchild || grandchild.Parent() != inner || inner.Parent() != outer {
-		t.Fatal("superseded ancestor transport failure changed nested Frame parent links")
+		t.Fatal("ancestor transport failure followed by replacement cancellation changed nested Frame parent links")
 	}
 	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
-		t.Fatal("superseded ancestor transport failure changed great-grandchild's committed Document/URL")
+		t.Fatal("ancestor transport failure followed by replacement cancellation changed great-grandchild's committed Document/URL")
 	}
 	if greatGrandchild.parserSession != session || greatGrandchild.runtimeCancel == nil {
-		t.Fatal("superseded ancestor transport failure replaced great-grandchild's committed Runtime")
+		t.Fatal("ancestor transport failure followed by replacement cancellation replaced great-grandchild's committed Runtime")
 	}
 	if outer.URL() != server.URL+"/outer" {
-		t.Fatalf("outer URL = %q after superseded candidate, want previous committed URL", outer.URL())
+		t.Fatalf("outer URL = %q after failed candidate, want previous committed URL", outer.URL())
 	}
 }
 
