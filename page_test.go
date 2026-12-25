@@ -21768,8 +21768,10 @@ func TestPageReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) {
 			t.Errorf("body attribute %q = %q, %v; want %q", name, got, ok, want)
 		}
 	}
-	if _, ok := body.GetAttribute("window-state-complete"); ok {
-		t.Error("readystatechange for Document.readyState=complete was dispatched on Window")
+	for _, state := range []string{"interactive", "complete"} {
+		if _, ok := body.GetAttribute("window-state-" + state); ok {
+			t.Errorf("readystatechange for Document.readyState=%s was dispatched on Window", state)
+		}
 	}
 }
 
@@ -21824,8 +21826,10 @@ func TestChildFrameReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) 
 			t.Errorf("body attribute %q = %q, %v; want %q", name, got, ok, want)
 		}
 	}
-	if _, ok := body.GetAttribute("window-state-complete"); ok {
-		t.Error("readystatechange for Document.readyState=complete was dispatched on Window")
+	for _, state := range []string{"interactive", "complete"} {
+		if _, ok := body.GetAttribute("window-state-" + state); ok {
+			t.Errorf("readystatechange for Document.readyState=%s was dispatched on Window", state)
+		}
 	}
 }
 
