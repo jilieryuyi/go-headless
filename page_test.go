@@ -18405,6 +18405,26 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 	if err := owner.AppendChild(nestedElement); err != nil {
 		t.Fatalf("append nested iframe under ancestor-owned outer element: %v", err)
 	}
+	// Every public DOM traversal/lookup path must resolve the same canonical
+	// wrapper for an iframe node, not merely preserve identity in Frame.Element.
+	if got := page.Document().GetElementByID("ancestor-owned"); got != nestedElement {
+		t.Fatal("GetElementByID returned a different wrapper for the created iframe")
+	}
+	if got := page.Document().QuerySelector("#ancestor-owned"); got != nestedElement {
+		t.Fatal("QuerySelector returned a different wrapper for the created iframe")
+	}
+	if got := owner.QuerySelector("iframe"); got != nestedElement {
+		t.Fatal("Element.QuerySelector returned a different wrapper for the created iframe")
+	}
+	if children := owner.Children(); len(children) != 1 || children[0] != nestedElement {
+		t.Fatal("Element.Children returned a different wrapper for the created iframe")
+	}
+	if got := owner.FirstElementChild(); got != nestedElement {
+		t.Fatal("FirstElementChild returned a different wrapper for the created iframe")
+	}
+	if got := nestedElement.ParentElement(); got != owner {
+		t.Fatal("ParentElement returned a different wrapper for the iframe owner")
+	}
 
 	nestedFrames := outer.Children()
 	if len(nestedFrames) != 1 {
