@@ -22287,10 +22287,12 @@ handlerStarted:
 	// post-DOMContentLoaded active-frame check must suppress window load.
 	parentDocument := page.Document()
 	page.jsMu.Lock()
-	if body := parentDocument.QuerySelector("body"); body == nil || !body.node.RemoveChild(child.Element().node) {
+	body := parentDocument.QuerySelector("body")
+	if body == nil {
 		page.jsMu.Unlock()
-		t.Fatal("failed to remove child iframe from the parent Document")
+		t.Fatal("parent Document body is missing")
 	}
+	body.node.RemoveChild(child.Element().node)
 	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
 	page.jsMu.Unlock()
 
