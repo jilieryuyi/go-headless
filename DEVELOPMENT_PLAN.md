@@ -8360,9 +8360,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3038 — Verify script request observer cancellation before candidate publication (2026-12-25)
 
-- [ ] Trace `commitFetchedScriptResourceWithHost` from request notification through cancellation classification and candidate resource/script publication.
-- [ ] Verify that an observer which synchronously cancels the navigation prevents all candidate mutation and script execution, while preserving the observer notification that already began.
-- [ ] Check whether an existing regression already covers this exact reentrant cancellation boundary; extend it if so, otherwise add one test beside the related script-fetch commit tests in `page_pipeline_test.go`.
-- [ ] Run the focused observer-cancellation regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Trace `commitFetchedScriptResourceWithHost`: it invokes the request observer, rechecks the context, and only then publishes the fetched resource to the navigation candidate.
+- [x] Add `TestCommitFetchedScriptResourceDoesNotPublishAfterObserverCancels`; the observer synchronously cancels navigation and the test verifies one observer delivery, a cancellation error, and no candidate resource publication.
+- [x] Keep the regression beside the existing script-fetch commit tests in `page_pipeline_test.go`; no new test file.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
+- [ ] Run the focused observer-cancellation regression repeatedly on the exact updated `main` SHA; repeated focused stress validation has not been separately reported. Ignore all CI results.
 
-**Progress:** 0%. Planned follow-up to validate the post-notification cancellation check retained by Stage 3037; no new test file is planned.
+**Progress:** 90%. The post-observer cancellation boundary is covered by a deterministic regression committed to `main`, and the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
