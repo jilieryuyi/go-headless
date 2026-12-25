@@ -160,6 +160,59 @@ func TestCSSNestedMediaQueryListsPreserveORIntersection(t *testing.T) {
 	}
 }
 
+
+func TestCSSNestedMediaAndSupportsConditionsIntersect(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#target { color: black; }" +
+		"@media (min-width: 600px) {" +
+		" @supports (display: grid) {" +
+		"  @media (orientation: landscape) { #target { color: red; --media-supports-media: yes; } }" +
+		" }" +
+		" @supports (unknown-property: value) { #target { --unsupported-feature: yes; } }" +
+		"}" +
+		"@supports (overflow: clip) {" +
+		" @media (max-width: 900px) { #target { --supports-media: yes; } }" +
+		"}" +
+		"</style></head><body><div id='target'>target</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	tests := []struct {
+		name          string
+		width, height int
+		wantColor     string
+		wantMedia     bool
+		wantReverse   bool
+	}{
+		{name: "all nested conditions match", width: 800, height: 500, wantColor: "red", wantMedia: true, wantReverse: true},
+		{name: "portrait fails inner media", width: 800, height: 1000, wantColor: "black", wantReverse: true},
+		{name: "narrow viewport fails outer media", width: 500, height: 300, wantColor: "black", wantMedia: false, wantReverse: true},
+		{name: "wide viewport fails reverse media", width: 1200, height: 600, wantColor: "red", wantMedia: true, wantReverse: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, tt.height))
+			if got := style["color"]; got != tt.wantColor {
+				t.Errorf("computed color = %q, want %q", got, tt.wantColor)
+			}
+			if got := style["--media-supports-media"] == "yes"; got != tt.wantMedia {
+				t.Errorf("media/supports/media match = %v, want %v", got, tt.wantMedia)
+			}
+			if got := style["--supports-media"] == "yes"; got != tt.wantReverse {
+				t.Errorf("supports/media match = %v, want %v", got, tt.wantReverse)
+			}
+			if _, ok := style["--unsupported-feature"]; ok {
+				t.Error("unsupported @supports branch unexpectedly applied")
+			}
+		})
+	}
+}
+
 func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name string
