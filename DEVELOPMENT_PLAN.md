@@ -21152,8 +21152,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Add a regression in the existing `javascript_test.go` where the `unhandledrejection` dispatch callback closes the EventLoop synchronously.
 - [x] Verify the host fallback reporter is not called after shutdown and all pending/reported Promise state remains cleared.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+- [x] Run `go test ./... -json -timeout=300s` locally. The user reports the complete suite passed after the Stage 3337 regression commit; focused repetition (`-count=20`) was not separately reported. Ignore CI.
 
-**Progress:** 75%. Commit `5ed1aa7` adds `TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchStopsFallback` to the existing `javascript_test.go`. It verifies that synchronous shutdown during event dispatch suppresses the fallback reporter and clears pending/reported Promise state. Inspection confirms `close()` clears the reporter callback, so no production change was needed. Local validation of this new regression is pending.
+**Task state:** FULL SUITE PASS REPORTED BY USER; FOCUSED REPETITION NOT REPORTED. Commit `5ed1aa7` adds `TestBrowserEventLoopCloseDuringUnhandledRejectionDispatchStopsFallback` to the existing `javascript_test.go`. It verifies that synchronous shutdown during event dispatch suppresses the fallback reporter and clears pending/reported Promise state. No production code or new test file was needed.
 
 **Acceptance:** Closing the EventLoop from an `unhandledrejection` dispatch must prevent all subsequent fallback callbacks and leave pending/reported Promise state cleared.
+
+
+## Stage 3338 — Preserve fallback suppression when unhandledrejection is canceled
+
+- [ ] Add a regression in the existing JavaScript/event-loop test module where dispatch reports the `unhandledrejection` event as canceled.
+- [ ] Verify the host fallback reporter is not called, while the Promise remains in the reported/unhandled lifecycle state until a later handled transition.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
+
+**Progress:** 0%. The rejection flush uses the dispatch callback's cancellation result to decide whether to invoke the host fallback reporter. Explicitly pin this contract so cancellation does not accidentally discard lifecycle tracking or trigger duplicate reporting. Reuse `javascript_test.go`; no new test file.
+
+**Acceptance:** A canceled `unhandledrejection` dispatch suppresses the host fallback reporter but retains the reported Promise record needed to process a subsequent `rejectionhandled` transition.
