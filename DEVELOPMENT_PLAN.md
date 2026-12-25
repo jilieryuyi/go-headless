@@ -23477,3 +23477,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 80%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackPanicAndShutdown` to the existing `page_test.go` in commit `6405cec`. This extends Stage 3509's in-flight deadline precedence coverage to the callback-panic path: the request deadline is allowed to expire while the callback is blocked, parent cancellation and explicit Close are then published, and the callback panics when released. The test asserts the deadline error remains primary, no value escapes, and Close waits for owner termination. The user confirms the full Go suite passes after this regression commit. Focused 100-run repetition remains outstanding. CI results are excluded.
 
 **Acceptance:** An in-flight request whose deadline expires before callback completion must return `context.DeadlineExceeded`, even if callback panic, parent cancellation, and explicit Close are all observable before the owner finishes the callback. The callback result must be nil and Close must wait for shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
+
+
+## Stage 3511 — Preserve in-flight request deadline over callback error during shutdown
+
+- [x] Add a regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Hold an active request callback until its request deadline expires, then return a distinct callback error and value.
+- [x] Cancel the owner parent and publish explicit Close before releasing the callback.
+- [x] Verify `context.DeadlineExceeded` takes precedence over callback error, parent cancellation, and Close.
+- [x] Verify the callback value is discarded and Close waits for request and owner completion.
+- [ ] Run the focused regression 100 times locally.
+- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 65%. Added `TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown` to the existing `page_test.go` in commit `1afacfb`. This complements Stage 3510's callback-panic case by exercising an ordinary callback error and non-nil value after the request deadline has expired and both parent cancellation and explicit Close have been published. It asserts deadline precedence and result discard, while ensuring Close waits for the active callback and owner shutdown. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+
+**Acceptance:** An in-flight request whose deadline expires before callback completion must return `context.DeadlineExceeded`, even if the callback later returns a distinct error and value while parent cancellation and explicit Close are also observable. The value must be discarded and Close must wait for shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
