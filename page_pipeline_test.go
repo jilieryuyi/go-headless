@@ -16882,6 +16882,118 @@ func TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata(t *testing.T) {
 }
 
 
+func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate certificate key: %v", err)
+	}
+	permittedIP, permittedNetwork, err := net.ParseCIDR("192.0.2.0/24")
+	if err != nil {
+		t.Fatalf("parse permitted IP range: %v", err)
+	}
+	excludedIP, excludedNetwork, err := net.ParseCIDR("198.51.100.0/24")
+	if err != nil {
+		t.Fatalf("parse excluded IP range: %v", err)
+	}
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(103),
+		Subject: pkix.Name{
+			CommonName:   "constraints.snapshot.example",
+			Organization: []string{"snapshot constraints"},
+		},
+		NotBefore:             time.Date(2025, time.January, 1, 0, 0, 0, 0, time.UTC),
+		NotAfter:              time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+		IsCA:                  true,
+		BasicConstraintsValid: true,
+		MaxPathLen:            3,
+		MaxPathLenZero:        false,
+		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
+		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth},
+		UnknownExtKeyUsage:    []asn1.ObjectIdentifier{{1, 2, 3, 6}},
+		PermittedDNSDomains:   []string{"allowed.snapshot.example"},
+		ExcludedDNSDomains:    []string{"blocked.snapshot.example"},
+		PermittedEmailAddresses: []string{
+			"mail.allowed.snapshot.example",
+		},
+		ExcludedEmailAddresses: []string{
+			"mail.blocked.snapshot.example",
+		},
+		PermittedURIDomains: []string{"uri.allowed.snapshot.example"},
+		ExcludedURIDomains:  []string{"uri.blocked.snapshot.example"},
+		PermittedIPRanges:   []*net.IPNet{permittedNetwork},
+		ExcludedIPRanges:    []*net.IPNet{excludedNetwork},
+	}
+	_ = permittedIP
+	_ = excludedIP
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	if err != nil {
+		t.Fatalf("create constrained certificate DER: %v", err)
+	}
+	source, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatalf("parse constrained source certificate: %v", err)
+	}
+	cloned := cloneCertificateSnapshot(source)
+	if cloned == nil || cloned == source {
+		t.Fatal("valid constrained DER certificate was not cloned")
+	}
+	if !cloned.IsCA || !cloned.BasicConstraintsValid || cloned.MaxPathLen != 3 ||
+		cloned.KeyUsage != source.KeyUsage ||
+		!reflect.DeepEqual(cloned.ExtKeyUsage, source.ExtKeyUsage) ||
+		len(cloned.UnknownExtKeyUsage) != 1 ||
+		len(cloned.PermittedDNSDomains) != 1 || len(cloned.ExcludedDNSDomains) != 1 ||
+		len(cloned.PermittedEmailAddresses) != 1 || len(cloned.ExcludedEmailAddresses) != 1 ||
+		len(cloned.PermittedURIDomains) != 1 || len(cloned.ExcludedURIDomains) != 1 ||
+		len(cloned.PermittedIPRanges) != 1 || len(cloned.ExcludedIPRanges) != 1 {
+		t.Fatalf("parsed constraints or CA metadata were not retained: %#v", cloned)
+	}
+	if &source.PermittedDNSDomains[0] == &cloned.PermittedDNSDomains[0] ||
+		&source.ExcludedDNSDomains[0] == &cloned.ExcludedDNSDomains[0] ||
+		&source.PermittedEmailAddresses[0] == &cloned.PermittedEmailAddresses[0] ||
+		&source.ExcludedEmailAddresses[0] == &cloned.ExcludedEmailAddresses[0] ||
+		&source.PermittedURIDomains[0] == &cloned.PermittedURIDomains[0] ||
+		&source.ExcludedURIDomains[0] == &cloned.ExcludedURIDomains[0] ||
+		source.PermittedIPRanges[0] == cloned.PermittedIPRanges[0] ||
+		source.ExcludedIPRanges[0] == cloned.ExcludedIPRanges[0] ||
+		&source.PermittedIPRanges[0].IP[0] == &cloned.PermittedIPRanges[0].IP[0] ||
+		&source.PermittedIPRanges[0].Mask[0] == &cloned.PermittedIPRanges[0].Mask[0] {
+		t.Fatal("parsed name-constraint fields share mutable storage with their snapshot")
+	}
+
+	clonedPermittedIP := append(net.IP(nil), cloned.PermittedIPRanges[0].IP...)
+	clonedPermittedMask := append(net.IPMask(nil), cloned.PermittedIPRanges[0].Mask...)
+	clonedExcludedIP := append(net.IP(nil), cloned.ExcludedIPRanges[0].IP...)
+	clonedExcludedMask := append(net.IPMask(nil), cloned.ExcludedIPRanges[0].Mask...)
+	clonedUnknownOID := append(asn1.ObjectIdentifier(nil), cloned.UnknownExtKeyUsage[0]...)
+
+	source.PermittedDNSDomains[0] = "mutated.allowed.example"
+	source.ExcludedDNSDomains[0] = "mutated.blocked.example"
+	source.PermittedEmailAddresses[0] = "mutated.allowed.example"
+	source.ExcludedEmailAddresses[0] = "mutated.blocked.example"
+	source.PermittedURIDomains[0] = "mutated.allowed.example"
+	source.ExcludedURIDomains[0] = "mutated.blocked.example"
+	source.PermittedIPRanges[0].IP[0] ^= 0xff
+	source.PermittedIPRanges[0].Mask[0] ^= 0xff
+	source.ExcludedIPRanges[0].IP[0] ^= 0xff
+	source.ExcludedIPRanges[0].Mask[0] ^= 0xff
+	source.UnknownExtKeyUsage[0][0]++
+
+	if cloned.PermittedDNSDomains[0] != "allowed.snapshot.example" ||
+		cloned.ExcludedDNSDomains[0] != "blocked.snapshot.example" ||
+		cloned.PermittedEmailAddresses[0] != "mail.allowed.snapshot.example" ||
+		cloned.ExcludedEmailAddresses[0] != "mail.blocked.snapshot.example" ||
+		cloned.PermittedURIDomains[0] != "uri.allowed.snapshot.example" ||
+		cloned.ExcludedURIDomains[0] != "uri.blocked.snapshot.example" ||
+		!bytes.Equal(cloned.PermittedIPRanges[0].IP, clonedPermittedIP) ||
+		!bytes.Equal(cloned.PermittedIPRanges[0].Mask, clonedPermittedMask) ||
+		!bytes.Equal(cloned.ExcludedIPRanges[0].IP, clonedExcludedIP) ||
+		!bytes.Equal(cloned.ExcludedIPRanges[0].Mask, clonedExcludedMask) ||
+		!reflect.DeepEqual(cloned.UnknownExtKeyUsage[0], clonedUnknownOID) {
+		t.Fatal("parsed name constraints changed after source certificate mutation")
+	}
+}
+
+
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
