@@ -18539,11 +18539,13 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3136 — Diagnose child Frame navigation commit and parser Runtime regressions
 
-- [ ] Reproduce/trace the nine reported failures, beginning with the three supplied cases: nested Frame publication, committed parser Runtime ownership, and child Document availability after navigation.
-- [ ] Audit the complete `Frame.navigateChild` flow: navigation sequence/cancellation, candidate Runtime creation, commit lock order, attachment check, Document/URL publication, reconciliation, and post-commit lifecycle dispatch.
-- [ ] Audit asynchronous DOM mutation notifications and Frame retirement for stale callbacks that could detach or clear a just-committed child Frame or Runtime.
-- [ ] Add the smallest regression assertions to the existing child Frame tests in `page_test.go`; do not create another test file and do not weaken existing expectations.
-- [ ] Fix the underlying lifecycle/ordering defect while preserving the child-Document reconciliation root and the ancestor-Document ownership distinction.
+- [x] Re-inspect the user's three failing tests and the current `main` implementation of `Frame.navigateChild`, `syncChildFramesLocked`, `reconcileFrameTreeLocked`, `notifyChange`, and `notifyChangeSync`.
+- [x] Confirm the current child commit installs `f.parserSession`, `f.runtimeCancel`, `f.document`, URL and resources under the Frame commit locks before calling `syncChildFramesLocked(f, doc)`; the latter delegates to `reconcileFrameTreeLocked(f, doc)`. The main-Frame-root experiment is not present.
+- [x] Confirm the reconciler's child-root path collects the existing subtree, scans iframe elements in the supplied Document, creates/reuses child Frames, resolves nested owner relationships, and publishes `root.children` only after the scan.
+- [x] Identify an adjacent lifecycle gap: child Runtime mutation callbacks are routed through the Page-level `notifyChange(document)` queue, but `notifyChangeSync` accepts only `p.document == document` and `reconcileFrameTreeAfterDOMMutation` accepts only `p.mainFrame.document == document`. Child Documents therefore do not participate in the Page's existing mutation reconciliation/observer path. This is a concrete issue to validate, but by itself does not yet explain the initial commit assertions.
+- [ ] Trace why the child commit's Frame/Runtime fields and nested children are absent immediately after a nil navigation result. Inspect Frame identity and mutation/reconciliation calls around the commit boundary before changing production code.
+- [ ] Add a narrowly scoped regression to the existing child Frame tests in `page_test.go`; do not create another test file and do not weaken expectations.
+- [ ] Implement a browsing-context-aware mutation dispatch/reconciliation path that handles child Documents without treating them as the main Page Document; preserve the child's own commit root and avoid retiring Frames owned by other active Documents.
 - [ ] Run focused child Frame navigation/Runtime tests, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual local result; ignore CI.
 
-**Progress:** 10%. The current remote source has been inspected and the earlier invalid main-root reconciliation is absent. The remaining failure path is the interaction between child commit, asynchronous reconciliation, and Runtime ownership; no unverified production change is being marked complete.
+**Progress:** 30%. The child commit and reconciler code paths have been inspected, and a specific main-Document-only mutation-dispatch limitation has been found. The reported immediate commit failures remain unresolved; no production fix or passing test result is claimed.
