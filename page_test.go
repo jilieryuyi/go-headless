@@ -39104,3 +39104,89 @@ func TestPageCloseCancelsHistoryTraversalAndPreservesCommittedSnapshot(t *testin
 		}
 	}
 }
+
+
+func TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second", "/third"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(third -> second): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableBody := stableDocument.QuerySelector("body").TextContent()
+	historyBefore := append([]sessionHistoryEntry(nil), page.history...)
+	indexBefore := page.historyIndex
+	if indexBefore != 1 || len(historyBefore) != 3 {
+		t.Fatalf("history before traversal = %#v index %d, want three entries at 1", historyBefore, indexBefore)
+	}
+
+	delegate := page.pipeline.fetcher
+	traversalStarted := make(chan struct{})
+	var blockTraversal atomic.Bool
+	blockTraversal.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil &&
+			request.URL.Path == "/third" && blockTraversal.CompareAndSwap(true, false) {
+			close(traversalStarted)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	forwardResult := make(chan error, 1)
+	go func() { forwardResult <- page.Forward(context.Background()) }()
+	select {
+	case <-traversalStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Forward traversal did not reach the blocked document fetch")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close during Forward traversal: %v", err)
+	}
+	select {
+	case err := <-forwardResult:
+		if err == nil {
+			t.Fatal("Forward traversal succeeded after Page.Close")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Forward traversal did not return after Page.Close")
+	}
+
+	if got := page.Document(); got != stableDocument {
+		t.Fatal("Page.Close allowed the in-flight Forward traversal to replace the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("URL after Close = %q, want %q", got, stableURL)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != stableBody {
+		t.Fatalf("Document body after Close = %q, want %q", got, stableBody)
+	}
+	if page.historyIndex != indexBefore || len(page.history) != len(historyBefore) {
+		t.Fatalf("history after Close = %#v index %d, want unchanged %#v index %d", page.history, page.historyIndex, historyBefore, indexBefore)
+	}
+	for i := range historyBefore {
+		if page.history[i] != historyBefore[i] {
+			t.Fatalf("history[%d] after Close = %#v, want %#v", i, page.history[i], historyBefore[i])
+		}
+	}
+}
