@@ -31458,3 +31458,79 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 	}
 }
 
+// Stage 3245: Page and detached Frame resource accessors return defensive slice snapshots.
+func TestPageAndDetachedFrameResourcesReturnDefensiveSliceSnapshots(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<!doctype html><html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<!doctype html><html><body>committed child resource</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent has %d child Frames, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+
+	mainResources := page.Resources()
+	if len(mainResources) == 0 || mainResources[0] == nil {
+		t.Fatal("main Frame has no committed resource snapshot")
+	}
+	mainResource := mainResources[0]
+	mainResources[0] = nil
+	if current := page.Resources(); len(current) == 0 || current[0] != mainResource {
+		t.Fatal("mutating the Page.Resources slice changed the Page's committed resource collection")
+	}
+
+	childResources := child.Resources()
+	if len(childResources) == 0 || childResources[0] == nil {
+		t.Fatal("child Frame has no committed resource snapshot")
+	}
+	childResource := childResources[0]
+	childBody := append([]byte(nil), childResource.Body...)
+	childResources[0] = nil
+	if current := child.Resources(); len(current) == 0 || current[0] != childResource {
+		t.Fatal("mutating the Frame.Resources slice changed the Frame's committed resource collection")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
+	detachedResources := child.Resources()
+	if len(detachedResources) == 0 || detachedResources[0] != childResource {
+		t.Fatal("detached Frame did not retain its committed resource snapshot")
+	}
+	if !bytes.Equal(detachedResources[0].Body, childBody) {
+		t.Fatalf("detached Frame resource body = %q, want %q", detachedResources[0].Body, childBody)
+	}
+	detachedResources[0] = nil
+	if current := child.Resources(); len(current) == 0 || current[0] != childResource {
+		t.Fatal("mutating a detached Frame.Resources slice changed its retained resource collection")
+	}
+}
