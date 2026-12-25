@@ -3132,7 +3132,7 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("removeEventListener requires an event type and listener"))
 		}
-		eventType, listener := call.Argument(0).String(), call.Argument(1)
+		eventType, listener := b.domStringArgument(call, 0, "EventTarget listener registration/removal"), call.Argument(1)
 		capture := false
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
@@ -3543,7 +3543,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			if err := proxy.DefineAccessorProperty("url", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.frame.runtimeURL()) }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 			if err := proxy.Set("navigate", func(call headlessjs.FunctionCall) headlessjs.Value {
 				if len(call.Arguments) < 1 { panic(rt.NewTypeError("WindowProxy.navigate requires a URL")) }
-				if err := windowProxy.Navigate(context.Background(), call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+				if err := windowProxy.Navigate(context.Background(), b.domStringArgument(call, 0, "WindowProxy.navigate")); err != nil { panic(rt.NewGoError(err)) }
 				return headlessjs.Undefined()
 			}); err != nil { panic(err) }
 			if err := proxy.Set("sameOrigin", func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(windowProxy.SameOrigin(b.frame.WindowProxy())) }); err != nil { panic(err) }
@@ -3621,21 +3621,21 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			}
 			if err := facade.Set("getElementById", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.getElementById")
-				snapshot, found, err := target.GetElementByIDSnapshot(context.Background(), caller, generation, call.Argument(0).String())
+				snapshot, found, err := target.GetElementByIDSnapshot(context.Background(), caller, generation, b.domStringArgument(call, 0, "Document.getElementById"))
 				if err != nil { panic(rt.NewGoError(err)) }
 				if !found { return headlessjs.Null() }
 				return elementValue(snapshot)
 			}); err != nil { panic(err) }
 			if err := facade.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.querySelectorAll")
-				snapshots := querySnapshots(call.Argument(0).String())
+				snapshots := querySnapshots(b.domStringArgument(call, 0, "Document.querySelector"))
 				values := make([]interface{}, 0, len(snapshots))
 				for _, snapshot := range snapshots { values = append(values, elementValue(snapshot)) }
 				return rt.NewArray(values...)
 			}); err != nil { panic(err) }
 			if err := facade.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 				requireArguments(call, 1, "Document.querySelector")
-				snapshots := querySnapshots(call.Argument(0).String())
+				snapshots := querySnapshots(b.domStringArgument(call, 0, "Document.querySelector"))
 				if len(snapshots) == 0 { return headlessjs.Null() }
 				return elementValue(snapshots[0])
 			}); err != nil { panic(err) }
@@ -3652,7 +3652,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	}); err != nil { panic(err) }
 	if err := object.Set("hasAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.hasAttribute")
-		_, ok := element.GetAttribute(call.Argument(0).String())
+		_, ok := element.GetAttribute(b.domStringArgument(call, 0, "Element.hasAttribute"))
 		return rt.ToValue(ok)
 	}); err != nil { panic(err) }
 	if err := object.Set("setAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
@@ -3704,7 +3704,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		set := headlessjs.Undefined()
 		if setter != nil {
 			set = rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-				if err := setter(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+				if err := setter(b.domStringArgument(call, 0, "Element property setter")); err != nil { panic(rt.NewGoError(err)) }
 				return headlessjs.Undefined()
 			})
 		}
@@ -3726,19 +3726,19 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	tokenList := element.ClassList()
 	if err := classList.Set("add", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
-		for i, arg := range call.Arguments { tokens[i] = arg.String() }
+		for i, arg := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
 		if err := tokenList.Add(tokens...); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 	if err := classList.Set("remove", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
-		for i, arg := range call.Arguments { tokens[i] = arg.String() }
+		for i, arg := range call.Arguments { tokens[i] = b.domStringArgument(call, i, "DOMTokenList.add/remove") }
 		if err := tokenList.Remove(tokens...); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 	if err := classList.Set("contains", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "DOMTokenList.contains")
-		contains, err := tokenList.Contains(call.Argument(0).String())
+		contains, err := tokenList.Contains(b.domStringArgument(call, 0, "DOMTokenList.contains"))
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(contains)
 	}); err != nil { panic(err) }
@@ -3748,13 +3748,13 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		if len(call.Arguments) > 1 && !headlessjs.IsUndefined(call.Argument(1)) {
 			force = append(force, call.Argument(1).ToBoolean())
 		}
-		changed, err := tokenList.Toggle(call.Argument(0).String(), force...)
+		changed, err := tokenList.Toggle(b.domStringArgument(call, 0, "DOMTokenList.toggle"), force...)
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
 	if err := classList.Set("replace", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 2, "DOMTokenList.replace")
-		changed, err := tokenList.Replace(call.Argument(0).String(), call.Argument(1).String())
+		changed, err := tokenList.Replace(b.domStringArgument(call, 0, "DOMTokenList.replace"), b.domStringArgument(call, 1, "DOMTokenList.replace"))
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
@@ -3766,7 +3766,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	}); err != nil { panic(err) }
 	classListValue := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(tokenList.Value()) })
 	if err := classList.DefineAccessorProperty("value", classListValue, rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		if err := tokenList.SetValue(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := tokenList.SetValue(b.domStringArgument(call, 0, "DOMTokenList.value")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	classListLength := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(tokenList.Length()) })
@@ -3785,7 +3785,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		return rt.ToValue(value)
 	})
 	idSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		if err := element.SetAttribute("id", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := element.SetAttribute("id", b.domStringArgument(call, 0, "Element.id")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	})
 	if err := object.DefineAccessorProperty("id", idGetter, idSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
@@ -3795,7 +3795,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		return rt.ToValue(value)
 	})
 	classNameSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		if err := element.SetAttribute("class", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := element.SetAttribute("class", b.domStringArgument(call, 0, "Element.className")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	})
 	if err := object.DefineAccessorProperty("className", classNameGetter, classNameSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
@@ -3805,7 +3805,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 			return rt.ToValue(element.Value())
 		})
 		valueSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-			if err := element.SetValue(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+			if err := element.SetValue(b.domStringArgument(call, 0, "Element.value")); err != nil { panic(rt.NewGoError(err)) }
 			return headlessjs.Undefined()
 		})
 		if err := object.DefineAccessorProperty("value", valueGetter, valueSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
@@ -3815,7 +3815,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		return rt.ToValue(element.TextContent())
 	})
 	textContentSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		if err := element.SetTextContent(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := element.SetTextContent(b.domStringArgument(call, 0, "Element.textContent")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	})
 	if err := object.DefineAccessorProperty("textContent", textContentGetter, textContentSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
@@ -3826,7 +3826,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 		return rt.ToValue(value)
 	})
 	innerHTMLSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
-		if err := element.SetInnerHTML(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := element.SetInnerHTML(b.domStringArgument(call, 0, "Element.innerHTML")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	})
 	if err := object.DefineAccessorProperty("innerHTML", innerHTMLGetter, innerHTMLSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
