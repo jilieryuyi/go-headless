@@ -18305,7 +18305,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Updated the existing lifecycle test to assert that a closed child Frame retains its committed Document snapshot. No new test file.
 - [x] Verify with the focused descendant-navigation and Page.Close lifecycle tests, then the full local suite.
 
-**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
+**Progress:** 100%. User reports the full local `go test ./... -json -timeout=300s` suite passing after all Stage 3112–3115 commits; verification complete.
 
 
 ## Stage 3113 — Guard child Frame liveness without erasing committed metadata snapshots (2026-12-25)
@@ -18315,7 +18315,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extended the existing Page.Close lifecycle test to verify retained child Document, URL, resources, and resource-error snapshots while separately asserting detached status. No new test file.
 - [x] Run the focused lifecycle regressions repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
+**Progress:** 100%. User reports the full local `go test ./... -json -timeout=300s` suite passing after all Stage 3112–3115 commits; verification complete.
 
 
 ## Stage 3114 — Keep detached descendants distinct from the stable main Frame (2026-12-25)
@@ -18325,7 +18325,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extended the existing descendant-replacement and Page.Close tests to assert detached descendants never become the Page main Frame. No new test file.
 - [x] Run the three reported lifecycle regressions repeatedly, then run `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
-**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
+**Progress:** 100%. User reports the full local `go test ./... -json -timeout=300s` suite passing after all Stage 3112–3115 commits; verification complete.
 
 
 ## Stage 3115 — Preserve empty URL semantics for synthetic child Frames (2026-12-25)
@@ -18335,4 +18335,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Corrected `newChildFrame()` itself to initialize its uncommitted URL as empty rather than storing the internal `about:blank` placeholder. This prevents the placeholder from leaking through any direct snapshot path.
 - [x] Re-run `TestPageFrameTreeOwnershipAndSnapshots`, the descendant navigation / Page.Close lifecycle regressions, and the full `go test ./... -json -timeout=300s` suite on local `main`. Record the user's actual result; ignore all CI results.
 
-**Progress:** 100%. User reports the full `go test ./... -json -timeout=300s` suite passing against the committed fixes; verification complete.
+**Progress:** 100%. User reports the full local `go test ./... -json -timeout=300s` suite passing after all Stage 3112–3115 commits; verification complete.
+
+
+## Stage 3116 — Preserve the initial about:blank URL on real iframe-backed child Frames (2026-12-25)
+
+- [x] Audited the distinction between synthetic Frame nodes created by the internal tree helper and iframe-backed Frames created by document reconciliation.
+- [x] Confirmed that the URL contract is intentionally different: a synthetic child without an owner element has no committed URL and reports an empty string, while a real iframe-backed child exposes its initial `about:blank` browsing-context URL.
+- [x] Extended the existing `TestPageFrameTreeTracksCommittedIframeElements` in `page_test.go` to assert that iframe-backed children retain both their initial `about:blank` URL and a non-nil initial Document. No new test file.
+- [ ] Run the focused frame-tree tests and `go test ./... -json -timeout=300s` locally after this regression-test addition. Ignore all CI results.
+
+**Progress:** 80%. The compatibility distinction is now covered by an explicit regression assertion; local verification of the new test remains pending.
