@@ -24648,3 +24648,16 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 75%. The user reports that go test ./... -json -timeout=300s passed after Stage 3585. During source review, Page.Close was found to remove the Page from Browser.pages and release Browser.mu before removing it from BrowserContext.pages and closing the Page completion channel. This exposed a narrow interval in which Browser.Close could snapshot the Browser registry without seeing a Page whose Close had not yet published completion. Page.Close now performs both registry removals and closeDone publication while holding Browser.mu followed by BrowserContext.mu, matching the lock order used by Browser.Close and BrowserContext.NewPage. The new regression is added to the existing page_test.go; no test file is added. Local Go execution is unavailable in this environment; repeated, race, and full-suite validation for this change remain pending. CI results are excluded.
 
 **Acceptance:** Browser.Close cannot pass the Page registry-removal boundary until Page.Close has removed the Page from both owner registries and published its completion signal.
+
+## Stage 3591 — Reconcile queueMicrotask ErrorEvent source-line regression
+
+- [x] Compare the reported local failure (`error line = 16, want 0`) with the current `main` version of `TestQueueMicrotaskExceptionDispatchesWindowErrorEvent`.
+- [x] Trace the production source-position path: `scriptErrorDetails` reads Goja's `Exception.Position()` and `jsDOMBridge.dispatchScriptError` publishes its line as `ErrorEvent.lineno`.
+- [x] Confirm the current `main` regression assertion requires a positive source line for the queued callback; line 16 is valid metadata and must not be normalized to zero.
+- [ ] Reconcile the local checkout/test source with current `main`, then rerun the focused ErrorEvent tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** ROOT CAUSE IDENTIFIED — LOCAL CHECKOUT RECONCILIATION AND VALIDATION PENDING
+
+**Progress:** 65%. The supplied failure expects zero, but the current repository's test expects a positive line number. The current implementation preserves the JavaScript exception's structured source position and exposes it through `ErrorEvent.lineno`; the observed value 16 is therefore correct. Changing production behavior to force zero would discard useful and standards-aligned diagnostic information. The current remote test source already contains the positive-line assertion, so no production or test-code change is justified from this failure alone. The local Go suite cannot be executed through the GitHub file interface used for this inspection; no local test pass is claimed. CI results are excluded.
+
+**Acceptance:** The local checkout uses the current `main` test assertion; the focused ErrorEvent regressions and full local Go suite pass without suppressing JavaScript source locations.
