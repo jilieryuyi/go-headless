@@ -7881,3 +7881,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 80%. The tests now establish the committed Document and live Runtime that their assertions intend to preserve or replace. This corrects a test-fixture precondition, not a production navigation change; validation is pending.
 
 **Implementation commit:** `f3b907d43549b292ea54eb59195749b5397f099e`.
+
+## Stage 2993 — Separate great-grandchild baseline initialization from ancestor-supersession retention checks (2026-12-25)
+
+- [x] Move the committed Document/Runtime snapshot to immediately after each test's explicit great-grandchild baseline navigation.
+- [x] Add an immediate baseline assertion and a separate post-supersession assertion that reports attachment, parent, Document, parser-session, owner, and runtime-cancel state independently.
+- [ ] Run the three focused regressions locally to identify which state component is lost, then fix the responsible production lifecycle path; run the complete suite afterward. Runtime validation remains pending; ignore all CI results.
+
+**Progress:** 60%. This is a diagnostic refinement, not a production fix. It distinguishes a failed baseline setup from a descendant Runtime being retired or detached while a superseding ancestor candidate is in flight. The reported failure has not yet been explained conclusively.
+
+**Implementation commit:** `1ffc6c754a3ebb02c13443cfc4eecea799ac41be`.
