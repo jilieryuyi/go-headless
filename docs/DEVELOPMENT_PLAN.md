@@ -1381,3 +1381,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
 
 **Progress:** Commit `ee7df800` adds `TestNavigateMediaObserverReplacementNavigationWins`. This covers the re-entrant observer path documented in `navigateHistoryTarget`: an observer can synchronously complete a newer navigation, after which the old candidate must detect its stale sequence and stop. The test asserts that the replacement page wins and that the old candidate's media response is not present in the replacement resource snapshot. The user reports the full suite passed before this new regression was added; validation of this new test is pending. CI is excluded.
+
+
+## Stage 3664 — Keep failed observer-triggered replacement intents authoritative
+
+- [x] Commit a baseline Document, URL, and resource snapshot before the media-bearing candidate.
+- [x] Trigger a replacement navigation synchronously from the candidate media response observer.
+- [x] Force the replacement navigation to fail during document parsing.
+- [x] Assert the original media candidate still returns the superseded-navigation error.
+- [x] Assert the failed replacement does not permit the old candidate to overwrite the baseline committed state.
+- [ ] Run the focused failed-replacement regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `94269614` adds `TestNavigateMediaObserverFailedReplacementStillSupersedesCandidate`. The replacement intent advances the navigation sequence before parsing; even if its parser subsequently fails, the earlier candidate must remain superseded and must not commit its Document or resource snapshot. This distinguishes navigation-intent ordering from successful-commit ordering. The GitHub editing environment has no local Go workspace, so validation is pending the user's local test result. CI is excluded.
