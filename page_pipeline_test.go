@@ -16284,3 +16284,70 @@ func TestCloneCertificateSnapshotPreservesEmptyExtensionCollections(t *testing.T
 		t.Fatalf("nil extension collections changed during clone: %#v", cloned)
 	}
 }
+
+
+func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
+	emptyBytes := []byte{}
+	emptyIP := net.IP{}
+	emptyOID := asn1.ObjectIdentifier{}
+	emptyBitString := asn1.BitString{Bytes: []byte{}, BitLength: 0}
+	emptyRawValue := asn1.RawValue{Bytes: []byte{}, FullBytes: []byte{}}
+	emptyRawValuePointer := &asn1.RawValue{Bytes: []byte{}, FullBytes: []byte{}}
+	attributes := []pkix.AttributeTypeAndValue{
+		{Type: asn1.ObjectIdentifier{}, Value: []byte{}},
+		{Type: asn1.ObjectIdentifier{1, 2, 3}, Value: emptyIP},
+		{Type: asn1.ObjectIdentifier{1, 2, 4}, Value: emptyOID},
+		{Type: asn1.ObjectIdentifier{1, 2, 5}, Value: emptyBitString},
+		{Type: asn1.ObjectIdentifier{1, 2, 6}, Value: emptyRawValue},
+		{Type: asn1.ObjectIdentifier{1, 2, 7}, Value: emptyRawValuePointer},
+		{Type: nil, Value: []byte(nil)},
+		{Type: asn1.ObjectIdentifier{1, 2, 8}, Value: net.IP(nil)},
+		{Type: asn1.ObjectIdentifier{1, 2, 9}, Value: asn1.ObjectIdentifier(nil)},
+		{Type: asn1.ObjectIdentifier{1, 2, 10}, Value: asn1.BitString{Bytes: nil}},
+		{Type: asn1.ObjectIdentifier{1, 2, 11}, Value: asn1.RawValue{Bytes: nil, FullBytes: nil}},
+	}
+	_ = emptyBytes
+	cloned := cloneNameAttributes(attributes)
+	if cloned == nil || len(cloned) != len(attributes) {
+		t.Fatalf("cloneNameAttributes returned %#v", cloned)
+	}
+	if cloned[0].Type == nil || len(cloned[0].Type) != 0 {
+		t.Errorf("empty attribute Type = %#v, want non-nil empty OID", cloned[0].Type)
+	}
+	if value, ok := cloned[0].Value.([]byte); !ok || value == nil || len(value) != 0 {
+		t.Errorf("empty byte attribute = %#v, want non-nil empty []byte", cloned[0].Value)
+	}
+	if value, ok := cloned[1].Value.(net.IP); !ok || value == nil || len(value) != 0 {
+		t.Errorf("empty IP attribute = %#v, want non-nil empty net.IP", cloned[1].Value)
+	}
+	if value, ok := cloned[2].Value.(asn1.ObjectIdentifier); !ok || value == nil || len(value) != 0 {
+		t.Errorf("empty OID attribute = %#v, want non-nil empty OID", cloned[2].Value)
+	}
+	if value, ok := cloned[3].Value.(asn1.BitString); !ok || value.Bytes == nil || len(value.Bytes) != 0 {
+		t.Errorf("empty bit string attribute = %#v, want non-nil empty bytes", cloned[3].Value)
+	}
+	if value, ok := cloned[4].Value.(asn1.RawValue); !ok || value.Bytes == nil || value.FullBytes == nil {
+		t.Errorf("empty raw value attribute = %#v, want non-nil empty buffers", cloned[4].Value)
+	}
+	if value, ok := cloned[5].Value.(*asn1.RawValue); !ok || value == nil || value.Bytes == nil || value.FullBytes == nil {
+		t.Errorf("empty raw value pointer attribute = %#v, want non-nil empty buffers", cloned[5].Value)
+	}
+	if cloned[6].Type != nil {
+		t.Errorf("nil attribute Type changed during clone: %#v", cloned[6].Type)
+	}
+	if value, ok := cloned[6].Value.([]byte); !ok || value != nil {
+		t.Errorf("nil byte attribute changed during clone: %#v", cloned[6].Value)
+	}
+	if value, ok := cloned[7].Value.(net.IP); !ok || value != nil {
+		t.Errorf("nil IP attribute changed during clone: %#v", cloned[7].Value)
+	}
+	if value, ok := cloned[8].Value.(asn1.ObjectIdentifier); !ok || value != nil {
+		t.Errorf("nil OID attribute changed during clone: %#v", cloned[8].Value)
+	}
+	if value, ok := cloned[9].Value.(asn1.BitString); !ok || value.Bytes != nil {
+		t.Errorf("nil bit string buffer changed during clone: %#v", cloned[9].Value)
+	}
+	if value, ok := cloned[10].Value.(asn1.RawValue); !ok || value.Bytes != nil || value.FullBytes != nil {
+		t.Errorf("nil raw value buffers changed during clone: %#v", cloned[10].Value)
+	}
+}
