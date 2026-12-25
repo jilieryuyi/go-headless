@@ -1053,6 +1053,31 @@ func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
 	if originalFrame.IsDetached() || originalFrame.Parent() != page.MainFrame() || originalFrame.Element() != originalElement {
 		t.Fatal("same-Document move changed Frame attachment or canonical owner Element identity")
 	}
+	for _, destination := range []string{"left", "right", "left"} {
+		script := `document.getElementById("` + destination + `").appendChild(movingFrameElement); true`
+		if _, err := page.Eval(context.Background(), script); err != nil {
+			t.Fatalf("move iframe back to %s container: %v", destination, err)
+		}
+		value, err = page.Eval(context.Background(), `JSON.stringify([
+			movingFrameElement.contentWindow === movingFrameWindow,
+			movingFrameWindow.closed,
+			movingFrameElement.parentElement.id
+		])`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := `[true,false,"` + destination + `"]`
+		if got := fmt.Sprint(value); got != want {
+			t.Fatalf("WindowProxy state after repeated same-Document move = %s, want %s", got, want)
+		}
+		children := page.MainFrame().Children()
+		if len(children) != 1 || children[0] != originalFrame {
+			t.Fatalf("same-Document move to %s replaced Frame identity", destination)
+		}
+		if originalFrame.IsDetached() || originalFrame.Parent() != page.MainFrame() || originalFrame.Element() != originalElement {
+			t.Fatalf("same-Document move to %s changed Frame attachment or owner Element identity", destination)
+		}
+	}
 }
 
 func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
