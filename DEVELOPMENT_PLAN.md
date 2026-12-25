@@ -21602,6 +21602,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify a later checkpoint can resume Runtime Jobs and drain the preserved microtask.
 - [ ] Run the focused regression repeatedly (`-count=20`) and the full local Go test suite after this addition.
 
-**Progress:** 50%. The regression is added in commit `2425d69`; it proves the checkpoint retains its microtask queue when the Runtime Jobs callback panics. The user's full-suite report in this turn applies to the preceding Stage 3372 revision; Stage 3373 has not been independently tested.
+**Progress:** 50%. Commits `2425d69` and `3cede59` add the regression and assert the full resumed Runtime Jobs/microtask callback order. The user's full-suite report in this turn applies to the preceding Stage 3372 revision; Stage 3373 has not been independently tested.
 
 **Acceptance:** A Runtime Jobs panic propagates, leaves pending microtasks intact, and does not prevent a subsequent checkpoint from completing them. Focused repeated and full local Go tests pass.
