@@ -32061,3 +32061,62 @@ func TestPageClosePreservesResourceErrorsDuringInFlightResourceLoad(t *testing.T
 		t.Fatalf("caller-held error snapshot changed after Page.Close: %v", previousErrors)
 	}
 }
+
+// TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot verifies that
+// removing an iframe from its owner Document retires the browsing context
+// without discarding the last committed resource-error snapshot.
+func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="child"></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<html><body><img src="/missing.png"><p>child</p></body></html>`)
+		case "/missing.png":
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent navigation: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation: %v", err)
+	}
+
+	beforeDetach := child.ResourceErrors()
+	if len(beforeDetach) != 1 || beforeDetach[0] == nil {
+		t.Fatalf("child resource errors before detach = %v, want one missing-image error", beforeDetach)
+	}
+	committedError := beforeDetach[0]
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatalf("detach child iframe: %v", err)
+	}
+	if !child.IsDetached() {
+		t.Fatal("child Frame remained attached after its iframe was removed")
+	}
+	afterDetach := child.ResourceErrors()
+	if len(afterDetach) != 1 || afterDetach[0] != committedError {
+		t.Fatalf("child resource errors after detach = %v, want retained committed error %v", afterDetach, committedError)
+	}
+	if len(beforeDetach) != 1 || beforeDetach[0] != committedError {
+		t.Fatalf("caller-held pre-detach error snapshot changed: %v", beforeDetach)
+	}
+}
