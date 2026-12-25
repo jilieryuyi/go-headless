@@ -770,6 +770,16 @@ func newParserScriptExecutionSessionWithHost(doc *Document, baseURL *url.URL, ge
 	})
 	if ownerErr != nil { return nil, ownerErr }
 	session.owner = owner
+	owner.setTimerHooks(
+		func() (time.Time, bool) { return session.eventLoop.timers.nextDeadline() },
+		func(runtime *headlessjs.Runtime) {
+			if _, err := session.eventLoop.runNextTask(host.ownerContext); err != nil && host.ownerContext.Err() == nil {
+				if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
+					session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, fmt.Errorf("timer callback: %w", err))
+				} else { session.eventLoop.droppedReportedErrors++ }
+			}
+		},
+	)
 	_, runtimeNotifierErr := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		runtime.SetJobQueueNotifier(runtimeNotifier.signal)
 		return nil, nil
