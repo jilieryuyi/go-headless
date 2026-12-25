@@ -2954,3 +2954,24 @@ func TestBrowserEventLoopSingleRuntimeNotificationWakesOneWaiter(t *testing.T) {
 		}
 	}
 }
+
+// Stage 3388: a canceled waiter must not consume a simultaneously pending Runtime wake.
+func TestBrowserEventLoopCanceledWaiterPreservesSimultaneousRuntimeNotification(t *testing.T) {
+	for i := 0; i < 128; i++ {
+		loop := &browserEventLoop{}
+		loop.notifyRuntimeJobs()
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		if err := loop.waitForRuntimeJobs(ctx); err != context.Canceled {
+			loop.close()
+			t.Fatalf("iteration %d: canceled waitForRuntimeJobs error = %v, want context.Canceled", i, err)
+		}
+
+		if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+			loop.close()
+			t.Fatalf("iteration %d: active waiter did not receive preserved notification: %v", i, err)
+		}
+		loop.close()
+	}
+}
