@@ -21618,7 +21618,7 @@ func TestChildFrameReplacementCancelsNestedDescendantCSSBackgroundImage(t *testi
 		case "/stable":
 			_, _ = io.WriteString(w, "<html><body><p>stable grandchild</p></body></html>")
 		case "/candidate":
-			_, _ = io.WriteString(w, "<html><head><div style='background-image: url(/blocked-grandchild-background.png)'>candidate</div></head><body>candidate</body></html>")
+			_, _ = io.WriteString(w, "<html><body><div style='background-image: url(/blocked-grandchild-background.png)'>candidate</div></body></html>")
 		case "/blocked-grandchild-background.png":
 			close(imageStarted)
 			<-r.Context().Done()
