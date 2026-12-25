@@ -23710,10 +23710,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the existing concurrent budget regression to compare the exact completed async fetch set with the committed resource set.
 - [x] Reject duplicate, missing, unexpected, or URL-less committed resources with explicit diagnostics.
 - [ ] Run the focused concurrent budget regression repeatedly (for example, `-count=100`).
-- [ ] Run `go test ./... -json -timeout=300s` after the exact-set assertion change.
+- [x] Run `go test ./... -json -timeout=300s` after the exact-set assertion change; the user reports all tests pass on the Stage 3526 revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 50%. Commit `a35c88a` strengthens `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: it now proves that every async fetch observed before releasing the defer response is committed exactly once, and that no unrelated resource is committed. The user reports the full suite passed on the immediately preceding Stage 3525 revision; the new assertion itself has not yet been executed. CI results are excluded.
+**Progress:** 75%. Commit `a35c88a` strengthens `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: it now proves that every async fetch observed before releasing the defer response is committed exactly once, and that no unrelated resource is committed. The user reports the full suite passes on the Stage 3526 revision. The focused repeated-run stress check remains outstanding. CI results are excluded.
 
 **Acceptance:** The regression must prove one-to-one identity between all four completed async fetches and the four committed candidate resources, while the defer resource is rejected by the aggregate source budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
