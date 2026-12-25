@@ -2860,3 +2860,35 @@ func TestBrowserEventLoopCancelRuntimeJobsWaiterRacesWithClose(t *testing.T) {
 		loop.notifyRuntimeJobs()
 	}
 }
+
+// Stage 3386: Runtime wake notifications coalesce while one signal is pending.
+func TestBrowserEventLoopRuntimeNotificationsCoalesce(t *testing.T) {
+	loop := &browserEventLoop{}
+
+	loop.notifyRuntimeJobs()
+	loop.notifyRuntimeJobs()
+	loop.notifyRuntimeJobs()
+	if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+		t.Fatalf("waitForRuntimeJobs after notification burst = %v, want nil", err)
+	}
+
+	loop.wakeMu.Lock()
+	pending := len(loop.wake)
+	loop.wakeMu.Unlock()
+	if pending != 0 {
+		t.Fatalf("pending Runtime wake signals after consuming burst = %d, want 0", pending)
+	}
+
+	loop.notifyRuntimeJobs()
+	if err := loop.waitForRuntimeJobs(context.Background()); err != nil {
+		t.Fatalf("waitForRuntimeJobs after fresh notification = %v, want nil", err)
+	}
+
+	loop.wakeMu.Lock()
+	pending = len(loop.wake)
+	loop.wakeMu.Unlock()
+	if pending != 0 {
+		t.Fatalf("pending Runtime wake signals after fresh wait = %d, want 0", pending)
+	}
+	loop.close()
+}
