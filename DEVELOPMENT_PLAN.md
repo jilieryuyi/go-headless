@@ -18316,3 +18316,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused lifecycle regressions repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Snapshot semantics and liveness separation are corrected; local verification remains pending.
+
+
+## Stage 3114 — Keep detached descendants distinct from the stable main Frame (2026-12-25)
+
+- [x] Root-caused the repeated retained-snapshot failures: `syncFrameTreeLocked()` clears `parent` on retired descendants, while `IsMainFrame()` incorrectly required both pointer identity and `parent == nil`. Detached descendants therefore became false main-frame matches and delegated Document/URL reads to the Page snapshot.
+- [x] Changed main-frame identity checks to use the stable identity invariant `page.mainFrame == frame` only. Applied consistently to `Frame.IsMainFrame()`, Runtime URL selection, WindowProxy main-frame handling, and detached-state handling.
+- [x] Extended the existing descendant-replacement and Page.Close tests to assert detached descendants never become the Page main Frame. No new test file.
+- [ ] Run the three reported lifecycle regressions repeatedly, then run `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Root cause fix and regression assertions are committed; local verification remains pending.
