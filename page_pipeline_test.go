@@ -1253,6 +1253,7 @@ func (resourceBodyNoProgress) Close() error { return nil }
 type resourceBodyDataAndEOF struct {
 	data []byte
 	done bool
+	closed bool
 }
 
 func (r *resourceBodyDataAndEOF) Read(buffer []byte) (int, error) {
@@ -1263,7 +1264,7 @@ func (r *resourceBodyDataAndEOF) Read(buffer []byte) (int, error) {
 	return copy(buffer, r.data), io.EOF
 }
 
-func (r *resourceBodyDataAndEOF) Close() error { return nil }
+func (r *resourceBodyDataAndEOF) Close() error { r.closed = true; return nil }
 
 type resourceBodyChunks struct {
 	chunks [][]byte
@@ -1424,6 +1425,45 @@ func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 	}
 	if got := navigation.Used(); got != wantUsed {
 		t.Errorf("navigation budget used = %d, want %d", got, wantUsed)
+	}
+}
+
+
+func TestHTTPResourceLoaderRejectsOversizedDataReturnedWithEOF(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/oversized-data-and-eof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &resourceBodyDataAndEOF{data: []byte("12345")}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(16, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, 4, resourceClass)
+	if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+		t.Fatalf("fetch error = %v, want response-size limit error despite simultaneous EOF", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("oversized data-and-EOF read returned partial response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after oversized data-and-EOF read")
+	}
+	if got := resourceClass.Used(); got != 0 {
+		t.Errorf("resource-class budget used = %d, want 0", got)
+	}
+	if got := navigation.Used(); got != 0 {
+		t.Errorf("navigation budget used = %d, want 0", got)
 	}
 }
 
