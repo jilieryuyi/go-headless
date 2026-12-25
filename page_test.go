@@ -29674,6 +29674,16 @@ func TestPageCloseCancelsConcurrentMainAndChildFrameNavigations(t *testing.T) {
 	if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
 		t.Fatalf("stable child navigation: %v", err)
 	}
+	mainResources, childResources := page.Resources(), child.Resources()
+	if len(mainResources) == 0 || mainResources[0] == nil || len(childResources) == 0 || childResources[0] == nil {
+		t.Fatal("expected committed main and child resource snapshots")
+	}
+	mainResource, childResource := mainResources[0], childResources[0]
+	if mainResource.Response == nil || mainResource.Response.Body == nil || childResource.Response == nil || childResource.Response.Body == nil {
+		t.Fatal("committed main or child resource has no response-body snapshot")
+	}
+	mainResourceBytes := append([]byte(nil), mainResource.Body...)
+	childResourceBytes := append([]byte(nil), childResource.Body...)
 	mainDocument, mainURL := page.Document(), page.URL()
 	childDocument, childURL := child.Document(), child.URL()
 	page.ownerMu.Lock()
@@ -29722,6 +29732,25 @@ func TestPageCloseCancelsConcurrentMainAndChildFrameNavigations(t *testing.T) {
 	if child.Document() != childDocument || child.URL() != childURL {
 		t.Fatal("canceled child navigation replaced the committed child snapshot")
 	}
+	assertRetainedResource := func(name string, frame *Frame, want *ResourceResponse, wantBytes []byte) {
+		t.Helper()
+		resources := frame.Resources()
+		if len(resources) == 0 || resources[0] != want {
+			t.Fatalf("%s resources after Page.Close = %#v, want original resource %p", name, resources, want)
+		}
+		if want.Response == nil || want.Response.Body == nil {
+			t.Fatalf("%s committed response body was detached by Page.Close", name)
+		}
+		got, readErr := io.ReadAll(want.Response.Body)
+		if readErr != nil {
+			t.Fatalf("read %s committed response body after Page.Close: %v", name, readErr)
+		}
+		if !bytes.Equal(got, wantBytes) || !bytes.Equal(want.Body, wantBytes) {
+			t.Errorf("%s committed resource bytes changed after Page.Close: body=%q snapshot=%q want=%q", name, got, want.Body, wantBytes)
+		}
+	}
+	assertRetainedResource("main", page.MainFrame(), mainResource, mainResourceBytes)
+	assertRetainedResource("child", child, childResource, childResourceBytes)
 	for name, done := range map[string]<-chan struct{}{"main": mainOwnerDone, "child": childOwnerDone} {
 		select {
 		case <-done:
