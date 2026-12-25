@@ -15998,3 +15998,72 @@ func TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames(t *testing.T)
 		t.Fatalf("cloned IP subject alternative names changed after source mutation: %#v", cloned.IPAddresses)
 	}
 }
+
+
+func TestCloneCertificateSnapshotDetachesStringCollections(t *testing.T) {
+	certificate := &x509.Certificate{
+		DNSNames:                []string{"san.example.test"},
+		EmailAddresses:          []string{"san@example.test"},
+		PermittedDNSDomains:     []string{"allowed.example.test"},
+		ExcludedDNSDomains:      []string{"blocked.example.test"},
+		PermittedEmailAddresses: []string{"allowed@example.test"},
+		ExcludedEmailAddresses:  []string{"blocked@example.test"},
+		PermittedURIDomains:     []string{"allowed-uri.example.test"},
+		ExcludedURIDomains:      []string{"blocked-uri.example.test"},
+		OCSPServer:              []string{"https://ocsp.example.test"},
+		IssuingCertificateURL:  []string{"https://issuer.example.test/cert"},
+		CRLDistributionPoints:  []string{"https://crl.example.test/list"},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil {
+		t.Fatal("cloneCertificateSnapshot returned nil")
+	}
+	if cloned.DNSNames[0] != "san.example.test" ||
+		cloned.EmailAddresses[0] != "san@example.test" ||
+		cloned.PermittedDNSDomains[0] != "allowed.example.test" ||
+		cloned.ExcludedDNSDomains[0] != "blocked.example.test" ||
+		cloned.PermittedEmailAddresses[0] != "allowed@example.test" ||
+		cloned.ExcludedEmailAddresses[0] != "blocked@example.test" ||
+		cloned.PermittedURIDomains[0] != "allowed-uri.example.test" ||
+		cloned.ExcludedURIDomains[0] != "blocked-uri.example.test" ||
+		cloned.OCSPServer[0] != "https://ocsp.example.test" ||
+		cloned.IssuingCertificateURL[0] != "https://issuer.example.test/cert" ||
+		cloned.CRLDistributionPoints[0] != "https://crl.example.test/list" {
+		t.Fatalf("certificate string collections were not preserved: %#v", cloned)
+	}
+
+	certificate.DNSNames[0] = "mutated.example.test"
+	certificate.EmailAddresses[0] = "mutated@example.test"
+	certificate.PermittedDNSDomains[0] = "mutated-allowed.example.test"
+	certificate.ExcludedDNSDomains[0] = "mutated-blocked.example.test"
+	certificate.PermittedEmailAddresses[0] = "mutated-allowed@example.test"
+	certificate.ExcludedEmailAddresses[0] = "mutated-blocked@example.test"
+	certificate.PermittedURIDomains[0] = "mutated-allowed-uri.example.test"
+	certificate.ExcludedURIDomains[0] = "mutated-blocked-uri.example.test"
+	certificate.OCSPServer[0] = "https://mutated-ocsp.example.test"
+	certificate.IssuingCertificateURL[0] = "https://mutated-issuer.example.test/cert"
+	certificate.CRLDistributionPoints[0] = "https://mutated-crl.example.test/list"
+	if cloned.DNSNames[0] != "san.example.test" ||
+		cloned.EmailAddresses[0] != "san@example.test" ||
+		cloned.PermittedDNSDomains[0] != "allowed.example.test" ||
+		cloned.ExcludedDNSDomains[0] != "blocked.example.test" ||
+		cloned.PermittedEmailAddresses[0] != "allowed@example.test" ||
+		cloned.ExcludedEmailAddresses[0] != "blocked@example.test" ||
+		cloned.PermittedURIDomains[0] != "allowed-uri.example.test" ||
+		cloned.ExcludedURIDomains[0] != "blocked-uri.example.test" ||
+		cloned.OCSPServer[0] != "https://ocsp.example.test" ||
+		cloned.IssuingCertificateURL[0] != "https://issuer.example.test/cert" ||
+		cloned.CRLDistributionPoints[0] != "https://crl.example.test/list" {
+		t.Fatal("certificate string snapshot changed after source mutation")
+	}
+
+	certificate.DNSNames = nil
+	certificate.EmailAddresses = []string{}
+	cloned = cloneCertificateSnapshot(certificate)
+	if cloned.DNSNames != nil {
+		t.Fatalf("nil DNSNames slice changed during clone: %#v", cloned.DNSNames)
+	}
+	if cloned.EmailAddresses == nil || len(cloned.EmailAddresses) != 0 {
+		t.Fatalf("non-nil empty EmailAddresses slice changed during clone: %#v", cloned.EmailAddresses)
+	}
+}
