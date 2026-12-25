@@ -171,6 +171,62 @@ func TestBrowserEventLoopNotifyRuntimeJobsRacesWithClose(t *testing.T) {
 
 // Stage 2814: detaching a Runtime notifier waits for any callback that was
 // already copied by an asynchronous enqueue, and prevents later invocations.
+// TestRuntimeJobNotifierConcurrentSignalAndClose verifies that concurrent
+// signal and close calls serialize cleanly and that no callback starts after
+// close has returned.
+func TestRuntimeJobNotifierConcurrentSignalAndClose(t *testing.T) {
+	const iterations = 64
+	const signalWorkers = 16
+	const closeWorkers = 8
+
+	for iteration := 0; iteration < iterations; iteration++ {
+		var calls atomic.Int32
+		notifier := newRuntimeJobNotifier(func() {
+			calls.Add(1)
+		})
+		start := make(chan struct{})
+		var workers sync.WaitGroup
+		workers.Add(signalWorkers + closeWorkers)
+
+		for worker := 0; worker < signalWorkers; worker++ {
+			go func() {
+				defer workers.Done()
+				<-start
+				for signal := 0; signal < 32; signal++ {
+					notifier.signal()
+				}
+			}()
+		}
+		for worker := 0; worker < closeWorkers; worker++ {
+			go func() {
+				defer workers.Done()
+				<-start
+				notifier.close()
+			}()
+		}
+
+		close(start)
+		done := make(chan struct{})
+		go func() {
+			workers.Wait()
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: concurrent signal/close workers did not finish", iteration)
+		}
+
+		callsAfterClose := calls.Load()
+		for signal := 0; signal < 32; signal++ {
+			notifier.signal()
+		}
+		if got := calls.Load(); got != callsAfterClose {
+			t.Fatalf("iteration %d: callback count after close = %d, want unchanged %d", iteration, got, callsAfterClose)
+		}
+	}
+}
+
 func TestRuntimeJobNotifierCloseWaitsForInFlightCallback(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
