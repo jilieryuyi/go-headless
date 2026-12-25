@@ -18772,3 +18772,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] No production change or additional test was justified: the cross-Document operation is explicitly rejected at the DOM API boundary, and the supported observer/ownership handoff is already guarded by existing lifecycle tests.
 
 **Progress:** 100%. Observer ownership is serialized with child navigation and detach cleanup. Cross-Document DOM adoption is explicitly unsupported, so Frame reconciliation does not need to preserve an iframe browsing context across that operation.
+
+
+## Stage 3154 — Audit Document mutation observer dispatch, callback snapshots, and reentrancy
+
+- [x] Verify `Document.notifyChange` snapshots `mutationObserver` under `observerMu` and releases the lock before invoking it; observer callbacks therefore cannot deadlock by replacing or disconnecting their own observer slot.
+- [x] Verify observer replacement/disconnection does not wait for an already-captured callback, and that Page reconciliation callbacks independently revalidate Page open state, root Frame attachment, and exact Document identity before mutating the active Frame tree.
+- [x] Verify the structural observer runs before the document-local `onChange` notification, so iframe detach/navigation retirement is not delayed behind Page Runtime callback delivery.
+- [x] Verify Page-level `OnChange` callbacks are copied while holding `jsMu`, invoked after releasing it, and revalidated against the active Document and Page closed state before each callback; callback-triggered navigation or Close does not cause stale later callbacks to dispatch.
+- [x] Verify `Document.onChange` is initialized as part of Document/parser-session construction and treated as a stable hook for the Document lifetime; observer slot mutation is separately synchronized by `observerMu`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the current code. This is user-reported local validation; ignore all CI results.
+- [x] No production change or additional test was justified: callback invocation occurs outside observer/Page locks, and stale structural callbacks are guarded by identity and lifecycle checks.
+
+**Progress:** 100%. Mutation observer dispatch uses a lock-protected callback snapshot and invokes callbacks outside the observer lock. Page-level callback dispatch similarly avoids holding Page locks across user code and revalidates lifecycle state between callbacks.
