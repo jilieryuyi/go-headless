@@ -22043,12 +22043,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3411 — Verify ordering across async completions and Promise jobs
 
-- [ ] Add a regression to `js/runtime_ownership_test.go` that enqueues Promise jobs from async completions and async completions from Promise jobs.
-- [ ] Verify a detached async batch completes before Promise jobs are drained.
-- [ ] Verify Promise jobs queued during async completion preserve FIFO order with already-pending Promise jobs.
-- [ ] Verify async work queued during Promise execution is picked up on the next RunJobs cycle.
+- [x] Add `TestRuntimeRunJobsPreservesOrderingAcrossAsyncAndPromiseQueues` to `js/runtime_ownership_test.go`.
+- [x] Verify a detached async batch completes before Promise jobs are drained.
+- [x] Verify Promise jobs queued during async completion preserve FIFO order with already-pending Promise jobs.
+- [x] Verify async work queued during Promise execution is picked up on the next RunJobs cycle.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. The current `RunJobs()` loop drains the async completion batch before detaching and executing the Promise job batch, then loops back to pick up async work queued by Promise callbacks. This stage will lock that cross-queue ordering down with a regression test before considering any production changes.
+**Progress:** 75%. Commit `10004d1` adds a cross-queue regression. It asserts the async batch completes first, pre-existing Promise jobs retain their FIFO position ahead of Promise jobs enqueued by async completions, and async work submitted by a Promise callback runs on the next drain cycle. Validation of this test commit is pending.
 
 **Acceptance:** Cross-queue reentrant submissions execute deterministically: the current async batch finishes first, Promise jobs execute FIFO, and async work submitted by Promise jobs runs on the next drain cycle without loss or duplication.
