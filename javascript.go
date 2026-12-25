@@ -3646,7 +3646,7 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 
 	if err := object.Set("getAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getAttribute")
-		value, ok := element.GetAttribute(call.Argument(0).String())
+		value, ok := element.GetAttribute(b.domStringArgument(call, 0, "Element.getAttribute"))
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { panic(err) }
@@ -3657,43 +3657,43 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	}); err != nil { panic(err) }
 	if err := object.Set("setAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 2, "Element.setAttribute")
-		if err := element.SetAttribute(call.Argument(0).String(), call.Argument(1).String()); err != nil { panic(rt.NewGoError(err)) }
+		if err := element.SetAttribute(b.domStringArgument(call, 0, "Element.setAttribute"), b.domStringArgument(call, 1, "Element.setAttribute")); err != nil { panic(rt.NewGoError(err)) }
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 	if err := object.Set("removeAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.removeAttribute")
-		element.RemoveAttribute(call.Argument(0).String())
+		element.RemoveAttribute(b.domStringArgument(call, 0, "Element.removeAttribute"))
 		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 	if err := object.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.querySelector")
-		return b.elementValue(element.QuerySelector(call.Argument(0).String()))
+		return b.elementValue(element.QuerySelector(b.domStringArgument(call, 0, "Element.querySelector")))
 	}); err != nil { panic(err) }
 	if err := object.Set("matches", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.matches")
-		return rt.ToValue(element.Matches(call.Argument(0).String()))
+		return rt.ToValue(element.Matches(b.domStringArgument(call, 0, "Element.matches")))
 	}); err != nil { panic(err) }
 	if err := object.Set("closest", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.closest")
-		return b.elementValue(element.Closest(call.Argument(0).String()))
+		return b.elementValue(element.Closest(b.domStringArgument(call, 0, "Element.closest")))
 	}); err != nil { panic(err) }
 	if err := object.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.querySelectorAll")
-		matches := element.QuerySelectorAll(call.Argument(0).String())
+		matches := element.QuerySelectorAll(b.domStringArgument(call, 0, "Element.querySelectorAll"))
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
 	if err := object.Set("getElementsByTagName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getElementsByTagName")
-		matches := element.GetElementsByTagName(call.Argument(0).String())
+		matches := element.GetElementsByTagName(b.domStringArgument(call, 0, "Element.getElementsByTagName"))
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
 	if err := object.Set("getElementsByClassName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getElementsByClassName")
-		matches := element.GetElementsByClassName(call.Argument(0).String())
+		matches := element.GetElementsByClassName(b.domStringArgument(call, 0, "Element.getElementsByClassName"))
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
