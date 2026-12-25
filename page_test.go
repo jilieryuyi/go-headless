@@ -1124,6 +1124,22 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	if inner.IsDetached() || inner.Parent() != outer || inner.Element() != innerElement {
 		t.Fatal("moving outer iframe detached or replaced its descendant Frame or owner Element")
 	}
+	for _, destination := range []string{"left", "right", "left", "right"} {
+		script := `document.getElementById("` + destination + `").appendChild(document.getElementById("outer")); true`
+		if _, err := page.Eval(context.Background(), script); err != nil {
+			t.Fatalf("move outer iframe to %s container: %v", destination, err)
+		}
+		gotOuter = page.MainFrame().Children()
+		if len(gotOuter) != 1 || gotOuter[0] != outer || outer.IsDetached() ||
+			outer.Parent() != page.MainFrame() || outer.Element() != outerElement {
+			t.Fatalf("move to %s replaced or detached outer Frame generation", destination)
+		}
+		gotInner = outer.Children()
+		if len(gotInner) != 1 || gotInner[0] != inner || inner.IsDetached() ||
+			inner.Parent() != outer || inner.Element() != innerElement {
+			t.Fatalf("move to %s replaced or detached descendant Frame generation", destination)
+		}
+	}
 }
 func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
