@@ -23988,10 +23988,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert cancellation at final EOF does not publish a response and closes the body.
 - [x] Assert bytes consumed before EOF cancellation remain charged to the resource budget.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `458c03c` strengthens the existing final-EOF cancellation regression: it checks body cleanup and exact accounting for the complete body consumed before EOF-triggered cancellation. The user reports the complete Go suite passes after Stage 3545. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** When the body returns its final EOF while canceling the context, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the number of bytes consumed in the resource budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3546 — Propagate final-EOF cancellation accounting to navigation ancestors
+
+- [x] Run the final-EOF cancellation case with a resource-class child budget and a navigation parent budget.
+- [x] Assert the bytes consumed before cancellation are charged exactly once to both budgets.
+- [x] Retain assertions for cancellation precedence, no published response, and response-body closure.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `458c03c` strengthens the existing final-EOF cancellation regression: it now checks body cleanup and exact accounting for the complete body consumed before the EOF-triggered cancellation. The user reports the complete Go suite passes after Stage 3544; this strengthened regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `649bcc5` extends the final-EOF cancellation regression to a child/parent budget hierarchy and checks exact accounting at both levels. The user reports the complete Go suite passes after Stage 3545; this additional ancestor-accounting assertion has not been executed locally. CI results are excluded.
 
-**Acceptance:** When the body returns its final EOF while canceling the context, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the number of bytes consumed in the resource budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** When final EOF cancels the request, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the consumed body length in both the resource-class budget and its navigation ancestor. The focused repeated-run test and full Go suite must pass. CI results are excluded.
