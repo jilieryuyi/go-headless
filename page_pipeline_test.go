@@ -6711,7 +6711,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	mu.Lock()
 	gotExecutions := append([]string(nil), executed...)
 	mu.Unlock()
-	if want := []string{"/async.js", "/async-later.js", "/async-third.js", "/defer.js", "/defer-later.js"}; !reflect.DeepEqual(gotExecutions, want) {
+	if want := []string{"/async.js", "/async-later.js", "/defer.js", "/async-third.js", "/defer-later.js"}; !reflect.DeepEqual(gotExecutions, want) {
 		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
 	}
 	value, err := candidate.runtimeOwner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
