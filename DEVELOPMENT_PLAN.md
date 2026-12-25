@@ -23520,10 +23520,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Remove the post-defer async drains so DOMContentLoaded dispatch is not delayed by async scripts that complete during that boundary.
 - [x] Preserve async completion processing after DOMContentLoaded, before navigation load/commit completion.
 - [ ] Run the focused lifecycle regression repeatedly and verify the expected `inline-async|deferred|DOMContentLoaded|fast|slow` ordering.
-- [ ] Run `go test ./... -json -timeout=300s` after the fix.
+- [x] Run `go test ./... -json -timeout=300s` after the fix; the user confirms all tests pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 70%. The user reported that `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` observed `inline-async|deferred|fast|slow|DOMContentLoaded` instead of the expected order. Inspection of `javascript.go` found that `drainReadyAsyncResults` ran after each deferred script and once more immediately before DOMContentLoaded. A slow async sibling could therefore complete while a fast sibling was being applied, then be drained before lifecycle dispatch. Commit `95538b2` removes those drains at the defer-to-DOMContentLoaded boundary. Async completions continue to be processed after DOMContentLoaded, and the existing pump during a blocking external deferred fetch remains intact. The fix has not yet been locally tested. CI results are excluded.
+**Progress:** 85%. The user reported that `TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded` observed `inline-async|deferred|fast|slow|DOMContentLoaded` instead of the expected order. Inspection of `javascript.go` found that `drainReadyAsyncResults` ran after each deferred script and once more immediately before DOMContentLoaded. A slow async sibling could therefore complete while a fast sibling was being applied, then be drained before lifecycle dispatch. Commit `95538b2` removes those drains at the defer-to-DOMContentLoaded boundary. Async completions continue to be processed after DOMContentLoaded, and the existing pump during a blocking external deferred fetch remains intact. The user confirms the full Go suite passes on the fixed commit. Focused repeated execution remains outstanding. CI results are excluded.
 
 **Acceptance:** Deferred scripts complete before DOMContentLoaded; late async completions do not hold up that event. The focused lifecycle regression and full local Go suite must pass. CI results are excluded.
