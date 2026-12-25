@@ -23024,3 +23024,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationOverridesRequestPanic`. Existing coverage checked cancellation precedence over ordinary callback errors and a separate case where request and owner contexts are both canceled during a panic. This regression isolates parent cancellation alone racing an in-flight panicking callback and verifies cancellation remains the caller-visible result while cleanup completes exactly once. The user confirms `go test ./... -json -timeout=300s` passes on the current revision, including this regression. The focused 100-run repetition remains outstanding; no CI result is used.
 
 **Acceptance:** Parent cancellation takes precedence over a panic in an in-flight request, the request returns a nil value with `context.Canceled`, the owner terminates with exactly-once cleanup, and the focused and full local Go suites pass. CI results are excluded.
+
+## Stage 3484 — Verify concurrent close waits through parent-cancellation cleanup panic
+
+- [x] Add a regression to the existing `page_test.go` Runtime owner lifecycle test group.
+- [x] Cancel the owner parent context and hold the cleanup callback in flight before it panics.
+- [x] Start 16 concurrent explicit close callers and verify none returns while cleanup is blocked.
+- [x] Release the cleanup callback, allow its panic to be contained, and assert all close callers return.
+- [x] Assert cleanup executes exactly once after all concurrent close calls complete.
+- [ ] Run the focused regression repeatedly and run `go test ./... -json -timeout=300s` against this commit.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 70%. Added `TestPageRuntimeOwnerConcurrentCloseWaitsForParentCancellationCleanupPanic` to the existing `page_test.go` module test file. The test composes parent cancellation, a blocked cleanup callback that panics on release, and 16 concurrent explicit close callers. It verifies close does not return before cleanup finishes and cleanup remains exactly once. The user reported that the full suite passed before this regression was added; validation of the new test is pending. No CI result is used.
+
+**Acceptance:** Concurrent explicit close callers all wait for parent-cancellation cleanup to finish even when cleanup panics; cleanup executes once, the owner terminates, and the focused and full local test suites pass. CI results are excluded.
