@@ -1053,11 +1053,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3639 — Race child-frame snapshot accessors with DOM detach and reattach
 
 - [x] Add a concurrent regression that repeatedly reads a child Frame's Document, URL, resources, resource errors, children, owner element, detached state, and WindowProxy while its iframe owner is removed and reinserted.
-- [ ] Run focused and full local Go tests after the new regression.
-- [ ] Resolve any race or lifecycle failures before expanding the P0-06 audit.
+- [x] Run focused and full local Go tests after the new regression (user-reported `go test ./... -json -timeout=300s` passed).
+- [x] Resolve any race or lifecycle failures before expanding the P0-06 audit.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits df19a4a and d35836b add concurrent accessor coverage for an already committed child Frame while its owning iframe repeatedly leaves and re-enters the active DOM tree. The old Frame handle deliberately remains detached after reinsertion; reconciliation publishes a fresh Frame for the reinserted iframe node. The test verifies that the old handle's Document, URL, resource snapshot, and resource-error snapshot remain stable. This is a targeted extension of the existing Page.Close accessor-race coverage; CI is excluded.
+**Progress:** Commits df19a4a and d35836b add concurrent accessor coverage for an already committed child Frame while its owning iframe repeatedly leaves and re-enters the active DOM tree. The old Frame handle deliberately remains detached after reinsertion; reconciliation publishes a fresh Frame for the reinserted iframe node. The test verifies that the old handle's Document, URL, resource snapshot, and resource-error snapshot remain stable. This is a targeted extension of the existing Page.Close accessor-race coverage. The user subsequently reported a successful full local `go test ./... -json -timeout=300s` run against the latest main. CI is excluded.
 
 **Acceptance:** Child Frame snapshot accessors remain race-free and preserve committed snapshots while DOM mutation detaches and reattaches the owning iframe.
+
+
+## Stage 3640 — Reject stale child-frame work after stylesheet-fetch supersession
+
+- [x] Add a regression that supersedes a child navigation while its external stylesheet fetch is blocked.
+- [x] Verify cancellation prevents the stale candidate from discovering or requesting its document images.
+- [x] Verify the replacement Document, URL, resource snapshot, and resource-error snapshot remain authoritative.
+- [ ] Run focused and full local Go tests after the new regression.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED, VALIDATION PENDING
+
+**Progress:** Commit b5e8b39 adds a deterministic HTTP-server regression for supersession during the external stylesheet-fetch phase, before image discovery. The stale handler waits for request-context cancellation; the test then verifies that no stale image request occurs and only the replacement document remains committed. This complements existing coverage for cancellation during CSS import expansion and parser execution. CI is excluded.
+
+**Acceptance:** A superseded child-frame candidate cannot continue resource discovery or publish stale resources after cancellation during stylesheet loading.
