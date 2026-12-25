@@ -268,7 +268,7 @@ func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 		t.Fatal("fetcher mutation changed the retained ResourceResponse snapshot")
 	}
 	if got.Response.Header.Get("X-Http") != "original" || got.Response.Trailer.Get("X-Trailer") != "original" || got.Response.TransferEncoding[0] != "chunked" {
-		t.Fatal("fetcher mutation changed retained HTTP response metadata")
+		t.Fatalf("fetcher mutation changed retained HTTP response metadata: header=%#v trailer=%#v transferEncoding=%#v", got.Response.Header, got.Response.Trailer, got.Response.TransferEncoding)
 	}
 	if got.Response.Request.URL.String() != "https://example.test/response-request" || got.Response.Request.Header.Get("X-Request") != "original" {
 		t.Fatal("fetcher mutation changed retained response request metadata")
