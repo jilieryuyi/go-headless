@@ -31983,41 +31983,37 @@ func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
 }
 
 func TestPageAndFrameResourceErrorsReturnDefensiveSliceSnapshots(t *testing.T) {
-	page := &Page{
-		resourceErrors: []error{errors.New("page resource error")},
-	}
+	pageErr := errors.New("page resource error")
+	frameErr := errors.New("frame resource error")
+	page := &Page{resourceErrors: []error{pageErr}}
 	page.mainFrame = &Frame{page: page}
-	child := &Frame{
-		page:           page,
-		resourceErrors: []error{errors.New("frame resource error")},
+	child := &Frame{page: page, resourceErrors: []error{frameErr}}
+
+	assertIndependentSnapshots := func(name string, read func() []error, expected error) {
+		t.Helper()
+		first := read()
+		second := read()
+		if len(first) != 1 || first[0] != expected {
+			t.Fatalf("%s first snapshot = %v, want original error", name, first)
+		}
+		if len(second) != 1 || second[0] != expected {
+			t.Fatalf("%s second snapshot = %v, want original error", name, second)
+		}
+
+		first[0] = errors.New("first caller mutation")
+		if second[0] != expected {
+			t.Fatalf("%s mutating the first caller slice changed the second snapshot", name)
+		}
+		second[0] = errors.New("second caller mutation")
+		fresh := read()
+		if len(fresh) != 1 || fresh[0] != expected {
+			t.Fatalf("%s caller mutations changed the retained snapshot: %v", name, fresh)
+		}
 	}
 
-	pageErrors := page.ResourceErrors()
-	if len(pageErrors) != 1 {
-		t.Fatalf("Page.ResourceErrors() returned %d errors, want 1", len(pageErrors))
-	}
-	pageErrors[0] = nil
-	if page.resourceErrors[0] == nil {
-		t.Fatal("mutating Page.ResourceErrors() result changed the retained snapshot")
-	}
-
-	frameErrors := child.ResourceErrors()
-	if len(frameErrors) != 1 {
-		t.Fatalf("Frame.ResourceErrors() returned %d errors, want 1", len(frameErrors))
-	}
-	frameErrors[0] = nil
-	if child.resourceErrors[0] == nil {
-		t.Fatal("mutating Frame.ResourceErrors() result changed the retained snapshot")
-	}
-
-	mainFrameErrors := page.mainFrame.ResourceErrors()
-	if len(mainFrameErrors) != 1 {
-		t.Fatalf("main Frame.ResourceErrors() returned %d errors, want 1", len(mainFrameErrors))
-	}
-	mainFrameErrors[0] = nil
-	if page.resourceErrors[0] == nil {
-		t.Fatal("mutating main Frame.ResourceErrors() result changed the Page snapshot")
-	}
+	assertIndependentSnapshots("Page.ResourceErrors()", page.ResourceErrors, pageErr)
+	assertIndependentSnapshots("main Frame.ResourceErrors()", page.mainFrame.ResourceErrors, pageErr)
+	assertIndependentSnapshots("child Frame.ResourceErrors()", child.ResourceErrors, frameErr)
 }
 
 func TestPageAndFrameResourceErrorsAccessorsRaceWithPageClose(t *testing.T) {
