@@ -18475,3 +18475,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused child Frame Runtime lifecycle regression and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. The retirement comment and nested Runtime-liveness assertion are committed; validation is pending.
+
+
+## Stage 3130 — Preserve DOM-nested iframe ownership while reconciling committed Documents
+
+- [x] Trace `TestPageFrameTreeTracksActiveDocumentMutations`: the shared reconciler recursively walked an iframe Frame's own committed Document and then replaced its child slice. In this test, however, the nested iframe is a DOM descendant of the outer iframe element in the ancestor Document, so it was initially assigned to the outer Frame and then erased by the empty child-Document walk.
+- [x] Change reconciliation to accumulate desired children per owning Frame across all active browsing-context Documents, then publish child slices only after all document walks finish. This preserves both DOM-nested iframe ownership and iframe elements belonging to each Frame's separately committed Document.
+- [x] Keep the fix in `page.go` and retain regression coverage in existing `page_test.go`; no new test file.
+- [ ] Run `TestPageFrameTreeTracksActiveDocumentMutations`, `TestChildFrameNavigationOwnsAndRetiresParserRuntime`, related Frame lifecycle tests, and `go test ./... -json -timeout=300s`. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The ownership-loss regression is fixed in the shared reconciler; validation is pending.
