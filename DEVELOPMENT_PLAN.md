@@ -19132,8 +19132,20 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `x509.Certificate.IPAddresses` cloning for independent nested `net.IP` byte buffers and nil entries.
 - [x] Add regression coverage for source mutation, distinct IP slice storage, and nil IP entries.
-- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+- [x] User reports focused certificate regressions and full `go test ./... -json -timeout=300s` pass.
 
-**Progress:** Stage 3178 is accepted based on the user's full-suite pass report. The next check covers the separate IP subject alternative name slice, which is cloned independently from the IP range constraints. `TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames` verifies independent IPv4/IPv6 byte storage and nil-entry preservation (`d776303`, corrected IPv6 fixture in `c42dca0`). Local verification pending. CI is ignored.
+**Progress:** 100%. The IP SAN slice is cloned independently from the IP range constraints. `TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames` verifies independent IPv4/IPv6 byte storage and nil-entry preservation (`d776303`, corrected IPv6 fixture in `c42dca0`). The user confirms the full local suite passes. CI is ignored.
 
 **Acceptance:** Every non-nil IP SAN has independent backing bytes, nil entries remain safe, and source mutation cannot alter a snapshot.
+
+
+## Stage 3180 — Verify synthetic certificate string-slice snapshot isolation
+
+- [ ] Audit DNS, email, URI-domain, and permitted/excluded string slices for independent slice storage.
+- [ ] Add focused regression coverage that mutates source string-slice elements after cloning.
+- [ ] Confirm nil and empty slices retain safe semantics.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** Stage 3179 is accepted based on the user's full-suite pass report. This stage checks the certificate's string-based SAN and name-constraint collections, whose elements are immutable strings but whose slice backing arrays must remain independent. Local verification pending. CI is ignored.
+
+**Acceptance:** Mutating source collection elements cannot change cloned DNS/email/URI-domain values; nil and empty collections remain safe.
