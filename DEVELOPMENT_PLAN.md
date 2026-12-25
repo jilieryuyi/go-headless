@@ -22476,8 +22476,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the nested JavaScript function does not return normally after the interruption.
 - [x] Assert remaining statements in the finally block and enclosing catch/finally handlers are skipped.
 - [x] Assert the original interruption reason is preserved and the Runtime remains reusable.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Run the focused regression and full local Go test suite, based on the user's confirmation that go test ./... -json -timeout=300s passes.
 
-**Progress:** 80%. Commit 663ee96 adds TestRuntimeInterruptInNestedCallFromFinallySkipsOuterHandlers. This covers interruption propagation through a nested JavaScript frame while a finally block is active. Local validation is pending user confirmation; no CI result is used.
+**Progress:** 100%. Commit 663ee96 adds TestRuntimeInterruptInNestedCallFromFinallySkipsOuterHandlers. The user confirms the full local Go suite passes on the revision containing this regression. No CI result was used.
 
 **Acceptance:** An uncatchable interruption originating in a host callback nested beneath a finally block unwinds every active JavaScript frame without running subsequent statements or enclosing handlers, and leaves the Runtime reusable.
+
+
+## Stage 3448 — Verify queued async completion FIFO retention after interruption
+
+- [x] Add a regression that queues multiple host async completions before an active JavaScript turn is interrupted.
+- [x] Assert queued completions do not run while the interrupted turn is unwinding.
+- [x] Assert the next owner-side Runtime drain executes every retained completion in original FIFO order.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 80%. Commit 4799775 adds TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder. The test checks that three separately queued host completions survive an interrupted turn and are drained in enqueue order by the next Runtime turn. Local validation is pending user confirmation; no CI result is used.
+
+**Acceptance:** Interrupting a JavaScript turn discards that turn's Promise jobs without dropping or reordering independently queued host async completions, which execute in FIFO order on a later owner-side drain.
