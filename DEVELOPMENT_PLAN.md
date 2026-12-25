@@ -21172,10 +21172,10 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3339 — Deduplicate repeated Promise rejection tracker callbacks
 
-- [ ] Add a regression in the existing `javascript_test.go` that sends repeated reject notifications for the same Promise.
-- [ ] Verify one pending rejection/order entry is retained, and a handler attached before the checkpoint removes it without dispatching an unhandled event.
+- [x] Add a regression in the existing `javascript_test.go` that sends repeated reject notifications for the same Promise.
+- [x] Verify one pending rejection/order entry is retained, and a handler attached before the checkpoint removes it without dispatching an unhandled event.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally after the change. Ignore CI.
 
-**Progress:** 0%. Tracker callbacks can be repeated by host/runtime integration paths. Pin idempotency and the reject-then-handle-before-flush boundary so duplicate callbacks cannot create duplicate observable events or retain stale Promise references. Reuse `javascript_test.go`; no new test file.
+**Progress:** 75%. Commit `62d4d09` adds `TestBrowserEventLoopDeduplicatesPendingPromiseRejection` to the existing `javascript_test.go`. It rejects one Promise, repeats the reject tracker callback, attaches a handler before flush, repeats the reject callback again, and verifies the pending map/order are empty and no unhandled/fallback notification is emitted. No production code or new test file was added. Local validation of this new regression is pending.
 
 **Acceptance:** Repeated reject notifications for one Promise produce at most one pending entry, and a handle notification before flush cancels that pending rejection completely.
