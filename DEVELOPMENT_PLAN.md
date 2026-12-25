@@ -21052,8 +21052,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go`; do not create a separate test file.
 - [x] Queue a Promise microtask from the delayed async script after DOMContentLoaded has already fired.
 - [x] Assert the Promise microtask has run by the time the Window load listener executes, while retaining the existing async fetch wait and async error-event assertions.
-- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes with this lifecycle assertion included. Ignore CI.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) locally when a checkout is available.
 
-**Task state:** REGRESSION ASSERTION COMMITTED; VALIDATION PENDING. Commit `36d1f76` extends the existing navigation lifecycle regression. It verifies that async script execution's Promise jobs are checkpointed before load dispatch, not merely that the async script body ran before navigation completed. No new test file was added and no production behavior was changed.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `36d1f76` extends the existing navigation lifecycle regression. It verifies that async script execution's Promise jobs are checkpointed before load dispatch, not merely that the async script body ran before navigation completed. The user reports the full suite passes with this assertion included. No new test file was added and no production behavior was changed.
 
 **Acceptance:** Navigation must not dispatch Window load until outstanding external async scripts have executed and their immediately queued Promise microtasks have been drained; DOMContentLoaded remains independent of those async completions.
+
+
+## Stage 3330 — Verify nested Promise jobs drain before Window load
+
+- [x] Extend the existing `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` in `page_pipeline_test.go` rather than creating a new test file.
+- [x] Queue a nested Promise chain from the delayed async script: the first reaction queues a second Promise reaction.
+- [x] Assert both reaction effects are visible inside the Window load listener and after navigation completes.
+- [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
+
+**Task state:** NESTED-MICROTASK REGRESSION COMMITTED; VALIDATION PENDING. Commit `e40842b` strengthens the existing async-before-load test to cover a Promise job that is itself queued by another Promise reaction. No production code or new test file was added. The previous full-suite pass was reported before this additional assertion was committed and does not validate this new nested-chain extension.
+
+**Acceptance:** The Runtime microtask checkpoint before Window load must reach quiescence across nested Promise reactions; load listeners must not run after only the first-level reaction.
