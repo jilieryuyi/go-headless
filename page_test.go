@@ -34098,3 +34098,52 @@ func TestPageRuntimeOwnerClosedErrorRetainsFirstCloseCaller(t *testing.T) {
 		t.Fatalf("closed Runtime owner error = %q, want first close caller attribution", err)
 	}
 }
+
+
+func closePageRuntimeOwnerFromConcurrentCallerA(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func closePageRuntimeOwnerFromConcurrentCallerB(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerConcurrentCloseRetainsOneCallerAttribution(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 348, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	start := make(chan struct{})
+	var callers sync.WaitGroup
+	callers.Add(2)
+	go func() {
+		defer callers.Done()
+		<-start
+		closePageRuntimeOwnerFromConcurrentCallerA(owner)
+	}()
+	go func() {
+		defer callers.Done()
+		<-start
+		closePageRuntimeOwnerFromConcurrentCallerB(owner)
+	}()
+	close(start)
+	callers.Wait()
+
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	message := closeErr.Error()
+	hasA := strings.Contains(message, "closePageRuntimeOwnerFromConcurrentCallerA")
+	hasB := strings.Contains(message, "closePageRuntimeOwnerFromConcurrentCallerB")
+	if hasA == hasB {
+		t.Fatalf("closed error = %q, want exactly one concurrent first-close caller", message)
+	}
+
+	// Repeated closes must preserve whichever caller won the sync.Once race.
+	owner.close()
+	if got := owner.closedError().Error(); got != message {
+		t.Fatalf("closed error after repeated close = %q, want stable first-close error %q", got, message)
+	}
+}
