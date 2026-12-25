@@ -1467,8 +1467,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Strip `Authorization`, `Proxy-Authorization`, `Cookie` and `Cookie2` when a redirect transitions from HTTPS to HTTP; preserve non-sensitive headers.
 - [x] Preserve a caller-provided `CheckRedirect` policy and the standard ten-redirect default when no custom policy exists.
 - [x] Add regression coverage for the HTTPS-to-HTTP downgrade, final response request snapshot, and original request metadata.
-- [ ] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally (user-reported full-suite pass on the current `main` checkout).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits `a22916bf` and `d8baa8e2` harden `HTTPResourceLoader.Fetch` against credential forwarding on HTTPS-to-HTTP redirects. The loader now wraps redirect handling on a per-fetch client copy, so concurrent pages do not race through shared `http.Client` mutation. Sensitive credentials are removed after the caller's redirect callback has run, while non-sensitive headers and the original request snapshot remain intact. The regression uses a trusted TLS test server redirecting to a same-hostname HTTP server, exercising the downgrade case rather than the already-covered cross-origin redirect. Local Go validation is pending; CI is excluded.
+**Progress:** Commits `a22916bf` and `d8baa8e2` harden `HTTPResourceLoader.Fetch` against credential forwarding on HTTPS-to-HTTP redirects. The loader wraps redirect handling on a per-fetch client copy, preserving shared-client concurrency safety. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this implementation and regression. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
