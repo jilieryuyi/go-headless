@@ -20806,8 +20806,13 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 		switch r.URL.Path {
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
-		case "/old":
-			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>old</p></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable</p><iframe></iframe><img src='/pixel'></body></html>")
+		case "/pixel":
+			w.Header().Set("Content-Type", "image/gif")
+			_, _ = w.Write([]byte("GIF89a"))
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.finished = true;</script><p>candidate</p></body></html>")
 		default:
 			http.NotFound(w, r)
 		}
@@ -20826,9 +20831,20 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial child Navigate: %v", err)
+	}
+	previousDocument := child.Document()
+	previousURL := child.URL()
+	previousResources := append([]*ResourceResponse(nil), child.resources...)
+	previousChildren := child.Children()
+	if previousDocument.QuerySelector("p") == nil || len(previousResources) == 0 || len(previousChildren) != 1 {
+		t.Fatalf("initial child state incomplete: document=%v resources=%d children=%d",
+			previousDocument.QuerySelector("p") != nil, len(previousResources), len(previousChildren))
+	}
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-
 	lockHeld := make(chan struct{})
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
 		// Hold the Page navigation lock after script preparation has completed.
@@ -20839,7 +20855,7 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 	})
 	result := make(chan error, 1)
 	go func() {
-		result <- child.Navigate(ctx, server.URL+"/old")
+		result <- child.Navigate(ctx, server.URL+"/candidate")
 	}()
 	select {
 	case <-lockHeld:
@@ -20857,14 +20873,28 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommi
 	case <-time.After(2 * time.Second):
 		t.Fatal("canceled child navigation did not leave the commit-lock wait")
 	}
-	if got := child.URL(); got != "about:blank" {
-		t.Fatalf("child URL after cancellation while waiting for commit lock = %q, want about:blank", got)
+	if got := child.URL(); got != previousURL {
+		t.Fatalf("child URL after cancellation while waiting for commit lock = %q, want %q", got, previousURL)
 	}
-	if got := child.Document().QuerySelector("p"); got != nil {
-		t.Fatalf("canceled candidate document was committed: %v", got.TextContent())
+	if child.Document() != previousDocument {
+		t.Fatal("canceled candidate replaced the previously committed child Document")
+	}
+	if got := child.Document().QuerySelector("p"); got == nil || got.TextContent() != "stable" {
+		t.Fatalf("previous child Document content changed after cancellation: %v", got)
+	}
+	if len(child.resources) != len(previousResources) {
+		t.Fatalf("child resources after cancellation = %d, want %d", len(child.resources), len(previousResources))
+	}
+	for i, resource := range previousResources {
+		if child.resources[i] != resource {
+			t.Fatalf("child resource %d changed after cancellation", i)
+		}
+	}
+	currentChildren := child.Children()
+	if len(currentChildren) != len(previousChildren) || currentChildren[0] != previousChildren[0] {
+		t.Fatal("canceled child navigation replaced the previously committed descendant Frame tree")
 	}
 }
-
 
 func TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
