@@ -14,6 +14,10 @@ import (
 )
 
 // Document is the parsed HTML document for a Page.
+//
+// Document and its Element handles expose the live mutable DOM tree. Direct
+// calls that traverse or mutate that tree are not safe for concurrent use;
+// callers must serialize access when sharing these handles between goroutines.
 // setImageResource associates a decoded image with its owning DOM element.
 func (d *Document) setImageResource(node *xhtml.Node, decoded image.Image) {
 	if d == nil || node == nil || decoded == nil { return }
@@ -298,7 +302,11 @@ func (d *Document) HTML() (string, error) {
 	return output.String(), nil
 }
 
-// Element is a lightweight handle to an HTML element.
+// Element is a lightweight handle to an HTML element in a Document's live DOM tree.
+//
+// Element methods that read or mutate the DOM are not safe for concurrent use
+// with other DOM operations on the same Document. Callers must provide the
+// synchronization when sharing Element handles between goroutines.
 type Element struct {
 	node *xhtml.Node
 	document *Document
