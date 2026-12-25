@@ -23687,3 +23687,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 50%. Commit `a0946ed` adds a focused regression in `javascript_test.go`. It verifies that cancellation from the fallback reporter is returned as `context.Canceled` after the synchronous FIFO fallback batch completes. Validation remains outstanding. CI results are excluded.
 
 **Acceptance:** If the fallback unhandled-rejection reporter cancels the active context, the checkpoint must finish draining the synchronous FIFO batch and return `context.Canceled`, never nil. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+
+## Stage 3525 — Make concurrent async script budget revalidation deterministic
+
+- [x] Reproduce and inspect the reported `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` failure, where only three resources were committed instead of four async resources.
+- [x] Remove wall-clock delay assumptions from the regression by gating the defer response until all four async fetches have reserved their bodies.
+- [x] Improve the failure diagnostic to list the exact committed resource paths.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after the test hardening change.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. Commit `42c76dd` changes the existing regression in `page_pipeline_test.go` to use explicit fetch-release channels and wait for all four async fetch reservations before allowing the defer response to complete. This removes the prior 5–120 ms scheduling assumption and makes the intended aggregate-budget boundary deterministic. The user reported a full-suite failure at this test on the preceding revision; the updated test has not yet been executed. CI results are excluded.
+
+**Acceptance:** The test must consistently commit exactly the four async resources, reject the defer resource with `errResourceBudgetExceeded`, and identify committed paths in any failure. The focused repeated-run test and full Go suite must pass. CI results are excluded.
