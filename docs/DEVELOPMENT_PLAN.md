@@ -901,12 +901,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an inline `!important` custom-property declaration competing with stylesheet important declarations.
 - [x] Verify the inline important value wins and is observed through `var()`.
 - [x] Verify an inline normal custom-property declaration does not override stylesheet `!important` declarations.
-- [ ] Run the focused inline custom-property cascade regression and complete local Go test suite against this exact `main` state.
+- [x] Run the focused inline custom-property cascade regression and complete local Go test suite against this exact `main` state (user-reported pass).
 
-**Status:** REGRESSION ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** Added `TestCSSImportantInlineCustomPropertyCascadeFeedsVar` to `css_test.go`. The test checks both inline important versus stylesheet important (expected `blue`) and inline normal versus stylesheet important (expected `green`). No production code or public API was changed; tests remain centralized in the existing CSS test file.
 
 **Commit:** `ca8f709` (inline important custom-property cascade coverage).
 
-**Validation boundary:** This regression has not been executed in the GitHub editing environment. The user's reported full-suite pass covers Stage 3627, not this Stage 3628 test. Run the focused test and full local suite before accepting Stage 3628. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` state containing this regression. This is user-reported local validation; no Go tests were independently executed in this GitHub editing session. CI results are excluded.
+
+
+## Stage 3629 — Preserve nil versus non-nil empty slices in CSS rule snapshots
+
+- [x] Audit slice cloning in `cloneCSSRules` for preservation of nil and non-nil empty collection states.
+- [x] Preserve non-nil empty selector-parts and combinator slices when cloning CSS selectors.
+- [x] Preserve non-nil empty supports-condition slices when cloning CSS rules.
+- [x] Add a focused regression covering both nil and non-nil empty slices and mutation isolation in the existing `css_test.go`.
+- [ ] Run the focused clone regression and complete local Go test suite against this exact `main` state.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — VALIDATION PENDING
+
+**Progress:** Audit found that `append([]T(nil), source...)` turns a non-nil empty slice into nil. That contradicted the snapshot helper's nil/empty preservation contract for selector parts, combinators, and supports conditions. Commit `532a86f4` now allocates and copies only when the source slice is non-nil, preserving both nil and empty states. Commit `843a774a` adds `TestCloneCSSRulesPreservesNilAndEmptySlices` beside the existing CSS cache ownership tests. The user's latest full-suite pass predates these two commits and does not validate Stage 3629. CI is excluded.
+
+**Acceptance:** Cloning CSS rules preserves nil versus non-nil empty states for every cloned slice while keeping the resulting backing arrays independent from the source.
