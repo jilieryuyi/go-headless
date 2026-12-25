@@ -901,6 +901,10 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		t.Fatalf("initial Frame tree has %d children, want one", len(originalFrames))
 	}
 	retiredFrame := originalFrames[0]
+	retiredProxy := retiredFrame.WindowProxy()
+	if retiredProxy == nil || retiredProxy.Closed() {
+		t.Fatal("initial child Frame has no live Go WindowProxy")
+	}
 	value, err = page.Eval(context.Background(), `(() => {
 		document.body.removeChild(savedFrameElement);
 		return JSON.stringify([savedFrameWindow.closed, document.getElementById("child") === null]);
@@ -914,6 +918,9 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	}
 	if !retiredFrame.IsDetached() || retiredFrame.Parent() != nil || retiredFrame.Element() == nil {
 		t.Fatal("removed iframe Frame did not retain its owner element while clearing attachment")
+	}
+	if !retiredProxy.Closed() || retiredFrame.WindowProxy() != nil {
+		t.Fatal("removed iframe retained or recreated its retired Go WindowProxy")
 	}
 	if _, err := page.Eval(context.Background(), `document.body.appendChild(savedFrameElement); true`); err != nil {
 		t.Fatalf("reinsert saved iframe element: %v", err)
@@ -930,6 +937,10 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	}
 	if reinserted[0].Element() != retiredFrame.Element() {
 		t.Fatal("reinserted iframe Frame did not retain the original canonical owner Element wrapper")
+	}
+	reinsertedProxy := reinserted[0].WindowProxy()
+	if reinsertedProxy == nil || reinsertedProxy == retiredProxy || reinsertedProxy.Closed() {
+		t.Fatal("reinserted iframe did not receive a fresh live Go WindowProxy")
 	}
 	if _, err := page.Eval(context.Background(), `document.body.removeChild(savedFrameElement); true`); err != nil {
 		t.Fatalf("remove reinserted iframe element: %v", err)
@@ -985,6 +996,10 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		}
 		if !currentFrame.IsDetached() || currentFrame.Parent() != nil {
 			t.Fatalf("Frame generation %d remained attached after owner removal", generation+1)
+		}
+		currentProxy := currentFrame.WindowProxy()
+		if currentProxy != nil || !reinsertedProxy.Closed() {
+			t.Fatalf("Frame generation %d retained or recreated a live Go WindowProxy after removal", generation+1)
 		}
 		if children := page.MainFrame().Children(); len(children) != 0 {
 			t.Fatalf("Frame tree after generation %d removal has %d children, want 0", generation+1, len(children))
