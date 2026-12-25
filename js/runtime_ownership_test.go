@@ -1837,7 +1837,6 @@ func TestRuntimeJobQueueNotifierReregisterSurvivesClearedCallbackPanic(t *testin
 	}
 }
 
-
 func TestRuntimeRunJobsReentrantAsyncDrainPreservesDetachedBatch(t *testing.T) {
 	runtime := New()
 	var order []string
