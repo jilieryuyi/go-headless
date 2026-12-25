@@ -7616,7 +7616,7 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 	var secondRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/second" && secondRequests.Add(1) > 1 {
+		if r.URL.Path == "/second" && secondRequests.Add(1) == 2 {
 			http.Error(w, "history target unavailable", http.StatusInternalServerError)
 			return
 		}
@@ -7678,10 +7678,19 @@ func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 		t.Fatalf("Back(fourth -> third) after end check: %v", err)
 	}
 	if err := page.Back(context.Background()); err != nil {
-		t.Fatalf("Back(third -> first): %v", err)
+		t.Fatalf("Back(fourth -> third): %v", err)
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(third -> second): %v", err)
+	}
+	if page.historyIndex != 1 || page.URL() != server.URL+"/second" {
+		t.Fatalf("history after Back to second = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
+	if err := page.Back(context.Background()); err != nil {
+		t.Fatalf("Back(second -> first): %v", err)
 	}
 	if page.historyIndex != 0 || page.URL() != server.URL+"/first" {
-		t.Fatalf("history after second Back = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+		t.Fatalf("history after Back to first = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
 	}
 	if err := page.Back(context.Background()); err == nil {
 		t.Fatal("Back at the beginning of history succeeded")
