@@ -20948,7 +20948,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Rebuild and commit all three nested descendant documents under the newly attached ancestor generation.
 - [x] Assert each new Go WindowProxy is live and distinct from every retired proxy at the corresponding prior depths.
 - [x] Assert the retained outer JavaScript WindowProxy closes and a fresh outer proxy is created after reinsertion; assert all three descendant Go WindowProxy generations are fresh, live, and distinct from every retired proxy. Nested `contentDocument.getElementById` results are intentionally read-only element snapshots, not live iframe wrappers.
-- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against the exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes against the corrected Stage 3321 commit. Ignore CI.
+- [ ] Run `TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations` repeatedly (`-count=20`) when a local checkout is available.
 
 **Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commits `7dde1e5`, `4f6a248`, `12b03ed`, and `3f78b90` cover a complete three-level descendant subtree recreated by reinserting the retained original outer iframe owner. The user reports `go test ./... -json -timeout=300s` passes against the corrected regression. The test avoids relying on `contentDocument` availability: JavaScript checks the outer WindowProxy lifecycle, while Go checks all three descendant proxy generations. Focused `-count=20` repetition remains pending. No production code or new test file was added.
 
