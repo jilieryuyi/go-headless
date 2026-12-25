@@ -186,7 +186,7 @@ func (d *Document) elementForNode(node *xhtml.Node) *Element {
 		return nil
 	}
 	if node.Data != "iframe" {
-		return d.elementForNode(node)
+		return &Element{node: node, document: d}
 	}
 	d.elementMu.Lock()
 	defer d.elementMu.Unlock()
