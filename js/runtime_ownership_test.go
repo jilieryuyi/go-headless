@@ -1630,3 +1630,77 @@ func TestRuntimeJobQueueNotifierReplacementDuringDetachedDrainWithInflightCallba
 		t.Fatalf("replacement notifier calls = %d, want 1", got)
 	}
 }
+
+
+// TestRuntimeJobQueueNotifierRegistrationPanicAfterConcurrentDrainPreservesReplacement
+// verifies a registration callback captured for pending work may panic after the
+// owner drains that work, without disturbing a newer notifier registration.
+func TestRuntimeJobQueueNotifierRegistrationPanicAfterConcurrentDrainPreservesReplacement(t *testing.T) {
+	runtime := New()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	registrationDone := make(chan any, 1)
+	var oldCalls atomic.Int32
+	var newCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	go func() {
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			runtime.SetJobQueueNotifier(func() {
+				oldCalls.Add(1)
+				close(callbackStarted)
+				<-releaseCallback
+				panic("stale registration callback failed")
+			})
+		}()
+		registrationDone <- recovered
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		t.Fatal("registration notifier callback did not start")
+	}
+
+	// The pending work can be drained while the registration callback is
+	// still executing outside asyncJobsMu.
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 1 {
+		close(releaseCallback)
+		t.Fatalf("initial async jobs executed = %d, want 1", got)
+	}
+
+	runtime.SetJobQueueNotifier(func() { newCalls.Add(1) })
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 1 {
+		close(releaseCallback)
+		t.Fatalf("replacement notifier calls after enqueue = %d, want 1", got)
+	}
+
+	close(releaseCallback)
+	select {
+	case recovered := <-registrationDone:
+		if recovered != "stale registration callback failed" {
+			t.Fatalf("old registration callback panic = %v, want %q", recovered, "stale registration callback failed")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("registration callback did not return after release")
+	}
+
+	runtime.enqueueAsyncJob(func() { jobsRun.Add(1) })
+	if got := newCalls.Load(); got != 2 {
+		t.Fatalf("replacement notifier calls after stale panic = %d, want 2", got)
+	}
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 3 {
+		t.Fatalf("total executed async jobs = %d, want 3", got)
+	}
+	if got := oldCalls.Load(); got != 1 {
+		t.Fatalf("old registration notifier calls = %d, want 1", got)
+	}
+}
