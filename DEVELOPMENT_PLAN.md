@@ -8673,9 +8673,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review existing Page.Close parser-blocking script cancellation coverage and confirm the missing case is a nested descendant script fetch that has followed an HTTP redirect.
 - [x] Add `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest` beside the related Page.Close nested Frame cancellation tests in `page_test.go`; no new test file.
 - [x] Serve the grandchild's parser-blocking external script through an HTTP redirect to a blocked endpoint, close the owning Page, and assert the redirected request and navigation are canceled, the last committed Document/URL snapshot is preserved, the previous Runtime retires, and the descendant Frame detaches.
-- [x] User reports `go test ./... -json -timeout=300s` passes after this regression was added to `main`. Record as user-reported full-suite validation; the focused repeated stress run is still outstanding.
+- [x] User initially reported `go test ./... -json -timeout=300s` passing after this regression was added; a later local compile report exposed a duplicate `package` declaration in the file, so that earlier pass did not validate the malformed current tree.
+- [x] Remove the accidentally appended second copy of `page_test.go`, retaining the complete newer copy (including the redirected nested parser-blocking script regression) with exactly one package declaration.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after the duplicate-content correction; record only confirmed local results and ignore CI.
 
-**Progress:** 90%. The regression is committed and the user confirms the full suite passes; only repeated focused stress validation remains open.
+**Progress:** 90%. The duplicate package/file content is corrected and committed; compilation and full-suite validation after the correction remain pending.
 
 
 ## Stage 3067 — Repeat the nested Frame cancellation regressions under stress (2026-12-25)
@@ -8687,3 +8689,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After any code or test changes, run `go test ./... -json -timeout=300s` and record the local result. Ignore CI.
 
 **Progress:** 0%. This stage consolidates timing-sensitive validation across the nested Frame cancellation cases; no additional production change is planned unless stress execution exposes a defect.
+
+## Stage 3068 — Repair duplicated page_test.go package content (2026-12-25)
+
+- [x] Trace the reported compiler error at the second `package goheadless` declaration in `page_test.go` to an accidentally appended second full-file copy.
+- [x] Restore a single complete `page_test.go` by retaining the appended newer copy, which contains the original file content plus the newer regression tests, including `TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest`.
+- [x] Verify the corrected source text has exactly one top-level `package goheadless` declaration.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the repair; investigate any further compile or test failures before proceeding with Stage 3067 stress validation.
+
+**Progress:** 75%. The source-level duplication is fixed and committed; post-fix Go compilation and test execution are not yet verified.
