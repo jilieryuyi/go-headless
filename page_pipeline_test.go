@@ -11197,6 +11197,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
 		fetchRelease: make(chan struct{}),
+		fetchCompleted: make(chan string, 1),
 		bodies: map[string][]byte{
 			"/async.js": []byte(`globalThis.cancelledAsyncScriptRan = true`),
 		},
@@ -11219,13 +11220,26 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 					return errors.New("async fetch did not start")
 				}
 				close(fetcher.fetchRelease)
-				deadline := time.After(time.Second)
-				for len(session.owner.completions) == 0 {
-					select {
-					case <-deadline:
-						return errors.New("async host completion was not queued")
-					case <-time.After(time.Millisecond):
+				select {
+				case path := <-fetcher.fetchCompleted:
+					if path != "/async.js" {
+						return fmt.Errorf("completed async fetch path = %q, want /async.js", path)
 					}
+				case <-time.After(time.Second):
+					return errors.New("async fetch did not produce a completed response")
+				}
+				deadline := time.Now().Add(time.Second)
+				for {
+					fetcher.mu.Lock()
+					active := fetcher.active
+					fetcher.mu.Unlock()
+					if active == 0 {
+						break
+					}
+					if time.Now().After(deadline) {
+						return errors.New("async fetch worker did not finish after producing its response")
+					}
+					time.Sleep(time.Millisecond)
 				}
 				cancel()
 				return nil
