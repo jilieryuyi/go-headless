@@ -593,7 +593,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add direct condition and stylesheet/cascade integration regressions in the existing `css_test.go` module file.
 - [x] User reports the complete `go test ./... -json -timeout=300s` suite passing on the updated `main`.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** `css.go` now evaluates `selector()` using `parseCSSUnforgivingSelectorList`, avoiding a second selector grammar and ensuring every selector-list branch is valid. The query is case-insensitive, supports the existing boolean-condition grammar, and fails closed on empty or malformed input and trailing tokens. The existing `css_test.go` covers simple/compound/list/functional selectors, mixed-case function names, boolean composition, unsupported pseudo-classes, partial selector-list rejection, and actual conditional cascade behavior. No new test file was created.
 
@@ -640,7 +640,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover malformed trailing-comma selector lists, including their negated form.
 - [x] User reports the complete `go test ./... -json -timeout=300s` suite passing with the fail-closed selector refinement.
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Correctness note:** The previous selector leaf mapped every selector-list rejection to `parsed=true, supported=false`. That representation allowed unary negation to turn malformed or unsupported selector syntax into a true condition. The leaf now returns `parsed=false, supported=false` when the existing unforgiving parser rejects the list. The boolean parser consequently fails closed for that expression, including under `not`, `and`, `or`, and nested groups. Well-formed declaration leaves retain their existing supported/unsupported distinction.
 
