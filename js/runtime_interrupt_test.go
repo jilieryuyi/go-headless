@@ -1,6 +1,7 @@
 package headlessjs
 
 import (
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"testing"
