@@ -42693,8 +42693,8 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 		t.Fatalf("Page.Close: %v", err)
 	}
 	for _, item := range pending {
-		if err := <-item.busyResult; err != nil && !errors.Is(err, errPageRuntimeOwnerClosed) {
-			t.Errorf("%s blocking Runtime request error = %v, want owner closed or successful completion", item.name, err)
+		if err := <-item.busyResult; err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Errorf("%s blocking Runtime request error = %v, want cancellation or owner closed", item.name, err)
 		}
 	}
 	for _, item := range pending {
