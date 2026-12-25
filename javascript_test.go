@@ -4391,3 +4391,34 @@ func TestPageRuntimeOwnerWakesForJavaScriptTimerDeadline(t *testing.T) {
 		t.Fatal("Runtime owner did not wake for the timer deadline")
 	}
 }
+
+// Stage 3588: queueMicrotask callback exceptions are reported as ordinary
+// script errors, do not become Promise rejections, and do not abort later jobs.
+func TestQueueMicrotaskExceptionDoesNotStopFollowingJobs(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		queueMicrotask(() => { throw new Error("microtask boom") });
+		queueMicrotask(() => { globalThis.followingMicrotaskRan = true });
+	`); err != nil {
+		t.Fatalf("schedule microtasks: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	if got := runtime.Get("followingMicrotaskRan").ToBoolean(); !got {
+		t.Fatal("a throwing queueMicrotask callback prevented the next microtask from running")
+	}
+	if len(loop.reportedErrors) != 1 {
+		t.Fatalf("reported microtask errors = %d, want 1", len(loop.reportedErrors))
+	}
+	if !strings.Contains(loop.reportedErrors[0].Error(), "microtask boom") {
+		t.Fatalf("reported microtask error = %q, want original exception", loop.reportedErrors[0])
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.unhandledPromiseRejections) != 0 {
+		t.Fatal("queueMicrotask exception was incorrectly classified as a Promise rejection")
+	}
+}
