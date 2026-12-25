@@ -19062,6 +19062,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression proving a synthetic RSA public key and its modulus do not alias the source.
 - [ ] Run focused certificate tests and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
-**Progress:** The audit found that the synthetic fallback copied the certificate struct but retained `PublicKey` as an interface alias. Supported PKIX keys are now detached through `x509.MarshalPKIXPublicKey` / `x509.ParsePKIXPublicKey`; a regression covers RSA modulus mutation. Changes are committed in `page.go` and `page_pipeline_test.go` (commits `d40b4ba`, `dc064a0`, plus import formatting). Local verification pending. CI is ignored.
+**Progress:** The audit found that the synthetic fallback copied the certificate struct but retained `PublicKey` as an interface alias. Supported PKIX keys are now detached through `x509.MarshalPKIXPublicKey` / `x509.ParsePKIXPublicKey`; a regression covers RSA modulus mutation. Changes are committed in `page.go` and `page_pipeline_test.go` (commits `d40b4ba`, `dc064a0`, `1d495da`). Local verification pending. CI is ignored.
 
 **Acceptance:** Standard x509-supported public keys in synthetic certificate snapshots are detached from source key objects and mutable key material.
