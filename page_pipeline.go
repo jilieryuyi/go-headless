@@ -334,7 +334,9 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 		response := *source.Response
 		response.Header = cloneHTTPHeader(source.Response.Header)
 		response.Trailer = cloneHTTPHeader(source.Response.Trailer)
-		response.TransferEncoding = append([]string(nil), source.Response.TransferEncoding...)
+		if source.Response.TransferEncoding != nil {
+			response.TransferEncoding = append(make([]string, 0, len(source.Response.TransferEncoding)), source.Response.TransferEncoding...)
+		}
 		response.Request = cloneRequestSnapshot(source.Response.Request)
 		response.Body = io.NopCloser(bytes.NewReader(cloned.Body))
 		if source.Response.TLS != nil {
