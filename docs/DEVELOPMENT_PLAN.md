@@ -495,22 +495,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Confirmed Source Map v3 generated columns and original source columns are zero-based in the pinned consumer implementation.
 - [x] Updated File.Position to pass `col-1` into `Consumer.Source` and convert a mapped original column back with `mappedColumn+1`, preserving the public 1-based Position contract.
-- [x] Added table-driven regressions in the existing `js/file/file_test.go` for BMP and supplementary-plane generated characters. Each fixture places a mapping immediately after the queried generated column so an off-by-one lookup selects a different original column.
-- [ ] Run the focused source-map regression and full Go test suite on this exact main head.
+- [x] Added table-driven regressions in the existing `js/file/file_test.go` for ASCII, BMP, and supplementary-plane generated characters.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the Stage 3608 changes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Validation boundary:** The user's full-suite pass was reported before these Stage 3608 changes and does not validate them. The GitHub editing environment cannot execute Go tests or gofmt. Do not treat source inspection as a test pass.
+**Validation boundary:** Completion is based on the user's full-suite report after the source-map column conversion and its regression tests were added. No CI information was consulted.
 
 
 ## Stage 3609 — Verify source-map line and original-position translation
 
-- [ ] Add a regression for a generated second-line position mapping to a different original source line and nonzero original column.
-- [ ] Cover line transition and UTF-16 generated-column lookup together, ensuring generated line numbers remain one-based at the consumer boundary.
+- [x] Add a regression for a generated second-line position mapping to a different original source line and nonzero original column.
+- [x] Cover a supplementary-plane character on the generated second line, checking UTF-16 generated-column lookup together with one-based generated line numbering.
 - [ ] Run focused source-map tests and the full Go suite after the new regression.
-
-- [x] Add a focused second-line mapping regression with a nonzero original source column (`mappings: AAAA;AAACK`).
 
 **Status:** REGRESSION ADDED — VALIDATION PENDING
 
-**Scope:** Stage 3608 validated generated-column and original-column base conversion. This stage verifies the independent generated-line/original-line contract, including a nonzero original column, without changing production behavior unless a regression demonstrates a defect.
+**Scope:** Stage 3608 validated generated-column and original-column base conversion. This stage now exercises a generated second-line position after an emoji, mapping to original line 2, column 6, using Source Map v3's zero-based mapping coordinates. No production behavior was changed in Stage 3609.
