@@ -2,9 +2,9 @@ package goheadless
 
 import (
 	"bytes"
+	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -18,8 +18,8 @@ import (
 	"net/http/httptest"
 	"net/textproto"
 	"net/url"
-	"runtime"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
