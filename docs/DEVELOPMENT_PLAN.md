@@ -683,12 +683,34 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add subtree-scoped cleanup for parsed rules, fetched external stylesheet source, and stylesheet base URLs.
 - [x] Invoke cleanup before `RemoveChild`, `Remove`, and replacement remove an old subtree from its document.
 - [x] Add a regression proving detached nested `style` and `link` nodes no longer retain stylesheet resource entries.
-- [ ] Run the focused detached-subtree regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3615 implementation and detachment regression.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** `Document.invalidateStylesheetResourcesInSubtree` walks only the subtree being detached, gathers `style` and `link` elements, and removes their parsed rules, external source text, and base URL entries under `resourceMu`. `RemoveChild`, `Remove`, and `ReplaceChild` call it before detaching the removed subtree. This complements Stage 3614's in-place mutation invalidation and prevents detached stylesheet nodes from retaining resource-cache entries. Moving a node for insertion does not discard its cache because the stylesheet content and owner node remain unchanged.
 
 **Commits:** `cdb6706` (detached stylesheet cache cleanup), `689c188` (detachment regression).
 
-**Validation boundary:** The Stage 3614 changes are covered by the user's latest full-suite pass. Stage 3615 was committed afterward and still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing on the Stage 3615 implementation and detachment regression. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
+
+
+## Stage 3615 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing subtree-scoped stylesheet cache cleanup and its removal regression.
+- Stage 3615 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- This test result predates the Stage 3616 subtree-replacement cleanup changes and does not validate those later changes.
+
+## Stage 3616 — Release descendant stylesheet caches on content replacement
+
+- [x] Clear stylesheet resource entries for descendant stylesheet nodes before `SetTextContent` removes existing child subtrees.
+- [x] Clear stylesheet resource entries for descendant stylesheet nodes before `SetInnerHTML` replaces existing child subtrees.
+- [x] Add regression coverage for both content-replacement APIs, including parsed inline rules and external source/base URL entries.
+- [ ] Run the focused subtree-replacement regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Implementation:** `SetTextContent` and `SetInnerHTML` now invoke the existing subtree-scoped stylesheet resource cleanup for each old child subtree before removing it. The owning element itself is not preemptively cleared: normal mutation notification still handles a `style` or `link` element's own in-place mutation, while nested stylesheet descendants are released. Added `TestReplacingSubtreeReleasesDescendantStylesheetCaches` with separate `textContent` and `innerHTML` cases.
+
+**Commits:** `b76c6cc` (replacement cleanup), `bda6a76` (regressions).
+
+**Validation boundary:** Stage 3616 was committed after the user's Stage 3615 full-suite pass and still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
