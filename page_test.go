@@ -34920,3 +34920,67 @@ func TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcce
 		t.Fatalf("discarded completion count = %d, accepted completion count = %d", len(seen), len(accepted))
 	}
 }
+
+
+// TestPageRuntimeOwnerParentCancellationContainsWakePanic verifies a wake
+// handler panic after live parent cancellation is contained and does not
+// prevent the owner from running its cleanup handler.
+func TestPageRuntimeOwnerParentCancellationContainsWakePanic(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	wakeStarted := make(chan struct{})
+	releaseWake := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseWake) }) }
+	defer release()
+
+	var wakeCalls atomic.Int32
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		361,
+		nil,
+		func(*headlessjs.Runtime) {
+			wakeCalls.Add(1)
+			close(wakeStarted)
+			<-releaseWake
+			panic("parent-cancellation wake panic")
+		},
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-wakeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("wake handler did not start")
+	}
+
+	cancel()
+	select {
+	case <-ctx.Done():
+	case <-time.After(time.Second):
+		t.Fatal("parent context cancellation was not observable")
+	}
+	release()
+
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("wake handler panic stranded Runtime owner shutdown")
+	}
+
+	owner.close()
+	if got := wakeCalls.Load(); got != 1 {
+		t.Errorf("wake handler calls = %d, want exactly 1", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Errorf("cleanup handler calls after repeated close = %d, want exactly 1", got)
+	}
+}
