@@ -34277,6 +34277,75 @@ func closePageRuntimeOwnerFromLocationTestHelper(owner *pageRuntimeOwner) {
 	owner.close()
 }
 
+func closePageRuntimeOwnerWhileCleanupBlocked(owner *pageRuntimeOwner) {
+	owner.close()
+}
+
+func TestPageRuntimeOwnerCloseAttributionIsVisibleBeforeCleanupCompletes(t *testing.T) {
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseCleanup) }) }
+
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		353,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			close(cleanupStarted)
+			<-releaseCleanup
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer func() {
+		release()
+		owner.close()
+	}()
+
+	closeDone := make(chan struct{})
+	go func() {
+		closePageRuntimeOwnerWhileCleanupBlocked(owner)
+		close(closeDone)
+	}()
+
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter its blocked cleanup handler")
+	}
+	select {
+	case <-owner.done:
+		t.Fatal("Runtime owner completed before the cleanup handler was released")
+	default:
+	}
+
+	closeErr := owner.closedError()
+	if !errors.Is(closeErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("closed error = %v, want errors.Is(err, errPageRuntimeOwnerClosed)", closeErr)
+	}
+	message := closeErr.Error()
+	if !strings.Contains(message, "closePageRuntimeOwnerWhileCleanupBlocked") {
+		t.Fatalf("closed error = %q, want close caller attribution while cleanup is pending", message)
+	}
+	if !strings.Contains(message, "page_test.go:") {
+		t.Fatalf("closed error = %q, want source file and line while cleanup is pending", message)
+	}
+
+	release()
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("close caller did not return after cleanup was released")
+	}
+	owner.close()
+	if got := owner.closedError().Error(); got != message {
+		t.Fatalf("closed error after cleanup and repeated close = %q, want stable diagnostic %q", got, message)
+	}
+}
+
 func TestPageRuntimeOwnerCloseAttributionIncludesSourceLocation(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 352, nil)
 	if err != nil {

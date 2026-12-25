@@ -22806,10 +22806,26 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the winning diagnostic includes the corresponding helper function and a numeric `page_test.go:` source line.
 - [x] Assert the complete diagnostic remains unchanged after additional close calls.
 - [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
-- [ ] Run focused Runtime owner lifecycle tests and the full local Go suite after this assertion change.
+- [x] Run focused Runtime owner lifecycle tests and the full local Go suite.
+
+**Status:** COMPLETED
+
+**Progress:** 100%. The user confirms `go test ./... -json -timeout=300s` passes on the revision containing the concurrent source-location assertion. This reported full-suite pass covers the new numeric line validation, the two-caller race, repeated-close stability, and sentinel compatibility. This is user-reported local validation; no CI result is used.
+
+**Acceptance:** Under concurrent close calls, one complete caller identity (function plus file/line) wins atomically, remains stable after repeated close calls, and retains sentinel error compatibility.
+
+---
+
+## Stage 3471 — Publish close attribution before Runtime owner cleanup completes
+
+- [x] Add a focused regression in the existing `page_test.go` lifecycle group with a deliberately blocked cleanup handler.
+- [x] Wait until shutdown enters cleanup, then inspect `closedError()` before the owner finishes.
+- [x] Assert the first close helper's function and source location are already visible while cleanup remains blocked.
+- [x] Verify the closed sentinel remains discoverable and the diagnostic remains unchanged after cleanup and repeated close.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 85%. Extended the existing concurrent first-caller regression in `page_test.go` to require the winning diagnostic to contain a source file and numeric line, in addition to exactly one helper identity. The test also retains repeated-close stability and sentinel compatibility assertions. The user's previously reported full-suite pass predates this new assertion, so validation remains pending. No new test file was created and no CI result is used.
+**Progress:** 85%. Added a regression proving that first-close attribution is observable after the stop signal and while the owner is still executing its cleanup handler. The test also checks source location, `errors.Is` compatibility, cleanup completion, and diagnostic stability. The user-reported full-suite pass predates this new test, so validation is pending. The test remains in `page_test.go`; no CI result is used.
 
-**Acceptance:** Under concurrent close calls, one complete caller identity (function plus file/line) wins atomically, remains stable after repeated close calls, and retains sentinel error compatibility.
+**Acceptance:** Once explicit close begins, its caller identity is observable before cleanup finishes, remains immutable through completion and repeated closes, and preserves closed-sentinel compatibility.
