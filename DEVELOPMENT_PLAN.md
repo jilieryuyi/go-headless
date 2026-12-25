@@ -8420,7 +8420,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Inspect child-frame post-commit lifecycle sequencing: verify the committed Frame is still active before DOMContentLoaded, recheck after DOMContentLoaded, and suppress window load if the Frame was replaced, detached, or the Page closed.
 - [x] Add `TestChildFrameRemovalInterruptsDOMContentLoadedAndSkipsLoad` beside existing child lifecycle tests in `page_test.go`.
 - [x] Make the regression deterministic: block inside DOMContentLoaded, remove the iframe through the parent Document's structural mutation path, and verify the committed navigation returns successfully, the Frame detaches, and the load handler never runs.
-- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
-- [ ] Run the focused lifecycle-detachment regression repeatedly on the exact updated `main` SHA. Repeated stress validation has not been separately reported.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` SHA; the user's pass report preceded this regression commit and is retained as baseline confirmation only. Ignore all CI results.
+- [ ] Run the focused lifecycle-detachment regression repeatedly on the exact updated `main` SHA. Neither post-change full-suite nor repeated focused stress validation has been separately reported.
 
-**Progress:** 90%. The missing Frame-detachment lifecycle boundary now has a deterministic regression alongside the existing Page.Close and Runtime-replacement tests. The user confirms the full local Go suite passes; repeated focused stress validation remains open.
+**Progress:** 75%. The missing Frame-detachment lifecycle boundary now has a deterministic regression alongside the existing Page.Close and Runtime-replacement tests. The user's full-suite pass report predates this change, so post-change validation remains open.
