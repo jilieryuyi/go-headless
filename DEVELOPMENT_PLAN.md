@@ -22148,8 +22148,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where an async completion enqueues a Promise job and then panics while an async batch tail and an existing Promise job are pending.
 - [x] Verify the panic propagates without executing later async or Promise jobs in the failing drain.
 - [x] Verify the next owner-side drain executes the restored async tail before the pre-existing and reentrantly enqueued Promise jobs, exactly once.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `33dd2d9` adds `TestRuntimeAsyncCompletionPanicPreservesPromisePhaseOrdering`. It exercises the boundary between the separately retained async and Promise queues: the async completion enqueues a Promise reaction and panics; the following drain must finish the restored async batch before draining Promise reactions in FIFO order. The new regression still requires local validation.
+**Progress:** 100%. Commit `33dd2d9` adds `TestRuntimeAsyncCompletionPanicPreservesPromisePhaseOrdering`. The regression checks that an async completion panic preserves its detached async tail and the Promise queue, and that the next drain completes the async phase before Promise reactions. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** An async completion panic preserves queued work and the Runtime's async-before-Promise execution phases across subsequent owner-side drains.
+
+## Stage 3421 — Preserve async-before-Promise ordering when a Promise job panics
+
+- [ ] Add a regression where a Promise job enqueues async work and then panics while another Promise job remains in the detached batch.
+- [ ] Verify the Promise batch tail is restored and the async work remains queued after the panic.
+- [ ] Verify the next owner-side drain runs the async work before the restored Promise tail, with each job executing exactly once.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Existing tests cover Promise batch restoration after panic and async-before-Promise ordering independently. This stage combines them to verify phase ordering survives a panic originating in the Promise queue.
+
+**Acceptance:** A Promise job panic preserves its detached Promise tail and any async work it queued; the next drain executes async work before the remaining Promise reactions without loss or duplication.
