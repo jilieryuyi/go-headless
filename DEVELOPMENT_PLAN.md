@@ -8552,6 +8552,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review nested descendant replacement coverage: document fetch, image subresource, and stylesheet `@import` cancellation are covered, but parser-blocking external script fetch cancellation on ancestor replacement is not directly covered.
 - [x] Add `TestChildFrameReplacementCancelsNestedDescendantParserBlockingScriptRequest` beside the existing nested descendant replacement cancellation tests in `page_test.go`; no new test file.
 - [x] Assert ancestor replacement cancels the blocked script request and descendant navigation, preserves the last committed descendant Document/URL snapshot, retires its prior parser Runtime, and detaches the descendant Frame.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main` tree. Record only local test results; ignore CI.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree including this regression. Ignore all CI results.
+- [ ] Run the focused parser-blocking script cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 70%. The colocated regression is committed to `main` and covers script-fetch cancellation, descendant navigation termination, committed snapshot preservation, Runtime retirement, and Frame detachment. Focused and full local validation remain pending.
+**Progress:** 90%. The colocated regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
