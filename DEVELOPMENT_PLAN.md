@@ -23167,10 +23167,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Make the first queued completion's discard callback panic during shutdown drain.
 - [x] Verify a subsequent queued completion is still discarded before concurrent Close callers return.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [x] Run `go test ./... -json -timeout=300s` against the latest test commit; the user confirms all packages pass.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` to verify that a queued discard callback panic during explicit Close does not prevent the next queued completion from being discarded. Both concurrent Close callers remain required to wait for the complete drain. Test change committed to `main` as `0b8f59a`. The latest change has not yet been run locally; no CI result is used.
+**Progress:** 90%. Extended `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` to verify that a queued discard callback panic during explicit Close does not prevent the next queued completion from being discarded. Both concurrent Close callers remain required to wait for the complete drain. Test change committed to `main` as `0b8f59a`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
 
 **Acceptance:** In-flight and queued discard callback panics are contained during explicit Close; every queued completion is discarded once; concurrent Close callers return only after the full drain; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
