@@ -7546,3 +7546,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 50%. The cancellation/rollback regression is committed; focused and full-suite validation remain outstanding.
 
 **Test commit:** `2e2f3dbedc60f7b65403cf57ea7d8ac9fc3ee613`.
+
+## Stage 2962 — Retire a descendant commit that races an ancestor candidate fetch (2026-12-25)
+
+- [x] Add `TestAncestorCommitRetiresDescendantCommittedDuringCandidateFetch` in `page_test.go`, coordinating both HTTP responses so the descendant commits first while the ancestor candidate remains in flight.
+- [x] Assert the subsequent ancestor commit retires the descendant Runtime, detaches the old Frame handle, preserves its final committed Document/URL snapshot, and installs a fresh replacement child Frame.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Progress:** 50%. The deterministic commit-order regression is committed; focused and full-suite validation remain outstanding.
+
+**Test commit:** `431e05215fabc34ae0ffc5ce508ba48a45c10aaf`.
