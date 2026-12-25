@@ -43,14 +43,14 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 | P1-01 | Central bounded resource loader for navigation and currently supported resource types | COMPLETED | Existing resource loader and navigation pipeline integration tests. |
 | P1-02 | Child-frame request observer and resource/error snapshots | COMPLETED | Child resource responses and errors are exposed through the existing frame/page contracts. |
 | P1-03 | Resource cache, priority scheduling, font/media/module graph loading | TODO | Only implement after a concrete end-to-end consumer and resource-budget contract are selected. |
-| P1-04 | Reload/stop/history and richer navigation lifecycle | IN_PROGRESS | Relative references resolve against the committed URL; the Fragment fast path is limited to fragment inputs and history traversal. The Eval/navigation overlap regression reserves a second scheduler P and allows a longer handler wait while JavaScript deliberately runs a non-yielding loop. The reported stack had reached HTTPResourceLoader.Fetch/Client.Do rather than waiting on jsMu. Revalidate repeatedly and under the full suite before closing. |
+| P1-04 | Reload/stop/history and richer navigation lifecycle | COMPLETED | Relative navigation, same-document Fragment commits/traversal, forward-branch truncation and bounded history are implemented. Ordinary document navigation does not wait behind the Fragment preflight while Eval owns the Runtime. The user reports the full `go test ./... -json -timeout=300s` suite passing after the overlap and history regressions. |
 
 ### P2 — DOM and browser host environment
 
 | ID | Task | Status | Acceptance / evidence |
 |---|---|---|---|
-| P2-01 | Engine-owned Node contract and coherent DOM mutation semantics | IN_PROGRESS | `SetInnerHTML` always installs freshly parsed nodes while suppressing notifications for equivalent content. The no-op check now also recognizes the original markup string, avoiding false-positive notifications from parser/serializer normalization. Verify both no-op and changed-content tests. |
-| P2-02 | DOM event propagation and form-control behavior | TODO | Capture/target/bubble ordering, cancellation and supported form-control interaction tested end to end. |
+| P2-01 | Engine-owned Node contract and coherent DOM mutation semantics | COMPLETED | `SetInnerHTML` replaces parsed child nodes while suppressing render-change notifications for equivalent serialized or identical input markup. No-op and changed-content regressions are covered; the user reports the full `go test ./... -json -timeout=300s` suite passing. |
+| P2-02 | DOM event propagation and form-control behavior | IN_PROGRESS | The JavaScript host bridge provides EventTarget listener registration, capture/target/bubble dispatch, cancellation, listener options and AbortSignal integration. Added an end-to-end regression for capture/target/bubble order and stopPropagation across Window/Document/Element. Local verification of this latest test is pending. |
 | P2-03 | Broader Web IDL conversions and host exception behavior | TODO | Shared conversion/error rules exercised across Window/Document/Element bindings. |
 
 ### P3 — JavaScript scheduling and realms
@@ -85,4 +85,4 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 
 ## Immediate next action
 
-P1-04 remains open: ordinary navigation bypasses the Fragment preflight and reaches HTTP fetch while Eval owns the Runtime. The overlap regression now ensures scheduler capacity for the HTTP server and uses a longer handler wait; verify it repeatedly and under the full suite. P2-01 remains open: equivalent innerHTML assignment replaces nodes but suppresses notifications for equivalent content, including exact input markup; re-run no-op and changed-content DOM tests. The latest user report has two failures; changes made after that report are not yet verified.
+P2-02 is the active vertical slice. The EventTarget bridge supports listener registration and propagation, but the integration contract needs explicit coverage for capture/target/bubble ordering and propagation cancellation. `TestPageDOMEventPropagationCaptureTargetBubbleOrder` covers the complete path and verifies that stopPropagation at an ancestor capture listener prevents reaching the target. Run this test and the full suite before expanding event semantics or marking P2-02 complete.
