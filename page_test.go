@@ -39890,3 +39890,62 @@ func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T
 		t.Fatalf("document request count after fragment branch replacement = %d, want 1", got)
 	}
 }
+
+func TestPageFragmentNavigationSupersedesPendingDocumentCandidate(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>active</title></head><body>active</body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/active"); err != nil {
+		t.Fatalf("Navigate(active): %v", err)
+	}
+	stableDocument := page.Document()
+	delegate := page.pipeline.fetcher
+	blocked := make(chan struct{})
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil && request.URL.Path == "/blocked" {
+			close(blocked)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- page.Navigate(context.Background(), server.URL+"/blocked")
+	}()
+	select {
+	case <-blocked:
+	case <-time.After(5 * time.Second):
+		t.Fatal("replacement document candidate did not reach the blocked fetch")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/active#fragment"); err != nil {
+		t.Fatalf("Navigate(fragment) while document candidate is blocked: %v", err)
+	}
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("superseded document candidate succeeded after fragment navigation")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("fragment navigation did not cancel the pending document candidate")
+	}
+	if page.Document() != stableDocument {
+		t.Fatal("fragment navigation replaced the previously committed Document")
+	}
+	if got, want := page.URL(), server.URL+"/active#fragment"; got != want {
+		t.Fatalf("URL after fragment navigation = %q, want %q", got, want)
+	}
+}
