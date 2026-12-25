@@ -1507,12 +1507,10 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: child frame script scheduler returned before committing its candidate")
 	}
 	// Async resources may have completed after the commit callback. Publish the
-	// final resource snapshot only if this candidate still owns the Frame.
-	page.frameMu.Lock()
-	if f.document == doc && f.parserSession == parserSession {
-		f.resources = cloneResourceResponses(childResources)
-	}
-	page.frameMu.Unlock()
+	// final resource snapshot only while this candidate still owns an attached
+	// Frame; checking under the same locks as detachment prevents late work from
+	// mutating a retained snapshot after its browsing context has been retired.
+	page.publishFrameResourcesIfActive(f, doc, parserSession, childResources)
 
 	lifecycleContext, cancelLifecycle := context.WithTimeout(context.Background(), scriptExecutionLimit)
 	defer cancelLifecycle()
@@ -1528,6 +1526,29 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: dispatch child frame window load: %w", err)
 	}
 	return nil
+}
+
+// publishFrameResourcesIfActive publishes post-commit resource completions only
+// while the owning Frame is still attached and retains this navigation's
+// committed Document and parser session. The Page/frame-tree locks make the
+// ownership check and snapshot update one atomic lifecycle transition.
+func (p *Page) publishFrameResourcesIfActive(frame *Frame, document *Document, session *parserScriptExecutionSession, resources []*ResourceResponse) bool {
+	if p == nil || frame == nil || document == nil || session == nil {
+		return false
+	}
+	unlock, open := p.lockOpenFrameTree()
+	if !open {
+		return false
+	}
+	defer unlock()
+	if !p.containsFrameLocked(p.mainFrame, frame) ||
+		!p.frameOwnerChainActiveLocked(frame) ||
+		frame.document != document ||
+		frame.parserSession != session {
+		return false
+	}
+	frame.resources = cloneResourceResponses(resources)
+	return true
 }
 
 // executeChildFrameParserScripts runs classic scripts against a candidate child
