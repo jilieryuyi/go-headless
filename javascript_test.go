@@ -4222,3 +4222,81 @@ func TestBrowserEventLoopCoalescesBurstRuntimeNotifications(t *testing.T) {
 		loop.close()
 	}
 }
+
+
+// Timer scheduler tests use an injected clock so deadline ordering and
+// cancellation never depend on wall-clock sleeps.
+func TestBrowserTimerSchedulerOrdersDeadlinesAndClampsNegativeDelay(t *testing.T) {
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	scheduler := newBrowserTimerScheduler(func() time.Time { return now })
+	callback := func(context.Context) error { return nil }
+
+	first, err := scheduler.schedule(5*time.Millisecond, 0, callback)
+	if err != nil { t.Fatalf("schedule first timer: %v", err) }
+	second, err := scheduler.schedule(5*time.Millisecond, 0, callback)
+	if err != nil { t.Fatalf("schedule second timer: %v", err) }
+	immediate, err := scheduler.schedule(-time.Second, 0, callback)
+	if err != nil { t.Fatalf("schedule immediate timer: %v", err) }
+
+	if got, ok := scheduler.nextDeadline(); !ok || !got.Equal(now) {
+		t.Fatalf("next deadline = (%v, %v), want (%v, true)", got, ok, now)
+	}
+	timer, ok := scheduler.takeDue(now)
+	if !ok || timer.id != immediate {
+		t.Fatalf("first due timer = (%+v, %v), want immediate timer %d", timer, ok, immediate)
+	}
+	if _, ok := scheduler.takeDue(now); ok {
+		t.Fatal("future timers fired before their deadlines")
+	}
+
+	now = now.Add(5 * time.Millisecond)
+	for _, wantID := range []uint64{first, second} {
+		timer, ok = scheduler.takeDue(now)
+		if !ok || timer.id != wantID {
+			t.Fatalf("due timer = (%+v, %v), want timer %d", timer, ok, wantID)
+		}
+	}
+	if _, ok := scheduler.nextDeadline(); ok {
+		t.Fatal("one-shot timers remained scheduled after firing")
+	}
+}
+
+func TestBrowserTimerSchedulerClearAndIntervalReschedule(t *testing.T) {
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	scheduler := newBrowserTimerScheduler(func() time.Time { return now })
+	callback := func(context.Context) error { return nil }
+
+	canceled, err := scheduler.schedule(time.Second, 0, callback)
+	if err != nil { t.Fatalf("schedule canceled timer: %v", err) }
+	if !scheduler.clear(canceled) || scheduler.clear(canceled) {
+		t.Fatal("clear did not remove exactly one pending timer")
+	}
+
+	interval, err := scheduler.schedule(10*time.Millisecond, 10*time.Millisecond, callback)
+	if err != nil { t.Fatalf("schedule interval: %v", err) }
+	now = now.Add(time.Hour)
+	timer, ok := scheduler.takeDue(now)
+	if !ok || timer.id != interval || timer.interval != 10*time.Millisecond {
+		t.Fatalf("due interval = (%+v, %v), want interval timer %d", timer, ok, interval)
+	}
+	wantNext := now.Add(10 * time.Millisecond)
+	if got, ok := scheduler.nextDeadline(); !ok || !got.Equal(wantNext) {
+		t.Fatalf("interval next deadline = (%v, %v), want (%v, true)", got, ok, wantNext)
+	}
+	if !scheduler.clear(interval) {
+		t.Fatal("clear did not cancel rescheduled interval")
+	}
+	if _, ok := scheduler.nextDeadline(); ok {
+		t.Fatal("cleared interval remained scheduled")
+	}
+}
+
+func TestBrowserTimerSchedulerRejectsNilCallback(t *testing.T) {
+	scheduler := newBrowserTimerScheduler(nil)
+	if _, err := scheduler.schedule(time.Second, 0, nil); err == nil {
+		t.Fatal("schedule accepted a nil callback")
+	}
+	if _, err := (*browserTimerScheduler)(nil).schedule(time.Second, 0, func(context.Context) error { return nil }); err == nil {
+		t.Fatal("nil scheduler accepted a timer")
+	}
+}
