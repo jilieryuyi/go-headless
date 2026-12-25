@@ -136,6 +136,9 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 		@supports not (unknown-property: value) {
 			#target { --supports-not: yes; }
 		}
+		@supports not () {
+			#target { --supports-not-malformed: yes; }
+		}
 		@supports (unknown-property: value) {
 			#target { --supports-unknown: yes; }
 		}
@@ -162,7 +165,7 @@ func TestCSSSupportsRuleBlocksFilterDeclarationConditions(t *testing.T) {
 			t.Errorf("%s = %q, want yes", property, got)
 		}
 	}
-	for _, property := range []string{"--supports-unknown", "--supports-invalid-value", "--supports-unsupported-boolean"} {
+	for _, property := range []string{"--supports-unknown", "--supports-invalid-value", "--supports-unsupported-boolean", "--supports-not-malformed"} {
 		if _, ok := style[property]; ok {
 			t.Errorf("unsupported @supports condition unexpectedly applied %s", property)
 		}
