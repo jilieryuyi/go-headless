@@ -21999,10 +21999,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestRuntimeAsyncJobsConcurrentDrainAndEnqueue` to `js/runtime_ownership_test.go`.
 - [x] Run the owner-side `RunJobs()` drain loop while eight host goroutines enqueue 4,000 async completions.
 - [x] Bound the drain operation with a five-second timeout.
-- [x] Verify all 4,000 completions execute exactly once after producers finish.
-- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+- [x] Verify all 4,000 completions execute exactly once.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the updated `main` revision.
 
-**Progress:** 75%. Commits `734da4d` and `4a23d8f` add the concurrent drain/enqueue regression and keep its producer-completion waiter singular rather than spawning waiters on each drain iteration. Local verification is pending.
+**Progress:** 100%. Commits `734da4d` and `4a23d8f` add the concurrent drain/enqueue regression and keep its producer-completion waiter singular rather than spawning waiters on each drain iteration. The user confirms that the full local Go test suite passes on the updated `main` revision. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** Concurrent async enqueue and owner-side draining complete without deadlock or lost/duplicated jobs. Focused and full local Go test suites pass.
+**Acceptance:** Concurrent async enqueue and owner-side draining complete without deadlock or lost/duplicated jobs. The user-reported full local Go test suite passes.
 
+## Stage 3408 — Verify async notifier callback reentrancy when enqueueing follow-up work
+
+- [ ] Add a focused regression beside the existing Runtime notifier lifecycle tests in `js/runtime_ownership_test.go`.
+- [ ] Queue an initial async completion and register a notifier whose one-shot callback detaches itself and enqueues a follow-up completion.
+- [ ] Verify notifier registration returns without deadlock, both completions remain queued until the owner drains them, and each executes exactly once.
+- [ ] Verify the detached notifier is not called again for subsequent enqueues.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
+
+**Progress:** 0%. This follow-up targets the interaction between the already-covered reentrant notifier self-detachment path and async enqueue, ensuring host wake callbacks can safely schedule additional work without running completions inline or losing queued jobs.
+
+**Acceptance:** A notifier callback can detach itself and enqueue follow-up work without deadlock or recursive notification; owner-side draining executes both jobs exactly once, and later enqueues do not call the detached notifier.
