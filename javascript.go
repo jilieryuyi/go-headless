@@ -3175,6 +3175,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 			"error": get("error", headlessjs.Null()),
 		}
 		for name, value := range values {
+			value := value
 			if err := event.DefineAccessorProperty(name, rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return value }), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 		}
 		return event
