@@ -39190,3 +39190,86 @@ func TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot(t *testin
 		}
 	}
 }
+
+
+func TestPageCloseCancelsReloadAndPreservesCommittedSnapshot(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second", "/third"} {
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s): %v", path, err)
+		}
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableBody := stableDocument.QuerySelector("body").TextContent()
+	historyBefore := append([]sessionHistoryEntry(nil), page.history...)
+	indexBefore := page.historyIndex
+	if indexBefore != 2 || len(historyBefore) != 3 {
+		t.Fatalf("history before Reload = %#v index %d, want three entries at 2", historyBefore, indexBefore)
+	}
+
+	delegate := page.pipeline.fetcher
+	reloadStarted := make(chan struct{})
+	var blockReload atomic.Bool
+	blockReload.Store(true)
+	page.pipeline.fetcher = resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindDocument && request.URL != nil &&
+			request.URL.Path == "/third" && blockReload.CompareAndSwap(true, false) {
+			close(reloadStarted)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return delegate.Fetch(ctx, request, maxBytes, budget)
+	})
+
+	reloadResult := make(chan error, 1)
+	go func() { reloadResult <- page.Reload(context.Background()) }()
+	select {
+	case <-reloadStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Reload did not reach the blocked document fetch")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close during Reload: %v", err)
+	}
+	select {
+	case err := <-reloadResult:
+		if err == nil {
+			t.Fatal("Reload succeeded after Page.Close")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Reload did not return after Page.Close")
+	}
+
+	if got := page.Document(); got != stableDocument {
+		t.Fatal("Page.Close allowed the in-flight Reload to replace the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("URL after Close = %q, want %q", got, stableURL)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != stableBody {
+		t.Fatalf("Document body after Close = %q, want %q", got, stableBody)
+	}
+	if page.historyIndex != indexBefore || len(page.history) != len(historyBefore) {
+		t.Fatalf("history after Close = %#v index %d, want unchanged %#v index %d", page.history, page.historyIndex, historyBefore, indexBefore)
+	}
+	for i := range historyBefore {
+		if page.history[i] != historyBefore[i] {
+			t.Fatalf("history[%d] after Close = %#v, want %#v", i, page.history[i], historyBefore[i])
+		}
+	}
+}
