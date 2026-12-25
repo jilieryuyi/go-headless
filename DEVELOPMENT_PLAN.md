@@ -20895,8 +20895,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert removal closes the retained Go WindowProxy and makes `Frame.WindowProxy()` return nil for the detached Frame.
 - [x] Assert reinsertion creates a new Frame generation and a fresh live Go WindowProxy while preserving the canonical owner Element wrapper.
 - [x] Repeat the Go WindowProxy generation and retirement assertions for three subsequent remove/reinsert cycles.
-- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `69c2437`. Ignore CI.
+- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) when a local checkout is available.
 
-**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `69c2437` strengthens the existing iframe removal/reinsertion regression with Go WindowProxy lifecycle checks. No production code or new test file was added.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `69c2437` strengthens the existing iframe removal/reinsertion regression with Go WindowProxy lifecycle checks. The user reports the full suite passes; focused repetition remains pending. No production code or new test file was added.
 
 **Acceptance:** Every attached iframe generation owns a distinct live Go WindowProxy; removal closes that proxy and prevents the detached Frame handle from exposing or recreating a live proxy.
+
+## Stage 3318 — Enforce WindowProxy uniqueness across all retired iframe generations
+
+- [x] Retain every historical Go WindowProxy during repeated iframe remove/reinsert cycles so allocator reuse cannot create a false distinction.
+- [x] Compare each new generation's live WindowProxy against every prior generation, not only the immediately preceding one.
+- [x] Keep the existing checks that each retired proxy is closed and each detached Frame returns no live proxy.
+- [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+
+**Task state:** TEST EXTENSION COMMITTED; VALIDATION PENDING. Commit `6898760` adds cross-generation WindowProxy uniqueness assertions to the existing lifecycle regression. No production code or new test file was added.
+
+**Acceptance:** No newly attached iframe generation can reuse any WindowProxy retained from an earlier, retired generation.
