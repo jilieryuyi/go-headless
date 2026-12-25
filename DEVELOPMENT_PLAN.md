@@ -20305,7 +20305,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify reinsertion creates an independent Frame and later navigation of that replacement does not alter the retired Frame's resource snapshot.
 - [ ] Run the focused detach regression and `go test ./... -json -timeout=300s` after these assertions; run `go test -race` where practical and record only actual results. Ignore CI.
 
-**Status:** IN_PROGRESS. Test coverage is committed in `d6bce28`. The user-reported passing full suite applies to Stage 3272's strengthened regression and predates this Stage 3273 extension. No test result for the new assertions has been supplied; race-detector status is also unreported.
+**Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing in full after this regression and the related Stage 3274–3275 corrections were present on `main`. This validates the detach/reinsert snapshot assertions and the full resource-snapshot regression set. No `go test -race` result was supplied; race-detector validation remains deferred.
 
 **Acceptance:** A child Frame's last committed ResourceResponse collection remains stable and caller-held snapshots remain intact when an in-flight navigation is canceled by detachment, including after the iframe is reinserted and its replacement Frame navigates.
 
@@ -20318,7 +20318,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep all regression coverage in the existing page_test.go; no production synchronization changes or new test files are justified by this fixture defect.
 - [ ] Run the focused TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits test and go test ./... -json -timeout=300s locally against this exact commit. Do not use CI results.
 
-**Status:** PARTIALLY ADDRESSED. The setup fixture now establishes a non-empty baseline before launching readers, but the subsequent user-reported failure shows that this alone does not justify requiring every snapshot observed during concurrent commits to be non-empty. That assertion is corrected separately in Stage 3275. The initial-baseline fixture improvement remains useful; local verification is still required.
+**Status:** COMPLETED (100%). The initial `/parent` fixture now establishes and explicitly verifies a committed missing-image error before concurrent readers start. The user subsequently reported the full local Go test suite passing with the Stage 3275 assertion correction present. The initial-baseline fixture improvement is retained as a deterministic test precondition.
 
 **Commit:** d63ebb2 (non-empty committed Page baseline for concurrent resource-error readers).
 
@@ -20334,6 +20334,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Keep the regression in page_test.go; no production locking change is indicated by this failure.
 - [ ] Run the focused stress test and full local Go test suite against this commit; run race detection when practical. Ignore CI.
 
-**Status:** IN_PROGRESS. Test contract corrected and committed in 4151005. The earlier Stage 3274 setup-baseline improvement is retained, but its assertion alone was insufficient to make an always-non-empty invariant valid across all observations. No local test result has yet been supplied.
+**Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passing in full against the updated `main` checkout. The test now permits legitimate empty error snapshots during concurrent commits, checks non-nil entries when present, verifies caller-owned slice isolation, and separately validates the final committed missing-image state. No `go test -race` result was supplied.
 
 **Acceptance:** Concurrent Page and child Frame readers validate detached slice storage and non-nil entries without rejecting a legitimately empty committed error collection; each completed stress phase separately confirms its final missing-image fixture published a non-empty error snapshot.
+
+
+## Stage 3276 — Correct Page resource snapshot API documentation
+
+- [x] Review exported Page and Frame resource snapshot accessors after the concurrency regression was stabilized.
+- [x] Correct the misplaced `ResourceErrors` GoDoc sentence that appeared immediately above `Page.Resources`, so `go doc Page.Resources` describes the actual resource-slice contract.
+- [x] Preserve the existing documented ownership rule: the slice storage is copied while `ResourceResponse` pointers and referenced data remain shared and read-only.
+- [x] Keep the correction in `page.go`; no new documentation file or test file is warranted.
+- [x] Commit the documentation-only correction as `41a7471`.
+
+**Status:** COMPLETED (100%). This is a documentation-only correction; the latest user-reported full-suite pass validates the preceding code and regression changes. No behavior changed in this stage.
+
+**Acceptance:** The exported `Page.Resources` documentation accurately describes the method and does not carry a stale ResourceErrors heading.
