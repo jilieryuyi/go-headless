@@ -427,6 +427,45 @@ func TestRuntimeRepeatedInterruptCyclesUseCurrentReason(t *testing.T) {
 	}
 }
 
+
+func TestRuntimeInterruptSkipsFinallyAndRemainsReusable(t *testing.T) {
+	runtime := New()
+	const reason = "interrupt skips finally"
+	if err := runtime.Set("requestFinallyInterrupt", func() {
+		runtime.Interrupt(reason)
+	}); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	}
+	if err := runtime.Set("finallyWasExecuted", false); err != nil {
+		t.Fatalf("initialize finally sentinel: %v", err)
+	}
+
+	_, err := runtime.RunString(`try {
+		requestFinallyInterrupt();
+		for (;;) {}
+	} finally {
+		finallyWasExecuted = true;
+	}`)
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if got := interrupted.Value(); got != reason {
+		t.Fatalf("interruption value = %#v, want %q", got, reason)
+	}
+	if runtime.Get("finallyWasExecuted").ToBoolean() {
+		t.Fatal("JavaScript finally block ran while an uncatchable interruption was unwinding")
+	}
+
+	value, err := runtime.RunString("6 * 7")
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after skipped finally: %v", err)
+	}
+	if got := value.Export(); got != int64(42) && got != 42 {
+		t.Fatalf("post-interruption result = %#v, want 42", got)
+	}
+}
+
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
 	runtime := New()
 	const reason = "host callback interruption"
