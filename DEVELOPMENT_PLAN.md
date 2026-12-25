@@ -18821,3 +18821,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The user reports `go test ./... -json -timeout=300s` passing for the current Go sources. Since this stage changes only README documentation, the Go source/test inputs are unchanged. Do not consult CI.
 
 **Progress:** 100%. README now states the caller-serialization requirement for live DOM handles and explains the boundary between Page.Eval serialization, direct Go DOM access, and defensive resource snapshots. Documentation commit: `b71d6cc`.
+
+
+## Stage 3158 — Align public GoDoc with the DOM concurrency contract
+
+- [x] Extend the exported `Document` type comment to state that it and its Element handles expose the live mutable DOM tree and require caller-provided serialization across goroutines.
+- [x] Extend the exported `Element` type comment to make the same restriction visible at the handle's API entry point.
+- [x] Keep the documentation consistent with README and the Stage 3155/3156 synchronization audit; do not imply that Page's internal locks protect arbitrary retained handles.
+- [x] No runtime behavior, API signatures, dependencies, or test files changed.
+- [x] The user reports `go test ./... -json -timeout=300s` passing. This GoDoc-only change does not alter executable code; no CI results are used.
+
+**Progress:** 100%. Exported GoDoc now communicates the concurrency restriction where callers encounter the public DOM types. Documentation commit: `8a34dc0`.
