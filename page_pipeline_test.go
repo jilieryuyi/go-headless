@@ -15432,3 +15432,49 @@ func TestNavigateCSSImportFailurePreservesCommittedDocument(t *testing.T) {
 		t.Fatal("uncommitted candidate DOM leaked after nested import failure")
 	}
 }
+
+
+func TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders(t *testing.T) {
+	const payload = "resource snapshot with an independent reader position"
+	resource := &ResourceResponse{Body: []byte(payload)}
+	const readers = 16
+	start := make(chan struct{})
+	errs := make(chan error, readers)
+	var wg sync.WaitGroup
+	for i := 0; i < readers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			body := resource.OpenBody()
+			if body == nil {
+				errs <- errors.New("OpenBody returned nil for a non-nil resource")
+				return
+			}
+			defer body.Close()
+			got, err := io.ReadAll(body)
+			if err != nil {
+				errs <- fmt.Errorf("read resource snapshot: %w", err)
+				return
+			}
+			if string(got) != payload {
+				errs <- fmt.Errorf("reader returned %q, want %q", got, payload)
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+	if got := resource.OpenBody(); got == nil {
+		t.Fatal("OpenBody returned nil on a non-nil resource")
+	} else {
+		_ = got.Close()
+	}
+	var nilResource *ResourceResponse
+	if got := nilResource.OpenBody(); got != nil {
+		t.Errorf("nil ResourceResponse.OpenBody() = %v, want nil", got)
+	}
+}
