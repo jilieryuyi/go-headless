@@ -3105,3 +3105,56 @@ func TestBrowserEventLoopCancelOneRuntimeWaiterPreservesPeerDelivery(t *testing.
 		t.Fatal("last Runtime waiter did not exit after EventLoop close")
 	}
 }
+
+// Stage 3391: a pending Runtime wake survives cancellation of a peer waiter.
+func TestBrowserEventLoopCanceledWaiterPreservesPendingWakeForPeer(t *testing.T) {
+	for iteration := 0; iteration < 128; iteration++ {
+		loop := &browserEventLoop{}
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		canceledResult := make(chan error, 1)
+		peerResult := make(chan error, 1)
+		go func() { canceledResult <- loop.waitForRuntimeJobs(ctx) }()
+		go func() { peerResult <- loop.waitForRuntimeJobs(context.Background()) }()
+
+		deadline := time.Now().Add(time.Second)
+		for {
+			loop.wakeMu.Lock()
+			initialized := loop.wake != nil
+			loop.wakeMu.Unlock()
+			if initialized {
+				break
+			}
+			if time.Now().After(deadline) {
+				loop.close()
+				t.Fatalf("iteration %d: Runtime wake channel was not initialized", iteration)
+			}
+			time.Sleep(time.Millisecond)
+		}
+
+		loop.notifyRuntimeJobs()
+		select {
+		case err := <-canceledResult:
+			if err != context.Canceled {
+				loop.close()
+				t.Fatalf("iteration %d: canceled waiter error = %v, want context.Canceled", iteration, err)
+			}
+		case <-time.After(time.Second):
+			loop.close()
+			t.Fatalf("iteration %d: canceled waiter did not return", iteration)
+		}
+
+		select {
+		case err := <-peerResult:
+			if err != nil {
+				loop.close()
+				t.Fatalf("iteration %d: peer waiter error = %v, want nil", iteration, err)
+			}
+		case <-time.After(time.Second):
+			loop.close()
+			t.Fatalf("iteration %d: peer did not receive the pending Runtime wake", iteration)
+		}
+		loop.close()
+	}
+}
