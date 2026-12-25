@@ -8618,6 +8618,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review Stage 3060 coverage: it exercises main Frame replacement while a direct child Frame has a redirected CSS background-image request, but does not exercise the same cancellation through a nested descendant Frame.
 - [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage` beside the existing nested descendant cancellation tests in `page_test.go`; no new test file.
 - [x] Replace the main Frame Document while the grandchild request is blocked after an HTTP redirect; assert the final request and grandchild navigation stop, the last committed grandchild Document/URL remain unchanged, its prior Runtime retires, and the grandchild Frame detaches.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on updated `main` including the main Frame replacement nested redirected CSS background-image cancellation regression. Ignore all CI results.
+- [ ] Run the focused nested descendant main Frame replacement regression repeatedly; repeated stress validation has not been separately reported.
 
-**Progress:** 70%. The colocated nested descendant regression is committed to `main`; focused and full local validation remain pending.
+**Progress:** 90%. The nested descendant regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
