@@ -7629,9 +7629,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime` beside the nested Frame navigation regressions in `page_test.go`; no new test file.
 - [x] Start an ancestor candidate, supersede it with a second candidate, then let a grandchild commit a new Document and Runtime while the replacement candidate remains pending.
 - [x] Cancel the replacement candidate and assert both candidate requests retire cleanly while every committed Frame snapshot, parent relationship, parser session, Runtime owner, and cancellation handle remain intact.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+- [x] Record the user's successful `go test ./... -json -timeout=300s` report for the committed regression. Ignore all CI results.
 
-**Progress:** 80%. The supersession-plus-cancellation regression is committed. The user's full-suite pass applies to the state before this new Stage 2969 test was added; this new test still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the supersession-plus-cancellation regression. CI results are ignored.
 
 **Test commit:** `ba78f55119d08681b7f07e9de1683e1292d215d6`.
 
@@ -7643,6 +7643,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the transport failure leaves all nested Frames attached, preserves ancestor snapshots and parent links, and retains the deep descendant's exact Document, URL, parser session, Runtime owner, and cancellation handle.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
 
-**Progress:** 80%. The deep-descendant transport-failure regression is committed. The user's last full-suite pass predates this new Stage 2970 test; it still requires focused and full-suite execution.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on `main`, including the deep-descendant transport-failure regression. CI results are ignored.
 
 **Test commit:** `afa86f6690da43820033c3df7a7429eda65e0943`.
+
+
+## Stage 2971 — Preserve committed deep-descendant Runtime when an ancestor external script fails (2026-12-25)
+
+- [x] Add `TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime` beside the existing ancestor external-script regression in `page_test.go`; no new test file.
+- [x] Hold the ancestor's external parser-blocking script response, let a grandchild commit a new Document and Runtime, then release a throwing script.
+- [x] Assert the script failure preserves all nested Frame attachments and ancestor snapshots, plus the deep descendant's exact Document, URL, parser session, Runtime owner, and cancellation handle.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The deep-descendant external-script failure regression is committed. The user's latest full-suite pass predates this new Stage 2971 test; it still requires focused and full-suite execution.
+
+**Test commit:** `ab592b1912adb8c15ec7523ec826d1ccae005c3b`.
