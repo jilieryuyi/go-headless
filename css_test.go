@@ -267,6 +267,43 @@ func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 	}
 }
 
+
+func TestCSSImportantCascadeAcrossNestedConditionalRules(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#target { color: black !important; }" +
+		"@media (min-width: 600px) {" +
+		" @supports (display: grid) {" +
+		"  #target { color: red !important; }" +
+		"  #target { color: orange !important; }" +
+		" }" +
+		"}" +
+		"#target { color: blue; }" +
+		"</style></head><body><div id='target'>target</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+
+	for _, tt := range []struct {
+		name  string
+		width int
+		want  string
+	}{
+		{name: "inactive conditional keeps important base declaration", width: 500, want: "black"},
+		{name: "later nested important declaration wins", width: 800, want: "orange"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			style := computeNodeStyle(target, collectCSSRules(doc, tt.width, 800))
+			if got := style["color"]; got != tt.want {
+				t.Errorf("computed color = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name string
