@@ -561,3 +561,45 @@ func TestRuntimeRunJobsPreservesOrderingAcrossAsyncAndPromiseQueues(t *testing.T
 		}
 	}
 }
+
+
+// TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork verifies a notifier panic
+// cannot discard work that was appended before the notifier was invoked.
+func TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork(t *testing.T) {
+	runtime := New()
+	var notifierCalls atomic.Int32
+	var jobsRun atomic.Int32
+
+	runtime.SetJobQueueNotifier(func() {
+		notifierCalls.Add(1)
+		panic("job queue notifier failed")
+	})
+
+	var recovered any
+	func() {
+		defer func() {
+			recovered = recover()
+		}()
+		runtime.enqueueAsyncJob(func() {
+			jobsRun.Add(1)
+		})
+	}()
+	if recovered != "job queue notifier failed" {
+		t.Fatalf("enqueue panic = %#v, want %q", recovered, "job queue notifier failed")
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("notifier calls = %d, want 1", got)
+	}
+	if got := jobsRun.Load(); got != 0 {
+		t.Fatalf("async jobs executed during enqueue = %d, want 0", got)
+	}
+
+	runtime.SetJobQueueNotifier(nil)
+	runtime.RunJobs()
+	if got := jobsRun.Load(); got != 1 {
+		t.Fatalf("retained async jobs executed = %d, want 1", got)
+	}
+	if got := notifierCalls.Load(); got != 1 {
+		t.Fatalf("notifier calls after drain = %d, want 1", got)
+	}
+}
