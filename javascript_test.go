@@ -4470,7 +4470,10 @@ func TestQueueMicrotaskErrorListenerEnqueuesMicrotaskAfterExistingJobs(t *testin
 	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
 		t.Fatalf("perform microtask checkpoint: %v", err)
 	}
-	if got := runtime.Get("microtaskOrder").String(); got != "error,already-queued,queued-by-error-listener" {
+	if _, err := runtime.RunString(`globalThis.microtaskOrderResult = microtaskOrder.join(",")`); err != nil {
+		t.Fatalf("serialize microtask order: %v", err)
+	}
+	if got := runtime.Get("microtaskOrderResult").String(); got != "error,already-queued,queued-by-error-listener" {
 		t.Fatalf("microtask order = %q, want error,already-queued,queued-by-error-listener", got)
 	}
 }
