@@ -483,6 +483,30 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	if got := fmt.Sprint(value); got != `[true,true]` {
 		t.Fatalf("removed iframe proxy state = %s, want [true,true]", got)
 	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("Frame tree after first iframe removal has %d children, want retained detached handle", len(children))
+	}
+	retiredFrame := children[0]
+	if !retiredFrame.IsDetached() || retiredFrame.Parent() != nil || retiredFrame.Element() == nil {
+		t.Fatal("removed iframe Frame did not retain its owner element while clearing attachment")
+	}
+	if _, err := page.Eval(context.Background(), `document.body.appendChild(savedFrameElement); true`); err != nil {
+		t.Fatalf("reinsert saved iframe element: %v", err)
+	}
+	reinserted := page.MainFrame().Children()
+	if len(reinserted) != 1 {
+		t.Fatalf("Frame tree after iframe reinsertion has %d children, want one", len(reinserted))
+	}
+	if reinserted[0] == retiredFrame || reinserted[0].IsDetached() || reinserted[0].Parent() != page.MainFrame() {
+		t.Fatal("reinserted iframe reused its retired Frame handle or remained detached")
+	}
+	if reinserted[0].Element() == nil {
+		t.Fatal("reinserted iframe Frame lost its owner element")
+	}
+	if _, err := page.Eval(context.Background(), `document.body.removeChild(savedFrameElement); true`); err != nil {
+		t.Fatalf("remove reinserted iframe element: %v", err)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const generations = [];
