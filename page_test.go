@@ -17466,6 +17466,77 @@ func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
 	}
 }
 
+func TestChildFrameDocumentMutationReconcilesItsNestedFrames(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = w.Write([]byte(`<html><body><iframe></iframe></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><div id="host"></div></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("main child count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child: %v", err)
+	}
+	doc := child.Document()
+	host := doc.QuerySelector("#host")
+	if host == nil {
+		t.Fatal("child mutation host not found")
+	}
+	if got := len(child.Children()); got != 0 {
+		t.Fatalf("initial nested child count = %d, want 0", got)
+	}
+
+	iframe, err := doc.CreateElement("iframe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := iframe.SetAttribute("id", "nested"); err != nil {
+		t.Fatal(err)
+	}
+	if err := host.AppendChild(iframe); err != nil {
+		t.Fatal(err)
+	}
+	nested := child.Children()
+	if len(nested) != 1 {
+		t.Fatalf("nested child count after child-Document mutation = %d, want 1", len(nested))
+	}
+	if nested[0].Parent() != child || nested[0].Element() == nil {
+		t.Fatal("nested Frame does not belong to the mutated child browsing context")
+	}
+	if got, ok := nested[0].Element().GetAttribute("id"); !ok || got != "nested" {
+		t.Fatalf("nested iframe id = %q, %v; want nested", got, ok)
+	}
+
+	if err := host.RemoveChild(iframe); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(child.Children()); got != 0 {
+		t.Fatalf("nested child count after removal = %d, want 0", got)
+	}
+	if !nested[0].IsDetached() {
+		t.Fatal("removed nested Frame was not detached")
+	}
+}
+
 func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) {
 	slowStarted := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
