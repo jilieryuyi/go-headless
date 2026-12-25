@@ -21194,6 +21194,12 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	defer page.Close()
 	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil { t.Fatal(err) }
 	oldDocument := page.Document()
+	oldDocument.observerMu.RLock()
+	staleObserver := oldDocument.mutationObserver
+	oldDocument.observerMu.RUnlock()
+	if staleObserver == nil {
+		t.Fatal("committed main Document has no structural mutation observer")
+	}
 	var callbacks atomic.Int32
 	page.OnChange(func(*Document) { callbacks.Add(1) })
 	// Queue the old Document while dispatch is deferred, then replace it
@@ -21203,7 +21209,18 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	page.pendingChangeDispatch = true
 	page.changeMu.Unlock()
 	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil { t.Fatal(err) }
-	if page.Document() == oldDocument { t.Fatal("navigation retained the previous Document") }
+	newDocument := page.Document()
+	if newDocument == oldDocument { t.Fatal("navigation retained the previous Document") }
+	oldDocument.observerMu.RLock()
+	oldObserverAfterNavigation := oldDocument.mutationObserver
+	oldDocument.observerMu.RUnlock()
+	if oldObserverAfterNavigation != nil {
+		t.Fatal("navigation retained the previous main Document's structural observer")
+	}
+	staleObserver()
+	if page.Document() != newDocument {
+		t.Fatal("captured stale main-Document observer changed the committed Document")
+	}
 	page.flushPendingChanges()
 	if got := callbacks.Load(); got != 0 {
 		t.Fatalf("observer callbacks for replaced Document = %d, want 0", got)
