@@ -19141,11 +19141,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3180 — Verify synthetic certificate string-slice snapshot isolation
 
-- [ ] Audit DNS, email, URI-domain, and permitted/excluded string slices for independent slice storage.
-- [ ] Add focused regression coverage that mutates source string-slice elements after cloning.
-- [ ] Confirm nil and empty slices retain safe semantics.
+- [x] Audit DNS, email, URI-domain, and permitted/excluded string slices for independent slice storage.
+- [x] Add focused regression coverage that mutates source string-slice elements after cloning.
+- [x] Confirm nil and empty slices retain safe semantics.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
-**Progress:** Stage 3179 is accepted based on the user's full-suite pass report. This stage checks the certificate's string-based SAN and name-constraint collections, whose elements are immutable strings but whose slice backing arrays must remain independent. Local verification pending. CI is ignored.
+**Progress:** The audit confirmed that string elements are immutable but slice backing arrays must be independent. Added `cloneCertificateStrings` to detach the certificate SAN, name-constraint, OCSP, issuer URL, and CRL URL collections while preserving nil versus non-nil empty slices. `TestCloneCertificateSnapshotDetachesStringCollections` exercises source mutation and nil/empty behavior (`dfdb5d9`, `d2a5014`). Local verification pending. CI is ignored.
 
 **Acceptance:** Mutating source collection elements cannot change cloned DNS/email/URI-domain values; nil and empty collections remain safe.
