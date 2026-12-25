@@ -24378,3 +24378,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 85%. Commit `98d461389609625d8fe67e133bad6cf00a934550` adds `TestClosedPageRejectsLateFrameResourceSnapshotPublication` to the existing `page_test.go`. The test verifies the same publication guard rejects late resource completion after Page.Close, not only after DOM-driven iframe removal. The user reports the complete local suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** Once Page.Close has linearized shutdown, no retained child Frame handle may publish post-commit resource completions. The Frame's last committed resource snapshot remains readable and unchanged after shutdown.
+
+## Stage 3570 — Reject resource publication as soon as an iframe owner leaves the DOM
+
+- [x] Identify the gap between live DOM owner removal and cached Frame-tree reconciliation.
+- [x] Add a regression that deliberately defers the Document mutation observer after removing the iframe owner.
+- [x] Assert resource publication is rejected using the live owner-chain check even while the Frame remains in the cached tree and is not yet marked detached.
+- [x] Assert the last committed resource snapshot remains unchanged, then reconcile and verify the Frame is detached.
+- [ ] Run `go test ./... -run '^TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the owner-removal regression.
+- [ ] Run focused owner-chain/resource-publication tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 70%. Commit `4a44bd86533e099ea9c78f45272736288a8f2263` adds `TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation` to the existing `page_test.go`. The test exercises the interval before cached Frame-tree reconciliation, proving the publication guard's owner-chain validation is independently necessary and effective. Stage 3569's full-suite pass was reported before this new regression; it does not validate Stage 3570. No local execution is claimed. CI results are excluded.
+
+**Acceptance:** A child Frame whose iframe owner has already left its owning Document cannot publish late resources, even if observer delivery/reconciliation is deferred and the cached Frame tree has not yet marked the child detached. Its last committed resource snapshot remains stable.
