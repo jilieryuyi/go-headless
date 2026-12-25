@@ -25064,3 +25064,32 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Implementation commits:** `b76c6cc` (subtree replacement cache invalidation), `bda6a76`, `024092f`, `da1da08`, `2586ab3`, `6c6870e` (module regression coverage).
 
 **Acceptance:** Removing or replacing a DOM subtree releases all stylesheet cache state owned by descendant stylesheet nodes; reinserting the detached subtree cannot reuse stale parsed/source/base-URL cache entries.
+
+
+## Stage 3616 — Verify inline !important custom-property cascade before var() substitution
+
+- [x] Add a regression for an inline `--tone: blue !important` declaration competing with stylesheet-level important custom-property declarations.
+- [x] Add the complementary normal inline declaration case, proving stylesheet `!important` still wins over a normal inline declaration.
+- [x] Assert the winning custom-property values are visible through `var(--tone)` in the computed `color` property.
+- [x] Keep the regression in the existing `css_test.go` module test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current checkout. This is user-reported validation, not an independent execution in this GitHub editing session. Ignore CI results.
+
+**Status:** COMPLETED — REGRESSION COMMITTED; FULL SUITE PASS REPORTED BY USER
+
+**Progress:** 100%. Commit `ca8f7097` adds `TestCSSImportantInlineCustomPropertyCascadeFeedsVar`. It covers both important inline precedence and the important stylesheet declaration outranking a normal inline declaration, with the winning value consumed by `var()`. No production change was necessary. The user reports the complete local test command passes; this session did not execute Go tests locally.
+
+**Acceptance:** Custom-property declarations participate in the normal importance/specificity/order cascade before variable substitution, and computed values consumed by `var()` reflect the cascade winner.
+
+## Stage 3617 — Audit CSS variable-backed shorthand cascade and invalid-at-computed-value rollback
+
+- [ ] Trace shorthand declarations containing `var()` from parsing through substitution and longhand expansion.
+- [ ] Verify expanded longhands retain the source declaration's importance, specificity, source order, and declaration order.
+- [ ] Verify a higher-priority shorthand that becomes invalid at computed-value time suppresses lower-priority longhands rather than revealing stale declarations.
+- [ ] Add only missing regressions to the existing `css_test.go`; do not create a feature-specific test file.
+- [ ] Run focused CSS cascade tests and record the user's full-suite validation separately from any independently executed checks.
+
+**Status:** TODO
+
+**Progress:** 0%. This stage follows the custom-property cascade coverage and targets the boundary where variable substitution changes shorthand tokenization. Existing implementation comments describe candidate metadata preservation and invalid-value rollback; inspect existing tests first and change production code only if a concrete gap is demonstrated.
+
+**Acceptance:** Variable-backed shorthand expansion obeys the original cascade priority for every generated longhand, and invalid computed values do not expose declarations that lost during the cascade.
