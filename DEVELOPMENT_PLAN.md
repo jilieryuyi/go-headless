@@ -22055,11 +22055,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3412 — Preserve queued async work when a notifier panics
 
-- [ ] Add a regression in `js/runtime_ownership_test.go` for a job queue notifier that panics after an async job is appended.
-- [ ] Verify notifier panic propagates to the enqueue caller without dropping the queued job.
-- [ ] Verify the notifier can be detached after panic and the owner can still drain the retained job.
+- [x] Add `TestRuntimeAsyncJobNotifierPanicKeepsQueuedWork` to `js/runtime_ownership_test.go`.
+- [x] Verify notifier panic propagates to the enqueue caller without dropping the queued job.
+- [x] Verify the notifier can be detached after panic and the owner can still drain the retained job.
 - [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s`.
 
-**Progress:** 0%. The notifier is invoked after the async queue mutex is released, and the job is appended before the callback runs. A notifier panic should therefore propagate without corrupting the queue or leaving its mutex locked. A targeted regression will lock down this failure behavior and prove recovery through notifier detachment and owner-side draining.
+**Progress:** 75%. Commit `b86b0f0` adds the regression. It confirms the notifier panic propagates, the already-appended job does not run inline or disappear, and after detaching the notifier the owner drains that job exactly once. Validation of this new test is pending.
 
 **Acceptance:** A panicking notifier does not lose the async job or poison the queue; after the host detaches the notifier, a later owner-side `RunJobs()` executes the retained job exactly once.
