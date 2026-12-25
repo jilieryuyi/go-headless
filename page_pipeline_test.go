@@ -11851,6 +11851,7 @@ func TestStartAsyncScriptResourceFetchesRejectsClosedOwnerBeforeStartingFetches(
 
 func TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
 		fetchRelease: make(chan struct{}),
 		ignoreCancellation: map[string]bool{"/late-error.js": true},
 		failures: map[string]error{"/late-error.js": errors.New("late transport failure")},
