@@ -20818,3 +20818,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run `TestIframeSiblingRemovalPreservesUnchangedFrameGeneration` and the full suite.
 
 **Validation note:** The user reported the canonical Element identity assertion failing after the append-order correction. Diagnostic commits `b5ee222` and `2d45e5a` now identify each pointer comparison separately. No production behavior has been changed based on an unlocalized assumption; validation is pending.
+
+### Stage 3310 validation update
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the canonical iframe Element identity diagnostics were committed.
+- [ ] Run the focused sibling lifecycle regression repeatedly (`-count=20`) to strengthen confidence in identity stability.
+
+**Task state:** IN_PROGRESS; FULL SUITE VALIDATED BY USER REPORT. The reported full-suite pass applies to the current code after commits `b5ee222` and `2d45e5a`; no independent local test execution is claimed. Focused repeated validation remains pending.
