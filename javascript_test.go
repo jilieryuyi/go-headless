@@ -3110,30 +3110,32 @@ func TestBrowserEventLoopCancelOneRuntimeWaiterPreservesPeerDelivery(t *testing.
 func TestBrowserEventLoopCanceledWaiterPreservesPendingWakeForPeer(t *testing.T) {
 	for iteration := 0; iteration < 128; iteration++ {
 		loop := &browserEventLoop{}
+		// Make both select cases ready before either waiter starts: the canceled
+		// waiter must not consume the only notification needed by its active peer.
+		loop.notifyRuntimeJobs()
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
 		canceledResult := make(chan error, 1)
 		peerResult := make(chan error, 1)
-		go func() { canceledResult <- loop.waitForRuntimeJobs(ctx) }()
-		go func() { peerResult <- loop.waitForRuntimeJobs(context.Background()) }()
-
-		deadline := time.Now().Add(time.Second)
-		for {
-			loop.wakeMu.Lock()
-			initialized := loop.wake != nil
-			loop.wakeMu.Unlock()
-			if initialized {
-				break
-			}
-			if time.Now().After(deadline) {
+		ready := make(chan struct{}, 2)
+		go func() {
+			ready <- struct{}{}
+			canceledResult <- loop.waitForRuntimeJobs(ctx)
+		}()
+		go func() {
+			ready <- struct{}{}
+			peerResult <- loop.waitForRuntimeJobs(context.Background())
+		}()
+		for waiter := 0; waiter < 2; waiter++ {
+			select {
+			case <-ready:
+			case <-time.After(time.Second):
 				loop.close()
-				t.Fatalf("iteration %d: Runtime wake channel was not initialized", iteration)
+				t.Fatalf("iteration %d: waiter %d did not start", iteration, waiter)
 			}
-			time.Sleep(time.Millisecond)
 		}
 
-		loop.notifyRuntimeJobs()
 		select {
 		case err := <-canceledResult:
 			if err != context.Canceled {
