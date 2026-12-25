@@ -4649,6 +4649,56 @@ func TestQueueMicrotaskExceptionDispatchesWindowErrorEvent(t *testing.T) {
 	}
 }
 
+// Stage 3606: compile-time ErrorEvent columns use UTF-16 code units, not UTF-8 bytes.
+func TestSyntaxErrorEventReportsUTF16ColumnAfterTabsAndUnicode(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		column int64
+	}{
+		{name: "tab and BMP character", source: "\tvar label = '界'; @;", column: 19},
+		{name: "tab and supplementary character", source: "\tvar label = '😀'; @;", column: 20},
+		{name: "tab after BMP character", source: "\tvar label = '界';\t@;", column: 20},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			document, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+			if err != nil {
+				t.Fatalf("parse document: %v", err)
+			}
+			runtime := js.New()
+			bridge := newJSDOMBridge(runtime, document, NewStorage(), NewStorage())
+			if err := bridge.install(); err != nil {
+				t.Fatalf("install DOM bridge: %v", err)
+			}
+			if _, err := runtime.RunString(`
+				window.addEventListener("error", event => {
+					globalThis.syntaxErrorColumn = event.colno;
+					globalThis.syntaxErrorLine = event.lineno;
+					globalThis.syntaxErrorValueIsSyntaxError = event.error instanceof SyntaxError;
+					event.preventDefault();
+				});
+			`); err != nil {
+				t.Fatalf("install error listener: %v", err)
+			}
+			if _, err := runtime.RunString(test.source); err == nil {
+				t.Fatal("invalid source unexpectedly compiled")
+			} else {
+				bridge.dispatchScriptError(err)
+			}
+			if got := runtime.Get("syntaxErrorColumn").ToInteger(); got != test.column {
+				t.Errorf("ErrorEvent.colno = %d, want %d", got, test.column)
+			}
+			if got := runtime.Get("syntaxErrorLine").ToInteger(); got != 1 {
+				t.Errorf("ErrorEvent.lineno = %d, want 1", got)
+			}
+			if !runtime.Get("syntaxErrorValueIsSyntaxError").ToBoolean() {
+				t.Error("ErrorEvent.error does not preserve the original SyntaxError")
+			}
+		})
+	}
+}
+
 // Stage 3589: window.onerror returning true suppresses the ErrorEvent default
 // report, while exceptions thrown by the handler remain diagnostics only.
 func TestQueueMicrotaskErrorEventSupportsWindowOnerror(t *testing.T) {
