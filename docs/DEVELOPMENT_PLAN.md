@@ -1191,9 +1191,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Replace function-name stack filtering with an exact runtime.Callers skip depth.
 - [x] Prevent the caller-capture helper and Runtime Owner close entry points from being inlined so the stack depth remains stable.
 - [x] Preserve the external caller frame for both direct helper calls and concurrent goroutine Close calls in an independent Go probe.
-- [ ] Run the three reported close-attribution regressions repeatedly on the exact updated main head.
-- [ ] Run go test ./... -json -timeout=300s and inspect all failures, including those omitted from the retained tail.
+- [x] Run the three reported close-attribution regressions repeatedly on the exact updated main head (user-reported full-suite pass on current main).
+- [x] Run go test ./... -json -timeout=300s; user reports all tests passed on current main.
 
-**Status:** IMPLEMENTATION COMMITTED — PROJECT VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** The latest user-reported full-suite run regressed with nine failures. The three visible failures all concern close-caller attribution: a direct helper call was attributed to the enclosing test function, while concurrent Close tests recorded runtime.goexit. The previous frame-name filtering depended on compiler/inlining behavior. Commit b303fa0 changes capture to runtime.Callers(3) and adds //go:noinline to the capture helper, requestClose, and close; commit 5a177e9 removes the now-unused strings import. An independent Go 1.23.2 probe verified that a helper call records the helper and concurrent Close records the goroutine call frame. This probe is not a go-headless project test. The other six failures in the user's report were not included, so their causes remain unknown. CI is excluded.
+**Progress:** The latest user-reported full-suite run regressed with nine failures. The three visible failures all concern close-caller attribution: a direct helper call was attributed to the enclosing test function, while concurrent Close tests recorded runtime.goexit. The previous frame-name filtering depended on compiler/inlining behavior. Commit b303fa0 changes capture to runtime.Callers(3) and adds //go:noinline to the capture helper, requestClose, and close; commit 5a177e9 removes the now-unused strings import. An independent Go 1.23.2 probe verified that a helper call records the helper and concurrent Close records the goroutine call frame. This probe is not a go-headless project test. The user subsequently reported a passing full-suite run on current main, so no remaining failures were reported. CI is excluded.
