@@ -234,20 +234,25 @@ type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *Resource
 
 func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 	fetchCause := errors.New("custom image fetch failure")
-	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
-		if request.Kind != ResourceKindImage {
+	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if request.Kind == ResourceKindImage {
+			return nil, fetchCause
+		}
+		if request.Kind != ResourceKindDocument {
 			return nil, fmt.Errorf("unexpected resource kind %q", request.Kind)
 		}
-		return nil, fetchCause
-	})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/document" {
-			http.NotFound(w, r)
-			return
+		body := []byte(`<html><body><img src="/image.png"></body></html>`)
+		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
+			return nil, errResourceBudgetExceeded
 		}
-		_, _ = io.WriteString(w, `<html><body><img src="/image.png"></body></html>`)
-	}))
-	defer server.Close()
+		return &ResourceResponse{
+			Request: request,
+			FinalURL: cloneURL(request.URL),
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+		}, nil
+	})
 
 	browser, err := New()
 	if err != nil {
@@ -259,7 +264,7 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	page.pipeline.fetcher = fetcher
-	if err := page.Navigate(context.Background(), server.URL+"/document"); err != nil {
+	if err := page.Navigate(context.Background(), "https://example.test/document"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
 
