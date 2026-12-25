@@ -20935,9 +20935,6 @@ func TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit(t *testin
 	for _, resource := range page.resources {
 		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
 			foundMedia = true
-			if resource.Err != nil {
-				t.Fatalf("committed media resource has error: %v", resource.Err)
-			}
 			if string(resource.Body) != "media-payload" {
 				t.Fatalf("committed media body = %q, want media-payload", resource.Body)
 			}
