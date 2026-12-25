@@ -23916,10 +23916,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a regression where the response is within its per-resource limit but the child budget cannot reserve the returned chunk.
 - [x] Assert budget rejection takes precedence over the simultaneous read error, no partial response is published, the body is closed, and neither child nor navigation budget is charged.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `53a2042` adds coverage for atomic budget reservation failure when Read returns both bytes and a non-EOF error. The response-size ceiling is deliberately higher than the chunk size so the test isolates aggregate/child budget rejection. The user reports the complete Go suite passes after this regression was added. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A seven-byte Read result with a non-EOF error, a sixteen-byte response limit, and a four-byte child budget must return `errResourceBudgetExceeded`, no response, and a closed body, while both child and navigation budget usage remain zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3541 — Preserve atomic budget rejection when a body read returns data and EOF
+
+- [x] Reuse the deterministic data-plus-EOF response body fixture with close tracking.
+- [x] Add a regression where the response is within its per-resource limit but the child budget cannot reserve the returned data.
+- [x] Assert budget rejection takes precedence over EOF, no partial response is published, the body is closed, and child/navigation usage remains zero.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `53a2042` adds coverage for atomic budget reservation failure when Read returns both bytes and a non-EOF error. The response-size ceiling is deliberately higher than the chunk size so the test isolates aggregate/child budget rejection. The user reports the full suite passed after Stage 3539; this new regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `977a5f1` adds coverage for the data-plus-EOF budget rejection path, complementing Stage 3540's data-plus-read-error budget rejection. The response-size ceiling is intentionally higher than the returned chunk so the test isolates budget accounting. The user reports the full suite passed after Stage 3540; this new regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A seven-byte Read result with a non-EOF error, a sixteen-byte response limit, and a four-byte child budget must return `errResourceBudgetExceeded`, no response, and a closed body, while both child and navigation budget usage remain zero. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** A five-byte Read result with io.EOF, a sixteen-byte response limit, and a four-byte child budget must return `errResourceBudgetExceeded`, no response, and a closed body, with zero child and navigation budget usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
