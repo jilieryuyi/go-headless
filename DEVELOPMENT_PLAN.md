@@ -23232,10 +23232,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify every successfully published completion is discarded exactly once after cancellation.
 - [x] Verify the active request reports parent cancellation and publication after shutdown is rejected.
 - [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` against the latest Stage 3496 test commit; the user confirms all packages pass.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 90%. Added `TestPageRuntimeOwnerParentCancellationRacesCompletionPublication` to the existing `page_test.go`. It holds an active owner request while 128 publishers race with parent-context cancellation, checks accepted versus rejected publications, then verifies every accepted completion is discarded exactly once and the active request returns `context.Canceled`. Deferred cleanup cancels the parent, releases the active callback, and closes the owner. The test is committed to `main` as `f9d0ad4`. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
+
+**Acceptance:** Parent cancellation and concurrent completion publication cannot lose or duplicate accepted completions; active work observes cancellation; post-cancellation publication is rejected; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+## Stage 3497 — Verify mixed explicit/generated completion ID publication order
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Race 32 explicit-ID publishers against 32 generated-ID publishers.
+- [x] Inspect the actual completion queue order while the owner is held in an active request.
+- [x] Verify each generated ID is exactly one greater than the preceding queue high-water mark.
+- [x] Verify explicit IDs advance the high-water mark and generated IDs are never reused.
+- [x] Verify every producer publishes once and the final atomic sequence matches the queue high-water mark.
+- [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationRacesCompletionPublication` to the existing `page_test.go`. It holds an active owner request while 128 publishers race with parent-context cancellation, checks accepted versus rejected publications, then verifies every accepted completion is discarded exactly once and the active request returns `context.Canceled`. Deferred cleanup cancels the parent, releases the active callback, and closes the owner. The test is committed to `main` as `f9d0ad4`. New-test local execution has not yet been performed; no CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerMixedExplicitAndGeneratedIDPublicationOrder` to the existing `page_test.go`. It races 32 explicit-ID publishers with 32 generated-ID publishers, then inspects the queue in publication order to verify that every generated ID follows the high-water mark established by all earlier publications. It also checks unique producer payloads, generated ID uniqueness, and the final sequence value. The test is committed to `main` as `4aec9fc`. New-test local execution has not yet been performed; no CI result is used.
 
-**Acceptance:** Parent cancellation and concurrent completion publication cannot lose or duplicate accepted completions; active work observes cancellation; post-cancellation publication is rejected; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** Mixed explicit and generated publication is serialized consistently with queue order; generated IDs never collide with the prior high-water mark or wrap; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
