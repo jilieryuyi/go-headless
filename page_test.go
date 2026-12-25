@@ -14907,6 +14907,107 @@ func TestPageRuntimeOwnerCleanupCannotReenterCompletionPublication(t *testing.T)
 	}
 }
 
+func TestPageRuntimeOwnerCloseCleanupRejectsReentrantRuntimeRequest(t *testing.T) {
+	const generation = 376
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	requestResult := make(chan error, 1)
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("cleanup reentrant Runtime request error = %v, want %v", requestErr, errPageRuntimeOwnerClosed)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cleanup callback deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner close did not finish after cleanup callback")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count = %d, want 1", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
+
+func TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest(t *testing.T) {
+	const generation = 377
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	requestResult := make(chan error, 1)
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	cancelParent()
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("parent-cancellation cleanup reentrant Runtime request error = %v, want %v", requestErr, context.Canceled)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("parent-cancellation cleanup deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after parent-cancellation cleanup")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count = %d, want 1", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 355, nil)
 	if err != nil {
