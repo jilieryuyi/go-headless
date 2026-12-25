@@ -18681,6 +18681,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace main- and child-Document observer installation, replacement, detach, and Page shutdown paths. Confirm committed Documents receive one structural observer, replaced/detached Documents are disconnected, and Page.Close clears the main and child observer slots.
 - [x] Review callback snapshot semantics and lock ordering. Found a detach-cleanup window: the Frame navigation lock was released before clearing its retained Document observer, allowing a later commit to race with stale teardown. Keep the navigation lock through observer disconnection, using navigation.mu → frameMu → observerMu ordering.
 - [x] Extend the existing detached-child observer regression to block observer teardown and assert the Frame navigation lock remains held until the observer slot is cleared; no new test file.
-- [ ] Run focused regressions and `go test ./... -json -timeout=300s`; record user-reported results and ignore CI.
+- [x] Run focused regressions and `go test ./... -json -timeout=300s`; the user reports all tests passed. Ignore CI results.
 
-**Progress:** 75%. Observer lifecycle audit identified and fixed a detach-cleanup/reattachment synchronization window; a deterministic lock-boundary regression is committed. Post-change validation remains pending.
+**Progress:** 100%. Observer lifecycle audit identified and fixed a detach-cleanup/reattachment synchronization window; the deterministic lock-boundary regression is committed in the existing `page_test.go`. The user confirms the full local Go test suite passed after the change.
+
+
+## Stage 3147 — Audit Page.Close against detached-frame observer teardown
+
+- [x] Trace Page.Close publication, child-navigation commit validation, frame-tree detachment, child Document observer disconnection, and Runtime retirement.
+- [x] Verify Page.Close publishes `closed` under Page navigation.mu before walking child Frames; child navigation validates the same closed state before its commit path, so no replacement Document can commit after shutdown publication.
+- [x] Verify the shutdown path clears each retained child Document observer after the tree is detached and before per-Frame navigation cancellation/Runtime retirement; repeated Close waits on `closeDone` and cannot run a second teardown concurrently.
+- [x] Compare the shutdown ordering with Stage 3146's detach cleanup. The latter must hold the Frame navigation lock across observer removal because reattachment/replacement remains possible; Page.Close does not need to widen that critical section because the Page is already closed and commits are rejected.
+- [x] Keep the audit test footprint unchanged: existing Page.Close observer and commit-boundary regressions already cover the relevant externally observable guarantees. No speculative test seam or extra test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed. Ignore all CI results.
+
+**Progress:** 100%. Static lock/lifecycle review found no additional shutdown race requiring a production change. Page.Close's closed-state publication prevents replacement commits before child observer teardown begins; its existing close/observer regressions and the user's passing full-suite result provide the current validation baseline.
