@@ -19597,11 +19597,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3219 — Verify nested MultipartForm File collection storage isolation
 
-- [ ] Extend the existing nested Request MultipartForm integration test to assert the File map and each per-field FileHeader slice are independently allocated.
-- [ ] Mutate a cloned File map entry and replace an element in the cloned FileHeader slice; verify the source map and slice retain their original entries.
-- [ ] Keep coverage in `page_pipeline_test.go`; avoid duplicating helper-level FileHeader field-copy cases.
+- [x] Extend `TestCloneResourceResponseDetachesNestedRequestMultipartForm` to assert the per-field FileHeader slice has independent backing storage.
+- [x] Replace a cloned File slice element and add a cloned File map entry; verify the source slice and map retain their original entries.
+- [x] Keep coverage in `page_pipeline_test.go`; avoid duplicating helper-level FileHeader field-copy cases.
 - [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Depends on Stage 3218 completion.
+**Status:** IN_PROGRESS (80%). Regression commit: `2d0bdab`. Local validation of the File map and slice integration assertions is pending.
 
 **Acceptance:** Nested MultipartForm File map and per-field slices are detached, in addition to their FileHeader objects and nested MIME headers.
