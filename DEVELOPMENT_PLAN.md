@@ -9067,10 +9067,28 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The test blocks a great-grandchild parser executor while it deliberately ignores cancellation, invokes two concurrent Page.Close calls, then releases the executor and asserts the stale candidate cannot commit.
 - [x] Assertions cover unchanged snapshots across all four Frame levels, retirement of all four Runtime owners, clearing the main owner, and detachment/cleanup of the nested Frame tree.
 - [x] Reused `page_test.go`; no new test file or production-code change.
-- [ ] Run the focused regression repeatedly and execute `go test ./... -json -timeout=300s` after this Stage 3101 addition. The user's passing report predates this new test. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree, including this regression. Ignore all CI results.
 
-**Progress:** 75%. Audit and regression implementation are complete; local validation remains pending.
+**Progress:** 100%. Audit, regression, and user-reported full-suite verification complete.
 
+## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
+
+- [x] Inspected the boundary where the great-grandchild response has completed and parser-script execution is pending while Page.Close begins.
+- [x] Confirmed `TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit` exercises this exact ordering: the candidate body is served, parser execution is deliberately held beyond cancellation, two concurrent Page.Close calls complete, and the executor is then released with a late success.
+- [x] Existing assertions verify the candidate does not commit, all four committed snapshots remain unchanged, all Runtime owners retire, the main owner is cleared, and nested Frames detach.
+- [x] No duplicate test was added: the Stage 3101 regression already covers the specific response-complete/parse-pending race in a deeper Frame and additionally checks concurrent Close idempotence.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated tree. Ignore all CI results.
+
+**Progress:** 100%. Audit complete; existing Stage 3101 coverage directly exercises the response-complete/parse-pending close boundary.
+
+## Stage 3103 — Audit Page.Close against deep descendant candidate commit after resource loading
+
+- [ ] Inspect the ordering where a descendant's document response and asynchronous subresources complete, but candidate commit/notification is pending as Page.Close starts.
+- [ ] Check whether existing tests cover a late resource completion after close, not only a late parser-script result.
+- [ ] Add focused coverage in `page_test.go` only if a concrete gap exists; otherwise record the existing invariant and avoid duplicate tests.
+- [ ] Record the user's local test result after any new change. Ignore all CI results.
+
+**Progress:** 0%. Audit not started.
 ## Stage 3102 — Audit detached Frame state after close races with a completed descendant response
 
 - [ ] Inspect the boundary where a descendant response has completed but candidate parsing/commit is pending while Page.Close starts.
