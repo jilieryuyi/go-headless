@@ -22363,12 +22363,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3438 — Verify RunJobs reentrancy guard recovery after job panics
 
-- [ ] Inspect the `runJobsRunning` guard and panic recovery paths for both async and Promise job batches.
-- [ ] Verify a panic always releases the guard and preserves detached FIFO tails plus newly queued work.
-- [ ] Check whether existing tests prove a fresh, non-reentrant `RunJobs` call can drain retained work after the panic.
-- [ ] Add coverage to `js/runtime_ownership_test.go` only if the post-panic recovery contract is not already directly asserted.
-- [ ] Run focused queue recovery tests repeatedly and the full local Go suite.
+- [x] Inspect the `runJobsRunning` guard and panic recovery paths for both async and Promise job batches.
+- [x] Verify `TestRuntimePromiseJobsRemainQueuedAfterCompletionPanic` performs a second independent drain after a Promise job panic and checks restored FIFO order.
+- [x] Verify `TestRuntimeAsyncCompletionPanicPreservesPromisePhaseOrdering` performs a second independent drain after an async completion panic and checks async-before-Promise order.
+- [x] Verify Promise panic regressions also cover detached tails, reentrant enqueues, and host-concurrent async enqueue before the subsequent drain.
+- [x] Confirm the guard's deferred reset is exercised by those successful second `RunJobs` calls; no redundant test or production change was necessary.
 
-**Progress:** 0%. Stage 3434 introduced an owner-goroutine-only guard around the drain loop. This stage specifically checks its interaction with panic unwinding: the guard must not remain stuck after an async or Promise callback panics, and the next independent drain must process restored work in phase order.
+**Progress:** 100%. Existing regressions in `js/runtime_ownership_test.go` directly prove that after async and Promise job panics, a fresh `RunJobs` invocation drains restored work in the required order. Since `runJobsRunning` is reset by a defer, the successful second drains also verify that panic unwinding releases the reentrancy guard. No CI result was used.
 
 **Acceptance:** After any job panic, the guard is released, detached work remains ordered and executable, and a subsequent independent drain succeeds without duplicate execution or reentrant bypass.
+
+## Stage 3439 — Audit interruption cleanup against nested Runtime entry points
+
+- [ ] Trace interrupt propagation through top-level `RunString`/program execution and nested callable entry points.
+- [ ] Verify abrupt cleanup occurs exactly once when the interrupt escapes the outermost Runtime frame, while nested callers do not prematurely clear interrupt state.
+- [ ] Inspect whether nested callable interruption leaves temporary VM stack values or queued Promise work behind.
+- [ ] Add or refine deterministic coverage in the existing `js/runtime_interrupt_test.go` only for an uncovered lifecycle edge.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+
+**Progress:** 0%. Runtime has separate abrupt-exit handling for top-level program execution and nested callable invocation. This stage checks that the interrupt cleanup boundary follows the VM call-stack ownership rather than merely the public API entry point.
+
+**Acceptance:** An interrupt escaping nested Runtime entry points is reported consistently, cleanup is applied only at the outermost boundary, and subsequent Runtime use is safe without stale stack or Promise state.
