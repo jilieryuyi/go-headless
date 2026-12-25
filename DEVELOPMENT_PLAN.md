@@ -21307,6 +21307,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify handled history and pending notification state contain each Promise exactly once, and a subsequent flush does not duplicate events.
 - [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on this exact revision. Ignore CI.
 
-**Progress:** 75%. This stage covers ordering between the unhandled batch and reentrant handled transitions: the callback for one unhandled event handles two previously reported Promises, and the flush must finish the detached unhandled batch before draining the handled queue. No production code or new test file is planned. The user's full-suite pass report applies to Stage 3349, before this new regression.
+**Progress:** 75%. This stage covers ordering between the unhandled batch and reentrant handled transitions: the callback for one unhandled event handles two previously reported Promises, and the flush must finish the detached unhandled batch before draining the handled queue. Commit `8356939` adds the regression to the existing `javascript_test.go`; no production code or new test file was added. The user's full-suite pass report applies to Stage 3349, before this new regression.
 
 **Acceptance:** Reentrant handled transitions created during unhandled dispatch are delivered after the unhandled batch, in the order the tracker observed them, exactly once.
