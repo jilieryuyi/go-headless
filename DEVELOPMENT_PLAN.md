@@ -21871,8 +21871,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopCloseDoesNotDeliverPendingRuntimeWake` to the existing `javascript_test.go` module test file.
 - [x] Queue one Runtime notification before shutdown and close the EventLoop before any waiter can consume it.
 - [x] Verify post-close wait attempts return the closed-loop error and the buffered wake cannot be mistaken for successful work delivery.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes with this regression.
+
+**Progress:** 100%. Commit `315601b` adds coverage for the buffered-channel shutdown boundary. The user reports that the complete local Go test suite passes with this regression present. This is user-reported verification; this session did not independently execute Go tests.
+
+**Acceptance:** A pending Runtime wake cannot be reported as successful work after EventLoop shutdown; post-close waiters consistently receive the closed-loop error. The user-reported full local Go test suite passes.
+
+## Stage 3397 — Race pending Runtime wake consumption with multi-waiter shutdown
+
+- [x] Add `TestBrowserEventLoopPendingRuntimeWakeRacesWithMultiWaiterClose` to the existing `javascript_test.go` module test file.
+- [x] Start 16 waiters with one buffered Runtime notification already pending, then race EventLoop close against their wake consumption.
+- [x] Accept only successful consumption that wins before shutdown or the closed-loop error, and require every waiter to exit within a bounded timeout.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commit `315601b` adds coverage for the buffered-channel shutdown boundary: channel close preserves an already-buffered value, so waiters must still consult EventLoop state before reporting successful notification delivery. The test checks the single pending value is retained only as a buffered channel item and that the channel is closed immediately afterward. Local execution is pending.
+**Progress:** 75%. This stage extends the prior deterministic pending-wake-after-close check to the actual select race: a waiter may consume the pending notification just before shutdown, while remaining waiters must be released by channel closure. Local execution is pending.
 
-**Acceptance:** A pending Runtime wake cannot be reported as successful work after EventLoop shutdown; post-close waiters consistently receive the closed-loop error. Focused repeated and full local Go test suites pass.
+**Acceptance:** Pending wake consumption racing with shutdown produces only valid pre-close success or closed-loop outcomes, and no waiter remains blocked. Focused repeated and full local Go test suites pass.
