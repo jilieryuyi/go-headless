@@ -8230,3 +8230,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused canceled-context regression and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
 
 **Progress:** 80%. The startup-boundary regression is committed; local validation is pending.
+
+## Stage 3028 — Recheck Runtime owner shutdown at the async worker fetch boundary (2026-12-25)
+
+- [x] Identify the scheduling window between the startup owner preflight and the first worker fetch: the owner watcher may not yet have canceled the worker context when a worker claims a buffered job.
+- [x] Recheck the Runtime owner's stop/done state immediately before network fetch work, publishing an owner-closed terminal result and leaving queued jobs to coordinator draining.
+- [x] Add a gated concurrent-fetcher test that closes the owner after startup preflight but before worker creation, then verifies no network request starts and the terminal result is owner-closed.
+- [x] Keep the helper and regression beside the existing async fetch lifecycle tests in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused owner-shutdown startup-race regressions and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The worker-boundary guard and deterministic race regression are committed; local validation is pending.
