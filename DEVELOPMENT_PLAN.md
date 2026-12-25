@@ -8622,3 +8622,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused nested descendant main Frame replacement regression repeatedly; repeated stress validation has not been separately reported.
 
 **Progress:** 90%. The nested descendant regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
+
+
+## Stage 3062 — Verify main Frame replacement cancels redirected nested descendant stylesheet imports (2026-12-25)
+
+- [x] Review existing nested descendant stylesheet-import coverage: child Frame replacement cancels a directly blocked `@import`, but main Frame replacement during a redirected nested descendant import is not directly covered.
+- [x] Add `TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport` beside the related nested descendant replacement tests in `page_test.go`; no new test file.
+- [x] Make the grandchild stylesheet `@import` follow an HTTP redirect to a blocked endpoint, then replace the main Frame Document; assert import cancellation, grandchild navigation failure, committed Document/URL preservation, Runtime retirement, and Frame detachment.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+
+**Progress:** 70%. The redirected nested stylesheet-import regression is committed to `main`; focused and full local validation remain pending.
