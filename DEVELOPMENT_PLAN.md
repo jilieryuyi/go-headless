@@ -24154,11 +24154,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert both boundary requests return their expected errors without advancing the navigation sequence.
 - [x] Release the valid navigation and assert it commits its URL and Document and appends exactly one history entry.
 - [ ] Run `go test ./... -run '^TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation$' -count=50`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding this regression.
+- [x] Run `go test ./... -json -timeout=300s` after adding this regression; the user reports all tests passed.
 - [ ] Run the focused history traversal regressions with the race detector where practical.
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 85%. Commit `62b6973` adds a deterministic regression in `page_test.go` for Back/Forward requests at unavailable history boundaries while a valid navigation is in flight. The user reports the full Go suite passed after this regression was added. The focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A Back or Forward request with no corresponding history entry must fail before superseding an active navigation. The active navigation must commit normally and append exactly one history entry. Focused repeated-run and full local test validation must pass.
+
+## Stage 3557 — Cancel an in-flight session-history traversal on Page.Close without losing the committed snapshot
+
+- [x] Establish a three-entry session history and retain the current Document, URL, body, entries, and cursor.
+- [x] Block a Back traversal while it fetches the previous history entry.
+- [x] Close the Page while the traversal is still in flight and assert the traversal returns an error.
+- [x] Verify the closed Page retains its previously committed Document, URL, body, history entries, and cursor.
+- [ ] Run \`go test ./... -run '^TestPageCloseCancelsHistoryTraversalAndPreservesCommittedSnapshot$' -count=50\`.
+- [ ] Run \`go test ./... -json -timeout=300s\` after adding this regression.
+- [ ] Run the focused Page.Close/history traversal regressions with the race detector where practical.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 75%. Commit `62b6973` adds a deterministic regression in `page_test.go` for Back/Forward requests at unavailable history boundaries while a valid navigation is in flight. It verifies rejected boundary requests do not supersede that navigation or advance its sequence. No test execution is claimed for this new regression. CI results are excluded.
+**Progress:** 75%. Commit \`6a06531\` adds a deterministic regression in \`page_test.go\` for Page.Close racing with an in-flight Back traversal. It checks that shutdown cancels the candidate while preserving the last committed page and session-history snapshot. No test execution is claimed for this new regression. CI results are excluded.
 
-**Acceptance:** A Back or Forward request with no corresponding history entry must fail before superseding an active navigation. The active navigation must commit normally and append exactly one history entry. Focused repeated-run and full local test validation must pass.
+**Acceptance:** Page.Close must cancel a pending history traversal before it can commit, and the closed Page must retain its last committed Document, URL, history entries, and cursor. Focused repeated-run and full local test validation must pass.
