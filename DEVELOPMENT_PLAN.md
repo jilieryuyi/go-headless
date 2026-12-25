@@ -24255,9 +24255,9 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression.
 - [ ] Run focused navigation supersession/stylesheet commit-boundary tests with the race detector where practical.
 
-**Status:** VALIDATION PARTIAL
+**Status:** IMPLEMENTATION FIXED — VALIDATION PARTIAL
 
-**Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The user reports the complete local Go suite passes after this regression was added. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+**Progress:** 85%. Commit `f24b82fefdfbbde36abfde6c247a1426a394f866` adds a deterministic regression in the existing `page_test.go`. It complements the parser-script executor regression by exercising a different cancellation-insensitive phase: stylesheet parsing. The user reported a package compilation failure because the captured initial URL was unused. Commit `0302068d04f4b4b92d642909946e1fa43836be7b` fixes the regression by asserting that the initial history entry matches the captured stable URL. The user's earlier full-suite pass predates this fix; rerun the full suite. Focused `-count=50` repetition and race validation remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A superseded main-frame candidate must not commit after a stylesheet processor ignores cancellation and later reports success. The newer Document, URL, and history snapshot remain unchanged. Focused repeated-run and full local test validation must pass.
 
