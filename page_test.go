@@ -30301,7 +30301,7 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	page.ownerMu.Lock()
 	mainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	frames = []*Frame{child, grandchild, greatGrandchild}
+	frames := []*Frame{child, grandchild, greatGrandchild}
 	ownerDone := map[string]<-chan struct{}{"main": nil}
 	if mainOwner == nil {
 		t.Fatal("main Frame has no committed Runtime owner")
@@ -30599,7 +30599,7 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	page.ownerMu.Lock()
 	mainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	frames = []*Frame{child, grandchild, greatGrandchild}
+	frames := []*Frame{child, grandchild, greatGrandchild}
 	owners := map[string]<-chan struct{}{}
 	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
 	owners["main"] = mainOwner.done
