@@ -3221,23 +3221,43 @@ func (p *Page) isClosed() bool {
 // direct DOM API mutations even when the Runtime-owner notification path is
 // deferred. It deliberately does not dispatch Page.OnChange callbacks; those
 // remain owned by the normal notification queue.
-func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
+// frameForDocumentLocked returns the attached browsing context that owns
+// document. The caller must hold frameMu.
+func (p *Page) frameForDocumentLocked(root *Frame, document *Document) *Frame {
+	if p == nil || root == nil || document == nil {
+		return nil
+	}
+	if root.document == document {
+		return root
+	}
+	for _, child := range root.children {
+		if owner := p.frameForDocumentLocked(child, document); owner != nil {
+			return owner
+		}
+	}
+	return nil
+}
+
+func (p *Page) reconcileFrameTreeForDocument(document *Document) {
 	if p == nil || document == nil {
 		return
 	}
-	// Structural reconciliation only needs frameMu. Avoid jsMu here: a child
-	// parser Runtime may be executing while host code removes its iframe, and
-	// detach must synchronously cancel that navigation before RemoveChild
-	// returns. The main Frame's Document pointer is the commit-generation
-	// guard, so an observer from a superseded Document cannot rebuild the tree.
+	// Structural reconciliation only needs frameMu. Resolve the exact
+	// browsing context by Document identity so a child mutation can update
+	// only that context's descendants, never the main Document's whole tree.
 	p.frameMu.Lock()
-	if p.mainFrame == nil || p.mainFrame.document != document {
+	root := p.frameForDocumentLocked(p.mainFrame, document)
+	if root == nil || root.detached || p.closed {
 		p.frameMu.Unlock()
 		return
 	}
-	retiredFrames := p.reconcileFrameTreeLocked(p.mainFrame, document)
+	retiredFrames := p.reconcileFrameTreeLocked(root, document)
 	p.frameMu.Unlock()
 	cancelDetachedFrameNavigations(retiredFrames)
+}
+
+func (p *Page) reconcileFrameTreeAfterDOMMutation(document *Document) {
+	p.reconcileFrameTreeForDocument(document)
 }
 
 func (p *Page) notifyChangeSync(document *Document) {
@@ -3252,6 +3272,10 @@ func (p *Page) notifyChangeSync(document *Document) {
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
+		// Child browsing contexts have independent Documents. Reconcile the
+		// matching Frame subtree without dispatching Page-level OnChange
+		// observers, which are scoped to the main Page Document.
+		p.reconcileFrameTreeForDocument(document)
 		return
 	}
 	callbacks := append([]func(*Document){}, p.onChange...)
