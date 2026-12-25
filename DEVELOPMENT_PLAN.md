@@ -21486,8 +21486,20 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Guard `flushPromiseRejections` against recursive entry while a detached batch is being dispatched.
 - [x] Keep newly tracked rejections queued for the next outer checkpoint rather than recursively dispatching them ahead of the detached batch.
 - [x] Add `TestBrowserEventLoopReentrantPromiseRejectionFlushPreservesFIFO` covering reentrant tracking, recursive flush, and subsequent FIFO drain.
-- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this change.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on commit `b4d46eb`, including the recursive-flush guard and FIFO regression.
 
-**Progress:** 50%. Commit `3ef2641` adds the in-progress guard and deferred reset; commit `c7a93b4` adds the FIFO regression, and `a215592` makes its map assertion safe when the expected key is absent. The user's latest full-suite pass on `065b444` predates Stage 3364, so the new behavior remains unverified.
+**Progress:** 100%. Commit `3ef2641` adds the in-progress guard and deferred reset; commit `c7a93b4` adds the FIFO regression, and `a215592` makes its map assertion safe when the expected key is absent. The user reports the full suite passed on `b4d46eb`, which includes the Stage 3364 implementation and test. This is user-reported verification; no local Go test execution was available in this session.
 
-**Acceptance:** A recursive flush does not overtake or duplicate the currently detached rejection batch. Rejections added during dispatch remain pending and are dispatched in FIFO order on the next checkpoint. Focused repeated and full-suite Go tests pass.
+**Acceptance:** A recursive flush does not overtake or duplicate the currently detached rejection batch. Rejections added during dispatch remain pending and are dispatched in FIFO order on the next checkpoint. The user reports the focused/full Go tests passing.
+
+## Stage 3365 — Verify shutdown while a recursive rejection flush is guarded
+
+- [x] Add `TestBrowserEventLoopReentrantPromiseRejectionFlushThenCloseClearsState`.
+- [x] Track a new rejection and invoke recursive flush from the first dispatch callback.
+- [x] Close the EventLoop before the detached outer batch resumes; verify no fallback or later event dispatch occurs.
+- [x] Verify the outer detached FIFO backing array is cleared and the recursion guard resets after unwinding.
+- [ ] Run the focused regressions repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` after this test addition.
+
+**Progress:** 50%. Commit `ab62e26` adds the shutdown-during-recursive-flush regression. The user's latest full-suite pass on `b4d46eb` predates this new test, so Stage 3365 remains unverified.
+
+**Acceptance:** Reentrant shutdown during a guarded flush stops the outer batch, releases detached Promise references and all EventLoop-owned rejection state, invokes no fallback or subsequent dispatch, and resets the guard after the call unwinds. Focused repeated and full-suite Go tests pass.
