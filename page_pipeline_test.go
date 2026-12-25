@@ -16748,6 +16748,7 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 		t.Fatal("parsed extension fields were not retained independently")
 	}
 	clonedX := new(big.Int).Set(clonedKey.X)
+	expectedRaw := append([]byte(nil), cloned.Raw...)
 
 	certificate.Raw[0] ^= 0xff
 	certificate.SerialNumber.SetInt64(999)
@@ -16756,7 +16757,7 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 	sourceKey.X.SetInt64(999)
 	sourceExtension.Value[0] ^= 0xff
 	sourceExtension.Id[0]++
-	if !bytes.Equal(cloned.Raw, der) ||
+	if !bytes.Equal(cloned.Raw, expectedRaw) ||
 		cloned.SerialNumber.Int64() != 101 ||
 		cloned.DNSNames[0] != "snapshot.example" ||
 		cloned.Subject.Organization[0] != "snapshot test" ||
