@@ -17053,6 +17053,122 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	}
 }
 
+func TestAncestorCommitRetiresDescendantCommittedDuringCandidateFetch(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	releaseAncestor := make(chan struct{})
+	descendantStarted := make(chan struct{})
+	releaseDescendant := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = w.Write([]byte(`<html><body><iframe id="outer"></iframe></body></html>`))
+		case "/outer":
+			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-releaseAncestor
+			_, _ = w.Write([]byte(`<html><body><iframe id="replacement"></iframe></body></html>`))
+		case "/descendant-candidate":
+			close(descendantStarted)
+			<-releaseDescendant
+			_, _ = w.Write([]byte("<html><body><p>descendant committed before ancestor</p></body></html>"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+
+	ancestorResult := make(chan error, 1)
+	go func() {
+		ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-candidate")
+	}()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
+	}
+
+	descendantResult := make(chan error, 1)
+	go func() {
+		descendantResult <- inner.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
+	select {
+	case <-descendantStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("descendant candidate request did not start")
+	}
+
+	close(releaseDescendant)
+	select {
+	case err := <-descendantResult:
+		if err != nil {
+			t.Fatalf("descendant navigation failed before ancestor commit: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not commit while ancestor candidate was fetching")
+	}
+	descendantDocument, descendantURL := inner.Document(), inner.URL()
+	descendantSession := inner.parserSession
+	if descendantDocument == nil || descendantSession == nil || descendantSession.owner == nil {
+		t.Fatal("descendant did not retain its newly committed Document and Runtime")
+	}
+	descendantOwnerDone := descendantSession.owner.done
+
+	close(releaseAncestor)
+	select {
+	case err := <-ancestorResult:
+		if err != nil {
+			t.Fatalf("ancestor replacement navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor replacement navigation did not commit")
+	}
+	select {
+	case <-descendantOwnerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor commit did not retire descendant Runtime committed during candidate fetch")
+	}
+	if !inner.IsDetached() || inner.Parent() != nil {
+		t.Fatal("ancestor commit did not detach the old descendant Frame")
+	}
+	if inner.parserSession != nil || inner.runtimeCancel != nil {
+		t.Fatal("retired descendant retained its parser Runtime")
+	}
+	if inner.Document() != descendantDocument || inner.URL() != descendantURL {
+		t.Fatal("ancestor commit rewrote the old descendant's last committed Document/URL snapshot")
+	}
+	if outer.URL() != server.URL+"/ancestor-candidate" {
+		t.Fatalf("ancestor URL = %q, want committed candidate URL", outer.URL())
+	}
+	children := outer.Children()
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement child count = %d, old descendant reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
+	if owner := children[0].Element(); owner == nil {
+		t.Fatal("replacement child Frame has no owner element")
+	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
+		t.Fatalf("replacement iframe id = %q, %v; want replacement", id, ok)
+	}
+}
+
 func TestCanceledAncestorNavigationPreservesDescendantNavigation(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	ancestorCanceled := make(chan struct{})
