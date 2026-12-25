@@ -7750,3 +7750,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
 
 **Progress:** 75%. Regression implemented and committed; focused and full-suite validation of this newly added test are pending.
+
+
+
+## Stage 2980 — Retire committed great-grandchild Runtime when a superseding ancestor replacement commits (2026-12-25)
+
+- [ ] Add `TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDuringFetch` beside the existing ancestor-commit descendant-retirement regressions in `page_test.go`; do not create a new test file.
+- [ ] Start an ancestor candidate, supersede it with a replacement candidate, and let the great-grandchild commit a fresh Document and Runtime while the replacement remains pending.
+- [ ] Commit the replacement ancestor response and assert the superseded candidate retires, all old descendant Frames detach with parser Runtime state retired, the committed great-grandchild Document/URL snapshot remains readable, and the replacement child Frame is installed.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`; ignore all CI results.
+
+**Progress:** 0%. Regression implemented and committed; validation has not started.
