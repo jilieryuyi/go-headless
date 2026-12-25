@@ -18255,3 +18255,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused regression repeatedly and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
 
 **Progress:** 80%. Remaining retained-proxy URL/navigation behavior is now covered; local verification remains pending.
+
+
+## Stage 3108 — Correct WindowProxy snapshot regression fixture (2026-12-25)
+
+- [x] Diagnosed the reported failure: `DocumentSnapshot`, `QuerySelectorAllSnapshot`, and `GetElementByIDSnapshot` are Runtime-owner-backed child-frame APIs; the test incorrectly exercised their active path against the main Frame, whose parser session is not a child-frame Runtime owner.
+- [x] Updated the regression server to expose a same-origin iframe and a child document, then moved active snapshot/query/element assertions to the child WindowProxy while retaining the main WindowProxy Page.Close lifecycle assertions.
+- [x] Kept all coverage in `page_test.go`; no production code change was required for this fixture mismatch.
+- [ ] Run `go test ./... -run '^TestPageClosePreventsMainFrameWindowProxyLookup$' -count=10 -timeout=300s` and then `go test ./... -json -timeout=300s` on the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Regression now exercises the APIs against the intended child-frame Runtime owner; local verification remains pending.
