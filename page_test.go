@@ -41758,6 +41758,7 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 		filename: window.classicScriptErrorFilename,
 		line: window.classicScriptErrorLine,
 		column: window.classicScriptErrorColumn,
+		locationValid: window.classicScriptErrorLine > 0 && window.classicScriptErrorColumn > 0,
 		errorIsError: window.classicScriptErrorValueIsError,
 		target: window.classicScriptErrorTarget,
 		microtask: window.errorListenerMicrotaskRan,
@@ -41772,8 +41773,7 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 	if filename, _ := state["filename"].(string); !strings.Contains(filename, server.URL) {
 		t.Fatalf("inline script error filename = %q, want document URL containing %q", filename, server.URL)
 	}
-	if line, _ := state["line"].(float64); line < 1 { t.Fatalf("inline script error line = %#v, want >= 1", state["line"]) }
-	if column, _ := state["column"].(float64); column < 1 { t.Fatalf("inline script error column = %#v, want >= 1", state["column"]) }
+	if state["locationValid"] != true { t.Fatalf("inline script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
 	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
 	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
 	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
@@ -41831,6 +41831,7 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 		filename: window.externalScriptErrorFilename,
 		line: window.externalScriptErrorLine,
 		column: window.externalScriptErrorColumn,
+		locationValid: window.externalScriptErrorLine > 0 && window.externalScriptErrorColumn > 0,
 		errorIsError: window.externalScriptErrorValueIsError,
 		target: window.externalScriptErrorTarget,
 		microtask: window.externalErrorMicrotaskRan,
@@ -83603,6 +83604,7 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 		filename: window.classicScriptErrorFilename,
 		line: window.classicScriptErrorLine,
 		column: window.classicScriptErrorColumn,
+		locationValid: window.classicScriptErrorLine > 0 && window.classicScriptErrorColumn > 0,
 		errorIsError: window.classicScriptErrorValueIsError,
 		target: window.classicScriptErrorTarget,
 		microtask: window.errorListenerMicrotaskRan,
@@ -83617,14 +83619,12 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 	if filename, _ := state["filename"].(string); !strings.Contains(filename, server.URL) {
 		t.Fatalf("inline script error filename = %q, want document URL containing %q", filename, server.URL)
 	}
-	if line, _ := state["line"].(float64); line < 1 { t.Fatalf("inline script error line = %#v, want >= 1", state["line"]) }
-	if column, _ := state["column"].(float64); column < 1 { t.Fatalf("inline script error column = %#v, want >= 1", state["column"]) }
+	if state["locationValid"] != true { t.Fatalf("inline script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
 	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
 	if filename, _ := state["filename"].(string); !strings.Contains(filename, "/broken.js") {
 		t.Fatalf("external script error filename = %q, want /broken.js", filename)
 	}
-	if line, _ := state["line"].(float64); line < 1 { t.Fatalf("external script error line = %#v, want >= 1", state["line"]) }
-	if column, _ := state["column"].(float64); column < 1 { t.Fatalf("external script error column = %#v, want >= 1", state["column"]) }
+	if state["locationValid"] != true { t.Fatalf("external script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
 	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
 	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
 	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
@@ -83682,6 +83682,7 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 		filename: window.externalScriptErrorFilename,
 		line: window.externalScriptErrorLine,
 		column: window.externalScriptErrorColumn,
+		locationValid: window.externalScriptErrorLine > 0 && window.externalScriptErrorColumn > 0,
 		errorIsError: window.externalScriptErrorValueIsError,
 		target: window.externalScriptErrorTarget,
 		microtask: window.externalErrorMicrotaskRan,
