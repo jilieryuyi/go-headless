@@ -2135,3 +2135,94 @@ func TestBrowserEventLoopMicrotaskCheckpointBudgetPreservesPendingWork(t *testin
 		t.Fatalf("pending microtasks after recovery = %d, want 0", len(loop.microtasks))
 	}
 }
+
+
+// Stage 3371: callback failures stop the current turn without discarding
+// callbacks that were already queued behind the failing callback.
+func TestBrowserEventLoopCallbackErrorsPreservePendingWork(t *testing.T) {
+	t.Run("task failure", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "failed-task")
+			return context.Canceled
+		}); err != nil {
+			t.Fatalf("enqueue failing task: %v", err)
+		}
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "next-task")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue next task: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "pending-microtask")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue microtask: %v", err)
+		}
+
+		run, err := loop.runNextTask(context.Background())
+		if !run || err == nil || !strings.Contains(err.Error(), "context canceled") {
+			t.Fatalf("first runNextTask = (%v, %v), want (true, wrapped cancellation)", run, err)
+		}
+		if len(loop.tasks) != 1 || len(loop.microtasks) != 1 {
+			t.Fatalf("queues after task failure = tasks:%d microtasks:%d, want 1 and 1", len(loop.tasks), len(loop.microtasks))
+		}
+
+		run, err = loop.runNextTask(context.Background())
+		if !run || err != nil {
+			t.Fatalf("second runNextTask = (%v, %v), want (true, nil)", run, err)
+		}
+		want := []string{"failed-task", "next-task", "pending-microtask"}
+		if strings.Join(order, ",") != strings.Join(want, ",") {
+			t.Fatalf("callback order = %v, want %v", order, want)
+		}
+	})
+
+	t.Run("microtask failure", func(t *testing.T) {
+		loop := &browserEventLoop{}
+		var order []string
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "task-1")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue first task: %v", err)
+		}
+		if err := loop.enqueueTask(func(context.Context) error {
+			order = append(order, "task-2")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue second task: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "failed-microtask")
+			return context.Canceled
+		}); err != nil {
+			t.Fatalf("enqueue failing microtask: %v", err)
+		}
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			order = append(order, "pending-microtask")
+			return nil
+		}); err != nil {
+			t.Fatalf("enqueue pending microtask: %v", err)
+		}
+
+		run, err := loop.runNextTask(context.Background())
+		if !run || err == nil || !strings.Contains(err.Error(), "context canceled") {
+			t.Fatalf("first runNextTask = (%v, %v), want (true, wrapped cancellation)", run, err)
+		}
+		if len(loop.tasks) != 1 || len(loop.microtasks) != 1 {
+			t.Fatalf("queues after microtask failure = tasks:%d microtasks:%d, want 1 and 1", len(loop.tasks), len(loop.microtasks))
+		}
+
+		run, err = loop.runNextTask(context.Background())
+		if !run || err != nil {
+			t.Fatalf("second runNextTask = (%v, %v), want (true, nil)", run, err)
+		}
+		want := []string{"task-1", "failed-microtask", "task-2", "pending-microtask"}
+		if strings.Join(order, ",") != strings.Join(want, ",") {
+			t.Fatalf("callback order = %v, want %v", order, want)
+		}
+	})
+}
