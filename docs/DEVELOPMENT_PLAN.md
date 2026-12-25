@@ -1394,4 +1394,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `94269614` adds `TestNavigateMediaObserverFailedReplacementStillSupersedesCandidate`. The replacement intent advances the navigation sequence before parsing; even if its parser subsequently fails, the earlier candidate must remain superseded and must not commit its Document or resource snapshot. This distinguishes navigation-intent ordering from successful-commit ordering. The GitHub editing environment has no local Go workspace, so The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this failed-replacement regression. CI is excluded.
+**Progress:** Commit `94269614` adds `TestNavigateMediaObserverFailedReplacementStillSupersedesCandidate`. The replacement intent advances the navigation sequence before parsing; even if its parser subsequently fails, the earlier candidate must remain superseded and must not commit its Document or resource snapshot. This distinguishes navigation-intent ordering from successful-commit ordering. The GitHub editing environment has no local Go workspace, The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this failed-replacement regression. CI is excluded.
+
+
+## Stage 3665 — Preserve media resource commit when observer panic is handled
+
+- [x] Register an `OnRequest` observer that panics for the selected media response.
+- [x] Register `OnRequestError` and assert it receives the matching request and panic error exactly once.
+- [x] Assert navigation continues and commits the media resource body after the observer panic is handled.
+- [ ] Run the focused observer-panic regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commits `08d95008` and `70818d89` add `TestNavigateMediaObserverPanicErrorHandlerPreservesResourceCommit` and align its assertions with the actual `ResourceResponse` snapshot fields. The test covers the media response notification path where `OnRequest` panics but an `OnRequestError` handler is registered: the panic is reported, observer dispatch remains contained, and the fetched media body is still committed. The user-reported full-suite pass predates this new regression. Local validation is pending; CI is excluded.
