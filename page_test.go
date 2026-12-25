@@ -14958,6 +14958,62 @@ func TestPageRuntimeOwnerCloseCleanupRejectsReentrantRuntimeRequest(t *testing.T
 	}
 }
 
+// TestPageRuntimeOwnerCloseCleanupPanicAfterReentrantRequestStillCloses verifies
+// a cleanup callback panic after a rejected synchronous Runtime request cannot
+// strand shutdown or cause cleanup to run more than once.
+func TestPageRuntimeOwnerCloseCleanupPanicAfterReentrantRequestStillCloses(t *testing.T) {
+	const generation = 378
+	var owner *pageRuntimeOwner
+	var cleanupCalls atomic.Int32
+	var reentrantCallbackCalls atomic.Int32
+	requestResult := make(chan error, 1)
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				reentrantCallbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+			panic("cleanup panic after rejected Runtime request")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("cleanup reentrant Runtime request error = %v, want %v", requestErr, errPageRuntimeOwnerClosed)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cleanup callback deadlocked while re-entering Runtime request")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic after reentrant request stranded Runtime owner shutdown")
+	}
+	owner.close()
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup callback count after repeated close = %d, want 1", got)
+	}
+	if got := reentrantCallbackCalls.Load(); got != 0 {
+		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerParentCancellationCleanupRejectsReentrantRuntimeRequest(t *testing.T) {
 	const generation = 377
 	parent, cancelParent := context.WithCancel(context.Background())
