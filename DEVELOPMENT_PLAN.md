@@ -23973,10 +23973,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Assert Fetch returns context.Canceled rather than io.ErrNoProgress.
 - [x] Assert no response is published, the body is closed, and no budget bytes are charged.
 - [ ] Run the focused regression repeatedly (for example, `-count=100`).
+- [x] Run `go test ./... -json -timeout=300s` after this regression change; the user reports all tests pass.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
+
+**Status:** VALIDATION PARTIAL
+
+**Progress:** 80%. Commit `493e137` adds coverage for the cancellation/no-progress boundary. The user reports the complete Go suite passes after Stage 3544. The focused `-count=100` run remains outstanding; no local execution is claimed. CI results are excluded.
+
+**Acceptance:** A response body that cancels the request and returns (0, nil) must yield context.Canceled, no response, a closed body, and zero budget usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+ 
+## Stage 3545 — Preserve consumed-byte accounting and close the body on final-EOF cancellation
+
+- [x] Extend the final-EOF cancellation body fixture to record closure.
+- [x] Assert cancellation at final EOF does not publish a response and closes the body.
+- [x] Assert bytes consumed before EOF cancellation remain charged to the resource budget.
+- [ ] Run the focused regression repeatedly (for example, `-count=100`).
 - [ ] Run `go test ./... -json -timeout=300s` after this regression change.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 60%. Commit `493e137` adds coverage for the cancellation/no-progress boundary. This verifies that the post-Read context checkpoint wins over the zero-progress guard and prevents a canceled fetch from being misreported as a broken reader. The user reports the complete Go suite passes after Stage 3543; this new regression has not been executed locally. CI results are excluded.
+**Progress:** 60%. Commit `458c03c` strengthens the existing final-EOF cancellation regression: it now checks body cleanup and exact accounting for the complete body consumed before the EOF-triggered cancellation. The user reports the complete Go suite passes after Stage 3544; this strengthened regression has not been executed locally. CI results are excluded.
 
-**Acceptance:** A response body that cancels the request and returns (0, nil) must yield context.Canceled, no response, a closed body, and zero budget usage. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+**Acceptance:** When the body returns its final EOF while canceling the context, Fetch must return context.Canceled, publish no response, close the body, and retain exactly the number of bytes consumed in the resource budget. The focused repeated-run test and full Go suite must pass. CI results are excluded.
