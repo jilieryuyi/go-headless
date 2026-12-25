@@ -8722,5 +8722,7 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] User reports another successful local `go test ./... -json -timeout=300s` run on the current `main` commit. This is a full-suite checkpoint only; the focused `-count=25` tests remain unverified.
 
+- [x] User reports another successful local `go test ./... -json -timeout=300s` run on the current `main` commit. This repeated full-suite pass does not establish completion of either focused `-count=25` stress command.
+
 **Progress:** 70%. Both redirect-specific regressions are committed and the user reports the post-change full suite passing; focused repeated validation remains open.
 
