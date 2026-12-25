@@ -18579,7 +18579,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the new focused regression, existing child navigation/Runtime tests, related Frame lifecycle tests, and go test ./... -json -timeout=300s. Record the user's actual local result; ignore CI results.
 - [x] Review lifecycle/race boundaries for Page close, parent Document replacement, Frame detachment, and stale Document identity; the remaining concurrent interleaving audit is tracked separately in Stage 3140.
 
-**Progress:** 90%. Commits c8a34ad, 625851f, eb1e99f, and c8c28ff contain the reconciliation-root fix, child-Document routing, close guard, and regression test. User-reported full local test suite passed; concurrency review remains.
+**Progress:** 100%. Commits c8a34ad, 625851f, eb1e99f, and c8c28ff contain the reconciliation-root fix, child-Document routing, close guard, and regression test. The remaining interleaving audit was separated into Stage 3140 and subsequently validated.
 
 
 ## Stage 3139 — Harden child-Document mutation reconciliation lifecycle
@@ -18620,6 +18620,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify reconciliation cannot publish descendants from an obsolete Document after a replacement commit, and cannot retire Frames contributed by a different active browsing-context Document. Same-Frame replacement invalidates the old Document identity; ancestor replacement invalidates tree membership and detaches the old Frame.
 - [x] Review lock ordering among Page navigation.mu, Frame navigation.mu, jsMu, frameMu, and Document mutation-observer synchronization; preserve the rule that callbacks/cancellation/Runtime retirement run outside frameMu. Observer callbacks release observerMu before reconciliation; commit ordering is Frame navigation.mu → Page navigation.mu → frameMu; close publishes Page closed state before taking frameMu; cancellation and Runtime retirement remain outside frameMu.
 - [x] Add a deterministic regression in the existing TestDetachedChildDocumentMutationCannotReconcileReplacementTree in page_test.go. It captures observer callbacks before same-Frame and ancestor replacement, invokes them after the replacement commits, and verifies they cannot publish stale descendants or affect the replacement tree; no new test file.
-- [ ] Re-run the focused stale-observer/Frame mutation lifecycle regression and `go test ./... -json -timeout=300s` after the new deterministic regression; the user's reported full-suite pass preceded this test addition, so this revision still needs local validation. Ignore CI.
+- [x] Re-run the focused stale-observer/Frame mutation lifecycle regression and `go test ./... -json -timeout=300s` after the new deterministic regression. The user reports the complete local suite passed; CI results are ignored.
 
-**Progress:** 85%. The lock-order and stale-callback audit is complete, and deterministic delayed-callback coverage now exercises both same-Frame Document replacement and ancestor Frame detachment in the existing page_test.go. The user reported the full suite passing before this regression was added; focused and full local validation of the new test remains pending.
+**Progress:** 100%. The delayed stale-observer regression covers both same-Frame Document replacement and ancestor Frame detachment. The user confirms `go test ./... -json -timeout=300s` passes with the regression in place.
+
+## Stage 3141 — Linearize Page.Close against child-Document reconciliation
+
+- [ ] Trace the race where a child-Document observer passes the initial Page closed check, then Page.Close publishes closed state before the observer acquires frameMu.
+- [ ] Define the required shutdown invariant: once Page.Close publishes closed state, no subsequent child-Document reconciliation may publish or retain Frame-tree changes, even if an observer callback was already captured.
+- [ ] Inspect lock ordering and available synchronization primitives; do not acquire navigation.mu while holding frameMu, and preserve the existing navigation.mu-before-frameMu shutdown ordering.
+- [ ] Add a deterministic regression in existing page_test.go only if the current implementation permits post-close reconciliation; avoid sleeps and use explicit synchronization.
+- [ ] Implement the smallest safe fix if a gap is proven, ensuring callbacks, navigation cancellation, and Runtime retirement remain outside frameMu.
+- [ ] Validate focused Page.Close/child mutation lifecycle tests and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
+
+**Progress:** 0%. Stage 3140 is complete and validated. The next audit targets the narrow check-to-lock window between Page close publication and child-Document reconciliation.
