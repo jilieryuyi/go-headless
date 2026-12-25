@@ -18856,3 +18856,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] The user reports `go test ./... -json -timeout=300s` passing. No executable code changed in this stage; CI results are ignored.
 
 **Progress:** 100%. Resource accessors now document their actual shallow-slice snapshot semantics, and ResourceResponse documents the immutable-by-convention ownership of its referenced fields. Documentation commits: `cd2f0ff`, `90d1512`.
+
+ 
+## Stage 3161 — Isolate mutable ResourceRequest metadata at fetcher boundaries
+
+- [x] Audit custom ResourceFetcher invocation sites in main-frame navigation, child-frame navigation, blocking stylesheets, and batched subresource fetching.
+- [x] Add a single request-copy boundary that clones URL and Header metadata and copies the internal node slice while preserving parser-owned node identities.
+- [x] Route all direct and batched fetcher calls through the isolated-request boundary so custom fetcher mutations cannot rewrite caller-owned URL/header/slice state.
+- [x] Add a focused regression to the existing `page_pipeline_test.go` proving fetcher-side URL, Header, and node-slice mutations do not leak back to the caller, while parser node identity is preserved.
+- [x] Document the ResourceFetcher input ownership guarantee.
+- [ ] Run `go test ./... -json -timeout=300s` after these code changes and resolve any failures. The user-reported passing run predates this stage's edits. A local checkout is not available in this execution environment, and attempting to clone GitHub failed because the host could not be resolved; no CI results were consulted.
+
+**Progress:** Implementation and regression coverage are committed; local post-change verification remains pending. This is an ownership-boundary hardening change, not a change to network semantics or resource budgeting.
