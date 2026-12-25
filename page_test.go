@@ -41679,90 +41679,93 @@ func TestPageCloseKeepsBrowserRegistryLockedThroughContextDeregistration(t *test
 }
 
 // Stage 3591: classic script exceptions dispatch Window error events without
-// aborting the navigation or preventing later parser scripts from running.
+// aborting navigation or preventing later parser scripts from running.
 func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<!doctype html><html><body>
-			<script>
-				window.addEventListener("error", function (event) {
-					window.classicScriptErrorMessage = event.message;
-					window.classicScriptErrorFilename = event.filename;
-					window.classicScriptErrorLine = event.lineno;
-					window.classicScriptErrorColumn = event.colno;
-					window.classicScriptErrorValueIsError = event.error instanceof Error;
-					window.classicScriptErrorTarget = event.target === window;
-					event.preventDefault();
-					queueMicrotask(function () { window.errorListenerMicrotaskRan = true; });
-				});
-			</script>
-			<script>throw new Error("classic parser script exploded")</script>
-			<script>window.scriptAfterExceptionRan = true;</script>
-		</body></html>`)
+<script>
+window.addEventListener("error", function (event) {
+	window.scriptErrorMessage = event.message;
+	window.scriptErrorFilename = event.filename;
+	window.scriptErrorLine = event.lineno;
+	window.scriptErrorColumn = event.colno;
+	window.scriptErrorValueIsError = event.error instanceof Error;
+	window.scriptErrorTargetIsWindow = event.target === window;
+	event.preventDefault();
+	queueMicrotask(function () { window.scriptErrorMicrotaskRan = true; });
+});
+</script>
+<script>throw new Error("inline parser script exploded")</script>
+<script>window.scriptAfterExceptionRan = true;</script>
+</body></html>`)
 	}))
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
-		t.Fatalf("Navigate should recover from an ordinary classic-script exception: %v", err)
+		t.Fatalf("Navigate: %v", err)
 	}
-	value, err := page.Eval(context.Background(), `({
-		message: window.classicScriptErrorMessage,
-		filename: window.classicScriptErrorFilename,
-		line: window.classicScriptErrorLine,
-		column: window.classicScriptErrorColumn,
-		locationValid: window.classicScriptErrorLine > 0 && window.classicScriptErrorColumn > 0,
-		errorIsError: window.classicScriptErrorValueIsError,
-		target: window.classicScriptErrorTarget,
-		microtask: window.errorListenerMicrotaskRan,
-		laterScript: window.scriptAfterExceptionRan
-	})`)
-	if err != nil { t.Fatalf("inspect script error handling: %v", err) }
-	state, ok := value.(map[string]interface{})
-	if !ok { t.Fatalf("state = %#v, want object", value) }
-	if got, _ := state["message"].(string); !strings.Contains(got, "classic parser script exploded") {
-		t.Fatalf("global error message = %q", got)
+	checks := map[string]string{
+		"scriptErrorMessage": "inline parser script exploded",
+		"scriptErrorFilename": server.URL,
 	}
-	if filename, _ := state["filename"].(string); !strings.Contains(filename, server.URL) {
-		t.Fatalf("inline script error filename = %q, want document URL containing %q", filename, server.URL)
+	for expression, want := range checks {
+		value, err := page.Eval(context.Background(), "window."+expression)
+		if err != nil || !strings.Contains(fmt.Sprint(value), want) {
+			t.Fatalf("%s = %v, err = %v; want containing %q", expression, value, err, want)
+		}
 	}
-	if state["locationValid"] != true { t.Fatalf("inline script error location = (%#v, %#v), want positive line and column", state["line"], state["column"]) }
-	if state["errorIsError"] != true { t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"]) }
-	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
-	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
-	if state["laterScript"] != true { t.Fatalf("later parser script = %#v, want true", state["laterScript"]) }
+	for _, expression := range []string{
+		"scriptErrorLine > 0 && scriptErrorColumn > 0",
+		"scriptErrorValueIsError",
+		"scriptErrorTargetIsWindow",
+		"scriptErrorMicrotaskRan",
+		"scriptAfterExceptionRan",
+	} {
+		value, err := page.Eval(context.Background(), expression)
+		if err != nil || value != true {
+			t.Fatalf("%s = %v, err = %v; want true", expression, value, err)
+		}
+	}
 }
 
+// TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues
+// covers external source attribution and listener exception isolation.
 func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/":
 			_, _ = io.WriteString(w, `<!doctype html><html><body>
-				<script>
-					window.addEventListener("error", function (event) {
-						window.externalScriptErrorMessage = event.message;
-						window.externalScriptErrorFilename = event.filename;
-						window.externalScriptErrorLine = event.lineno;
-						window.externalScriptErrorColumn = event.colno;
-						window.externalScriptErrorValueIsError = event.error instanceof Error;
-						window.externalScriptErrorTarget = event.target === window;
-						event.preventDefault();
-						queueMicrotask(function () { window.externalErrorMicrotaskRan = true; });
-					});
-					window.externalErrorEventCount = 0;
-					window.addEventListener("error", function () {
-						window.externalErrorEventCount++;
-						throw new Error("external error listener failure");
-					});
-				</script>
-				<script src="/broken.js"></script>
-				<script>window.afterExternalScriptExceptionRan = true;</script>
-			</body></html>`)
+<script>
+window.externalErrorEventCount = 0;
+window.addEventListener("error", function (event) {
+	window.externalErrorMessage = event.message;
+	window.externalErrorFilename = event.filename;
+	window.externalErrorLine = event.lineno;
+	window.externalErrorColumn = event.colno;
+	window.externalErrorValueIsError = event.error instanceof Error;
+	window.externalErrorTargetIsWindow = event.target === window;
+	event.preventDefault();
+	queueMicrotask(function () { window.externalErrorMicrotaskRan = true; });
+});
+window.addEventListener("error", function () {
+	window.externalErrorEventCount++;
+	throw new Error("error listener failure");
+});
+</script>
+<script src="/broken.js"></script>
+<script>window.afterExternalScriptExceptionRan = true;</script>
+</body></html>`)
 		case "/broken.js":
 			w.Header().Set("Content-Type", "application/javascript")
 			_, _ = io.WriteString(w, `throw new Error("external classic script exploded")`)
@@ -41773,112 +41776,94 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
-		t.Fatalf("Navigate should recover from an ordinary external classic-script exception: %v", err)
+		t.Fatalf("Navigate: %v", err)
 	}
-	value, err := page.Eval(context.Background(), `({
-		message: window.externalScriptErrorMessage,
-		filename: window.externalScriptErrorFilename,
-		line: window.externalScriptErrorLine,
-		column: window.externalScriptErrorColumn,
-		locationValid: window.externalScriptErrorLine > 0 && window.externalScriptErrorColumn > 0,
-		errorIsError: window.externalScriptErrorValueIsError,
-		target: window.externalScriptErrorTarget,
-		microtask: window.externalErrorMicrotaskRan,
-		laterScript: window.afterExternalScriptExceptionRan,
-		errorEventCount: window.externalErrorEventCount
-	})`)
-	if err != nil { t.Fatalf("inspect external script error handling: %v", err) }
-	state, ok := value.(map[string]interface{})
-	if !ok { t.Fatalf("state = %#v, want object", value) }
-	if got, _ := state["message"].(string); !strings.Contains(got, "external classic script exploded") {
-		t.Fatalf("global error message = %q", got)
+	for expression, want := range map[string]string{
+		"externalErrorMessage": "external classic script exploded",
+		"externalErrorFilename": "/broken.js",
+		"externalErrorEventCount": "1",
+	} {
+		value, err := page.Eval(context.Background(), "window."+expression)
+		if err != nil || !strings.Contains(fmt.Sprint(value), want) {
+			t.Fatalf("%s = %v, err = %v; want containing %q", expression, value, err, want)
+		}
 	}
-	if filename, _ := state["filename"].(string); !strings.Contains(filename, "/broken.js") {
-		t.Fatalf("external script error filename = %q, want /broken.js", filename)
-	}
-	if state["locationValid"] != true {
-		t.Fatalf("external script error location = (%#v, %#v), want positive line and column", state["line"], state["column"])
-	}
-	if state["errorIsError"] != true {
-		t.Fatalf("ErrorEvent.error = %#v, want original Error object", state["errorIsError"])
-	}
-	if state["target"] != true {
-		t.Fatalf("error event target = %#v, want Window", state["target"])
-	}
-	if state["microtask"] != true {
-		t.Fatalf("error-listener microtask = %#v, want true", state["microtask"])
-	}
-	if state["laterScript"] != true {
-		t.Fatalf("later parser script = %#v, want true", state["laterScript"])
-	}
-	if got := fmt.Sprint(state["errorEventCount"]); got != "1" {
-		t.Fatalf("error listener invocation count = %s, want 1", got)
+	for _, expression := range []string{
+		"externalErrorLine > 0 && externalErrorColumn > 0",
+		"externalErrorValueIsError",
+		"externalErrorTargetIsWindow",
+		"externalErrorMicrotaskRan",
+		"afterExternalScriptExceptionRan",
+	} {
+		value, err := page.Eval(context.Background(), expression)
+		if err != nil || value != true {
+			t.Fatalf("%s = %v, err = %v; want true", expression, value, err)
+		}
 	}
 }
 
+// TestPageClassicScriptSyntaxErrorDispatchesWindowErrorAndContinues verifies
+// syntax errors use the same recoverable Window error-event path.
 func TestPageClassicScriptSyntaxErrorDispatchesWindowErrorAndContinues(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<!doctype html><html><body>
-			<script>
-				window.addEventListener("error", function (event) {
-					window.syntaxErrorMessage = event.message;
-					window.syntaxErrorFilename = event.filename;
-					window.syntaxErrorLine = event.lineno;
-					window.syntaxErrorColumn = event.colno;
-					window.syntaxErrorValueIsSyntaxError = event.error instanceof SyntaxError;
-					event.preventDefault();
-				});
-			</script>
-			<script>
-				const = ;
-			</script>
-			<script>window.afterSyntaxErrorScriptRan = true;</script>
-		</body></html>`)
+<script>
+window.addEventListener("error", function (event) {
+	window.syntaxErrorMessage = event.message;
+	window.syntaxErrorFilename = event.filename;
+	window.syntaxErrorLine = event.lineno;
+	window.syntaxErrorColumn = event.colno;
+	window.syntaxErrorValueIsSyntaxError = event.error instanceof SyntaxError;
+	event.preventDefault();
+});
+</script>
+<script>const = ;</script>
+<script>window.afterSyntaxErrorScriptRan = true;</script>
+</body></html>`)
 	}))
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
-		t.Fatalf("Navigate should recover from an ordinary classic-script syntax error: %v", err)
+		t.Fatalf("Navigate: %v", err)
 	}
-	value, err := page.Eval(context.Background(), `({
-		message: window.syntaxErrorMessage,
-		filename: window.syntaxErrorFilename,
-		line: window.syntaxErrorLine,
-		column: window.syntaxErrorColumn,
-		locationValid: window.syntaxErrorLine > 0 && window.syntaxErrorColumn > 0,
-		errorIsSyntaxError: window.syntaxErrorValueIsSyntaxError,
-		laterScript: window.afterSyntaxErrorScriptRan
-	})`)
-	if err != nil { t.Fatalf("inspect syntax error handling: %v", err) }
-	state, ok := value.(map[string]interface{})
-	if !ok { t.Fatalf("state = %#v, want object", value) }
-	if got, _ := state["message"].(string); !strings.Contains(got, "SyntaxError") && !strings.Contains(got, "Unexpected") {
-		t.Fatalf("syntax error message = %q", got)
+	for _, expression := range []string{
+		"syntaxErrorLine > 0 && syntaxErrorColumn > 0",
+		"syntaxErrorValueIsSyntaxError",
+		"afterSyntaxErrorScriptRan",
+	} {
+		value, err := page.Eval(context.Background(), expression)
+		if err != nil || value != true {
+			t.Fatalf("%s = %v, err = %v; want true", expression, value, err)
+		}
 	}
-	if filename, _ := state["filename"].(string); !strings.Contains(filename, "inline-script") {
-		t.Fatalf("syntax error filename = %q, want inline script source name", filename)
+	message, err := page.Eval(context.Background(), "syntaxErrorMessage")
+	if err != nil || (!strings.Contains(fmt.Sprint(message), "SyntaxError") && !strings.Contains(fmt.Sprint(message), "Unexpected")) {
+		t.Fatalf("syntaxErrorMessage = %v, err = %v; want syntax error message", message, err)
 	}
-	if state["locationValid"] != true {
-		t.Fatalf("syntax error location = (%#v, %#v), want positive line and column", state["line"], state["column"])
-	}
-	if state["errorIsSyntaxError"] != true {
-		t.Fatalf("ErrorEvent.error = %#v, want SyntaxError", state["errorIsSyntaxError"])
-	}
-	if state["laterScript"] != true {
-		t.Fatalf("later parser script = %#v, want true", state["laterScript"])
+	filename, err := page.Eval(context.Background(), "syntaxErrorFilename")
+	if err != nil || !strings.Contains(fmt.Sprint(filename), "inline-script") {
+		t.Fatalf("syntaxErrorFilename = %v, err = %v; want inline script source", filename, err)
 	}
 }
