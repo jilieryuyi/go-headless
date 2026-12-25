@@ -19566,8 +19566,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Trace `cloneResourceResponse` through `cloneRequestSnapshot` and `cloneRequestMetadataSnapshot`; confirm the nested request receives detached URL, Header, Trailer, TransferEncoding, Form, PostForm, and MultipartForm metadata, while non-replayable Body ownership remains intentionally shallow.
 - [x] Review existing direct request-snapshot and HTTP redirect tests; avoid duplicating their field-level coverage.
 - [x] Add `TestCloneResourceResponseDetachesNestedRequestMetadata` to the existing `page_pipeline_test.go`, verifying nested Request pointer/URL/collection isolation and source-mutation independence.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s` on the updated commit; record the user-reported result. CI is ignored.
+- [x] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Regression commit: `7f1f72b`. Local validation of this new regression is pending.
+**Status:** COMPLETED (100%). Regression commit: `7f1f72b`. The user confirms the complete local suite passes with nested Request pointer, URL, Header, Trailer, TransferEncoding, Form, and PostForm isolation coverage.
 
 **Acceptance:** Nested `http.Response.Request` snapshots preserve required mutable metadata shape and isolation, while documented body ownership and observer fallback behavior remain unchanged.
+
+## Stage 3217 — Verify nested Request nil and empty metadata shapes
+
+- [ ] Add focused cases for a nil nested Request, a non-nil Request with nil URL, and explicitly empty Header, Trailer, TransferEncoding, Form, and PostForm collections; verify nil remains nil and empty remains non-nil and empty.
+- [ ] Cover nil/empty MultipartForm Value and File maps where not already asserted; preserve nil FileHeader entries and avoid duplicating existing non-empty deep-copy coverage.
+- [ ] Keep all regression cases in `page_pipeline_test.go`; do not change production behavior unless a failing assertion demonstrates a real defect.
+- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO (0%). Depends on Stage 3216 completion.
+
+**Acceptance:** Nested Request metadata cloning preserves nil-versus-empty distinctions for supported mutable maps and slices, including MultipartForm containers, without changing Body ownership semantics.
