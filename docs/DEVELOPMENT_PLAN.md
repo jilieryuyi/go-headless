@@ -282,3 +282,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
 **Progress:** The built-in parser executor now uses `Runtime.RunScript` with a source name derived from `ScriptRecord.SourceURL` (redacted) or a stable inline fallback. Runtime exceptions expose their structured `Exception.Stack()` positions to the Window error event, and `ErrorEvent.error` carries the original thrown JavaScript value. Existing host-side errors retain a string fallback. Inline and HTTP-served external script integration tests now assert source metadata and Error identity. The GitHub-backed editing environment does not provide a local Go workspace, so no local Go test or race result is claimed; validation remains pending until the user runs the suite on this exact head.
+
+## Stage 3594 — Keep runtime control failures fatal
+
+- [x] Inspect Goja's public exception types and interruption contract.
+- [x] Explicitly classify `InterruptedError` and `StackOverflowError` as non-recoverable parser-script execution failures, including arbitrary host-triggered interrupts that do not wrap a context error.
+- [x] Preserve the existing fatal handling for context cancellation/deadline, runtime-owner shutdown/staleness, resource budgets, and execution/commit infrastructure failures.
+- [x] Add focused classification coverage for interruption, stack exhaustion, context cancellation/deadline, and an ordinary recoverable script exception.
+- [x] Remove the duplicated prefix in `page_test.go` that introduced a second `package goheadless` declaration and duplicate Page test declarations; retain the complete single-file source and exactly one copy of each affected regression.
+- [ ] Run focused classification and classic-script error-event tests plus `go test ./... -json -timeout=300s` on the current main head.
+- [ ] Extend syntax-error source metadata only after the parser/compiler boundary can preserve structured positions rather than attempting to parse formatted error strings.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Review found that Goja represents interruption and stack exhaustion as dedicated uncatchable error types. The recoverability predicate now rejects both explicitly, so a host interruption with an arbitrary payload cannot be mistaken for an ordinary JavaScript exception and swallowed by parser navigation. A regression test covers those types and the existing context/error boundaries. The latest `page_test.go` also contained a duplicated source prefix with a second package declaration and duplicate test names; the file was normalized to one complete source copy. No local Go test result is claimed because this GitHub editing environment has no local Go workspace.
