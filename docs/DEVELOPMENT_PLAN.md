@@ -1367,3 +1367,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `5fb1946c` adds `TestNavigateMediaObserverCancellationDoesNotCommitCandidate`. Unlike cancellation while the transport is blocked, this test cancels synchronously from `OnRequest` after the media response has completed but before the candidate can commit. It verifies that the cancellation check after observer notification prevents the candidate Document, URL, and resource snapshot from replacing the previously committed page. No production change is made: the inspected navigation pipeline already checks the candidate context immediately after notifying the observer. The user reports `go test ./... -json -timeout=300s` passes on the updated main head, including this observer-cancellation regression. CI is excluded.
+
+
+## Stage 3663 — Let observer-triggered replacement navigation supersede media candidate
+
+- [x] Commit a baseline page before starting the media-bearing candidate navigation.
+- [x] Start a replacement navigation synchronously from the candidate media `OnRequest` observer.
+- [x] Assert the original candidate returns the superseded-navigation error.
+- [x] Assert the replacement Document and URL are the committed state.
+- [x] Assert media from the superseded candidate does not leak into the replacement resource snapshot.
+- [ ] Run the focused replacement-navigation regression repeatedly and the full local Go test suite.
+
+**Status:** REGRESSION ADDED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `ee7df800` adds `TestNavigateMediaObserverReplacementNavigationWins`. This covers the re-entrant observer path documented in `navigateHistoryTarget`: an observer can synchronously complete a newer navigation, after which the old candidate must detect its stale sequence and stop. The test asserts that the replacement page wins and that the old candidate's media response is not present in the replacement resource snapshot. The user reports the full suite passed before this new regression was added; validation of this new test is pending. CI is excluded.
