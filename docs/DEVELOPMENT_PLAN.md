@@ -999,10 +999,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit nil-base handling in both stylesheet setter methods.
 - [x] Add regression coverage that replacing a stylesheet without a base URL clears any previously stored base URL.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the regression commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. Commit `b252a87d` adds `TestStylesheetSettersClearPreviousBaseURL` to the existing `document_test.go` to guard both setter paths; follow-up commits `55c1ea08` and `7e4a50ab` remove an unnecessary test-only helper and its obsolete comment. No production behavior is changed. The user subsequently reports the full local Go test suite passes, covering this regression. CI is excluded.
+
+**Acceptance:** Calling either stylesheet setter with a nil base URL removes a previously stored URL for that node, and the next stylesheet snapshot returns no base URL for it.
+
+
+## Stage 3636 — Verify nil image resource setter inputs are ignored
+
+- [x] Audit nil receiver, nil node, and nil decoded-image guards on Document image resource setters.
+- [x] Add regression coverage for ignored inputs and unchanged resource maps.
 - [ ] Run the focused setter regression and full local Go test suite against this exact `main` state.
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** Both `setParsedStylesheet` and `setExternalStylesheet` intentionally delete an existing `stylesheetBaseURLs` entry when called with a nil base URL. Existing coverage verified cloning and snapshot isolation for non-nil URLs but did not lock down the clearing behavior. Commit `b252a87d` adds `TestStylesheetSettersClearPreviousBaseURL` to the existing `document_test.go` to guard both setter paths; follow-up commits `55c1ea08` and `7e4a50ab` remove an unnecessary test-only helper and its obsolete comment. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** Both image resource setters intentionally ignore nil receivers, nil DOM nodes, and nil decoded images. Existing tests exercise normal resource insertion and snapshots but do not lock down these no-op guards. Add a focused regression in the existing `document_test.go` to ensure invalid inputs do not create map entries or nil background-image layers. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
-**Acceptance:** Calling either stylesheet setter with a nil base URL removes a previously stored URL for that node, and the next stylesheet snapshot returns no base URL for it.
+**Acceptance:** Nil inputs to either image resource setter are harmless no-ops; resource snapshots remain empty and no nil image entries/layers are introduced.
