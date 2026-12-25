@@ -21387,3 +21387,15 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 90%. Commits `85b6685` and `b46b09a` add a regression for a rejection that is created and handled within the same fallback callback. The existing tracker removes handled pending entries from the detached-order remainder. The user confirmed the full local test suite passed on this revision; the focused `-count=20` stress run remains outstanding.
 
 **Acceptance:** A rejection queued reentrantly by the fallback reporter and handled before the next flush is canceled completely, produces no unhandled event, and leaves no stale pending-order entry; focused repeated and full local test suites pass.
+
+## Stage 3357 — Preserve FIFO order for multiple rejections queued by a fallback reporter
+
+- [x] Add `TestBrowserEventLoopPreservesFallbackQueuedRejectionOrder` to the existing `javascript_test.go`.
+- [x] Queue two additional rejected Promises, in a known order, from the fallback reporter for the first Promise.
+- [x] Verify the in-progress flush dispatches only the first Promise and retains both new rejections in FIFO order.
+- [x] Verify the next flush dispatches all three Promises in order and does not duplicate notifications on a later flush.
+- [ ] Run the focused regression repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally on the revision containing commit `e2b7264`.
+
+**Progress:** 80%. Commit `e2b7264` extends fallback reentrancy coverage from a single newly queued Promise to multiple entries, checking both detached-batch isolation and FIFO preservation. Local validation on this exact revision remains outstanding.
+
+**Acceptance:** Multiple rejections created by one fallback callback remain outside the current batch, preserve tracker insertion order for the next flush, and are dispatched exactly once; focused repeated and full local test suites pass.
