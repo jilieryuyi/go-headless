@@ -31927,6 +31927,83 @@ func TestParsedStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	}
 }
 
+
+func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style id="sheet"></style></head><body></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := doc.GetElementByID("sheet").node
+	sourceURL, err := url.Parse("https://example.test/original/theme.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaultNamespace := "urn:original"
+	rules := []cssRule{{
+		selectors: []cssSelector{{
+			parts: []string{"original"},
+			combinators: []byte{'>'},
+			namespaces: map[string]string{"svg": "urn:svg-original"},
+			defaultNamespace: &defaultNamespace,
+		}},
+		declarations: map[string]cssDeclaration{"color": {value: "red", important: true, order: 1}},
+		supports: []string{"(display: grid)"},
+		namespaces: map[string]string{"math": "urn:math-original"},
+		defaultNamespace: &defaultNamespace,
+		sourceURL: sourceURL,
+	}}
+	doc.setExternalStylesheet(node, "original stylesheet source", rules, nil)
+
+	// Mutating the caller's input after insertion must not mutate the cache.
+	rules[0].selectors[0].parts[0] = "caller-mutated"
+	rules[0].selectors[0].combinators[0] = '+'
+	rules[0].selectors[0].namespaces["svg"] = "urn:svg-caller"
+	*rules[0].selectors[0].defaultNamespace = "urn:caller"
+	rules[0].declarations["color"] = cssDeclaration{value: "blue"}
+	rules[0].supports[0] = "(display: flex)"
+	rules[0].namespaces["math"] = "urn:math-caller"
+	*rules[0].defaultNamespace = "urn:rule-caller"
+	sourceURL.Path = "/caller-mutated.css"
+
+	_, first, _ := doc.stylesheetResourcesSnapshot()
+	cached := first[node]
+	if len(cached) != 1 || cached[0].selectors[0].parts[0] != "original" ||
+		cached[0].selectors[0].combinators[0] != '>' ||
+		cached[0].selectors[0].namespaces["svg"] != "urn:svg-original" ||
+		*cached[0].selectors[0].defaultNamespace != "urn:original" ||
+		cached[0].declarations["color"].value != "red" ||
+		cached[0].supports[0] != "(display: grid)" ||
+		cached[0].namespaces["math"] != "urn:math-original" ||
+		*cached[0].defaultNamespace != "urn:original" ||
+		cached[0].sourceURL.String() != "https://example.test/original/theme.css" {
+		t.Fatalf("cached stylesheet rules changed after caller mutation: %#v", cached)
+	}
+
+	// Mutating a returned snapshot must not mutate a later snapshot or cache.
+	cached[0].selectors[0].parts[0] = "snapshot-mutated"
+	cached[0].selectors[0].combinators[0] = '+'
+	cached[0].selectors[0].namespaces["svg"] = "urn:svg-snapshot"
+	*cached[0].selectors[0].defaultNamespace = "urn:snapshot-selector"
+	cached[0].declarations["color"] = cssDeclaration{value: "green"}
+	cached[0].supports[0] = "(display: flex)"
+	cached[0].namespaces["math"] = "urn:math-snapshot"
+	*cached[0].defaultNamespace = "urn:snapshot-rule"
+	cached[0].sourceURL.Path = "/snapshot-mutated.css"
+	_, second, _ := doc.stylesheetResourcesSnapshot()
+	again := second[node]
+	if again[0].selectors[0].parts[0] != "original" ||
+		again[0].selectors[0].combinators[0] != '>' ||
+		again[0].selectors[0].namespaces["svg"] != "urn:svg-original" ||
+		*again[0].selectors[0].defaultNamespace != "urn:original" ||
+		again[0].declarations["color"].value != "red" ||
+		again[0].supports[0] != "(display: grid)" ||
+		again[0].namespaces["math"] != "urn:math-original" ||
+		*again[0].defaultNamespace != "urn:original" ||
+		again[0].sourceURL.String() != "https://example.test/original/theme.css" {
+		t.Fatalf("cached stylesheet rules changed after snapshot mutation: %#v", again)
+	}
+}
+
 func TestChangingStylesheetLinkRelInvalidatesCachedResources(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><link id="external" rel="stylesheet" href="theme.css"></head><body><div id="target">target</div></body></html>`))
 	if err != nil {
