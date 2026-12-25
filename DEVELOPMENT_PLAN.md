@@ -19094,11 +19094,23 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3176 — Detach ASN.1 RawValue distinguished-name attributes
 
-- [ ] Extend `cloneNameAttributes` to deep-copy `asn1.RawValue` and `*asn1.RawValue` byte buffers.
-- [ ] Preserve nil pointer values and verify FullBytes/Bytes do not alias the source.
-- [ ] Add focused regressions in the existing `page_pipeline_test.go`.
+- [x] Extend `cloneNameAttributes` to deep-copy `asn1.RawValue` and `*asn1.RawValue` byte buffers.
+- [x] Preserve nil pointer values and verify FullBytes/Bytes do not alias the source.
+- [x] Add focused regressions in the existing `page_pipeline_test.go`.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
-**Progress:** The attribute-value audit identified ASN.1 RawValue as another supported representation with mutable `Bytes` and `FullBytes` slices. Stage 3175 is accepted based on the user's full-suite pass report. This stage closes the remaining standard ASN.1 raw-value aliasing path. Local verification pending. CI is ignored.
+**Progress:** Both value and pointer forms are detached, including preservation of typed nil pointers. Regression coverage is committed in `page_pipeline_test.go` (`23db67b`). Local verification pending. CI is ignored.
 
 **Acceptance:** Raw ASN.1 attribute payload bytes are detached in both value and pointer forms, while nil values remain nil.
+
+
+## Stage 3177 — Detach URL userinfo pointers in synthetic certificate URI snapshots
+
+- [x] Audit `x509.Certificate.URIs` cloning for nested pointers inside `url.URL`.
+- [x] Reconstruct `url.Userinfo` while cloning each URI so the snapshot does not retain its internal pointer.
+- [x] Add regression coverage for URI and userinfo pointer independence plus username/password preservation.
+- [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
+
+**Progress:** A shallow `url.URL` struct copy retained the `User` pointer. The clone now rebuilds userinfo with `url.User` / `url.UserPassword`; regression coverage is committed in `page_pipeline_test.go` (`70fa9a8`). Local verification pending. CI is ignored.
+
+**Acceptance:** No nested pointer in a synthetic certificate URI is shared through `url.URL.User`, while its credential semantics remain unchanged.
