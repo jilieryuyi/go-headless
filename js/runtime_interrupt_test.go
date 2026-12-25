@@ -543,11 +543,14 @@ func TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder(t *testing.T) 
 	runtime := New()
 	started := make(chan struct{})
 	release := make(chan struct{})
-	var completed []int
+	var order []string
 	if err := runtime.Set("queueCompletionsAndBlock", func() {
 		for _, value := range []int{1, 2, 3} {
 			value := value
-			runtime.enqueueAsyncJob(func() { completed = append(completed, value) })
+			runtime.enqueueAsyncJob(func() {
+				order = append(order, fmt.Sprintf("async-%d", value))
+				runtime.enqueuePromiseJob(func() { order = append(order, fmt.Sprintf("promise-%d", value)) })
+			})
 		}
 		close(started)
 		<-release
@@ -565,11 +568,11 @@ func TestRuntimeInterruptedTurnRetainsAsyncCompletionsInFIFOOrder(t *testing.T) 
 		if _, ok := err.(*InterruptedError); !ok { t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err) }
 	case <-time.After(2 * time.Second): t.Fatal("RunString did not return after interruption")
 	}
-	if len(completed) != 0 { t.Fatalf("async completions ran during interrupted turn: %v", completed) }
+	if len(order) != 0 { t.Fatalf("queued work ran during interrupted turn: %v", order) }
 	if _, err := runtime.RunString("0"); err != nil { t.Fatalf("next Runtime turn failed: %v", err) }
-	want := []int{1, 2, 3}
-	if len(completed) != len(want) { t.Fatalf("completed async jobs = %v, want %v", completed, want) }
-	for i := range want { if completed[i] != want[i] { t.Fatalf("async completion order = %v, want %v", completed, want) } }
+	want := []string{"async-1", "async-2", "async-3", "promise-1", "promise-2", "promise-3"}
+	if len(order) != len(want) { t.Fatalf("job order = %v, want %v", order, want) }
+	for i := range want { if order[i] != want[i] { t.Fatalf("job order = %v, want %v", order, want) } }
 }
 
 func TestRuntimeInterruptFromHostCallbackEscapesJavaScriptCatch(t *testing.T) {
