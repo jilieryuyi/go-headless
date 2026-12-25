@@ -22506,13 +22506,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 **Acceptance:** After an interrupted turn, retained Host async completions drain in FIFO order before the Promise reactions they enqueue, and those reactions then drain in FIFO order.
 
-## Stage 3450 — Verify async completion panic recovery preserves Runtime usability
+## Stage 3450 — Verify Runtime reuse after async completion panic
 
-- [ ] Add a regression where a queued async completion panics after queuing follow-up work.
-- [ ] Assert RunJobs propagates the panic while restoring the detached tail and queued follow-up work in FIFO order.
-- [ ] Assert a later owner-side drain executes the retained work and the Runtime remains usable.
+- [x] Extend the existing async completion panic recovery test after it verifies retained async work drains in FIFO order.
+- [x] Execute JavaScript on the same Runtime after the panic and subsequent queue drain.
 - [ ] Run the focused regression and full local Go test suite.
 
-**Progress:** 0%. Existing tests cover several queue restoration and panic-ordering cases; this stage targets the end-to-end recovery boundary, including a subsequent successful Runtime execution after the panic. No CI result is used.
+**Progress:** 80%. Commit f836655 extends TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic with a post-recovery `RunString("6 * 7")` assertion. Existing tests already cover panic propagation, detached-tail restoration, concurrent enqueue ordering, and Promise phase ordering; this stage closes the remaining Runtime-reuse assertion without duplicating those cases. Local validation is pending user confirmation; no CI result is used.
 
-**Acceptance:** A panic from an async completion is observable by the caller, does not lose pending async or Promise work, preserves FIFO/phase ordering on the next drain, and does not poison subsequent Runtime execution.
+**Acceptance:** After an async completion panic is propagated and retained jobs are successfully drained, the same Runtime accepts and correctly executes a subsequent JavaScript turn.
