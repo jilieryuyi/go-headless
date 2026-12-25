@@ -18161,6 +18161,86 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 
 // TestChildFrameConcurrentNavigationsDoNotDeadlock stresses the lock handoff
 // between a candidate commit and replacement navigation starts on one Frame.
+func TestChildFrameNavigationSupersedesCandidateDuringScriptExecution(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	var executionCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><p id="state">stable</p></body></html>`)
+		case "/first-candidate":
+			_, _ = io.WriteString(w, `<html><body><p id="state">stale candidate</p><script>window.staleCandidate = true</script></body></html>`)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<html><body><p id="state">replacement</p><script>window.replacementCandidate = true</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable child context: %v", err)
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		if executionCalls.Add(1) == 1 {
+			close(scriptEntered)
+			<-ctx.Done()
+			return ctx.Err()
+		}
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+
+	firstResult := make(chan error, 1)
+	go func() {
+		firstResult <- child.Navigate(context.Background(), server.URL+"/first-candidate")
+	}()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("first child candidate did not enter parser-script execution")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-firstResult:
+		if err == nil {
+			t.Fatal("superseded candidate unexpectedly succeeded")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded parser-script execution did not stop")
+	}
+	if got := executionCalls.Load(); got != 2 {
+		t.Fatalf("parser script executor calls = %d, want 2", got)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" {
+		t.Fatal("superseded candidate replaced the committed replacement Document")
+	}
+	if child.parserSession == nil || child.runtimeCancel == nil {
+		t.Fatal("replacement child Runtime was not committed")
+	}
+}
+
 func TestChildFrameConcurrentNavigationsDoNotDeadlock(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
