@@ -200,3 +200,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - Added an uncanceled timeout regression proving the exception remains in the bounded default diagnostic report.
 - Added an error-handler cancellation regression proving `clearTimeout` can remove a separate pending timer before its callback executes.
 - The focused and full test commands remain pending for the current Stage 3590 head.
+
+## Stage 3590 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the checkout containing Stage 3590 timer callback error-event integration.
+- This user-reported pass predates the Stage 3591 classic-script exception changes and does not validate those changes.
+
+## Stage 3591 — Classic script execution exceptions dispatch Window error events
+
+- [x] Convert recoverable classic-script execution exceptions into pending Window script errors at the event-loop task boundary.
+- [x] Preserve cancellation, owner shutdown/stale generation, resource budgets, and explicit execution-infrastructure failures as fatal errors.
+- [x] Attach a source label (external URL or inline script ordinal) to the diagnostic message while source-location metadata is not yet available.
+- [x] Continue navigation and subsequent parser scripts after an ordinary script exception.
+- [x] Run error-event listener-created Microtasks at the failed script task's checkpoint.
+- [x] Avoid recording a failed script as successfully executed in candidate script diagnostics while still marking its parser node as attempted.
+- [x] Add a Page navigation regression covering Window error target/message, cancellation, listener Microtask, and subsequent parser script execution.
+- [ ] Run the focused Page regression and full Go test suite against the Stage 3591 commits.
+- [ ] Add coverage for external classic scripts and for a throwing error listener during classic-script error dispatch.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Both parser-session execution entry points now distinguish recoverable script exceptions from cancellation, stale/closed Runtime ownership, resource limits, and infrastructure failures. Recoverable exceptions are reported through the same pending Window error queue used by timer and queueMicrotask callbacks. The script task then completes normally so its checkpoint dispatches the global error event and drains listener-created Microtasks. Failed scripts are not published as successful candidate script records, but their parser nodes remain marked attempted so they are not rerun. A Page-level integration regression verifies the navigation continues and later parser scripts execute. The user's reported full-suite PASS applies to Stage 3590, not this new Stage 3591 implementation. No local Go test command or CI result is claimed.
+
+## Stage 3591 design note
+
+- `Page.Eval` remains an explicit host evaluation API: its thrown exception is returned to the caller and is not automatically converted into a Window global error event. The new global reporting behavior is scoped to classic scripts executed as browser parser tasks.
+- Source URL/inline ordinal is currently attached to the diagnostic message; accurate filename, line and column fields require preserving source metadata from the JavaScript engine and are still outstanding.
