@@ -3711,7 +3711,24 @@ func (b *jsDOMBridge) dispatchScriptError(scriptErr error) bool {
 		b.reportDOMEventListenerError("error", "dispatch", err)
 		return false
 	}
-	return !result.ToBoolean()
+	state := b.eventStates[event]
+	onerror, getterErr := safeDOMEventPropertyGet(b.windowTarget, "onerror")
+	if getterErr != nil {
+		b.reportDOMEventListenerError("error", "onerror getter", getterErr)
+	} else if handler, ok := headlessjs.AssertFunction(onerror); ok {
+		message := event.Get("message")
+		filename := event.Get("filename")
+		lineno := event.Get("lineno")
+		colno := event.Get("colno")
+		errorValue := event.Get("error")
+		returned, handlerErr := handler(b.windowTarget, message, filename, lineno, colno, errorValue)
+		if handlerErr != nil {
+			b.reportDOMEventListenerError("error", "onerror handler", handlerErr)
+		} else if returned.ToBoolean() && state != nil {
+			state.defaultPrevented = true
+		}
+	}
+	return state == nil && result.ToBoolean() || state != nil && !state.defaultPrevented
 }
 
 
