@@ -31633,3 +31633,41 @@ func TestPageAndFrameResourcesAccessorsRaceWithPageClose(t *testing.T) {
 		t.Fatal("Page.Close discarded a committed Page or detached-Frame resource snapshot")
 	}
 }
+
+func TestPageAndFrameResourceErrorsReturnDefensiveSliceSnapshots(t *testing.T) {
+	page := &Page{
+		resourceErrors: []error{errors.New("page resource error")},
+	}
+	page.mainFrame = &Frame{page: page}
+	child := &Frame{
+		page:           page,
+		resourceErrors: []error{errors.New("frame resource error")},
+	}
+
+	pageErrors := page.ResourceErrors()
+	if len(pageErrors) != 1 {
+		t.Fatalf("Page.ResourceErrors() returned %d errors, want 1", len(pageErrors))
+	}
+	pageErrors[0] = nil
+	if page.resourceErrors[0] == nil {
+		t.Fatal("mutating Page.ResourceErrors() result changed the retained snapshot")
+	}
+
+	frameErrors := child.ResourceErrors()
+	if len(frameErrors) != 1 {
+		t.Fatalf("Frame.ResourceErrors() returned %d errors, want 1", len(frameErrors))
+	}
+	frameErrors[0] = nil
+	if child.resourceErrors[0] == nil {
+		t.Fatal("mutating Frame.ResourceErrors() result changed the retained snapshot")
+	}
+
+	mainFrameErrors := page.mainFrame.ResourceErrors()
+	if len(mainFrameErrors) != 1 {
+		t.Fatalf("main Frame.ResourceErrors() returned %d errors, want 1", len(mainFrameErrors))
+	}
+	mainFrameErrors[0] = nil
+	if page.resourceErrors[0] == nil {
+		t.Fatal("mutating main Frame.ResourceErrors() result changed the Page snapshot")
+	}
+}
