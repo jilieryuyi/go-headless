@@ -19610,8 +19610,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `cloneResourceResponse` delegation to `cloneRequestSnapshotWithOwnership` and confirm replayable nested request bodies are recreated through `GetBody`.
 - [x] Add an integration regression in the existing `page_pipeline_test.go` proving a cloned ResourceResponse owns an independent nested Request Body and reading it does not consume the source Body.
 - [x] Cover the `GetBody` failure fallback, preserving the documented shared Body reader without consuming it during cloning.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (85%). Replayable-body isolation and non-replayable `GetBody` fallback integration regressions are added; local validation is pending.
+**Status:** COMPLETED (100%). Regression coverage includes replayable-body isolation and the non-replayable `GetBody` failure fallback; the user confirms the full local suite passes.
 
 **Acceptance:** Cloning a ResourceResponse with a replayable nested Request preserves its payload in an independent reader; when `GetBody` fails, cloning retains the documented shared-reader fallback without consuming it.
+
+## Stage 3221 — Verify nested MultipartForm FileHeader backing-store usability
+
+- [x] Add an integration regression using a real parsed multipart upload that spills to temporary storage.
+- [x] Verify the cloned FileHeader can open and read the original upload contents, and closing its opened handle does not invalidate a subsequent open through the source FileHeader.
+- [x] Keep the regression in `page_pipeline_test.go`; rely on the existing helper implementation retaining FileHeader's unexported backing-store fields.
+- [ ] Run focused multipart/response snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (80%). Backing-store usability regression is added; local validation is pending.
+
+**Acceptance:** Deep-copying multipart metadata preserves the underlying uploaded file's usability for both cloned and source FileHeader values, with independently opened handles.
