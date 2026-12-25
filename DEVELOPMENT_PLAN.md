@@ -8227,9 +8227,10 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the async fetch entry boundary and confirm it checks `ctx.Err()` before creating result channels, owner watchers, or worker goroutines.
 - [x] Add `TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetches` beside the existing async-fetch startup/shutdown regressions in `page_pipeline_test.go`; no new test file.
 - [x] Assert the canceled context is returned unchanged, no result/done channels are created, and the fetcher records no started or active work.
-- [ ] Run the focused canceled-context regression and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused canceled-context regression repeatedly on the exact updated `main` SHA; focused repetition has not been separately reported. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 80%. The startup-boundary regression is committed; local validation is pending.
+**Progress:** 95%. The canceled-context startup guard and regression are committed, and the user confirms the complete local Go test suite passes. Focused repetition remains unconfirmed.
 
 ## Stage 3028 — Recheck Runtime owner shutdown at the async worker fetch boundary (2026-12-25)
 
@@ -8237,6 +8238,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Recheck the Runtime owner's stop/done state immediately before network fetch work, publishing an owner-closed terminal result and leaving queued jobs to coordinator draining.
 - [x] Add a gated concurrent-fetcher test that closes the owner after startup preflight but before worker creation, then verifies no network request starts and the terminal result is owner-closed.
 - [x] Keep the helper and regression beside the existing async fetch lifecycle tests in `page_pipeline_test.go`; no new test file.
-- [ ] Run the focused owner-shutdown startup-race regressions and `go test ./... -json -timeout=300s` locally on the exact updated `main` SHA. Ignore all CI results.
+- [ ] Run the focused owner-shutdown startup-race regressions repeatedly on the exact updated `main` SHA; focused repetition has not been separately reported. Ignore all CI results.
+- [x] Run `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` tree. Ignore all CI results.
 
-**Progress:** 80%. The worker-boundary guard and deterministic race regression are committed; local validation is pending.
+**Progress:** 95%. The worker-boundary guard and deterministic race regression are committed, and the user confirms the complete local Go test suite passes. Focused repetition remains unconfirmed.
