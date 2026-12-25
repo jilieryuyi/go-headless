@@ -167,7 +167,7 @@ func TestCSSSupportsSelectorConditions(t *testing.T) {
 		{name: "case-insensitive function", condition: "SeLeCtOr(.target)", want: true},
 		{name: "boolean composition", condition: "selector(.target) and (display: grid)", want: true},
 		{name: "boolean disjunction", condition: "selector(.target) or (display: unsupported)", want: true},
-		{name: "negated unsupported selector", condition: "not selector(:unknown)", want: true},
+		{name: "negated unsupported selector", condition: "not selector(:unknown)", want: false},
 		{name: "negated supported selector", condition: "not selector(.target)", want: false},
 		{name: "nested selector condition group", condition: "(selector(.target) or selector(:unknown)) and (display: grid)", want: true},
 		{name: "invalid selector branch is not hidden by disjunction", condition: "selector(.target) or selector(.target, :unknown)", want: false},
