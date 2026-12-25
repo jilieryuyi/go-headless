@@ -265,16 +265,8 @@ func (w *WindowProxy) Closed() bool {
 	if frame == page.mainFrame {
 		return false
 	}
-	if owner := frame.ownerElement; owner != nil && owner.node != nil {
-		if owner.document == nil || owner.document.root == nil {
-			return true
-		}
-		for node := owner.node; node != nil; node = node.Parent {
-			if node == owner.document.root {
-				return false
-			}
-		}
-		return true
+	if frame.ownerElement != nil {
+		return !page.frameOwnerChainActiveLocked(frame)
 	}
 	return frame.detached
 }
