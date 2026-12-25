@@ -15478,3 +15478,53 @@ func TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders(t *testing
 		t.Errorf("nil ResourceResponse.OpenBody() = %v, want nil", got)
 	}
 }
+
+
+func TestResourceResponseOpenBodyCloseIsIndependent(t *testing.T) {
+	const payload = "resource snapshot lifecycle"
+	resource := &ResourceResponse{
+		Body: []byte(payload),
+		Response: &http.Response{Body: io.NopCloser(bytes.NewReader([]byte("legacy response body")))},
+	}
+	first := resource.OpenBody()
+	second := resource.OpenBody()
+	if first == nil || second == nil {
+		t.Fatal("OpenBody returned nil for a non-nil resource")
+	}
+	if _, err := first.Read(make([]byte, 4)); err != nil {
+		t.Fatalf("read first reader prefix: %v", err)
+	}
+	if err := first.Close(); err != nil {
+		t.Fatalf("close first reader: %v", err)
+	}
+	got, err := io.ReadAll(second)
+	if err != nil {
+		t.Fatalf("read second reader after first was closed: %v", err)
+	}
+	if string(got) != payload {
+		t.Errorf("second reader = %q, want %q", got, payload)
+	}
+	if string(resource.Body) != payload {
+		t.Errorf("canonical snapshot changed after reader close: %q", resource.Body)
+	}
+	legacy, err := io.ReadAll(resource.Response.Body)
+	if err != nil {
+		t.Fatalf("read legacy Response.Body: %v", err)
+	}
+	if string(legacy) != "legacy response body" {
+		t.Errorf("legacy Response.Body = %q, want independent original body", legacy)
+	}
+}
+
+func TestResourceResponseOpenBodyHandlesEmptySnapshot(t *testing.T) {
+	resource := &ResourceResponse{}
+	body := resource.OpenBody()
+	if body == nil {
+		t.Fatal("OpenBody returned nil for an empty non-nil resource")
+	}
+	defer body.Close()
+	buffer := make([]byte, 1)
+	if n, err := body.Read(buffer); n != 0 || err != io.EOF {
+		t.Errorf("empty snapshot Read() = (%d, %v), want (0, EOF)", n, err)
+	}
+}
