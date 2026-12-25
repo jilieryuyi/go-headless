@@ -1622,6 +1622,45 @@ func TestHTTPResourceLoaderPrioritizesBudgetRejectionWhenReadReturnsDataAndError
 	}
 }
 
+
+func TestHTTPResourceLoaderPrioritizesBudgetRejectionWhenReadReturnsDataAndEOF(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/budget-data-and-eof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &resourceBodyDataAndEOF{data: []byte("12345")}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(16)
+	resourceClass := newChildResourceBudget(4, navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, 16, resourceClass)
+	if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+		t.Fatalf("fetch error = %v, want budget error to take precedence over EOF", fetchErr)
+	}
+	if response != nil {
+		t.Fatalf("budget-rejected data-and-EOF read returned partial response: %#v", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after budget rejection")
+	}
+	if got := resourceClass.Used(); got != 0 {
+		t.Errorf("resource-class budget used = %d, want 0 after atomic reservation rejection", got)
+	}
+	if got := navigation.Used(); got != 0 {
+		t.Errorf("navigation budget used = %d, want 0 after atomic reservation rejection", got)
+	}
+}
+
 func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/partial")
 	if err != nil {
