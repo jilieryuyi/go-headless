@@ -21441,9 +21441,9 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 		t.Fatal("ancestor candidate request did not start")
 	}
 
-	deepResult := make(chan error, 1)
+	greatGrandchildResult := make(chan error, 1)
 	go func() {
-		deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
+		greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
 	}()
 	select {
 	case <-deepDescendantStarted:
@@ -21451,7 +21451,7 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 		t.Fatal("deep descendant candidate request did not start")
 	}
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("deep descendant navigation failed: %v", err)
 		}
@@ -21717,8 +21717,8 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 		t.Fatal("ancestor failure candidate did not start")
 	}
 
-	deepResult := make(chan error, 1)
-	go func() { deepResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	greatGrandchildResult := make(chan error, 1)
+	go func() { greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
 	select {
 	case <-greatGrandchildStarted:
 	case <-time.After(2 * time.Second):
@@ -21726,7 +21726,7 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 	}
 	close(releaseGreatGrandchild)
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("great-grandchild navigation failed: %v", err)
 		}
@@ -21867,15 +21867,15 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 		t.Fatal("superseded ancestor navigation did not return")
 	}
 
-	deepResult := make(chan error, 1)
-	go func() { deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-candidate") }()
+	greatGrandchildResult := make(chan error, 1)
+	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-candidate") }()
 	select {
 	case <-deepStarted:
 	case <-time.After(2 * time.Second):
 		t.Fatal("deep descendant candidate did not start")
 	}
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("deep descendant navigation failed: %v", err)
 		}
@@ -21990,8 +21990,8 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 		t.Fatal("ancestor failure candidate did not start")
 	}
 
-	deepResult := make(chan error, 1)
-	go func() { deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
+	greatGrandchildResult := make(chan error, 1)
+	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
 	select {
 	case <-deepDescendantStarted:
 	case <-time.After(2 * time.Second):
@@ -21999,7 +21999,7 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 	}
 	close(releaseDeepDescendant)
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("deep descendant navigation failed: %v", err)
 		}
@@ -22123,9 +22123,9 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 		t.Fatal("ancestor external parser-blocking script was not requested")
 	}
 
-	deepResult := make(chan error, 1)
+	greatGrandchildResult := make(chan error, 1)
 	go func() {
-		deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
+		greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
 	}()
 	select {
 	case <-deepDescendantStarted:
@@ -22134,7 +22134,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 	}
 	close(releaseDeepDescendant)
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("deep descendant navigation failed: %v", err)
 		}
@@ -22245,8 +22245,8 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 		t.Fatal("ancestor candidate request did not start")
 	}
 
-	deepResult := make(chan error, 1)
-	go func() { deepResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
+	greatGrandchildResult := make(chan error, 1)
+	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
 	select {
 	case <-deepDescendantStarted:
 	case <-time.After(2 * time.Second):
@@ -22254,7 +22254,7 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 	}
 	close(releaseDeepDescendant)
 	select {
-	case err := <-deepResult:
+	case err := <-greatGrandchildResult:
 		if err != nil {
 			t.Fatalf("deep descendant navigation failed before ancestor commit: %v", err)
 		}
