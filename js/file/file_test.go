@@ -190,12 +190,12 @@ func TestPositionTranslatesSourceMapLines(t *testing.T) {
 
 	position := file.Position(6)
 	if position.Filename != "original.js" {
-		t.Errorf("Position(2).Filename = %q, want %q", position.Filename, "original.js")
+		t.Errorf("Position(6).Filename = %q, want %q", position.Filename, "original.js")
 	}
 	if position.Line != 2 {
-		t.Errorf("Position(2).Line = %d, want 2", position.Line)
+		t.Errorf("Position(6).Line = %d, want 2", position.Line)
 	}
 	if position.Column != 6 {
-		t.Errorf("Position(2).Column = %d, want 6", position.Column)
+		t.Errorf("Position(6).Column = %d, want 6", position.Column)
 	}
 }
