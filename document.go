@@ -841,6 +841,9 @@ func (e *Element) RemoveChild(child *Element) error {
 	if e.document != child.document {
 		return errors.New("goheadless: cannot remove a child owned by another document")
 	}
+	if e.document != nil {
+		e.document.invalidateStylesheetResourcesInSubtree(child.node)
+	}
 	e.node.RemoveChild(child.node)
 	e.notifyChange()
 	return nil
@@ -879,6 +882,9 @@ func (e *Element) ReplaceChild(newChild, oldChild *Element) error {
 		return err
 	}
 	detachElementNode(newChild.node)
+	if e.document != nil {
+		e.document.invalidateStylesheetResourcesInSubtree(oldChild.node)
+	}
 	e.node.InsertBefore(newChild.node, oldChild.node)
 	e.node.RemoveChild(oldChild.node)
 	e.notifyChange()
@@ -893,6 +899,9 @@ func (e *Element) Remove() error {
 	}
 	if e.node.Parent != nil {
 		parent := e.node.Parent
+		if e.document != nil {
+			e.document.invalidateStylesheetResourcesInSubtree(e.node)
+		}
 		parent.RemoveChild(e.node)
 		// Notify through the former parent: the removed element is detached
 		// by the time the mutation is reported.
@@ -1254,6 +1263,36 @@ func (e *Element) notifyChange() {
 			return
 		}
 	}
+}
+
+func (d *Document) invalidateStylesheetResourcesInSubtree(root *xhtml.Node) {
+	if d == nil || root == nil {
+		return
+	}
+	var stylesheetNodes []*xhtml.Node
+	var visit func(*xhtml.Node)
+	visit = func(node *xhtml.Node) {
+		if node == nil {
+			return
+		}
+		if node.Type == xhtml.ElementNode && (node.Data == "style" || node.Data == "link") {
+			stylesheetNodes = append(stylesheetNodes, node)
+		}
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+		}
+	}
+	visit(root)
+	if len(stylesheetNodes) == 0 {
+		return
+	}
+	d.resourceMu.Lock()
+	for _, node := range stylesheetNodes {
+		delete(d.parsedStyleSheets, node)
+		delete(d.externalStyleSheets, node)
+		delete(d.stylesheetBaseURLs, node)
+	}
+	d.resourceMu.Unlock()
 }
 
 func (d *Document) invalidateStylesheetForMutation(node *xhtml.Node) {
