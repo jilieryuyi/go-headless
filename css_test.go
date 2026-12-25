@@ -28,6 +28,51 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 	if got, _ := child.Get("font-size"); got != "18px" { t.Fatalf("inherited font-size = %q, want 18px", got) }
 }
 
+func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: black; }
+		@media screen and (min-width: 700px) {
+			#target { color: red; }
+		}
+		@media screen {
+			@media (min-width: 750px) {
+				#target { color: green; }
+			}
+		}
+		@media (max-width: 600px) {
+			#target { color: blue; }
+		}
+		@media print {
+			#target { color: orange; }
+		}
+	</style></head><body><div id="target">target</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element was not parsed")
+	}
+	tests := []struct {
+		name          string
+		width, height int
+		want          string
+	}{
+		{name: "narrow viewport", width: 500, height: 800, want: "blue"},
+		{name: "first media block", width: 720, height: 800, want: "red"},
+		{name: "nested media block wins by source order", width: 800, height: 800, want: "green"},
+		{name: "nonmatching media type is excluded", width: 1200, height: 800, want: "green"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rules := collectCSSRules(doc, tt.width, tt.height)
+			if got := computeNodeStyle(target, rules)["color"]; got != tt.want {
+				t.Errorf("computed color at %dx%d = %q, want %q", tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCSSSelectorListAndDescendant(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><p class="note">ok</p></main></body></html>`))
 	if err != nil { t.Fatal(err) }
