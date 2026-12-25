@@ -22159,8 +22159,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add a regression where a Promise job enqueues async work and then panics while another Promise job remains in the detached batch.
 - [x] Verify the Promise batch tail is restored and the async work remains queued after the panic.
 - [x] Verify the next owner-side drain runs the async work before the restored Promise tail, with each job executing exactly once.
-- [ ] Run the focused regression and full local Go test suite.
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the test revision.
 
-**Progress:** 75%. Commit `508dc9e` adds `TestRuntimePromisePanicPreservesAsyncBeforePromisePhaseOrdering`. The test confirms the Promise panic propagates, the detached Promise tail is retained, and async work submitted by the failing Promise job executes before that tail on the next owner-side drain. The new regression still requires local validation.
+**Progress:** 100%. Commit `508dc9e` adds `TestRuntimePromisePanicPreservesAsyncBeforePromisePhaseOrdering`. The test confirms the Promise panic propagates, the detached Promise tail is retained, and async work submitted by the failing Promise job executes before that tail on the next owner-side drain. The user confirms that `go test ./... -json -timeout=300s` passes on this revision; this is user-reported verification.
 
 **Acceptance:** A Promise job panic preserves its detached Promise tail and any async work it queued; the next drain executes async work before the remaining Promise reactions without loss or duplication.
+
+## Stage 3422 — Preserve Promise FIFO order when concurrent owner-side enqueue races with a Promise panic
+
+- [ ] Add a regression where a Promise job blocks, a later Promise job remains in the detached batch, and the owner goroutine enqueues another Promise job before the first job panics.
+- [ ] Verify the detached Promise tail is restored before the newly enqueued Promise job.
+- [ ] Verify panic propagation and exactly-once FIFO execution on the next owner-side drain.
+- [ ] Run the focused regression and full local Go test suite.
+
+**Progress:** 0%. Promise queue operations are owner-goroutine-only, so this stage targets a reentrant owner-side enqueue during a running Promise job rather than introducing unsupported cross-goroutine access.
+
+**Acceptance:** When a Promise job panics after enqueuing more Promise work, the detached batch tail remains ahead of newly enqueued work and all remaining jobs execute exactly once.
