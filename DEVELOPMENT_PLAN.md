@@ -22333,6 +22333,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Add regression coverage to the existing Runtime interrupt test file; do not create a one-purpose test file.
 - [ ] Run the relevant interrupt tests and full local Go suite after changes.
 
-**Progress:** 0%. This stage moves from job-queue mechanics to Runtime interruption and cancellation behavior, another core lifecycle boundary with host-goroutine interaction.
+- [x] Review `Runtime.Interrupt`, `ClearInterrupt`, the VM interrupt flag/value lock, and the existing interruption tests.
+- [x] Confirm the supported host interaction: `Interrupt` may be called from another goroutine while JavaScript is running; `ClearInterrupt` requires caller synchronization when used externally.
+- [x] Add `TestRuntimeConcurrentInterruptsReportLatestReason` to the existing `js/runtime_interrupt_test.go`. The test holds execution inside a native callback, issues concurrent interrupts, then sends a final interrupt before JavaScript resumes, making the reported reason deterministic.
+- [ ] Run the focused interrupt tests (including repeated execution) and the full local Go test suite after this change.
+
+**Progress:** 75%. Commit `df2d4c9` adds deterministic coverage for concurrent interrupt callers and verifies that the latest serialized reason is reported and the Runtime remains reusable. Updated-revision local validation remains pending.
 
 **Acceptance:** Interrupt and clear semantics are explicit, concurrent host interaction is safe within the documented contract, and any discovered behavior defect has deterministic regression coverage.
