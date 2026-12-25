@@ -18197,9 +18197,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audited the Frame commit path and Page.Close ordering: both serialize through the Frame navigation mutex, Page navigation mutex, and Frame-tree mutex; the commit attachment check includes `!page.closed`, while Close publishes `closed` before detaching Frames. No production-code gap was identified in this boundary.
 - [x] Added `TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary` to the existing `page_test.go`. The parser executor holds the ancestor Frame commit mutex while Page.Close publishes shutdown and detaches the nested Frame tree, then releases the lock to exercise the cancellation/commit race.
 - [x] The regression asserts that the late ancestor candidate cannot commit, all committed Document/URL snapshots remain unchanged, both descendant Frames are detached, and the main/child/grandchild Runtime owners are retired.
-- [ ] Run the new targeted regression and `go test ./... -json -timeout=300s` on the updated local `main` tree; record the actual user-reported result. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree. Ignore all CI results.
 
-**Progress:** 75%. Audit and focused regression are committed; local targeted and full-suite verification remain pending.
+**Progress:** 100%. Audit, focused regression, and user-reported full-suite verification complete.
 
 ## Stage 3102 — Fix unused local in great-grandchild ancestor-replacement regression (2026-12-25)
 
