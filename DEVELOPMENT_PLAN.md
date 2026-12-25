@@ -19307,10 +19307,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit the `ecdsa.PublicKey.Curve` interface for custom implementations with mutable state.
 - [x] Restrict synthetic ECDSA snapshot retention to the standard Go elliptic curves; omit unknown custom curve implementations rather than aliasing their state.
 - [x] Add `TestCloneCertificateSnapshotDropsMutableCustomECDSACurve` to the existing `page_pipeline_test.go` file.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests passed. CI is ignored.
 
-**Status:** IN_PROGRESS. The ECDSA clone now checks the concrete curve implementation type against the standard P-224, P-256, P-384, and P-521 curve types before retaining the key. Unknown implementations are dropped to preserve snapshot isolation. Production commit: `3c65437`; regression commit: `dbfaf57`. Local validation is pending.
+**Status:** COMPLETED (100%). The ECDSA clone checks the concrete curve implementation type against the standard P-224, P-256, P-384, and P-521 curve types before retaining the key. Unknown implementations are dropped to preserve snapshot isolation. Production commit: `3c65437`; regression commit: `dbfaf57`. The user confirms the full local suite passes.
 
 **Acceptance:** Synthetic ECDSA snapshots never retain an unknown mutable curve implementation; standard supported curves remain eligible for deep-copied key snapshots.
+
+
+## Stage 3195 — Verify every standard ECDSA curve remains snapshot-compatible
+
+- [x] Add table-driven coverage for P-224, P-256, P-384, and P-521 synthetic ECDSA keys.
+- [x] Verify standard curve identity is retained while X and Y big integers are independently cloned.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any regression before completion. CI is ignored.
+
+**Status:** IN_PROGRESS. Added `TestCloneCertificateSnapshotRetainsStandardECDSACurves` to the existing `page_pipeline_test.go` test module. It covers all four standard curves and coordinate mutation isolation. Test commit: `c1b8a86`. Local validation is pending.
+
+**Acceptance:** All four standard Go elliptic curves remain supported by synthetic certificate snapshots, with curve identity preserved and mutable coordinates detached.
 
 
