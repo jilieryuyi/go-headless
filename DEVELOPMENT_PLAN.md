@@ -21976,9 +21976,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Register a notifier while async work is pending so registration invokes the callback synchronously.
 - [x] Detach the notifier from inside its callback and verify registration returns without deadlock.
 - [x] Enqueue another async job and verify the detached callback is not invoked again.
-- [ ] Run the focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+- [x] Run the focused Runtime ownership tests and `go test ./... -json -timeout=300s`; the user reports all tests passed on the revision containing this regression.
 
-**Progress:** 75%. Commit `8d5497f` adds reentrant notifier-detachment coverage. The test protects the invariant that callbacks are invoked outside `asyncJobsMu`, allowing a callback to replace or detach the notifier without self-deadlocking. Local verification is pending.
+**Progress:** 100%. Commit `8d5497f` adds reentrant notifier-detachment coverage. The user reports that the full local test suite passes after this regression was committed. This is user-reported verification; this session did not independently execute Go tests.
 
-**Acceptance:** A notifier callback can detach itself safely; later async enqueues do not invoke the detached callback. Focused and full local Go test suites pass.
+**Acceptance:** A notifier callback can detach itself safely; later async enqueues do not invoke the detached callback. The user-reported full local Go test suite passes.
+
+## Stage 3406 — Race async enqueue with Runtime notifier replacement
+
+- [x] Add `TestRuntimeJobQueueNotifierConcurrentReplacementAndEnqueue` to `js/runtime_ownership_test.go`.
+- [x] Race eight async-job producers against four notifier replacement workers.
+- [x] Verify all workers complete within a bounded timeout without deadlock.
+- [x] Drain the Runtime queue and verify every enqueued job executes exactly once.
+- [ ] Run focused Runtime ownership tests and `go test ./... -json -timeout=300s` on the commit containing this regression.
+
+**Progress:** 75%. Commit `7d62daa` adds concurrent notifier replacement/enqueue coverage. The test asserts that notifier churn cannot lose queued async jobs and that producers and notifier setters can make progress concurrently. Local verification is pending.
+
+**Acceptance:** Concurrent notifier replacement and async enqueue complete without deadlock; every queued job executes exactly once when the owner drains the queue. Focused and full local Go test suites pass.
 
