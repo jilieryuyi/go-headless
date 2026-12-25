@@ -99,21 +99,21 @@ func TestPositionTranslatesSourceMapColumns(t *testing.T) {
 			name:       "ASCII character",
 			source:     "abz",
 			offset:     1, // after ASCII: generated UTF-16 column 1 (zero-based)
-			mappings:   "AACC,CAAD,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
+			mappings:   "AACC,CAAD,CAAU", // target generated column 1 maps to original column 0
 			wantColumn: 1,
 		},
 		{
 			name:       "BMP character",
 			source:     "a界z",
 			offset:     4, // after the BMP character: generated UTF-16 column 2 (zero-based)
-			mappings:   "AACC,EAAD,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
+			mappings:   "AACC,EAAD,CAAU", // target generated column 2 maps to original column 0
 			wantColumn: 1,
 		},
 		{
 			name:       "supplementary character",
 			source:     "a😀z",
 			offset:     5, // after the supplementary character: generated UTF-16 column 3 (zero-based)
-			mappings:   "AACC,GAAD,CAAU", // generated columns 1 and 2 distinguish zero-based lookup
+			mappings:   "AACC,GAAD,CAAU", // target generated column 3 maps to original column 0
 			wantColumn: 1,
 		},
 	}
@@ -179,7 +179,7 @@ func TestGetSourceFilename(t *testing.T) {
 
 
 func TestPositionTranslatesSourceMapLines(t *testing.T) {
-	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AACC;EACK"}`)
+	mappingJSON := []byte(`{"version":3,"sources":["original.js"],"mappings":"AACC;EACI"}`)
 	sourceMap, err := sourcemap.Parse("", mappingJSON)
 	if err != nil {
 		t.Fatalf("parse source map: %v", err)
