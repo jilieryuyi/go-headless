@@ -19732,8 +19732,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Audit `closeResourceResponseBody` and `closeResourceResponses` for repeated calls and duplicate response pointers.
 - [x] Detach the response Body before invoking Close so a repeated cleanup attempt cannot close the same reader again.
 - [x] Add regression coverage in the existing `page_pipeline_test.go` for duplicate references and repeated cleanup.
-- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (75%). `closeResourceResponseBody` now clears the response's Body field before closing it. This makes cleanup idempotent even when the same response appears more than once in a resource slice. A regression test exercises duplicate references and repeated calls. Local validation is pending.
+**Status:** COMPLETED (100%). `closeResourceResponseBody` clears the response's Body field before closing it. This makes cleanup idempotent even when the same response appears more than once in a resource slice. The regression test exercises duplicate references and repeated calls, and the user confirms the full local test suite passes.
 
 **Acceptance:** A response Body is detached and closed at most once, including when cleanup is repeated or a resource collection contains duplicate references.
