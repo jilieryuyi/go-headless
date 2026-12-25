@@ -1611,9 +1611,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return nil, err
 			}
 		}
-		if err := drainReadyAsyncResults(); err != nil { return nil, err }
+		// Do not pump another ready async script after the deferred-script
+		// sequence. DOMContentLoaded is independent of async script completion;
+		// dispatch it before waiting for remaining async work below.
 	}
-	if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", ""); err != nil {
 		return nil, fmt.Errorf("goheadless: dispatch DOMContentLoaded: %w", err)
 	}
