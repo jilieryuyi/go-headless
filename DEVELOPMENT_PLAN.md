@@ -23351,11 +23351,11 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Panic after the reentrant publication attempt and verify the next queued discard callback still runs.
 - [x] Verify both shutdown discard callbacks receive the closed-owner error, no reentrant completion is applied, and the completion sequence is unchanged.
 - [ ] Run the focused regression 100 times locally.
-- [x] Run `go test ./... -json -timeout=300s`; the user confirms all packages pass on commit `cf55e7a`.
+- [ ] Re-run `go test ./... -json -timeout=300s` after correcting the test callback argument; the user's run on `89256c8` failed in this regression.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 75%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The first discard callback attempts to publish another completion after shutdown has detached the pending queue, confirms publication is rejected, and panics. The next queued discard must still execute and shutdown must complete. The test is committed as `c5292f6`. The user confirms the full local Go suite passes against the latest commit `cf55e7a`; the focused 100-run repetition remains outstanding. No production change is justified without a failing regression. CI results are excluded.
+**Progress:** 65%. Added `TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue` in `page_test.go`, then strengthened it to assert both discard callbacks receive `errPageRuntimeOwnerClosed`. The user's run on `89256c8` exposed a test-only forwarding bug: the wrapper passed the outer, nil owner-construction error instead of the shutdown error received by the discard callback. Corrected the callback parameter and forwarding in commits `b62ac6e` and `d1e2610`. The full suite must be rerun on the corrected commit; focused 100-run repetition remains outstanding. No production change is justified because the failure was in the test assertion plumbing, not Runtime Owner behavior. CI results are excluded.
 
 **Acceptance:** Shutdown detaches the queue before invoking host discard callbacks; reentrant publication is rejected without deadlock, and a panic in one discard callback cannot skip later queued discards or block owner shutdown. Focused repetition and the full local Go suite pass. CI results are excluded.
 
@@ -23368,7 +23368,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify the reentrant request returns `errPageRuntimeOwnerClosed` without running its callback or blocking the owner goroutine.
 - [x] Panic after the rejected request and verify a later queued discard still runs.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit.
+- [ ] Run `go test ./... -json -timeout=300s` against the latest test commit; the user's run on `89256c8` failed in the Stage 3503 regression before this stage could be accepted.
 
 **Status:** IN_PROGRESS
 
