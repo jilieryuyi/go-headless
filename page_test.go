@@ -1080,6 +1080,51 @@ func TestIframeMoveWithinDocumentPreservesFrameGeneration(t *testing.T) {
 	}
 }
 
+// TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration verifies that
+// reparenting an iframe does not replace browsing contexts nested in its Document.
+func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/", "/outer":
+			_, _ = io.WriteString(w, `<html><body><div id="left"><iframe id="outer"></iframe></div><div id="right"></div></body></html>`)
+		case "/nested":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
+	outerFrames := page.MainFrame().Children()
+	if len(outerFrames) != 1 { t.Fatalf("outer Frame count = %d, want one", len(outerFrames)) }
+	outer := outerFrames[0]
+	outerElement := outer.Element()
+	if outerElement == nil { t.Fatal("outer iframe has no owner Element") }
+	if err := outer.Navigate(context.Background(), server.URL+"/nested"); err != nil { t.Fatalf("navigate outer Frame: %v", err) }
+	innerFrames := outer.Children()
+	if len(innerFrames) != 1 { t.Fatalf("nested Frame count = %d, want one", len(innerFrames)) }
+	inner := innerFrames[0]
+	innerElement := inner.Element()
+	if innerElement == nil { t.Fatal("nested iframe has no owner Element") }
+	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(document.getElementById("outer")); true`); err != nil {
+		t.Fatalf("move outer iframe within the main Document: %v", err)
+	}
+	gotOuter := page.MainFrame().Children()
+	if len(gotOuter) != 1 || gotOuter[0] != outer { t.Fatalf("moving outer iframe replaced its Frame: retained=%t", len(gotOuter) == 1 && gotOuter[0] == outer) }
+	if outer.IsDetached() || outer.Parent() != page.MainFrame() || outer.Element() != outerElement {
+		t.Fatal("moving outer iframe changed its Frame attachment or owner Element identity")
+	}
+	gotInner := outer.Children()
+	if len(gotInner) != 1 || gotInner[0] != inner { t.Fatalf("moving outer iframe replaced descendant Frame: retained=%t", len(gotInner) == 1 && gotInner[0] == inner) }
+	if inner.IsDetached() || inner.Parent() != outer || inner.Element() != innerElement {
+		t.Fatal("moving outer iframe detached or replaced its descendant Frame or owner Element")
+	}
+}
 func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `<html><body><div id="left"><iframe id="moving"></iframe><iframe id="staying"></iframe></div><div id="right"></div></body></html>`)
