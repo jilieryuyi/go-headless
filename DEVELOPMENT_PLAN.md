@@ -18600,3 +18600,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Re-run `TestChildFrameDocumentMutationReconcilesItsNestedFrames`, `TestDetachedChildDocumentMutationCannotReconcileReplacementTree`, related child Frame lifecycle tests, and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
 
 **Progress:** 75%. Fix committed as 2a929cb; local validation pending.
+
+
+### Stage 3138 follow-up — Bind child mutation observers to Frame identity
+
+- [x] Strengthen the child Document observer to capture the exact committing Frame and reconcile only when that Frame is still attached and still owns the same Document under `frameMu`.
+- [x] Keep stale callback rejection based on Frame/Document identity; avoid reading Page close state under `frameMu` (Page close state is synchronized separately, while detachment is revalidated under the tree lock).
+- [ ] Re-run `TestChildFrameDocumentMutationReconcilesItsNestedFrames`, `TestDetachedChildDocumentMutationCannotReconcileReplacementTree`, related child Frame lifecycle tests, and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
+
+**Progress:** 85%. Observer routing now captures the committing Frame identity directly; the repeated regression still requires local validation.
