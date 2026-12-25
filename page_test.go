@@ -37759,16 +37759,20 @@ func TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose
 		t.Fatal("active request did not start")
 	}
 
+	type queuedResult struct {
+		value any
+		err   error
+	}
 	requestCtx, cancelRequest := context.WithTimeout(context.Background(), 30*time.Millisecond)
 	defer cancelRequest()
 	var queuedCallbackCalls atomic.Int32
-	requestResult := make(chan requestResult, 1)
+	requestResult := make(chan queuedResult, 1)
 	go func() {
 		value, requestErr := owner.doForGeneration(requestCtx, 387, func(*headlessjs.Runtime) (any, error) {
 			queuedCallbackCalls.Add(1)
 			return "unexpected", nil
 		})
-		requestResult <- requestResult{value: value, err: requestErr}
+		requestResult <- queuedResult{value: value, err: requestErr}
 	}()
 
 	select {
