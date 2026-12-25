@@ -630,3 +630,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Why this replaces the previous correction:** The user reproduced the same syntax errors after commit `7d487cc`. The previous change therefore cannot be considered an effective fix for the reported checkout. This revision avoids the problematic rune-literal escaping rather than attempting another escaped spelling.
 
 **Validation boundary:** GitHub confirms the exact changed source lines on `main`; this environment still cannot run Go locally. The user must rerun `go test ./... -json -timeout=300s` against the updated commit before Stage 3613 can be marked complete. CI results are excluded.
+
+
+## Stage 3613 selector-condition fail-closed refinement — 2026-12-26
+
+- [x] Audit how invalid selector lists are represented by the shared unforgiving selector-list parser.
+- [x] Make `selector()` return an unsuccessful parse when the selector list is empty or any branch is rejected, rather than returning a parsed-but-unsupported leaf that could be inverted by `not`.
+- [x] Add boolean-composition regressions proving invalid selector leaves cannot be hidden by `or`, accepted by `not`, or admitted through nested groups.
+- [x] Cover malformed trailing-comma selector lists, including their negated form.
+- [ ] Run focused CSS supports tests and `go test ./... -json -timeout=300s` locally against the latest `main`.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED — VALIDATION PENDING
+
+**Correctness note:** The previous selector leaf mapped every selector-list rejection to `parsed=true, supported=false`. That representation allowed unary negation to turn malformed or unsupported selector syntax into a true condition. The leaf now returns `parsed=false, supported=false` when the existing unforgiving parser rejects the list. The boolean parser consequently fails closed for that expression, including under `not`, `and`, `or`, and nested groups. Well-formed declaration leaves retain their existing supported/unsupported distinction.
+
+**Commits:** `53b6f9b` (fail-closed selector leaf), `e2ce0ec` (boolean edge cases), `eceda24` (valid nested-group fixture), `d193947` (malformed-list regressions).
+
+**Validation boundary:** The new production change and tests have been committed to `main` and inspected through GitHub. No Go test command was run in this environment; validation remains pending on the user's checkout. CI results are excluded.
