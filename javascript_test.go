@@ -1693,7 +1693,7 @@ func TestBrowserEventLoopCloseClearsDetachedHandledRejectionQueue(t *testing.T) 
 		t.Fatal("reentrant close did not clear EventLoop handled queue")
 	}
 	for i, rejection := range handledQueue {
-		if rejection != (browserPromiseRejection{}) {
+		if rejection.Promise != nil || rejection.Reason != nil {
 			t.Fatalf("detached handled queue retained rejection at index %d: %#v", i, rejection)
 		}
 	}
