@@ -23504,11 +23504,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Verify the queued request returns `context.DeadlineExceeded` rather than owner cancellation or closed-owner error.
 - [x] Verify the queued callback never executes and the active request and Close complete after release.
 - [ ] Run the focused regression 100 times locally.
-- [ ] Run `go test ./... -json -timeout=300s` after the regression commit.
+- [x] Run `go test ./... -json -timeout=300s` after the regression commit; the user confirms all tests pass on the current `main` revision.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 65%. Added `TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose` to `page_test.go` in commit `86f8772`. This covers the queued-handoff counterpart to the in-flight deadline regressions: an active callback holds the owner, a second request's deadline expires while waiting, and parent cancellation plus explicit Close are then published. The test asserts the request deadline remains the returned error, the queued callback is never invoked, and Close waits for the active request. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
+**Progress:** 80%. Added `TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose` to `page_test.go` in commit `86f8772`. This covers the queued-handoff counterpart to the in-flight deadline regressions: an active callback holds the owner, a second request's deadline expires while waiting, and parent cancellation plus explicit Close are then published. The test asserts the request deadline remains the returned error, the queued callback is never invoked, and Close waits for the active request. Focused repetition and the full local Go suite after this new commit remain outstanding. CI results are excluded.
 
 **Acceptance:** A queued request whose context deadline expires while waiting for an occupied owner must return `context.DeadlineExceeded`, even when parent cancellation and explicit Close are subsequently published. Its callback must not execute, and Close must wait for the active request and owner shutdown. Focused repetition and the full local Go suite must pass. CI results are excluded.
 
