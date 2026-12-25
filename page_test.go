@@ -6182,6 +6182,12 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 	var releaseOnce sync.Once
 	release := func() { releaseOnce.Do(func() { close(releaseApply) }) }
 	defer release()
+	releaseDiscard := make(chan struct{})
+	var releaseDiscardOnce sync.Once
+	unblockDiscard := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
+	defer unblockDiscard()
+	discardStarted := make(chan struct{})
+	queuedDiscarded := make(chan struct{}, 1)
 
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 47,
@@ -6195,9 +6201,22 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 		discard: func(err error) {
 			discarded.Add(1)
 			discardResult <- err
+			close(discardStarted)
+			<-releaseDiscard
+			panic("in-flight discard panic during close")
 		},
 	}); err != nil {
-		t.Fatalf("enqueue completion: %v", err)
+		t.Fatalf("enqueue in-flight completion: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 47,
+		kind:       "queued-after-in-flight-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			queuedDiscarded <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue queued completion: %v", err)
 	}
 
 	select {
@@ -6206,11 +6225,14 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 		t.Fatal("completion apply callback did not start")
 	}
 
-	closeDone := make(chan struct{})
-	go func() {
-		owner.close()
-		close(closeDone)
-	}()
+	const closeCallers = 2
+	closeResults := make(chan struct{}, closeCallers)
+	for i := 0; i < closeCallers; i++ {
+		go func() {
+			owner.close()
+			closeResults <- struct{}{}
+		}()
+	}
 	select {
 	case <-owner.stop:
 	case <-time.After(time.Second):
@@ -6227,9 +6249,30 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 		t.Fatal("in-flight callback panic was not reported to discard callback")
 	}
 	select {
-	case <-closeDone:
+	case <-discardStarted:
 	case <-time.After(time.Second):
-		t.Fatal("owner close did not finish after panicking apply callback")
+		t.Fatal("in-flight discard callback did not start")
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+			t.Fatal("Close caller returned while in-flight discard callback was blocked")
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+
+	unblockDiscard()
+	select {
+	case <-queuedDiscarded:
+	case <-time.After(time.Second):
+		t.Fatal("queued completion was not discarded after in-flight discard panic")
+	}
+	for i := 0; i < closeCallers; i++ {
+		select {
+		case <-closeResults:
+		case <-time.After(time.Second):
+			t.Fatalf("Close caller %d did not return after complete drain", i+1)
+		}
 	}
 
 	if got := applied.Load(); got != 1 {
