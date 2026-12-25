@@ -20708,6 +20708,66 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 }
 
 
+func TestNavigateMediaObserverCancellationDoesNotCommitCandidate(t *testing.T) {
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/baseline.html":
+			_, _ = io.WriteString(w, `<html><body><main>committed baseline</main></body></html>`)
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/movie.mp4"></video></body></html>`)
+		case "/movie.mp4":
+			mediaHits.Add(1)
+			_, _ = io.WriteString(w, "media-response")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-observer-cancel-test")
+	if err := page.Navigate(context.Background(), server.URL+"/baseline.html"); err != nil {
+		t.Fatalf("Navigate baseline: %v", err)
+	}
+	initialDocument := page.document
+	initialURL := page.current.String()
+	initialResourceCount := len(page.resources)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var observedMedia atomic.Int32
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/movie.mp4" {
+			observedMedia.Add(1)
+			cancel()
+		}
+	})
+
+	err := page.Navigate(ctx, server.URL+"/index.html")
+	if err == nil || !errors.Is(err, context.Canceled) {
+		t.Fatalf("Navigate error = %v, want context cancellation from media observer", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media requests = %d, want 1", got)
+	}
+	if got := observedMedia.Load(); got != 1 {
+		t.Fatalf("media observer calls = %d, want 1", got)
+	}
+	if page.document != initialDocument {
+		t.Fatal("observer-canceled media candidate replaced the committed Document")
+	}
+	if page.current == nil || page.current.String() != initialURL {
+		t.Fatalf("observer-canceled media candidate changed committed URL: got %v, want %q", page.current, initialURL)
+	}
+	if len(page.resources) != initialResourceCount {
+		t.Fatalf("observer-canceled media candidate changed committed resource count: got %d, want %d", len(page.resources), initialResourceCount)
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/movie.mp4" {
+			t.Fatal("observer-canceled media response was retained")
+		}
+	}
+}
+
 func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
