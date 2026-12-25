@@ -19585,11 +19585,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3218 — Verify nested Request MultipartForm deep-copy integration
 
-- [ ] Add a focused `cloneResourceResponse` integration case with populated MultipartForm.Value and File entries; verify cloned FileHeader pointers and MIME headers are detached and values remain intact.
-- [ ] Mutate cloned field values, FileHeader filename, and FileHeader headers; verify the source MultipartForm remains unchanged. Reuse existing helper-level tests rather than duplicating their broad coverage.
-- [ ] Keep regression coverage in `page_pipeline_test.go`; do not alter production code unless a demonstrated defect requires it.
+- [x] Add `TestCloneResourceResponseDetachesNestedRequestMultipartForm` with populated MultipartForm.Value and File entries; verify cloned FileHeader pointers and MIME headers are detached and values remain intact.
+- [x] Mutate cloned field values, FileHeader filename, and FileHeader headers; assert the source MultipartForm remains unchanged. Reuse existing helper-level tests rather than duplicating their broad coverage.
+- [x] Keep regression coverage in `page_pipeline_test.go`; production code was not changed because the existing multipart snapshot helper already performs the required deep copy.
 - [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** TODO (0%). Depends on Stage 3217 completion.
+**Status:** IN_PROGRESS (80%). Regression commit: `2a985a3`. Local validation of the integration test is pending.
 
 **Acceptance:** A nested `http.Response.Request.MultipartForm` is deeply detached across Value, FileHeader entries, and FileHeader.Header metadata.
