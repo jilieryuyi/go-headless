@@ -638,8 +638,8 @@ func TestRuntimeInterruptRequestedByAsyncCompletionAppliesToNextTurn(t *testing.
 	if !ok {
 		t.Fatalf("next RunString error = %T (%v), want *InterruptedError", err, err)
 	}
-	if interrupted.Value != "interrupt requested by async completion" {
-		t.Fatalf("interruption reason = %#v, want async completion reason", interrupted.Value)
+	if interrupted.Value() != "interrupt requested by async completion" {
+		t.Fatalf("interruption reason = %#v, want async completion reason", interrupted.Value())
 	}
 
 	if _, err := runtime.RunString("globalThis.afterAsyncInterrupt = true"); err != nil {
