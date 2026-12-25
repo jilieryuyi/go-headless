@@ -18371,6 +18371,65 @@ func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
 	}
 }
 
+func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+			return
+		}
+		_, _ = io.WriteString(w, `<html><body><div id="child-document"></div></body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("main Frame children = %d, want outer iframe", len(children))
+	}
+	outer := children[0]
+	owner := outer.Element()
+	if owner == nil {
+		t.Fatal("outer Frame has no owner element")
+	}
+	nestedElement, err := page.Document().CreateElement("iframe")
+	if err != nil { t.Fatal(err) }
+	if err := nestedElement.SetAttribute("id", "ancestor-owned"); err != nil { t.Fatal(err) }
+	if err := owner.AppendChild(nestedElement); err != nil {
+		t.Fatalf("append nested iframe under ancestor-owned outer element: %v", err)
+	}
+
+	nestedFrames := outer.Children()
+	if len(nestedFrames) != 1 {
+		t.Fatalf("outer Frame children before child navigation = %d, want ancestor-owned nested iframe", len(nestedFrames))
+	}
+	nested := nestedFrames[0]
+	if nested.Element() == nil || nested.Element().document != page.Document() {
+		t.Fatal("nested Frame owner element is not owned by the ancestor Document")
+	}
+
+	if err := outer.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate outer child Frame: %v", err)
+	}
+	after := outer.Children()
+	if len(after) != 1 || after[0] != nested {
+		t.Fatalf("outer Frame children after child navigation = %#v, want preserved ancestor-owned Frame %p", after, nested)
+	}
+	if nested.IsDetached() || nested.Parent() != outer {
+		t.Fatal("ancestor-Document-owned nested Frame was detached or reparented by child navigation")
+	}
+	if nested.Element() != nestedElement {
+		t.Fatal("ancestor-Document-owned nested Frame lost its original iframe owner element")
+	}
+}
+
 func TestChildFrameDocumentMutationReconcilesItsNestedFrames(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
