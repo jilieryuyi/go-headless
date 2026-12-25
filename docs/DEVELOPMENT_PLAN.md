@@ -705,12 +705,33 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Clear stylesheet resource entries for descendant stylesheet nodes before `SetTextContent` removes existing child subtrees.
 - [x] Clear stylesheet resource entries for descendant stylesheet nodes before `SetInnerHTML` replaces existing child subtrees.
 - [x] Add regression coverage for both content-replacement APIs, including parsed inline rules and external source/base URL entries.
-- [ ] Run the focused subtree-replacement regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3616 implementation and both subtree-replacement regression cases.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Implementation:** `SetTextContent` and `SetInnerHTML` now invoke the existing subtree-scoped stylesheet resource cleanup for each old child subtree before removing it. The owning element itself is not preemptively cleared: normal mutation notification still handles a `style` or `link` element's own in-place mutation, while nested stylesheet descendants are released. Added `TestReplacingSubtreeReleasesDescendantStylesheetCaches` with separate `textContent` and `innerHTML` cases.
 
 **Commits:** `b76c6cc` (replacement cleanup), `bda6a76` (regressions).
 
-**Validation boundary:** Stage 3616 was committed after the user's Stage 3615 full-suite pass and still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass on the Stage 3616 implementation and both regression cases. This is user-reported local validation; no Go tests were executed in this environment. CI results are excluded.
+
+
+## Stage 3616 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passing on the `main` state containing descendant stylesheet cache cleanup in `SetTextContent` and `SetInnerHTML` and the corresponding regression cases.
+- Stage 3616 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- This result predates the Stage 3617 reinsertion regression test below and does not validate that later test addition.
+
+## Stage 3617 — Verify stylesheet subtree reinsertion after detachment
+
+- [x] Add a regression that caches inline stylesheet rules, detaches the owning subtree, mutates the detached style text, and reinserts the subtree.
+- [x] Verify computed style uses the current inline text rather than the pre-detachment cached rules.
+- [ ] Run the focused reinsertion regression and `go test ./... -json -timeout=300s` locally against this exact `main` state.
+
+**Status:** TEST ADDED — VALIDATION PENDING
+
+**Implementation:** Added `TestReinsertedStylesheetSubtreeUsesCurrentInlineContent`. The test seeds a parsed red rule, removes its containing subtree, changes the detached style text to blue, reinserts the subtree into the live document, and verifies computed style is blue. This checks the full detach–mutate–reattach lifecycle without introducing another production-code path.
+
+**Commits:** `024092f` (reinsertion regression).
+
+**Validation boundary:** Stage 3617 adds only a regression test after the user's Stage 3616 full-suite pass. It still requires a new local test run. No Go tests were executed in this environment; CI results are excluded.
