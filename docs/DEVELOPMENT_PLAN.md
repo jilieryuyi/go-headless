@@ -1016,6 +1016,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** Both image resource setters intentionally ignore nil receivers, nil DOM nodes, and nil decoded images. Existing tests exercise normal resource insertion and snapshots but do not lock down these no-op guards. Add a focused regression in the existing `document_test.go` to ensure invalid inputs do not create map entries or nil background-image layers. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** Both image resource setters intentionally ignore nil receivers, nil DOM nodes, and nil decoded images. Existing tests exercise normal resource insertion and snapshots but do not lock down these no-op guards. Commit `c6b513c9` adds `TestImageResourceSettersIgnoreNilInputs` in the existing `document_test.go` to ensure invalid inputs do not create map entries or nil background-image layers. No production behavior is changed. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
 **Acceptance:** Nil inputs to either image resource setter are harmless no-ops; resource snapshots remain empty and no nil image entries/layers are introduced.
