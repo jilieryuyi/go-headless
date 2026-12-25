@@ -1471,3 +1471,73 @@ func TestElementSetInnerHTMLReplacesEquivalentSerializedChildren(t *testing.T) {
 		t.Fatalf("equivalent innerHTML mutation notifications = %d, want 0", changes)
 	}
 }
+
+func TestElementMutationPathsReleaseRemovedSubtreeResources(t *testing.T) {
+	mutations := []struct {
+		name string
+		apply func(parent, container, replacement *Element) error
+	}{
+		{
+			name: "remove-child",
+			apply: func(parent, container, _ *Element) error {
+				return parent.RemoveChild(container)
+			},
+		},
+		{
+			name: "replace-child",
+			apply: func(parent, container, replacement *Element) error {
+				return parent.ReplaceChild(replacement, container)
+			},
+		},
+		{
+			name: "set-text-content",
+			apply: func(_, container, _ *Element) error {
+				return container.SetTextContent("replacement")
+			},
+		},
+		{
+			name: "set-inner-html",
+			apply: func(_, container, _ *Element) error {
+				return container.SetInnerHTML("<em>replacement</em>")
+			},
+		},
+	}
+
+	for _, mutation := range mutations {
+		t.Run(mutation.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><body><main id="parent"><section id="container"><img id="image"><style id="style">img { color: red }</style></section><aside id="replacement"></aside></main></body></html>`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			parent := doc.GetElementByID("parent")
+			container := doc.GetElementByID("container")
+			imageElement := doc.GetElementByID("image")
+			styleElement := doc.GetElementByID("style")
+			replacement := doc.GetElementByID("replacement")
+			if parent == nil || container == nil || imageElement == nil || styleElement == nil || replacement == nil {
+				t.Fatal("mutation fixture elements were not found")
+			}
+
+			decoded := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			baseURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/style.css"}
+			doc.setImageResource(imageElement.node, decoded)
+			doc.setBackgroundImageResource(container.node, decoded)
+			doc.setParsedStylesheet(styleElement.node, parseCSS("img { color: red }", 0), baseURL)
+			doc.setExternalStylesheet(styleElement.node, "img { color: red }", parseCSS("img { color: red }", 0), baseURL)
+
+			if err := mutation.apply(parent, container, replacement); err != nil {
+				t.Fatalf("%s: %v", mutation.name, err)
+			}
+			if got := len(doc.imageResourcesSnapshot()); got != 0 {
+				t.Fatalf("image resources after %s = %d, want 0", mutation.name, got)
+			}
+			if got := len(doc.backgroundImageResourcesSnapshot()); got != 0 {
+				t.Fatalf("background image resources after %s = %d, want 0", mutation.name, got)
+			}
+			sources, parsed, baseURLs := doc.stylesheetResourcesSnapshot()
+			if len(sources) != 0 || len(parsed) != 0 || len(baseURLs) != 0 {
+				t.Fatalf("stylesheet resources after %s: sources=%d parsed=%d baseURLs=%d", mutation.name, len(sources), len(parsed), len(baseURLs))
+			}
+		})
+	}
+}
