@@ -16992,6 +16992,93 @@ func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
 }
 
 
+func TestCloneCertificateSnapshotPreservesNilNestedCertificateValues(t *testing.T) {
+	uri, err := url.Parse("https://nested.snapshot.example/path")
+	if err != nil {
+		t.Fatalf("parse nested URI: %v", err)
+	}
+	source := &x509.Certificate{
+		Extensions: []pkix.Extension{
+			{Id: nil, Value: nil},
+			{Id: asn1.ObjectIdentifier{}, Value: []byte{}},
+		},
+		ExtraExtensions: []pkix.Extension{
+			{Id: nil, Value: []byte{1}},
+		},
+		PolicyIdentifiers: []asn1.ObjectIdentifier{
+			nil,
+			{},
+			{1, 2, 3},
+		},
+		UnknownExtKeyUsage: []asn1.ObjectIdentifier{
+			nil,
+			{},
+			{1, 2, 3, 7},
+		},
+		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{
+			nil,
+			{1, 2, 3, 8},
+		},
+		IPAddresses: []net.IP{
+			nil,
+			net.IP{},
+			net.IP{192, 0, 2, 1},
+		},
+		URIs: []*url.URL{
+			nil,
+			uri,
+		},
+		PermittedIPRanges: []*net.IPNet{
+			nil,
+			{IP: nil, Mask: nil},
+			{IP: net.IP{}, Mask: net.IPMask{}},
+			{IP: net.IP{192, 0, 2, 0}, Mask: net.IPMask{255, 255, 255, 0}},
+		},
+		ExcludedIPRanges: []*net.IPNet{
+			nil,
+			{IP: net.IP{198, 51, 100, 0}, Mask: net.IPMask{255, 255, 255, 0}},
+		},
+	}
+	cloned := cloneCertificateSnapshot(source)
+	if cloned == nil || cloned == source {
+		t.Fatal("synthetic certificate was not cloned")
+	}
+	if cloned.Extensions[0].Id != nil || cloned.Extensions[0].Value != nil ||
+		cloned.Extensions[1].Id == nil || cloned.Extensions[1].Value == nil ||
+		cloned.PolicyIdentifiers[0] != nil || cloned.PolicyIdentifiers[1] == nil ||
+		cloned.UnknownExtKeyUsage[0] != nil || cloned.UnknownExtKeyUsage[1] == nil ||
+		cloned.UnhandledCriticalExtensions[0] != nil ||
+		cloned.IPAddresses[0] != nil || cloned.IPAddresses[1] == nil ||
+		cloned.URIs[0] != nil || cloned.URIs[1] == uri ||
+		cloned.PermittedIPRanges[0] != nil ||
+		cloned.PermittedIPRanges[1] == nil ||
+		cloned.PermittedIPRanges[1].IP != nil || cloned.PermittedIPRanges[1].Mask != nil ||
+		cloned.PermittedIPRanges[2].IP == nil || cloned.PermittedIPRanges[2].Mask == nil ||
+		cloned.ExcludedIPRanges[0] != nil {
+		t.Fatalf("nil and empty nested values were not preserved: %#v", cloned)
+	}
+	if &source.PolicyIdentifiers[2][0] == &cloned.PolicyIdentifiers[2][0] ||
+		&source.UnknownExtKeyUsage[2][0] == &cloned.UnknownExtKeyUsage[2][0] ||
+		&source.IPAddresses[2][0] == &cloned.IPAddresses[2][0] ||
+		&source.PermittedIPRanges[3].IP[0] == &cloned.PermittedIPRanges[3].IP[0] ||
+		&source.PermittedIPRanges[3].Mask[0] == &cloned.PermittedIPRanges[3].Mask[0] {
+		t.Fatal("nested certificate values share mutable backing storage")
+	}
+	source.PolicyIdentifiers[2][0]++
+	source.UnknownExtKeyUsage[2][0]++
+	source.IPAddresses[2][0] ^= 0xff
+	source.PermittedIPRanges[3].IP[0] ^= 0xff
+	source.PermittedIPRanges[3].Mask[0] ^= 0xff
+	if cloned.PolicyIdentifiers[2][0] != 1 ||
+		cloned.UnknownExtKeyUsage[2][0] != 1 ||
+		cloned.IPAddresses[2][0] != 192 ||
+		cloned.PermittedIPRanges[3].IP[0] != 192 ||
+		cloned.PermittedIPRanges[3].Mask[0] != 255 {
+		t.Fatal("nested certificate snapshot changed after source mutation")
+	}
+}
+
+
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
