@@ -20420,9 +20420,9 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_test.go` for a 200 OK image response whose payload cannot be decoded.
 - [x] Verify the committed Page and independently navigating child Frame each publish one decode-specific resource error naming the invalid image URL.
 - [x] Verify each committed resource snapshot retains exactly its own Document response and the successfully fetched invalid-image response; assert the expected Document path separately for Page and child Frame.
-- [x] Run the focused decode-error regression and `go test ./... -json -timeout=300s` against the latest `main`; the user reports the full suite passes. Ignore CI.
+- [ ] Re-run the focused decode-error regression and `go test ./... -json -timeout=300s` locally against the latest `main` after correcting the fixture's iframe ownership. Ignore CI.
 
-**Status:** COMPLETED (100%). The user reports `go test ./... -json -timeout=300s` passes on the latest `main`. The Page and child Frame regression verifies HTTP 200 with undecodable image bytes, the committed decode-specific error, and retention of the Document plus fetched image response.
+**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported a later full-suite failure because the test navigated away from the Document containing its iframe before looking up the child Frame. The committed Page fixture now retains its own iframe, so the child Frame is reconciled from the Document under test. Fix committed in `985f31c`.
 
 **Acceptance:** A successful image fetch with undecodable bytes is represented as a committed decode error without dropping the fetched response, for both Page and child Frame navigation.
 
@@ -20432,8 +20432,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add regression coverage in the existing `page_test.go` for an image request returning HTTP 503.
 - [x] Verify both committed Page and child Frame snapshots publish one status-specific resource error identifying the image URL and HTTP status.
 - [x] Verify the non-success image response remains in the resource snapshot alongside the correct Document response.
-- [ ] Run the focused HTTP-status regression and `go test ./... -json -timeout=300s` locally against the latest `main`. Ignore CI.
+- [ ] Run the focused HTTP-status regression and `go test ./... -json -timeout=300s` locally against the latest `main` after correcting the fixture's iframe ownership. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. Regression coverage is committed in `bf4a047`. No local Go test execution is claimed in this GitHub editing session.
+**Status:** IMPLEMENTED; VALIDATION PENDING. Regression coverage is committed in `bf4a047`; the same fixture correction is committed in `985f31c` so the iframe belongs to the Page Document whose child Frame is subsequently navigated. No local Go test execution is claimed in this GitHub editing session.
 
 **Acceptance:** A fetched image response with a non-2xx status is retained in the committed Page or child Frame resource snapshot and produces the expected resource error without failing the Document navigation.
