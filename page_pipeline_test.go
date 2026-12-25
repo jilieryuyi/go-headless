@@ -2,6 +2,8 @@ package goheadless
 
 import (
 	"bytes"
+	"crypto/tls"
+	"crypto/x509"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +12,7 @@ import (
 	"image/png"
 	"io"
 	"math"
+	"math/big"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -15526,5 +15529,55 @@ func TestResourceResponseOpenBodyHandlesEmptySnapshot(t *testing.T) {
 	buffer := make([]byte, 1)
 	if n, err := body.Read(buffer); n != 0 || err != io.EOF {
 		t.Errorf("empty snapshot Read() = (%d, %v), want (0, EOF)", n, err)
+	}
+}
+
+
+func TestCloneResourceResponseDetachesTLSMetadata(t *testing.T) {
+	certificate := &x509.Certificate{
+		Raw: []byte("synthetic-certificate"),
+		SerialNumber: big.NewInt(42),
+		DNSNames: []string{"original.example"},
+	}
+	response := &ResourceResponse{
+		Body: []byte("body"),
+		Response: &http.Response{
+			Body: io.NopCloser(strings.NewReader("body")),
+			TLS: &tls.ConnectionState{
+				PeerCertificates: []*x509.Certificate{certificate},
+				VerifiedChains: [][]*x509.Certificate{{certificate}},
+				SignedCertificateTimestamps: [][]byte{{1, 2, 3}},
+				OCSPResponse: []byte{4, 5, 6},
+				TLSUnique: []byte{7, 8, 9},
+			},
+		},
+	}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
+		t.Fatal("cloneResourceResponse did not retain TLS metadata")
+	}
+	state := cloned.Response.TLS
+	if state == response.Response.TLS || state.PeerCertificates[0] == certificate ||
+		state.VerifiedChains[0][0] == certificate {
+		t.Fatal("TLS state or certificate pointers are shared with the source")
+	}
+	certificate.Raw[0] = 'X'
+	certificate.SerialNumber.SetInt64(99)
+	certificate.DNSNames[0] = "mutated.example"
+	response.Response.TLS.SignedCertificateTimestamps[0][0] = 10
+	response.Response.TLS.OCSPResponse[0] = 11
+	response.Response.TLS.TLSUnique[0] = 12
+	if string(state.PeerCertificates[0].Raw) != "synthetic-certificate" ||
+		state.PeerCertificates[0].SerialNumber.Int64() != 42 ||
+		state.PeerCertificates[0].DNSNames[0] != "original.example" {
+		t.Fatal("source certificate mutation changed cloned TLS certificate metadata")
+	}
+	if !bytes.Equal(state.SignedCertificateTimestamps[0], []byte{1, 2, 3}) ||
+		!bytes.Equal(state.OCSPResponse, []byte{4, 5, 6}) ||
+		!bytes.Equal(state.TLSUnique, []byte{7, 8, 9}) {
+		t.Fatal("source TLS byte mutation changed cloned TLS connection metadata")
+	}
+	if state.VerifiedChains[0][0] == state.PeerCertificates[0] {
+		t.Fatal("verified-chain certificate unexpectedly aliases the peer certificate snapshot")
 	}
 }
