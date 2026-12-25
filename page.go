@@ -1263,7 +1263,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		f.url = committedURL.String()
 		f.origin = cloneURL(committedURL)
 		f.resources = append([]*ResourceResponse(nil), childResources...)
-		f.resourceErrors = append([]error(nil), childResourceErrors...)
+		f.resourceErrors = cloneResourceErrors(childResourceErrors)
 		retiredFrames = page.syncChildFramesLocked(f, doc)
 	}
 	page.frameMu.Unlock()
@@ -2188,7 +2188,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
 	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
-	p.resourceErrors = append([]error(nil), candidate.resourceErrors...)
+	p.resourceErrors = cloneResourceErrors(candidate.resourceErrors)
 	p.jsMu.Unlock()
 	p.navigation.mu.Unlock()
 	// The new Document is now committed and visible. Retiring detached child
