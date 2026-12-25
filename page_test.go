@@ -21503,6 +21503,142 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 }
 
 
+
+func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
+	ancestorStarted := make(chan struct{})
+	ancestorCanceled := make(chan struct{})
+	greatGrandchildStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe id="outer"></iframe></body></html>`)
+		case "/outer":
+			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/inner":
+			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
+		case "/grandchild":
+			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
+		case "/ancestor-candidate":
+			close(ancestorStarted)
+			<-r.Context().Done()
+			close(ancestorCanceled)
+		case "/great-grandchild-candidate":
+			close(greatGrandchildStarted)
+			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	outer := page.MainFrame().Children()[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("initial outer navigation: %v", err)
+	}
+	inner := outer.Children()[0]
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("initial inner navigation: %v", err)
+	}
+	grandchildren := inner.Children()
+	if len(grandchildren) != 1 {
+		t.Fatalf("inner child count = %d, want one grandchild Frame", len(grandchildren))
+	}
+	grandchild := grandchildren[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("initial grandchild navigation: %v", err)
+	}
+	greatGrandchildren := grandchild.Children()
+	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	greatGrandchild := greatGrandchildren[0]
+	initialOuterDocument, initialOuterURL := outer.Document(), outer.URL()
+	initialInnerDocument, initialInnerURL := inner.Document(), inner.URL()
+
+	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
+	defer cancelAncestor()
+	ancestorResult := make(chan error, 1)
+	go func() {
+		ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate")
+	}()
+	select {
+	case <-ancestorStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
+	}
+
+	greatGrandchildResult := make(chan error, 1)
+	go func() {
+		greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
+	select {
+	case <-greatGrandchildStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild candidate request did not start")
+	}
+	select {
+	case err := <-greatGrandchildResult:
+		if err != nil {
+			t.Fatalf("great-grandchild navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit")
+	}
+	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
+	session := greatGrandchild.parserSession
+	if committedDocument == nil || session == nil || session.owner == nil || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("great-grandchild did not retain its committed Document and Runtime")
+	}
+	ownerDone := session.owner.done
+
+	cancelAncestor()
+	select {
+	case err := <-ancestorResult:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
+	}
+	select {
+	case <-ancestorCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor request did not observe cancellation")
+	}
+	select {
+	case <-ownerDone:
+		t.Fatal("canceling ancestor candidate retired the committed great-grandchild Runtime")
+	default:
+	}
+	if outer.IsDetached() || inner.IsDetached() || grandchild.IsDetached() || greatGrandchild.IsDetached() {
+		t.Fatal("canceling ancestor candidate detached an existing descendant Frame")
+	}
+	if grandchild.Parent() != inner || greatGrandchild.Parent() != grandchild || inner.Parent() != outer {
+		t.Fatal("canceling ancestor candidate changed great-grandchild Frame parent links")
+	}
+	if outer.Document() != initialOuterDocument || outer.URL() != initialOuterURL ||
+		inner.Document() != initialInnerDocument || inner.URL() != initialInnerURL {
+		t.Fatal("canceled ancestor candidate changed a committed ancestor Document or URL")
+	}
+	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
+		t.Fatal("canceled ancestor candidate changed great-grandchild's committed Document or URL")
+	}
+	if greatGrandchild.parserSession != session || greatGrandchild.runtimeCancel == nil {
+		t.Fatal("canceled ancestor candidate changed great-grandchild's Runtime ownership")
+	}
+}
+
+
 func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	firstStarted := make(chan struct{})
 	firstCanceled := make(chan struct{})
