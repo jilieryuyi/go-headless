@@ -24842,3 +24842,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 95%. The user-reported failure showed the actual script execution sequence in the same order as the expected sequence, but the expected first source string was stale: the test setup had added `globalThis.domContentLoadedReached = false` and the listener's corresponding true assignment, while the `want` literal still described the previous listener-only script. The expected source string now matches the actual setup. No production scheduler change was warranted. The prior full-suite pass was user-reported; this expectation-only correction has not yet been independently validated in the GitHub editing session, which cannot execute the local Go toolchain. CI results are excluded.
 
 **Acceptance:** With async responses deliberately held, the test observes the completed deferred script and `DOMContentLoaded` event before releasing async work; it then verifies async script and Promise microtask ordering without relying on executor-entry timing.
+
+## Stage 3603 — Prevent async script fetch startup after Runtime-owner shutdown during capability negotiation
+
+- [x] Audit `startAsyncScriptResourceFetches` around the caller-context check, Runtime-owner preflight, concurrent-fetch capability callback, and worker startup boundary.
+- [x] Confirm capability negotiation is caller-supplied and may block; owner shutdown can begin after the initial preflight but before worker allocation.
+- [x] Add `TestStartAsyncScriptResourceFetchesStopsAfterOwnerClosesDuringCapabilityCheck` beside the existing async-fetch lifecycle tests in `page_pipeline_test.go`.
+- [x] Assert that owner shutdown during the blocked capability callback is detected after the callback returns, no result channels are published, and no network fetch starts.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run focused async-fetch lifecycle tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` after this test addition.
+
+**Status:** REGRESSION TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** 85%. The production startup path already performs the necessary second owner-state check after `SupportsConcurrentFetch` returns. However, existing coverage exercised caller-context cancellation during capability negotiation, not Runtime-owner shutdown in the same interval. The new deterministic gated-fetcher regression closes the Runtime owner while capability negotiation is paused, then releases the callback and verifies startup returns `errPageRuntimeOwnerClosed` without publishing channels or starting network work. No production change was required because the post-negotiation owner check already enforces the intended lifecycle boundary. This GitHub editing session cannot execute the local Go toolchain; repeated, race, and full-suite validation remain pending. CI results are excluded.
+
+**Acceptance:** If the Runtime owner closes at any point during async-fetch capability negotiation, no fetch workers or network requests start after negotiation returns, and startup reports the owner's terminal error.
