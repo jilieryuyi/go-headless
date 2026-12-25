@@ -3662,30 +3662,16 @@ func cloneHTTPResponseMetadataGraph(response *http.Response, requests map[*http.
 	}
 	snapshot.TLS = cloneTLSConnectionState(response.TLS)
 	snapshot.Request = cloneRequestMetadataSnapshotGraph(response.Request, requests, responses)
-	cloneRequestSnapshotBody(response.Request, snapshot.Request)
-	// A response's associated request may still carry a live upload Body.
-	// Replay it when GetBody is available so the response snapshot does not
-	// share a consumable request stream with the source graph.
-	if response.Request != nil && snapshot.Request != nil &&
-		response.Request.Body != nil && response.Request.GetBody != nil {
-		if body, err := response.Request.GetBody(); err == nil && body != nil {
-			snapshot.Request.Body = body
+	// Reuse the established request snapshot path for Body ownership. It
+	// reports whether GetBody produced an independent reader without relying
+	// on interface comparison or changing non-replayable stream semantics.
+	if response.Request != nil && snapshot.Request != nil {
+		requestSnapshot, bodyOwned := cloneRequestSnapshotWithOwnership(response.Request)
+		if bodyOwned {
+			snapshot.Request.Body = requestSnapshot.Body
 		}
 	}
 	return snapshot
-}
-
-// cloneRequestSnapshotBody replays a request body when the source explicitly
-// provides GetBody. A failed or unavailable replay retains the shallow-copy
-// behavior required for non-replayable live streams.
-func cloneRequestSnapshotBody(source, snapshot *http.Request) {
-	if source == nil || snapshot == nil || source.Body == nil || source.GetBody == nil {
-		return
-	}
-	body, err := source.GetBody()
-	if err == nil && body != nil {
-		snapshot.Body = body
-	}
 }
 
 // cloneURLValues returns an independent copy of URL form values.
