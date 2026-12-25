@@ -18393,6 +18393,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extended the existing stylesheet-import and parser-script execution failure tests to capture the previously committed child resource responses and resource errors, then assert both snapshots remain unchanged after the candidate fails.
 - [x] Added a Runtime owner liveness assertion after stylesheet-import failure. The script-execution test already checks that its committed Runtime owner remains live.
 - [x] Kept all coverage in the existing tests in `page_test.go`; no new test file or production change.
-- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` locally after the new assertions. Record the user's actual result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the updated local `main` tree after the stylesheet and script candidate-failure snapshot assertions. Ignore all CI results.
 
-**Progress:** 80%. Both failure paths now verify committed resource snapshot retention; the stylesheet path additionally verifies the committed Runtime owner is not retired. Latest assertions are awaiting local test verification.
+**Progress:** 100%. Stylesheet-import and parser-script candidate failures now verify that the previously committed child Document, URL, DOM, parser session, resource snapshots, and Runtime owner remain intact.
+
+
+## Stage 3122 — Ensure failed child navigation cannot mutate the committed Frame subtree
+
+- [ ] Audit candidate child-frame creation and frame-tree reconciliation during child navigation, especially failures before candidate commit.
+- [ ] Add regression coverage proving a failed candidate with nested iframe markup does not attach candidate descendants to the committed Frame tree or detach existing descendants.
+- [ ] Keep coverage in existing child-frame navigation tests in `page_test.go`; avoid a new test file.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after changes. Record the user's actual result; ignore all CI results.
+
+**Progress:** 20%. Existing frame-tree ownership tests cover static attachment and defensive Children snapshots; candidate-navigation tree isolation remains to be verified.
