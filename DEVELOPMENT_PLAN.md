@@ -20652,39 +20652,24 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3302 — Preserve caller-held iframe Element wrappers during reconciliation
 
-- [x] Trace the Stage 3298 regression failure to unconditional reassignment of `Frame.ownerElement` when reconciliation rediscovers the same underlying iframe node through a newly allocated Element wrapper.
-- [x] Preserve the existing owner Element wrapper when the retained Frame still references the same `*xhtml.Node`; replace it only when the underlying node identity changes.
-- [x] Keep the fix in the existing `page.go` reconciliation path and reuse the existing regression in `page_test.go`; do not add another test file.
-- [ ] Run `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` and verify both ancestor- and child-Document removal behavior.
-- [ ] Run the related Frame lifecycle regressions and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Investigate the repeated owner-wrapper identity failure after the reconciliation-only change.
+- [x] Determine that the original `CreateElement("iframe")` wrapper was not canonicalized when the Frame was first materialized; preserving whichever wrapper reconciliation happened to see could not guarantee identity with the caller-held handle.
+- [x] Supersede the insufficient reconciliation-only approach with Stage 3303's Document-level iframe wrapper identity fix.
+- [ ] Validate the existing owner-identity regression and the full Go test suite.
 
-**Status:** PRODUCTION FIX COMMITTED; VALIDATION PENDING. Commit `1887c70` preserves the original Element wrapper for retained iframe nodes. No local Go test pass is claimed.
+**Status:** INITIAL APPROACH INSUFFICIENT; ROOT CAUSE REFINED. Commit `1887c70` avoids replacing a wrapper once a Frame already owns it, but does not guarantee that the first Frame materialization adopts the exact wrapper returned by `CreateElement`. Stage 3303 addresses canonical iframe wrappers at the Document element factory boundary.
 
-**Acceptance:** Reconciliation preserves the exact caller-visible `*Element` wrapper for a retained iframe node, while still replacing the wrapper when the underlying node changes; Frame identity, owner Document, parentage, and detach behavior remain correct.
-
-## Stage 3301 — Reject navigation from stale descendant owner-document chains
-
-- [x] Revisit the three reported great-grandchild failures after Stage 3300: tree membership alone is insufficient as a commit authorization if a stale descendant remains reachable while an ancestor Document has been replaced.
-- [x] Add `frameOwnerChainActiveLocked`, which validates each Frame's owner element against a still-active ancestor Frame Document and verifies that the owner node remains connected to that Document root.
-- [x] Apply the ownership-chain check at child navigation commit and post-commit lifecycle activity boundaries, in addition to Frame-tree membership checks.
-- [x] Pass the replaced Document explicitly into child-tree reconciliation and prohibit preservation of any descendant branch whose iframe owner element belongs to that exact Document, ensuring retirement/cancellation is scheduled even if stale parent links would otherwise make it appear ancestor-owned (commit `f622b18`).
-- [ ] Run the three reported great-grandchild cancellation/commit regressions, plus the Stage 3298 ancestor-owned nested Frame preservation/removal regression.
-- [ ] Run related Frame replacement/navigation lifecycle tests and `go test ./... -json -timeout=300s`. Ignore CI.
-
-**Status:** RECONCILIATION AND COMMIT-GUARD FIXES COMMITTED; VALIDATION PENDING. Commit `63fe8a9` adds active owner-document-chain validation; follow-up commit `f622b18` explicitly excludes the replaced Document from preservation so its descendants enter the retirement and cancellation path. Neither change has yet been validated by a local Go test run.
-
-**Acceptance:** A descendant navigation cannot commit or continue lifecycle work when any Frame in its ancestry is backed by an iframe owner element from a replaced or disconnected Document, while genuinely ancestor-owned iframe nodes remain valid when their owning ancestor Document is active.
+**Acceptance:** A Frame's iframe owner Element is the same caller-visible wrapper returned by `CreateElement`, and remains stable across reconciliation.
 
 
-## Stage 3302 — Preserve caller-held iframe Element wrappers during reconciliation
+## Stage 3303 — Canonicalize iframe Element wrappers across DOM queries and Frame reconciliation
 
-- [x] Trace the Stage 3298 regression failure to unconditional reassignment of `Frame.ownerElement` when reconciliation rediscovers the same underlying iframe node through a newly allocated Element wrapper.
-- [x] Preserve the existing owner Element wrapper when the retained Frame still references the same `*xhtml.Node`; replace it only when the underlying node identity changes.
-- [x] Keep the fix in the existing `page.go` reconciliation path and reuse the existing regression in `page_test.go`; do not add another test file.
-- [ ] Run `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` and verify both ancestor- and child-Document removal behavior.
-- [ ] Run the related Frame lifecycle regressions and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
+- [x] Trace the remaining identity failure to separate `Element` allocations: `CreateElement` returned one wrapper while `collectElements` created another wrapper for the same DOM node.
+- [x] Add a per-Document canonical wrapper cache for iframe nodes, so `CreateElement("iframe")` and later `GetElementsByTagName("iframe")` / reconciliation resolve to the same `*Element`.
+- [x] Restrict caching to iframe nodes to avoid retaining unrelated DOM nodes and wrappers for the lifetime of the Document.
+- [x] Strengthen the existing `TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames` to assert wrapper identity before child navigation as well as after it.
+- [ ] Run the focused regression repeatedly, related Frame lifecycle tests, and `go test ./... -json -timeout=300s` against the latest commits. Ignore CI.
 
-**Status:** PRODUCTION FIX COMMITTED; VALIDATION PENDING. Commit `1887c70` preserves the original Element wrapper for retained iframe nodes. No local Go test pass is claimed.
+**Status:** DOCUMENT-LEVEL FIX AND REGRESSION ASSERTION COMMITTED; VALIDATION PENDING. Commits `7ff9311`, `b8316c9`, and `4a1ad55` add iframe wrapper canonicalization and strengthen the existing test. No Go test pass is claimed because local Go execution is unavailable in this session.
 
-**Acceptance:** Reconciliation preserves the exact caller-visible `*Element` wrapper for a retained iframe node, while still replacing the wrapper when the underlying node changes; Frame identity, owner Document, parentage, and detach behavior remain correct.
-
+**Acceptance:** Every lookup of a retained iframe node through Document element collection returns its canonical caller-visible wrapper; Frame reconciliation preserves exact `*Element` identity without changing node identity, Document ownership, parentage, or retirement semantics.
