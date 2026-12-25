@@ -104,6 +104,18 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	}
 }
 
+func TestResourceKindTextTrackIsDistinctAndStable(t *testing.T) {
+	if ResourceKindMedia != 6 {
+		t.Errorf("ResourceKindMedia = %d, want stable value 6", ResourceKindMedia)
+	}
+	if ResourceKindTextTrack != 7 {
+		t.Errorf("ResourceKindTextTrack = %d, want appended value 7", ResourceKindTextTrack)
+	}
+	if got := ResourceKindTextTrack.String(); got != "text-track" {
+		t.Errorf("ResourceKindTextTrack.String() = %q, want text-track", got)
+	}
+}
+
 func TestDiscoverResourcesIncludesAudioVideoAndOwnedTracks(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 <audio src="/audio.ogg"><track src="/captions.vtt"></audio>
@@ -133,8 +145,12 @@ func TestDiscoverResourcesIncludesAudioVideoAndOwnedTracks(t *testing.T) {
 	}
 	for i, expected := range want {
 		got := discovery.Resources[i]
-		if got.Kind != ResourceKindMedia {
-			t.Errorf("resource %d kind = %s, want media", i, got.Kind)
+		wantKind := ResourceKindMedia
+		if expected.initiator == "track" {
+			wantKind = ResourceKindTextTrack
+		}
+		if got.Kind != wantKind {
+			t.Errorf("resource %d kind = %s, want %s", i, got.Kind, wantKind)
 		}
 		if got.URL.String() != expected.url || got.Initiator != expected.initiator || got.Order != i {
 			t.Errorf("resource %d = (%q, %q, %d), want (%q, %q, %d)", i, got.URL, got.Initiator, got.Order, expected.url, expected.initiator, i)
@@ -167,8 +183,12 @@ func TestDiscoverResourcesIgnoresSVGMediaLikeElements(t *testing.T) {
 	}
 	for i, expected := range want {
 		got := discovery.Resources[i]
-		if got.URL.String() != expected || got.Kind != ResourceKindMedia {
-			t.Errorf("resource %d = (%q, %s), want (%q, media)", i, got.URL, got.Kind, expected)
+		wantKind := ResourceKindMedia
+		if strings.HasSuffix(expected, "track.vtt") {
+			wantKind = ResourceKindTextTrack
+		}
+		if got.URL.String() != expected || got.Kind != wantKind {
+			t.Errorf("resource %d = (%q, %s), want (%q, %s)", i, got.URL, got.Kind, expected, wantKind)
 		}
 	}
 }
