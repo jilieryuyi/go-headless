@@ -19508,6 +19508,12 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	if len(resourceErrors) != 2 {
 		t.Fatalf("child resource errors = %v, want HTTP and decode failures", resourceErrors)
 	}
+	// ResourceErrors must return an independent slice just like Resources.
+	resourceErrors[0] = nil
+	if got := child.ResourceErrors(); len(got) != 2 || got[0] == nil || got[1] == nil {
+		t.Fatalf("mutating ResourceErrors snapshot changed retained errors: %v", got)
+	}
+	resourceErrors = child.ResourceErrors()
 	var sawHTTPFailure, sawDecodeFailure bool
 	for _, resourceErr := range resourceErrors {
 		sawHTTPFailure = sawHTTPFailure || strings.Contains(resourceErr.Error(), "unexpected HTTP status 404")
