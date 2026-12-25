@@ -1146,7 +1146,12 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// Parse embedded style blocks after external stylesheets so child-frame CSS
 	// follows the same preparation contract as the main document. Inline imports
 	// share a navigation-local cache and remain owned by this candidate.
-	styleOrder := len(discovered.Resources)
+	styleOrder := 0
+	for _, discoveredResource := range discovered.Resources {
+		if discoveredResource.Kind == ResourceKindStylesheet {
+			styleOrder++
+		}
+	}
 	inlineImportCache := make(map[string]string)
 	inlineImportSegmentsCache := make(map[string][]cssStylesheetSource)
 	page.navigation.mu.Lock()
