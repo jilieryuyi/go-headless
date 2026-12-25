@@ -21805,8 +21805,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopCancelOneRuntimeWaiterPreservesPeerDelivery` with three concurrent waiters and independent contexts.
 - [x] Verify canceling one waiter returns `context.Canceled` without consuming the Runtime notification intended for a peer.
 - [x] Verify a remaining peer receives the notification and EventLoop close releases the final waiter.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` revision.
+
+**Progress:** 100%. Commit `fc92c37` adds the multi-waiter cancellation-isolation regression. The user reports that the complete local Go test suite passes on the current `main` revision, including this stage. This verification is user-reported; this session did not independently execute Go tests.
+
+**Acceptance:** Cancellation remains local to the selected waiter; peer waiters continue to receive Runtime notifications and all remaining waiters exit on shutdown. The user-reported full local Go test suite passes.
+
+## Stage 3391 — Preserve a pending Runtime wake when a canceled waiter races with a peer
+
+- [x] Add `TestBrowserEventLoopCanceledWaiterPreservesPendingWakeForPeer` to the existing `javascript_test.go` module test file.
+- [x] Exercise 128 iterations with one already-canceled waiter, one active peer waiter, and a pending Runtime notification.
+- [x] Assert the canceled waiter returns `context.Canceled` and the active peer receives the notification.
 - [ ] Run the focused regression repeatedly and the full local Go test suite.
 
-**Progress:** 75%. Commit `fc92c37` adds the multi-waiter cancellation-isolation regression. It cancels one identified waiter, checks that a different waiter receives the next Runtime notification, and confirms shutdown releases the final waiter. Local execution is pending.
+**Progress:** 75%. Commit `9051f59` adds concurrent peer-delivery coverage for the canceled-waiter/pending-wake interaction. The regression synchronizes on wake-channel initialization and bounds both waiter results. Local execution is pending.
 
-**Acceptance:** Cancellation remains local to the selected waiter; peer waiters continue to receive Runtime notifications and all remaining waiters exit on shutdown. Focused repeated and full local Go tests pass.
+**Acceptance:** A canceled waiter cannot consume or strand a pending Runtime notification needed by an active peer, regardless of which ready select case wins. Focused repeated and full local Go test suites pass.
