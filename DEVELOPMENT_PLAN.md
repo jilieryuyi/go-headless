@@ -7491,7 +7491,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Synchronize the inline executor on both fetches having started and the async Runtime-owner completion being queued, avoiding a scheduler-dependent early return.
 - [ ] Run `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` repeatedly and `go test ./... -json -timeout=300s` on this change. Ignore all CI results.
 
-**Progress:** 75%. The regression setup now deterministically tests cancellation of the observed `/async.js` response while its sibling is still in flight. The reported single-resource commit could have been the sibling completing before cancellation; this test change removes that race rather than weakening the assertion. This session did not independently execute Go tests.
+**Progress:** 75%. The regression setup now deterministically tests cancellation of the observed `/async.js` response while its sibling is still in flight. The reported single-resource commit could have been the sibling completing before cancellation; this test change removes that race rather than weakening the assertion. The user reported `go test ./... -json -timeout=300s` passed, but a subsequent source audit found a stale close of the removed shared release channel; that call has now been removed in the final audit commit, so the current HEAD still needs a fresh targeted/full-suite run. This session did not independently execute Go tests.
 
-**Test commits:** `44d48291e98f31f93954177f736956a18621b47e`, `a794ea7f30d9f64791dc0fbcb0cedd00cadc7224` (removed the obsolete close of the former shared release channel after switching to per-path cancellation).
+**Test commits:** `44d48291e98f31f93954177f736956a18621b47e`, `a794ea7f30d9f64791dc0fbcb0cedd00cadc7224`, `5f33af3afad6be0998b91a725372ef8a65826b4a` (final audit removed the stale `close(fetcher.fetchRelease)` call; the test now uses only the per-path release map and context cancellation).
 
