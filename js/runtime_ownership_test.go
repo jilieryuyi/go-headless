@@ -481,3 +481,41 @@ func TestRuntimeAsyncJobsRemainQueuedAfterCompletionPanic(t *testing.T) {
 		t.Fatalf("job execution order after recovery = %v, want [panic pending new]", order)
 	}
 }
+
+
+// TestRuntimePromiseJobsRemainQueuedAfterCompletionPanic verifies a panicking
+// Promise job does not discard the rest of the detached Promise job batch.
+func TestRuntimePromiseJobsRemainQueuedAfterCompletionPanic(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "panic")
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "new")
+		})
+		panic("promise job failed")
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "pending")
+	})
+
+	var recovered any
+	func() {
+		defer func() {
+			recovered = recover()
+		}()
+		runtime.RunJobs()
+	}()
+	if recovered != "promise job failed" {
+		t.Fatalf("RunJobs panic = %#v, want %q", recovered, "promise job failed")
+	}
+	if len(order) != 1 || order[0] != "panic" {
+		t.Fatalf("jobs executed before panic = %v, want [panic]", order)
+	}
+
+	runtime.RunJobs()
+	if len(order) != 3 || order[0] != "panic" || order[1] != "pending" || order[2] != "new" {
+		t.Fatalf("job execution order after recovery = %v, want [panic pending new]", order)
+	}
+}
