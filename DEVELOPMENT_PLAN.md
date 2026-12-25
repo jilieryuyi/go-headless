@@ -18626,11 +18626,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3141 — Linearize Page.Close against child-Document reconciliation
 
-- [ ] Trace the race where a child-Document observer passes the initial Page closed check, then Page.Close publishes closed state before the observer acquires frameMu.
-- [ ] Define the required shutdown invariant: once Page.Close publishes closed state, no subsequent child-Document reconciliation may publish or retain Frame-tree changes, even if an observer callback was already captured.
-- [ ] Inspect lock ordering and available synchronization primitives; do not acquire navigation.mu while holding frameMu, and preserve the existing navigation.mu-before-frameMu shutdown ordering.
-- [ ] Add a deterministic regression in existing page_test.go only if the current implementation permits post-close reconciliation; avoid sleeps and use explicit synchronization.
-- [ ] Implement the smallest safe fix if a gap is proven, ensuring callbacks, navigation cancellation, and Runtime retirement remain outside frameMu.
-- [ ] Validate focused Page.Close/child mutation lifecycle tests and `go test ./... -json -timeout=300s`; record the user's local result and ignore CI.
+- [x] Trace the race where a child-Document observer passes the initial Page closed check, then Page.Close publishes closed state before the observer acquires frameMu. The previous check-then-lock sequence allowed an already-captured callback to enter reconciliation after close publication.
+- [x] Define the required shutdown invariant: once Page.Close publishes closed state, no subsequent child-Document reconciliation may publish or retain Frame-tree changes, even if an observer callback was already captured.
+- [x] Inspect lock ordering and available synchronization primitives; do not acquire navigation.mu while holding frameMu, and preserve the existing navigation.mu-before-frameMu ordering. Reconciliation now holds navigation.mu while acquiring and updating under frameMu, so it linearizes wholly before Close or rejects after Close.
+- [ ] Add a deterministic regression in existing page_test.go for the close-publication/reconciliation interleaving; avoid sleeps and use explicit synchronization.
+- [x] Implement the smallest safe fix in page.go: serialize child-Document reconciliation with Page.closed using navigation.mu → frameMu lock order. Release both locks before detached-navigation cancellation; Runtime retirement remains outside frameMu.
+- [ ] Add/run the focused Page.Close/child mutation regression and rerun `go test ./... -json -timeout=300s` after the synchronization fix. The user's latest full-suite pass preceded this change; record the next local result and ignore CI.
 
-**Progress:** 0%. Stage 3140 is complete and validated. The next audit targets the narrow check-to-lock window between Page close publication and child-Document reconciliation.
+**Progress:** 55%. The close-versus-reconciliation race is confirmed and the lock-order-safe synchronization fix is committed. Deterministic regression coverage and post-fix local validation remain outstanding.
