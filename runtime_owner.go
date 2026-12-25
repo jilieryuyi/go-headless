@@ -657,7 +657,7 @@ func pageRuntimeOwnerCloseCaller(skip int) string {
 
 func (o *pageRuntimeOwner) requestClose() {
 	if o != nil {
-		o.requestCloseFrom(pageRuntimeOwnerCloseCaller(1))
+		o.requestCloseFrom(pageRuntimeOwnerCloseCaller(2))
 	}
 }
 
