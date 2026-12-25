@@ -1429,6 +1429,47 @@ func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 }
 
 
+
+func TestHTTPResourceLoaderAcceptsDataAndEOFAtExactBudgetLimits(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/exact-budget-data-and-eof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const bodyData = "12345"
+	body := &resourceBodyDataAndEOF{data: []byte(bodyData)}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(int64(len(bodyData)))
+	resourceClass := newChildResourceBudget(int64(len(bodyData)), navigation)
+	response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage,
+	}, int64(len(bodyData)), resourceClass)
+	if fetchErr != nil {
+		t.Fatalf("fetch at exact response and budget limits: %v", fetchErr)
+	}
+	if response == nil || string(response.Body) != bodyData {
+		t.Fatalf("response = %#v, want complete body %q", response, bodyData)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after successful data-and-EOF read")
+	}
+	wantUsed := int64(len(bodyData))
+	if got := resourceClass.Used(); got != wantUsed {
+		t.Errorf("resource-class budget used = %d, want exact limit %d", got, wantUsed)
+	}
+	if got := navigation.Used(); got != wantUsed {
+		t.Errorf("navigation budget used = %d, want exact limit %d", got, wantUsed)
+	}
+}
+
 func TestHTTPResourceLoaderRejectsOversizedDataReturnedWithEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/oversized-data-and-eof")
 	if err != nil {
