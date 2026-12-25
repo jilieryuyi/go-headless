@@ -19600,7 +19600,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Extend `TestCloneResourceResponseDetachesNestedRequestMultipartForm` to assert the per-field FileHeader slice has independent backing storage.
 - [x] Replace a cloned File slice element and add a cloned File map entry; verify the source slice and map retain their original entries.
 - [x] Keep coverage in `page_pipeline_test.go`; avoid duplicating helper-level FileHeader field-copy cases.
-- [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms the full suite passes on the updated `main` checkout. CI is ignored.
 
 **Status:** COMPLETED (100%). Regression commit: `f8bdf83`. The user confirms `go test ./... -json -timeout=300s` passes on the updated `main` checkout, including the MultipartForm File map and per-field slice backing-store isolation assertions.
 
