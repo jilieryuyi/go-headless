@@ -11510,7 +11510,7 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 		t.Fatalf("snapshot response headers = %#v, want top-level resource headers", got.Header)
 	}
 	if got.Trailer.Get("X-Trailer") != "preserved" {
-		t.Fatalf("snapshot trailer = %#v, want 42 trailer", got.Trailer)
+		t.Fatalf("snapshot trailer = %#v, want preserved trailer", got.Trailer)
 	}
 	if len(got.TransferEncoding) != 1 || got.TransferEncoding[0] != "chunked" {
 		t.Fatalf("snapshot transfer encoding = %#v, want cloned transfer encoding", got.TransferEncoding)
@@ -20949,7 +20949,7 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 	}
 	after := outer.Children()
 	if len(after) != 2 {
-		t.Fatalf("outer Frame children after child navigation = %#v, want 42 ancestor-owned and newly child-owned Frames", after)
+		t.Fatalf("outer Frame children after child navigation = %#v, want preserved ancestor-owned and newly child-owned Frames", after)
 	}
 	var childOwned *Frame
 	for _, candidate := range after {
@@ -38948,7 +38948,7 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 		}
 	}
 	if got := page.Document().QuerySelector("body").TextContent(); got != bodyBefore {
-		t.Fatalf("Document body after failed Reload = %q, want 42 %q", got, bodyBefore)
+		t.Fatalf("Document body after failed Reload = %q, want preserved %q", got, bodyBefore)
 	}
 }
 
