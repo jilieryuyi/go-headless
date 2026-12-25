@@ -1701,3 +1701,61 @@ func TestBrowserEventLoopCloseClearsDetachedHandledRejectionQueue(t *testing.T) 
 		t.Fatal("reentrant close retained rejection callbacks")
 	}
 }
+
+
+// Stage 3364: a rejection tracked during event dispatch must not be flushed
+// recursively ahead of the remainder of the detached FIFO batch.
+func TestBrowserEventLoopReentrantPromiseRejectionFlushPreservesFIFO(t *testing.T) {
+	runtime := js.New()
+	first, _, rejectFirst := runtime.NewPromise()
+	second, _, rejectSecond := runtime.NewPromise()
+	third, _, rejectThird := runtime.NewPromise()
+	rejectFirst(runtime.ToValue("first"))
+	rejectSecond(runtime.ToValue("second"))
+	rejectThird(runtime.ToValue("third"))
+
+	loop := &browserEventLoop{
+		pendingPromiseRejections: map[*js.Promise]js.Value{
+			first: runtime.ToValue("first"),
+			second: runtime.ToValue("second"),
+		},
+		pendingPromiseRejectionOrder: []*js.Promise{first, second},
+	}
+	var order []*js.Promise
+	reentrant := false
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		order = append(order, rejection.Promise)
+		if rejection.Promise == first && !reentrant {
+			reentrant = true
+			loop.trackPromiseRejection(third, js.PromiseRejectionReject)
+			loop.flushPromiseRejections()
+			if len(order) != 1 {
+				t.Fatalf("nested flush dispatched %d events, want none before outer batch resumes", len(order)-1)
+			}
+		}
+		return true
+	}
+
+	loop.flushPromiseRejections()
+
+	if len(order) != 2 || order[0] != first || order[1] != second {
+		t.Fatalf("first flush order = %#v, want [first second]", order)
+	}
+	if len(loop.pendingPromiseRejections) != 1 || loop.pendingPromiseRejections[third].String() != "third" {
+		t.Fatal("reentrant flush did not leave the newly tracked rejection queued")
+	}
+	if len(loop.pendingPromiseRejectionOrder) != 1 || loop.pendingPromiseRejectionOrder[0] != third {
+		t.Fatalf("pending order after first flush = %#v, want [third]", loop.pendingPromiseRejectionOrder)
+	}
+
+	loop.flushPromiseRejections()
+	if len(order) != 3 || order[2] != third {
+		t.Fatalf("second flush order = %#v, want [first second third]", order)
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("second flush did not drain the newly queued rejection")
+	}
+}
