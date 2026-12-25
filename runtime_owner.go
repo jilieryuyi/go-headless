@@ -617,8 +617,11 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	}
 }
 
-// close stops the owner and waits until its Runtime can no longer be accessed.
-func (o *pageRuntimeOwner) close() {
+// requestClose stops accepting Runtime work without waiting for the owner
+// goroutine. Page shutdown uses this to signal every child owner before it
+// waits for any one of them, so a blocked sibling cannot keep another owner
+// alive long enough to apply a queued host completion.
+func (o *pageRuntimeOwner) requestClose() {
 	if o == nil {
 		return
 	}
@@ -637,6 +640,14 @@ func (o *pageRuntimeOwner) close() {
 		o.closeInfoMu.Unlock()
 		close(o.stop)
 	})
+}
+
+// close stops the owner and waits until its Runtime can no longer be accessed.
+func (o *pageRuntimeOwner) close() {
+	if o == nil {
+		return
+	}
+	o.requestClose()
 	<-o.done
 }
 
