@@ -694,3 +694,57 @@ func TestRuntimeInterruptRequestedByPromiseJobAppliesAfterBatchAndAsyncPhase(t *
 		t.Fatal("Runtime did not execute the turn after consuming Promise job interruption")
 	}
 }
+
+
+func TestRuntimeInterruptRequestedByPromiseJobPreservesReentrantPromisePhase(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-first")
+		runtime.Interrupt("interrupt with reentrant Promise work")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "reentrant-promise")
+		})
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-tail")
+	})
+
+	if _, err := runtime.RunString("1 + 1"); err != nil {
+		t.Fatalf("turn draining Promise and async jobs: %v", err)
+	}
+	want := []string{
+		"promise-first",
+		"promise-tail",
+		"async-from-promise",
+		"reentrant-promise",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+
+	_, err := runtime.RunString("globalThis.afterReentrantPromiseInterrupt = true")
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("next RunString error = %T (%v), want *InterruptedError", err, err)
+	}
+	if interrupted.Value() != "interrupt with reentrant Promise work" {
+		t.Fatalf("interruption reason = %#v, want original reason", interrupted.Value())
+	}
+
+	if _, err := runtime.RunString("globalThis.afterReentrantPromiseInterrupt = true"); err != nil {
+		t.Fatalf("Runtime turn after interruption was consumed: %v", err)
+	}
+	if !runtime.Get("afterReentrantPromiseInterrupt").ToBoolean() {
+		t.Fatal("Runtime did not execute the turn after consuming Promise job interruption")
+	}
+}
