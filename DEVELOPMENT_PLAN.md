@@ -7583,6 +7583,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert the script execution failure does not detach the descendant or alter its committed Document, URL, parser session, or Runtime; the ancestor retains its previous committed URL.
 - [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Progress:** 50%. The late pipeline-failure rollback regression is committed; focused and full-suite validation remain outstanding.
+**Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the current `main`, validating this regression and the complete local suite. CI results are ignored.
 
 **Test commit:** `40b58f733482107360e98a99f9c17305027090d9`.
+
+
+## Stage 2966 — Preserve descendant Runtime when an ancestor external parser-blocking script fails (2026-12-25)
+
+- [x] Add `TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime` beside the existing ancestor/descendant navigation regressions in `page_test.go`; no new test file.
+- [x] Exercise the external classic-script path separately from Stage 2965's inline-script exception: the ancestor candidate loads an external parser-blocking script that throws after the descendant commits its own Document and Runtime.
+- [x] Assert the failed ancestor candidate leaves the descendant Frame attached and preserves its exact committed Document, URL, parser session, Runtime owner, and cancellation handle; also verify the ancestor retains its previous committed URL.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main`. Ignore all CI results.
+
+**Progress:** 80%. The external-script regression is committed. It waits for the external script request and descendant commit before checking rollback isolation, avoiding an ordering-dependent assertion. Focused and full-suite execution of this newly added test remain outstanding; the user's prior full-suite pass validates Stage 2965, not this new test.
+
+**Test commit:** `b2d3c8a4ac75d7bfd7e438f4613391895dfe9aba`.
