@@ -18465,3 +18465,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Run the focused regression and related Frame detach/reinsert/navigation tests, then `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
 
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passing on the updated `main` checkout after the implementation and regression changes. Local validation is complete; CI results are ignored.
+
+
+## Stage 3129 — Verify retained nested parser Runtime ownership after reconciliation
+
+- [x] Record the user's successful full-suite result for Stages 3124–3128; all five stages are now validated and complete.
+- [x] Audit the post-reconciliation retirement path and correct its stale comment: the shared reconciler now returns only Frames absent from the final tree, rather than temporarily detaching every existing Frame.
+- [x] Strengthen the existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to assert the retained grandchild's newly committed parser Runtime owner remains live after its navigation survives an unrelated ancestor mutation. Keep the assertion in `page_test.go`; no new test file.
+- [ ] Run the focused child Frame Runtime lifecycle regression and `go test ./... -json -timeout=300s` locally. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. The retirement comment and nested Runtime-liveness assertion are committed; validation is pending.
