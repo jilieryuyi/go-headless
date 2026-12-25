@@ -30277,6 +30277,23 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 		t.Fatalf("stable great-grandchild navigation: %v", err)
 	}
 
+	mainFrame := page.MainFrame()
+	frames := []*Frame{mainFrame, child, grandchild, greatGrandchild}
+	frameNames := []string{"main", "child", "grandchild", "great-grandchild"}
+	committedResources := make([]*ResourceResponse, len(frames))
+	committedResourceBytes := make([][]byte, len(frames))
+	for i, frame := range frames {
+		resources := frame.Resources()
+		if len(resources) == 0 || resources[0] == nil {
+			t.Fatalf("%s Frame has no committed resource snapshot", frameNames[i])
+		}
+		committedResources[i] = resources[0]
+		if committedResources[i].Response == nil || committedResources[i].Response.Body == nil {
+			t.Fatalf("%s committed resource has no response-body snapshot", frameNames[i])
+		}
+		committedResourceBytes[i] = append([]byte(nil), committedResources[i].Body...)
+	}
+
 	mainDocument, mainURL := page.Document(), page.URL()
 	childDocument, childURL := child.Document(), child.URL()
 	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
@@ -30349,6 +30366,26 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	}
 	if greatGrandchild.Document() != greatGrandchildDocument || greatGrandchild.URL() != greatGrandchildURL {
 		t.Fatal("Page.Close changed the great-grandchild committed snapshot")
+	}
+	for i, frame := range frames {
+		resources := frame.Resources()
+		want := committedResources[i]
+		if len(resources) == 0 || resources[0] != want {
+			t.Errorf("%s resources after Page.Close = %#v, want original resource %p", frameNames[i], resources, want)
+			continue
+		}
+		if want.Response == nil || want.Response.Body == nil {
+			t.Errorf("%s committed response body was detached by Page.Close", frameNames[i])
+			continue
+		}
+		got, readErr := io.ReadAll(want.Response.Body)
+		if readErr != nil {
+			t.Errorf("read %s committed response body after Page.Close: %v", frameNames[i], readErr)
+			continue
+		}
+		if !bytes.Equal(got, committedResourceBytes[i]) || !bytes.Equal(want.Body, committedResourceBytes[i]) {
+			t.Errorf("%s committed resource bytes changed after Page.Close: body=%q snapshot=%q want=%q", frameNames[i], got, want.Body, committedResourceBytes[i])
+		}
 	}
 	for name, done := range ownerDone {
 		select {
