@@ -28013,7 +28013,7 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
-			_, _ = io.WriteString(w, "<html><head><title>stable main</title></head><body>stable</body></html>")
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title><script>window.stableMain = true;</script></head><body>stable</body></html>")
 		case "/redirect-candidate":
 			http.Redirect(w, r, "/blocked-candidate", http.StatusFound)
 		case "/blocked-candidate":
@@ -28091,7 +28091,7 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
-			_, _ = io.WriteString(w, "<html><head><title>stable main</title></head><body>stable</body></html>")
+			_, _ = io.WriteString(w, "<html><head><title>stable main</title><script>window.stableMain = true;</script></head><body>stable</body></html>")
 		case "/candidate":
 			_, _ = io.WriteString(w, "<html><body><script src='/redirect-main.js'></script></body></html>")
 		case "/redirect-main.js":
