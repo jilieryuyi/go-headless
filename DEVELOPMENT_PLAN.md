@@ -20360,6 +20360,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Reuse the existing snapshot helper and `page_test.go` nil/empty regression coverage; no new test file or duplicate clone implementation.
 - [ ] Run focused resource snapshot tests and `go test ./... -json -timeout=300s` against this exact commit locally. The user's passing result predates this change; do not claim it validates this commit. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported the full suite passing immediately before this publication-path correction. No local test execution is available from this GitHub editing session; the new commit must be tested on the updated checkout.
+**Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after the publication-path correction was committed. Page and child Frame navigation commits now both call `cloneResourceResponses`, preserving non-nil empty collections. No `go test -race` result was supplied.
 
 **Acceptance:** Main Page and child Frame navigation commits preserve nil source slices as nil and non-nil empty source slices as non-nil empty, matching `Resources()` snapshot semantics.
+
+
+## Stage 3278 — Lock down resource response clone nil/empty semantics
+
+- [x] Extend the existing `TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections` in `page_test.go`; do not create a single-purpose test file.
+- [x] Assert `cloneResourceResponses(nil)` remains nil and cloning a non-nil empty slice remains non-nil empty.
+- [x] Assert non-empty clones preserve ResourceResponse pointer identity while using independent slice storage.
+- [ ] Run the focused snapshot test and `go test ./... -json -timeout=300s` locally against this exact test commit; ignore CI.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The user reported the full suite passing after Stage 3277's production change and before this additional helper-level regression was committed. No local Go test execution is available from this GitHub editing session; do not treat the earlier pass as validation of this test-only commit.
+
+**Acceptance:** The shared resource-response clone helper has direct regression coverage for nil, non-nil empty, pointer preservation, and slice-storage detachment.
