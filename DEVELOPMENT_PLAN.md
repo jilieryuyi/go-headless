@@ -20809,3 +20809,12 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused move regression repeatedly and the full suite against the latest commit.
 
 **Validation note:** Repeated move coverage is committed as `74d686b`. No production code or additional test files were changed; local validation remains pending.
+
+### Stage 3310 follow-up — Diagnose canonical Element identity after reinsertion
+
+- [x] Replace the opaque identity failure with diagnostics that independently report whether the surviving sibling and reinserted iframe retained their original canonical Go `*Element` pointers.
+- [x] Keep the expected DOM order aligned with `appendChild`: surviving sibling first, reinserted iframe second.
+- [ ] Use the next focused test result to determine whether the mismatch is in the surviving branch, the reinserted branch, or both before changing production behavior.
+- [ ] Re-run `TestIframeSiblingRemovalPreservesUnchangedFrameGeneration` and the full suite.
+
+**Validation note:** The user reported the canonical Element identity assertion failing after the append-order correction. Diagnostic commits `b5ee222` and `2d45e5a` now identify each pointer comparison separately. No production behavior has been changed based on an unlocalized assumption; validation is pending.
