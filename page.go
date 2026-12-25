@@ -1172,7 +1172,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 		}
 		source := sourceBuilder.String()
-		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight) {
+		media := strings.TrimSpace(attribute(node, "media"))
+		if media != "" && !stylesheetMediaAppliesForViewport(media, page.renderConfig.ViewportWidth, page.renderConfig.ViewportHeight) {
 			doc.setParsedStylesheet(node, nil, nil)
 			return
 		}
