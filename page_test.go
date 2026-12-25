@@ -7695,6 +7695,9 @@ func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 	if err := page.Back(context.Background()); err != nil {
 		t.Fatalf("Back(fourth -> third) after end check: %v", err)
 	}
+	if page.historyIndex != 2 || page.URL() != server.URL+"/third" {
+		t.Fatalf("history after Back to third = %#v index %d URL %q", page.history, page.historyIndex, page.URL())
+	}
 	if err := page.Back(context.Background()); err != nil {
 		t.Fatalf("Back(third -> second): %v", err)
 	}
