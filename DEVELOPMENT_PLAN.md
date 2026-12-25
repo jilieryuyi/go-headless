@@ -22387,12 +22387,12 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3440 — Verify explicit ClearInterrupt behavior for idle Runtime reuse
 
-- [ ] Review the public synchronization contract for ClearInterrupt and the VM's atomic interrupt flag reset.
-- [ ] Add deterministic coverage in js/runtime_interrupt_test.go for clearing an interrupt requested while the Runtime is idle, before the next run begins.
-- [ ] Assert the cleared interrupt reason is not reported and the next JavaScript execution proceeds normally.
-- [ ] Verify a later interrupt can still be delivered after the explicit clear, with no stale reason or flag state.
-- [ ] Run focused interruption tests repeatedly and the full local Go suite.
+- [x] Review the public synchronization contract for ClearInterrupt and the VM's atomic interrupt flag reset.
+- [x] Add TestRuntimeClearInterruptWhileIdleAllowsReuseAndFutureInterrupts to js/runtime_interrupt_test.go.
+- [x] Assert the cleared interrupt reason is not reported and the next JavaScript execution proceeds normally.
+- [x] Verify a later idle interrupt is delivered with its own reason and the Runtime remains reusable afterward.
+- [ ] Run focused interruption tests repeatedly and the full local Go suite on this revision.
 
-**Progress:** 0%. Existing coverage verifies that an interrupt requested while idle is delivered by the next run, but does not exercise the documented ClearInterrupt escape hatch. This stage tests the supported sequence: externally synchronized idle Interrupt, ClearInterrupt, then Runtime reuse.
+**Progress:** 80%. Commit 9cd4a53 adds deterministic coverage for the documented externally synchronized idle Interrupt → ClearInterrupt → reuse sequence, followed by a distinct interrupt to detect stale flag or reason state. The user confirms the previous revision passed the full suite; validation of this new regression remains pending.
 
 **Acceptance:** An idle interrupt can be explicitly cleared before the next owner-side run, the stale reason is not observed, and subsequent interrupt delivery still works correctly.
