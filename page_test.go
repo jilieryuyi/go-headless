@@ -17012,6 +17012,49 @@ func TestDetachedChildFrameDisconnectsDocumentMutationObserver(t *testing.T) {
 	if !child.IsDetached() || len(page.MainFrame().Children()) != 0 {
 		t.Fatal("detached Document mutation changed the active Frame tree")
 	}
+
+	// Reinstall a sentinel observer to model a callback slot that a later
+	// replacement commit must own. Block observer teardown and verify detach
+	// cleanup retains the Frame navigation lock until that slot is cleared.
+	document.setMutationObserver(func() {})
+	document.observerMu.Lock()
+	cleanupDone := make(chan struct{})
+	go func() {
+		cancelDetachedFrameNavigations([]*Frame{child})
+		close(cleanupDone)
+	}()
+	deadline := time.Now().Add(2 * time.Second)
+	for child.navigation.mu.TryLock() {
+		child.navigation.mu.Unlock()
+		if time.Now().After(deadline) {
+			document.observerMu.Unlock()
+			t.Fatal("detach cleanup did not acquire the Frame navigation lock")
+		}
+		runtime.Gosched()
+	}
+	// If cleanup released navigation.mu before clearing the observer, a
+	// replacement navigation could acquire it in this window.
+	if child.navigation.mu.TryLock() {
+		child.navigation.mu.Unlock()
+		document.observerMu.Unlock()
+		t.Fatal("detach cleanup released the Frame navigation lock before observer teardown")
+	}
+	document.observerMu.Unlock()
+	select {
+	case <-cleanupDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("detach cleanup did not finish after observer teardown was unblocked")
+	}
+	document.observerMu.RLock()
+	observerAfterCleanup := document.mutationObserver
+	document.observerMu.RUnlock()
+	if observerAfterCleanup != nil {
+		t.Fatal("detach cleanup retained the sentinel Document observer")
+	}
+	if !child.navigation.mu.TryLock() {
+		t.Fatal("detach cleanup retained the Frame navigation lock after completion")
+	}
+	child.navigation.mu.Unlock()
 }
 
 
