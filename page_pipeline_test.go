@@ -17711,3 +17711,68 @@ func TestCloneMultipartFormPreservesFileCollectionShapes(t *testing.T) {
 		t.Fatal("cloned File map changed after source mutation")
 	}
 }
+
+func TestCloneResourceRequestPreservesCollectionShapes(t *testing.T) {
+	nilRequest := cloneResourceRequest(ResourceRequest{})
+	if nilRequest.Header != nil || nilRequest.nodes != nil {
+		t.Fatalf("nil request collection shape changed: %#v", nilRequest)
+	}
+
+	emptyRequest := cloneResourceRequest(ResourceRequest{
+		Header: http.Header{},
+		nodes:  []*xhtml.Node{},
+	})
+	if emptyRequest.Header == nil || len(emptyRequest.Header) != 0 {
+		t.Fatalf("empty Header map shape changed: %#v", emptyRequest.Header)
+	}
+	if emptyRequest.nodes == nil || len(emptyRequest.nodes) != 0 {
+		t.Fatalf("empty node slice shape changed: %#v", emptyRequest.nodes)
+	}
+
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	source := ResourceRequest{
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/resource"},
+		Header: http.Header{
+			"X-Nil":       nil,
+			"X-Empty":     {},
+			"X-Populated": {"before"},
+		},
+		nodes: []*xhtml.Node{node},
+	}
+	cloned := cloneResourceRequest(source)
+	if cloned.URL == source.URL || cloned.URL.String() != source.URL.String() {
+		t.Fatalf("URL was not independently cloned: %#v", cloned.URL)
+	}
+	if cloned.Header["X-Nil"] != nil || cloned.Header["X-Empty"] == nil || len(cloned.Header["X-Empty"]) != 0 {
+		t.Fatalf("Header value shape changed: %#v", cloned.Header)
+	}
+	if !reflect.DeepEqual(cloned.Header["X-Populated"], []string{"before"}) {
+		t.Fatalf("Header values changed: %#v", cloned.Header["X-Populated"])
+	}
+	if &cloned.Header["X-Populated"][0] == &source.Header["X-Populated"][0] {
+		t.Fatal("Header backing array is shared with source")
+	}
+	if len(cloned.nodes) != 1 || cloned.nodes[0] != node {
+		t.Fatalf("internal node references were not retained: %#v", cloned.nodes)
+	}
+	if &cloned.nodes[0] == &source.nodes[0] {
+		t.Fatal("node slice backing array is shared with source")
+	}
+
+	source.Header["X-Populated"][0] = "after"
+	source.Header["X-Added"] = []string{"source only"}
+	source.nodes[0] = &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	source.URL.Path = "/changed"
+	if cloned.Header["X-Populated"][0] != "before" {
+		t.Fatalf("cloned Header changed after source mutation: %#v", cloned.Header)
+	}
+	if _, ok := cloned.Header["X-Added"]; ok {
+		t.Fatal("cloned Header map changed after source mutation")
+	}
+	if cloned.nodes[0] != node {
+		t.Fatal("cloned node slice changed after source mutation")
+	}
+	if cloned.URL.Path != "/resource" {
+		t.Fatalf("cloned URL changed after source mutation: %q", cloned.URL.Path)
+	}
+}
