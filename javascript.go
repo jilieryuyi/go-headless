@@ -2475,14 +2475,14 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	if err := defineMethod("getItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		storage := storageForReceiver(call, "getItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.getItem requires an argument")) }
-		value, ok := storage.GetItem(call.Argument(0).String())
+		value, ok := storage.GetItem(b.domStringArgument(call, 0, "Storage.getItem"))
 		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { return err }
 	if err := defineMethod("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		storage := storageForReceiver(call, "setItem")
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
-		key, value := call.Argument(0).String(), call.Argument(1).String()
+		key, value := b.domStringArgument(call, 0, "Storage.setItem"), b.domStringArgument(call, 1, "Storage.setItem")
 		storage.SetItem(key, value)
 		syncMaterializedKey(call.This.(*headlessjs.Object), key, true, value)
 		return headlessjs.Undefined()
@@ -2490,7 +2490,7 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		storage := storageForReceiver(call, "removeItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
-		key := call.Argument(0).String()
+		key := b.domStringArgument(call, 0, "Storage.removeItem")
 		storage.RemoveItem(key)
 		syncMaterializedKey(call.This.(*headlessjs.Object), key, false, "")
 		return headlessjs.Undefined()
