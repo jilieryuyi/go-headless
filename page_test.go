@@ -37460,3 +37460,92 @@ func TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence
 		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClose
+// verifies a request deadline expiring during an active callback remains the
+// returned error when parent cancellation and explicit Close race its finish.
+func TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClose(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+	owner, err := newPageRuntimeOwnerForGeneration(parent, 384, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	requestCtx, cancelRequest := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancelRequest()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	var releaseOnce sync.Once
+	unblockCallback := func() { releaseOnce.Do(func() { close(releaseCallback) }) }
+	defer unblockCallback()
+
+	type requestResult struct {
+		value any
+		err   error
+	}
+	requestDone := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(requestCtx, 384, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			return "must-be-discarded", nil
+		})
+		requestDone <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		unblockCallback()
+		owner.close()
+		t.Fatal("in-flight request callback did not start")
+	}
+	select {
+	case <-requestCtx.Done():
+	case <-time.After(time.Second):
+		unblockCallback()
+		owner.close()
+		t.Fatal("request deadline did not expire while callback was blocked")
+	}
+
+	cancelParent()
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		unblockCallback()
+		owner.close()
+		t.Fatal("concurrent Close did not publish shutdown")
+	}
+
+	select {
+	case <-closeDone:
+		unblockCallback()
+		t.Fatal("Close returned while the in-flight callback was still running")
+	default:
+	}
+	unblockCallback()
+
+	select {
+	case got := <-requestDone:
+		if !errors.Is(got.err, context.DeadlineExceeded) {
+			t.Fatalf("request error = %v, want request context.DeadlineExceeded ahead of parent cancellation and Close", got.err)
+		}
+		if got.value != nil {
+			t.Fatalf("request value = %#v, want nil after deadline expiration", got.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("deadline-expired in-flight request did not return")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after the in-flight request finished")
+	}
+}
