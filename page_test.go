@@ -41764,6 +41764,9 @@ func TestPageClassicScriptExceptionDispatchesWindowErrorAndContinues(t *testing.
 	if state["target"] != true { t.Fatalf("error event target = %#v, want Window", state["target"]) }
 	if state["microtask"] != true { t.Fatalf("error-listener microtask = %#v, want true", state["microtask"]) }
 	if state["laterScript"] != true { t.Fatalf("later parser script = %#v, want true", state["laterScript"]) }
+	if state["errorEventCount"] != int64(1) && state["errorEventCount"] != float64(1) {
+		t.Fatalf("error event count = %#v, want exactly one (listener exception must not recurse)", state["errorEventCount"])
+	}
 	if session := page.parserSession; session == nil {
 		t.Fatal("committed parser session is unavailable")
 	} else if len(session.executedNodes) != 3 {
@@ -41784,6 +41787,11 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 						window.externalScriptErrorTarget = event.target === window;
 						event.preventDefault();
 						queueMicrotask(function () { window.externalErrorMicrotaskRan = true; });
+					});
+					window.externalErrorEventCount = 0;
+					window.addEventListener("error", function () {
+						window.externalErrorEventCount++;
+						throw new Error("external error listener failure");
 					});
 				</script>
 				<script src="/broken.js"></script>
@@ -41812,7 +41820,8 @@ func TestPageExternalClassicScriptExceptionDispatchesWindowErrorAndContinues(t *
 		message: window.externalScriptErrorMessage,
 		target: window.externalScriptErrorTarget,
 		microtask: window.externalErrorMicrotaskRan,
-		laterScript: window.afterExternalScriptExceptionRan
+		laterScript: window.afterExternalScriptExceptionRan,
+		errorEventCount: window.externalErrorEventCount
 	})`)
 	if err != nil { t.Fatalf("inspect external script error handling: %v", err) }
 	state, ok := value.(map[string]interface{})
