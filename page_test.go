@@ -40833,3 +40833,83 @@ func TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution
 		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
 	}
 }
+
+// TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation
+// verifies that a descendant's locally connected iframe owner cannot mask the
+// removal of an ancestor iframe from the active browsing-context tree.
+func TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe id='outer'></iframe></body></html>")
+		case "/outer":
+			_, _ = io.WriteString(w, "<html><body><iframe id='inner'></iframe></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("Navigate(parent): %v", err)
+	}
+	outerFrames := page.MainFrame().Children()
+	if len(outerFrames) != 1 {
+		t.Fatalf("outer Frame count = %d, want 1", len(outerFrames))
+	}
+	outer := outerFrames[0]
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("Navigate(outer): %v", err)
+	}
+	innerFrames := outer.Children()
+	if len(innerFrames) != 1 {
+		t.Fatalf("inner Frame count = %d, want 1", len(innerFrames))
+	}
+	inner := innerFrames[0]
+	if outer.IsDetached() || inner.IsDetached() {
+		t.Fatal("connected nested Frames were reported detached before owner removal")
+	}
+
+	parentDocument := page.Document()
+	owner := outer.Element()
+	body := parentDocument.QuerySelector("body")
+	if owner == nil || body == nil {
+		t.Fatal("parent body or outer iframe owner is missing")
+	}
+	page.jsMu.Lock()
+	// Keep the cached Frame tree intact to expose the interval before mutation
+	// observer delivery and structural reconciliation.
+	parentDocument.setMutationObserver(nil)
+	body.node.RemoveChild(owner.node)
+	page.jsMu.Unlock()
+
+	page.frameMu.Lock()
+	stillCached := page.containsFrameLocked(page.mainFrame, outer) &&
+		page.containsFrameLocked(outer, inner) && !outer.detached && !inner.detached
+	page.frameMu.Unlock()
+	if !stillCached {
+		t.Fatal("test did not preserve both cached Frame-tree entries before reconciliation")
+	}
+	if !outer.IsDetached() {
+		t.Fatal("outer Frame was not immediately reported detached after its owner left the Document")
+	}
+	if !inner.IsDetached() {
+		t.Fatal("nested Frame remained attached because only its local owner Document was checked")
+	}
+
+	page.jsMu.Lock()
+	page.reconcileFrameTreeAfterDOMMutation(parentDocument)
+	page.jsMu.Unlock()
+	if !outer.IsDetached() || !inner.IsDetached() {
+		t.Fatal("deferred reconciliation did not detach the complete nested Frame subtree")
+	}
+}
