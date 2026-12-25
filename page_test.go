@@ -29431,3 +29431,137 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 		}
 	}
 }
+
+
+// Stage 3101: a late-successful deep parser executor must not commit after
+// concurrent Page.Close calls have retired the Frame tree.
+func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testing.T) {
+	scriptEntered, releaseScript := make(chan struct{}), make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/great-grandchild":
+			_, _ = io.WriteString(w, "<html><body>stable great-grandchild</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.lateCandidate = true</script><p>candidate</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+	greatGrandchild := grandchild.Children()[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("great-grandchild Navigate: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
+	page.ownerMu.Lock()
+	mainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	frames := []*Frame{child, grandchild, greatGrandchild}
+	owners := map[string]<-chan struct{}{}
+	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
+	owners["main"] = mainOwner.done
+	for i, frame := range frames {
+		if frame.parserSession == nil || frame.parserSession.owner == nil {
+			t.Fatalf("Frame at depth %d has no committed Runtime owner", i+1)
+		}
+		owners[[]string{"child", "grandchild", "great-grandchild"}[i]] = frame.parserSession.owner.done
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		close(scriptEntered)
+		<-releaseScript // Simulate an executor that returns success after cancellation.
+		return nil
+	})
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-scriptEntered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild candidate did not enter parser-script execution")
+	}
+
+	closeResults := make(chan error, 2)
+	var closeStart sync.WaitGroup
+	closeStart.Add(2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			closeStart.Done()
+			closeResults <- page.Close()
+		}()
+	}
+	closeStart.Wait()
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-closeResults:
+			if err != nil { t.Errorf("concurrent Page.Close %d: %v", i+1, err) }
+		case <-time.After(3 * time.Second):
+			close(releaseScript)
+			t.Fatalf("concurrent Page.Close call %d did not complete", i+1)
+		}
+	}
+	close(releaseScript)
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("late parser executor success committed great-grandchild navigation after Page.Close") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not return after parser executor release")
+	}
+
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Error("Page.Close changed main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Error("Page.Close changed child committed snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Error("Page.Close changed grandchild committed snapshot")
+	}
+	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
+		t.Error("late parser executor changed great-grandchild committed snapshot")
+	}
+	for name, done := range owners {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("Page.Close did not retire %s Runtime owner", name)
+		}
+	}
+	page.ownerMu.Lock()
+	remainingMainOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+	for i, frame := range frames {
+		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("Page.Close retained or failed to detach %s Frame", []string{"child", "grandchild", "great-grandchild"}[i])
+		}
+	}
+}
