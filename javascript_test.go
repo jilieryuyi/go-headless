@@ -421,3 +421,56 @@ func TestBrowserEventLoopDeduplicatesPendingPromiseRejection(t *testing.T) {
 		t.Fatal("flush retained a canceled pending Promise rejection")
 	}
 }
+
+
+// Stage 3340: pending rejection tracking is bounded and overflow is counted.
+func TestBrowserEventLoopBoundsPendingPromiseRejections(t *testing.T) {
+	runtime := js.New()
+	loop := &browserEventLoop{}
+	const overflow = 1
+	promises := make([]*js.Promise, maxReportedMicrotaskErrors+overflow)
+	for i := range promises {
+		promise, _, reject := runtime.NewPromise()
+		reject(runtime.ToValue(i))
+		promises[i] = promise
+		loop.trackPromiseRejection(promise, js.PromiseRejectionReject)
+	}
+
+	if got := len(loop.pendingPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection count = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != maxReportedMicrotaskErrors {
+		t.Fatalf("pending rejection order length = %d, want cap %d", got, maxReportedMicrotaskErrors)
+	}
+	if loop.droppedPromiseRejectionEvents != overflow {
+		t.Fatalf("dropped rejection events = %d, want %d", loop.droppedPromiseRejectionEvents, overflow)
+	}
+	for i, promise := range promises[:maxReportedMicrotaskErrors] {
+		if loop.pendingPromiseRejectionOrder[i] != promise {
+			t.Fatalf("pending rejection order[%d] does not preserve tracker order", i)
+		}
+	}
+	if _, retained := loop.pendingPromiseRejections[promises[maxReportedMicrotaskErrors]]; retained {
+		t.Fatal("overflow Promise was retained in the pending map")
+	}
+
+	dispatches := 0
+	loop.dispatchPromiseRejection = func(event string, rejection browserPromiseRejection) bool {
+		if event != "unhandledrejection" {
+			t.Fatalf("dispatch event = %q, want unhandledrejection", event)
+		}
+		dispatches++
+		return true
+	}
+	loop.flushPromiseRejections()
+
+	if dispatches != maxReportedMicrotaskErrors {
+		t.Fatalf("unhandledrejection dispatches = %d, want %d", dispatches, maxReportedMicrotaskErrors)
+	}
+	if len(loop.pendingPromiseRejections) != 0 || len(loop.pendingPromiseRejectionOrder) != 0 {
+		t.Fatal("flush retained pending Promise rejection state")
+	}
+	if len(loop.unhandledPromiseRejections) != maxReportedMicrotaskErrors {
+		t.Fatalf("unhandled rejection diagnostics = %d, want %d", len(loop.unhandledPromiseRejections), maxReportedMicrotaskErrors)
+	}
+}
