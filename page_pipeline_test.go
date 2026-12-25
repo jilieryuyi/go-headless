@@ -3283,6 +3283,53 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 	}
 }
 
+func TestNavigateFetchesOnlySelectedMediaSourceCandidates(t *testing.T) {
+	var firstHits, alternativeHits, explicitHits, suppressedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body>
+<audio><source src="/first.ogg"><source src="/alternative.mp3"></audio>
+<video src="/explicit.mp4"><source src="/suppressed.webm"></video>
+</body></html>`))
+		case "/first.ogg":
+			firstHits.Add(1)
+			_, _ = w.Write([]byte("first"))
+		case "/alternative.mp3":
+			alternativeHits.Add(1)
+			_, _ = w.Write([]byte("alternative"))
+		case "/explicit.mp4":
+			explicitHits.Add(1)
+			_, _ = w.Write([]byte("explicit"))
+		case "/suppressed.webm":
+			suppressedHits.Add(1)
+			_, _ = w.Write([]byte("suppressed"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "media-source-selection-pipeline-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		got int32
+		want int32
+	}{
+		{"first direct source", firstHits.Load(), 1},
+		{"alternative source", alternativeHits.Load(), 0},
+		{"explicit media src", explicitHits.Load(), 1},
+		{"source suppressed by explicit src", suppressedHits.Load(), 0},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s requests = %d, want %d", tc.name, tc.got, tc.want)
+		}
+	}
+}
+
 
 // TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers covers the supported
 // media-type grammar while keeping viewport feature queries inactive.
