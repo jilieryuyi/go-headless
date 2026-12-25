@@ -18283,6 +18283,16 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Updated `WindowProxy.Closed()` to use `Page.lockOpenFrameTree`, enforcing the established navigation-mutex-before-frameMu order and checking iframe-owner connectivity under the same lock.
 - [x] Updated `WindowProxy.URL()` to recheck liveness after reading the Frame URL, so a shutdown published between the initial check and URL lookup returns an empty URL.
 - [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` in `page_test.go` to cover active child URL reporting and child proxy closed/empty-URL behavior after Page.Close. No new test file.
-- [ ] Run the focused lifecycle regression repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the actual user-reported result; ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passing after these changes. Ignore all CI results.
 
-**Progress:** 80%. The child-proxy shutdown gap and regression are committed; local verification of these latest changes remains pending.
+**Progress:** 100%. Implementation, regression coverage, and user-reported full-suite verification complete.
+
+
+## Stage 3111 — Verify retained child WindowProxy navigation is rejected after Page.Close (2026-12-25)
+
+- [x] Audited `WindowProxy.Navigate` and its delegated `Frame.Navigate`/child navigation path. The child navigation start serializes Frame and Page navigation state and rejects a closed Page or detached Frame.
+- [x] Extended the existing `TestPageClosePreventsMainFrameWindowProxyLookup` in `page_test.go` to assert that a retained child WindowProxy cannot start navigation after Page.Close, alongside the existing main-proxy assertion.
+- [x] Kept the regression with the existing WindowProxy lifecycle tests; no new test file and no production-code change.
+- [ ] Run the focused lifecycle regression repeatedly and then `go test ./... -json -timeout=300s` against the updated local `main` tree. Record the user's actual result; ignore all CI results.
+
+**Progress:** 80%. Child-proxy navigation shutdown coverage is committed; local verification remains pending.
