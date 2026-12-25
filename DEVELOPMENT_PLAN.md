@@ -19737,3 +19737,13 @@ Implementation progress: 100% test implementation and validation. The regression
 **Status:** COMPLETED (100%). `closeResourceResponseBody` clears the response's Body field before closing it. This makes cleanup idempotent even when the same response appears more than once in a resource slice. The regression test exercises duplicate references and repeated calls, and the user confirms the full local test suite passes.
 
 **Acceptance:** A response Body is detached and closed at most once, including when cleanup is repeated or a resource collection contains duplicate references.
+
+## Stage 3232 — Verify response Body detachment before Close callbacks
+
+- [x] Audit the ordering of response Body detachment and custom `io.ReadCloser.Close` execution.
+- [x] Add a reentrant Close regression test that checks the Body is already nil and attempts cleanup again from inside Close.
+- [ ] Run focused resource lifecycle tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** IN_PROGRESS (75%). The existing cleanup helper detaches the Body before invoking custom Close code. A regression test now verifies this ordering and proves a reentrant cleanup cannot trigger a second Close. Local validation is pending.
+
+**Acceptance:** During a custom Body.Close callback, the owning response no longer exposes that Body, and reentrant cleanup does not close it again.
