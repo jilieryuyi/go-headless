@@ -8064,8 +8064,8 @@ Implementation progress: 100% test implementation and validation. The regression
 ## Stage 3011 — Reject superseded descendant candidates after late parser-executor success (2026-12-25)
 
 - [x] Review `TestChildFrameNavigationSupersedesCandidateDuringScriptExecution` and adjacent supersession tests; add coverage specifically for an executor that ignores cancellation and returns success only after a newer descendant candidate has committed.
-- [ ] Add `TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess` beside the child Frame navigation supersession tests in `page_test.go`; no new test file.
-- [ ] Block the first candidate in the injected executor, commit a newer candidate, then release the first executor and assert the stale navigation cannot replace the newer Document, URL, or Runtime.
+- [x] Add `TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess` beside the child Frame navigation supersession tests in `page_test.go`; no new test file.
+- [x] Block the first candidate in the injected executor, commit a newer candidate, then release the first executor and assert the stale navigation cannot replace the newer Document, URL, or Runtime.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 25%. Stage 3010 is validated; the late-success supersession regression is being added.
+**Progress:** 75%. Stage 3010 is validated; the late-success supersession regression is committed and awaits focused plus full-suite validation.
