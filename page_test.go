@@ -794,6 +794,68 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 	}
 }
 
+func TestChildFrameScriptObserverCancellationKeepsPreviousDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe id='child'></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><head><script src='/child.js'></script></head><body>candidate</body></html>")
+		case "/child.js":
+			_, _ = io.WriteString(w, "globalThis.childScriptRan = true")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frames = %d, want 1", len(children)) }
+	child := children[0]
+	previousDocument := child.Document()
+	previousURL := child.URL()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var observerCalls atomic.Int32
+	var executions atomic.Int32
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		executions.Add(1)
+		return nil
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/child.js" {
+			observerCalls.Add(1)
+			cancel()
+		}
+	})
+
+	err = child.Navigate(ctx, server.URL+"/child")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("child navigation error = %v, want context.Canceled", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("child script request observer calls = %d, want 1", got)
+	}
+	if got := executions.Load(); got != 0 {
+		t.Fatalf("child script executions = %d, want 0 after observer cancellation", got)
+	}
+	if child.Document() != previousDocument {
+		t.Fatal("observer-canceled child navigation replaced the previously committed Document")
+	}
+	if child.URL() != previousURL {
+		t.Fatalf("observer-canceled child navigation changed URL to %q, want %q", child.URL(), previousURL)
+	}
+}
+ 
 func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><iframe id="stable"></iframe></body></html>`))
