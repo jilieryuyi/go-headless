@@ -8383,9 +8383,20 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3040 — Verify nested child-frame script cancellation preserves ancestor and descendant frame state (2026-12-25)
 
-- [ ] Exercise an external parser-blocking script in a nested child Frame and synchronously cancel that nested navigation from its request observer.
-- [ ] Verify cancellation does not replace the nested Frame Document/URL, does not retire or mutate the ancestor Frame's committed state, and does not execute the canceled script.
-- [ ] Extend the existing frame-navigation tests in `page_test.go`; keep related cases together and avoid a new test file.
-- [ ] Run focused nested-frame cancellation tests repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+- [x] Exercise an external parser-blocking script in a nested child Frame and synchronously cancel that navigation from its request observer.
+- [x] Verify cancellation leaves the ancestor and target Frame Documents/URLs unchanged, does not execute the canceled script, and preserves the existing descendant Frame identity, parent link, Document, URL, and parser Runtime owner.
+- [x] Add `TestNestedChildFrameScriptObserverCancellationPreservesFrameTree` beside the existing frame-navigation tests in `page_test.go`; no new test file.
+- [x] User confirms `go test ./... -json -timeout=300s` passes on the updated `main` tree. Ignore all CI results.
+- [ ] Run the focused nested-frame observer-cancellation regression repeatedly on the exact updated `main` SHA. Repeated stress validation has not been separately reported.
 
-**Progress:** 0%. Follow-up coverage for nested frame ownership and cancellation propagation; no implementation change is assumed until the regression is exercised.
+**Progress:** 90%. A nested-frame integration regression now verifies cancellation preserves the complete existing frame subtree and prevents script execution; the user confirms the full local Go suite passes. Repeated focused stress validation remains open.
+
+
+## Stage 3041 — Verify child-frame cancellation while waiting for navigation commit locks (2026-12-25)
+
+- [ ] Inspect the child-frame commit-lock acquisition sequence and existing concurrency tests for cancellation while navigation waits on Frame/Page locks.
+- [ ] Add a deterministic regression proving a canceled child-frame candidate cannot publish its Document, URL, resources, or frame-tree changes after the lock wait ends.
+- [ ] Keep the regression with existing frame navigation tests in `page_test.go`; avoid a new test file.
+- [ ] Run the focused lock-wait cancellation regression repeatedly and `go test ./... -json -timeout=300s` on the exact updated `main` SHA. Ignore all CI results.
+
+**Progress:** 0%. The child-frame commit path explicitly rechecks its navigation context under the commit locks; this stage will verify that wait/cancel boundary with a deterministic regression before changing production code.
