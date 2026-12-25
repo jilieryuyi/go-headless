@@ -27825,3 +27825,88 @@ func TestChildFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *tes
 		t.Fatal("detached grandchild retained its committed Runtime")
 	}
 }
+
+
+// Stage 3072: replacing the main Frame must cancel a child Frame navigation
+// after its document request has followed an HTTP redirect.
+func TestMainFrameReplacementCancelsRedirectedChildFrameNavigation(t *testing.T) {
+	requestStarted := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child-stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/main-replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement main</body></html>")
+		case "/redirect-child":
+			http.Redirect(w, r, "/blocked-child", http.StatusFound)
+		case "/blocked-child":
+			close(requestStarted)
+			<-r.Context().Done()
+			close(requestCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child-stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+	stableSession := child.parserSession
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("child did not retain its committed Document and Runtime")
+	}
+	ownerDone := stableSession.owner.done
+
+	childResult := make(chan error, 1)
+	go func() { childResult <- child.Navigate(context.Background(), server.URL+"/redirect-child") }()
+	select {
+	case <-requestStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not reach the redirected final endpoint")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/main-replacement"); err != nil {
+		t.Fatalf("main Frame replacement Navigate: %v", err)
+	}
+	select {
+	case err := <-childResult:
+		if err == nil { t.Fatal("child navigation succeeded after its main Frame was replaced") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame replacement did not stop the redirected child navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame replacement did not cancel the redirected child request")
+	}
+	if child.Document() != stableDocument || child.URL() != stableURL {
+		t.Fatal("canceled redirected navigation changed the committed child snapshot")
+	}
+	if !child.IsDetached() || child.Parent() != nil {
+		t.Fatal("child Frame remained attached after main Frame replacement")
+	}
+	select {
+	case <-ownerDone:
+	case <-time.After(3 * time.Second):
+		t.Fatal("main Frame replacement did not retire the child's committed Runtime")
+	}
+	if child.parserSession != nil || child.runtimeCancel != nil {
+		t.Fatal("detached child retained its committed Runtime")
+	}
+}
