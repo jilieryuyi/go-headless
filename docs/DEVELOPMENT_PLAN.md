@@ -598,3 +598,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Implementation:** `css.go` now evaluates `selector()` using `parseCSSUnforgivingSelectorList`, avoiding a second selector grammar and ensuring every selector-list branch is valid. The query is case-insensitive, supports the existing boolean-condition grammar, and fails closed on empty or malformed input and trailing tokens. The existing `css_test.go` covers simple/compound/list/functional selectors, mixed-case function names, boolean composition, unsupported pseudo-classes, partial selector-list rejection, and actual conditional cascade behavior. No new test file was created.
 
 **Validation boundary:** The user's full-suite pass reported at the start of this increment validates the Stage 3612 baseline only. It predates the Stage 3613 production and test changes and must not be presented as validation of this increment. The current GitHub editing environment does not provide a local Go checkout, so local Go test execution remains pending. CI results are excluded.
+
+
+## Stage 3613 compile-failure correction — 2026-12-26
+
+- [x] Reproduce the reported compiler diagnostics against the committed source by inspecting the exact failing lines in `css.go`.
+- [x] Correct the two malformed single-quote rune literals in `hasCSSSupportsOuterParens` and `splitCSSSupportsBoolean`. Both now use the valid Go rune literal `'\\''`.
+- [x] Inspect every quote-detection line in `css.go`; the remaining single-quote rune literals use valid syntax.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally after this correction.
+
+**Status:** COMPILE FIX COMMITTED — VALIDATION PENDING
+
+**Cause:** The Stage 3612 boolean-condition parser contained two malformed single-quote rune literals. The parser errors later in the file were cascading diagnostics caused by these lexical errors, not independent function declaration defects.
+
+**Correction commit:** `7d487cc` (`fix(css): correct supports parser quote literals`).
+
+**Validation boundary:** The user's compile-failure report is the observed pre-fix result. The corrected source has been inspected through GitHub, but the current environment still has no local Go checkout or Go execution facility. Do not mark Stage 3613 complete until the focused and full local test commands pass. CI results remain excluded.
