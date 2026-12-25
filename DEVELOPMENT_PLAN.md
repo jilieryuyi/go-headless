@@ -20147,8 +20147,22 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Navigate a child Frame to a document with a failed image request and capture its committed resource-error snapshot.
 - [x] Remove the iframe from its parent Document and assert the Frame is detached while `ResourceErrors()` still returns the exact committed error value.
 - [x] Verify the caller-held pre-detach snapshot remains unchanged.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally; record actual output. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS (80%). The regression is committed as `265a5f9`. It exercises the public DOM removal path rather than directly mutating Frame internals. Runtime verification remains pending.
+**Status:** COMPLETED (100%). The detach-preservation integration regression passed as part of the user's reported full-suite run. The test was subsequently extended in Stage 3263 to cover reinsertion and old/new Frame isolation.
+
+**Commit:** `265a5f9` (initial detach-retention regression).
 
 **Acceptance:** Removing an iframe revokes its active browsing-context membership but does not erase the detached Frame handle's last committed resource-error snapshot.
+
+## Stage 3263 — Isolate resource-error snapshots across iframe reinsertion
+
+- [x] Extend the existing detach-retention integration regression in `page_test.go`; do not add a test file.
+- [x] Reinsert the same iframe owner element after detach and assert reconciliation creates a distinct, attached Frame handle.
+- [x] Verify the new Frame starts without inheriting the retired Frame's committed resource-error snapshot.
+- [x] Navigate the reinserted Frame successfully and verify its clean snapshot does not alter the retired Frame's retained error.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout; record the actual result. Ignore CI.
+
+**Status:** IN_PROGRESS (80%). The expanded regression is committed as `a2c2c41`. Static inspection confirms the test exercises the public DOM removal/reinsertion path and then commits a clean navigation in the newly reconciled Frame. The latest extension has not yet been covered by a reported test run.
+
+**Acceptance:** Reinserting an iframe creates an independent Frame lifecycle: the new Frame's resource-error state starts clean and subsequent commits cannot mutate the retired Frame's historical snapshot.
