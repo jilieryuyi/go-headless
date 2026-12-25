@@ -2043,3 +2043,58 @@ func TestRuntimeAsyncAndPromiseJobPanicNilPreserveDetachedTails(t *testing.T) {
 		}
 	})
 }
+
+func TestRuntimeAsyncPanicNilRestoresDetachedTailBeforeConcurrentEnqueue(t *testing.T) {
+	runtime := New()
+	firstStarted := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	concurrentEnqueueDone := make(chan struct{})
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "first")
+		close(firstStarted)
+		<-releaseFirst
+		panic(nil)
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "detached-tail")
+	})
+
+	go func() {
+		<-firstStarted
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "concurrent")
+		})
+		close(concurrentEnqueueDone)
+		close(releaseFirst)
+	}()
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		runtime.RunJobs()
+	}()
+	if recovered == nil {
+		t.Fatal("RunJobs did not propagate panic(nil) from async completion")
+	}
+	select {
+	case <-concurrentEnqueueDone:
+	case <-time.After(time.Second):
+		t.Fatal("concurrent async enqueue did not finish")
+	}
+	if len(order) != 1 || order[0] != "first" {
+		t.Fatalf("jobs executed before panic returned = %v, want [first]", order)
+	}
+
+	runtime.RunJobs()
+	want := []string{"first", "detached-tail", "concurrent"}
+	if len(order) != len(want) {
+		t.Fatalf("async job order after panic(nil) recovery = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("async job order after panic(nil) recovery = %v, want %v", order, want)
+		}
+	}
+}
