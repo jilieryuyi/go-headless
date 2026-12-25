@@ -87,7 +87,7 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		if r.URL.Path == "/parent" {
-			_, _ = io.WriteString(w, "<!doctype html><html><body><iframe></iframe></body></html>")
+			_, _ = io.WriteString(w, "<!doctype html><html><body><p>parent</p></body></html>")
 			return
 		}
 		_, _ = fmt.Fprintf(w, "<!doctype html><html><body><p>%s</p></body></html>", r.URL.Path)
@@ -104,6 +104,11 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent navigation: %v", err)
+	}
+	iframe, err := page.Document().CreateElement("iframe")
+	if err != nil { t.Fatal(err) }
+	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
+		t.Fatalf("append child iframe: %v", err)
 	}
 	children := page.MainFrame().Children()
 	if len(children) != 1 { t.Fatalf("child Frame count = %d, want 1", len(children)) }
