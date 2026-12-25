@@ -905,7 +905,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	headers := make(http.Header)
 	headers.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
-	resource, err := page.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+	resource, err := fetchResource(navigationCtx, page.pipeline.fetcher, ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "frame-navigation",
 		Method: http.MethodGet, Header: headers,
 	}, maxDocumentBytes, budget)
@@ -973,7 +973,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			Initiator: "child-frame-" + stylesheet.Initiator, Order: stylesheet.Order,
 			Method: http.MethodGet, Header: http.Header{"Accept": []string{"text/css,*/*;q=0.1"}},
 		}
-		loaded, fetchErr := page.pipeline.fetcher.Fetch(navigationCtx, request, stylesheetLimit, budget)
+		loaded, fetchErr := fetchResource(navigationCtx, page.pipeline.fetcher, request, stylesheetLimit, budget)
 		if fetchErr != nil {
 			if navigationCtx.Err() != nil {
 				return frameNavigationCancellationError(navigationCtx.Err())
@@ -1802,7 +1802,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	requestHeaders := make(http.Header)
 	requestHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
-	resource, err := p.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+	resource, err := fetchResource(navigationCtx, p.pipeline.fetcher, ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
 		Method: http.MethodGet, Header: requestHeaders,
 	}, maxDocumentBytes, candidate.budget)
@@ -2264,7 +2264,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 		headers.Set("Accept", "text/css,*/*;q=0.1")
 		limit := p.pipeline.maxResourceBytes
 		if limit <= 0 { limit = defaultMaxResourceBytes }
-		loaded, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+		loaded, err := fetchResource(ctx, p.pipeline.fetcher, ResourceRequest{
 			URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
 			Initiator: stylesheet.Initiator, Order: stylesheet.Order,
 			Method: http.MethodGet, Header: headers, node: stylesheet.node,
