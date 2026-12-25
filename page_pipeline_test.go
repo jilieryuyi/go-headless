@@ -15971,3 +15971,30 @@ func TestCloneCertificateSnapshotDetachesIPRangeBytes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames(t *testing.T) {
+	firstIP := net.IP{192, 0, 2, 10}
+	secondIP := net.IP{2001, 0xdb8, 0, 0, 0, 0, 0, 1}
+	certificate := &x509.Certificate{
+		IPAddresses: []net.IP{firstIP, nil, secondIP},
+	}
+	cloned := cloneCertificateSnapshot(certificate)
+	if cloned == nil || len(cloned.IPAddresses) != 3 {
+		t.Fatalf("IP subject alternative names were not preserved: %#v", cloned)
+	}
+	if cloned.IPAddresses[0] == nil || cloned.IPAddresses[1] != nil || cloned.IPAddresses[2] == nil {
+		t.Fatalf("nil IP entries changed during clone: %#v", cloned.IPAddresses)
+	}
+	if &cloned.IPAddresses[0][0] == &firstIP[0] ||
+		&cloned.IPAddresses[2][0] == &secondIP[0] {
+		t.Fatal("IP subject alternative name bytes were not detached")
+	}
+
+	firstIP[0] = 1
+	secondIP[0] = 2
+	if !bytes.Equal(cloned.IPAddresses[0], []byte{192, 0, 2, 10}) ||
+		!bytes.Equal(cloned.IPAddresses[2], []byte{0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}) {
+		t.Fatalf("cloned IP subject alternative names changed after source mutation: %#v", cloned.IPAddresses)
+	}
+}
