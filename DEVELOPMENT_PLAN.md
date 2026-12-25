@@ -19609,8 +19609,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `cloneResourceResponse` delegation to `cloneRequestSnapshotWithOwnership` and confirm replayable nested request bodies are recreated through `GetBody`.
 - [x] Add an integration regression in the existing `page_pipeline_test.go` proving a cloned ResourceResponse owns an independent nested Request Body and reading it does not consume the source Body.
+- [x] Cover the `GetBody` failure fallback, preserving the documented shared Body reader without consuming it during cloning.
 - [ ] Run focused response/request snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Regression coverage is added; local validation is pending.
+**Status:** IN_PROGRESS (85%). Replayable-body isolation and non-replayable `GetBody` fallback integration regressions are added; local validation is pending.
 
-**Acceptance:** Cloning a ResourceResponse with a replayable nested Request preserves its payload while keeping the source request body independently readable.
+**Acceptance:** Cloning a ResourceResponse with a replayable nested Request preserves its payload in an independent reader; when `GetBody` fails, cloning retains the documented shared-reader fallback without consuming it.
