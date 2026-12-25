@@ -32236,8 +32236,15 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 		t.Fatalf("winning navigation: %v", err)
 	}
 	winningResources := page.Resources()
-	if len(winningResources) != 1 || winningResources[0] == nil || winningResources[0].Request.URL == nil || winningResources[0].Request.URL.Path != "/winner.css" {
-		t.Fatalf("winning navigation resources = %#v, want only /winner.css", winningResources)
+	winningPaths := make(map[string]bool, len(winningResources))
+	for _, resource := range winningResources {
+		if resource == nil || resource.Request == nil || resource.Request.URL == nil {
+			t.Fatalf("winning navigation contains an incomplete resource: %#v", resource)
+		}
+		winningPaths[resource.Request.URL.Path] = true
+	}
+	if len(winningResources) != 2 || !winningPaths["/winner"] || !winningPaths["/winner.css"] || winningPaths["/stable.css"] || winningPaths["/stale.css"] {
+		t.Fatalf("winning navigation resources = %#v, want /winner document and /winner.css only", winningResources)
 	}
 	if len(committedResources) == 0 || committedResources[0] != committedResource {
 		t.Fatalf("caller-held committed resource snapshot changed: %v", committedResources)
@@ -32321,8 +32328,15 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 		t.Fatalf("winning child navigation: %v", err)
 	}
 	winningResources := child.Resources()
-	if len(winningResources) != 1 || winningResources[0] == nil || winningResources[0].Request.URL == nil || winningResources[0].Request.URL.Path != "/winner.css" {
-		t.Fatalf("winning child navigation resources = %#v, want only /winner.css", winningResources)
+	winningPaths := make(map[string]bool, len(winningResources))
+	for _, resource := range winningResources {
+		if resource == nil || resource.Request == nil || resource.Request.URL == nil {
+			t.Fatalf("winning child navigation contains an incomplete resource: %#v", resource)
+		}
+		winningPaths[resource.Request.URL.Path] = true
+	}
+	if len(winningResources) != 2 || !winningPaths["/winner"] || !winningPaths["/winner.css"] || winningPaths["/stable.css"] || winningPaths["/stale.css"] {
+		t.Fatalf("winning child navigation resources = %#v, want /winner document and /winner.css only", winningResources)
 	}
 	if len(committedResources) == 0 || committedResources[0] != committedResource {
 		t.Fatalf("caller-held child resource snapshot changed: %v", committedResources)
