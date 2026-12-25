@@ -16191,10 +16191,16 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 }
 
 func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
+	slowRequestStarted := make(chan struct{})
+	releaseSlowRequest := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/first", "/second":
 			_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p><iframe id='nested-" + r.URL.Path[1:] + "'></iframe></body></html>"))
+		case "/slow-retained-grandchild":
+			close(slowRequestStarted)
+			<-releaseSlowRequest
+			_, _ = w.Write([]byte("<html><body><p>retained navigation committed</p></body></html>"))
 		default:
 			_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
 		}
@@ -16288,12 +16294,37 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 		t.Fatal("replacement child parser Runtime is missing its owner")
 	}
 	secondOwnerDone := secondSession.owner.done
+	secondGrandchild := secondDescendants[0]
+	grandchildNavigationResult := make(chan error, 1)
+	go func() {
+		grandchildNavigationResult <- secondGrandchild.Navigate(context.Background(), server.URL+"/slow-retained-grandchild")
+	}()
+	select {
+	case <-slowRequestStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("retained nested Frame navigation did not reach its request")
+	}
 	sibling, err := page.Document().CreateElement("div")
 	if err != nil {
 		t.Fatalf("create unrelated parent sibling: %v", err)
 	}
 	if err := page.Document().QuerySelector("body").AppendChild(sibling); err != nil {
 		t.Fatalf("append unrelated parent sibling: %v", err)
+	}
+	close(releaseSlowRequest)
+	select {
+	case err := <-grandchildNavigationResult:
+		if err != nil {
+			t.Fatalf("retained nested Frame navigation failed after unrelated parent mutation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("retained nested Frame navigation did not finish after unrelated parent mutation")
+	}
+	if secondGrandchild.IsDetached() || secondGrandchild.Parent() != child {
+		t.Fatal("unrelated parent mutation detached or reparented the retained nested Frame")
+	}
+	if !strings.Contains(secondGrandchild.URL(), "/slow-retained-grandchild") {
+		t.Fatalf("retained nested Frame URL = %q, want slow navigation URL", secondGrandchild.URL())
 	}
 	if children := page.MainFrame().Children(); len(children) != 1 || children[0] != child {
 		t.Fatalf("retained child Frame identity changed after sibling mutation: children=%d same=%v", len(children), len(children) == 1 && children[0] == child)
