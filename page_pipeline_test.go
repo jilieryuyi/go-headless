@@ -7188,6 +7188,31 @@ func TestBrowserEventLoopWaitRejectsPendingWakeAfterClose(t *testing.T) {
 	}
 }
 
+func TestBrowserEventLoopConcurrentNotifyAndClose(t *testing.T) {
+	loop := &browserEventLoop{}
+	const notifiers = 64
+	const notificationsPerGoroutine = 32
+
+	var wg sync.WaitGroup
+	wg.Add(notifiers)
+	for range notifiers {
+		go func() {
+			defer wg.Done()
+			for range notificationsPerGoroutine {
+				loop.notifyRuntimeJobs()
+			}
+		}()
+	}
+	loop.close()
+	wg.Wait()
+
+	if err := loop.waitForRuntimeJobs(context.Background()); err == nil || !strings.Contains(err.Error(), "browser event loop is closed") {
+		t.Fatalf("wait after concurrent notification/close = %v, want closed event-loop error", err)
+	}
+	// Repeated close must remain harmless after racing with notifier goroutines.
+	loop.close()
+}
+
 func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
 	var loop browserEventLoop
 	ctx, cancel := context.WithCancel(context.Background())
