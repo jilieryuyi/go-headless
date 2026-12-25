@@ -403,6 +403,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		}
 	}
 }
+
 func (l *browserEventLoop) runNextTask(ctx context.Context) (bool, error) {
 	if l == nil { return false, fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return false, fmt.Errorf("goheadless: nil browser event-loop context") }
