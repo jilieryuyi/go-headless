@@ -39889,6 +39889,24 @@ func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T
 	if got := documentRequests.Load(); got != 1 {
 		t.Fatalf("document request count after fragment branch replacement = %d, want 1", got)
 	}
+	for i := 0; i < maxSessionHistoryEntries+5; i++ {
+		fragment := fmt.Sprintf("#bounded-%d", i)
+		if err := page.Navigate(context.Background(), server.URL+"/page"+fragment); err != nil {
+			t.Fatalf("Navigate(%s): %v", fragment, err)
+		}
+	}
+	if len(page.history) != maxSessionHistoryEntries || page.historyIndex != maxSessionHistoryEntries-1 {
+		t.Fatalf("bounded fragment history length/index = %d/%d, want %d/%d", len(page.history), page.historyIndex, maxSessionHistoryEntries, maxSessionHistoryEntries-1)
+	}
+	if got, want := page.history[0].url, server.URL+"/page#bounded-5"; got != want {
+		t.Fatalf("oldest retained fragment URL = %q, want %q", got, want)
+	}
+	if got, want := page.history[maxSessionHistoryEntries-1].url, server.URL+"/page#bounded-54"; got != want {
+		t.Fatalf("newest retained fragment URL = %q, want %q", got, want)
+	}
+	if got := documentRequests.Load(); got != 1 {
+		t.Fatalf("document request count after bounded fragment history = %d, want 1", got)
+	}
 }
 
 func TestPageFragmentNavigationSupersedesPendingDocumentCandidate(t *testing.T) {
