@@ -1245,6 +1245,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Add page-pipeline regression coverage for candidate precedence, candidate order, and namespace/ownership boundaries.
 - [ ] Run focused source-candidate tests and `go test ./... -json -timeout=300s` against the updated main head.
 
-**Status:** PLANNED
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
 
-**Scope:** This stage is resource discovery only. It must not imply decoder capability, MIME/codec negotiation, playback, or a full HTML media selection algorithm. The selection rule must be explicit and deterministic; if the implementation cannot safely infer support, it must avoid fetching all candidates. CI is excluded.
+**Progress:** Discovery now prefers an explicit parent `audio[src]` / `video[src]` and otherwise selects at most one direct HTML `source[src]` child: the first candidate whose URL resolves to HTTP(S). An explicit parent `src` suppresses child candidates even when its URL is invalid. Orphaned, nested, SVG, template-inert, empty, and invalid-scheme candidates are ignored. Since this engine has no decoder capability table, `type` is not treated as codec support and this is explicitly not a browser-equivalent MIME/codec negotiation algorithm. The regression is added to the existing `page_pipeline_test.go`. Commits `c8c1c78f` and `90487a17` contain the implementation and test. The user-reported full-suite pass validates the preceding Stage 3652 head; Stage 3653 still requires a fresh local test run. CI is excluded.
+
+**Scope:** Resource discovery only; no media decoding or playback.
