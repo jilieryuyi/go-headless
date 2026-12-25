@@ -24363,3 +24363,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 90%. Commit `458920a4fa9635cd8e06ff10bb43eae73bc46816` adds an atomic active-Frame publication guard in `page.go`; commit `0a2bb6437bb96f18293103d3d106af463d236ea7` adds `TestDetachedFrameRejectsLateResourceSnapshotPublication` to the existing `page_test.go`. Previously, the post-scheduler resource update checked only Document and parser-session pointer identity under frameMu. A detached Frame could still satisfy those identity checks before teardown cleanup completed. The new guard serializes publication with Page.Close and Frame-tree lifecycle transitions and verifies the complete owner chain. The user reports the complete local suite passes after these changes. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
 
 **Acceptance:** A child Frame may publish post-commit resource completions only while it remains attached to the active Page tree and still owns the same committed Document and parser session. Late completion after detachment must leave the retained resource snapshot unchanged.
+
+## Stage 3569 — Reject child resource publication after Page shutdown
+
+- [x] Reuse the active-Frame resource publication guard as the shutdown linearization boundary.
+- [x] Add a regression that commits a child Document and resource snapshot, closes the Page, and attempts a late publication through the retained Frame handle.
+- [x] Assert the closed Page rejects publication and the detached Frame retains its last committed resource snapshot.
+- [ ] Run `go test ./... -run '^TestClosedPageRejectsLateFrameResourceSnapshotPublication$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the shutdown regression.
+- [ ] Run focused Page.Close/Frame resource publication tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 70%. Commit `98d461389609625d8fe67e133bad6cf00a934550` adds `TestClosedPageRejectsLateFrameResourceSnapshotPublication` to the existing `page_test.go`. The test verifies the same publication guard rejects late resource completion after Page.Close, not only after DOM-driven iframe removal. Stage 3568's full-suite pass was reported before this additional shutdown regression; it does not validate Stage 3569. No local execution is claimed. CI results are excluded.
+
+**Acceptance:** Once Page.Close has linearized shutdown, no retained child Frame handle may publish post-commit resource completions. The Frame's last committed resource snapshot remains readable and unchanged after shutdown.
