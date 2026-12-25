@@ -16832,8 +16832,10 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 		switch r.URL.Path {
 		case "/parent":
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
+		case "/stable":
+			_, _ = w.Write([]byte(`<html><body><img src="/stable-missing.png"><p>stable child</p></body></html>`))
 		case "/child":
-			_, _ = w.Write([]byte(`<html><body><img src="/stable-missing.png"><script>globalThis.candidateScriptRan = true</script></body></html>`))
+			_, _ = w.Write([]byte(`<html><body><script>globalThis.candidateScriptRan = true</script></body></html>`))
 		case "/stable-missing.png":
 			http.NotFound(w, r)
 		default:
@@ -16855,6 +16857,9 @@ func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("initial stable child navigation: %v", err)
+	}
 	initialDocument := child.Document()
 	initialURL := child.URL()
 	initialErrors := child.ResourceErrors()
