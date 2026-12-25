@@ -522,14 +522,14 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		return fmt.Errorf("goheadless: parser lifecycle context must not be nil")
 	}
 	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *headlessjs.Runtime) (any, error) {
-		if readyState != "" {
-			s.bridge.readyState = readyState
-		}
 		eventTarget := s.bridge.documentTarget
 		if target == "window" {
 			eventTarget = s.bridge.windowTarget
 		} else if target != "document" {
 			return nil, fmt.Errorf("goheadless: unsupported lifecycle event target %q", target)
+		}
+		if readyState != "" {
+			s.bridge.readyState = readyState
 		}
 		dispatchEvent := func(targetObject *headlessjs.Object, name string) error {
 			dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
