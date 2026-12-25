@@ -39359,3 +39359,86 @@ func TestPageCloseDoesNotCommitMainFrameCandidateAfterParserScriptIgnoresCancell
 		}
 	}
 }
+
+func TestSupersededMainFrameCandidateCannotCommitAfterParserScriptIgnoresCancellation(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable main document</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><script>window.candidateRan = true</script><p>candidate main document</p></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement main document</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		close(scriptEntered)
+		<-releaseScript // Deliberately ignore cancellation and report success later.
+		return nil
+	})
+	candidateResult := make(chan error, 1)
+	go func() { candidateResult <- page.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("candidate did not enter parser-script execution")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		close(releaseScript)
+		t.Fatalf("Navigate(replacement): %v", err)
+	}
+	replacementDocument := page.Document()
+	replacementURL := page.URL()
+	if got := replacementDocument.QuerySelector("body").TextContent(); got != "replacement main document" {
+		close(releaseScript)
+		t.Fatalf("replacement body = %q", got)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 {
+		close(releaseScript)
+		t.Fatalf("history after replacement = %#v index %d, want two entries at 1", page.history, page.historyIndex)
+	}
+
+	close(releaseScript)
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("superseded candidate succeeded after its parser executor ignored cancellation")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded candidate did not return after parser executor was released")
+	}
+
+	if page.Document() != replacementDocument {
+		t.Fatal("late parser executor replaced the newer committed Document")
+	}
+	if got := page.URL(); got != replacementURL {
+		t.Fatalf("URL after supersession = %q, want %q", got, replacementURL)
+	}
+	if got := page.Document().QuerySelector("body").TextContent(); got != "replacement main document" {
+		t.Fatalf("Document body after supersession = %q", got)
+	}
+	if len(page.history) != 2 || page.historyIndex != 1 || page.history[1].url != replacementURL {
+		t.Fatalf("history after supersession = %#v index %d, want replacement as the second entry", page.history, page.historyIndex)
+	}
+}
+
