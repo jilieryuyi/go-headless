@@ -21927,12 +21927,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestBrowserEventLoopWaitersRaceWithNotifyAndCloseFromZeroValue` to the existing `javascript_test.go` module test file.
 - [x] Exercise eight waiters, eight notifier goroutines, and a concurrent close across 64 zero-value EventLoop iterations.
 - [x] Require every waiter to finish within a bounded interval and accept only successful delivery or the documented closed-loop error.
-- [x] Verify shutdown leaves one initialized, closed wake channel after all concurrent operations finish.
-- [x] Run the focused regression and `go test ./... -json -timeout=300s`; the user reports all tests passed on the updated `main` revision.
+- [x] Verify shutdown marks the EventLoop closed and initializes its wake channel.
+- [x] Correct the channel assertion to drain any buffered wake value before checking the closed-channel receive state; a closed buffered channel remains readable with `ok == true` until queued values are consumed.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after the assertion correction.
 
-**Progress:** 100%. Commit `878d33d` adds waiter/notification/shutdown contention coverage to the existing JavaScript module test file. The test exercises eight waiters, eight notifiers, and close across 64 zero-value EventLoop iterations. The user confirms the complete local Go test suite passes with this regression present. This is user-reported local verification; CI results are intentionally ignored.
+**Progress:** 90%. Commit `878d33d` added waiter/notification/shutdown contention coverage. The user's test run exposed a false-negative in the test's final assertion: it expected the first receive from a closed buffered channel to return `ok == false`, overlooking a pending buffered notification. Commit `7e7c565` corrects the assertion by draining queued wake values and then requiring a closed-channel receive within a bounded timeout. No production-code defect has been established by this failure; local verification of the corrected test is pending.
 
-**Acceptance:** Concurrent wait, notify, and close operations on a zero-value EventLoop complete without panic or stranded waiters; every waiter returns either nil for a notification consumed before shutdown or the closed-loop error. The user-reported full local Go test suite passes.
+**Acceptance:** Concurrent wait, notify, and close operations on a zero-value EventLoop complete without panic or stranded waiters; every waiter returns either nil for a notification consumed before shutdown or the closed-loop error. The final channel check drains pending signals and observes the closed state. The focused and full local Go test suites pass.
 
 
 ## Stage 3402 — Verify burst Runtime notifications coalesce into one pending wake
