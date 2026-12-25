@@ -9175,7 +9175,7 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		snapshot.Response.Trailer.Get("X-Trailer") != "original" ||
 		snapshot.Response.Request.URL.String() != "https://example.test/response-request" ||
 		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
-		t.Fatal("mutating fetcher-owned HTTP response changed committed response metadata")
+		t.Fatalf("mutating fetcher-owned HTTP response changed committed response metadata: header=%#v trailer=%#v requestURL=%v requestHeader=%#v", snapshot.Response.Header, snapshot.Response.Trailer, snapshot.Response.Request.URL, snapshot.Response.Request.Header)
 	}
 	if title := page.Document().Title(); title != "snapshot" {
 		t.Fatalf("committed document title = %q, want snapshot", title)
@@ -9242,12 +9242,12 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	if snapshot.FinalURL.String() != childURL.String() ||
 		snapshot.Header.Get("X-Resource") != "original" ||
 		string(snapshot.Body) != string(expectedChildBody) {
-		t.Fatal("mutating fetcher-owned response changed Frame.Resources snapshot")
+		t.Fatalf("mutating fetcher-owned response changed Frame.Resources snapshot: finalURL=%v header=%#v body=%q", snapshot.FinalURL, snapshot.Header, snapshot.Body)
 	}
 	if snapshot.Response.Header.Get("X-Http") != "original" ||
 		snapshot.Response.Request.URL.String() != childURL.String() ||
 		snapshot.Response.Request.Header.Get("X-Response-Request") != "original" {
-		t.Fatal("mutating fetcher-owned HTTP response changed committed Frame response metadata")
+		t.Fatalf("mutating fetcher-owned HTTP response changed committed Frame response metadata: header=%#v requestURL=%v requestHeader=%#v", snapshot.Response.Header, snapshot.Response.Request.URL, snapshot.Response.Request.Header)
 	}
 	if title := child.Document().Title(); title != "child snapshot" {
 		t.Fatalf("committed child document title = %q, want child snapshot", title)
