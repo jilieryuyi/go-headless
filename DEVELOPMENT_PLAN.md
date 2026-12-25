@@ -24498,12 +24498,27 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Review Page.Close lock ordering, repeated-close waiting, main-frame identity, and child-frame Runtime retirement.
 - [x] Confirm existing coverage for deep descendant navigation racing shutdown, late resource publication rejection, and Frame/resource accessors racing shutdown.
 - [x] Add `TestPageConcurrentCloseWaitsForCleanupCompletion`, which holds the Browser registry lock to pause the first Close near deregistration and proves a second Close caller does not return before `closeDone` is closed.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports all tests passed after the concurrent-Close regression was added.
 - [ ] Run the focused concurrent-close regression repeatedly.
 - [ ] Run focused Page.Close/Frame lifecycle tests with the race detector.
-- [ ] Run the full local test suite after the new regression.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED; STRESS/RACE VALIDATION PENDING
 
-**Progress:** 75%. The implementation deliberately keeps the main Frame handle stable and reports it as not detached after Page.Close, while child Frames become detached and retain their last committed snapshots. Commit `892e4035b34ae1056bb85e7d5f0569ff031ce8b5` adds a deterministic concurrent-Close regression: the first caller is held at the Browser registry cleanup boundary, and the second caller must wait for the first caller's `closeDone` signal. No local test execution is claimed; CI results are excluded.
+**Progress:** 90%. The implementation deliberately keeps the main Frame handle stable and reports it as not detached after Page.Close, while child Frames become detached and retain their last committed snapshots. Commit `892e4035b34ae1056bb85e7d5f0569ff031ce8b5` adds a concurrent-Close regression: the first caller is held at the Browser registry cleanup boundary, and a second caller must wait for the first caller's `closeDone` signal. The user reports the full suite passes after this test was added. Focused repetition and race-detector validation remain outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** Page.Close is idempotent under concurrent callers; every caller that returns observes completed Runtime-owner retirement, Frame-tree cleanup, observer disconnection, and Page deregistration. Stable main-frame identity and detached child snapshot semantics remain unchanged.
+
+
+## Stage 3578 — Audit BrowserContext shutdown against concurrent Page.Close
+
+- [ ] Trace BrowserContext.Close page snapshotting, cancellation, and deregistration lock ordering.
+- [ ] Check concurrent BrowserContext.Close and Page.Close for lock inversion or early-return gaps.
+- [ ] Add a deterministic regression only if the audit finds a distinct uncovered behavior.
+- [ ] Run focused BrowserContext/Page shutdown tests repeatedly and with the race detector.
+- [ ] Run the full local test suite after any production change.
+
+**Status:** IN PROGRESS — AUDIT
+
+**Progress:** 25%. Stage 3577's concurrent Page.Close regression now passes as part of the user's reported full-suite run. The next adjacent shutdown boundary is BrowserContext.Close racing with Page.Close, especially the interaction between each object's page registry and the shared Page close-completion signal. No local execution is claimed; CI results are excluded.
+
+**Acceptance:** Concurrent BrowserContext and Page shutdown cannot deadlock, return before a Page's close cleanup is complete, or leave a closed Page registered in either owner.
