@@ -6575,6 +6575,162 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	}
 }
 
+func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *testing.T) {
+	firstDeferRelease := make(chan struct{})
+	laterDeferRelease := make(chan struct{})
+	thirdAsyncRelease := make(chan struct{})
+	var releaseFirstDeferOnce, releaseLaterDeferOnce sync.Once
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/async.js":       10 * time.Millisecond,
+			"/async-later.js": 20 * time.Millisecond,
+		},
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/defer.js":       firstDeferRelease,
+			"/defer-later.js": laterDeferRelease,
+			"/async-third.js": thirdAsyncRelease,
+		},
+	}
+	var mu sync.Mutex
+	var executed []string
+	asyncFirstExecuted, asyncLaterExecuted, asyncThirdExecuted := false, false, false
+	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-async-completion-during-later-defer-fetch")
+	page.pipeline = pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
+			path := execution.Record.SourceURL.Path
+			mu.Lock()
+			executed = append(executed, path)
+			mu.Unlock()
+			switch path {
+			case "/async.js":
+				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); })`
+			case "/async-later.js":
+				execution.Source = `order.push("async-second")`
+			case "/async-third.js":
+				execution.Source = `order.push("async-third"); Promise.resolve().then(function() { order.push("async-third-microtask"); })`
+			case "/defer.js":
+				execution.Source = `if (order.join("|") !== "async-first|async-first-microtask|async-second") throw new Error("first defer overtook initial async microtasks"); order.push("defer-first")`
+			case "/defer-later.js":
+				execution.Source = `if (order.join("|") !== "async-first|async-first-microtask|async-second|defer-first|async-third|async-third-microtask") throw new Error("later defer overtook async microtasks pumped during its fetch"); order.push("defer-second")`
+			}
+			err := (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			if err == nil {
+				switch path {
+				case "/async.js":
+					asyncFirstExecuted = true
+				case "/async-later.js":
+					asyncLaterExecuted = true
+				case "/async-third.js":
+					asyncThirdExecuted = true
+					// The later deferred fetch is held until this async task is
+					// pumped by that fetch's wait loop.
+					releaseLaterDeferOnce.Do(func() { close(laterDeferRelease) })
+				}
+				if asyncFirstExecuted && asyncLaterExecuted {
+					releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
+				}
+			}
+			return err
+		}),
+	}
+
+	candidate, err := newNavigationCandidate(context.Background(), 1017)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+
+	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
+	asyncLater := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async-later.js"}, {Key: "async", Val: ""}}}
+	asyncThird := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async-third.js"}, {Key: "async", Val: ""}}}
+	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}}
+	deferredLater := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer-later.js"}, {Key: "defer", Val: ""}}}
+	nodes := []*xhtml.Node{listener, async, asyncLater, asyncThird, deferred, deferredLater}
+	for i, node := range nodes {
+		node.Parent = &xhtml.Node{Type: xhtml.ElementNode, Data: "body"}
+		if i > 0 {
+			nodes[i-1].NextSibling = node
+			node.PrevSibling = nodes[i-1]
+		}
+	}
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferredLater}
+	for _, node := range nodes {
+		node.Parent = body
+	}
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+
+	finished := make(chan error, 1)
+	go func() {
+		_, runErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1017, candidate)
+		finished <- runErr
+	}()
+
+	// Do not release the third async fetch until the second deferred fetch is
+	// demonstrably blocked. Its completion must therefore be pumped by that
+	// fetch, not by the drain at the start of the defer loop.
+	deadline := time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		laterDeferStarted := false
+		for _, path := range fetcher.fetchStartedPaths {
+			if path == "/defer-later.js" {
+				laterDeferStarted = true
+				break
+			}
+		}
+		fetcher.mu.Unlock()
+		if laterDeferStarted {
+			close(thirdAsyncRelease)
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("later deferred fetch did not start")
+		}
+		select {
+		case runErr := <-finished:
+			t.Fatalf("script execution returned before later deferred fetch: %v", runErr)
+		case <-time.After(time.Millisecond):
+		}
+	}
+
+	select {
+	case runErr := <-finished:
+		if runErr != nil {
+			t.Fatalf("execute document scripts: %v", runErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("script execution did not finish after async completion was released")
+	}
+
+	mu.Lock()
+	gotExecutions := append([]string(nil), executed...)
+	mu.Unlock()
+	if want := []string{"/async.js", "/async-later.js", "/async-third.js", "/defer.js", "/defer-later.js"}; !reflect.DeepEqual(gotExecutions, want) {
+		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
+	}
+	value, err := candidate.runtimeOwner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		result, err := runtime.RunString(`order.join("|")`)
+		if err != nil {
+			return nil, err
+		}
+		return result.String(), nil
+	})
+	if err != nil {
+		t.Fatalf("read lifecycle order: %v", err)
+	}
+	if got, want := value.(string), "async-first|async-first-microtask|async-second|defer-first|async-third|async-third-microtask|defer-second|DOMContentLoaded"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
+
 func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/async.js": 5 * time.Second,
