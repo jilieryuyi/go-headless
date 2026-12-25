@@ -23215,10 +23215,27 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Accept only successful publication, closed-owner rejection, or bounded-queue rejection.
 - [x] Verify every successfully published completion is discarded exactly once after shutdown.
 - [ ] Run the focused regression 100 times locally.
+- [x] Run `go test ./... -json -timeout=300s` against the latest commit; the user confirms all packages pass.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 90%. Added `TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication` to the existing `page_test.go`. It holds the owner goroutine in an active request while 128 publishers race with explicit shutdown, then checks that all accepted queue entries are discarded exactly once and that rejected entries fail only with the documented closed/queue-full errors. The test is committed to `main` as `9b722c5` and formatted in the follow-up commit. The user confirms the full local Go suite passes against this revision. The focused 100-run repetition remains outstanding. No CI result is used.
+
+**Acceptance:** Explicit Close and concurrent completion publication are linearized without losing or duplicating accepted completions; all rejected publications return a documented error; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+
+
+## Stage 3496 — Race parent-context cancellation against concurrent completion publishers
+
+- [x] Add the regression to the existing `page_test.go` Runtime owner lifecycle tests.
+- [x] Hold an active owner request while 128 completion publishers race with parent-context cancellation.
+- [x] Accept only successful publication, closed-owner rejection, or bounded-queue rejection.
+- [x] Verify every successfully published completion is discarded exactly once after cancellation.
+- [x] Verify the active request reports parent cancellation and publication after shutdown is rejected.
+- [ ] Run the focused regression 100 times locally.
 - [ ] Run `go test ./... -json -timeout=300s` against the latest commit.
 
 **Status:** IN_PROGRESS
 
-**Progress:** 80%. Added `TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication` to the existing `page_test.go`. It holds the owner goroutine in an active request while 128 publishers race with explicit shutdown, then checks that all accepted queue entries are discarded exactly once and that rejected entries fail only with the documented closed/queue-full errors. The test is committed to `main` as `9b722c5`; deferred cleanup releases the active callback and closes the owner even if an assertion fails. Local execution of this new regression has not yet been performed; no CI result is used.
+**Progress:** 80%. Added `TestPageRuntimeOwnerParentCancellationRacesCompletionPublication` to the existing `page_test.go`. It holds an active owner request while 128 publishers race with parent-context cancellation, checks accepted versus rejected publications, then verifies every accepted completion is discarded exactly once and the active request returns `context.Canceled`. Deferred cleanup cancels the parent, releases the active callback, and closes the owner. The test is committed to `main` as `f9d0ad4`. New-test local execution has not yet been performed; no CI result is used.
 
-**Acceptance:** Explicit Close and concurrent completion publication are linearized without losing or duplicating accepted completions; all rejected publications return a documented error; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
+**Acceptance:** Parent cancellation and concurrent completion publication cannot lose or duplicate accepted completions; active work observes cancellation; post-cancellation publication is rejected; focused 100-run repetition and the full local Go suite pass. CI results are excluded.
