@@ -24571,3 +24571,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 70%. This test exercises Browser.Close's wait across multiple contexts already in their own Close paths. It independently gates two Page cleanup operations, verifies Browser.Close cannot return while both contexts are active, releases the first context and verifies Browser.Close still waits for the second, then releases the second and checks both context completion signals and Page states. The test is added to the existing `page_test.go`; no additional test file is introduced. Local Go execution is unavailable in the current environment and is not claimed. CI results are excluded.
 
 **Acceptance:** Browser.Close does not return until every BrowserContext whose Close began first has completed its Page cleanup and closed its context completion signal.
+
+
+## Stage 3582 — Reject Page creation during Context shutdown
+
+- [x] Inspect BrowserContext.NewPage lock ordering against BrowserContext.Close and identify the publication-to-deregistration race window.
+- [x] Add `TestBrowserContextCloseRejectsConcurrentNewPageBeforeRegistryRemoval` to the existing `page_test.go`; hold the Browser registry lock while Context.Close publishes its closed state, then race NewPage against the pending deregistration.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run focused Browser/BrowserContext/Page lifecycle tests with the race detector.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this regression.
+
+**Status:** IMPLEMENTED — FULL SUITE PASS REPORTED FOR STAGE 3581; NEW REGRESSION VALIDATION PENDING
+
+**Progress:** 70%. The user reports that `go test ./... -json -timeout=300s` passed after Stage 3581. This report is recorded as user-provided validation for the preceding stage, not as independent execution in this environment. The Stage 3582 regression deterministically holds Browser.mu while Context.Close publishes `closed`, then starts NewPage before releasing the registry lock. It asserts NewPage is rejected, Context.Close completes, both Page registries remain empty, and the context is removed from Browser. The test is added to the existing `page_test.go`; no new test file is introduced. Local focused repetition and race validation remain pending. CI results are excluded.
+
+**Acceptance:** A BrowserContext never accepts or registers a new Page after its Close operation has published the closed state, including while Browser registry deregistration is pending.

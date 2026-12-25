@@ -41404,3 +41404,92 @@ func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
 		}
 	}
 }
+
+
+// Stage 3582: a Page cannot be created after Context.Close publishes shutdown.
+func TestBrowserContextCloseRejectsConcurrentNewPageBeforeRegistryRemoval(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Hold the Browser registry lock so Context.Close can publish its closed
+	// state but cannot finish deregistration before NewPage joins the race.
+	browser.mu.Lock()
+	contextClose := make(chan error, 1)
+	go func() { contextClose <- browserContext.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	var contextCloseDone <-chan struct{}
+	for {
+		browserContext.mu.Lock()
+		closed := browserContext.closed
+		contextCloseDone = browserContext.closeDone
+		browserContext.mu.Unlock()
+		if closed && contextCloseDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			browser.mu.Unlock()
+			t.Fatal("BrowserContext.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	newPageStarted := make(chan struct{})
+	newPageDone := make(chan error, 1)
+	go func() {
+		close(newPageStarted)
+		_, err := browserContext.NewPage()
+		newPageDone <- err
+	}()
+	<-newPageStarted
+	select {
+	case err := <-newPageDone:
+		browser.mu.Unlock()
+		t.Fatalf("NewPage returned while the Browser registry lock was held: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	browser.mu.Unlock()
+
+	select {
+	case err := <-newPageDone:
+		if err == nil {
+			t.Fatal("NewPage succeeded after BrowserContext.Close published its closing state")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("concurrent NewPage did not return after the Browser lock was released")
+	}
+	select {
+	case err := <-contextClose:
+		if err != nil {
+			t.Fatalf("BrowserContext.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("BrowserContext.Close did not finish after the Browser lock was released")
+	}
+	select {
+	case <-contextCloseDone:
+	default:
+		t.Fatal("BrowserContext.Close returned before closing its completion signal")
+	}
+
+	browserContext.mu.Lock()
+	contextPageCount := len(browserContext.pages)
+	browserContext.mu.Unlock()
+	browser.mu.Lock()
+	browserPageCount := len(browser.pages)
+	_, contextRegistered := browser.contexts[browserContext]
+	browser.mu.Unlock()
+	if contextPageCount != 0 || browserPageCount != 0 {
+		t.Fatalf("rejected NewPage left registered pages: context=%d browser=%d", contextPageCount, browserPageCount)
+	}
+	if contextRegistered {
+		t.Fatal("BrowserContext.Close returned while the context remained registered with Browser")
+	}
+}
