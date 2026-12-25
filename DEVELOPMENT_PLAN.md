@@ -19069,11 +19069,11 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3174 — Define fallback behavior for non-PKIX synthetic public keys
 
-- [ ] Inspect all certificate clone helper branches for interface values that cannot be detached by standard x509 PKIX encoding.
-- [ ] Decide and implement an explicit safe behavior for unsupported custom `PublicKey` implementations rather than silently retaining a mutable alias.
-- [ ] Add focused tests in the existing `page_pipeline_test.go` for unsupported-key behavior and nil public keys.
+- [x] Inspect all certificate clone helper branches for interface values that cannot be detached by standard x509 PKIX encoding.
+- [x] Make unsupported custom `PublicKey` behavior explicit: clear the cloned key rather than retaining a mutable interface alias; preserve standard PKIX-supported keys.
+- [x] Add focused tests in the existing `page_pipeline_test.go` for unsupported-key behavior and nil public keys.
 - [ ] Run focused certificate regressions and full `go test ./... -json -timeout=300s`; resolve failures before completion.
 
-**Progress:** Stage 3173 detached standard x509-supported key types, but the current best-effort marshal/parse branch leaves the original interface value in place if encoding fails. This is a potential snapshot alias and needs an explicit contract. Local verification pending. CI is ignored.
+**Progress:** The audit found a best-effort fallback that could leave an unsupported custom key aliased. The clone now clears `PublicKey` before attempting the PKIX round-trip, so failed or unsupported encodings cannot retain a mutable alias. Standard x509 key types remain detached; regressions cover unsupported custom and nil keys. Changes committed in `page.go` and `page_pipeline_test.go` (`d677add`, `b3e2c9f`). Local verification pending. CI is ignored.
 
 **Acceptance:** The synthetic certificate clone never silently claims to detach an unsupported mutable public-key implementation; unsupported behavior is explicit, tested, and consistent with snapshot API guarantees.
