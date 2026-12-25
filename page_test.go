@@ -23340,7 +23340,9 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/child-stable":
-			_, _ = io.WriteString(w, "<html><head><title>stable child</title></head><body>stable</body></html>")
+			_, _ = io.WriteString(w, `<html><head><title>stable child</title></head><body><img src="/child-missing.png">stable</body></html>`)
+		case "/child-missing.png":
+			http.NotFound(w, r)
 		case "/child-candidate":
 			w.WriteHeader(http.StatusOK)
 			_, _ = io.WriteString(w, "<html><body>candidate")
@@ -23380,6 +23382,11 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 	if stableDocument == nil || stableURL != server.URL+"/child-stable" {
 		t.Fatalf("stable child snapshot = (%p, %q), want a committed document and stable URL", stableDocument, stableURL)
 	}
+	stableErrors := child.ResourceErrors()
+	if len(stableErrors) != 1 || stableErrors[0] == nil {
+		t.Fatalf("stable child resource errors = %v, want one committed image failure", stableErrors)
+	}
+	stableError := stableErrors[0]
 	stableSession := child.parserSession
 	if stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
 		t.Fatal("stable child has no committed parser Runtime to retire")
@@ -23422,6 +23429,9 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("Page.Close or canceled child navigation replaced the last committed child snapshot")
+	}
+	if got := child.ResourceErrors(); len(got) != 1 || got[0] != stableError {
+		t.Fatalf("Page.Close or canceled child navigation replaced the committed child resource-error snapshot: %v", got)
 	}
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the child's committed parser Runtime")
