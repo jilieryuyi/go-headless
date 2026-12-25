@@ -22739,3 +22739,18 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 100%. The user reports `go test ./... -json -timeout=300s` passes on the revision containing commit 6861610. The concurrent-close regression is covered by that reported full-suite pass. This is user-reported local validation, not an independently executed test run in this environment; no CI result is used.
 
 **Acceptance:** Concurrent close calls publish one stable first-caller diagnostic without losing `errors.Is` compatibility.
+---
+
+## Stage 3466 — Preserve explicit close attribution after parent-context shutdown
+
+- [x] Add a Runtime owner regression in the existing `page_test.go` lifecycle group.
+- [x] Cancel the parent context and wait for owner shutdown before invoking explicit `close()`.
+- [x] Verify the first subsequent explicit close caller is recorded and remains stable across repeated closes.
+- [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` behavior.
+- [ ] Run the focused Runtime owner lifecycle tests and the full local Go suite on the revision containing this regression.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 80%. Commit 6b64204 adds `TestPageRuntimeOwnerExplicitCloseAfterParentCancellationRecordsCaller`. It covers the distinct path where the parent context has already shut down the owner before any explicit close call. The test verifies that the first later explicit close still establishes diagnostic attribution, without changing closed-error identity. The user's reported test pass applies to the preceding Stage 3465 revision, not this new test. No CI result is used.
+
+**Acceptance:** Parent-context shutdown followed by one or more explicit close calls yields a stable first-explicit-caller diagnostic while preserving cleanup completion and sentinel error identity.
