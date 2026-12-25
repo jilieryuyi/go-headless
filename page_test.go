@@ -1089,6 +1089,8 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 			_, _ = io.WriteString(w, `<html><body><div id="left"><iframe id="outer"></iframe></div><div id="right"></div></body></html>`)
 		case "/nested":
 			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
+		case "/deep":
+			_, _ = io.WriteString(w, `<html><body><iframe id="deep"></iframe></body></html>`)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1118,9 +1120,26 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	inner := innerFrames[0]
 	innerElement := inner.Element()
 	innerWindowProxy := inner.WindowProxy()
+	if innerElement == nil || innerWindowProxy == nil {
+		t.Fatal("nested iframe has no owner Element or WindowProxy")
+	}
+	if err := inner.Navigate(context.Background(), server.URL+"/deep"); err != nil {
+		t.Fatalf("navigate nested Frame: %v", err)
+	}
 	innerDocument := inner.Document()
-	if innerElement == nil || innerWindowProxy == nil || innerDocument == nil {
-		t.Fatal("nested iframe has no owner Element, WindowProxy, or committed Document")
+	if innerDocument == nil {
+		t.Fatal("nested iframe has no committed Document after navigation")
+	}
+	deepFrames := inner.Children()
+	if len(deepFrames) != 1 {
+		t.Fatalf("deeply nested Frame count = %d, want one", len(deepFrames))
+	}
+	deep := deepFrames[0]
+	deepElement := deep.Element()
+	deepWindowProxy := deep.WindowProxy()
+	deepDocument := deep.Document()
+	if deepElement == nil || deepWindowProxy == nil || deepDocument == nil {
+		t.Fatal("deeply nested iframe has no owner Element, WindowProxy, or committed Document")
 	}
 	assertWindowProxies := func(stage string) {
 		t.Helper()
@@ -1129,6 +1148,9 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 		}
 		if inner.WindowProxy() != innerWindowProxy || inner.Document() != innerDocument {
 			t.Fatalf("%s replaced descendant Frame WindowProxy or Document", stage)
+		}
+		if deep.WindowProxy() != deepWindowProxy || deep.Document() != deepDocument {
+			t.Fatalf("%s replaced deeply nested Frame WindowProxy or Document", stage)
 		}
 	}
 	assertWindowProxies("before moving outer iframe")
@@ -1146,6 +1168,12 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	if inner.IsDetached() || inner.Parent() != outer || inner.Element() != innerElement ||
 		inner.WindowProxy() != innerWindowProxy || inner.Document() != innerDocument {
 		t.Fatal("moving outer iframe detached or replaced its descendant Frame, owner Element, WindowProxy, or Document")
+	}
+	gotDeep := inner.Children()
+	if len(gotDeep) != 1 || gotDeep[0] != deep || deep.IsDetached() ||
+		deep.Parent() != inner || deep.Element() != deepElement ||
+		deep.WindowProxy() != deepWindowProxy || deep.Document() != deepDocument {
+		t.Fatal("moving outer iframe detached or replaced its deeply nested Frame generation")
 	}
 	assertWindowProxies("after initial outer iframe move")
 	for _, destination := range []string{"left", "right", "left", "right"} {
@@ -1165,6 +1193,12 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 			inner.Parent() != outer || inner.Element() != innerElement ||
 			inner.WindowProxy() != innerWindowProxy || inner.Document() != innerDocument {
 			t.Fatalf("move to %s replaced or detached descendant Frame generation", destination)
+		}
+		gotDeep = inner.Children()
+		if len(gotDeep) != 1 || gotDeep[0] != deep || deep.IsDetached() ||
+			deep.Parent() != inner || deep.Element() != deepElement ||
+			deep.WindowProxy() != deepWindowProxy || deep.Document() != deepDocument {
+			t.Fatalf("move to %s replaced or detached deeply nested Frame generation", destination)
 		}
 	}
 }
