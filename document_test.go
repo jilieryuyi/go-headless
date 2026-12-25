@@ -1319,13 +1319,6 @@ func TestDocumentResourceMapsConcurrentAccess(t *testing.T) {
 
 // stylesheetResourcesSnapshotBaseURLForTest returns the stored stylesheet URL
 // path through the public snapshot boundary for defensive-copy assertions.
-func (d *Document) stylesheetResourcesSnapshotBaseURLForTest(node *xhtml.Node) string {
-	_, _, bases := d.stylesheetResourcesSnapshot()
-	if bases[node] == nil {
-		return ""
-	}
-	return bases[node].Path
-}
 
 func TestStylesheetSettersClearPreviousBaseURL(t *testing.T) {
 	doc := newDocument()
