@@ -22801,15 +22801,15 @@ Implementation progress: 100% test implementation and validation. The regression
 
 ## Stage 3470 — Verify source-location attribution under concurrent Runtime owner close
 
-- [ ] Add two distinct close-call helpers to the existing Runtime owner lifecycle tests.
-- [ ] Race both helpers against the same owner and verify exactly one caller wins the first-close attribution.
-- [ ] Assert the winning diagnostic includes the corresponding helper function and `page_test.go:` source location.
-- [ ] Assert the complete diagnostic remains unchanged after additional close calls.
-- [ ] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
-- [ ] Run focused Runtime owner lifecycle tests and the full local Go suite.
+- [x] Reuse the two distinct close-call helpers in the existing Runtime owner lifecycle tests.
+- [x] Race both helpers against the same owner and verify exactly one caller wins the first-close attribution.
+- [x] Assert the winning diagnostic includes the corresponding helper function and a numeric `page_test.go:` source line.
+- [x] Assert the complete diagnostic remains unchanged after additional close calls.
+- [x] Preserve `errors.Is(err, errPageRuntimeOwnerClosed)` compatibility.
+- [ ] Run focused Runtime owner lifecycle tests and the full local Go suite after this assertion change.
 
-**Status:** TODO
+**Status:** IN_PROGRESS
 
-**Progress:** 0%. Existing tests separately cover concurrent first-caller selection and source-location formatting, but do not combine both guarantees in one concurrent regression. Keep the test in the existing `page_test.go`; do not create another test file.
+**Progress:** 85%. Extended the existing concurrent first-caller regression in `page_test.go` to require the winning diagnostic to contain a source file and numeric line, in addition to exactly one helper identity. The test also retains repeated-close stability and sentinel compatibility assertions. The user's previously reported full-suite pass predates this new assertion, so validation remains pending. No new test file was created and no CI result is used.
 
 **Acceptance:** Under concurrent close calls, one complete caller identity (function plus file/line) wins atomically, remains stable after repeated close calls, and retains sentinel error compatibility.

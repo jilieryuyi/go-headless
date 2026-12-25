@@ -34140,6 +34140,20 @@ func TestPageRuntimeOwnerConcurrentCloseRetainsOneCallerAttribution(t *testing.T
 	if hasA == hasB {
 		t.Fatalf("closed error = %q, want exactly one concurrent first-close caller", message)
 	}
+	if !strings.Contains(message, "page_test.go:") {
+		t.Fatalf("closed error = %q, want winning caller source file and line", message)
+	}
+	locationIndex := strings.Index(message, "page_test.go:")
+	line := message[locationIndex+len("page_test.go:"):]
+	lineEnd := strings.IndexByte(line, ')')
+	if lineEnd <= 0 {
+		t.Fatalf("closed error = %q, want a complete source location", message)
+	}
+	for _, digit := range line[:lineEnd] {
+		if digit < '0' || digit > '9' {
+			t.Fatalf("closed error = %q, want numeric source line", message)
+		}
+	}
 
 	// Repeated closes must preserve whichever caller won the sync.Once race.
 	owner.close()
