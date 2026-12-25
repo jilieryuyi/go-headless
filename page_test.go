@@ -14549,6 +14549,112 @@ func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *tes
 // TestPageRuntimeOwnerParentCancellationContainsCleanupPanic verifies a
 // cleanup panic on the live parent-cancellation exit path cannot strand owner
 // shutdown or cause cleanup to run again on a subsequent close.
+func TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingCompletions(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	const generation = 364
+	var cleanupCalls atomic.Int32
+	cleanupStarted := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		parent,
+		generation,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+			close(cleanupStarted)
+			panic("cleanup panic before pending completion drain")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	type discardResult struct {
+		kind string
+		err error
+	}
+	discarded := make(chan discardResult, 3)
+	for _, kind := range []string{"first", "second", "third"} {
+		kind := kind
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: generation,
+			kind: kind,
+			apply: func(*headlessjs.Runtime, any, error) {},
+			discard: func(discardErr error) { discarded <- discardResult{kind: kind, err: discardErr} },
+		}); err != nil {
+			t.Fatalf("enqueue %s completion: %v", kind, err)
+		}
+	}
+
+	cancelParent()
+	select {
+	case <-parent.Done():
+	case <-time.After(time.Second):
+		t.Fatal("parent context cancellation was not observable")
+	}
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after parent cancellation")
+	}
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler did not run after parent cancellation")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic skipped or stranded pending completion drain")
+	}
+
+	for _, want := range []string{"first", "second", "third"} {
+		select {
+		case got := <-discarded:
+			if got.kind != want {
+				t.Fatalf("discard callback order = %q, want %q", got.kind, want)
+			}
+			if !errors.Is(got.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("discard %q error = %v, want Runtime owner closed", got.kind, got.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("pending completion %q was not discarded after cleanup panic", want)
+		}
+	}
+	if got := len(discarded); got != 0 {
+		t.Fatalf("unexpected extra discard callbacks: %d", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+}
+
 func TestPageRuntimeOwnerParentCancellationContainsCleanupPanic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
