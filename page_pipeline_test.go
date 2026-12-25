@@ -1854,7 +1854,9 @@ document.getElementsByTagName("script")[0].addEventListener("error", function(ev
   window.failedAsyncErrorObserved = event.target === this && event.currentTarget === this && event.bubbles === false && event.cancelable === false;
 });
 window.addEventListener("load", function() {
-  window.loadObserved = window.failedAsyncErrorObserved && window.asyncMicrotaskObserved === true;
+  window.loadObserved = window.failedAsyncErrorObserved &&
+    window.asyncMicrotaskObserved === true &&
+    window.asyncNestedMicrotaskObserved === true;
 });
 </script></body></html>`)
 		case "/failed.js":
@@ -1865,7 +1867,12 @@ window.addEventListener("load", function() {
 			case <-releaseSlow:
 				_, _ = io.WriteString(w, `window.slowAsyncScriptRan = true;
 window.asyncObservedDOMContentLoaded = window.domContentLoadedObserved === true;
-Promise.resolve().then(function() { window.asyncMicrotaskObserved = true; });`)
+Promise.resolve().then(function() {
+  window.asyncMicrotaskObserved = true;
+  return Promise.resolve().then(function() {
+    window.asyncNestedMicrotaskObserved = true;
+  });
+});`)
 			case <-r.Context().Done():
 				return
 			}
@@ -1896,7 +1903,7 @@ Promise.resolve().then(function() { window.asyncMicrotaskObserved = true; });`)
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not finish after async fetch was released")
 	}
-	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.asyncMicrotaskObserved", "window.loadObserved"} {
+	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.asyncMicrotaskObserved", "window.asyncNestedMicrotaskObserved", "window.loadObserved"} {
 		value, err := page.Eval(context.Background(), expression)
 		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
 		if value != true { t.Errorf("%s = %v, want true", expression, value) }
