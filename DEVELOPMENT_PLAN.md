@@ -8341,6 +8341,17 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add `TestFetchScriptResourceRejectsCanceledContextBeforeFetcherCall` to prove no fetcher work or budget consumption starts after pre-cancellation.
 - [x] Add `TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation` using a cancellation-ignoring fetcher; verify the late response is not published and consumed bytes remain accounted.
 - [x] Keep both regressions in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Run the two focused regressions repeatedly and `go test ./... -json -timeout=300s` on the exact current `main` SHA. Ignore all CI results.
+- [ ] Run the two focused regressions repeatedly on the exact current `main` SHA; repeated focused validation has not been separately reported. Ignore all CI results.
+- [x] User confirms `go test ./... -json -timeout=300s` passes after the Stage 3036 changes.
 
-**Progress:** 80%. The shared script-fetch boundary and deterministic regressions are committed; runtime validation of this new stage is pending.
+**Progress:** 90%. Shared script-fetch cancellation checks and deterministic regressions are committed; the full suite is confirmed passing, while repeated focused stress validation remains open.
+
+## Stage 3037 — Suppress script request notifications when cancellation predates commit (2026-12-25)
+
+- [x] Check the commit context before invoking the request observer, so an already-canceled script result does not publish a request notification.
+- [x] Preserve the post-observer cancellation check, because observers may synchronously cancel navigation and that must still prevent candidate mutation.
+- [x] Add `TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled` to verify pre-canceled commits neither notify nor append candidate resources.
+- [x] Keep the regression in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused commit/observer cancellation regressions repeatedly and `go test ./... -json -timeout=300s` on the exact current `main` SHA. Ignore all CI results.
+
+**Progress:** 80%. The commit-boundary guard and regression are committed; validation of these new changes is pending.
