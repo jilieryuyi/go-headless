@@ -23747,3 +23747,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** 50%. Commit `8e39ea5` strengthens the existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` test with an exact async winner set, duplicate detection, and an explicit rejection check for `/async-4.js`. The user's full-suite report applies to the preceding Stage 3527 revision, not this latest assertion change. CI results are excluded.
 
 **Acceptance:** The test must prove that the defer resource and exactly the first three async resources commit once, that the fourth async resource is rejected, and that the navigation returns `errResourceBudgetExceeded`. The focused repeated-run test and full Go suite must pass. CI results are excluded.
+
+
+## Stage 3529 — Synchronize budget revalidation on async script commits, not fetch completion
+
+- [x] Investigate the reported failure in `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`: the test waited for fetcher-side completion notifications, which occur after budget reservation but before navigation applies the results to the candidate.
+- [x] Replace fetch-completion gating with per-script executor notifications; each notification proves the async resource has crossed the navigation commit boundary and entered execution.
+- [x] Verify the exact four async script paths executed before releasing the deferred response.
+- [ ] Run the focused concurrent budget regression repeatedly (for example, `-count=100`).
+- [ ] Run `go test ./... -json -timeout=300s` after this synchronization fix.
+
+**Status:** IN_PROGRESS
+
+**Progress:** 50%. User-reported failure at `page_pipeline_test.go:7175` showed zero committed resources despite four fetcher-side completion notifications. The test helper sends those notifications immediately after reserving bytes, before the navigation goroutine necessarily processes and commits the results. Commit `5c56a84` changes the synchronization point to async script executor callbacks, which occur after commit, and validates all four expected paths before releasing the defer response. This is a test synchronization correction; the new revision has not yet been executed. CI results are excluded.
+
+**Acceptance:** All four async resources must be committed and executed before the deferred response is released; the deferred response must then fail aggregate-budget revalidation, with exactly four async resources remaining in the candidate. The focused repeated-run test and full Go suite must pass. CI results are excluded.
