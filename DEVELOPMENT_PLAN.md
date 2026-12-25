@@ -19423,9 +19423,9 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit `tls.ConnectionState` snapshot handling for peer certificates, verified chains, signed certificate timestamps, OCSP response, and TLSUnique.
 - [x] Add `TestCloneResourceResponsePreservesTLSNilAndEmptyCollections` covering nil TLS state, nil versus non-nil empty top-level collections, nil and empty nested chains/timestamps, and post-clone source-field replacement.
-- [ ] Re-run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` after correcting nil inner-chain preservation. CI is ignored.
+- [x] Re-run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `2903eeb`. The user-reported run still shows nil entries in `VerifiedChains` becoming empty slices, so the earlier clone change is not yet accepted as correct. The latest production commit `8c7fae5` makes the nil-chain assignment explicit in the per-entry clone loop; this is a defensive clarification, not yet a verified resolution. Focused and full local validation remain pending.
+**Status:** COMPLETED (100%). Regression commit: `2903eeb`; production fix commit: `8c7fae5`. The user confirms the full local test suite passes, including the nil-versus-empty TLS collection regression. The snapshot retains nil and empty outer/nested collections, nil certificate entries, and empty-but-non-nil TLS byte slices. CI is ignored.
 
 **Acceptance:** TLS snapshots preserve nil-versus-empty distinctions and nested collection shape while remaining independent from subsequent source-field replacement.
 
@@ -19434,10 +19434,22 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit peer-certificate and verified-chain loops for nil entries, empty chains, and repeated source certificate pointers.
 - [x] Add `TestCloneResourceResponsePreservesTLSCertificateEntryShape` covering nil entries, nil versus empty chains, repeated source pointers, independent cloned certificate values, and source-mutation isolation.
-- [ ] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s` locally; fix any regression before completion. CI is ignored.
+- [x] Run focused TLS resource-snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS. Regression commit: `7da433c`. Each TLS certificate slot is intended to be cloned independently, including repeated source pointers. The user-reported test run still fails both nil/empty-chain shape assertions. Commit `8c7fae5` explicitly writes nil for nil chain entries; verify this behavior with the two focused regressions before marking either TLS stage complete. Validation is pending.
+**Status:** COMPLETED (100%). Regression commit: `7da433c`; production fix commit: `8c7fae5`. The user confirms the full local suite passes, including nil entries, nil-versus-empty chains, repeated source pointers, independent per-slot certificate clones, and source-mutation isolation. CI is ignored.
 
 **Acceptance:** TLS peer and verified-chain snapshots preserve collection shape and nil entries, and each non-nil certificate slot is independently detached from the source and every other slot.
 
 
+
+
+## Stage 3206 — Preserve nil and empty HTTP transfer-encoding snapshots
+
+- [ ] Audit `http.Response.TransferEncoding` cloning for nil, non-nil empty, and populated slices.
+- [ ] Add a focused regression to the existing `page_pipeline_test.go` proving the response snapshot preserves nil-versus-empty shape and detaches populated transfer-encoding values.
+- [ ] Correct the clone only if the regression demonstrates shape loss; avoid changing already-correct Header/Trailer behavior.
+- [ ] Run the focused response-snapshot regression and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+
+**Status:** TODO. This follows the TLS snapshot stages by checking another mutable collection copied at the same `cloneResourceResponse` ownership boundary.
+
+**Acceptance:** A nil `TransferEncoding` remains nil, a non-nil empty slice remains non-nil and empty, and populated values are detached from the source.
