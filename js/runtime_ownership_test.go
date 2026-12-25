@@ -1836,3 +1836,80 @@ func TestRuntimeJobQueueNotifierReregisterSurvivesClearedCallbackPanic(t *testin
 		t.Fatalf("old notifier calls = %d, want 1", got)
 	}
 }
+
+
+func TestRuntimeRunJobsReentrantAsyncDrainPreservesDetachedBatch(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-first")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-reentrant")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-from-async")
+		})
+		// A nested drain must not run work queued after the outer async batch
+		// was detached; the outer drain remains responsible for phase order.
+		runtime.RunJobs()
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, "async-detached-tail")
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"async-first",
+		"async-detached-tail",
+		"promise-from-async",
+		"async-reentrant",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+}
+
+func TestRuntimeRunJobsReentrantPromiseDrainPreservesDetachedBatch(t *testing.T) {
+	runtime := New()
+	var order []string
+
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-first")
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, "async-from-promise")
+		})
+		runtime.enqueuePromiseJob(func() {
+			order = append(order, "promise-reentrant")
+		})
+		// The detached Promise tail must finish before a nested drain can
+		// observe newly queued async or Promise work.
+		runtime.RunJobs()
+	})
+	runtime.enqueuePromiseJob(func() {
+		order = append(order, "promise-detached-tail")
+	})
+
+	runtime.RunJobs()
+
+	want := []string{
+		"promise-first",
+		"promise-detached-tail",
+		"async-from-promise",
+		"promise-reentrant",
+	}
+	if len(order) != len(want) {
+		t.Fatalf("job order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("job order = %v, want %v", order, want)
+		}
+	}
+}
