@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"crypto/rsa"
 	"errors"
 	"fmt"
 	"image"
@@ -15748,5 +15749,27 @@ func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testin
 		got.ExcludedIPRanges[0].IP.String() != "198.51.100.0" ||
 		!bytes.Equal(got.ExcludedIPRanges[0].Mask, net.CIDRMask(25, 32)) {
 		t.Fatal("certificate IP range metadata changed after source mutation")
+	}
+}
+
+
+func TestCloneResourceResponseDetachesSyntheticCertificatePublicKey(t *testing.T) {
+	key := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
+	response := &ResourceResponse{Response: &http.Response{
+		Body: io.NopCloser(strings.NewReader("body")),
+		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{{PublicKey: key}}},
+	}}
+	cloned := cloneResourceResponse(response)
+	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
+		len(cloned.Response.TLS.PeerCertificates) != 1 {
+		t.Fatal("cloneResourceResponse did not retain synthetic certificate public key")
+	}
+	got, ok := cloned.Response.TLS.PeerCertificates[0].PublicKey.(*rsa.PublicKey)
+	if !ok || got == key || got.N == key.N {
+		t.Fatalf("public key was not independently cloned: %#v", cloned.Response.TLS.PeerCertificates[0].PublicKey)
+	}
+	key.N.SetInt64(99991)
+	if got.N.Int64() != 65537 {
+		t.Fatalf("cloned RSA modulus changed after source mutation: %v", got.N)
 	}
 }
