@@ -24304,14 +24304,29 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Release the stylesheet processor and assert the stale descendant navigation fails without replacing its committed snapshot.
 - [ ] Run `go test ./... -run '^TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessorIgnoresCancellation$' -count=50`.
 - [x] The user reports `go test ./... -json -timeout=300s` passes after adding this regression; no CI result is used.
-- [ ] Run `go test ./... -run '^TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessorIgnoresCancellation
-
-**Acceptance:** Committing a replacement ancestor Document invalidates every in-flight descendant navigation candidate. Late stylesheet-processor success cannot replace the detached child's last committed Document or URL. Focused repeated-run and full local test validation must pass.
- -count=50`.
 - [ ] Run focused ancestor-replacement/descendant-navigation commit-boundary tests with the race detector where practical.
 
 **Status:** FULL SUITE PASS REPORTED — FOCUSED VALIDATION PENDING
 
-**Progress:** 80%. Commit `8fd2d3c581fc4d0becba6419326db965a0efa7d8` adds a deterministic regression to the existing `page_test.go`. It complements Stage 3564's direct iframe-removal case by exercising the production path where a successful ancestor navigation replaces the parent Document and detaches its descendant Frame while the descendant's stylesheet processor ignores cancellation. The user reports the complete local Go suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed in this environment. CI results are excluded.
+**Progress:** 80%. Commit `8fd2d3c581fc4d0becba6419326db965a0efa7d8` adds a deterministic regression to the existing `page_test.go`. It complements Stage 3564's direct iframe-removal case by exercising the production path where a successful ancestor navigation replaces the parent Document and detaches its descendant Frame while the descendant's stylesheet processor ignores cancellation. The user reports the complete local Go suite passes after this regression was added. The focused `-count=50` repetition and race-detector run remain outstanding; no local execution is claimed. CI results are excluded.
 
 **Acceptance:** Committing a replacement ancestor Document invalidates every in-flight descendant navigation candidate. Late stylesheet-processor success cannot replace the detached child's last committed Document or URL. Focused repeated-run and full local test validation must pass.
+
+
+## Stage 3566 — Invalidate navigation throughout a nested Frame subtree after main-frame replacement
+
+- [x] Build a three-level browsing-context tree: main Frame, child Frame, and deepest descendant Frame.
+- [x] Commit a stable Document and Runtime in the deepest descendant.
+- [x] Start a deepest-descendant navigation whose parser executor deliberately ignores cancellation and later reports success.
+- [x] Replace the main-frame Document while the descendant candidate remains blocked.
+- [x] Assert the main-frame replacement detaches both nested Frames and preserves the deepest Frame's last committed Document and URL.
+- [x] Assert the late candidate fails and the detached Frame no longer retains candidate Runtime state.
+- [ ] Run `go test ./... -run '^TestMainFrameReplacementInvalidatesDeepDescendantNavigation$' -count=50`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the regression.
+- [ ] Run focused nested Frame teardown/navigation commit-boundary tests with the race detector where practical.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 70%. Commit `fb82c0818a4bda6a3368b2f302bcf00796ffb432` adds `TestMainFrameReplacementInvalidatesDeepDescendantNavigation` to the existing `page_test.go`. This extends the one-level ancestor replacement coverage by blocking a navigation in a deeper descendant while replacing the main Document, then checking recursive detachment, preservation of the last committed descendant snapshot, and rejection of late parser success. The user's full-suite pass report predates this new regression; no local execution is claimed for it. CI results are excluded.
+
+**Acceptance:** Replacing the main Document must invalidate in-flight candidates at every depth of the old Frame subtree. A cancellation-insensitive parser executor must not revive or commit a detached descendant. The focused repeated run and complete local Go test suite must pass.
