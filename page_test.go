@@ -1302,10 +1302,12 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 	}
 	thirdDescendants := []*Frame{thirdGrandchild, thirdGreatGrandchild}
 	thirdDescendantProxies := make([]*WindowProxy, len(thirdDescendants))
+	thirdDescendantDocuments := make([]*Document, len(thirdDescendants))
 	for i, frame := range thirdDescendants {
 		thirdDescendantProxies[i] = frame.WindowProxy()
-		if thirdDescendantProxies[i] == nil || thirdDescendantProxies[i].Closed() {
-			t.Fatalf("third-generation descendant depth %d has no live WindowProxy", i+2)
+		thirdDescendantDocuments[i] = frame.Document()
+		if thirdDescendantProxies[i] == nil || thirdDescendantProxies[i].Closed() || thirdDescendantDocuments[i] == nil {
+			t.Fatalf("third-generation descendant depth %d has no live WindowProxy or committed Document", i+2)
 		}
 		for oldGeneration, oldProxy := range proxies {
 			if thirdDescendantProxies[i] == oldProxy {
@@ -1319,6 +1321,34 @@ func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testin
 		}
 		if thirdDescendantProxies[i] == secondProxy {
 			t.Fatalf("third-generation descendant depth %d reused second-generation outer proxy", i+2)
+		}
+	}
+
+	if _, err := page.Eval(context.Background(), `globalThis.savedThirdOuterWindow = document.getElementById("outer").contentWindow; true`); err != nil {
+		t.Fatalf("retain third-generation JavaScript WindowProxy: %v", err)
+	}
+	if err := body.RemoveChild(thirdChildren[0].Element()); err != nil {
+		t.Fatalf("remove third-generation outer iframe owner: %v", err)
+	}
+	value, err = page.Eval(context.Background(), `JSON.stringify([savedThirdOuterWindow.closed, savedOuterFrameElement.contentWindow === null])`)
+	if err != nil {
+		t.Fatalf("inspect third-generation JavaScript WindowProxy retirement: %v", err)
+	}
+	if got := fmt.Sprint(value); got != `[true,true]` {
+		t.Errorf("third-generation JavaScript WindowProxy retirement = %s, want [true,true]", got)
+	}
+	if !thirdChildren[0].IsDetached() || thirdChildren[0].Parent() != nil || thirdChildren[0].WindowProxy() != nil || !thirdProxy.Closed() {
+		t.Error("third-generation outer Frame or WindowProxy remained live after removal")
+	}
+	for i, frame := range thirdDescendants {
+		if !frame.IsDetached() || frame.Parent() != nil || frame.WindowProxy() != nil {
+			t.Errorf("third-generation descendant depth %d remained attached or exposed a live proxy", i+2)
+		}
+		if !thirdDescendantProxies[i].Closed() {
+			t.Errorf("third-generation descendant depth %d retained an open WindowProxy", i+2)
+		}
+		if frame.Document() != thirdDescendantDocuments[i] {
+			t.Errorf("third-generation descendant depth %d lost its committed Document snapshot", i+2)
 		}
 	}
 }
