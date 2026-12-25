@@ -526,12 +526,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Filter viewport-dependent rules when collecting CSS rules for `Document.Layout`, using the layout's explicit viewport dimensions.
 - [x] Preserve the existing `StylesheetProcessor` interface and document that `Document.ComputedStyle` excludes viewport-dependent rules because it has no viewport argument.
 - [x] Add parser/cascade and actual layout regressions in the existing `css_test.go`.
-- [ ] Run focused media-rule tests and the complete local Go suite.
+- [x] User reports `go test ./... -json -timeout=300s` passing after Stage 3610 implementation.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Implementation:** `css.go` now preserves each rule's active media condition, recursively parses nested `@media` blocks, and computes intersections for nested query lists without changing the public stylesheet processor interface. Nested media-type intersections retain a single matching type, treat `all` as the identity, and become an always-false query when concrete types conflict. `collectCSSRules` filters rules against an optional viewport; `Document.Layout` supplies its actual width and height. The existing CSS test module checks media type/feature matching, nested source-order precedence, matching and conflicting nested media types, exclusion of nonmatching blocks, and a real layout box appearing only when its viewport condition matches. `Document.ComputedStyle` remains viewport-neutral and its GoDoc now explains that limitation.
+**Implementation:** `css.go` preserves each rule's active media condition, recursively parses nested `@media` blocks, and computes intersections for nested query lists without changing the public stylesheet processor interface. Nested media-type intersections retain a single matching type, treat `all` as the identity, and become an always-false query when concrete types conflict. `collectCSSRules` filters rules against an optional viewport; `Document.Layout` supplies its actual width and height. The existing CSS test module checks media type/feature matching, nested source-order precedence, matching and conflicting nested media types, exclusion of nonmatching blocks, and a real layout box appearing only when its viewport condition matches. `Document.ComputedStyle` remains viewport-neutral and its GoDoc explains that limitation.
 
 **Commits:** `e06e266` (parser and media metadata), `ba5f70e` (layout viewport integration), `0582a59` and `cacd183` (layout/cascade regressions), `9950428` (API documentation), `7c5b10f` (nested media-type intersection), `8a7691f` (nested media-type regression).
 
-**Validation boundary:** No local Go test command was run in this editing environment. The previous user-reported full-suite pass validates Stages 3588–3609, not Stage 3610. Keep this stage open until the focused CSS tests and full suite pass on the updated `main` checkout.
+**Validation:** The user reports the complete local Go suite passing after the Stage 3610 implementation. Stage 3610 is accepted. No CI result was consulted.
