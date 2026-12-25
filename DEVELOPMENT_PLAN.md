@@ -8578,3 +8578,13 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused redirected CSS background-image cancellation regression repeatedly; repeated stress validation has not been separately reported.
 
 **Progress:** 90%. The redirect regression is committed to `main`, and the user confirms the full local suite passes with it included. Only repeated focused stress validation remains open.
+
+
+## Stage 3058 — Verify Page.Close cancels redirected nested descendant CSS background-image requests (2026-12-25)
+
+- [x] Review existing Page.Close coverage: nested descendant CSS background-image cancellation is covered for a direct blocked resource, but not after an HTTP redirect.
+- [x] Add `TestPageCloseCancelsNestedFrameRedirectedCSSBackgroundImage` beside the existing nested Page.Close cancellation tests in `page_test.go`; no new test file.
+- [x] Serve the nested descendant CSS background image through an HTTP redirect to a blocked endpoint; assert Page.Close cancels the final request and navigation, preserves the committed Document/URL snapshot, and detaches the Frame.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on updated `main`. Record local results only; ignore CI.
+
+**Progress:** 70%. The colocated redirect regression is committed to `main`; focused and full local validation remain pending.
