@@ -976,6 +976,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** REGRESSION COMMITTED — VALIDATION PENDING
 
-**Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Stage 3633 adds a focused assertion to the existing CSS clone regression to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
+**Progress:** `cloneCSSRules` delegates URL copying to `cloneURL`, which copies the URL struct. Commit `6d643496` adds `TestCloneCSSRulesCopiesSourceURL` in the existing `css_test.go` to guard against accidental pointer sharing and mutation leakage. URL user-info internals are treated as immutable library values; the test targets the mutable exported URL struct fields. The latest user-reported full-suite pass predates this additional regression. CI is excluded.
 
 **Acceptance:** A cloned CSS rule has an independent non-nil source URL struct with equivalent initial fields; mutating its exported URL fields does not change the source URL.
