@@ -24628,6 +24628,23 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** 72%. Browser.NewPage reads the default context under Browser.mu, then delegates creation to BrowserContext.NewPage, which rechecks Browser.closed under the same Browser.mu before registering a Page. The new regression covers this public entry point during the shutdown interval while an existing Page is still blocked in cleanup. It checks that no additional Page is admitted and that Browser.Close completes after the gate is released. The regression is added to the existing page_test.go; no additional test file is introduced. The user-reported full-suite pass for Stage 3583 does not validate this new test or Stage 3584. Local Go execution is unavailable in this environment; focused repetition, race validation, and the latest full suite remain pending. CI results are excluded.
+**Progress:** 72%. Browser.NewPage reads the default context under Browser.mu, then delegates creation to BrowserContext.NewPage, which rechecks Browser.closed under the same Browser.mu before registering a Page. The new regression covers this public entry point during the shutdown interval while an existing Page is still blocked in cleanup. It checks that no additional Page is admitted and that Browser.Close completes after the gate is released. The regression is added to the existing page_test.go; no additional test file is introduced. The user subsequently reported that the full suite passed after Stage 3585; this is recorded as user-provided validation for the current pre-Stage-3586 HEAD, not as independent local execution. Local Go execution is unavailable in this environment; focused repetition, race validation, and the latest full suite remain pending. CI results are excluded.
 
 **Acceptance:** Browser.NewPage must reject creation once Browser.Close publishes the closed state, even before existing Page cleanup completes.
+
+
+## Stage 3586 — Make Page close registry removal atomic to Browser shutdown
+
+- [x] Audit Page.Close final cleanup against Browser.Close and BrowserContext.Close lock ordering.
+- [x] Identify the split deregistration window: Page.Close previously removed itself from Browser.pages, released Browser.mu, then removed itself from BrowserContext.pages and closed closeDone. Browser.Close could snapshot between these operations.
+- [x] Update Page.Close to acquire Browser.mu then BrowserContext.mu, remove both registry entries, and publish closeDone before releasing either lock.
+- [x] Add TestPageCloseKeepsBrowserRegistryLockedThroughContextDeregistration to page_test.go to verify the Browser registry lock remains held across Context deregistration and completion publication.
+- [ ] Run the new regression repeatedly (50 iterations).
+- [ ] Run focused Page/Browser/BrowserContext lifecycle tests with the race detector.
+- [ ] Run go test ./... -json -timeout=300s after this change.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** 75%. The user reports that go test ./... -json -timeout=300s passed after Stage 3585. During source review, Page.Close was found to remove the Page from Browser.pages and release Browser.mu before removing it from BrowserContext.pages and closing the Page completion channel. This exposed a narrow interval in which Browser.Close could snapshot the Browser registry without seeing a Page whose Close had not yet published completion. Page.Close now performs both registry removals and closeDone publication while holding Browser.mu followed by BrowserContext.mu, matching the lock order used by Browser.Close and BrowserContext.NewPage. The new regression is added to the existing page_test.go; no test file is added. Local Go execution is unavailable in this environment; repeated, race, and full-suite validation for this change remain pending. CI results are excluded.
+
+**Acceptance:** Browser.Close cannot pass the Page registry-removal boundary until Page.Close has removed the Page from both owner registries and published its completion signal.

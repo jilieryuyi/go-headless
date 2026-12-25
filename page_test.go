@@ -41641,3 +41641,81 @@ func TestBrowserNewPageRejectsCreationDuringBrowserShutdown(t *testing.T) {
 		t.Fatal("Browser.Close did not finish after Page cleanup was released")
 	}
 }
+
+func TestPageCloseKeepsBrowserRegistryLockedThroughContextDeregistration(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Page.Close must acquire the Browser and Context registries in the same
+	// order as Browser.Close, and retain both until its completion is published.
+	browserContext.mu.Lock()
+	pageClose := make(chan error, 1)
+	go func() { pageClose <- page.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		page.navigation.mu.Lock()
+		closed := page.closed
+		closeDone := page.closeDone
+		page.navigation.mu.Unlock()
+		if closed && closeDone != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			browserContext.mu.Unlock()
+			t.Fatal("Page.Close did not publish its closing state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	// Wait until Page.Close reaches the final registry transaction. It must
+	// retain Browser.mu while waiting for the Context lock.
+	registryDeadline := time.Now().Add(2 * time.Second)
+	for {
+		if !browser.mu.TryLock() {
+			break
+		}
+		browser.mu.Unlock()
+		if time.Now().After(registryDeadline) {
+			browserContext.mu.Unlock()
+			t.Fatal("Page.Close did not retain Browser.mu through Context deregistration")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	browserContext.mu.Unlock()
+	select {
+	case err := <-pageClose:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish after Context registry lock was released")
+	}
+
+	select {
+	case <-page.closeDone:
+	default:
+		t.Fatal("Page.Close returned before publishing closeDone")
+	}
+	browser.mu.Lock()
+	_, inBrowser := browser.pages[page]
+	browser.mu.Unlock()
+	browserContext.mu.Lock()
+	_, inContext := browserContext.pages[page]
+	browserContext.mu.Unlock()
+	if inBrowser || inContext {
+		t.Fatalf("closed Page remained registered: browser=%v context=%v", inBrowser, inContext)
+	}
+}
