@@ -509,6 +509,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Cover line transition and UTF-16 generated-column lookup together, ensuring generated line numbers remain one-based at the consumer boundary.
 - [ ] Run focused source-map tests and the full Go suite after the new regression.
 
-**Status:** PLANNED — REGRESSION DESIGN REVIEW
+- [x] Add a focused second-line mapping regression with a nonzero original source column (`mappings: AAAA;AAACK`).
+
+**Status:** REGRESSION ADDED — VALIDATION PENDING
 
 **Scope:** Stage 3608 validated generated-column and original-column base conversion. This stage verifies the independent generated-line/original-line contract, including a nonzero original column, without changing production behavior unless a regression demonstrates a defect.
