@@ -19227,8 +19227,19 @@ Implementation progress: 100% test implementation and validation. The regression
 
 - [x] Audit URI SAN pointer cloning and nested `url.Userinfo` pointer handling.
 - [x] Add `TestCloneCertificateSnapshotDetachesURIPointers` to verify URI values, pointer isolation, nil entries, and credentials.
-- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+- [x] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s`; the user reports all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS (70%). The production clone already copies each non-nil `url.URL` and reconstructs its `url.Userinfo`; this stage adds explicit regression coverage for those ownership boundaries, including both password-bearing and opaque URIs. Test change: `c815a67`. Local validation pending; CI ignored.
+**Status:** COMPLETED (100%). The production clone copies each non-nil `url.URL` and reconstructs its `url.Userinfo`; `TestCloneCertificateSnapshotDetachesURIPointers` verifies URL pointer isolation, nil entries, URI content, credentials, and source-mutation isolation for password-bearing and opaque URIs. Test change: `c815a67`. The user confirms successful full local validation.
 
 **Acceptance:** URI SAN slices retain nil entries, each non-nil URL and nested user-info value is detached, and URI components and credentials remain unchanged after source mutation.
+
+
+## Stage 3188 — Verify synthetic certificate scalar metadata snapshots
+
+- [x] Audit scalar and value-typed metadata copied by the synthetic-certificate fallback path.
+- [x] Add `TestCloneCertificateSnapshotPreservesScalarMetadata` for version, algorithms, key usage, validity times, and basic-constraints/path-length fields.
+- [ ] Run focused certificate snapshot tests and full `go test ./... -json -timeout=300s` locally; resolve any failures before completion. CI is ignored.
+
+**Status:** IN_PROGRESS (70%). The synthetic-certificate fallback begins with a value copy, which should preserve scalar metadata without aliasing; explicit regression coverage now guards the complete set of relevant value-typed metadata fields. Test change pending commit. Local validation pending; CI ignored.
+
+**Acceptance:** Synthetic certificate snapshots preserve scalar metadata exactly while continuing to deep-copy reference-bearing fields independently.
