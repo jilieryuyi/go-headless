@@ -20784,3 +20784,12 @@ Implementation progress: 100% test implementation and validation. The regression
 **Task state:** IN_PROGRESS; IMPLEMENTATION COMMITTED. Test commit `c15461b` adds same-Document move coverage in `page_test.go`; no production code or new test files were added. Local validation is pending for this change. Stage 3310's full-suite pass was reported by the user separately and is recorded above.
 
 **Acceptance:** Reparenting an iframe DOM node within the same active Document is treated as continuity, not browsing-context destruction: the existing Frame and WindowProxy remain live and retain their identities.
+
+
+### Stage 3310 follow-up — Use supported DOM insertion API
+
+- [x] Fix the reinsertion step in `TestIframeSiblingRemovalPreservesUnchangedFrameGeneration`: the JavaScript DOM wrapper does not expose `insertBefore`, so the test now uses supported `appendChild`.
+- [x] Adjust the expected child order: the surviving sibling remains the first Frame and the reinserted iframe receives a fresh Frame after it.
+- [ ] Re-run the focused test and full suite against the fix.
+
+**Validation note:** The user reported a full-suite failure in this test at the unsupported `insertBefore` call. The correction is committed as `6a02ec0`; validation of the corrected test is pending.
