@@ -29171,3 +29171,118 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 		}
 	}
 }
+
+
+// Stage 3099: replacing a middle ancestor must cancel a redirected
+// great-grandchild navigation and retire the entire detached subtree.
+func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *testing.T) {
+	requestStarted, requestCanceled := make(chan struct{}), make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/main":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/grandchild":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/great-grandchild":
+			_, _ = io.WriteString(w, "<html><body>stable great-grandchild</body></html>")
+		case "/redirect-great-grandchild":
+			http.Redirect(w, r, "/blocked-great-grandchild", http.StatusFound)
+		case "/blocked-great-grandchild":
+			close(requestStarted)
+			<-r.Context().Done()
+			close(requestCanceled)
+		case "/child-replacement":
+			_, _ = io.WriteString(w, "<html><body>replacement child</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
+	grandchild := child.Children()[0]
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
+	greatGrandchild := grandchild.Children()[0]
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("great-grandchild Navigate: %v", err)
+	}
+
+	mainDocument, mainURL := page.Document(), page.URL()
+	childDocument, childURL := child.Document(), child.URL()
+	grandchildDocument, grandchildURL := grandchild.Document(), grandchild.URL()
+	greatDocument, greatURL := greatGrandchild.Document(), greatGrandchild.URL()
+	childSession, grandchildSession, greatSession := child.parserSession, grandchild.parserSession, greatGrandchild.parserSession
+	if childSession == nil || childSession.owner == nil ||
+		grandchildSession == nil || grandchildSession.owner == nil ||
+		greatSession == nil || greatSession.owner == nil {
+		t.Fatal("expected committed Runtime owners throughout the child subtree")
+	}
+	ownerDone := map[string]<-chan struct{}{
+		"child": childSession.owner.done,
+		"grandchild": grandchildSession.owner.done,
+		"great-grandchild": greatSession.owner.done,
+	}
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/redirect-great-grandchild")
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not reach redirected endpoint")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/child-replacement"); err != nil {
+		t.Fatalf("replacement child Navigate: %v", err)
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil { t.Fatal("great-grandchild navigation succeeded after middle ancestor replacement") }
+	case <-time.After(3 * time.Second):
+		t.Fatal("middle ancestor replacement did not stop great-grandchild navigation")
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("middle ancestor replacement did not cancel great-grandchild request")
+	}
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Fatal("middle ancestor replacement changed main Frame snapshot")
+	}
+	if child.Document() == childDocument || child.URL() == childURL {
+		t.Fatal("middle ancestor replacement did not commit the replacement child snapshot")
+	}
+	if grandchild.Document() != grandchildDocument || grandchild.URL() != grandchildURL {
+		t.Fatal("detached grandchild committed the canceled navigation")
+	}
+	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
+		t.Fatal("detached great-grandchild committed the canceled navigation")
+	}
+	for name, done := range ownerDone {
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Errorf("ancestor replacement did not retire %s Runtime owner", name)
+		}
+	}
+	for name, frame := range map[string]*Frame{"grandchild": grandchild, "great-grandchild": greatGrandchild} {
+		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("replaced subtree retained %s Frame attachment or Runtime", name)
+		}
+	}
+}
