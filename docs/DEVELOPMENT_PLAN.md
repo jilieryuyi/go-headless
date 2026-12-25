@@ -1158,3 +1158,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit 23dd3d7 extends `TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime` in `page_test.go`. The test now creates a root with two child Frames, navigates one child to create a grandchild, and queues separate host completions on the first child, grandchild, and sibling child Runtime owners. All three owner loops are held at controlled host-request boundaries until Page.Close publishes its closing state. The test then releases them and asserts that each completion is discarded with the owner-closed error, no apply callback runs, all owners exit before Page.Close returns, and every child Frame is detached. The first local run showed that the deliberately blocked owner requests can return `context.Canceled` because Frame navigation cancellation races with Runtime owner shutdown; this is a valid interruption outcome and is distinct from the queued host completions, whose discard callbacks must still receive `errPageRuntimeOwnerClosed`. Commit c03b8d8 updates only the blocking-request assertion to accept either `context.Canceled` or `errPageRuntimeOwnerClosed`; it does not weaken the completion-discard assertions. The corrected regression and full suite still require local execution. CI is excluded.
 
 **Acceptance:** Page.Close drains queued host completions from all sibling and nested child Runtime owners before returning, without applying stale completions.
+
+
+## Stage 3647 — Verify nested Runtime retirement before the final sibling
+
+- [x] Extend the existing concurrent Page.Close retirement regression to include a nested child branch and a separate sibling Frame, each with a committed Runtime owner.
+- [x] Hold the final sibling's navigation teardown lock and verify the nested child and grandchild Runtime owners have already exited while the sibling owner remains alive.
+- [x] Verify a concurrent Page.Close caller waits until the final sibling Runtime is retired and all child Frames are detached.
+- [ ] Run the focused regression and full local Go test suite against the exact change.
+
+**Status:** IN PROGRESS — SIBLING RETIREMENT ORDER COVERAGE ADDED, LOCAL VALIDATION PENDING
+
+**Progress:** Commit 0aff6d2 extends `TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement` in the existing `page_test.go`. The fixture now has two root children, with one child owning a grandchild and the other acting as the final sibling in Page.Close's post-order retirement traversal. The test holds the sibling's navigation lock, then checks that the child and grandchild owners have exited while the sibling owner has not. A second concurrent Page.Close caller must remain blocked until the sibling teardown lock is released; both callers must then return only after all three child Runtime owners have exited and all Frames are detached. Commit 91b8f12 corrects the initial test edit's assertion block. This adds coverage for the tail of a multi-branch retirement sequence; production code is unchanged. Focused and full local tests remain pending. CI is excluded.
+
+**Acceptance:** Concurrent Page.Close callers cannot return while the final sibling Runtime owner remains active, even after earlier nested owners have already been retired.
