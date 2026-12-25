@@ -21107,6 +21107,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert both rejection notifications have completed before the Window `load` listener executes.
 - [ ] Run `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` repeatedly (`-count=20`) and `go test ./... -json -timeout=300s` locally. Ignore CI.
 
-**Task state:** INTEGRATION REGRESSION COMMITTED; VALIDATION PENDING. Commit `e4dd92a` extends the existing async-before-load navigation test. The `unhandledrejection` handler attaches a catch handler to `event.promise`; the test then verifies the corresponding `rejectionhandled` notification is dispatched in order and before Window load. No production code or new test file was added. The user's full-suite pass was reported before this additional assertion and does not validate Stage 3333.
+**Task state:** FULL SUITE VALIDATED BY USER REPORT; FOCUSED REPETITION PENDING. Commit `e4dd92a` extends the existing async-before-load navigation test. The `unhandledrejection` handler attaches a catch handler to `event.promise`; the test then verifies the corresponding `rejectionhandled` notification is dispatched in order and before Window load. The user reports the full suite passes with this assertion included. No production code or new test file was added.
 
 **Acceptance:** A Promise rejected by an async script and handled during its `unhandledrejection` event must emit the matching `rejectionhandled` event after `unhandledrejection`, with the original reason, before the navigation dispatches Window load.
