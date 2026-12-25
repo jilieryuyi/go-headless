@@ -20896,6 +20896,7 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Assert reinsertion creates a new Frame generation and a fresh live Go WindowProxy while preserving the canonical owner Element wrapper.
 - [x] Repeat the Go WindowProxy generation and retirement assertions for three subsequent remove/reinsert cycles.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `69c2437`. Ignore CI.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `6898760`. Ignore CI.
 - [ ] Run `TestIframeContentWindowTracksJavaScriptRemoveAndReinsert` repeatedly (`-count=20`) when a local checkout is available.
 
 **Task state:** FULL SUITE VALIDATED BY USER REPORT. Commit `69c2437` strengthens the existing iframe removal/reinsertion regression with Go WindowProxy lifecycle checks. The user reports the full suite passes; focused repetition remains pending. No production code or new test file was added.
