@@ -20397,6 +20397,6 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Verify caller-held snapshots of the previously committed resource collection remain intact after the winning commit.
 - [ ] Run both focused superseded-navigation tests and `go test ./... -json -timeout=300s` against this exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The new regression assertions were committed after the user's latest full-suite pass. No local Go test execution is available from this GitHub editing session; do not treat the earlier result as validation of this commit.
+**Status:** COMPLETED (100%). The user subsequently reported `go test ./... -json -timeout=300s` passing after these Page and child Frame regression assertions were committed. No `go test -race` result was supplied.
 
 **Acceptance:** Page and child Frame winning commits publish only their own resource response collections, while caller-held snapshots from the retired committed Document remain stable.
