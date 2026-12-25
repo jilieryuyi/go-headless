@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -302,9 +303,58 @@ type resourceFetchResult struct {
 	err error
 }
 
-// fetchResource gives custom fetchers an isolated copy of mutable request metadata.
+// cloneResourceResponse detaches the mutable response snapshot returned by a
+// custom fetcher before the page pipeline or observers retain it. The response
+// body reader is rebuilt from the canonical copied Body bytes.
+func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
+	if source == nil {
+		return nil
+	}
+	cloned := *source
+	cloned.Request = cloneResourceRequest(source.Request)
+	cloned.FinalURL = cloneURL(source.FinalURL)
+	cloned.Header = source.Header.Clone()
+	cloned.Body = append([]byte(nil), source.Body...)
+	if source.Response != nil {
+		response := *source.Response
+		response.Header = cloneHTTPHeader(source.Response.Header)
+		response.Trailer = cloneHTTPHeader(source.Response.Trailer)
+		response.TransferEncoding = append([]string(nil), source.Response.TransferEncoding...)
+		response.Request = cloneRequestSnapshot(source.Response.Request)
+		response.Body = io.NopCloser(bytes.NewReader(cloned.Body))
+		if source.Response.TLS != nil {
+			state := *source.Response.TLS
+			state.PeerCertificates = append([]*x509.Certificate(nil), source.Response.TLS.PeerCertificates...)
+			for i, certificate := range state.PeerCertificates {
+				state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
+			}
+			state.VerifiedChains = make([][]*x509.Certificate, len(source.Response.TLS.VerifiedChains))
+			for i, chain := range source.Response.TLS.VerifiedChains {
+				state.VerifiedChains[i] = make([]*x509.Certificate, len(chain))
+				for j, certificate := range chain {
+					state.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate)
+				}
+			}
+			state.SignedCertificateTimestamps = make([][]byte, len(source.Response.TLS.SignedCertificateTimestamps))
+			for i, timestamp := range source.Response.TLS.SignedCertificateTimestamps {
+				state.SignedCertificateTimestamps[i] = append([]byte(nil), timestamp...)
+			}
+			state.OCSPResponse = append([]byte(nil), source.Response.TLS.OCSPResponse...)
+			state.TLSUnique = append([]byte(nil), source.Response.TLS.TLSUnique...)
+			response.TLS = &state
+		}
+		cloned.Response = &response
+	}
+	return &cloned
+}
+
+// fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-	return fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
+	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
+	if err != nil {
+		return nil, err
+	}
+	return cloneResourceResponse(response), nil
 }
 
 // fetchResourceBatch fetches independent resources concurrently only when the
