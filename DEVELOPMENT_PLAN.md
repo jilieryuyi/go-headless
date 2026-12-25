@@ -8039,6 +8039,15 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Review ancestor replacement coverage: the existing parser-script regression verifies cancellation when the executor honors its context, but not a late successful return from an executor that ignores cancellation.
 - [x] Add `TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScriptIgnoresCancellation` beside the ancestor/descendant parser-script tests in `page_test.go`; no new test file.
 - [x] Replace the ancestor Document while the descendant candidate is blocked in the injected executor, then release the executor and assert the detached descendant cannot commit or retain candidate Runtime state.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user confirms the complete suite passed with the regression included. Ignore all CI results.
+
+**Progress:** 100%. The user confirms the complete local Go test suite passed with this regression included. Validation is complete; all CI results remain excluded.
+
+## Stage 3009 — Preserve descendant parser execution across canceled ancestor candidates with a late executor return (2026-12-25)
+
+- [x] Review Stage 3005 coverage: it releases the descendant executor after ancestor cancellation and runs the actual JavaScript executor; add a complementary case where the injected executor deliberately ignores its context and returns success late.
+- [ ] Add `TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess` beside the existing canceled-ancestor parser-script tests in `page_test.go`; no new test file.
+- [ ] Cancel only the ancestor candidate while the descendant executor is blocked, then release it and assert the still-attached descendant commits its candidate Document/Runtime while the ancestor snapshot remains unchanged.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the latest `main`; record the tested SHA and result. Ignore all CI results.
 
-**Progress:** 75%. Stage 3006 and 3007 are validated; this stage's regression is committed and awaits focused plus full-suite validation.
+**Progress:** 25%. Stage 3008 validation is complete; this complementary cancellation-scope regression is being added.
