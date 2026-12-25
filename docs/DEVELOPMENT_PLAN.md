@@ -614,3 +614,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Correction commit:** `7d487cc` (`fix(css): correct supports parser quote literals`).
 
 **Validation boundary:** The user's compile-failure report is the observed pre-fix result. The corrected source has been inspected through GitHub, but the current environment still has no local Go checkout or Go execution facility. Do not mark Stage 3613 complete until the focused and full local test commands pass. CI results remain excluded.
+
+
+## Stage 3613 second compile-failure correction — 2026-12-26
+
+- [x] Re-inspect the exact `main` source after the user's repeated compiler report; the prior correction commit did not resolve the reported issue in the user's checkout.
+- [x] Remove escaped rune literals from the two affected scanner branches entirely. Backslash, double quote, and single quote are now compared using their ASCII byte values (92, 34, and 39) in `hasCSSSupportsOuterParens` and `splitCSSSupportsBoolean`.
+- [x] Fetch the committed file again and verify all four changed lines contain the numeric comparisons.
+- [ ] Re-run the complete local Go test command and confirm that the compiler diagnostics are gone.
+
+**Status:** SECOND COMPILE FIX COMMITTED — VALIDATION PENDING
+
+**Correction commit:** `093e581` (`fix(css): use numeric quote and escape delimiters`).
+
+**Why this replaces the previous correction:** The user reproduced the same syntax errors after commit `7d487cc`. The previous change therefore cannot be considered an effective fix for the reported checkout. This revision avoids the problematic rune-literal escaping rather than attempting another escaped spelling.
+
+**Validation boundary:** GitHub confirms the exact changed source lines on `main`; this environment still cannot run Go locally. The user must rerun `go test ./... -json -timeout=300s` against the updated commit before Stage 3613 can be marked complete. CI results are excluded.
