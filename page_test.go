@@ -16243,6 +16243,74 @@ func TestChildFrameDocumentTransportFailurePreservesCommittedDocumentAndRuntime(
 	}
 }
 
+func TestChildFrameScriptExecutionFailurePreservesCommittedDocumentAndRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><p id="state">committed</p><script>window.stableChildRuntime = "alive"</script></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><p id="state">candidate</p><script>window.failCandidate = true</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable child document: %v", err)
+	}
+	stableDocument := child.Document()
+	stableSession := child.parserSession
+	stableURL := child.URL()
+	if stableDocument == nil || stableSession == nil || stableSession.owner == nil || child.runtimeCancel == nil {
+		t.Fatal("stable child navigation did not commit its Document and Runtime")
+	}
+
+	executionFailure := errors.New("injected child script execution failure")
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		return executionFailure
+	})
+	err = child.Navigate(context.Background(), server.URL+"/candidate")
+	if !errors.Is(err, executionFailure) {
+		t.Fatalf("candidate navigation error = %v, want injected script execution failure", err)
+	}
+	if got := child.Document(); got != stableDocument {
+		t.Fatal("script execution failure replaced the committed child Document")
+	}
+	if got := child.parserSession; got != stableSession {
+		t.Fatal("script execution failure replaced the committed child parser Runtime")
+	}
+	if got := child.URL(); got != stableURL {
+		t.Fatalf("child URL after failed candidate = %q, want committed URL %q", got, stableURL)
+	}
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "committed" {
+		t.Fatal("committed child DOM was not preserved after candidate script execution failure")
+	}
+	if stableSession.owner == nil {
+		t.Fatal("committed child Runtime owner was lost after candidate script execution failure")
+	}
+	select {
+	case <-stableSession.owner.done:
+		t.Fatal("candidate script execution failure closed the committed child Runtime owner")
+	default:
+	}
+}
+
 func TestChildFrameExternalScriptTransportFailurePreservesCommittedDocumentAndRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
