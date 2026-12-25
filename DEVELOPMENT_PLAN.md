@@ -19621,8 +19621,8 @@ Implementation progress: 100% test implementation and validation. The regression
 - [x] Add an integration regression using a real parsed multipart upload that spills to temporary storage.
 - [x] Verify the cloned FileHeader can open and read the original upload contents, and closing its opened handle does not invalidate a subsequent open through the source FileHeader.
 - [x] Keep the regression in `page_pipeline_test.go`; rely on the existing helper implementation retaining FileHeader's unexported backing-store fields.
-- [ ] Run focused multipart/response snapshot tests and full `go test ./... -json -timeout=300s`; record the user-reported result. CI is ignored.
+- [x] Run focused multipart/response snapshot tests and full `go test ./... -json -timeout=300s`; the user confirms all tests pass on the updated `main` checkout. CI is ignored.
 
-**Status:** IN_PROGRESS (80%). Backing-store usability regression is added; local validation is pending.
+**Status:** COMPLETED (100%). Regression coverage verifies that a cloned FileHeader can open and read the original multipart upload contents, and closing its handle does not invalidate a subsequent open through the source FileHeader. The user confirms the complete local test suite passes.
 
 **Acceptance:** Deep-copying multipart metadata preserves the underlying uploaded file's usability for both cloned and source FileHeader values, with independently opened handles.
