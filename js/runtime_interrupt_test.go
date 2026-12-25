@@ -761,6 +761,9 @@ func TestRuntimePromiseJobPanicPreservesQueuedWorkAndRuntimeReuse(t *testing.T) 
 		runtime.enqueuePromiseJob(func() {
 			order = append(order, "reentrant-promise")
 		})
+		// A nested drain must not overtake the detached Promise batch or
+		// execute async work queued by the currently running Promise job.
+		runtime.RunJobs()
 		panic("promise job panic")
 	})
 	runtime.enqueuePromiseJob(func() {
