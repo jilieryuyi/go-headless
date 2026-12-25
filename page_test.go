@@ -34847,8 +34847,8 @@ func TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcce
 	release()
 	select {
 	case requestErr := <-activeResult:
-		if requestErr != nil {
-			t.Fatalf("active request returned error: %v, want nil", requestErr)
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("active request returned error: %v, want context.Canceled", requestErr)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("active request did not finish after parent cancellation")
