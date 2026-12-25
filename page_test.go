@@ -5901,6 +5901,7 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 	defer unblockDiscard()
 	discardStarted := make(chan struct{})
 	queuedDiscarded := make(chan struct{}, 1)
+	queuedAfterPanicDiscarded := make(chan struct{}, 1)
 
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 48,
@@ -5927,9 +5928,20 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 		apply:      func(*headlessjs.Runtime, any, error) {},
 		discard: func(error) {
 			queuedDiscarded <- struct{}{}
+			panic("queued discard panic after parent cancellation")
 		},
 	}); err != nil {
-		t.Fatalf("enqueue queued completion: %v", err)
+		t.Fatalf("enqueue first queued completion: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 48,
+		kind:       "queued-after-discard-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			queuedAfterPanicDiscarded <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue completion after queued discard panic: %v", err)
 	}
 	select {
 	case <-applyStarted:
@@ -5967,7 +5979,12 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 	select {
 	case <-queuedDiscarded:
 	case <-time.After(time.Second):
-		t.Fatal("queued completion was not discarded after in-flight discard panic")
+		t.Fatal("first queued completion was not discarded after in-flight discard panic")
+	}
+	select {
+	case <-queuedAfterPanicDiscarded:
+	case <-time.After(time.Second):
+		t.Fatal("queue drain stopped after a queued discard callback panic")
 	}
 	select {
 	case <-owner.done:
