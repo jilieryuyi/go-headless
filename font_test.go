@@ -8975,6 +8975,48 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	if clusters[1].Text != "\u0301" || clusters[2].Text != "x" {
 		t.Fatalf("ignored mark or later input text was not preserved: %#v", clusters)
 	}
+
+	// Two ordered nested ligature actions must each remap later contextual
+	// SequenceIndex targets, while removals are reported in the entry space.
+	clusters = []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+		{GlyphID: 5, Text: "e", HasGlyph: true},
+		{GlyphID: 6, Text: "f", HasGlyph: true},
+	}
+	multipleRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}, {5}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 6},
+			{SequenceIndex: 4, LookupListIndex: 7},
+		},
+	}
+	multipleLigatures := map[uint16]map[uint16][]openTypeLigatureRule{
+		6: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		7: {5: {{OutputGlyph: 15, Components: []uint16{6}}}},
+	}
+	matched, removed, err = applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, multipleRule, nil, multipleLigatures, nil,
+		0, 0, nil, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute consecutive nested ligature actions: %v", err)
+	}
+	if !matched || len(removed) != 2 || removed[0] != 1 || removed[1] != 5 {
+		t.Fatalf("consecutive ligature match/removals = %v/%v, want true/[1 5] in entry coordinates", matched, removed)
+	}
+	if len(clusters) != 4 || clusters[0].GlyphID != 11 || clusters[0].Text != "ab" ||
+		clusters[1].GlyphID != 3 || clusters[2].GlyphID != 4 ||
+		clusters[3].GlyphID != 15 || clusters[3].Text != "ef" {
+		t.Fatalf("consecutive nested ligature result = %#v, want [11 3 4 15]", clusters)
+	}
+	if len(clusters[0].LigatureComponents) != 2 || clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" ||
+		len(clusters[3].LigatureComponents) != 2 || clusters[3].LigatureComponents[0] != "e" || clusters[3].LigatureComponents[1] != "f" {
+		t.Fatalf("consecutive ligature components were not preserved: %#v", clusters)
+	}
+}
 }
 
 func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
