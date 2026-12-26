@@ -11766,3 +11766,76 @@ func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
 		t.Fatal("expected overlapping Anchor Device offset to be rejected")
 	}
 }
+
+
+func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
+	data := make([]byte, 36)
+	binary.BigEndian.PutUint16(data[0:], 1)  // format
+	binary.BigEndian.PutUint32(data[2:], 16) // VariationRegionList offset
+	binary.BigEndian.PutUint16(data[6:], 1)  // ItemVariationData count
+	binary.BigEndian.PutUint32(data[8:], 26)
+	binary.BigEndian.PutUint16(data[16:], 1) // axis count
+	binary.BigEndian.PutUint16(data[18:], 1) // region count
+	binary.BigEndian.PutUint16(data[20:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(data[22:], 0)
+	binary.BigEndian.PutUint16(data[24:], 16384)
+	binary.BigEndian.PutUint16(data[26:], 1) // item count
+	binary.BigEndian.PutUint16(data[28:], 1) // word delta count
+	binary.BigEndian.PutUint16(data[30:], 1) // region index count
+	binary.BigEndian.PutUint16(data[32:], 0) // region index
+	binary.BigEndian.PutUint16(data[34:], uint16(int16(-3)))
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.AxisCount != 1 || len(store.Regions) != 1 || len(store.Data) != 1 {
+		t.Fatalf("unexpected ItemVariationStore dimensions: %+v", store)
+	}
+	region := store.Regions[0].Axes[0]
+	if region.Start != -1 || region.Peak != 0 || region.End != 1 {
+		t.Fatalf("region support = %+v, want [-1,0,1]", region)
+	}
+	entry := store.Data[0]
+	if len(entry.RegionIndices) != 1 || entry.RegionIndices[0] != 0 || len(entry.Deltas) != 1 || entry.Deltas[0][0] != -3 {
+		t.Fatalf("parsed ItemVariationData = %+v", entry)
+	}
+}
+
+func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
+	valid := make([]byte, 36)
+	binary.BigEndian.PutUint16(valid[0:], 1)
+	binary.BigEndian.PutUint32(valid[2:], 16)
+	binary.BigEndian.PutUint16(valid[6:], 1)
+	binary.BigEndian.PutUint32(valid[8:], 26)
+	binary.BigEndian.PutUint16(valid[16:], 1)
+	binary.BigEndian.PutUint16(valid[18:], 1)
+	binary.BigEndian.PutUint16(valid[20:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(valid[24:], 16384)
+	binary.BigEndian.PutUint16(valid[26:], 1)
+	binary.BigEndian.PutUint16(valid[28:], 1)
+	binary.BigEndian.PutUint16(valid[30:], 1)
+	binary.BigEndian.PutUint16(valid[34:], 1)
+
+	cases := []struct {
+		name string
+		mutate func([]byte) []byte
+	}{
+		{name: "truncated header", mutate: func(b []byte) []byte { return b[:7] }},
+		{name: "invalid format", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b, 2); return b }},
+		{name: "region offset out of bounds", mutate: func(b []byte) []byte { binary.BigEndian.PutUint32(b[2:], 0xffff); return b }},
+		{name: "invalid support coordinates", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[20:], 0x6000); return b }},
+		{name: "missing region index", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[32:], 1); return b }},
+		{name: "truncated delta row", mutate: func(b []byte) []byte { return b[:35] }},
+		{name: "word delta count exceeds region count", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[28:], 2); return b }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			input := append([]byte(nil), valid...)
+			input = tc.mutate(input)
+			if _, err := parseOpenTypeItemVariationStore(input); err == nil {
+				t.Fatal("expected malformed ItemVariationStore to be rejected")
+			}
+		})
+	}
+}
