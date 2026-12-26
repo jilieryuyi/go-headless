@@ -3219,12 +3219,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Contend with 128 concurrent one-byte attempts on each path without assuming which path wins capacity.
 - [x] Assert aggregate accepted reservations equal the root limit and every intermediate counter matches its leaf.
 - [x] Assert root and nested paths reject further reservations after aggregate exhaustion without changing root usage.
-- [ ] Run the focused different-depth regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` revision containing the different-depth regression.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commits `6f64332d` and `273e2637` add `TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot` to `page_pipeline_test.go`. It runs 128 attempts concurrently on each of three paths: direct root reservations, a leaf with one intermediate parent, and a leaf with two intermediate parents. The test deliberately avoids asserting a scheduler-dependent per-path winner distribution. The user now reports the full local test suite passes on the current checkout; this validates the stage by user report, not by execution in this GitHub editing session.
+
+**Implementation review:** All paths converge on the same root mutex through upward-only parent reservations. The test checks aggregate capacity and exact accounting at every intermediate node across differing path depths. No production change was needed.
+
+**Acceptance criteria:** Direct and nested callers at different depths must share one root ceiling exactly; successful reservations must be accounted once at every ancestor, and rejected reservations must not mutate accounting. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3789 — Preserve variable-size accounting across different budget hierarchy depths
+
+- [x] Add concurrent variable-size reservations from direct-root, shallow-child, and deep-child paths sharing one root ceiling.
+- [x] Assert aggregate accepted bytes equal the root limit without assuming which path wins individual reservations.
+- [x] Assert each intermediate and leaf counter matches the accepted bytes for its path.
+- [x] Assert rejected post-exhaustion reservations leave every hierarchy counter unchanged.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [ ] Run the focused regression under `go test -race` when a local Go workspace is available.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
 
-**Progress:** Commits `6f64332d` and `273e2637` add `TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot` to `page_pipeline_test.go`. It runs 128 attempts concurrently on each of three paths: direct root reservations, a leaf with one intermediate parent, and a leaf with two intermediate parents. The test deliberately avoids asserting a scheduler-dependent per-path winner distribution.
+**Progress:** Adds `TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths` to the existing `page_pipeline_test.go`. Unlike Stage 3788's equal-sized attempts, this regression mixes one-to-seven-byte reservations across a direct root path, a one-intermediate child path, and a two-intermediate child path. It verifies exact byte accounting at every ancestor while avoiding scheduler-dependent assumptions about which path receives capacity. No production change is justified unless this regression exposes a defect.
 
-**Implementation review:** All paths converge on the same root mutex through upward-only parent reservations. The test checks aggregate capacity and exact accounting at every intermediate node across differing path depths. No production change is justified without a failing regression.
-
-**Acceptance criteria:** Direct and nested callers at different depths must share one root ceiling exactly; successful reservations must be accounted once at each ancestor, and rejected reservations must not mutate accounting. Keep coverage in `page_pipeline_test.go`.
+**Acceptance criteria:** Variable-sized concurrent reservations at different hierarchy depths share the root ceiling atomically; accepted bytes are charged exactly once at every ancestor, and rejected requests do not mutate any counter. Keep coverage in `page_pipeline_test.go`.
