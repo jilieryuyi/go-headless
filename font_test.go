@@ -8951,6 +8951,22 @@ func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 }
 
 
+func TestOrderedOpenTypeLookupIndices(t *testing.T) {
+	got := orderedOpenTypeLookupIndices([]int{4, 1, 3, 1, 0, 4, 2})
+	want := []int{0, 1, 2, 3, 4}
+	if len(got) != len(want) {
+		t.Fatalf("ordered lookup indices = %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("ordered lookup indices = %v, want %v", got, want)
+		}
+	}
+	if empty := orderedOpenTypeLookupIndices(nil); len(empty) != 0 {
+		t.Fatalf("empty lookup list = %v, want empty", empty)
+	}
+}
+
 func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	makeLayout := func(scriptTag string, required uint16, optional []uint16) []byte {
 		data := make([]byte, 46)
