@@ -7233,3 +7233,17 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `1c932962` adds two seeds built by expanding the single-record Format-12 cmap directory to two records, shifting the existing subtable intact, updating its relative offset, and increasing the SFNT cmap table length. One seed reverses the platform/encoding tuple order; the other duplicates the same tuple. Both isolate the strict encoding-record ordering check while keeping the referenced Format-12 subtable structurally valid. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering these seeds and the Stage 4040 offset cases. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The bounded 60-second fuzz session remains outstanding. CI is excluded.
 
 **Acceptance:** Both malformed record directories are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
+
+## Stage 4042 — Verify Format-12 precedence when both Unicode cmap formats exist
+
+- [x] Add a valid cmap directory containing ordered Format-4 and Format-12 encoding records.
+- [x] Make the two subtables map the same character to different valid glyph IDs so the selected format is observable.
+- [x] Assert that `GlyphIndex` returns the Format-12 mapping, matching the parser's documented format preference.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
+
+**Status:** IN PROGRESS — REGRESSION TEST COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `d06d7c98` adds `TestGlyphIndexPrefersFormat12OverFormat4`. Its valid two-record cmap maps 'A' to glyph 1 in Format 4 and glyph 0 in Format 12, so the assertion detects an accidental change in format-selection precedence without relying on malformed input. The test and the preceding Stage 4040/4041 changes still require a fresh local test run on the updated `main` head. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+
+**Acceptance:** The mixed-format cmap parses successfully and selects the Format-12 glyph mapping; the full Go suite passes; the focused bounded fuzz run completes without panic. CI results are excluded.
