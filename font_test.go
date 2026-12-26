@@ -9161,3 +9161,50 @@ func TestShapedClusterPositioningAdjustments(t *testing.T) {
 		t.Fatal("fixture must retain a non-negative horizontal advance")
 	}
 }
+
+
+// TestOpenTypePairPositionFormat1 verifies parsing of scalar pair adjustments.
+func TestOpenTypePairPositionFormat1(t *testing.T) {
+	data := make([]byte, 30)
+	binary.BigEndian.PutUint16(data[0:], 1)  // PairPos format 1
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage
+	binary.BigEndian.PutUint16(data[4:], 0x000f)
+	binary.BigEndian.PutUint16(data[8:], 1)  // PairSetCount
+	binary.BigEndian.PutUint16(data[10:], 18)
+	binary.BigEndian.PutUint16(data[12:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 3) // first glyph
+	binary.BigEndian.PutUint16(data[18:], 1) // PairValueCount
+	binary.BigEndian.PutUint16(data[20:], 4) // second glyph
+	binary.BigEndian.PutUint16(data[22:], 0xffec) // -20
+	binary.BigEndian.PutUint16(data[24:], 30)
+	binary.BigEndian.PutUint16(data[26:], 0xffd8) // -40
+	binary.BigEndian.PutUint16(data[28:], 50)
+
+	pairs, err := parseOpenTypePairPositionFormat1(data, 10)
+	if err != nil {
+		t.Fatalf("parse PairPos format 1: %v", err)
+	}
+	got, ok := pairs[uint32(3)<<16|4]
+	if !ok {
+		t.Fatal("pair (3,4) missing")
+	}
+	if got.XPlacement != -20 || got.YPlacement != 30 || got.XAdvance != -40 || got.YAdvance != 50 {
+		t.Fatalf("pair adjustment = %+v", got)
+	}
+}
+
+func TestOpenTypePairPositionFormat1RejectsMalformedCoverage(t *testing.T) {
+	data := make([]byte, 24)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 12)
+	binary.BigEndian.PutUint16(data[8:], 1)
+	binary.BigEndian.PutUint16(data[10:], 18)
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 10) // out of glyph range
+	binary.BigEndian.PutUint16(data[18:], 0)
+	if _, err := parseOpenTypePairPositionFormat1(data, 10); err == nil {
+		t.Fatal("accepted Coverage glyph outside font glyph range")
+	}
+}
