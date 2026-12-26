@@ -9645,8 +9645,14 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	}
 
 	// MultipleSubst Format 1 expands one contextual target into two glyphs.
-	multipleData := append([]byte(nil), extensionData...)
-	multipleGSUB := multipleData[:len(gsub)]
+	// Its Coverage extends through byte 115, so move Lookup 2 beyond that
+	// payload; otherwise the lookup boundary at byte 112 truncates Coverage.
+	const multipleGSUBGrowth = 16
+	multipleData := make([]byte, len(extensionData)+multipleGSUBGrowth)
+	copy(multipleData[:len(gsub)], extensionData[:len(gsub)])
+	copy(multipleData[len(gsub)+multipleGSUBGrowth:], extensionData[len(gsub):])
+	multipleGSUB := multipleData[:len(gsub)+multipleGSUBGrowth]
+	put16(multipleGSUB, 52, 82) // LookupList[2] moves from byte 112 to 128.
 	put16(multipleGSUB, 90, 2)  // Wrapped MultipleSubst.
 	put16(multipleGSUB, 96, 1)  // MultipleSubst Format 1.
 	put16(multipleGSUB, 98, 14) // Coverage follows Sequence table.
@@ -9658,7 +9664,27 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(multipleGSUB, 110, 1) // Coverage Format 1.
 	put16(multipleGSUB, 112, 1)
 	put16(multipleGSUB, 114, 0) // Input glyph 0.
-	multipleFont := &FontContainer{data: multipleData, tables: font.tables}
+	put16(multipleGSUB, 128, 1) // Relocated Lookup 2: SingleSubst.
+	put16(multipleGSUB, 130, 0)
+	put16(multipleGSUB, 132, 1)
+	put16(multipleGSUB, 134, 8)
+	put16(multipleGSUB, 136, 2)
+	put16(multipleGSUB, 138, 8)
+	put16(multipleGSUB, 140, 1)
+	put16(multipleGSUB, 142, 1)
+	put16(multipleGSUB, 144, 1)
+	put16(multipleGSUB, 146, 1)
+	put16(multipleGSUB, 148, 0)
+	multipleTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(multipleGSUB))
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += multipleGSUBGrowth
+		}
+		multipleTables[tag] = table
+	}
+	multipleFont := &FontContainer{data: multipleData, tables: multipleTables}
 	multipleShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", BreakAfter: true, HasGlyph: true}}}
 	if err := (SFNTShaper{Font: multipleFont}).applyGSUBSubstitutions(&multipleShaped, 1); err != nil {
 		t.Fatalf("execute nested GSUB MultipleSubst: %v", err)
