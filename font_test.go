@@ -9499,6 +9499,69 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB ExtensionSubst ContextSubst result = %#v, want glyph 1", contextShaped.Clusters)
 	}
 
+	// MultipleSubst Format 1 expands one contextual target into two glyphs.
+	multipleData := append([]byte(nil), extensionData...)
+	multipleGSUB := multipleData[:len(gsub)]
+	put16(multipleGSUB, 90, 2)  // Wrapped MultipleSubst.
+	put16(multipleGSUB, 96, 1)  // MultipleSubst Format 1.
+	put16(multipleGSUB, 98, 14) // Coverage follows Sequence table.
+	put16(multipleGSUB, 100, 1) // One Sequence.
+	put16(multipleGSUB, 102, 8) // Sequence offset.
+	put16(multipleGSUB, 104, 2) // Two output glyphs.
+	put16(multipleGSUB, 106, 1)
+	put16(multipleGSUB, 108, 2)
+	put16(multipleGSUB, 110, 1) // Coverage Format 1.
+	put16(multipleGSUB, 112, 1)
+	put16(multipleGSUB, 114, 0) // Input glyph 0.
+	multipleFont := &FontContainer{data: multipleData, tables: font.tables}
+	multipleShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", BreakAfter: true, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: multipleFont}).applyGSUBSubstitutions(&multipleShaped, 1); err != nil {
+		t.Fatalf("execute nested GSUB MultipleSubst: %v", err)
+	}
+	if len(multipleShaped.Clusters) != 2 ||
+		multipleShaped.Clusters[0].GlyphID != 1 || multipleShaped.Clusters[1].GlyphID != 2 ||
+		multipleShaped.Clusters[0].Text != "a" || multipleShaped.Clusters[1].Text != "" ||
+		multipleShaped.Clusters[0].BreakAfter || !multipleShaped.Clusters[1].BreakAfter {
+		t.Fatalf("nested GSUB MultipleSubst result = %#v, want glyphs [1 2] with text/break metadata on final glyph", multipleShaped.Clusters)
+	}
+
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+		wantError string
+	}{
+		{
+			name: "sequence offset out of bounds",
+			mutate: func(data []byte) { put16(data, 102, 0xffff) },
+			wantError: "Sequence 0 offset out of bounds",
+		},
+		{
+			name: "output glyph out of range",
+			mutate: func(data []byte) { put16(data, 106, 4) },
+			wantError: "output glyph 4 out of range",
+		},
+		{
+			name: "coverage sequence count mismatch",
+			mutate: func(data []byte) { put16(data, 100, 2) },
+			wantError: "Coverage offset out of bounds",
+		},
+	} {
+		t.Run("nested MultipleSubst "+tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), multipleData...)
+			malformedGSUB := malformed[:len(gsub)]
+			tc.mutate(malformedGSUB)
+			malformedFont := &FontContainer{data: malformed, tables: font.tables}
+			malformedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed MultipleSubst error = %v, want %q", err, tc.wantError)
+			}
+			if len(malformedShaped.Clusters) != 1 || malformedShaped.Clusters[0].GlyphID != 0 {
+				t.Fatalf("malformed MultipleSubst mutated glyphs: %#v", malformedShaped.Clusters)
+			}
+		})
+	}
+
 	// Two extension subtables in one Lookup must agree on the wrapped
 	// lookup type. Insert four bytes after the Lookup header so both relative
 	// subtable offsets fit before the first ExtensionSubst payload.
