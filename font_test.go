@@ -9574,6 +9574,14 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			wantError: "Sequence 0 offset out of bounds",
 		},
 		{
+			name: "truncated sequence glyph array",
+			mutate: func(data []byte) {
+				put16(data, 102, 38) // Sequence table leaves no room for its declared glyph array.
+				put16(data, 134, 2)
+			},
+			wantError: "invalid or truncated GSUB multiple substitution Sequence 0",
+		},
+		{
 			name: "output glyph out of range",
 			mutate: func(data []byte) { put16(data, 106, 4) },
 			wantError: "output glyph 4 out of range",
