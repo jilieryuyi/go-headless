@@ -2841,11 +2841,9 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 	if len(offsets) == 0 { return result, nil }
 	ordered := append([]int(nil), offsets...)
 	sort.Ints(ordered)
-	for i, offset := range ordered {
-		if i > 0 && offset == ordered[i-1] {
-			return nil, errors.New("goheadless: duplicate GPOS contextual Coverage offset")
-		}
-	}
+	// Multiple contextual positions may legally reference the same Coverage
+	// table. Keep duplicate offsets in the input order, but derive each table's
+	// extent from the next distinct sibling offset.
 	for i, offset := range offsets {
 		end := len(data)
 		for _, next := range ordered {
