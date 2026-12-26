@@ -817,6 +817,44 @@ func TestCompositeGlyphOutline(t *testing.T) {
    if got:=outline.Contours[0][1];got!=wantEnd{t.Fatalf("%s endpoint=%+v; want %+v",tc.name,got,wantEnd)}
   })
  }
+ // A full 2x2 matrix must transform scaled XY offsets using both
+ // coordinates, including off-diagonal shear/rotation terms.
+ matrixComponent:=make([]byte,26)
+ binary.BigEndian.PutUint16(matrixComponent,0xffff)
+ binary.BigEndian.PutUint16(matrixComponent[10:],0x0883) // words, XY args, 2x2 matrix, scaled offset
+ binary.BigEndian.PutUint16(matrixComponent[12:],0)
+ binary.BigEndian.PutUint16(matrixComponent[14:],4)
+ binary.BigEndian.PutUint16(matrixComponent[16:],6)
+ binary.BigEndian.PutUint16(matrixComponent[18:],24576) // a = 1.5
+ binary.BigEndian.PutUint16(matrixComponent[20:],8192) // c = 0.5
+ binary.BigEndian.PutUint16(matrixComponent[22:],0xf000) // e = -0.25
+ binary.BigEndian.PutUint16(matrixComponent[24:],32768) // d = 2
+ matrixGlyph:=append(append([]byte(nil),simple...),matrixComponent...)
+ matrixMaxp:=append([]byte(nil),maxp...)
+ binary.BigEndian.PutUint16(matrixMaxp[4:],2)
+ matrixLoca:=make([]byte,12)
+ binary.BigEndian.PutUint32(matrixLoca[4:],uint32(len(simple)))
+ binary.BigEndian.PutUint32(matrixLoca[8:],uint32(len(matrixGlyph)))
+ matrixTables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",matrixMaxp},{"loca",matrixLoca},{"glyf",matrixGlyph}}
+ matrixData:=make([]byte,12+16*len(matrixTables))
+ copy(matrixData,"OTTO")
+ binary.BigEndian.PutUint16(matrixData[4:],uint16(len(matrixTables)))
+ for i,table:=range matrixTables{
+  tableOffset:=len(matrixData)
+  matrixData=append(matrixData,table.data...)
+  entry:=matrixData[12+16*i:12+16*(i+1)]
+  copy(entry,table.tag)
+  binary.BigEndian.PutUint32(entry[8:],uint32(tableOffset))
+  binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+ }
+ matrixFont,parseErr:=ParseFontContainer(matrixData)
+ if parseErr!=nil{t.Fatalf("parse 2x2 scaled-offset fixture: %v",parseErr)}
+ matrixOutline,decodeErr:=matrixFont.GlyphOutline(1)
+ if decodeErr!=nil{t.Fatalf("decode 2x2 scaled-offset fixture: %v",decodeErr)}
+ wantMatrixPoints:=[2]GlyphPoint{{18,29,true},{33,34,true}}
+ if len(matrixOutline.Contours)!=1||len(matrixOutline.Contours[0])!=2||matrixOutline.Contours[0][0]!=wantMatrixPoints[0]||matrixOutline.Contours[0][1]!=wantMatrixPoints[1]{
+  t.Fatalf("2x2 scaled-offset points=%+v; want %v",matrixOutline.Contours,wantMatrixPoints)
+ }
  // ROUND_XY_TO_GRID rounds the transformed XY translation before it is
  // combined with the transformed child points. Use a child point at (1,1)
  // and a half-scale transform so this differs from final point rounding.
