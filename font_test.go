@@ -6167,3 +6167,63 @@ func TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyComponent(t *testing.
 		t.Fatal("accepted point attachment to an empty component with no child points")
 	}
 }
+
+func TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyParent(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+
+	leaf := make([]byte, 17)
+	binary.BigEndian.PutUint16(leaf, 1)
+	binary.BigEndian.PutUint16(leaf[10:], 1)
+	leaf[14], leaf[15], leaf[16] = 0x31, 0x33, 10
+
+	// The first component is empty and contributes no parent points. The
+	// second component has a valid child point but requests parent point 0.
+	root := make([]byte, 24)
+	binary.BigEndian.PutUint16(root, 0xffff)
+	binary.BigEndian.PutUint16(root[10:], 0x22) // more components, XY byte args
+	binary.BigEndian.PutUint16(root[12:], 0)
+	binary.BigEndian.PutUint16(root[16:], 0x01) // point arguments, word-sized
+	binary.BigEndian.PutUint16(root[18:], 1)
+	binary.BigEndian.PutUint16(root[20:], 0)
+	binary.BigEndian.PutUint16(root[22:], 0)
+
+	glyphs := [][]byte{nil, leaf, root}
+	glyf := make([]byte, 0)
+	loca := make([]byte, 4*(len(glyphs)+1))
+	for i, glyph := range glyphs {
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyph...)
+	}
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"loca", loca}, {"glyf", glyf},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse empty parent fixture: %v", err)
+	}
+	if _, err := font.GlyphOutline(2); err == nil {
+		t.Fatal("accepted point attachment to a parent with no accumulated points")
+	}
+}
