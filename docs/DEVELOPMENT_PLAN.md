@@ -3768,3 +3768,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `bdb1c6825f9e4f646e46b1907e4ad0c28dfc6abd`.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3824 function-parameter AST assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3825 — Assert default initializer on object-destructuring arrow parameters
+
+- [x] Add an arrow parameter using an object binding pattern with a default initializer.
+- [x] Assert the parameter target remains an `*ast.ObjectPattern`.
+- [x] Assert the shorthand property and parameter-level initializer are retained independently.
+- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+
+**Status:** IN PROGRESS — DEFAULTED OBJECT-PATTERN PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseDefaultExportDeclarationAST` in `js/parser/parser_test.go` for `export default ({first} = fallback) => first;`. It checks that the parameter target is an object pattern containing the `first` shorthand property, while `Binding.Initializer` separately retains the `fallback` identifier. No production parser code changed.
+
+**Commit:** `95aeaa5894dc6b3dcd106535c3f57745c4a3b5d5`.
+
+**Validation boundary:** The user-reported full-suite pass applies through Stage 3824, not this new Stage 3825 regression. This environment cannot execute a local Go checkout.
