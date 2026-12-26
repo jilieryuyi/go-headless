@@ -4426,3 +4426,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN_PROGRESS — compile error correction committed; awaiting user local validation. The earlier full-suite pass predates this test increment and does not validate it.
 
 **Failure evidence:** The user reported package compilation failed at `font_test.go:11793:20` with `undefined: strings`. This was a missing test import, not a production-code failure. CI results remain excluded.
+
+
+## Stage 3832 validation correction — remove unnecessary strings dependency
+
+- [x] Replace the substring assertion in `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` with an exact comparison against the documented error returned by the unsupported-lookup path.
+- [x] Remove the now-unused `strings` import from `font_test.go`.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally against the latest `main`.
+
+**Status:** IN PROGRESS — assertion no longer depends on `strings`; awaiting user validation.
+
+**Failure evidence:** The user reported the same undefined-`strings` compile error again after the prior import correction. Although the latest remote `main` contained the import, this follow-up removes the dependency entirely and strengthens the regression by checking the complete expected error message. CI results remain excluded.
