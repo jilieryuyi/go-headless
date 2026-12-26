@@ -9075,6 +9075,44 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	if shaped.Clusters[0].Advance != 700 {
 		t.Fatalf("ligature advance = %v, want 700 after one final metric recomputation", shaped.Clusters[0].Advance)
 	}
+
+	// Reuse the same valid SFNT fixture but make Lookup 1 a ContextSubst
+	// that references Lookup 2. Lookup 0 also references Lookup 1, so the
+	// parser must discover the second-level SingleSubst through the graph.
+	graphData := append([]byte(nil), font.data...)
+	graphGSUB := graphData[:len(gsub)]
+	put16(graphGSUB, 72, 1) // Lookup 0 -> nested ContextSubst lookup 1.
+	for i := 80; i < 112; i++ {
+		graphGSUB[i] = 0
+	}
+	put16(graphGSUB, 80, 5)  // Lookup 1: ContextSubst.
+	put16(graphGSUB, 82, 0)
+	put16(graphGSUB, 84, 1)
+	put16(graphGSUB, 86, 8)
+	put16(graphGSUB, 88, 3)  // ContextSubst Format 3.
+	put16(graphGSUB, 90, 1)  // One input glyph.
+	put16(graphGSUB, 92, 1)  // One nested lookup record.
+	put16(graphGSUB, 94, 12) // Coverage follows the record.
+	put16(graphGSUB, 96, 0)  // SequenceIndex.
+	put16(graphGSUB, 98, 2)  // Lookup 2: SingleSubst.
+	put16(graphGSUB, 100, 1) // Coverage Format 1.
+	put16(graphGSUB, 102, 1)
+	put16(graphGSUB, 104, 1)
+	graphFont := &FontContainer{data: graphData, tables: font.tables}
+	graphLookups, err := graphFont.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(nil)
+	if err != nil {
+		t.Fatalf("parse nested ContextSubst lookup graph: %v", err)
+	}
+	if len(graphLookups) == 0 {
+		t.Fatal("expected selected root ContextSubst lookup")
+	}
+	root := graphLookups[0]
+	if nested := root.NestedContexts[1]; len(nested) != 1 {
+		t.Fatalf("nested ContextSubst rules = %d, want 1", len(nested))
+	}
+	if nested := root.Substitutions[2]; len(nested) != 1 || nested[0][0] != 1 {
+		t.Fatalf("second-level SingleSubst was not discovered: %#v", nested)
+	}
 }
 
 func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
