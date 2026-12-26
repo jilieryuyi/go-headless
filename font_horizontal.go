@@ -57,6 +57,9 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		flags := binary.BigEndian.Uint16(data[pos:])
 		child := binary.BigEndian.Uint16(data[pos+2:])
 		pos += 4
+		if child >= m.GlyphCount {
+			return 0, errors.New("goheadless: invalid composite metrics: component glyph index out of range")
+		}
 		if flags & ^uint16(0x1fef) != 0 { return 0, errors.New("goheadless: invalid composite metrics: reserved component flags") }
 		if flags&0x0800 != 0 && flags&0x1000 != 0 {
 			return 0, errors.New("goheadless: invalid composite metrics: conflicting component offset flags")
