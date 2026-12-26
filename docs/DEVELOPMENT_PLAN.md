@@ -7354,7 +7354,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [ ] Verify `git rev-parse HEAD` equals `21f4e5139f75971bbc6cafa538e241982becaf35` or this new commit before rerunning tests.
 - [ ] Run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test and the full Go suite.
 
-**Status:** IN PROGRESS — FIXTURE HARDENED; LOCAL CHECKOUT AND TEST VALIDATION PENDING.
+**Status:** SUPERSEDED BY STAGE 4051 — ENCODING-RECORD MUTATION WAS REPLACED BY A SINGLE-RECORD FORMAT-4 FIXTURE.
 
 **Progress:** The prior fix disabled Format 12 by changing the subtable format field. This revision makes eligibility explicit at the encoding-record level instead: the second record remains lexicographically ordered after platform 3 / encoding 1, but its encoding ID becomes 2, which `GlyphIndex` intentionally skips. This removes ambiguity about which subtable the Format-4 regression exercises while retaining the original independent Format-12 precedence assertion. The latest reported failure still cites line 3810, whereas the previous commit inserted three lines immediately before that assertion; this is consistent with testing a checkout that does not include commit `21f4e513`. The user should verify the local HEAD before interpreting another identical failure. No production code or new test files are changed. CI is excluded.
 
@@ -7366,11 +7366,26 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Replace multi-record fixture mutation with a minimal cmap containing exactly one supported Format-4 encoding record.
 - [x] Preserve the original Format-12 precedence, shared-offset, and unsupported-format assertions as separate cases.
 - [x] Keep the valid nonzero `idRangeOffset` and raw glyph/delta values unchanged in the isolated subtable.
-- [ ] Run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test against this commit.
-- [ ] Run `go test ./... -json -timeout=300s` and record the result.
+- [x] Run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test against this commit (covered by the user's subsequent full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` and record the user's report that all tests passed.
 
-**Status:** IN PROGRESS — FORMAT-4 FIXTURE STRUCTURALLY ISOLATED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — FORMAT-4 FIXTURE ISOLATED AND FULL SUITE PASSED.
 
-**Progress:** The reported zero glyph persisted after making the second encoding record ineligible. This revision removes all secondary cmap records from the glyph-array case instead of mutating their encoding or subtable format. It constructs a minimal cmap directory with one platform-3 / encoding-1 record pointing at the exact 34-byte Format-4 subtable under test. This makes Format-12 selection impossible in this assertion by construction. The preceding assertions continue to cover Format-12 precedence and fallback behavior independently. Production code is unchanged; tests remain grouped in `font_test.go`. Go tests cannot be run in the GitHub editing environment. CI is excluded.
+**Progress:** The reported zero glyph persisted after making the second encoding record ineligible. This revision removes all secondary cmap records from the glyph-array case instead of mutating their encoding or subtable format. It constructs a minimal cmap directory with one platform-3 / encoding-1 record pointing at the exact 34-byte Format-4 subtable under test. This makes Format-12 selection impossible in this assertion by construction. The preceding assertions continue to cover Format-12 precedence and fallback behavior independently. Production code is unchanged; tests remain grouped in `font_test.go`. The user subsequently reported `go test ./... -json -timeout=300s` passing in full. CI is excluded.
 
 **Acceptance:** The focused test returns glyph 1 for raw glyph 2 plus delta -1, the zero-entry variant returns glyph 0, and the complete local Go suite passes.
+
+
+## Stage 4052 — Correct the zero-glyph sentinel test's byte offset
+
+- [x] Recalculate the glyph-array byte position relative to the rebuilt one-record cmap table.
+- [x] Mutate the actual Format-4 glyphIdArray entry rather than a byte beyond the isolated cmap subtable.
+- [x] Keep the test in `font_test.go`; do not add a separate test file.
+- [ ] Run `go test ./... -run '^TestGlyphIndexPrefersFormat12OverFormat4$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — TEST FIXTURE OFFSET CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** After Stage 4051 rebuilt the cmap as a 12-byte cmap header/directory followed by a 34-byte Format-4 subtable, the glyphIdArray entry is at cmap-relative offset 44 (12 + 32), not 52. The old zero-sentinel mutation therefore wrote beyond the isolated subtable and did not reliably exercise the intended zero glyph-array case. This change corrects the mutation to `rangeCmapOffset+44`. The earlier user-reported full-suite pass validates the state before this latest test-only correction; validation of Stage 4052 is pending. Production code is unchanged. CI is excluded.
+
+**Acceptance:** The focused test proves that a zero glyphIdArray entry maps to glyph zero without applying idDelta, and the full Go suite passes.
