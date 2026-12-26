@@ -841,9 +841,9 @@ type openTypeContextSubstitutionLookup struct {
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
 // type-5 lookups from the active default features. It supports ContextSubst
-// format 3 and parses direct nested type-1 SingleSubst, type-4 LigatureSubst,
-// and type-5 ContextSubst references. Nested ContextSubst execution and deeper
-// graph expansion are handled separately and remain bounded by the shaper.
+// format 3 and iteratively parses the reachable nested type-1 SingleSubst,
+// type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
+// traverses nested type-5 edges with cycle and depth guards.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
