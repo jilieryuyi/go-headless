@@ -4391,17 +4391,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3868 — Cover keyword-named module specifiers and aliases
 
-- [ ] Add valid named imports whose imported names are reserved words, with ordinary local binding aliases.
-- [ ] Assert imported-name and local-binding AST fields independently.
-- [ ] Add named exports that alias local bindings to reserved-word export names.
-- [ ] Assert local and exported names independently, including source-less export specifiers.
+- [x] Add valid named imports whose imported names are reserved words, with ordinary local binding aliases.
+- [x] Assert imported-name and local-binding AST fields independently.
+- [x] Add named exports that alias local bindings to reserved-word export names.
+- [x] Assert local and exported names independently, including source-less export specifiers.
 - [ ] Run the focused module-declaration regression and full Go suite.
 
 **Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
 
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with named imports of `class` and `default` under ordinary local aliases, plus named exports that alias local bindings to `class` and `default`. Assertions verify imported/local and local/exported identifiers independently. Also extended `TestParseModuleDeclarationsRejectMissingClauses` to reject `import { class }` and `export { class }`, ensuring reserved words cannot be used as local bindings without aliases. Code commits: `bcec8a4012e340d0e596b2f4240a9b9ea627fc9c`, `200de0aaf2d6314df84e58c2397f27a4f59f9541`.
 
-**Rationale:** `parseModuleIdentifier` intentionally accepts identifier, keyword, and default tokens for imported/exported module names, while `parseModuleBindingIdentifier` restricts local bindings to identifiers. These regressions lock down that distinction without changing parser production code.
+**Rationale:** ECMAScript module specifiers use `IdentifierName` for imported/exported names, so reserved words are valid on that side of `as`; the local side must still be a valid binding identifier. The regression table covers both valid aliases and invalid unaliased reserved-word bindings.
 
 **Implementation correction (2026-12-26):** The first correction used `token.IsId`, but the reported `class` regression demonstrated that dedicated reserved-word tokens are not all in the identifier-token range. The parser now accepts a module name when either `token.IsId(self.token)` is true or `token.IsKeyword(string(name))` recognizes its spelling. This implements the IdentifierName side of import/export specifiers without relaxing `parseModuleBindingIdentifier`, which continues to restrict local bindings. Production correction commit: `0e320a2ffce049f8a8a6d5fcacb99e39aabb197d`.
 
