@@ -1105,6 +1105,78 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if _,outlineErr:=outOfBoundsFont.GlyphOutline(0);outlineErr==nil{t.Fatal("GlyphOutline accepted a loca index with an out-of-bounds later entry")}
 }
 
+
+func TestNestedCompositeGlyphTransforms(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+
+	// The simple child has points (0,0) and (20,0).
+	simple := make([]byte, 17)
+	binary.BigEndian.PutUint16(simple, 1)
+	binary.BigEndian.PutUint16(simple[10:], 1)
+	simple[14], simple[15], simple[16] = 0x31, 0x33, 20
+
+	// The first composite scales the simple glyph by 1.5 and translates it.
+	inner := make([]byte, 20)
+	binary.BigEndian.PutUint16(inner, 0xffff)
+	binary.BigEndian.PutUint16(inner[10:], 0x000b) // words, XY arguments, uniform scale
+	binary.BigEndian.PutUint16(inner[12:], 0)
+	binary.BigEndian.PutUint16(inner[14:], 10)
+	binary.BigEndian.PutUint16(inner[16:], 5)
+	binary.BigEndian.PutUint16(inner[18:], 24576) // 1.5
+
+	// The outer composite applies y' = 0.5*x + y, then translates.
+	outer := make([]byte, 26)
+	binary.BigEndian.PutUint16(outer, 0xffff)
+	binary.BigEndian.PutUint16(outer[10:], 0x0083) // words, XY arguments, 2x2 matrix
+	binary.BigEndian.PutUint16(outer[12:], 1)
+	binary.BigEndian.PutUint16(outer[14:], 3)
+	binary.BigEndian.PutUint16(outer[16:], uint16(int16(-2)))
+	binary.BigEndian.PutUint16(outer[18:], 16384) // a = 1
+	binary.BigEndian.PutUint16(outer[20:], 8192)  // c = 0.5
+	binary.BigEndian.PutUint16(outer[22:], 0)     // e = 0
+	binary.BigEndian.PutUint16(outer[24:], 16384) // d = 1
+
+	glyf := append(append(append([]byte(nil), simple...), inner...), outer...)
+	loca := make([]byte, 16)
+	binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+	binary.BigEndian.PutUint32(loca[8:], uint32(len(simple)+len(inner)))
+	binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse nested composite fixture: %v", err)
+	}
+	outline, err := font.GlyphOutline(2)
+	if err != nil {
+		t.Fatalf("decode nested composite outline: %v", err)
+	}
+	want := [2]GlyphPoint{{13, 8, true}, {43, 23, true}}
+	if len(outline.Contours) != 1 || len(outline.Contours[0]) != len(want) ||
+		outline.Contours[0][0] != want[0] || outline.Contours[0][1] != want[1] {
+		t.Fatalf("nested composite points=%+v; want %v", outline.Contours, want)
+	}
+}
+
 func TestPointMatchedCompositeGlyph(t *testing.T) {
  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],6)
