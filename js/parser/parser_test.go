@@ -4643,6 +4643,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`export default 1; export default 2;`,
 		`import { default } from "./reserved.js";`,
 		`import { class } from "./reserved-keyword.js";`,
+		`import default from "./reserved-default-binding.js";`,
+		`import class from "./reserved-class-binding.js";`,
 		`import { class as default } from "./reserved-keyword-alias.js";`,
 		`import { default as class } from "./reserved-local-alias.js";`,
 		`import * as class from "./reserved-namespace-binding.js";`,
