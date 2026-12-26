@@ -1399,3 +1399,17 @@ func TestParseModuleDeclarations(t *testing.T) {
 		test.check(t, program.Body[0])
 	}
 }
+
+
+func TestParseModuleExpressionsAndNesting(t *testing.T) {
+	_, program, err := testParse(`import("./dynamic.js"); import.meta.url;`)
+	if err != nil { t.Fatalf("dynamic import expressions: %v", err) }
+	if len(program.Body) != 2 { t.Fatalf("body length = %d, want 2", len(program.Body)) }
+	if _, ok := program.Body[0].(*ast.ExpressionStatement); !ok { t.Fatalf("dynamic import parsed as %T", program.Body[0]) }
+	if _, ok := program.Body[1].(*ast.ExpressionStatement); !ok { t.Fatalf("import.meta parsed as %T", program.Body[1]) }
+
+	_, _, err = testParse(`function nested() { import "./nested.js"; }`)
+	if err == nil { t.Fatal("nested import declaration unexpectedly parsed without an error") }
+	_, _, err = testParse(`if (true) export * from "./nested.js";`)
+	if err == nil { t.Fatal("nested export declaration unexpectedly parsed without an error") }
+}
