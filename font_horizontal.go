@@ -96,7 +96,7 @@ func (f *FontContainer) compositeMetricGlyphWithBudget(glyph uint16, active map[
 			return 0, errors.New("goheadless: invalid composite metrics: conflicting component offset flags")
 		}
 		components++
-		*budget++
+		(*budget)++
 		if *budget > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
 		if hasMaxpCompositeLimits && components > maxComponentElements {
 			return 0, errors.New("goheadless: invalid composite metrics: maxp maxComponentElements exceeded")
