@@ -4513,10 +4513,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify the selected glyph receives the SinglePos XAdvance adjustment while a non-covered glyph remains unchanged.
 - [x] Exercise the selected lookup through `SFNTShaper.applyGPOSPairAdjustments`.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused Stage 3836 regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+- [x] User reported the focused regression covered by the full-suite pass.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27.
 
-**Status:** IN PROGRESS — integration regression committed; awaiting local validation.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Mark attachment and CursivePos now have selected Coverage format-2 integration regressions. This increment adds the equivalent selected SinglePos execution path, ensuring a Coverage format-2 range drives a real positioning adjustment rather than parser-only acceptance. No production code was changed. CI results remain excluded.
 
@@ -4528,9 +4528,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify first-matching-subtable behavior for repeated matching glyph-pair occurrences.
 - [x] Exercise the selected PairPos subtables through `SFNTShaper.applyGPOSPairAdjustments`.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused Stage 3837 regression locally.
+- [x] User reported the focused regression covered by the full-suite pass.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27.
+
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
+
+**Rationale:** Stage 3836 adds selected SinglePos Coverage format-2 execution coverage. This increment extends the same integration guarantee to PairPos format 2, including the subtable-relative offset shifts caused by the larger Coverage table and the existing first-match-per-pair-occurrence semantics. No production code was changed. CI results remain excluded.
+
+
+## GPOS Stage 3838 — Selected PairPos format 1 Coverage format 2 integration
+
+- [x] Add a selected PairPos format 1 fixture whose Coverage table uses Coverage format 2.
+- [x] Verify the Coverage range maps the first glyph to PairSet index 0.
+- [x] Exercise two selected PairPos lookups and verify their ValueRecord fields accumulate.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 3838 regression locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
 
 **Status:** IN PROGRESS — integration regression committed; awaiting local validation.
 
-**Rationale:** Stage 3836 adds selected SinglePos Coverage format-2 execution coverage. This increment extends the same integration guarantee to PairPos format 2, including the subtable-relative offset shifts caused by the larger Coverage table and the existing first-match-per-pair-occurrence semantics. No production code was changed. CI results remain excluded.
+**Rationale:** Stage 3837 covers PairPos format 2 with Coverage format 2. This increment covers the complementary PairPos format 1 path, where CoverageIndex selects a PairSet. It verifies that expanding the Coverage table does not corrupt the PairSet offsets or selected lookup ordering. No production code was changed. CI results remain excluded.
