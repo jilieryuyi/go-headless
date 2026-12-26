@@ -2381,9 +2381,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert media kind, initiator, resolved URL, and discovery order in the existing `page_pipeline_test.go`.
 - [ ] Re-run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after replacing the ambiguous relative candidate with an explicit absolute URL.
 
-**Status:** IMPLEMENTED — EXTENDED MIME-CANDIDATE ASSERTION; VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit `07d5f2c6` adds a focused resource-discovery regression to the existing pipeline test file. It verifies that an explicit `audio[src]` suppresses child source candidates, invalid data/javascript/mailto/empty source URLs are skipped, only the first usable direct HTML source is selected, later alternatives are not fetched, and nested source elements are ignored. The test also asserts the resolved URL, resource kind, initiator, and document-order index. The initial first-usable-source regression was included in the user's reported passing full-suite run. The test additionally asserts that, without a media capability table, a usable HTTP(S) URL is selected even when its declared MIME type is not recognized. The reported failure exposed a fixture mismatch: `/first.webm` is root-relative, while the assertion expected a path relative to `/media/`. Commit `48b8a704` changed the fixture to `first.webm`, but a subsequent local run still reported the root path `/first.webm`. To remove any dependency on relative-reference base handling and keep this regression focused on first-candidate selection, commit `7b121bc0` now uses the explicit absolute URL `https://example.test/media/first.webm`. Re-run the focused test and full suite from the latest `main`; this updated assertion is not yet validated. No production behavior changed. CI results are excluded.
+**Progress:** Commit `07d5f2c6` adds a focused resource-discovery regression to the existing pipeline test file. It verifies that an explicit `audio[src]` suppresses child source candidates, invalid data/javascript/mailto/empty source URLs are skipped, only the first usable direct HTML source is selected, later alternatives are not fetched, and nested source elements are ignored. The test also asserts the resolved URL, resource kind, initiator, and document-order index. The initial first-usable-source regression was included in the user's reported passing full-suite run. The test additionally asserts that, without a media capability table, a usable HTTP(S) URL is selected even when its declared MIME type is not recognized. The reported failure exposed a fixture mismatch: `/first.webm` is root-relative, while the assertion expected a path relative to `/media/`. Commit `48b8a704` changed the fixture to `first.webm`, but a subsequent local run still reported the root path `/first.webm`. To remove any dependency on relative-reference base handling and keep this regression focused on first-candidate selection, commit `7b121bc0` now uses the explicit absolute URL `https://example.test/media/first.webm`. The user subsequently reported `go test ./... -json -timeout=300s` passing on the updated `main`, including this explicit-URL fixture. This validates the corrected assertion; no production behavior changed. CI results are excluded. No production behavior changed. CI results are excluded.
 
 **Rationale:** Existing implementation already contains conservative first-usable-source selection, but the plan still described source candidate selection as deferred and no focused regression documented its selection rules. Lock down the implemented behavior before expanding media support.
 
@@ -2395,9 +2395,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the poster is discovered before the selected media source and surrounding image requests retain document order.
 - [ ] Run `TestDiscoverResourcesOrdersVideoPosterBeforeSelectedMediaSource` and `go test ./... -json -timeout=300s` after these fixture additions.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit `86e533b9` adds an ordering regression that places a poster and selected fallback source between surrounding image requests. It asserts that the poster image is discovered before the video source, invalid candidates are skipped, later alternatives are not selected, and request order remains monotonic. The invalid-explicit-source and nested-source boundaries are already covered by the pre-existing `TestDiscoverResourcesSelectsSingleDirectMediaSourceCandidate`; this stage avoids duplicating those assertions. The new ordering test requires local validation. No production code changed. CI results are excluded.
+**Progress:** Commit `86e533b9` adds an ordering regression that places a poster and selected fallback source between surrounding image requests. It asserts that the poster image is discovered before the video source, invalid candidates are skipped, later alternatives are not selected, and request order remains monotonic. The invalid-explicit-source and nested-source boundaries are already covered by the pre-existing `TestDiscoverResourcesSelectsSingleDirectMediaSourceCandidate`; this stage avoids duplicating those assertions. The user subsequently reported the full Go test suite passing on the updated `main`, which includes this ordering regression. No production code changed. CI results are excluded.
 
 **Rationale:** Poster discovery and media fallback discovery are both implemented in one document walk. A combined regression protects their relative order and ensures that inserting the fallback logic does not reorder independent image requests.
 
@@ -2413,10 +2413,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the failure is exposed through the non-fatal resource-error snapshot with the original media URL and HTTP status.
 - [ ] Run the focused media regressions and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit `baf472a4` adds `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` to the existing Page integration test module. The regression locks down the distinction between document-fatal stylesheet failures and passive audio/video HTTP failures: navigation succeeds, while the failed media response and its diagnostic remain observable after commit. This stage adds test coverage only; production behavior is unchanged. The earlier media discovery fixture correction in commit `48b8a704` and poster-order regression in commit `86e533b9` also still require a fresh local run. CI results are excluded.
+**Progress:** Commit `baf472a4` adds `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` to the existing Page integration test module. The regression locks down the distinction between document-fatal stylesheet failures and passive audio/video HTTP failures: navigation succeeds, while the failed media response and its diagnostic remain observable after commit. This stage adds test coverage only; production behavior is unchanged. The user subsequently reported `go test ./... -json -timeout=300s` passing on the updated `main`, covering the media discovery and poster-order regressions as well as this status-error case. CI results are excluded.
 
 **Rationale:** Media is fetched as an opaque passive resource, but its response and error reporting must remain visible without converting an optional media failure into a failed document navigation.
 
 **Acceptance:** A passive media HTTP error does not fail navigation, is fetched once, remains represented in the committed resource snapshot, and produces one useful non-fatal resource diagnostic.
+
+
+## Stage 3741 — Preserve passive media transport failures without synthetic responses
+
+- [x] Add an end-to-end audio request whose server connection closes before an HTTP response is produced.
+- [x] Assert the failed media request is attempted exactly once and does not fail document navigation.
+- [x] Assert the committed resource snapshot contains the document response only, with no fabricated media response.
+- [x] Assert a non-fatal resource diagnostic retains the media kind and original request URL.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `f2cb1df2` adds `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`. It complements Stage 3740's HTTP-status coverage by exercising the distinct case where no response exists at all. The test uses a local HTTP server that accepts and then closes the media connection, checks that the page still commits, and distinguishes the document response from the failed media request. Production behavior is unchanged. The user reported the full Go test suite passing immediately before this stage was added, so that result does not validate this new test. CI results are excluded.
+
+**Rationale:** A passive media request can fail before response headers arrive. The resource snapshot must not invent a response, while the diagnostic channel must still explain which media request failed.
+
+**Acceptance:** A media transport failure remains non-fatal, produces one useful error containing the media URL, and does not add a synthetic response to the committed resources.
