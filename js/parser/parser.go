@@ -108,7 +108,6 @@ type _parser struct {
 	statementDepth int
 	moduleExports  map[string]struct{}
 	moduleBindings map[string]struct{}
-	moduleBindings map[string]struct{}
 
 	file *file.File
 }
@@ -216,7 +215,6 @@ func (self *_parser) parse() (*ast.Program, error) {
 	self.openScope()
 	defer self.closeScope()
 	self.moduleExports = make(map[string]struct{})
-	self.moduleBindings = make(map[string]struct{})
 	self.moduleBindings = make(map[string]struct{})
 	self.next()
 	program := self.parseProgram()
