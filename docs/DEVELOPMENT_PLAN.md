@@ -2704,10 +2704,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Replace repeated directional cluster scans and cursor arithmetic with one lookup-visible glyph index stream.
 - [x] Match input, nearest-first backtrack, and lookahead against that same stream while returning original shaped-cluster indices for nested PosLookupRecord execution.
 - [x] Preserve LookupFlag filtering at the stream-construction boundary, including IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet behavior through the shared filter predicate.
-- [ ] Run the focused contextual regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run the focused contextual regression and `go test ./... -json -timeout=300s` on the synchronized local checkout; user reports the complete suite passes.
 
-**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** FIX AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** The reported failure is in the lookup-visible contextual matcher, not the nested dispatch path. Reworked the matcher to construct a single visible-glyph stream and use its indices consistently for input, nearest-first backtrack, and lookahead. Original cluster indices are retained in the returned input positions so referenced positioning lookups still execute against the correct shaped clusters. Commit: `bf3c95535ab0a1dfef7ab5c08c06421c64652a2d`. The current editing environment cannot execute Go tests; no passing result is claimed. CI remains excluded.
 
 **Acceptance:** The supplied combined LookupFlag fixture matches input indices `[2,4]`, correctly skips filtered glyphs in both context directions, rejects an excluded starting glyph, and the full local Go suite passes.
+
+
+## Stage 3727 — Parse GPOS Device and VariationIndex table payloads
+
+- [x] Add a bounded Device-table parser for signed 2-bit, 4-bit, and 8-bit packed PPEM deltas.
+- [x] Preserve VariationIndex outer/inner indices distinctly from packed Device deltas.
+- [x] Reject truncated headers/payloads, reversed PPEM ranges, and reserved delta formats.
+- [x] Validate Anchor format 3 Device offsets relative to the Anchor table and parse the referenced payload.
+- [x] Add grouped parser and Anchor format 3 regressions in the existing `font_test.go`.
+- [ ] Run focused Device/Anchor tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** DEVICE PAYLOAD PARSING AND ANCHOR VALIDATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The previous GPOS path only bounds-checked Anchor format 3 Device offsets and discarded their contents. Added a dedicated parser that decodes signed packed deltas for formats 1–3 and retains VariationIndex identifiers without misinterpreting the special `0x8000` format as a Device delta array. Anchor format 3 now rejects offsets that overlap its own header and validates the referenced table. Regression coverage is grouped in `font_test.go`. Implementation commits: `39f21f917db742158bfb6184d0c885538248f498` and `ddff3e618b9f1033c8139fc876429213ee1d7618`.
+
+**Scope note:** This stage parses and validates payloads; applying PPEM-dependent deltas to rendered positions and resolving VariationIndex through GDEF ItemVariationStore remain separate follow-ups. The prior Stage 3726 full-suite validation was reported passing by the user. No test result is claimed yet for Stage 3727. CI remains excluded.
