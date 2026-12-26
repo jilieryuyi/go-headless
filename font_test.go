@@ -8049,6 +8049,39 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a reserved lookup flag bit")
 			}
 		})
+		t.Run(tag+" rejects lookup subtable crossing next lookup", func(t *testing.T) {
+			data := make([]byte, 38)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[14:], 2)
+			binary.BigEndian.PutUint16(data[16:], 6)
+			binary.BigEndian.PutUint16(data[18:], 16)
+			// First lookup starts at 20; offset 10 points into lookup two at 30.
+			binary.BigEndian.PutUint16(data[20:], 1)
+			binary.BigEndian.PutUint16(data[22:], 0)
+			binary.BigEndian.PutUint16(data[24:], 1)
+			binary.BigEndian.PutUint16(data[26:], 10)
+			binary.BigEndian.PutUint16(data[30:], 1)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a lookup subtable offset crossing into the next lookup")
+			}
+		})
+		t.Run(tag+" rejects duplicate lookup offsets", func(t *testing.T) {
+			data := make([]byte, 30)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[14:], 2)
+			binary.BigEndian.PutUint16(data[16:], 6)
+			binary.BigEndian.PutUint16(data[18:], 6)
+			binary.BigEndian.PutUint16(data[20:], 1)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted duplicate LookupList offsets")
+			}
+		})
 		t.Run(tag+" rejects invalid subtable offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[22:], 1)
