@@ -2008,10 +2008,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Ensure isolated selectors do not replace the previous real glyph for kerning.
 - [x] Ignore isolated selectors during whole-run font coverage checks while continuing to validate adjacent base+selector pairs.
 - [x] Add grouped leading-selector shaping and selection regressions to the existing variation-sequence test.
+- [x] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
+
+**Status:** COMPLETED.
+
+**Progress:** The shaper already consumed selectors following a base scalar, but a leading or unpaired selector was treated as an ordinary character. Since variation selectors are default-ignorable and fonts do not need standalone cmap entries for them, shaping now preserves an isolated selector as a zero-advance source cluster and selection skips it. Kerning tracks the last actual glyph cluster so an intervening ignored selector cannot receive a pair adjustment or break kerning between real glyphs. The user subsequently confirmed `go test ./... -json -timeout=300s` passes, completing this stage.
+
+**Acceptance:** Leading and unpaired BMP/supplementary selectors preserve source text without visible advance or standalone glyph requirements; adjacent UVS behavior remains unchanged; kerning remains attached to the previous actual glyph; focused and full tests pass.
+
+
+## Stage 3703 — Cover selector-only text runs and repeated standalone selectors
+
+- [x] Extend the existing grouped variation-selector test with a text run containing only BMP and supplementary selectors.
+- [x] Assert each standalone selector is preserved as its own zero-advance cluster.
+- [x] Assert whole-run font selection does not require a cmap glyph when every scalar is default-ignorable.
 - [ ] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** The shaper already consumed selectors following a base scalar, but a leading or unpaired selector was treated as an ordinary character. Since variation selectors are default-ignorable and fonts do not need standalone cmap entries for them, shaping now preserves an isolated selector as a zero-advance source cluster and selection skips it. Kerning tracks the last actual glyph cluster so an intervening ignored selector cannot receive a pair adjustment or break kerning between real glyphs.
+**Progress:** Stage 3702 covers a leading selector before a covered base character. A selector-only run is a distinct boundary: every scalar is default-ignorable, so a valid font should be selectable without any glyph coverage, while shaping must still preserve exact source text. The grouped test now covers both BMP FE0F and supplementary U+E0100 in the same selector-only run, expecting two zero-advance clusters and successful whole-run font selection.
 
-**Acceptance:** Leading and unpaired BMP/supplementary selectors preserve source text without visible advance or standalone glyph requirements; adjacent UVS behavior remains unchanged; kerning remains attached to the previous actual glyph; focused and full tests pass.
+**Acceptance:** Selector-only runs preserve each selector and source order with zero advance; font selection accepts the run without standalone selector glyphs; ordinary text and base+selector behavior remain unchanged; focused and full tests pass.

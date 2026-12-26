@@ -7966,6 +7966,13 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	if selected,selectErr:=SelectSFNTFont("\ufe0fB",[]*FontContainer{font}); selectErr!=nil || selected!=font {
 		t.Errorf("SelectSFNTFont(leading standalone selector) = %p, err=%v; want B font",selected,selectErr)
 	}
+	selectorOnly,selectorOnlyErr:=(SFNTShaper{Font:font}).ShapeText("\ufe0f\U000E0100",TextStyle{FontSize:"20px"})
+	if selectorOnlyErr!=nil || len(selectorOnly.Clusters)!=2 || selectorOnly.Clusters[0].Advance!=0 || selectorOnly.Clusters[1].Advance!=0 || selectorOnly.Clusters[0].Text+selectorOnly.Clusters[1].Text!="\ufe0f\U000E0100" {
+		t.Errorf("selector-only text shape=%+v, err=%v; want two zero-advance source clusters",selectorOnly,selectorOnlyErr)
+	}
+	if selected,selectErr:=SelectSFNTFont("\ufe0f\U000E0100",[]*FontContainer{font}); selectErr!=nil || selected!=font {
+		t.Errorf("SelectSFNTFont(selector-only text) = %p, err=%v; want first valid font",selected,selectErr)
+	}
 	supplementary,err:=(SFNTShaper{Font:font}).ShapeText("A\U000E0100",TextStyle{FontSize:"20px"})
 	if err!=nil || len(supplementary.Clusters)!=1 || supplementary.Clusters[0].Text!="A\U000E0100" || supplementary.Clusters[0].Advance!=14 {
 		t.Errorf("supplementary variation sequence shape=%+v, err=%v; want one 14px alternate cluster",supplementary,err)
