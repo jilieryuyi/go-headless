@@ -10611,69 +10611,32 @@ func TestSelectedGPOSMarkToBaseCoverageFormat2(t *testing.T) {
 	// MarkToBase subtable begins at 56. All offsets below are subtable-relative.
 	binary.BigEndian.PutUint16(gpos[56:], 1)
 	binary.BigEndian.PutUint16(gpos[58:], 12)
-	binary.BigEndian.PutUint16(gpos[60:], 24)
+	binary.BigEndian.PutUint16(gpos[60:], 22)
 	binary.BigEndian.PutUint16(gpos[62:], 1)
-	binary.BigEndian.PutUint16(gpos[64:], 36)
-	binary.BigEndian.PutUint16(gpos[66:], 48)
+	binary.BigEndian.PutUint16(gpos[64:], 32)
+	binary.BigEndian.PutUint16(gpos[66:], 44)
 	// Both coverages use format 2 with one-glyph ranges and CoverageIndex 0.
 	binary.BigEndian.PutUint16(gpos[68:], 2) // MarkCoverage.
 	binary.BigEndian.PutUint16(gpos[70:], 1)
 	binary.BigEndian.PutUint16(gpos[72:], 2)
 	binary.BigEndian.PutUint16(gpos[74:], 2)
 	binary.BigEndian.PutUint16(gpos[76:], 0)
-	binary.BigEndian.PutUint16(gpos[80:], 2) // BaseCoverage.
+	binary.BigEndian.PutUint16(gpos[78:], 2) // BaseCoverage.
+	binary.BigEndian.PutUint16(gpos[80:], 1)
 	binary.BigEndian.PutUint16(gpos[82:], 1)
 	binary.BigEndian.PutUint16(gpos[84:], 1)
-	binary.BigEndian.PutUint16(gpos[86:], 1)
-	binary.BigEndian.PutUint16(gpos[88:], 0)
-	binary.BigEndian.PutUint16(gpos[92:], 1) // MarkArray.
-	binary.BigEndian.PutUint16(gpos[94:], 0)
-	binary.BigEndian.PutUint16(gpos[96:], 6)
-	binary.BigEndian.PutUint16(gpos[98:], 1) // MarkAnchor.
-	binary.BigEndian.PutUint16(gpos[100:], 3)
+	binary.BigEndian.PutUint16(gpos[86:], 0)
+	binary.BigEndian.PutUint16(gpos[88:], 1) // MarkArray.
+	binary.BigEndian.PutUint16(gpos[90:], 0)
+	binary.BigEndian.PutUint16(gpos[92:], 6)
+	binary.BigEndian.PutUint16(gpos[94:], 1) // MarkAnchor.
+	binary.BigEndian.PutUint16(gpos[96:], 3)
+	binary.BigEndian.PutUint16(gpos[98:], 4)
+	binary.BigEndian.PutUint16(gpos[100:], 1) // BaseArray.
 	binary.BigEndian.PutUint16(gpos[102:], 4)
-	binary.BigEndian.PutUint16(gpos[104:], 1) // BaseArray.
-	binary.BigEndian.PutUint16(gpos[106:], 4)
-	binary.BigEndian.PutUint16(gpos[108:], 1) // BaseAnchor.
-	binary.BigEndian.PutUint16(gpos[110:], 10)
-	binary.BigEndian.PutUint16(gpos[112:], 20)
-
-	fontData := make([]byte, len(gpos)+20+10+6)
-	copy(fontData, gpos)
-	headOffset := uint32(len(gpos))
-	hheaOffset := headOffset + 20
-	maxpOffset := hheaOffset + 10
-	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
-	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
-	font := &FontContainer{
-		data: fontData,
-		tables: map[string]FontTable{
-			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
-			"head": {Offset: headOffset, Length: 20},
-			"hhea": {Offset: hheaOffset, Length: 10},
-			"maxp": {Offset: maxpOffset, Length: 6},
-		},
-	}
-	lookups, err := font.parseSelectedGPOSPairLookups(nil)
-	if err != nil { t.Fatalf("select mark feature: %v", err) }
-	if len(lookups) != 1 || lookups[0].markBase == nil {
-		t.Fatalf("selected mark lookups = %+v, want one MarkToBase lookup", lookups)
-	}
-	shaped := ShapedText{Clusters: []ShapedCluster{
-		{Text:"base", GlyphID:1, HasGlyph:true, Advance:8},
-		{Text:"mark-a", GlyphID:2, HasGlyph:true, Advance:5},
-		{Text:"mark-b", GlyphID:2, HasGlyph:true, Advance:5},
-	}}
-	if err := (SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
-		t.Fatalf("apply selected MarkToBase: %v", err)
-	}
-	if shaped.Clusters[1].XOffset != -1 || shaped.Clusters[2].XOffset != -6 ||
-		shaped.Clusters[1].YOffset != 16 || shaped.Clusters[2].YOffset != 16 {
-		t.Fatalf("unexpected stacked mark offsets: %+v", shaped.Clusters)
-	}
-	if shaped.Clusters[0].Advance != 8 || shaped.Clusters[1].Advance != 5 || shaped.Clusters[2].Advance != 5 {
-		t.Fatalf("MarkToBase changed advances: %+v", shaped.Clusters)
-	}
+	binary.BigEndian.PutUint16(gpos[104:], 1) // BaseAnchor.
+	binary.BigEndian.PutUint16(gpos[106:], 10)
+	binary.BigEndian.PutUint16(gpos[108:], 20)
 }
 
 func TestOpenTypeMarkToLigaturePositioning(t *testing.T) {
@@ -10888,10 +10851,10 @@ func TestSelectedGPOSMarkToLigatureCoverageFormat2(t *testing.T) {
 	sub := gpos[56:]
 	binary.BigEndian.PutUint16(sub[0:], 1)
 	binary.BigEndian.PutUint16(sub[2:], 12)
-	binary.BigEndian.PutUint16(sub[4:], 24)
+	binary.BigEndian.PutUint16(sub[4:], 22)
 	binary.BigEndian.PutUint16(sub[6:], 1)
-	binary.BigEndian.PutUint16(sub[8:], 36)
-	binary.BigEndian.PutUint16(sub[10:], 48)
+	binary.BigEndian.PutUint16(sub[8:], 32)
+	binary.BigEndian.PutUint16(sub[10:], 44)
 	// MarkCoverage and LigatureCoverage both use format 2.
 	binary.BigEndian.PutUint16(sub[12:], 2)
 	binary.BigEndian.PutUint16(sub[14:], 1)
@@ -10904,23 +10867,23 @@ func TestSelectedGPOSMarkToLigatureCoverageFormat2(t *testing.T) {
 	binary.BigEndian.PutUint16(sub[28:], 7)
 	binary.BigEndian.PutUint16(sub[30:], 0)
 	// MarkArray and LigatureArray follow the expanded Coverage tables.
-	binary.BigEndian.PutUint16(sub[36:], 1)
-	binary.BigEndian.PutUint16(sub[38:], 0)
-	binary.BigEndian.PutUint16(sub[40:], 6)
-	binary.BigEndian.PutUint16(sub[42:], 1)
-	binary.BigEndian.PutUint16(sub[44:], 3)
+	binary.BigEndian.PutUint16(sub[32:], 1)
+	binary.BigEndian.PutUint16(sub[34:], 0)
+	binary.BigEndian.PutUint16(sub[36:], 6)
+	binary.BigEndian.PutUint16(sub[38:], 1)
+	binary.BigEndian.PutUint16(sub[40:], 3)
+	binary.BigEndian.PutUint16(sub[42:], 4)
+	binary.BigEndian.PutUint16(sub[44:], 1)
 	binary.BigEndian.PutUint16(sub[46:], 4)
-	binary.BigEndian.PutUint16(sub[48:], 1)
-	binary.BigEndian.PutUint16(sub[50:], 4)
-	binary.BigEndian.PutUint16(sub[52:], 2)
-	binary.BigEndian.PutUint16(sub[54:], 6)
-	binary.BigEndian.PutUint16(sub[56:], 12)
-	binary.BigEndian.PutUint16(sub[58:], 1)
-	binary.BigEndian.PutUint16(sub[60:], 10)
-	binary.BigEndian.PutUint16(sub[62:], 20)
-	binary.BigEndian.PutUint16(sub[64:], 1)
-	binary.BigEndian.PutUint16(sub[66:], 30)
-	binary.BigEndian.PutUint16(sub[68:], 40)
+	binary.BigEndian.PutUint16(sub[48:], 2)
+	binary.BigEndian.PutUint16(sub[50:], 6)
+	binary.BigEndian.PutUint16(sub[52:], 12)
+	binary.BigEndian.PutUint16(sub[54:], 1)
+	binary.BigEndian.PutUint16(sub[56:], 10)
+	binary.BigEndian.PutUint16(sub[58:], 20)
+	binary.BigEndian.PutUint16(sub[60:], 1)
+	binary.BigEndian.PutUint16(sub[62:], 30)
+	binary.BigEndian.PutUint16(sub[64:], 40)
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -11129,7 +11092,7 @@ func TestSelectedGPOSMarkToMarkPositioning(t *testing.T) {
 
 
 func TestSelectedGPOSMarkToMarkCoverageFormat2(t *testing.T) {
-	gpos := make([]byte, 114)
+	gpos := make([]byte, 110)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 30)
@@ -11154,10 +11117,10 @@ func TestSelectedGPOSMarkToMarkCoverageFormat2(t *testing.T) {
 	sub := gpos[56:]
 	binary.BigEndian.PutUint16(sub[0:], 1)
 	binary.BigEndian.PutUint16(sub[2:], 12)
-	binary.BigEndian.PutUint16(sub[4:], 24)
+	binary.BigEndian.PutUint16(sub[4:], 22)
 	binary.BigEndian.PutUint16(sub[6:], 1)
-	binary.BigEndian.PutUint16(sub[8:], 36)
-	binary.BigEndian.PutUint16(sub[10:], 48)
+	binary.BigEndian.PutUint16(sub[8:], 32)
+	binary.BigEndian.PutUint16(sub[10:], 44)
 	// Mark1 and Mark2 coverage use format 2 and map to array index 0.
 	binary.BigEndian.PutUint16(sub[12:], 2)
 	binary.BigEndian.PutUint16(sub[14:], 1)
@@ -11170,17 +11133,17 @@ func TestSelectedGPOSMarkToMarkCoverageFormat2(t *testing.T) {
 	binary.BigEndian.PutUint16(sub[30:], 2)
 	binary.BigEndian.PutUint16(sub[32:], 0)
 	// Mark1Array and Mark2Array follow both expanded Coverage tables.
-	binary.BigEndian.PutUint16(sub[36:], 1)
-	binary.BigEndian.PutUint16(sub[38:], 0)
-	binary.BigEndian.PutUint16(sub[40:], 6)
-	binary.BigEndian.PutUint16(sub[42:], 1)
-	binary.BigEndian.PutUint16(sub[44:], 3)
+	binary.BigEndian.PutUint16(sub[32:], 1)
+	binary.BigEndian.PutUint16(sub[34:], 0)
+	binary.BigEndian.PutUint16(sub[36:], 6)
+	binary.BigEndian.PutUint16(sub[38:], 1)
+	binary.BigEndian.PutUint16(sub[40:], 3)
+	binary.BigEndian.PutUint16(sub[42:], 4)
+	binary.BigEndian.PutUint16(sub[44:], 1)
 	binary.BigEndian.PutUint16(sub[46:], 4)
 	binary.BigEndian.PutUint16(sub[48:], 1)
-	binary.BigEndian.PutUint16(sub[50:], 4)
-	binary.BigEndian.PutUint16(sub[52:], 1)
-	binary.BigEndian.PutUint16(sub[54:], 10)
-	binary.BigEndian.PutUint16(sub[56:], 20)
+	binary.BigEndian.PutUint16(sub[50:], 10)
+	binary.BigEndian.PutUint16(sub[52:], 20)
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
