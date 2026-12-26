@@ -4223,13 +4223,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Restrict each nested attachment lookup invocation to its PosLookupRecord target so unrelated marks or cursive pairs in the run are not modified.
 - [x] Preserve anchor/device adjustment evaluation and LookupFlag traversal in nested attachment execution.
 - [x] Add a table-driven regression for all four attachment lookup types in the existing `font_test.go`.
-- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after the attachment lookup implementation and regression.
+- [x] Correct the MarkToLigature regression's expected X offset using the selected component anchor and preceding advance.
+- [ ] Re-run the focused attachment lookup regression locally.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally and fix any failures.
 
-**Status:** COMPLETE — contextual attachment lookup execution accepted based on the user's reported full-suite pass.
+**Status:** IN_PROGRESS — the user's subsequent full-suite run exposed an incorrect MarkToLigature test expectation (not an implementation mismatch); the expected value is corrected and awaits rerun.
 
 **Rationale:** Contextual PosLookupRecords can reference any supported GPOS LookupList entry. The executor previously handled SinglePos, PairPos, and nested contextual lookups but returned an explicit unsupported error for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. The new path reuses the existing attachment implementations with per-invocation match maps that limit changes to the record's target glyph (or target cursive pair), while retaining neighboring glyphs needed for anchor lookup. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/gpos.
 
-**Validation boundary:** The user reported a full-suite pass on 2026-12-27 after Stage 3820 had been committed. CI remains excluded.
+**Validation boundary:** The earlier full-suite pass was superseded by the user's later report of one failing attachment regression. The fixture expected X=-1, but the selected final component anchor (7) minus mark anchor (1) minus preceding ligature advance (5) yields X=1. The regression expectation is corrected in commit `ce0b784`; implementation remains unchanged pending rerun. CI remains excluded.
 
 
 ## GPOS Stage 3821 — Preserve repeated contextual PosLookupRecord invocations
