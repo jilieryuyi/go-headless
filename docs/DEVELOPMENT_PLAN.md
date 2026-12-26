@@ -7631,12 +7631,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify actual mappings on both sides and glyph-zero fallback after the final group.
 - [x] Verify U+D800 and U+DFFF are rejected as invalid Unicode scalar inputs.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Re-run the corrected boundary regression; previous full-suite run failed on the original incorrect assertion.
-- [ ] Run `go test ./... -json -timeout=300s` after correcting the assertion.
+- [x] Re-run the corrected boundary regression; previous full-suite run failed on the original incorrect assertion.
+- [x] Run `go test ./... -json -timeout=300s` after correcting the assertion.
 
-**Status:** IN PROGRESS — CORRECTED ASSERTIONS COMMITTED; REVALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The first version of the test incorrectly expected surrogate code points to succeed with glyph zero; `GlyphIndex` correctly rejects them as invalid Unicode scalars. The test now asserts errors for U+D800 and U+DFFF while retaining valid boundary mappings at U+D7FF and U+E000. Correction commit: `e6f97672`. The earlier full-suite report did not include this corrected expectation; validation is pending. CI is excluded.
+**Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The first version of the test incorrectly expected surrogate code points to succeed with glyph zero; `GlyphIndex` correctly rejects them as invalid Unicode scalars. The test now asserts errors for U+D800 and U+DFFF while retaining valid boundary mappings at U+D7FF and U+E000. Correction commit: `e6f97672`. The user subsequently reported that the full suite passes with the corrected expectation. The earlier failure was caused by running the stale local test version; after synchronizing with main, the full suite passed. CI is excluded.
 
 **Acceptance:** Valid groups ending at U+D7FF and starting at U+E000 are accepted and map correctly; surrogate scalar inputs remain invalid, and unrelated unmapped scalars return glyph zero.
 
@@ -7647,12 +7647,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify the empty Unicode mapping parses successfully.
 - [x] Verify representative BMP, supplementary-plane, and maximum Unicode scalar lookups return glyph zero.
 - [x] Keep the regression alongside the existing cmap tests in `font_test.go`.
-- [ ] Run `go test ./... -run '^TestFontCmap12AcceptsEmptyGroupArray$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+- [x] Run `go test ./... -run '^TestFontCmap12AcceptsEmptyGroupArray$' -count=1 -v`.
+- [x] Run `go test ./... -json -timeout=300s` after the new regression is committed.
 
-**Status:** IN PROGRESS — EMPTY FORMAT-12 GROUP-ARRAY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Format 12 represents mappings as a sorted group array. An empty array should be a valid empty mapping rather than a malformed table; the lookup contract then returns glyph zero for every valid scalar. This regression checks the zero-group structural boundary and representative scalar ranges. Test commit: `89e8705b`. The user-reported full-suite pass applies to Stage 4068 and predates this new test. CI is excluded.
+**Progress:** Format 12 represents mappings as a sorted group array. An empty array should be a valid empty mapping rather than a malformed table; the lookup contract then returns glyph zero for every valid scalar. This regression checks the zero-group structural boundary and representative scalar ranges. Test commit: `89e8705b`. The user subsequently reported a full-suite pass after this regression was committed. CI is excluded.
 
 **Acceptance:** A format-12 subtable with zero groups and exact header length is accepted, and valid Unicode scalar lookups consistently return the missing-glyph ID.
 
@@ -7662,11 +7662,27 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a one-scalar format-12 group mapping U+0000 to a valid nonzero glyph.
 - [x] Verify U+0000 is mapped and the immediately following unmapped scalar returns glyph zero.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Run `go test ./... -run '^TestFontCmap12MapsNullScalar$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+- [x] Run `go test ./... -run '^TestFontCmap12MapsNullScalar$' -count=1 -v`.
+- [x] Run `go test ./... -json -timeout=300s` after the new regression is committed.
 
-**Status:** IN PROGRESS — LOWEST-SCALAR FORMAT-12 REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** The cmap format-12 tests already cover the maximum Unicode scalar and surrogate-adjacent ranges, but did not pin the lower inclusive boundary. This regression confirms that U+0000 is a valid scalar and can be mapped explicitly, while the next scalar remains unmapped. Test commit: `282e8cd5`. CI is excluded.
+**Progress:** The cmap format-12 tests already cover the maximum Unicode scalar and surrogate-adjacent ranges, but did not pin the lower inclusive boundary. This regression confirms that U+0000 is a valid scalar and can be mapped explicitly, while the next scalar remains unmapped. Test commit: `282e8cd5`. The user subsequently reported a full-suite pass after this regression was committed. CI is excluded.
 
 **Acceptance:** A format-12 group beginning and ending at U+0000 is accepted and maps to the declared glyph; adjacent unmapped scalars return glyph zero.
+
+
+## Stage 4071 — Preserve explicit glyph-zero mappings in cmap format 12
+
+- [x] Add a format-12 group whose first code point maps explicitly to glyph zero.
+- [x] Verify subsequent code points advance linearly to glyph IDs one and two.
+- [x] Verify the scalar immediately after the group falls back to glyph zero.
+- [x] Keep the regression in the existing `font_test.go` cmap test section.
+- [ ] Run `go test ./... -run '^TestFontCmap12PreservesExplicitGlyphZero$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+
+**Status:** IN PROGRESS — FORMAT-12 EXPLICIT GLYPH-ZERO REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Format 12 stores a starting glyph ID for each sequential character group. The new fixture pins the valid case where that starting ID is zero: the first character maps to the missing glyph, while following characters still advance to nonzero glyph IDs. This distinguishes an explicit glyph-zero mapping from an absent character mapping without changing parser behavior. Test commit: `bc0bf3c0`. CI is excluded.
+
+**Acceptance:** Format-12 groups preserve a starting glyph ID of zero, apply linear glyph progression correctly, and retain glyph-zero fallback outside the group.
