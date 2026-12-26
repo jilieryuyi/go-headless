@@ -9746,11 +9746,11 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		{
 			name: "truncated sequence glyph array",
 			mutate: func(data []byte) {
-				// The bounded MultipleSubst payload ends at byte 128. Put the
-				// Sequence count in its final two bytes so its glyph array is
-				// genuinely truncated without touching relocated Lookup 2.
-				put16(data, 102, 30) // Sequence table starts at byte 126.
-				put16(data, 126, 2)  // Two glyphs declared; no glyph IDs remain.
+				// The bounded MultipleSubst payload ends at byte 128. Place
+				// the Sequence count at byte 124 and declare three glyphs:
+				// only one glyph ID fits before the payload boundary.
+				put16(data, 102, 28) // Sequence table starts at byte 124.
+				put16(data, 124, 3)  // Three glyphs declared; only one fits.
 			},
 			wantError: "invalid or truncated GSUB multiple substitution Sequence 0",
 		},
