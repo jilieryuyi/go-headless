@@ -1303,6 +1303,64 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    t.Fatalf("component %d attached through accumulated parent point: got %+v; want %v",i,accumulatedOutline.Contours[i],want)
   }
  }
+
+ // Point indices are flattened across contour boundaries. Attach a second
+ // two-contour component using point 2 (the first point of contour 2) on
+ // both sides, and ensure the four source contours remain distinct.
+ multi:=make([]byte,22)
+ binary.BigEndian.PutUint16(multi,2)
+ binary.BigEndian.PutUint16(multi[10:],1)
+ binary.BigEndian.PutUint16(multi[12:],3)
+ multi[16],multi[17],multi[18],multi[19]=0x31,0x33,0x31,0x33
+ multi[20],multi[21]=20,20
+ multiComposite:=make([]byte,26)
+ binary.BigEndian.PutUint16(multiComposite,0xffff)
+ binary.BigEndian.PutUint16(multiComposite[10:],0x23)
+ binary.BigEndian.PutUint16(multiComposite[12:],0)
+ binary.BigEndian.PutUint16(multiComposite[14:],10)
+ binary.BigEndian.PutUint16(multiComposite[18:],0x01)
+ binary.BigEndian.PutUint16(multiComposite[20:],0)
+ binary.BigEndian.PutUint16(multiComposite[22:],2)
+ binary.BigEndian.PutUint16(multiComposite[24:],2)
+ multiGlyphs:=append(append([]byte(nil),multi...),multiComposite...)
+ multiHead:=append([]byte(nil),head...)
+ multiMaxp:=make([]byte,6)
+ binary.BigEndian.PutUint16(multiMaxp[4:],2)
+ multiLoca:=make([]byte,12)
+ binary.BigEndian.PutUint32(multiLoca[4:],uint32(len(multi)))
+ binary.BigEndian.PutUint32(multiLoca[8:],uint32(len(multiGlyphs)))
+ multiTables:=[]struct{tag string;data []byte}{
+  {"head",multiHead},{"hhea",hhea},{"maxp",multiMaxp},{"loca",multiLoca},{"glyf",multiGlyphs},
+ }
+ multiHeaderLength:=12+16*len(multiTables)
+ multiTotalLength:=multiHeaderLength
+ for _,table:=range multiTables{multiTotalLength+=len(table.data)}
+ multiData:=make([]byte,multiTotalLength)
+ copy(multiData,"OTTO")
+ binary.BigEndian.PutUint16(multiData[4:],uint16(len(multiTables)))
+ multiOffset:=multiHeaderLength
+ for i,table:=range multiTables{
+  entry:=multiData[12+16*i:12+16*(i+1)]
+  copy(entry,table.tag)
+  binary.BigEndian.PutUint32(entry[8:],uint32(multiOffset))
+  binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  copy(multiData[multiOffset:],table.data)
+  multiOffset+=len(table.data)
+ }
+ multiFont,multiErr:=ParseFontContainer(multiData)
+ if multiErr!=nil{t.Fatalf("parse multi-contour point-attachment fixture: %v",multiErr)}
+ multiOutline,multiErr:=multiFont.GlyphOutline(1)
+ if multiErr!=nil{t.Fatalf("decode multi-contour point-attachment fixture: %v",multiErr)}
+ if len(multiOutline.Contours)!=4{
+  t.Fatalf("multi-contour attachment returned %d contours; want 4: %+v",len(multiOutline.Contours),multiOutline.Contours)
+ }
+ if multiOutline.Contours[0][0]!=(GlyphPoint{10,0,true})||
+  multiOutline.Contours[1][0]!=(GlyphPoint{30,0,true})||
+  multiOutline.Contours[2][0]!=(GlyphPoint{10,0,true})||
+  multiOutline.Contours[3][0]!=(GlyphPoint{30,0,true}){
+  t.Fatalf("multi-contour point-index attachment=%+v; want both contours translated intact",multiOutline.Contours)
+ }
+
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
 
  // Malformed component flags must be rejected before they can alter the
