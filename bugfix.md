@@ -6441,3 +6441,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Limitation:** The guard primitive is not yet connected to ContextSubst parsing/execution; nested type-5 lookup support remains pending in Stage 3876.
 - **Validation:** User reports `go test ./... -json -timeout=300s` passing after the guard regression was added.
 - **Status:** GUARD PRIMITIVE COMPLETED — USER-REPORTED FULL-SUITE PASS; ContextSubst integration remains tracked by Bugfix 2158.
+
+
+## Bugfix 2160 — Nested ContextSubst lookup references were rejected
+
+- **Symptom:** A ContextSubst Format 3 action referencing a type-5 ContextSubst lookup was rejected as an unsupported nested lookup type.
+- **Fix:** Added a lookup-indexed `NestedContexts` edge map to the parsed context lookup and parse direct nested ContextSubst Format 3 subtables into it. The parser deliberately does not recursively expand the graph, so cyclic references remain representable without parser recursion.
+- **Filtering:** The referenced lookup's LookupFlag and MarkFilteringSet continue to be retained in the existing per-index metadata maps.
+- **Limitation:** This increment parses direct nested ContextSubst edges only; execution-time traversal, deeper edge population, and cycle/depth enforcement at the actual substitution call site remain pending.
+- **Validation:** No test execution is claimed for this code increment. The preceding recursion-guard primitive was validated by the user's reported full-suite pass.
+- **Status:** IN PROGRESS — PARSER EDGE REPRESENTATION ADDED; EXECUTION PENDING.
