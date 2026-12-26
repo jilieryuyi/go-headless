@@ -13841,63 +13841,63 @@ func TestOpenTypePositioningFeatureTableBoundsAndReservedParams(t *testing.T) {
 
 
 func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
-	// GPOS 1.1: the default LangSys selects feature 0 (kern), whose base
-	// Feature references lookup 0. An unconditional FeatureVariation replaces
-	// that Feature with one referencing a real SinglePos lookup 1.
-	gpos := make([]byte, 132)
+	// GPOS 1.1: default LangSys selects feature 0 (kern). FeatureVariations
+	// replaces its base Feature (lookup 0) with one selecting SinglePos lookup 1.
+	gpos := make([]byte, 130)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
 	binary.BigEndian.PutUint16(gpos[2:], 1)
-	binary.BigEndian.PutUint16(gpos[4:], 14) // ScriptList
-	binary.BigEndian.PutUint16(gpos[6:], 36) // FeatureList
-	binary.BigEndian.PutUint16(gpos[8:], 54) // LookupList
-	binary.BigEndian.PutUint32(gpos[10:], 90) // FeatureVariations
+	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
+	binary.BigEndian.PutUint16(gpos[6:], 42)  // FeatureList
+	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
+	binary.BigEndian.PutUint32(gpos[10:], 96) // FeatureVariations
 
-	// ScriptList: DFLT default LangSys at offset 8 from ScriptList.
+	// ScriptList at 14; Script table at 22; LangSys at 30.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
 	copy(gpos[16:20], "DFLT")
 	binary.BigEndian.PutUint16(gpos[20:], 8)
-	binary.BigEndian.PutUint16(gpos[22:], 4) // Script default LangSys
-	binary.BigEndian.PutUint16(gpos[26:], 0) // lookupOrder must be zero
-	binary.BigEndian.PutUint16(gpos[28:], 0xffff)
-	binary.BigEndian.PutUint16(gpos[30:], 1)
-	binary.BigEndian.PutUint16(gpos[32:], 0) // FeatureIndex 0
+	binary.BigEndian.PutUint16(gpos[22:], 8) // default LangSys offset
+	binary.BigEndian.PutUint16(gpos[24:], 0) // language record count
+	binary.BigEndian.PutUint16(gpos[30:], 0) // reserved lookupOrder
+	binary.BigEndian.PutUint16(gpos[32:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[34:], 1)
+	binary.BigEndian.PutUint16(gpos[36:], 0) // FeatureIndex 0
 
-	// FeatureList: kern -> base lookup 0.
-	binary.BigEndian.PutUint16(gpos[36:], 1)
-	copy(gpos[38:42], "kern")
-	binary.BigEndian.PutUint16(gpos[42:], 8)
-	binary.BigEndian.PutUint16(gpos[44:], 0) // FeatureParams
-	binary.BigEndian.PutUint16(gpos[46:], 1)
-	binary.BigEndian.PutUint16(gpos[48:], 0) // Base lookup 0
+	// FeatureList at 42; kern Feature at 50 references base lookup 0.
+	binary.BigEndian.PutUint16(gpos[42:], 1)
+	copy(gpos[44:48], "kern")
+	binary.BigEndian.PutUint16(gpos[48:], 8)
+	binary.BigEndian.PutUint16(gpos[50:], 0) // FeatureParams
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 0) // Base lookup 0
 
-	// LookupList: lookup 0 is intentionally unsupported; lookup 1 is SinglePos.
-	binary.BigEndian.PutUint16(gpos[54:], 2)
-	binary.BigEndian.PutUint16(gpos[56:], 6)
-	binary.BigEndian.PutUint16(gpos[58:], 12)
-	binary.BigEndian.PutUint16(gpos[60:], 0x7fff)
-	binary.BigEndian.PutUint16(gpos[66:], 1) // SinglePos lookup type
-	binary.BigEndian.PutUint16(gpos[70:], 1) // One subtable
-	binary.BigEndian.PutUint16(gpos[72:], 8)
-	binary.BigEndian.PutUint16(gpos[74:], 1) // SinglePos format 1
-	binary.BigEndian.PutUint16(gpos[76:], 8) // Coverage offset
-	binary.BigEndian.PutUint16(gpos[78:], 4) // ValueFormat: XAdvance
-	binary.BigEndian.PutUint16(gpos[80:], 25)
-	binary.BigEndian.PutUint16(gpos[82:], 1) // Coverage format 1
-	binary.BigEndian.PutUint16(gpos[84:], 1)
-	binary.BigEndian.PutUint16(gpos[86:], 1) // Glyph 1
+	// LookupList at 60. Lookup 0 is unsupported; lookup 1 is SinglePos.
+	binary.BigEndian.PutUint16(gpos[60:], 2)
+	binary.BigEndian.PutUint16(gpos[62:], 6)
+	binary.BigEndian.PutUint16(gpos[64:], 12)
+	binary.BigEndian.PutUint16(gpos[66:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[72:], 1)
+	binary.BigEndian.PutUint16(gpos[76:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 8)
+	binary.BigEndian.PutUint16(gpos[80:], 1) // SinglePos format 1
+	binary.BigEndian.PutUint16(gpos[82:], 8) // Coverage offset
+	binary.BigEndian.PutUint16(gpos[84:], 4) // XAdvance
+	binary.BigEndian.PutUint16(gpos[86:], 25)
+	binary.BigEndian.PutUint16(gpos[88:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(gpos[90:], 1)
+	binary.BigEndian.PutUint16(gpos[92:], 1) // Glyph 1
 
-	// FeatureVariations with one unconditional record replacing Feature 0.
-	binary.BigEndian.PutUint16(gpos[90:], 1) // FeatureVariations 1.0
-	binary.BigEndian.PutUint32(gpos[94:], 1)
-	binary.BigEndian.PutUint32(gpos[98:], 0)  // ConditionSet offset
-	binary.BigEndian.PutUint32(gpos[102:], 16) // FeatureTableSubstitution offset
-	binary.BigEndian.PutUint16(gpos[114:], 1) // FeatureTableSubstitution 1.0
-	binary.BigEndian.PutUint16(gpos[118:], 1)
-	binary.BigEndian.PutUint16(gpos[120:], 0) // Replace feature 0
-	binary.BigEndian.PutUint32(gpos[122:], 12)
-	binary.BigEndian.PutUint16(gpos[126:], 0) // Alternate FeatureParams
-	binary.BigEndian.PutUint16(gpos[128:], 1)
-	binary.BigEndian.PutUint16(gpos[130:], 1) // Replacement lookup 1
+	// FeatureVariations at 96. Substitution offset 16 => byte 112.
+	binary.BigEndian.PutUint16(gpos[96:], 1)
+	binary.BigEndian.PutUint32(gpos[100:], 1)
+	binary.BigEndian.PutUint32(gpos[104:], 0)  // unconditional ConditionSet
+	binary.BigEndian.PutUint32(gpos[108:], 16) // FeatureTableSubstitution
+	binary.BigEndian.PutUint16(gpos[112:], 1)  // substitution version 1.0
+	binary.BigEndian.PutUint16(gpos[116:], 1)
+	binary.BigEndian.PutUint16(gpos[118:], 0) // replace feature 0
+	binary.BigEndian.PutUint32(gpos[120:], 12)
+	binary.BigEndian.PutUint16(gpos[124:], 0) // alternate FeatureParams
+	binary.BigEndian.PutUint16(gpos[126:], 1)
+	binary.BigEndian.PutUint16(gpos[128:], 1) // replacement lookup 1
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -13915,7 +13915,6 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 			"maxp": {Offset: maxpOffset, Length: 6},
 		},
 	}
-
 	lookups, err := font.parseSelectedGPOSPairLookups(nil)
 	if err != nil {
 		t.Fatalf("parse GPOS with FeatureVariations: %v", err)
