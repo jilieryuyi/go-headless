@@ -2310,3 +2310,103 @@ func TestNestedPointMatchedCompositeGlyph(t *testing.T) {
 		}
 	}
 }
+
+ 
+// TestNestedCompositePointIndicesAcrossContours verifies that point matching
+// counts points across contour boundaries in both an already-expanded parent
+// and a nested composite child.
+func TestNestedCompositePointIndicesAcrossContours(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+
+	// Two contours: (0,0)-(10,0), then (100,0)-(110,0).
+	// Point index 2 is therefore the first point of the second contour.
+	simple := make([]byte, 23)
+	binary.BigEndian.PutUint16(simple, 2)
+	binary.BigEndian.PutUint16(simple[10:], 1)
+	binary.BigEndian.PutUint16(simple[12:], 3)
+	simple[14] = 0
+	simple[15] = 0x31 // zero X/Y deltas for point 0
+	simple[16], simple[17], simple[18] = 0x33, 0x33, 0x33
+	simple[19], simple[20], simple[21] = 10, 90, 10
+	// Byte 22 is the final Y delta stream terminator/padding (zero).
+
+	// Glyph 1 wraps the two-contour simple glyph in a composite.
+	inner := make([]byte, 18)
+	binary.BigEndian.PutUint16(inner, 0xffff)
+	binary.BigEndian.PutUint16(inner[10:], 0x0003) // words, XY arguments
+	binary.BigEndian.PutUint16(inner[12:], 0)
+	binary.BigEndian.PutUint16(inner[14:], 0)
+	binary.BigEndian.PutUint16(inner[16:], 0)
+
+	// Glyph 2 adds glyph 1 unchanged, then adds it again at half X scale.
+	// Both attachment indices are 2, crossing into contour 2 of the
+	// expanded parent and the nested child respectively.
+	outer := make([]byte, 30)
+	binary.BigEndian.PutUint16(outer, 0xffff)
+	binary.BigEndian.PutUint16(outer[10:], 0x0023) // words, XY args, more components
+	binary.BigEndian.PutUint16(outer[12:], 1)
+	binary.BigEndian.PutUint16(outer[14:], 0)
+	binary.BigEndian.PutUint16(outer[16:], 0)
+
+	pos := 18
+	binary.BigEndian.PutUint16(outer[pos:], 0x0041) // words, point args, X/Y scale
+	binary.BigEndian.PutUint16(outer[pos+2:], 1)
+	binary.BigEndian.PutUint16(outer[pos+4:], 2) // parent point 2: contour 2
+	binary.BigEndian.PutUint16(outer[pos+6:], 2) // child point 2: contour 2
+	binary.BigEndian.PutUint16(outer[pos+8:], 8192) // X scale = 0.5
+	binary.BigEndian.PutUint16(outer[pos+10:], 16384) // Y scale = 1
+
+	glyf := append(append(append([]byte(nil), simple...), inner...), outer...)
+	loca := make([]byte, 16)
+	binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+	binary.BigEndian.PutUint32(loca[8:], uint32(len(simple)+len(inner)))
+	binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse multi-contour nested fixture: %v", err)
+	}
+	outline, err := font.GlyphOutline(2)
+	if err != nil {
+		t.Fatalf("decode multi-contour nested fixture: %v", err)
+	}
+	want := [][]GlyphPoint{
+		{{0, 0, true}, {10, 0, true}},
+		{{100, 0, true}, {110, 0, true}},
+		{{50, 0, true}, {60, 0, true}},
+		{{150, 0, true}, {160, 0, true}},
+	}
+	if len(outline.Contours) != len(want) {
+		t.Fatalf("nested multi-contour outline=%+v; want %d contours", outline.Contours, len(want))
+	}
+	for i := range want {
+		if len(outline.Contours[i]) != len(want[i]) {
+			t.Fatalf("contour %d points=%+v; want %v", i, outline.Contours[i], want[i])
+		}
+		for j := range want[i] {
+			if outline.Contours[i][j] != want[i][j] {
+				t.Fatalf("contour %d point %d=%+v; want %+v", i, j, outline.Contours[i][j], want[i][j])
+			}
+		}
+	}
+}
