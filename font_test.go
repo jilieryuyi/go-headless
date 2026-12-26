@@ -131,6 +131,20 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  if _, err := reservedFont.GlyphIndex('A'); err == nil {
   t.Fatal("accepted nonzero cmap format 12 reserved field")
  }
+
+ badVersionFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
+ cmapOffset := int(badVersionFont.tables["cmap"].Offset)
+ binary.BigEndian.PutUint16(badVersionFont.data[cmapOffset:], 1)
+ if _, err := badVersionFont.GlyphIndex('A'); err == nil {
+  t.Fatal("accepted unsupported cmap table version")
+ }
+
+ directoryOffsetFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
+ cmapOffset = int(directoryOffsetFont.tables["cmap"].Offset)
+ binary.BigEndian.PutUint32(directoryOffsetFont.data[cmapOffset+8:], 4)
+ if _, err := directoryOffsetFont.GlyphIndex('A'); err == nil {
+  t.Fatal("accepted cmap subtable offset into encoding-record directory")
+ }
 }
 
 func TestFontCmap4(t *testing.T) {
