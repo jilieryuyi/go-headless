@@ -14700,7 +14700,7 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[60:], 2)
 	binary.BigEndian.PutUint16(gpos[62:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 12)
-	binary.BigEndian.PutUint16(gpos[66:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[66:], 3) // valid unselected CursivePos lookup
 	binary.BigEndian.PutUint16(gpos[72:], 9)
 	binary.BigEndian.PutUint16(gpos[76:], 1)
 	binary.BigEndian.PutUint16(gpos[78:], 8)
