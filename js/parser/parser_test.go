@@ -1565,6 +1565,42 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({first} = fallback) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expressionStatement, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("default initialized object-pattern declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expressionStatement.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok {
+					t.Fatalf("default initialized object-pattern expression = %T", expressionStatement.Expression)
+				}
+				if len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("ordinary parameters = %d, want 1", len(arrow.ParameterList.List))
+				}
+				parameter := arrow.ParameterList.List[0]
+				pattern, ok := parameter.Target.(*ast.ObjectPattern)
+				if !ok {
+					t.Fatalf("initialized object binding pattern = %T", parameter.Target)
+				}
+				if len(pattern.Properties) != 1 {
+					t.Fatalf("initialized object pattern properties = %d, want 1", len(pattern.Properties))
+				}
+				first, ok := pattern.Properties[0].(*ast.PropertyShort)
+				if !ok || string(first.Name.Name) != "first" {
+					t.Fatalf("initialized object-pattern property = %#v", pattern.Properties[0])
+				}
+				fallback, ok := parameter.Initializer.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("object-pattern parameter initializer = %#v", parameter.Initializer)
+				}
+			},
+		},
+		{
 			source: `export default ({first, ...remaining}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
