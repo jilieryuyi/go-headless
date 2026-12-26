@@ -4858,3 +4858,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3893 regression commit `17fe0956389788fae115259e43502f235f148efb`. This validates the seven new unbraced control-flow cases according to the user's local run. No CI result is used.
+
+
+## Stage 3894 — Complete unbraced wrapper coverage for module var traversal
+
+- [x] Add an import/var collision regression for an unbraced `with` body.
+- [x] Add an import/var collision regression for an unbraced labelled statement.
+- [x] Keep both cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `1f9790451bd250f84ed93f8f6c691916fb1aa784`.
+
+**Rationale:** Stage 3893 covered unbraced conditional and loop bodies. These two cases exercise the remaining visitor edges that accept arbitrary statements: `WithStatement.Body` and `LabelledStatement.Statement`. They remain in the module's existing test table; no production change or extra test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3893, not these two newly added cases. Do not mark this stage complete until validation is reported for this commit. CI is excluded.
