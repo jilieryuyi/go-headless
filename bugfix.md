@@ -6368,4 +6368,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage gap:** Selector unit tests already asserted inclusive normalized endpoints, but the GPOS variable-font integration test only exercised one interior coordinate.
 - **Regression:** Added GPOS feature-selection assertions for wght 649, 650, 700, and 701 against the normalized inclusive interval [0.5, 0.75]. The exact endpoints select alternate lookup 1; immediately outside coordinates retain base lookup 0.
 - **Production code:** No change required; the implementation already uses inclusive ConditionTable comparisons and normalized fvar coordinates.
-- **Validation:** Pending user execution after commit `3d7e911`. The preceding conditional shaping regression passed according to the user's full-suite report.
+- **Validation:** User reported `go test ./... -json -timeout=300s` passes after commit `3d7e911` (2026-12-27). No independent Go test execution is claimed here.
+- **Status:** CLOSED — USER-REPORTED FULL-SUITE PASS.
+
+
+## Bugfix 2152 — GPOS FeatureVariations must honor fvar defaults and coordinate clamping
+
+- **Coverage gap:** The integration regression covered the conditional interval and its immediate outside coordinates, but did not exercise the fvar default, declared axis extrema, or out-of-range values.
+- **Regression:** Added wght coordinates 99, 100, 400, 900, and 901. Values outside the fvar range clamp to 100/900; the default maps to zero; none match the conditional normalized interval [0.5, 0.75].
+- **Production code:** No change required; `NormalizeVariationCoordinates` already clamps to the fvar axis bounds before normalization.
+- **Validation:** Pending user execution after commit `834b891`. The preceding GPOS endpoint regression passed according to the user's full-suite report.
