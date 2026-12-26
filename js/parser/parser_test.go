@@ -3937,7 +3937,6 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || string(rest.Name) != "remaining" { t.Fatalf("optional-call array rest = %#v", array.Rest) }
 			},
 		},
-	}
 		{
 			source: `export default ({[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
@@ -4006,6 +4005,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if _, ok := expression.Expression.(*ast.AwaitExpression); !ok { t.Fatalf("async function body expression = %T", expression.Expression) }
 			},
 		},
+	}
 
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
