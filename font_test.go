@@ -12594,3 +12594,27 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypePairPositionFormat2EmptyMatrixDoesNotAllocate(t *testing.T) {
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 16) // Coverage
+	binary.BigEndian.PutUint16(data[8:], 20) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 26) // ClassDef2
+	binary.BigEndian.PutUint16(data[12:], 0xffff)
+	binary.BigEndian.PutUint16(data[14:], 0xffff)
+	binary.BigEndian.PutUint16(data[16:], 1) // Empty Coverage format 1.
+	binary.BigEndian.PutUint16(data[20:], 1) // Empty ClassDef format 1.
+	binary.BigEndian.PutUint16(data[26:], 1) // Empty ClassDef format 1.
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil {
+		t.Fatalf("parse zero-sized class-pair ValueRecord matrix: %v", err)
+	}
+	if len(lookup.classMatrix) != 0 {
+		t.Fatalf("empty ValueRecord matrix allocated %d entries, want none", len(lookup.classMatrix))
+	}
+	if _, ok := lookup.adjustment(1, 2); !ok {
+		t.Fatal("zero-sized class-pair matrix should match with a zero adjustment")
+	}
+}
