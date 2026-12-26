@@ -25903,11 +25903,21 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Compute the encoded byte size for packed Device tables and VariationIndex tables.
 - [x] Bound Anchor XDevice and YDevice tables by the next sibling Device offset, independent of offset ordering.
-- [x] Reject a Device table whose encoded payload crosses into the next Device table while retaining valid reversed offsets and shared boundaries.
+- [x] Reject a Device table whose encoded payload crosses into the next Device table while retaining valid reversed offsets and shared references.
 - [x] Add grouped regressions for two valid sibling Device tables, overlap/crossing, and reversed X/Y offsets.
-- [ ] Run the focused Anchor format 3 Device regression and complete local Go test suite.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+## Stage 3760 — Bound GPOS CursivePos Coverage against Anchor siblings
+
+- [x] Collect and validate all non-zero Entry/Exit Anchor offsets before parsing Coverage.
+- [x] Bound the Coverage table by the next Anchor sibling and parse only its exact encoded extent.
+- [x] Preserve Anchor-to-Coverage and Anchor-to-Anchor boundary checks, including records with absent anchors.
+- [x] Add a regression where a malformed Coverage count would otherwise consume bytes from the first Anchor.
+- [ ] Run focused CursivePos parser tests and the complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** Anchor format 3 offsets were checked against the full remaining Anchor slice. A valid first Device table could therefore consume bytes belonging to the second Device table. The parser now derives each Device table's encoded size from its format and bounds it by the next referenced Device offset before parsing. Tests remain grouped in font_test.go; CI is excluded.
+**Rationale:** CursivePos previously parsed Coverage from its offset to the end of the subtable before checking the Entry/Exit Anchor offsets. A malformed Coverage count could therefore consume bytes belonging to an Anchor even though later checks found the overlap. The parser now gathers Anchor targets first, computes the next-sibling boundary for Coverage, validates the encoded Coverage extent within that slice, and only then expands glyphs. Tests remain grouped in font_test.go; CI is excluded.
