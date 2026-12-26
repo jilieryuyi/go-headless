@@ -9268,3 +9268,46 @@ func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
 		t.Fatal("accepted overlapping ClassDef ranges")
 	}
 }
+
+
+// TestOpenTypeClassDefinitionFormat2 verifies ordered class ranges and
+// implicit class-zero assignments for glyphs outside explicit ranges.
+func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
+	data := []byte{
+		0, 2, 0, 2,
+		0, 3, 0, 4, 0, 1,
+		0, 7, 0, 8, 0, 2,
+	}
+	classes, err := parseOpenTypeClassDefinition(data, 0, 10, 3)
+	if err != nil {
+		t.Fatalf("parse ClassDef format 2: %v", err)
+	}
+	if classes[3] != 1 || classes[4] != 1 || classes[7] != 2 || classes[8] != 2 || classes[5] != 0 {
+		t.Fatalf("unexpected ClassDef assignments: %v", classes)
+	}
+}
+
+func TestOpenTypePairPositionFormat2RejectsTruncatedMatrix(t *testing.T) {
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 16)
+	binary.BigEndian.PutUint16(data[4:], 1)
+	binary.BigEndian.PutUint16(data[6:], 1)
+	binary.BigEndian.PutUint16(data[8:], 20)
+	binary.BigEndian.PutUint16(data[10:], 26)
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+	// Valid empty Coverage format 1.
+	binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 0)
+	// Both ClassDefs are empty format 1 tables.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 0)
+	binary.BigEndian.PutUint16(data[24:], 0)
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 0)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	if _, err := parseOpenTypePairPositionFormat2(data, 10); err == nil {
+		t.Fatal("accepted truncated class-pair value matrix")
+	}
+}
