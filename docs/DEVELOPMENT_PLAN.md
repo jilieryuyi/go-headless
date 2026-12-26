@@ -3502,11 +3502,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a PairPos Format 2 fixture where a six-byte VariationIndex table ends exactly at the next Device sibling offset.
 - [x] Verify the VariationIndex OuterIndex/InnerIndex remain intact and the following classic Device table independently decodes its PPEM delta.
 - [x] Keep the regression in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
-- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
-- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression was committed.
+- [x] Close the adjacent VariationIndex/Device sibling-bound test based on the user-reported full-suite pass.
 
-**Status:** ADJACENT VARIATIONINDEX SIBLING REGRESSION ADDED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `ca9db4491b1ff072948656344c8df06dc48e5ec4`.
 
-**Validation boundary:** The user's latest full-suite pass closes Stages 3772 and 3773, whose code was committed before that report. It does not validate Stage 3774.
+**Validation boundary:** The user reported the full-suite pass after Stage 3774 was committed. This pass validates Stages 3772–3774, but not subsequent Stage 3775 changes.
+
+
+## GPOS Stage 3775 — VariationIndex execution rejects invalid references
+
+- [x] Extend the existing `TestOpenTypeGPOSDeviceAdjustmentEvaluation` with an out-of-range OuterIndex case.
+- [x] Add an out-of-range InnerIndex case against a valid ItemVariationStore.
+- [x] Add a coordinate-axis-count mismatch case.
+- [x] Keep all cases in the existing `font_test.go` module test file.
+- [ ] Run the focused `TestOpenTypeGPOSDeviceAdjustmentEvaluation` test.
+- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+
+**Status:** INVALID VARIATIONINDEX EXECUTION REGRESSIONS ADDED — VALIDATION PENDING.
+
+**Commit:** `a44b13f9e397277e210a1b2c988e8068bb72345e`.
+
+**Validation boundary:** The user's latest full-suite pass validates Stage 3774 and earlier changes. It predates Stage 3775.
