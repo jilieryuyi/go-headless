@@ -2172,6 +2172,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; record user-reported results.
 - [ ] GPOS currently has no implemented positioning/shaping consumer. Preserve the generic GSUB/GPOS selector foundation, but do not claim GPOS application until a GPOS execution path exists.
 
+**Latest validation follow-up (second run):** The `wdth` intermediate fixture is already corrected on remote `main` to use 150 (commit `dfc12be`); the repeated failure reporting input 125 indicates the local checkout did not include that commit. The second failure was a panic in the invalid-axis FeatureVariations test because its 28-byte buffer ended before the 8-byte ConditionTable; enlarged the fixture to 36 bytes so the test reaches the intended out-of-range-axis validation. Commit: `1aaa2b7`. Re-run after pulling current `main`.
+
 **Latest validation follow-up:** The user-reported full-suite failure in `TestFontVariationAxesAndCoordinateNormalization` was a test-fixture expectation error: the `wdth` axis range is 50–200 with default 100, so input 125 correctly normalizes to 0.25, not 0.5. Updated the intermediate fixture to 150, which normalizes to 0.5. Commit: `dfc12be`. Focused and full-suite validation must be rerun before this stage is accepted.
 
 **Status:** IN PROGRESS — GSUB COORDINATE-DRIVEN FEATURE SUBSTITUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
