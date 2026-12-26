@@ -4150,6 +4150,11 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in object pattern rest binding",
+			source: `import { value } from "./first.js"; if (true) { var { item, ...value } = source; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with var in for-in object pattern default",
 			source: `import { value } from "./first.js"; for (var { nested: value = fallback } in source) {}`,
 			want: `Duplicate import binding "value"`,
