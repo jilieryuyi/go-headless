@@ -5534,14 +5534,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## GSUB Stage 3895 — Reconcile local malformed-lookup diagnostics with main (2026-12-27)
 
 - [x] Inspect the current `main` implementation of `parseOpenTypeLayoutTable` in `font_layout.go`.
-- [x] Confirm that the whole-table validator checks every LookupList entry before the nested ContextSubst graph parser runs.
-- [x] Confirm the current `main` test assertions in `font_test.go` expect the whole-table validator's diagnostics: `lookup 1 offset out of bounds`, `lookup 1 subtable 0 offset out of bounds`, and `lookup 1 has reserved type 0`.
-- [x] Compare those assertions with the user's reported `want` strings; the reported expectations (`invalid GSUB lookup bounds`, `GSUB lookup subtable offset out of bounds`, and `invalid GSUB nested lookup 1 type 0`) are not the assertions currently present in the fetched `main` file.
-- [ ] Synchronize the local worktree with the latest `origin/main`, preserve any intentional local changes, and rerun the focused GSUB regression.
-- [ ] After the focused regression passes, run `go test ./... -json -timeout=300s`.
+- [x] Confirm whole-table validation checks every LookupList entry before contextual nested-graph parsing.
+- [x] Confirm the committed `font_test.go` expects `lookup 1 has reserved type 0`, not `invalid GSUB nested lookup 1 type 0`.
+- [x] Recheck after the user's latest run: the sole remaining failure still reports the obsolete nested-parser expectation at line 9422.
+- [x] Verify the committed test correction is already present on remote `main`; no production-code change is warranted.
+- [ ] User worktree: fast-forward/synchronize with `origin/main`, preserving local changes, then rerun the focused regression and full suite.
+- [ ] After local validation passes, proceed with bounded GSUB ExtensionSubst Format 1 support.
 
-**Status:** REMOTE SOURCE RECONCILED; LOCAL WORKTREE VERSION MISMATCH SUSPECTED; NO PRODUCTION CHANGE JUSTIFIED.
+**Status:** REMOTE FIX COMMITTED; USER'S LOCAL TEST SOURCE IS STILL STALE. The latest report contains only the reserved-type assertion failure, and its expected string is the pre-correction value. The current remote `font_test.go` already expects the table-level validator's `lookup 1 has reserved type 0` diagnostic. Do not change production parsing or reintroduce the obsolete nested-parser expectation. The relevant correction is commit `189e3b2e0074e4f0ea5ed2f3101f16fb4cb8d796`.
 
-**Finding:** The production parser's current errors are intentional results of whole-table validation, which rejects malformed LookupList entries before nested-graph traversal. The current remote test source already asserts those earlier-layer diagnostics and retains no-mutation checks. The user's failure output expects different, lower-level wording that is absent from the fetched `main` test source. Do not weaken the parser or rewrite the validator's diagnostics to satisfy those mismatched expectations. First reconcile the local checkout and any uncommitted test edits; preserve them rather than overwriting blindly.
-
-**Next:** Once the local source matches the intended `main` revision, continue the planned bounded GSUB ExtensionSubst Format 1 implementation for wrapped lookup types 1, 4, and 5, with explicit rejection of recursive type-7 wrapping and 32-bit offset bounds checks.
+**Next:** Synchronize the local checkout to the corrected `main` commit. Then resume ExtensionSubst Format 1 implementation for wrapped GSUB lookup types 1, 4, and 5, with bounded 32-bit offsets and recursive type-7 rejection.
