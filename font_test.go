@@ -823,6 +823,17 @@ func TestSimpleGlyphOutline(t *testing.T) {
    t.Errorf("%s rejected OVERLAP_SIMPLE metadata or returned an invalid outline: outline=%+v err=%v",name,outline,outlineErr)
   }
  }
+ // OVERLAP_SIMPLE is only valid on the first encoded flag byte.
+ laterOverlap:=append([]byte(nil),data...)
+ laterOverlap[int(glyfOffset)+15]|=0x40
+ laterOverlapFont,laterParseErr:=ParseFontContainer(laterOverlap)
+ if laterParseErr!=nil { t.Fatalf("parse misplaced OVERLAP_SIMPLE fixture: %v",laterParseErr) }
+ for name,decode:=range map[string]func(uint16)(GlyphOutline,error){
+  "SimpleGlyphOutline":laterOverlapFont.SimpleGlyphOutline,
+  "GlyphOutline":laterOverlapFont.GlyphOutline,
+ } {
+  if _,outlineErr:=decode(0);outlineErr==nil { t.Errorf("%s accepted OVERLAP_SIMPLE on a later flag byte",name) }
+ }
  // Bit 7 remains reserved and must be rejected by both outline APIs.
  for _,reserved:=range []byte{0x80} {
   malformed:=append([]byte(nil),data...)
