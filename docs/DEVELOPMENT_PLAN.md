@@ -4265,3 +4265,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Contextual PosLookupRecords execute in order. If a later record fails because its referenced lookup is unavailable or unsupported, retaining earlier records' mutations would expose a partially applied contextual rule even though the operation returned an error. Staging makes the rule's observable mutation all-or-nothing without changing successful lookup ordering or accumulation.
 
 **Validation boundary:** The user confirmed that `go test ./... -json -timeout=300s` passes on 2026-12-27 after syncing the corrected MarkToLigature expectation and the atomicity regressions. CI remains excluded.
+
+
+## GPOS Stage 3823 — Verify nested contextual rollback boundaries
+
+- [x] Add a parent contextual rule that invokes a nested contextual lookup successfully before a later parent record fails.
+- [x] Verify the nested lookup's successful SinglePos adjustment remains isolated inside the parent's staged copy and is discarded with the parent failure.
+- [ ] Run the focused nested rollback regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+
+**Status:** IN_PROGRESS — nested rollback regression committed; local validation pending.
+
+**Rationale:** Stage 3822 established per-rule staging. Nested contextual execution introduces a second transaction boundary: a child rule can succeed and commit into its parent's staging slice, while a later sibling record can still fail. The parent must remain the outer commit boundary so no nested adjustment leaks into the caller's clusters after the parent rule fails.
+
+**Validation boundary:** The user reported the full suite passing on 2026-12-27 after the Stage 3822 changes. Stage 3823's nested rollback regression was added after that report and requires a new local run. CI remains excluded.
