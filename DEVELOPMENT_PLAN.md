@@ -26275,3 +26275,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the focused interleaved GSUB test and full suite locally.
 
 **Status:** TEST SCOPE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+
+
+## Stage 3888 — Keep truncated MultipleSubst Sequence fixture inside its bounded payload
+
+- [x] Place the Sequence table at the final two bytes of the ExtensionSubst target payload.
+- [x] Declare two output glyphs while leaving no bytes for the glyph array, exercising the intended truncated-Sequence validation.
+- [x] Avoid writing into relocated Lookup 2, whose header begins at byte 128.
+- [ ] Run the focused GSUB test and full suite locally.
+
+**Status:** FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
