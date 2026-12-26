@@ -3301,6 +3301,20 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	copy(emptyTableAtEOF[12:16], "ZZZZ")
 	f.Add(emptyTableAtEOF)
 
+	// Exercise the parser's maximum accepted directory size with unique,
+	// zero-length custom tables whose offsets all point exactly at EOF.
+	const maxDirectoryTables = 4096
+	maxDirectoryEnd := 12 + 16*maxDirectoryTables
+	maxDirectoryCountSeed := make([]byte, maxDirectoryEnd)
+	copy(maxDirectoryCountSeed, "OTTO")
+	binary.BigEndian.PutUint16(maxDirectoryCountSeed[4:6], maxDirectoryTables)
+	for i := 0; i < maxDirectoryTables; i++ {
+		entry := maxDirectoryCountSeed[12+16*i : 12+16*(i+1)]
+		binary.BigEndian.PutUint32(entry[:4], uint32(i))
+		binary.BigEndian.PutUint32(entry[8:12], uint32(maxDirectoryEnd))
+	}
+	f.Add(maxDirectoryCountSeed)
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
