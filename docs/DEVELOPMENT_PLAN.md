@@ -3575,8 +3575,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add duplicate-export coverage for nested object binding patterns.
 - [x] Cover collisions between namespace re-exports, named export lists, and declaration exports.
 - [x] Add valid mixed object/array rest-binding examples with explicit exports.
+- [x] Run focused parser tests and the full Go suite on this exact revision (user-reported full-suite pass on `f1165b21db6e2e0a705669d194239c9a1dc92417`).
+
+**Status:** COMPLETE — THE USER REPORTED THE FULL GO SUITE PASSED ON THIS REVISION.
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passed on `f1165b21db6e2e0a705669d194239c9a1dc92417`, including all Stage 3811 regressions.
+
+
+## Stage 3812 — Validate default-export name collisions across declaration forms
+
+- [x] Add duplicate-default export cases combining named export aliases with default function and class exports.
+- [x] Cover repeated default exports across function and class forms.
+- [x] Add valid default function/class cases to ensure their internal names do not become additional exported names.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
 
-**Status:** IN PROGRESS — NESTED-PATTERN AND CROSS-FORM REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — DEFAULT-EXPORT CROSS-FORM REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Validation boundary:** The user reported a passing full suite on parent revision `97200d079808d80a7319340c82b26577688e59d3`. These new Stage 3811 cases have not yet been tested.
+**Validation boundary:** The user reported a passing full suite on parent revision `f1165b21db6e2e0a705669d194239c9a1dc92417`. The Stage 3812 cases have not yet been tested.

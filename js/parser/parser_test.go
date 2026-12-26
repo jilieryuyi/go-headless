@@ -1467,6 +1467,9 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`export const { nested: { publicName } } = source; export { other as publicName };`,
 		`export * as publicName from "./namespace.js"; export { other as publicName };`,
 		`export { other as default }; export default 1;`,
+		`export { other as default }; export default function namedDefault() {}`,
+		`export default class DefaultClass {} export { other as default };`,
+		`export default function firstDefault() {} export default class SecondDefault {}`,
 		`export { other as publicName }; export class publicName {}`,
 		`export const { publicName = fallback } = source; export { other as publicName };`,
 		`export const { nested: publicName = fallback } = source; export { other as publicName };`,
@@ -1509,6 +1512,8 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export function value() { return 1; }`,
 		`export default function value() { return 1; }`,
 		`export default class Value {}`,
+		`export default function internalName() {} export { other as publicName };`,
+		`export default class InternalClass {} export const publicName = 1;`,
 	} {
 		if _, _, err := testParse(source); err != nil {
 			t.Errorf("parse %q: %v", source, err)
