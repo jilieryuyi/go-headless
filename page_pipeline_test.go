@@ -7796,7 +7796,12 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	}
 	var mu sync.Mutex
 	var executed []string
-	asyncFirstExecuted, asyncLaterExecuted := false, false
+	asyncFirstExecuted, asyncLaterExecuted, asyncFirstMicrotaskCompleted := false, false, false
+releaseDeferIfReady := func() {
+	if asyncFirstExecuted && asyncLaterExecuted && asyncFirstMicrotaskCompleted {
+		releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
+	}
+}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-async-completion-during-later-defer-fetch")
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
@@ -7810,7 +7815,13 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 			mu.Unlock()
 			switch path {
 			case "/async.js":
-				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); })`
+				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
+				if !ok || runtime == nil { return fmt.Errorf("async script Runtime is unavailable") }
+				if err := runtime.Set("notifyInitialAsyncMicrotask", func() {
+					asyncFirstMicrotaskCompleted = true
+					releaseDeferIfReady()
+				}); err != nil { return err }
+				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); notifyInitialAsyncMicrotask(); })`
 			case "/async-later.js":
 				execution.Source = `order.push("async-second")`
 			case "/async-third.js":
@@ -7832,9 +7843,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 					// pumped by that fetch's wait loop.
 					releaseLaterDeferOnce.Do(func() { close(laterDeferRelease) })
 				}
-				if asyncFirstExecuted && asyncLaterExecuted {
-					releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
-				}
+				releaseDeferIfReady()
 			}
 			return err
 		}),
