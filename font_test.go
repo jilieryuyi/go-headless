@@ -10561,7 +10561,7 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	binary.BigEndian.PutUint16(data[36:], 3)
 	binary.BigEndian.PutUint16(data[38:], 4)
 	// BaseArray: one base, one class anchor at BaseArray + 4.
-	binary.BigEndian.PutUint16(data[40:], 0)
+	binary.BigEndian.PutUint16(data[40:], 1)
 	binary.BigEndian.PutUint16(data[42:], 4)
 	binary.BigEndian.PutUint16(data[44:], 1)
 	binary.BigEndian.PutUint16(data[46:], 10)
@@ -11961,7 +11961,7 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 	// Keep every OpenType layout list in a separate, non-overlapping region.
 	// ScriptList: [0, 8), Script: [16, 20), LangSys: [20, 38),
 	// FeatureList: [64, 102).
-	data := make([]byte, 102)
+	data := make([]byte, 128)
 
 	binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
 	copy(data[2:6], "DFLT")
@@ -11978,10 +11978,15 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 
 	const featureOffset = 64
 	binary.BigEndian.PutUint16(data[featureOffset:], 6)
-	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "dist"} {
+	for i, tag := range []string{"abvm", "blwm", "dist", "kern", "mark", "mkmk"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
-		binary.BigEndian.PutUint16(data[record+4:], uint16(72+i*2))
+		binary.BigEndian.PutUint16(data[record+4:], uint16(40+i*4))
+	}
+	// Each Feature table has a complete four-byte header after the FeatureList records.
+	for _, offset := range []int{104, 108, 112, 116, 120, 124} {
+		binary.BigEndian.PutUint16(data[offset:], 0)
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
 	}
 
 	// Assert the fixture's absolute offsets before exercising the parser. This
