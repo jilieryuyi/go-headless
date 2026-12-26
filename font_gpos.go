@@ -22,7 +22,7 @@ type gposPairAdjustment struct {
 	SecondYAdvance int16
 }
 
-type gposMarkBaseAnchor struct { X, Y int16 }
+type gposMarkBaseAnchor struct { X, Y int16; XDevice, YDevice *gposDeviceTable }
 type gposMarkBaseRecord struct { Class uint16; Anchor gposMarkBaseAnchor }
 type gposMarkBaseLookup struct { marks map[uint16]gposMarkBaseRecord; bases map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
 type gposMarkLigatureAttach struct { Components [][]*gposMarkBaseAnchor }
@@ -1192,19 +1192,25 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 		if len(anchor) < 10 {
 			return nil, errors.New("goheadless: truncated GPOS Anchor format 3")
 		}
-		for _, deviceOffset := range []int{
-			int(binary.BigEndian.Uint16(anchor[6:8])),
-			int(binary.BigEndian.Uint16(anchor[8:10])),
+		for _, field := range []struct {
+			offset int
+			target **gposDeviceTable
+		}{
+			{offset: int(binary.BigEndian.Uint16(anchor[6:8])), target: &result.XDevice},
+			{offset: int(binary.BigEndian.Uint16(anchor[8:10])), target: &result.YDevice},
 		} {
+			deviceOffset := field.offset
 			if deviceOffset == 0 {
 				continue
 			}
 			if deviceOffset < 10 || deviceOffset > len(anchor)-6 {
 				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
 			}
-			if _, err := parseOpenTypeDeviceTable(anchor[deviceOffset:]); err != nil {
+			device, err := parseOpenTypeDeviceTable(anchor[deviceOffset:])
+			if err != nil {
 				return nil, err
 			}
+			*field.target = &device
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS Anchor format")
@@ -2551,4 +2557,39 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		}
 	}
 	return inputIndices, true
+}
+
+type gposDeviceAdjustment struct {
+	Delta        float64
+	Variation    bool
+}
+
+// evaluateOpenTypeDeviceAdjustment resolves one parsed Device or VariationIndex
+// reference. Device deltas are pixel adjustments selected by ppem; VariationIndex
+// deltas are design-unit adjustments selected by normalized axis coordinates.
+func evaluateOpenTypeDeviceAdjustment(device *gposDeviceTable, ppem uint16, store *itemVariationStore, coordinates []float64) (gposDeviceAdjustment, error) {
+	if device == nil {
+		return gposDeviceAdjustment{}, nil
+	}
+	if device.VariationIndex {
+		if store == nil {
+			return gposDeviceAdjustment{}, errors.New("goheadless: VariationIndex requires a GDEF ItemVariationStore")
+		}
+		delta, err := store.evaluateDelta(device.OuterIndex, device.InnerIndex, coordinates)
+		if err != nil {
+			return gposDeviceAdjustment{}, err
+		}
+		return gposDeviceAdjustment{Delta: delta, Variation: true}, nil
+	}
+	if device.DeltaFormat < 1 || device.DeltaFormat > 3 || device.StartSize > device.EndSize {
+		return gposDeviceAdjustment{}, errors.New("goheadless: invalid parsed GPOS Device table")
+	}
+	if ppem < device.StartSize || ppem > device.EndSize {
+		return gposDeviceAdjustment{}, nil
+	}
+	index := int(ppem - device.StartSize)
+	if index >= len(device.Deltas) {
+		return gposDeviceAdjustment{}, errors.New("goheadless: GPOS Device delta index out of range")
+	}
+	return gposDeviceAdjustment{Delta: float64(device.Deltas[index])}, nil
 }
