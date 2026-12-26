@@ -4324,12 +4324,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## GPOS Stage 3827 — Fix PairPos malformed-format regression fixture ownership
 
 - [x] Trace the reported failure to mutation of the original `gpos` builder slice after `FontContainer.data` had received a copy.
-- [x] Mutate `font.data` at the selected PairPos format field so the parser sees the intentionally malformed format.
+- [x] Construct a fresh malformed `FontContainer` snapshot with the selected PairPos format changed before parsing.
 - [ ] Run the focused `TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFields` test locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally after the fixture correction.
 
 **Status:** IN_PROGRESS — test fixture corrected and committed; awaiting local validation.
 
-**Rationale:** The implementation already returns an explicit error for unsupported PairPos formats. The regression incorrectly changed the pre-copy construction slice, while parsing reads the independent `FontContainer.data` buffer. The test therefore continued to parse the original valid format and reported a false negative. The fix targets the exact backing bytes consumed by the parser; no production behavior change is needed.
+**Rationale:** The implementation already returns an explicit error for unsupported PairPos formats. The first correction still reused the already-parsed fixture object. The regression now constructs a fresh `FontContainer` from a copied data snapshot with the malformed field set before parsing, ensuring layout validation and selected-lookup parsing consume the same malformed table bytes. No production behavior change is intended.
 
-**Validation boundary:** The user reported one failure in the PairPos rejection assertion. The fix is based on inspection of the fixture construction and parser input. No local Go test or CI result is claimed.
+**Validation boundary:** The user reported one failure in the PairPos rejection assertion. The fresh-snapshot fixture correction is based on inspection of table ownership and parser input. No local Go test or CI result is claimed.
