@@ -3588,15 +3588,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add GSUB and GPOS selection regressions for alternate FeatureParams offsets overlapping LookupListIndex data.
 - [x] Add GSUB and GPOS selection regressions for alternate FeatureParams offsets outside the bounded alternate Feature payload.
 - [x] Exercise validation through the public FeatureVariations selection helper, not only the lower-level validator.
-- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
-**Status:** REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — user reported the full local test suite passed on commit `efea72db39fb14b0bf2eb322a481a4e9f3b4d46f`.
 
 ## GPOS Stage 3781 — Preserve first-matching FeatureVariationRecord semantics
 
 - [x] Add coverage proving a matching record with a zero FeatureTableSubstitution offset prevents later records from being considered.
 - [x] Add coverage proving a matching record with an empty FeatureTableSubstitution also prevents later records from being considered.
 - [x] Keep the regressions in the existing `font_test.go`.
-- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
-**Status:** REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — user reported the full local test suite passed on commit `efea72db39fb14b0bf2eb322a481a4e9f3b4d46f`.
