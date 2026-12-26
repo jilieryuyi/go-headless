@@ -2864,11 +2864,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing joined-error regression with a credential-bearing URL whose authority contains an invalid port.
 - [x] Assert malformed URL text, username, and password are absent from the aggregate diagnostic.
 - [x] Assert valid URL branches retain their redacted labels and all underlying causes remain discoverable with `errors.Is`.
-- [ ] Run the focused joined-error regression and complete local test suite.
+- [x] Run the focused joined-error regression and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN PROGRESS — REGRESSION ADDED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `3f511e3a` extends `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` with a third wrapped `url.Error` containing a malformed authority. The test checks that the sanitizer replaces an unparsable URL with the stable `invalid URL` marker, does not echo the malformed authority or userinfo, preserves redaction for valid joined branches, and retains all three underlying causes.
 
 **Rationale:** The existing joined-error test covered multiple valid credential-bearing URLs. A malformed authority takes the parser-failure branch in `redactResourceFetchError`; explicitly exercising it inside an `errors.Join` graph protects the recursive sanitizer against a future regression that could expose raw malformed URL input while formatting aggregate transport errors.
+
+
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the current `main` checkout. This covers the malformed-authority joined-error regression added in commit `3f511e3a`. This is user-reported local validation; CI results are excluded.
+
+## Stage 3766 — Cover nested joined URL errors during recursive redaction
+
+- [x] Extend the existing joined-error regression with a nested `errors.Join` inside a credential-bearing `url.Error`.
+- [x] Include a nested malformed authority and a separate valid credential-bearing outer URL.
+- [x] Assert all nested usernames/passwords and malformed authority fragments are absent, valid outer userinfo remains redacted, and every underlying cause remains discoverable with `errors.Is`.
+- [ ] Run the focused nested joined-error regression and complete local test suite.
+
+**Status:** IN PROGRESS — REGRESSION ADDED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `f6017263` extends the existing `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` in `page_pipeline_test.go`. It adds a nested join beneath a valid outer `url.Error`, with a malformed credential-bearing inner authority, and checks recursive redaction and cause preservation without adding a test file.
+
+**Rationale:** Stage 3765 covered several URL errors joined at the top level. Nested error graphs exercise the other recursive path: a URL error whose wrapped cause is itself a joined error. This guards against future changes that sanitize top-level branches but accidentally leak a nested URL while formatting the outer `url.Error`.
 
