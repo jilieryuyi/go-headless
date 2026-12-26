@@ -4458,6 +4458,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "value"`,
 		},
 		{
+			name: "duplicate exported name when local specifier appears first",
+			source: `export { value as shared }; export const shared = value;`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate exported name across named declaration forms",
+			source: `export function shared() {} export class shared {}`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate exported name between namespace and local specifier",
+			source: `export * as api from "./first.js"; export { local as api };`,
+			want: `Duplicate export name "api"`,
+		},
+		{
 			name: "duplicate default export",
 			source: `export default 1; export default 2;`,
 			want: `Duplicate export name "default"`,
