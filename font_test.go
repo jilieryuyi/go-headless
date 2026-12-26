@@ -13918,7 +13918,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 42)  // FeatureList
 	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
-	binary.BigEndian.PutUint32(gpos[10:], 286) // FeatureVariations
+	binary.BigEndian.PutUint32(gpos[10:], 96)
 
 	// ScriptList at 14; Script table at 22; LangSys at 30.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
@@ -14379,7 +14379,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 260) // FeatureList
 	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
-	binary.BigEndian.PutUint32(gpos[10:], 96)
+	binary.BigEndian.PutUint32(gpos[10:], 286) // FeatureVariations
 
 	// DFLT Script with a default LangSys selecting Feature 0 and Feature 1.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
