@@ -3594,6 +3594,74 @@ func TestParseModuleDeclarations(t *testing.T) {
 				}
 			},
 		},
+		{
+			source: `export default ({[+positive]: [first = fallback, ...positiveRest], [!negated]: [second = fallback, ...notRest], [~inverted]: [third = fallback, ...bitwiseRest], [delete removable]: [fourth = fallback, ...deleteRest], [void ignored]: [fifth = fallback, ...voidRest], [typeof typed]: [sixth = fallback, ...typeofRest]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default unary computed-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("unary computed-key declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("unary computed-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 6 {
+					t.Fatalf("unary computed-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				cases := []struct {
+					operator token.Token
+					operand  string
+					binding  string
+					rest     string
+				}{
+					{token.PLUS, "positive", "first", "positiveRest"},
+					{token.NOT, "negated", "second", "notRest"},
+					{token.BITWISE_NOT, "inverted", "third", "bitwiseRest"},
+					{token.DELETE, "removable", "fourth", "deleteRest"},
+					{token.VOID, "ignored", "fifth", "voidRest"},
+					{token.TYPEOF, "typed", "sixth", "typeofRest"},
+				}
+				for i, want := range cases {
+					property, ok := pattern.Properties[i].(*ast.PropertyKeyed)
+					if !ok || !property.Computed {
+						t.Fatalf("unary computed property %d = %#v", i, pattern.Properties[i])
+					}
+					unary, ok := property.Key.(*ast.UnaryExpression)
+					if !ok || unary.Operator != want.operator {
+						t.Fatalf("unary computed key %d = %#v, want operator %s", i, property.Key, want.operator)
+					}
+					operand, ok := unary.Operand.(*ast.Identifier)
+					if !ok || string(operand.Name) != want.operand {
+						t.Fatalf("unary computed key operand %d = %#v", i, unary.Operand)
+					}
+					array, ok := property.Value.(*ast.ArrayPattern)
+					if !ok || len(array.Elements) != 1 {
+						t.Fatalf("unary computed array pattern %d = %#v", i, property.Value)
+					}
+					initializer, ok := array.Elements[0].(*ast.AssignExpression)
+					if !ok || initializer.Operator != token.ASSIGN {
+						t.Fatalf("unary computed array default %d = %#v", i, array.Elements[0])
+					}
+					binding, ok := initializer.Left.(*ast.Identifier)
+					if !ok || string(binding.Name) != want.binding {
+						t.Fatalf("unary computed array binding %d = %#v", i, initializer.Left)
+					}
+					defaultValue, ok := initializer.Right.(*ast.Identifier)
+					if !ok || string(defaultValue.Name) != "fallback" {
+						t.Fatalf("unary computed array fallback %d = %#v", i, initializer.Right)
+					}
+					rest, ok := array.Rest.(*ast.Identifier)
+					if !ok || string(rest.Name) != want.rest {
+						t.Fatalf("unary computed array rest %d = %#v", i, array.Rest)
+					}
+				}
+			},
+		},
 	}
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
