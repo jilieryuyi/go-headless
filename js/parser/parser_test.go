@@ -4721,6 +4721,15 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "shared"`,
 		},
 		{
+			name: "duplicate exported name from nested defaulted destructuring binding",
+			source: `export const { nested: [first, { value = fallback }] } = source; export { other as value };`,
+			want: `Duplicate export name "value"`,
+		},
+		{
+			name: "default initializer identifier is not an exported binding",
+			source: `export const { value = shared } = source; export { other as shared };`,
+		},
+		{
 			name: "duplicate default name between default export and named specifier",
 			source: `export default 1; export { other as default };`,
 			want: `Duplicate export name "default"`,

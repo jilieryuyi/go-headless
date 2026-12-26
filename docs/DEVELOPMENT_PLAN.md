@@ -5522,10 +5522,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reuse the walker for module declaration duplicate-import checks.
 - [x] Reuse the walker for nested module-level `var` duplicate-import checks.
 - [x] Reuse the walker for module export-name collection without changing export registration semantics.
-- [ ] Run focused parser tests and the full Go test suite on the updated `main` checkout.
+- [x] Run focused parser tests and the full Go test suite (user-reported pass on 2026-12-26; local execution unavailable).
 
-**Status:** IN_PROGRESS — REFACTOR APPLIED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26); LOCAL VALIDATION NOT AVAILABLE.
 
 **Rationale:** Three code paths traversed array/object binding patterns independently. Sharing only the AST traversal keeps the side effects separate: declaration paths still check imported-name conflicts, while export paths still register exported names.
 
 **Acceptance:** All existing parser behavior and error locations remain unchanged; focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3933 — Verify default-value traversal semantics for exported patterns
+
+- [x] Verify nested shorthand bindings with default initializers are registered as exported names.
+- [x] Verify identifiers referenced only by a destructuring default initializer are not registered as exported bindings.
+- [x] Keep both cases in the existing parser regression test table.
+- [ ] Run focused parser tests and the full Go test suite on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+
+**Rationale:** The shared walker must follow the left side of an assignment pattern but must not traverse the default expression on its right side. These cases pin both sides of that contract.
+
+**Acceptance:** The nested binding conflicts with a later export of the same public name, while a default-expression-only identifier does not; focused and full local Go test suites pass. CI is excluded.
