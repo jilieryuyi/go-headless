@@ -1420,8 +1420,8 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 			if !strings.Contains(message, test.wantCategory) {
 				t.Fatalf("request construction diagnostic = %q, want category %q", message, test.wantCategory)
 			}
-			if !strings.Contains(message, "alice:xxxxx@example.test") {
-				t.Fatalf("request construction diagnostic lost redacted URL context: %q", message)
+			if strings.Contains(message, "alice") || strings.Contains(message, "example.test") {
+				t.Fatalf("request construction diagnostic unexpectedly echoed URL authority: %q", message)
 			}
 			if got := transportHits.Load(); got != 0 {
 				t.Fatalf("transport calls = %d, want 0 for invalid request input", got)
