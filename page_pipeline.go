@@ -12,6 +12,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -424,6 +425,16 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 // fetchResourceBatch fetches independent resources concurrently only when the
 // configured fetcher explicitly advertises concurrency safety. Result slots
 // preserve request order regardless of completion order.
+func isNilResourceFetcher(fetcher ResourceFetcher) bool {
+	value := reflect.ValueOf(fetcher)
+	switch value.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+		return value.IsNil()
+	default:
+		return false
+	}
+}
+
 func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests []ResourceRequest, maxBytes int64, budget *ResourceBudget) []resourceFetchResult {
 	results := make([]resourceFetchResult, len(requests))
 	if len(requests) == 0 {
@@ -436,7 +447,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 		}
 		return results
 	}
-	if fetcher == nil {
+	if fetcher == nil || isNilResourceFetcher(fetcher) {
 		err := errors.New("goheadless: resource batch fetcher must not be nil")
 		for i := range results {
 			results[i].err = err
