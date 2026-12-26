@@ -2328,3 +2328,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The failing assertion reported that the first deferred script ran before the initial async microtask. The test previously released the deferred fetch immediately after the custom executor returned, which occurs inside the event-loop task callback, before `runNextTask` performs its post-task microtask checkpoint. The release barrier must observe the microtask itself rather than infer its completion from the executor callback return.
 
 **Acceptance:** The test's deferred-fetch release cannot occur until the Promise microtask has run, and the deferred script still verifies the expected initial async/microtask ordering. Stage 3733 remains awaiting a successful full-suite run.
+## Stage 3735 — Consolidate navigation cancellation test handler teardown
+
+- [x] Audit page_test.go for handlers intentionally blocked on release channels after request startup.
+- [x] Ensure cancellation regression tests release paused handlers before Browser and HTTP server teardown.
+- [ ] Run the affected focused tests repeatedly and the full Go test suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit 21dc278d removes redundant early cleanup defers from TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation and TestPageRedirectFinalResponseCancellationPreservesCommittedState. Each test registers its sync.Once-guarded release after defer browser.Close(), so the release executes first during teardown. The handlers cannot be reached until after browser creation and navigation begins, so an early New() failure does not leave an active paused request. The broader scan also reviewed the other context-cancelled handlers in page_test.go; handlers that return directly on request cancellation or already select between cancellation and explicit release were left unchanged. Local validation is pending. CI results are excluded.
+
+**Rationale:** Test-server handlers blocked on explicit release channels must be unblocked before browser shutdown can wait for navigation cleanup, and before server shutdown waits for active connections. Redundant defers obscure the required LIFO ordering and can make cleanup reasoning harder.
+
+**Acceptance:** Every intentionally paused handler in these navigation regressions is released before the component teardown that may wait for it, including early assertion failures.
