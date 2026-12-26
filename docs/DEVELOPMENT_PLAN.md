@@ -3641,8 +3641,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reject finite normalized coordinates below -1.0 or above +1.0 during FeatureVariations selection.
 - [x] Extend the existing non-finite-coordinate regression table with below-minimum and above-maximum finite values.
 - [x] Keep the validation in the existing FeatureVariations selection path and tests in `font_test.go`.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; user reported all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Rationale:** The selector is independently callable and must enforce the normalized-coordinate contract even when its caller bypasses the font variation normalization pipeline.
+
+
+## GPOS Stage 3786 — Validate the complete FeatureVariations coordinate input
+
+- [x] Validate every supplied normalized coordinate, including axes not referenced by the selected ConditionSet.
+- [x] Reject unknown coordinate tags and duplicate axis tags in the standalone selector.
+- [x] Reject non-finite and out-of-domain values on unreferenced axes.
+- [x] Add table-driven regressions to the existing `font_test.go`.
 - [ ] Run focused FeatureVariations tests and the complete local test suite.
 
 **Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
 
-**Rationale:** The selector is independently callable and must enforce the normalized-coordinate contract even when its caller bypasses the font variation normalization pipeline.
+**Rationale:** The selector is independently callable. Validating only axes encountered in the selected ConditionSet allows invalid data elsewhere in the supplied normalized-coordinate map to pass unnoticed.
