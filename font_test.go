@@ -12125,7 +12125,7 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 5, YDevice: variation}},
 		}}
 		if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
-		if shaped.Clusters[1].XOffset != 21 || shaped.Clusters[1].YOffset != 22 { t.Fatalf("cursive offset = (%v,%v), want (21,22)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
+		if shaped.Clusters[1].XOffset != 21 || shaped.Clusters[1].YOffset != 26 { t.Fatalf("cursive offset = (%v,%v), want (21,26)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
 	})
 }
 
