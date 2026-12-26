@@ -89,9 +89,9 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   }
   if flags&0x20==0{
    if flags&0x100!=0{
-    if pos+2>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
+    if pos+2>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated composite instruction length")}
     n:=int(u16(glyphBytes[pos:]));pos+=2
-    if n>len(glyphBytes)-pos{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
+    if n>len(glyphBytes)-pos{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated composite instruction payload")}
     pos+=n
    }
    break
