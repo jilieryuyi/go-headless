@@ -4571,6 +4571,63 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 }
 
 
+func TestCompositeGlyphOutlineRejectsTruncatedComponentRecords(t *testing.T) {
+	makeFont := func(record []byte) *FontContainer {
+		composite := make([]byte, 10+len(record))
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		copy(composite[10:], record)
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 2)
+		loca := make([]byte, 12)
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(composite)))
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", composite}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i:]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse truncated component fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name   string
+		record []byte
+	}{
+		{name: "component header", record: []byte{0x00, 0x02, 0x00}},
+		{name: "word arguments", record: []byte{0x00, 0x03, 0x00, 0x00, 0x00}},
+		{name: "byte arguments", record: []byte{0x00, 0x02, 0x00, 0x00, 0x00}},
+		{name: "uniform scale", record: []byte{0x00, 0x0b, 0x00, 0x00, 0x00, 0x00, 0x40}},
+		{name: "independent x/y scales", record: []byte{0x00, 0x43, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40}},
+		{name: "2x2 transform", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x40}},
+		{name: "instruction length", record: []byte{0x01, 0x03, 0x00, 0x00}},
+		{name: "instruction payload", record: []byte{0x01, 0x03, 0x00, 0x00, 0x00, 0x02, 0xaa}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.record).GlyphOutline(1); err == nil {
+				t.Fatal("accepted a truncated composite component record")
+			}
+		})
+	}
+}
+
+
 func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
 	makeFont := func(parentPoint, childPoint uint16) *FontContainer {
 		head := make([]byte, 54)
