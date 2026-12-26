@@ -43571,3 +43571,58 @@ func TestChildFrameCSSImportCacheDoesNotBypassNestingLimit(t *testing.T) {
 		t.Errorf("branch stylesheet requests = %d, want %d before rejecting over-depth cached import", got, want)
 	}
 }
+
+
+// TestChildFrameCSSImportCountLimitRejectsExcessImports verifies that the
+// child-frame import path enforces the global CSS @import budget before
+// issuing requests for an over-budget sibling list.
+func TestChildFrameCSSImportCountLimitRejectsExcessImports(t *testing.T) {
+	var importHits atomic.Int32
+	var imports strings.Builder
+	for i := 0; i < maxCSSImportCount+1; i++ {
+		imports.WriteString(`@import "`)
+		imports.WriteString(fmt.Sprint(i))
+		imports.WriteString(`.css";`)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/main.css"></head><body><p>count</p></body></html>`)
+		case "/main.css":
+			_, _ = io.WriteString(w, imports.String())
+		default:
+			importHits.Add(1)
+			_, _ = io.WriteString(w, `.imported { color: green; }`)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	err = children[0].Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation succeeded beyond the CSS import count limit")
+	}
+	if !strings.Contains(err.Error(), "CSS @import count exceeds limit") {
+		t.Fatalf("child navigation error = %v, want CSS import count limit error", err)
+	}
+	if got := importHits.Load(); got != 0 {
+		t.Errorf("import requests before rejecting over-budget sibling list = %d, want 0", got)
+	}
+}
