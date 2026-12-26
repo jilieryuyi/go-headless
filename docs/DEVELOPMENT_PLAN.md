@@ -4922,3 +4922,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Additional corrections from the latest user report:** `TestOpenTypeMarkToBasePositioning` now declares one BaseArray record to match its one-entry BaseCoverage. `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark` now stores FeatureRecords in ascending tag order (`abvm`, `blwm`, `dist`, `kern`, `mark`, `mkmk`), keeps LangSys indices aligned with those records, expands the fixture, and supplies six complete, non-overlapping Feature table headers at in-bounds offsets.
 
 **Next:** Re-run the focused MarkToBase and MarkToMark tests and the full local suite. The latest report repeated the same three visible failures after the first fixture repair; the new commit moves Feature table starts farther inside the byte buffers (rather than exactly at the final four-byte boundary) and expands the precedence fixture to keep all Feature tables in-bounds. One of the four failures remains undisclosed and must be reviewed if it persists. Once green, continue auditing nested offsets in format-specific GPOS/GSUB subtables. Keep tests grouped in `font_test.go`; CI remains excluded from development decisions.
+
+## GPOS Stage 3860 — Anchor format 3 nested Device-table boundaries (2026-12-27)
+
+- [x] Audit Anchor format 3 X/Y Device offsets and packed Device-table extent validation.
+- [x] Add a valid two-sibling VariationIndex fixture and assert both offsets resolve independently.
+- [x] Add malformed regressions for an offset into the Anchor header, sibling overlap, a truncated terminal Device table, and a truncated packed-delta payload.
+- [x] Keep all cases in the existing MarkToBase positioning test in `font_test.go`.
+- [ ] Run the focused MarkToBase/Anchor format 3 regression locally.
+- [ ] Run the full local test suite after this increment (the user's passing report predates this test addition).
+
+**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation note:** The current `parseOpenTypeAnchorData` already validates Device offsets against the Anchor header, computes each nested Device table's encoded size, and bounds each table by its next sibling. This stage adds explicit positive and negative coverage for both VariationIndex and packed-delta encodings; no production parser change was justified by the audit.
+
+**Commit:** `4fe42d7746cbfaa51ccf8bdba55983b404d05ba4` (`test(font): cover GPOS Anchor format 3 device bounds`).
+
+**Next:** Continue the nested GPOS/GSUB offset audit with format-specific extension and device references. Do not mark this stage complete until the new focused regression has been executed; CI remains excluded.
+
