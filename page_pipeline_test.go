@@ -14030,7 +14030,7 @@ func TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot(t *t
 		t.Errorf("shallow path accounting leaf/branch/accepted = %d/%d/%d", got, shallowBranch.Used(), shallow)
 	}
 	if got := deepLeaf.Used(); got != deep || deepIntermediate.Used() != deep || deepBranch.Used() != deep {
-		t.Errorf("deep path accounting leaf/intermediate/branch/accepted = %d/%d/%d/%d", got, deepLeaf.Used(), deepIntermediate.Used(), deepBranch.Used(), deep)
+		t.Errorf("deep path accounting leaf/intermediate/branch/accepted = %d/%d/%d/%d", got, deepIntermediate.Used(), deepBranch.Used(), deep)
 	}
 	if got := root.Used(); got != rootLimit {
 		t.Errorf("root usage = %d, want %d", got, rootLimit)
