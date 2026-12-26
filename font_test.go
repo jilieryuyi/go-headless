@@ -49,6 +49,28 @@ func TestFontContainerRejectsDuplicateTableTags(t *testing.T) {
  }
 }
 
+
+func TestFontContainerValidatesEmptyTableOffsets(t *testing.T) {
+ makeFont:=func(offset uint32) []byte {
+  data:=make([]byte,28)
+  copy(data,"OTTO")
+  binary.BigEndian.PutUint16(data[4:6],1)
+  copy(data[12:16],"name")
+  binary.BigEndian.PutUint32(data[20:24],offset)
+  // A zero-length table has no payload bytes.
+  return data
+ }
+ if _,err:=ParseFontContainer(makeFont(28));err!=nil {
+  t.Fatalf("rejected empty table at end of directory: %v",err)
+ }
+ if _,err:=ParseFontContainer(makeFont(29));err==nil {
+  t.Fatal("accepted empty table whose offset exceeds the font data")
+ }
+ if _,err:=ParseFontContainer(makeFont(27));err==nil {
+  t.Fatal("accepted empty table whose offset points into the directory")
+ }
+}
+
 func TestFontContainerRejectsPartialTableOverlap(t *testing.T) {
  makeFont := func(firstOffset, firstLength, secondOffset, secondLength uint32) []byte {
   data := make([]byte, 64)
