@@ -11149,6 +11149,56 @@ func TestOpenTypePositioningFeatureSelectionRejectsTruncatedFeatureList(t *testi
 	}
 }
 
+func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *testing.T) {
+	makeBase := func() []byte {
+		data := make([]byte, 48)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 8)
+		binary.BigEndian.PutUint16(data[8:], 4)
+		binary.BigEndian.PutUint16(data[10:], 0)
+		binary.BigEndian.PutUint16(data[12:], 0)
+		binary.BigEndian.PutUint16(data[14:], 0xffff)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 0)
+		binary.BigEndian.PutUint16(data[32:], 0)
+		return data
+	}
+
+	t.Run("script record table truncated", func(t *testing.T) {
+		data := make([]byte, 7)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 2); err == nil {
+			t.Fatal("accepted truncated ScriptRecord array")
+		}
+	})
+
+	t.Run("selected script offset points into records", func(t *testing.T) {
+		data := makeBase()
+		binary.BigEndian.PutUint16(data[6:], 2)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted Script offset into ScriptRecord array")
+		}
+	})
+
+	t.Run("script LangSys records truncated", func(t *testing.T) {
+		data := makeBase()
+		binary.BigEndian.PutUint16(data[10:], 0)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted truncated Script LangSysRecord array")
+		}
+	})
+
+	t.Run("default LangSys overlaps script header", func(t *testing.T) {
+		data := makeBase()
+		binary.BigEndian.PutUint16(data[8:], 4)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted default LangSys overlapping Script header")
+		}
+	})
+}
+
 func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 4, lookupFlag: 0x0001},
