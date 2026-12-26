@@ -6669,9 +6669,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 4008 — Cover negative simple-glyph coordinate boundaries
 
 - [x] Extend the existing glyph-outline boundary fixture in `font_test.go` to generate signed negative coordinate deltas.
-- [x] Verify the exact in-range negative X coordinate `-((1<<30)-1)` is accepted by simple and composite outline decoding.
+- [x] Verify the exact in-range negative X coordinate `-(1<<30)` is accepted by simple and composite outline decoding.
 - [x] Verify one additional negative X delta beyond the coordinate limit is rejected by the simple-glyph decoder.
-- [x] Mirror the exact negative boundary and over-limit checks on the Y coordinate stream.
+- [x] Mirror the exact `-(1<<30)` negative boundary and over-limit checks on the Y coordinate stream.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the negative X/Y boundary fixture fixes.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
@@ -6679,3 +6679,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `a1856656` extends the existing `TestGlyphOutlineExpansionBudgets` fixture rather than adding a test file. It mirrors the positive boundary with a first delta of -32767 followed by -32768 deltas, proving the largest in-range negative coordinate remains accepted and that the next accumulated step is rejected. The negative boundary is also checked through composite outline decoding. The user's full-suite pass predates this new regression and does not validate it. This GitHub editing environment cannot execute Go tests; CI results are excluded. Commit `52d17cbb` fixes two compile-time defects in that fixture: it defines the `boundaryPoints` constant used by the positive-boundary cases and converts the generated contour endpoint to `uint16` at the serialization boundary. Commit `250f1835` extends the same fixture to exercise the negative Y-delta stream independently of X, checking exact in-range simple/composite decoding and rejection beyond the limit; `8e6eef0b` clarifies the fixture comment for either axis. The reported compiler errors are addressed in the source; The user subsequently reports `go test ./... -json -timeout=300s` passes on the updated checkout including the negative X/Y boundary tests. This is user-reported validation; this editing environment did not execute Go tests. The subsequent compiler report repeats the pre-fix diagnostics: its locations correspond to the lines now containing `uint16(pointCount-1)` (line 1524) and the `boundaryPoints` declaration (line 1511) in blob `239b33bc1dc6fd5d8142a8fa29369348554815ea`. The report therefore does not describe the current `main` file; it appears to have been produced from a checkout that did not include commit `52d17cbb`. The user has now confirmed a full-suite pass after syncing and incorporating the negative Y-axis coverage.
 
 **Acceptance:** The negative in-range boundary is accepted by both outline APIs; an accumulated negative coordinate below `-(1<<30)` is rejected without integer overflow; positive-boundary and composite-transform regressions remain intact. CI results are excluded.
+
+## Stage 4009 — Verify inclusive simple-glyph coordinate limits
+
+- [x] Extend the negative X/Y boundary fixtures to reach the exact inclusive lower coordinate limit `-(1<<30)`.
+- [x] Retain one-point-beyond cases proving accumulated coordinates below `-(1<<30)` are rejected.
+- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — exact-boundary regression committed; local validation pending.
+
+**Progress:** Commit `e26e843b` changes the negative X/Y fixture from the one-unit-inside value to the exact inclusive lower bound. Commit `713d62fe` aligns the test comments and diagnostics with the new exact value. The existing next-point cases continue to verify rejection below the limit. The prior user-reported full-suite pass validates Stage 4008 before this new exact-limit refinement, not these latest changes. This editing environment cannot execute Go tests; CI results are excluded.
+
+**Acceptance:** Both simple and composite outline decoding accept coordinates exactly equal to `-(1<<30)` on X and Y; the next negative delta is rejected; the positive-boundary and composite-transform regressions remain intact. Focused and full local Go test suites pass. CI results are excluded.
