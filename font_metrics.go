@@ -283,6 +283,9 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 		}
 		if defaultOffset != 0 {
 			p := uvsData(defaultOffset)
+			if len(p) < 4 {
+				return 0, errors.New("goheadless: truncated cmap 14 default UVS data")
+			}
 			n := uint64(binary.BigEndian.Uint32(p))
 			if n > (uint64(len(p))-4)/4 {
 				return 0, errors.New("goheadless: invalid cmap 14 default UVS ranges")
@@ -304,6 +307,9 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 		}
 		if nonDefaultOffset != 0 {
 			p := uvsData(nonDefaultOffset)
+			if len(p) < 4 {
+				return 0, errors.New("goheadless: truncated cmap 14 non-default UVS data")
+			}
 			n := uint64(binary.BigEndian.Uint32(p))
 			if n > (uint64(len(p))-4)/5 {
 				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mappings")
