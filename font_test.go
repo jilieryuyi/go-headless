@@ -3315,6 +3315,17 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	copy(emptyTableAtEOF[12:16], "ZZZZ")
 	f.Add(emptyTableAtEOF)
 
+	// A non-empty custom table ending exactly at EOF is valid too; this
+	// distinguishes an inclusive end boundary from a one-byte overrun.
+	nonEmptyTableAtEOF := make([]byte, 29)
+	copy(nonEmptyTableAtEOF, "OTTO")
+	binary.BigEndian.PutUint16(nonEmptyTableAtEOF[4:6], 1)
+	copy(nonEmptyTableAtEOF[12:16], "DATA")
+	binary.BigEndian.PutUint32(nonEmptyTableAtEOF[20:24], 28)
+	binary.BigEndian.PutUint32(nonEmptyTableAtEOF[24:28], 1)
+	nonEmptyTableAtEOF[28] = 0xa5
+	f.Add(nonEmptyTableAtEOF)
+
 	// Exercise the parser's maximum accepted directory size with unique,
 	// zero-length custom tables whose offsets all point exactly at EOF.
 	const maxDirectoryTables = 4096
