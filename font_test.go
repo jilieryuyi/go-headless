@@ -12710,6 +12710,22 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 		}
 	})
 
+	t.Run("Device reference inside Coverage is rejected", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[16:], 21)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Device reference overlapping Coverage")
+		}
+	})
+
+	t.Run("Device reference inside ClassDef2 is rejected", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[18:], 35)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Device reference overlapping ClassDef2")
+		}
+	})
+
 	t.Run("Device payload crossing next Device sibling is rejected", func(t *testing.T) {
 		data := fixture()
 		binary.BigEndian.PutUint16(data[18:], 48)
