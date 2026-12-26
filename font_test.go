@@ -4048,6 +4048,8 @@ func TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow(t *testing.T)
 		binary.BigEndian.PutUint16(glyph[14+points+2*i:], 32767)
 		// Y deltas are already zero in the allocated buffer.
 	}
+	// Keep the next glyph on a two-byte boundary as required by glyf.
+	glyph = append(glyph, 0)
 
 	composite := make([]byte, 20)
 	binary.BigEndian.PutUint16(composite, 0xffff)
