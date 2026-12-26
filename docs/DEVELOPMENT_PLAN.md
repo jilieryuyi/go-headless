@@ -1242,10 +1242,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Follow it with an empty glyph component using point-matching arguments.
 - [x] Assert that attaching child point 0 fails because the empty component has no points.
 - [x] Keep the regression in the existing `font_test.go` file.
-- [ ] Run the focused empty-point-attachment test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `2b36078c` adds a focused SFNT regression. The first component contributes a drawable contour; the second references a zero-length glyph and requests point-to-point attachment at child point 0. The public `GlyphOutline` call must reject the nonexistent child point. This exercises the distinction between a valid empty XY-positioned component (Stage 3648) and an invalid point-attached empty component. Production code is unchanged. The user subsequently reported that `go test ./... -json -timeout=300s` passed with all tests after commit `2b36078c`, validating Stage 3649. CI is excluded.
+
+**Acceptance:** Empty components remain valid when positioned by XY arguments, but point attachment to a component with no points returns an error; focused and full local Go test runs pass.
+
+
+## Stage 3650 — Reject point attachment when prior components contribute no parent points
+
+- [x] Build a composite whose first component is an empty glyph positioned with XY arguments.
+- [x] Follow it with a drawable component that requests point-to-point attachment.
+- [x] Assert that the parent point lookup fails because no earlier component contributed points.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused empty-parent-point-attachment test and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `2b36078c` adds a focused SFNT regression. The first component contributes a drawable contour; the second references a zero-length glyph and requests point-to-point attachment at child point 0. The public `GlyphOutline` call must reject the nonexistent child point. This exercises the distinction between a valid empty XY-positioned component (Stage 3648) and an invalid point-attached empty component. Production code is unchanged. The user's full-suite pass reported before this commit validates Stage 3648, not this new test. CI is excluded.
+**Progress:** Commit `90388881` adds a focused SFNT fixture. The first component is a valid empty glyph; the second is a drawable simple glyph with a valid child point but requests parent point 0. The public `GlyphOutline` call must reject the missing parent point. This complements Stage 3649, which covers the inverse case (a drawable parent and an empty child). Production code is unchanged. The user's full-suite pass reported before this commit validates Stage 3649, not this new test. CI is excluded.
 
-**Acceptance:** Empty components remain valid when positioned by XY arguments, but point attachment to a component with no points returns an error; focused and full local Go test runs pass.
+**Acceptance:** Point attachment fails when the accumulated parent outline has no referenced point, even if the child point exists; focused and full local Go test runs pass.
