@@ -64,13 +64,8 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
   prev=glyph
   prevCluster=len(out.Clusters)-1
  }
- // Apply supported standard ligature substitutions using this shaper's
- // variation coordinates. The merged cluster retains its source text.
- if err := s.applyGSUBLigatures(&out, scale); err != nil {
-  return ShapedText{}, err
- }
- // Apply supported GSUB contextual substitutions after ligatures and before positioning.
- if err := s.applyGSUBContextSubstitutions(&out, scale); err != nil {
+ // Execute selected GSUB lookup types in their shared LookupList order.
+ if err := s.applyGSUBSubstitutions(&out, scale); err != nil {
   return ShapedText{}, err
  }
 
@@ -235,6 +230,53 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 		return updated, componentCount, true
 	}
 	return clusters, 0, false
+}
+
+// applyGSUBSubstitutions executes selected type-4 and type-5 GSUB lookups in
+// LookupList order, then recomputes metrics and legacy kerning once.
+func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) error {
+	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
+	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates)
+	if err != nil { return err }
+	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(s.VariationCoordinates)
+	if err != nil { return err }
+	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
+	for _, operation := range plan {
+		switch operation.LookupType {
+		case 4:
+			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
+			for start := 0; start < len(shaped.Clusters); {
+				updated, _, matched := applyOpenTypeNestedLigatureFiltered(shaped.Clusters, start, operation.Ligatures, filter)
+				if matched { shaped.Clusters = updated }
+				start++
+			}
+		case 5:
+			lookup := operation.Context
+			if lookup == nil { continue }
+			for start := 0; start < len(shaped.Clusters); start++ {
+				for _, rule := range lookup.Rules {
+					if applyOpenTypeContextSubstitutionRuleWithFlags(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets) { break }
+				}
+			}
+		}
+	}
+	var previous uint16
+	previousCluster := -1
+	for i := range shaped.Clusters {
+		cluster := &shaped.Clusters[i]
+		if !cluster.HasGlyph { cluster.Advance = 0; continue }
+		advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+		if metricErr != nil { return metricErr }
+		cluster.Advance = float64(advance)*scale
+		if previousCluster >= 0 {
+			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
+			if kernErr != nil { return kernErr }
+			shaped.Clusters[previousCluster].Advance += float64(kern)*scale
+			if shaped.Clusters[previousCluster].Advance < 0 { return errors.New("goheadless: negative kerned advance after GSUB") }
+		}
+		previous, previousCluster = cluster.GlyphID, i
+	}
+	return nil
 }
 
 // applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
