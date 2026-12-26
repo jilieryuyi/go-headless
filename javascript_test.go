@@ -4966,3 +4966,32 @@ func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	default:
 	}
 }
+
+func TestPageRuntimeOwnerReleasesTimerHooksOnClose(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	deadline := func() (time.Time, bool) { return time.Now().Add(time.Hour), true }
+	handler := func(*js.Runtime) {}
+	owner.setTimerHooks(deadline, handler)
+
+	gotDeadline, gotHandler := owner.timerHooks()
+	if gotDeadline == nil || gotHandler == nil {
+		t.Fatal("timer hooks were not installed before shutdown")
+	}
+
+	owner.close()
+	gotDeadline, gotHandler = owner.timerHooks()
+	if gotDeadline != nil || gotHandler != nil {
+		t.Fatal("Runtime owner retained timer hooks after shutdown")
+	}
+
+	// A late Page update must not reattach callbacks to an already closed
+	// owner and recreate references to the Page graph.
+	owner.setTimerHooks(deadline, handler)
+	gotDeadline, gotHandler = owner.timerHooks()
+	if gotDeadline != nil || gotHandler != nil {
+		t.Fatal("closed Runtime owner accepted timer hooks")
+	}
+}
