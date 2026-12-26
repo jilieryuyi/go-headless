@@ -3039,3 +3039,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO.
 
 **Rationale:** PairPos Format 2 now retains and executes Device deltas, but its class-matrix parser still needs the same strict sibling-table isolation already applied to SinglePos and PairPos Format 1. This is the next coherent parser-hardening slice; it avoids duplicating test files and closes a remaining structural-validation gap before broadening GPOS coverage.
+
+
+## Stage 3764 progress update — 2026-12-27
+
+- [x] Parse the complete class-pair matrix before resolving external Device/VariationIndex references.
+- [x] Collect and deduplicate Device offsets from both ValueRecords across every class-matrix cell.
+- [x] Bound Coverage and both ClassDef tables by adjacent Device/table siblings.
+- [x] Reject Device references overlapping the inline matrix or structural tables, and reject encoded Device payloads crossing a sibling boundary.
+- [x] Preserve valid shared Device references and reversed table-offset ordering through sorted sibling boundaries.
+- [x] Add malformed-offset, overlap, shared-reference, truncated-payload, and empty-matrix allocation regressions to the existing `font_test.go`.
+- [ ] Run focused PairPos Format 2 Device tests and the complete local Go test suite after these changes.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Progress:** PairPos Format 2 previously parsed each ValueRecord's Device offsets against the unbounded remainder of the subtable. It now parses the inline matrix first, gathers all Device targets, and constructs one sorted sibling map containing Coverage, both ClassDefs, and all unique Device tables. Structural tables and Device payloads are parsed only within their respective sibling ranges. Empty ValueRecord matrices retain the prior no-allocation behavior even when class dimensions are large. Tests are grouped in `font_test.go`; CI is excluded.
+
+**Validation note:** The user reported a full-suite pass at the start of this round. That result predates the PairPos Format 2 changes above and does not validate these new commits.
+
+## Next task — Stage 3765: GPOS PairPos Format 2 matrix semantic validation
+
+- [ ] Verify Coverage cardinality and class-matrix semantics against OpenType PairPos Format 2 requirements.
+- [ ] Check class definitions for invalid class values and glyph ranges at parser boundaries.
+- [ ] Add focused positive and negative regressions to `font_test.go`, reusing existing fixtures where practical.
+- [ ] Run focused GPOS tests and the complete local Go test suite.
+
+**Status:** TODO.
+
+**Rationale:** Once Format 2 table extents are isolated, the next useful step is validating semantic consistency across Coverage, ClassDef tables, and the class matrix, rather than broadening into unrelated GPOS features.
