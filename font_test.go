@@ -10786,7 +10786,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	binary.BigEndian.PutUint16(data[6:], 56)
 	binary.BigEndian.PutUint16(data[8:], 70)
 	binary.BigEndian.PutUint16(data[10:], 1)
-	binary.BigEndian.PutUint16(data[14:], 16)
+	binary.BigEndian.PutUint16(data[12:], 16)
 	binary.BigEndian.PutUint16(data[16:], 1)
 	binary.BigEndian.PutUint16(data[18:], 4)
 	for off, value := range map[int]uint16{20:1,22:1,24:1,26:1,28:1,30:1,32:1,34:1,36:2} {
@@ -10798,10 +10798,9 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 		binary.BigEndian.PutUint16(data[off+2:], 2)
 		binary.BigEndian.PutUint16(data[off+4:], 3)
 		binary.BigEndian.PutUint16(data[off+6:], 1)
-		binary.BigEndian.PutUint16(data[off+8:], 0)
+		binary.BigEndian.PutUint16(data[off+8:], 1)
 		binary.BigEndian.PutUint16(data[off+10:], 1)
-		binary.BigEndian.PutUint16(data[off+12:], 1)
-	}
+			}
 	// Input ClassDef: glyph 4 is class 0; glyphs 5-7 are class 1.
 	binary.BigEndian.PutUint16(data[56:], 1)
 	binary.BigEndian.PutUint16(data[58:], 4)
