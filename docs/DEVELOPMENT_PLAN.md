@@ -4493,13 +4493,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression case for a default import followed by a named clause without the required comma.
 - [x] Add a regression case for a default import followed by a namespace clause without the required comma.
 - [x] Add a regression case for a dangling comma before the `from` clause.
-- [ ] Run the focused malformed-module-declaration regression and full Go suite on the exact commit.
+- [x] Run the focused malformed-module-declaration regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — MALFORMED IMPORT REGRESSIONS ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Delivered tests and fix:** Extended TestParseModuleDeclarationsRejectMissingClauses with three malformed default-import clause forms (test commit: 7e0b519c3a78becc69aae8038b1762549c11d6dc). Updated parseImportDeclaration to require the comma before a secondary named/namespace clause and reject a dangling comma immediately before `from` (fix commit: ae33c23df0b3d5210ac4a945cdc91724eeac0f8d).
 
-**Validation boundary:** The user-reported full-suite pass on b87645b2c7bcbd73e347f2381ab845a0112ff944 validates Stage 3873, but predates the Stage 3874 tests and parser fix. Validate on the current main checkout. CI results are excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on current `main` HEAD `9e427d4c5c4121d964fd38ae48e9980515e5d67f`, which includes the malformed default-import separator regressions and parser fix. CI results are excluded.
 
 
 ## Stage 3875 — Preserve duplicate-binding diagnostics in malformed mixed imports
@@ -4508,10 +4508,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Consume a following named-import list for diagnostic recovery after a namespace import.
 - [x] Reuse the existing import-binding duplicate detector so namespace/named collisions report the specific duplicate local binding.
 - [x] Keep the namespace-plus-named form invalid by reporting a syntax error at the separating comma.
-- [ ] Run `go test ./js/parser -run 'TestParseModuleDuplicateBindingsAndExports|TestParseModuleDeclarationsRejectMissingClauses' -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run 'TestParseModuleDuplicateBindingsAndExports|TestParseModuleDeclarationsRejectMissingClauses' -count=1`.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — PARSER FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Delivered fix:** Commit `0e79ee3dbb86b3c8722d1aecb69e08d365fe3c6b` updates `js/parser/statement.go`. After parsing `* as value`, a comma followed by a named-import list is now consumed for error recovery. The existing `checkBinding` closure detects a repeated local name before the parser emits the separate invalid-combination syntax diagnostic. This preserves the invalid grammar while ensuring the actionable `Duplicate import binding "value"` diagnostic is not masked by an earlier unexpected-comma error. The existing `TestParseModuleDuplicateBindingsAndExports/duplicate_namespace_and_named_import` is the targeted regression; no new test file was created.
 
@@ -4522,3 +4522,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Stage 3875 follow-up after reproduced failure:** The user reran the focused scenario and still received the comma diagnostic, proving the first recovery change did not cover the actual scanner state in that checkout. Commit `88a29fdfec93fcd5f2aad5842d90d3a49d5be7b4` broadens the recovery delimiter checks to recognize the punctuation literal as well as the token enum for both comma and opening brace. This is a targeted defensive correction; the stage remains IN_PROGRESS until the exact regression and full suite are locally verified.
+
+
+**Stage 3875 validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on current `main` HEAD `9e427d4c5c4121d964fd38ae48e9980515e5d67f`, which includes the namespace-import recovery changes from `88a29fdfec93fcd5f2aad5842d90d3a49d5be7b4`. Stage 3875 is therefore accepted as completed. The earlier Stage 3874 malformed-default-clause tests and fix are included in the same passing checkout and are accepted as completed. This is user-reported local validation; no CI result was consulted.
+
+## Stage 3876 — Assert namespace imports cannot be combined with named imports
+
+- [x] Add a focused regression for a namespace import followed by a distinct named import.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDuplicateBindingsAndExports` table with `import * as namespace, { value } from "./invalid-mixed-import.js";`, requiring the specific `Namespace import cannot be combined with named imports` diagnostic. This complements the duplicate-name case: malformed syntax is rejected even when the recovery parse finds no binding collision. Test commit: `e38a946b28e0caa822b21c14583ef00d2dea527a`. No additional test file was created.
