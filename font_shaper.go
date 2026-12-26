@@ -155,6 +155,12 @@ func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error 
     }
     merged := current
     merged.GlyphID = rule.OutputGlyph
+    merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
+    if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
+    for j := 0; j < componentCount; j++ {
+     next := shaped.Clusters[i+1+j]
+     if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...) } else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
+    }
     merged.HasGlyph = true
     merged.Advance = 0
     merged.BreakAfter = shaped.Clusters[i+componentCount].BreakAfter
