@@ -1348,10 +1348,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the matrix record read order and transform equations behaviorally identical.
 - [x] Correct truncation diagnostics to identify the second coefficient as `b` and the third as `c`.
 - [x] Update the existing 2×2 fixture comments in `font_test.go` to use the same coefficient names.
-- [ ] Run the focused 2×2 composite transform tests and the full local Go test suite.
+- [x] Run the focused 2×2 composite transform tests and the full local Go test suite.
 
-**Status:** IN_PROGRESS — NAMING AND DIAGNOSTIC CLEANUP COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL SUITE PASS.
 
-**Progress:** The parser previously named the second on-disk coefficient `c` and the third `e`, even though the TrueType matrix is conventionally represented as `a,b,c,d` with equations `x'=a*x+c*y` and `y'=b*x+d*y`. This change renames the values and corrects the two corresponding truncation errors without changing byte order, arithmetic, or expected coordinates. Existing matrix regressions remain in `font_test.go`; no new test file is added. CI is excluded.
+**Progress:** The parser previously named the second on-disk coefficient `c` and the third `e`, even though the TrueType matrix is conventionally represented as `a,b,c,d` with equations `x'=a*x+c*y` and `y'=b*x+d*y`. This change renames the values and corrects the two corresponding truncation errors without changing byte order, arithmetic, or expected coordinates. Existing matrix regressions remain in `font_test.go`; no new test file is added. The user subsequently reported `go test ./... -json -timeout=300s` passes, validating the naming/diagnostic cleanup. CI is excluded.
 
 **Acceptance:** Existing uniform, anisotropic, and 2×2 transform regressions remain green, and focused plus full local test runs pass.
+
+
+## Stage 3657 — Cover every truncated 2×2 matrix coefficient boundary
+
+- [x] Extend the existing malformed composite-record table with independent truncation cases for coefficients a, b, c, and d.
+- [x] Assert each malformed record is rejected with the coefficient-specific diagnostic.
+- [x] Keep all cases in the existing TestCompositeGlyphOutlineRejectsTruncatedComponentRecords test in font_test.go.
+- [ ] Run the focused truncated-record test and the full local Go test suite.
+
+**Status:** IN_PROGRESS — FOUR TRUNCATION BOUNDARIES COVERED; LOCAL VALIDATION PENDING.
+
+**Progress:** The existing 2×2 truncation fixture only exercised one incomplete matrix payload and merely checked that an error occurred. The new fixtures stop at each successive coefficient boundary and assert the exact a, b, c, or d diagnostic. This is test-only coverage; production transform behavior is unchanged. No new test file is added. CI is excluded.
+
+**Acceptance:** Truncation before each of the four F2Dot14 matrix coefficients is rejected with the matching coefficient-specific diagnostic, and focused plus full local tests pass.
