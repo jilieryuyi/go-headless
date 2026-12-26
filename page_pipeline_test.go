@@ -6935,6 +6935,43 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 		if got := budget.Used(); got != 0 { t.Fatalf("budget used after cancellation = %d, want 0", got) }
 	})
 
+	t.Run("canceled while waiting for release", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		started := make(chan struct{})
+		fetcher := &concurrentScriptTestFetcher{
+			fetchStarted: started,
+			fetchRelease: make(chan struct{}),
+		}
+		budget := NewResourceBudget(64)
+		done := make(chan error, 1)
+		go func() {
+			response, fetchErr := fetcher.Fetch(ctx, request, 64, budget)
+			if response != nil {
+				done <- fmt.Errorf("canceled fetch returned response: %#v", response)
+				return
+			}
+			done <- fetchErr
+		}()
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			t.Fatal("fetch did not reach its release wait")
+		}
+		cancel()
+		select {
+		case fetchErr := <-done:
+			if !errors.Is(fetchErr, context.Canceled) {
+				t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("fetch did not stop after context cancellation")
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after canceled fetch = %d, want 0", got)
+		}
+	})
+
 	t.Run("per-response limit", func(t *testing.T) {
 		budget := NewResourceBudget(64)
 		fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{resourceURL.Path: []byte("123456")}}
