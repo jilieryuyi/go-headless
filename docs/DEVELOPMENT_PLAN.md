@@ -2782,10 +2782,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Reject opaque URL values even when their Host field is populated.
 - [x] Add a regression proving an opaque URL with a conflicting authority is rejected before invoking the transport.
-- [ ] Run the focused opaque-URL regression and complete local test suite.
+- [x] Run the focused opaque-URL regression and complete local test suite; the user reports the full suite passed.
 
-**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing commits `65bcd32c` and `da16f1d3`. The opaque-URL rejection and transport non-invocation regression are accepted as passing based on that local report. CI results are excluded.
 
 **Progress:** Commit `65bcd32c` adds the hierarchical-URL requirement to HTTP resource validation. Commit `da16f1d3` adds `TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost`, constructing a URL whose Host names one authority while Opaque encodes another, and asserting the transport is never called.
 
 **Rationale:** For a Go `url.URL`, a non-empty `Opaque` field controls its serialized form and can override the hierarchical Host/Path representation. Checking only that Host is non-empty therefore does not guarantee that the request target uses the authority that passed validation. HTTP resource fetching should accept hierarchical absolute URLs only, so reject opaque values before request construction or network I/O.
+
+
+## Stage 3761 — Redact credentials in malformed resource request diagnostics
+
+- [x] Avoid returning raw `net/url` parse errors from HTTP request construction, because they can include the original credential-bearing URL.
+- [x] Include the redacted resource URL in the replacement diagnostic.
+- [x] Add a regression for a malformed path and URL userinfo, asserting the password is absent and transport is not invoked.
+- [ ] Run the focused diagnostic regression and complete local test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `db6fb134` replaces the raw request-construction error with a stable diagnostic containing `requestURL.Redacted()`. Commit `5dc3cb1e` adds `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError`, using a malformed percent escape and credential-bearing authority to exercise the parser-error path before transport.
+
+**Rationale:** The fetch and response-read paths already sanitize URL-bearing errors, but `http.NewRequestWithContext` can fail before either path and return a `url.Error` whose nested parse error contains the original input string. Wrapping that error directly can disclose URL passwords. This boundary should report the redacted URL and a stable failure category instead of exposing parser text.
