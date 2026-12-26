@@ -6099,9 +6099,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3972 — Reject trailing bytes after declared kern subtables
 
-- [ ] Require the declared version-0 kern subtable count to consume the complete kern table payload.
-- [ ] Reject unaccounted bytes after the final declared subtable.
-- [ ] Add a regression for a valid format 0 subtable followed by one undeclared table byte to the existing `font_test.go`.
+- [x] Require the declared version-0 kern subtable count to consume the complete kern table payload.
+- [x] Reject unaccounted bytes after the final declared subtable.
+- [x] Add a regression for a valid format 0 subtable followed by one undeclared table byte to the existing `font_test.go`.
 - [ ] Preserve valid single- and multi-subtable kerning lookup behavior.
 - [ ] Run focused kerning tests and the full local Go suite.
 
