@@ -1898,9 +1898,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit Page and child-Frame CSS background image error producers for credential-bearing URL diagnostics.
 - [x] Add table-driven coverage for transport, HTTP 404, and decode failures in both Page and child-Frame contexts.
 - [x] Assert redacted userinfo, password non-disclosure, and failure-specific diagnostic context.
-- [ ] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally; user reported the full suite passed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Stage 3702 added equivalent credential-redaction coverage for ordinary Page image elements. CSS background images use the same image-fetch pipeline but are discovered and committed through a separate stylesheet-resource path, so this stage covers all three image failure classes for both Page and child Frames. This is a test-only change; local execution is pending and CI results are excluded.
 
@@ -1910,8 +1910,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cross-check the Stage 3703 decode assertion against both Page and child-Frame diagnostic producers.
 - [x] Assert `decode image` for Page and `decode child frame image` for child Frames, matching the existing public diagnostic context.
 - [x] Keep transport and HTTP-status expectations shared across both contexts.
-- [ ] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally; user reported the full suite passed.
 
-**Status:** IN PROGRESS — TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Source inspection found that child-Frame decode diagnostics intentionally include the additional `child frame` context, unlike the main Page's `decode image` diagnostic. The Stage 3703 test initially expected the Page wording in both contexts. This update makes the assertion reflect the actual, established diagnostic distinction; production code is unchanged.
+
+
+## Stage 3705 — Audit stylesheet-loading credential redaction
+
+- [ ] Trace main-frame and child-frame stylesheet fetch, HTTP-status, parse, and import error diagnostics.
+- [ ] Add focused regressions proving credential-bearing stylesheet URLs are redacted in surfaced navigation errors.
+- [ ] Verify that nested stylesheet-import failures do not expose URL passwords or lose useful error context.
+- [ ] Run focused stylesheet regressions and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — SOURCE AUDIT STARTED; REGRESSION WORK PENDING
+
+**Progress:** Stages 3702–3704 now have user-reported full-suite validation. The image and CSS-background diagnostic paths redact URL userinfo, while stylesheet loading has separate error producers (including child-frame stylesheet fetch and import expansion). This stage checks that adjacent stylesheet diagnostics uphold the same credential non-disclosure contract. CI results are excluded.
