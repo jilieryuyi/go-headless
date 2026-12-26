@@ -2284,12 +2284,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3732 — Prevent stale resource discovery after redirected child-frame CSS cancellation
 
-- [ ] Start a child navigation with a stylesheet containing a redirected, blocked nested import and a later image resource.
-- [ ] Supersede the child navigation while the redirected import is in flight.
-- [ ] Assert the stale image is never requested and the replacement document exposes only its own committed resources and no stale resource errors.
+- [x] Start a child navigation with a stylesheet containing a redirected, blocked nested import and a later image resource.
+- [x] Supersede the child navigation while the redirected import is in flight.
+- [x] Assert the stale image is never requested and the replacement document exposes only its own committed resources and no stale resource errors.
 - [ ] Run `TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `8066d5dd` adds the regression to the existing `page_test.go`. A child candidate loads a root stylesheet whose nested import redirects to a blocked endpoint, while the document has a later image. Replacing the child navigation must cancel the import before the stale image is requested. The test also checks the superseded error, replacement Document and URL, replacement-only resource snapshot, and absence of resource errors. Local validation is pending. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Existing tests verify that supersession during a direct stylesheet fetch prevents stale image discovery, and Stage 3731 verifies cancellation of a redirected nested import. Their combined case ensures redirect handling does not resume resource discovery from a superseded child candidate after the import is canceled. Reuse `page_test.go`.
 
