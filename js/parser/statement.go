@@ -473,6 +473,7 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 							registerExpression(property.Expression)
 						}
 					}
+					registerExpression(target.Rest)
 				}
 			}
 			registerExpression = func(expression ast.Expression) {
