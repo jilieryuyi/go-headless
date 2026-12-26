@@ -5271,13 +5271,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an imported local binding conflicts with a later named default-exported generator declaration.
 - [x] Verify an imported local binding conflicts with a later named default-exported async generator declaration.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `7908e225fa4e8d7a2ebbe8edf08e2fc22233dc35`.
 
 **Rationale:** Stage 3916 covered named default-exported generator declarations before later imports. This stage tests the reverse declaration order so generator and async-generator local names are checked against imports regardless of which declaration is encountered first. Both cases remain in the existing module duplicate-binding table.
 
 **Acceptance:** Imports followed by named default-exported generator or async-generator declarations using the same local name produce duplicate import binding errors. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3918 — Cover duplicate default exports after generator declarations
+
+- [x] Verify a named default-exported generator followed by another default export reports a duplicate default export.
+- [x] Verify a named default-exported async generator followed by another default export reports a duplicate default export.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `a8199c906012d890435f1cf8c3b7599470e7cae8`.
+
+**Rationale:** The parser already checks duplicate default-export names for expression and ordinary declaration forms. Generator and async-generator declarations take separate parsing paths, so explicitly verify that either form still registers the module's sole `default` export and rejects a subsequent default export. Cases remain in the existing module declaration regression table.
+
+**Acceptance:** A second default export after either a named default-exported generator or async generator is rejected with a duplicate default export diagnostic. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
