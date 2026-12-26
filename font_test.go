@@ -1530,9 +1530,10 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   for i := 0; i < pointCount; i++ {
    simple[pos+i] = flag
   }
-  if !yAxis {
-   pos += pointCount // X deltas precede Y deltas in the glyph stream.
-  }
+  // The flag array is always present before either coordinate stream.
+  // With Y selected, X deltas are omitted by the unchanged-X flag, so the
+  // Y delta stream still begins immediately after the flag array.
+  pos += pointCount
   for i := 0; i < pointCount; i++ {
    delta := int16(0x7fff)
    if negative {
