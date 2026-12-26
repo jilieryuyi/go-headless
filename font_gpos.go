@@ -471,6 +471,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		if pairs.markBase != nil {
 			if err := applyOpenTypeMarkToBase(shaped, pairs.markBase, scale); err != nil { return err }
 		}
+		if pairs.markLigature != nil {
+			if err := applyOpenTypeMarkToLigature(shaped, pairs.markLigature, scale); err != nil { return err }
+		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
 				cluster := &shaped.Clusters[i]
@@ -515,6 +518,40 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	return nil
 }
 
+
+
+// applyOpenTypeMarkToLigature attaches marks after a GSUB ligature to its
+// final source component. The shaper records component boundaries during GSUB;
+// marks are never attached when that metadata is absent or inconsistent.
+func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLookup, scale float64) error {
+	if shaped == nil || lookup == nil { return nil }
+	for i := 0; i < len(shaped.Clusters); i++ {
+		mark := &shaped.Clusters[i]
+		if !mark.HasGlyph { continue }
+		markRecord, isMark := lookup.marks[mark.GlyphID]
+		if !isMark { continue }
+		baseIndex := -1
+		for j := i-1; j >= 0; j-- {
+			candidate := &shaped.Clusters[j]
+			if !candidate.HasGlyph { break }
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
+			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
+			break
+		}
+		if baseIndex < 0 { continue }
+		base := &shaped.Clusters[baseIndex]
+		attach := lookup.ligatures[base.GlyphID]
+		if len(base.LigatureComponents) == 0 || len(base.LigatureComponents) != len(attach.Components) { continue }
+		component := attach.Components[len(attach.Components)-1]
+		if int(markRecord.Class) >= len(component) || component[markRecord.Class] == nil { continue }
+		precedingAdvance := 0.0
+		for j := baseIndex; j < i; j++ { precedingAdvance += shaped.Clusters[j].Advance }
+		anchor := component[markRecord.Class]
+		mark.XOffset += (float64(anchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
+		mark.YOffset += float64(anchor.Y-markRecord.Anchor.Y)*scale
+	}
+	return nil
+}
 
 // parseOpenTypeAnchor reads an Anchor table relative to its containing
 // MarkToBase subtable. Device tables are bounds-checked but not evaluated.
