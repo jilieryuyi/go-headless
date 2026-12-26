@@ -9242,7 +9242,7 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	binary.BigEndian.PutUint16(data[100:], 1)
 	// Four matrix entries, each containing two four-field ValueRecords.
 	for i := 0; i < 4; i++ {
-		base := 102 + i*16
+		base := 16 + i*16
 		binary.BigEndian.PutUint16(data[base:], uint16(i+1))
 		binary.BigEndian.PutUint16(data[base+4:], uint16(i+2))
 		binary.BigEndian.PutUint16(data[base+8:], uint16(i+3))
