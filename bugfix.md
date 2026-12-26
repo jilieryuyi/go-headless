@@ -6538,3 +6538,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commits:** `d67a64962617cb24e6145e22fb449c8832664501`, `258d7f1b67fd6967da4d02cbaaa9bb5583b48c70`, `9e686588aeb2c86c1785a33096f4aaca6f04ed97`.
 - **Validation:** Pending user-local focused and full-suite tests after this change.
 - **Status:** FIX AND REGRESSION COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2165 — Nested GSUB removal coordinates were reported in nondeterministic order
+
+- **Symptom:** `TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping` intermittently observed removal coordinates `[4 2]` instead of `[2 4]`.
+- **Cause:** The coordinate remapper collected removed source origins in a Go map and appended them by map iteration order. The map preserved membership but not the nested ligature operation's order.
+- **Fix:** Collect candidate source origins by traversing the nested operation's ordered removal slice, de-duplicate them without changing order, then filter origins that still have surviving descendants.
+- **Regression:** Added a nested MultipleSubst Format 1 fixture with a deliberately out-of-range Sequence offset. The fixture keeps the subtable format valid and verifies both the specific Sequence-offset error and no glyph mutation before parser failure.
+- **Commits:** `83664c5847856a77217076ca6079938c2c680f40` (runtime fix), `9328a1eb7d789278f5136dd967bba4e40d80f2ba` (regression).
+- **Validation:** Not run locally in this environment; user-local focused and full-suite validation remains pending. CI results are excluded.
+- **Status:** FIX AND REGRESSION COMMITTED — LOCAL VALIDATION PENDING.
