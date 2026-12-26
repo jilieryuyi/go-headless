@@ -5232,3 +5232,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Re-run `go test ./... -json -timeout=300s` and continue nested ContextSubst execution integration after the package compiles.
 
 **Status:** COMPILE FIX COMMITTED — USER VALIDATION PENDING.
+
+
+## Stage 3876 parser-scope clarification (2026-12-27)
+
+- [x] Clarify the parser contract in `font_layout.go`: direct nested type-1 SingleSubst, type-4 LigatureSubst, and type-5 ContextSubst references are parsed; deeper graph expansion and nested ContextSubst execution remain separate unfinished work.
+- [ ] Integrate nested ContextSubst execution with the active-path guard and per-lookup filtering metadata.
+- [ ] Validate the latest `main` revision with focused GSUB tests and the full user test command.
+
+**Status:** DOCUMENTATION/CONTRACT CLARIFIED — EXECUTION NOT YET IMPLEMENTED OR VALIDATED.
