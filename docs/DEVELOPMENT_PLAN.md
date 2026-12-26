@@ -2322,14 +2322,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3718 — Implement GPOS cursive attachment positioning
 
-- [ ] Add a dedicated CursivePos Format 1 representation for per-glyph EntryAnchor and ExitAnchor records.
-- [ ] Parse CursivePos Coverage and EntryExitRecord arrays with bounded sibling offsets; validate coverage count, anchor offsets, Anchor formats 1–3, and malformed/overlapping records.
-- [ ] Include the OpenType `curs` feature in selected GPOS feature collection and support lookup type 3 plus ExtensionPos type 9 wrapping type 3.
-- [ ] Apply cursive attachment to adjacent covered glyphs using the left glyph's ExitAnchor and right glyph's EntryAnchor, with explicit handling for missing anchors and unsupported writing direction.
-- [ ] Preserve source text and cluster identity; validate the resulting offsets/advances and reject negative advances if the chosen attachment model changes them.
-- [ ] Add parser boundary tests, selected-feature/ExtensionPos tests, and direct positioning tests to the existing `font_test.go`; do not create a new test file.
-- [ ] Run focused cursive tests and `go test ./... -json -timeout=300s`; record user-reported results.
+- [x] Add a dedicated CursivePos Format 1 representation for per-glyph EntryAnchor and ExitAnchor records.
+- [x] Parse CursivePos Coverage formats 1 and 2 and EntryExitRecord arrays; validate sorted glyph/range order, coverage count, bounded anchor offsets, Anchor formats 1–3, and malformed/overlapping records.
+- [x] Include the OpenType `curs` feature in selected GPOS feature collection and support lookup type 3 plus ExtensionPos type 9 wrapping type 3.
+- [x] Apply horizontal LTR cursive attachment to adjacent covered glyphs using the left glyph's ExitAnchor and right glyph's EntryAnchor; null anchors and non-glyph clusters are skipped.
+- [x] Preserve source text, cluster identity, and advances; cursive attachment adjusts placement only and does not change advance values.
+- [x] Add parser boundary tests, selected `curs` feature tests, ExtensionPos Type 9 wrapping Type 3 tests, and direct positioning tests to the existing `font_test.go`; no new test file created.
+- [ ] Run focused cursive tests and `go test ./... -json -timeout=300s` against the new commits; record user-reported results.
 
-**Status:** PLANNED — PREVIOUS GPOS MARK ATTACHMENT WORK HAS USER-REPORTED FULL-SUITE PASS; CURSIVE POSITIONING IS THE NEXT GPOS LOOKUP FAMILY.
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; WAITING FOR USER-RUN FOCUSED AND FULL-SUITE VALIDATION.
 
-**Scope notes:** CursivePos is lookup type 3 and uses EntryExitRecord anchors rather than mark classes. Start with horizontal LTR positioning and clearly reject or defer unsupported RTL/vertical direction behavior rather than silently applying incorrect offsets. Preserve the existing Anchor parser and bounded-slice validation conventions. ExtensionPos type 9 must resolve the effective lookup type before dispatch. CI remains excluded.
+**Scope notes:** CursivePos is lookup type 3 and uses EntryExitRecord anchors rather than mark classes. The current implementation deliberately supports horizontal LTR only. RTL and vertical cursive attachment remain deferred and must not be inferred as supported. Preserve the existing Anchor parser and bounded-slice validation conventions. ExtensionPos type 9 must resolve the effective lookup type before dispatch. CI remains excluded.
