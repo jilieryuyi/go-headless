@@ -11683,6 +11683,11 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 	if _, err := parseOpenTypeContextPositionFormat1(badRule, 16, 4); err == nil {
 		t.Fatal("expected out-of-range ContextPos input glyph to fail")
 	}
+	truncatedTerminalRecords := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(truncatedTerminalRecords[14:], 2)
+	if _, err := parseOpenTypeContextPositionFormat1(truncatedTerminalRecords, 16, 4); err == nil {
+		t.Fatal("accepted ContextPos PosLookupRecords crossing into Coverage")
+	}
 }
 
 
@@ -11756,6 +11761,11 @@ func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	if _, err := parseOpenTypeContextPositionFormat2(badRule, 16, 4); err == nil {
 		t.Fatal("accepted PosClassRule input class outside class range")
 	}
+	truncatedTerminalRecords := build(1)
+	binary.BigEndian.PutUint16(truncatedTerminalRecords[20:], 2)
+	if _, err := parseOpenTypeContextPositionFormat2(truncatedTerminalRecords, 16, 4); err == nil {
+		t.Fatal("accepted PosClassRule records crossing into ClassDef")
+	}
 }
 func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 	// The rule occupies bytes 12-33; Coverage immediately follows at 34.
@@ -11795,6 +11805,11 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 	binary.BigEndian.PutUint16(badLookup[32:], 4)
 	if _, err := parseOpenTypeChainContextPositionFormat1(badLookup, 16, 4); err == nil {
 		t.Fatal("accepted out-of-range chained lookup index")
+	}
+	truncatedTerminalRecords := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(truncatedTerminalRecords[24:], 3)
+	if _, err := parseOpenTypeChainContextPositionFormat1(truncatedTerminalRecords, 16, 4); err == nil {
+		t.Fatal("accepted ChainPosRule records crossing into Coverage")
 	}
 }
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
@@ -11860,6 +11875,11 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	binary.BigEndian.PutUint16(badCoverageClass[62:], 1)
 	if _, err := parseOpenTypeChainContextPositionFormat2(badCoverageClass, 8, 3); err == nil {
 		t.Fatal("accepted Coverage input class outside ChainPosClassSet range")
+	}
+	truncatedTerminalRecords := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(truncatedTerminalRecords[32:], 2)
+	if _, err := parseOpenTypeChainContextPositionFormat2(truncatedTerminalRecords, 8, 3); err == nil {
+		t.Fatal("accepted ChainPosClassRule records crossing into Coverage")
 	}
 }
 func TestOpenTypeContextualPositioningRuleMatcher(t *testing.T) {
