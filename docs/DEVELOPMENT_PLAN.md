@@ -4969,3 +4969,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Export-name registration occurs while parsing export declarations, while declaration binding registration also runs later for source elements. These cases verify duplicate-name checks are symmetric across source order and cover collisions between namespace re-exports and local export specifiers. No production change or additional test file was needed.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3899 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
+
+
+## Stage 3900 — Verify export registration for destructured declarations
+
+- [x] Add a duplicate-export regression for an object property renamed to a local binding.
+- [x] Add a duplicate-export regression for an object shorthand binding.
+- [x] Add a duplicate-export regression for an array rest binding.
+- [x] Add a duplicate-export regression for a nested object/array destructuring binding.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `f5ce6a0cbd04ed880771093f16b6ce4bf605f235`.
+
+**Rationale:** Exported variable declarations register every bound identifier as an exported name. The recursive binding-target visitor handles object shorthand, renamed properties, array rest, and nested patterns; these tests protect those paths against future traversal regressions. No production change or additional test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3899, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
