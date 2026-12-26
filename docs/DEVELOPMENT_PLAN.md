@@ -4729,6 +4729,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — SWITCH CLAUSE TRAVERSAL COVERAGE.
+- [x] Add an import/var collision regression in a `default` clause.
+- [x] Add an import/var collision regression in a non-first `case` clause.
+- [x] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
+
+**Rationale:** The visitor walks every switch clause and every statement in each clause's consequent list. Existing coverage checks a single case clause; these tests guard the default-clause and later-case iterations separately.
+
+**Commit:** `aa2846fb7cbcd1f0a2344158984c8ad16ae0d28d`.
+
+**Validation:** Stage 3888 tests have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `0911438018d50f57a347ffc5835f4de5eac5cf64`. CI is excluded.
 
 **Rationale:** The visitor walks every switch clause and every statement in each clause's consequent list. Existing coverage checks a single case clause; these tests guard the default-clause and later-case iterations separately.
