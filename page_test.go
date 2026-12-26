@@ -44912,6 +44912,8 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 	importCanceled := make(chan struct{})
 	releaseLateResponse := make(chan struct{})
 	lateResponseWritten := make(chan struct{})
+	var releaseLateResponseOnce sync.Once
+	releaseLate := func() { releaseLateResponseOnce.Do(func() { close(releaseLateResponse) }) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -44936,6 +44938,9 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		}
 	}))
 	defer server.Close()
+	// Unblock the handler before Server.Close waits for active connections,
+	// including when an assertion fails before the normal release point.
+	defer releaseLate()
 
 	browser, err := New()
 	if err != nil {
@@ -44976,7 +44981,7 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		t.Fatal("superseded candidate did not return")
 	}
 
-	close(releaseLateResponse)
+	releaseLate()
 	select {
 	case <-lateResponseWritten:
 	case <-time.After(3 * time.Second):
