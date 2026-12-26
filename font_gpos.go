@@ -236,7 +236,16 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 					parseErr = errors.New("goheadless: unsupported GPOS ContextPos format")
 				}
 			case 8:
-				parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				switch binary.BigEndian.Uint16(subtable[:2]) {
+				case 1:
+					parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat1(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				case 2:
+					parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat2(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				case 3:
+					parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				default:
+					parseErr = errors.New("goheadless: unsupported GPOS ChainContextPos format")
+				}
 			default:
 				return nil, errors.New("goheadless: unsupported selected GPOS ExtensionPos lookup type")
 			}
@@ -1646,4 +1655,236 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 		return nil, errors.New("goheadless: unsupported GPOS ContextPos ClassDef format")
 	}
 	return classes, nil
+}
+
+
+// parseOpenTypeChainContextPositionFormat1 parses glyph-based chained
+// ContextPos rules. Backtrack glyphs are stored nearest-first, followed by
+// input glyphs (excluding the first glyph supplied by Coverage), lookahead
+// glyphs, and ordered PosLookupRecords.
+func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 6 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ChainContextPos format 1")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	ruleSetCount := int(binary.BigEndian.Uint16(data[4:6]))
+	headerEnd := 6 + ruleSetCount*2
+	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: invalid GPOS ChainContextPos format 1 header or Coverage offset")
+	}
+	setOffsets := make([]int, 0, ruleSetCount)
+	for i := 0; i < ruleSetCount; i++ {
+		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offset == 0 {
+			continue
+		}
+		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
+			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRuleSet offset out of bounds")
+		}
+		setOffsets = append(setOffsets, offset)
+	}
+	siblings := append(append([]int(nil), setOffsets...), coverageOffset)
+	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil {
+		return nil, err
+	}
+	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	if len(coverage) != ruleSetCount {
+		return nil, errors.New("goheadless: GPOS ChainContextPos Coverage count does not match ChainPosRuleSet count")
+	}
+
+	var rules []gposContextRule
+	for setIndex := 0; setIndex < ruleSetCount; setIndex++ {
+		setOffset := int(binary.BigEndian.Uint16(data[6+setIndex*2:]))
+		if setOffset == 0 {
+			continue
+		}
+		setEnd := contextualSiblingEnd(setOffset, siblings, len(data))
+		if setOffset > setEnd-2 {
+			return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosRuleSet")
+		}
+		ruleCount := int(binary.BigEndian.Uint16(data[setOffset:]))
+		if ruleCount > (setEnd-setOffset-2)/2 {
+			return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosRule offsets")
+		}
+		ruleOffsets := make([]int, ruleCount)
+		for i := range ruleOffsets {
+			ruleOffsets[i] = setOffset + int(binary.BigEndian.Uint16(data[setOffset+2+i*2:]))
+			if ruleOffsets[i] < setOffset+2+ruleCount*2 || ruleOffsets[i] > setEnd-2 {
+				return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRule offset out of bounds")
+			}
+		}
+		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil {
+			return nil, err
+		}
+		for _, ruleOffset := range ruleOffsets {
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, setEnd)
+			position := ruleOffset
+			readGlyphs := func(label string) ([]uint16, error) {
+				if position > ruleEnd-2 {
+					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s count", label)
+				}
+				count := int(binary.BigEndian.Uint16(data[position:]))
+				position += 2
+				if count > (ruleEnd-position)/2 {
+					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s glyph array", label)
+				}
+				glyphs := make([]uint16, count)
+				for i := range glyphs {
+					glyphs[i] = binary.BigEndian.Uint16(data[position+i*2:])
+					if glyphs[i] >= glyphCount {
+						return nil, fmt.Errorf("goheadless: GPOS ChainContextPos %s glyph out of range", label)
+					}
+				}
+				position += count*2
+				return glyphs, nil
+			}
+			backtrack, err := readGlyphs("backtrack")
+			if err != nil { return nil, err }
+			inputTail, err := readGlyphs("input")
+			if err != nil { return nil, err }
+			lookahead, err := readGlyphs("lookahead")
+			if err != nil { return nil, err }
+			if position > ruleEnd-2 {
+				return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosCount")
+			}
+			recordCount := int(binary.BigEndian.Uint16(data[position:]))
+			position += 2
+			if recordCount > (ruleEnd-position)/4 || position+recordCount*4 != ruleEnd {
+				return nil, errors.New("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds")
+			}
+			input := make([][]uint16, 1, len(inputTail)+1)
+			input[0] = []uint16{coverage[setIndex]}
+			for _, glyph := range inputTail {
+				input = append(input, []uint16{glyph})
+			}
+			back := make([][]uint16, len(backtrack))
+			for i, glyph := range backtrack {
+				back[i] = []uint16{glyph}
+			}
+			look := make([][]uint16, len(lookahead))
+			for i, glyph := range lookahead {
+				look[i] = []uint16{glyph}
+			}
+			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
+			if err != nil { return nil, err }
+			rules = append(rules, gposContextRule{Backtrack: back, Input: input, Lookahead: look, Records: records})
+		}
+	}
+	return rules, nil
+}
+
+// parseOpenTypeChainContextPositionFormat2 parses class-based chained
+// ContextPos rules and expands ClassDef membership into the shared rule form.
+func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 12 || binary.BigEndian.Uint16(data[:2]) != 2 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ChainContextPos format 2")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	backClassOffset := int(binary.BigEndian.Uint16(data[4:6]))
+	inputClassOffset := int(binary.BigEndian.Uint16(data[6:8]))
+	lookClassOffset := int(binary.BigEndian.Uint16(data[8:10]))
+	classSetCount := int(binary.BigEndian.Uint16(data[10:12]))
+	headerEnd := 12 + classSetCount*2
+	offsets := []int{coverageOffset, backClassOffset, inputClassOffset, lookClassOffset}
+	if headerEnd > len(data) {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos format 2 class-set offsets")
+	}
+	for _, offset := range offsets {
+		if offset < headerEnd || offset > len(data)-4 {
+			return nil, errors.New("goheadless: GPOS ChainContextPos format 2 child offset out of bounds")
+		}
+	}
+	setOffsets := make([]int, 0, classSetCount)
+	for i := 0; i < classSetCount; i++ {
+		offset := int(binary.BigEndian.Uint16(data[12+i*2:]))
+		if offset == 0 { continue }
+		if offset < headerEnd || offset > len(data)-2 {
+			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosClassSet offset out of bounds")
+		}
+		setOffsets = append(setOffsets, offset)
+	}
+	siblings := append(append([]int(nil), setOffsets...), offsets...)
+	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil { return nil, err }
+	readClassDef := func(offset int) ([]uint16, error) {
+		end := contextualSiblingEnd(offset, siblings, len(data))
+		return parseOpenTypeContextClassDefinition(data[offset:end], glyphCount, 0xffff)
+	}
+	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
+	if err != nil { return nil, err }
+	if len(coverage) == 0 { return nil, errors.New("goheadless: GPOS ChainContextPos format 2 Coverage is empty") }
+	backClasses, err := readClassDef(backClassOffset); if err != nil { return nil, err }
+	inputClasses, err := readClassDef(inputClassOffset); if err != nil { return nil, err }
+	lookClasses, err := readClassDef(lookClassOffset); if err != nil { return nil, err }
+	expand := func(classes []uint16) map[uint16][]uint16 {
+		result := make(map[uint16][]uint16)
+		for glyph, classID := range classes { result[classID] = append(result[classID], uint16(glyph)) }
+		return result
+	}
+	backGlyphs, inputGlyphs, lookGlyphs := expand(backClasses), expand(inputClasses), expand(lookClasses)
+	coverageByClass := make(map[uint16][]uint16)
+	for _, glyph := range coverage { coverageByClass[inputClasses[glyph]] = append(coverageByClass[inputClasses[glyph]], glyph) }
+	var rules []gposContextRule
+	for classID := 0; classID < classSetCount; classID++ {
+		setOffset := int(binary.BigEndian.Uint16(data[12+classID*2:]))
+		if setOffset == 0 { continue }
+		setEnd := contextualSiblingEnd(setOffset, siblings, len(data))
+		if setOffset > setEnd-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassSet") }
+		ruleCount := int(binary.BigEndian.Uint16(data[setOffset:]))
+		if ruleCount > (setEnd-setOffset-2)/2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassRule offsets") }
+		ruleOffsets := make([]int, ruleCount)
+		for i := range ruleOffsets {
+			ruleOffsets[i] = setOffset + int(binary.BigEndian.Uint16(data[setOffset+2+i*2:]))
+			if ruleOffsets[i] < setOffset+2+ruleCount*2 || ruleOffsets[i] > setEnd-2 {
+				return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosClassRule offset out of bounds")
+			}
+		}
+		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
+		for _, ruleOffset := range ruleOffsets {
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, setEnd)
+			position := ruleOffset
+			readClasses := func(label string) ([]uint16, error) {
+				if position > ruleEnd-2 { return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s class count", label) }
+				count := int(binary.BigEndian.Uint16(data[position:])); position += 2
+				if count > (ruleEnd-position)/2 { return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s classes", label) }
+				values := make([]uint16, count)
+				for i := range values {
+					values[i] = binary.BigEndian.Uint16(data[position+i*2:])
+				}
+				position += count*2
+				return values, nil
+			}
+			back, err := readClasses("backtrack"); if err != nil { return nil, err }
+			inputTail, err := readClasses("input"); if err != nil { return nil, err }
+			look, err := readClasses("lookahead"); if err != nil { return nil, err }
+			if position > ruleEnd-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosCount") }
+			recordCount := int(binary.BigEndian.Uint16(data[position:])); position += 2
+			if recordCount > (ruleEnd-position)/4 || position+recordCount*4 != ruleEnd {
+				return nil, errors.New("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds")
+			}
+			input := [][]uint16{append([]uint16(nil), coverageByClass[uint16(classID)]...)}
+			for _, c := range inputTail {
+				if _, ok := inputGlyphs[c]; !ok { return nil, errors.New("goheadless: GPOS ChainContextPos input class out of range") }
+				input = append(input, append([]uint16(nil), inputGlyphs[c]...))
+			}
+			backtrack := make([][]uint16, len(back))
+			for i, c := range back {
+				if _, ok := backGlyphs[c]; !ok { return nil, errors.New("goheadless: GPOS ChainContextPos backtrack class out of range") }
+				backtrack[i] = append([]uint16(nil), backGlyphs[c]...)
+			}
+			lookahead := make([][]uint16, len(look))
+			for i, c := range look {
+				if _, ok := lookGlyphs[c]; !ok { return nil, errors.New("goheadless: GPOS ChainContextPos lookahead class out of range") }
+				lookahead[i] = append([]uint16(nil), lookGlyphs[c]...)
+			}
+			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
+			if err != nil { return nil, err }
+			rules = append(rules, gposContextRule{Backtrack: backtrack, Input: input, Lookahead: lookahead, Records: records})
+		}
+	}
+	return rules, nil
 }
