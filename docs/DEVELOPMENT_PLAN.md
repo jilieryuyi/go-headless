@@ -6367,10 +6367,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify the maximum supported directory count (4096) is accepted.
 - [x] Verify 4097 entries are rejected.
 - [x] Verify a directory with zero entries is rejected.
-- [ ] Run focused font-container tests and the full local Go suite.
+- [x] Run focused font-container tests and the full local Go suite; the user reports `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The parser has an explicit table-count limit and separately rejects empty directories. Boundary tests pin both behaviors and guard the directory-size arithmetic against off-by-one regressions.
 
-**Acceptance:** Exactly 4096 zero-length, uniquely tagged entries at the directory boundary parse successfully; 4097 entries and zero entries are rejected. CI results are excluded.
+**Progress:** The existing `TestFontContainerValidatesTableDirectoryCountBoundary` in `font_test.go` covers 4096 accepted entries, 4097 rejected entries, and zero entries rejected. The user reports the focused/full local test command passes after the regression commit. This GitHub editing session did not independently execute Go tests; CI results are excluded.
+
+**Acceptance:** Exactly 4096 zero-length, uniquely tagged entries at the directory boundary parse successfully; 4097 entries and zero entries are rejected. CI is excluded.
