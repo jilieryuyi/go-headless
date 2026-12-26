@@ -2696,3 +2696,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The existing MarkToMark path already walks backward to the previous glyph visible to the lookup, applying Ignore* and MarkFilteringSet rules before testing Mark2 coverage. Existing coverage verified that an excluded parent cannot receive an attachment, but did not prove that an excluded intervening glyph is skipped to reach an earlier eligible Mark2 parent. Added that missing regression to the existing font module test file. Commit: `34aab6d378b88a19fdee0251d6438e8579ecc57d`. No production behavior was changed because the audited traversal already implements the intended visible-glyph behavior. The current editing environment cannot execute the Go test suite; validation remains pending user execution. CI is excluded.
 
 **Acceptance:** A Mark1 glyph attaches to the nearest preceding eligible Mark2 glyph across intervening glyphs excluded by the lookup's GDEF filtering rules; non-excluded intervening glyphs still prevent an invalid attachment; advances remain unchanged; focused and full local tests pass.
+
+
+## Stage 3726 — Make contextual GPOS matching use one explicit visible-glyph stream
+
+- [x] Reproduce the user-reported failure target: `TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream`.
+- [x] Replace repeated directional cluster scans and cursor arithmetic with one lookup-visible glyph index stream.
+- [x] Match input, nearest-first backtrack, and lookahead against that same stream while returning original shaped-cluster indices for nested PosLookupRecord execution.
+- [x] Preserve LookupFlag filtering at the stream-construction boundary, including IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet behavior through the shared filter predicate.
+- [ ] Run the focused contextual regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The reported failure is in the lookup-visible contextual matcher, not the nested dispatch path. Reworked the matcher to construct a single visible-glyph stream and use its indices consistently for input, nearest-first backtrack, and lookahead. Original cluster indices are retained in the returned input positions so referenced positioning lookups still execute against the correct shaped clusters. Commit: `bf3c95535ab0a1dfef7ab5c08c06421c64652a2d`. The current editing environment cannot execute Go tests; no passing result is claimed. CI remains excluded.
+
+**Acceptance:** The supplied combined LookupFlag fixture matches input indices `[2,4]`, correctly skips filtered glyphs in both context directions, rejects an excluded starting glyph, and the full local Go suite passes.
