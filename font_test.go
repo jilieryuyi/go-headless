@@ -9077,6 +9077,21 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	}
 }
 
+func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
+	var path openTypeGSUBNestedLookupPath
+	leaveRoot, err := path.enter(2, 0)
+	if err != nil { t.Fatalf("enter root lookup: %v", err) }
+	leaveChild, err := path.enter(5, 1)
+	if err != nil { t.Fatalf("enter child lookup: %v", err) }
+	if _, err := path.enter(2, 2); err == nil { t.Fatal("expected active-path cycle to be rejected") }
+	leaveChild()
+	leaveSibling, err := path.enter(5, 1)
+	if err != nil { t.Fatalf("sibling lookup reuse should be allowed: %v", err) }
+	leaveSibling()
+	leaveRoot()
+	if _, err := path.enter(9, maxOpenTypeGSUBNestedLookupDepth); err == nil { t.Fatal("expected maximum nested lookup depth to be enforced") }
+}
+
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
 	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3, LookupFlag: 0x0008}, {LookupIndex: 1}}
 	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2, LookupFlag: 0x0002}, {LookupIndex: 0}}
