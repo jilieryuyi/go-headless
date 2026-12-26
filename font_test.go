@@ -4159,24 +4159,29 @@ func TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow(t *testing.T) {
 // buildOffDiagonalCompositeOverflowFont creates a one-point source glyph,
 // expands its Y coordinate through 15 valid nested uniform transforms, then
 // applies a 2x2 off-diagonal transform that must exceed the coordinate limit.
-func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive bool) *FontContainer {
+func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive, sourceX bool) *FontContainer {
 	t.Helper()
 
 	const nestedTransforms = 23
 	glyphs := make([][]byte, 0, nestedTransforms+2)
 
 	// Use the compact, well-defined short-vector encoding for one point.
-	// 0x35 encodes +127; 0x15 encodes -128.
+	// Y-source cases use 0x35/+127 and 0x15/-128; X-source cases
+	// use 0x33/+127 and 0x23/-128.
 	simple := make([]byte, 16)
 	binary.BigEndian.PutUint16(simple, 1) // one contour
 	binary.BigEndian.PutUint16(simple[10:], 0)
 	binary.BigEndian.PutUint16(simple[12:], 0) // no instructions
-	if positive {
-		simple[14] = 0x35 // on-curve, X unchanged, positive short Y delta
-		simple[15] = 127
+	if sourceX {
+		if positive {
+			simple[14], simple[15] = 0x33, 127
+		} else {
+			simple[14], simple[15] = 0x23, 128
+		}
+	} else if positive {
+		simple[14], simple[15] = 0x35, 127
 	} else {
-		simple[14] = 0x15 // on-curve, X unchanged, negative short Y delta
-		simple[15] = 128
+		simple[14], simple[15] = 0x15, 128
 	}
 	glyphs = append(glyphs, simple) // already even-sized
 
@@ -4195,7 +4200,11 @@ func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive bool) *FontCon
 	binary.BigEndian.PutUint16(final, 0xffff)
 	binary.BigEndian.PutUint16(final[10:], 0x0083) // words, XY args, 2x2 matrix
 	binary.BigEndian.PutUint16(final[12:], nestedTransforms)
-	binary.BigEndian.PutUint16(final[22:], 32767) // x' = y * (32767/16384)
+	if sourceX {
+		binary.BigEndian.PutUint16(final[20:], 32767) // y' = x * (32767/16384)
+	} else {
+		binary.BigEndian.PutUint16(final[22:], 32767) // x' = y * (32767/16384)
+	}
 	glyphs = append(glyphs, final)
 
 	head := make([]byte, 54)
@@ -4236,7 +4245,7 @@ func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive bool) *FontCon
 }
 
 func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T) {
-	font := buildOffDiagonalCompositeOverflowFont(t, true)
+	font := buildOffDiagonalCompositeOverflowFont(t, true, false)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
 		t.Fatalf("decode source simple glyph: %v", err)
@@ -4257,7 +4266,7 @@ func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T)
 }
 
 func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *testing.T) {
-	font := buildOffDiagonalCompositeOverflowFont(t, false)
+	font := buildOffDiagonalCompositeOverflowFont(t, false, false)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
 		t.Fatalf("decode negative source simple glyph: %v", err)
@@ -4274,6 +4283,43 @@ func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *te
 	}
 	if _, err := font.GlyphOutline(24); err == nil {
 		t.Fatal("accepted an off-diagonal transform whose X coordinate falls below the negative limit")
+	}
+}
+
+
+func TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		positive bool
+		want     int
+	}{
+		{name: "positive X to Y", positive: true, want: 127},
+		{name: "negative X to Y", positive: false, want: -128},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildOffDiagonalCompositeOverflowFont(t, tc.positive, true)
+			source, err := font.SimpleGlyphOutline(0)
+			if err != nil {
+				t.Fatalf("decode source simple glyph: %v", err)
+			}
+			if got := source.Contours[0][0].X; got != tc.want {
+				t.Fatalf("source X = %d; want %d", got, tc.want)
+			}
+			intermediate, err := font.GlyphOutline(23)
+			if err != nil {
+				t.Fatalf("decode in-range nested composite: %v", err)
+			}
+			got := intermediate.Contours[0][0].X
+			if tc.positive && (got <= 0 || got > 1<<30) {
+				t.Fatalf("intermediate X = %d; want positive value within 2^30", got)
+			}
+			if !tc.positive && (got >= 0 || got < -(1<<30)) {
+				t.Fatalf("intermediate X = %d; want negative value within -2^30", got)
+			}
+			if _, err := font.GlyphOutline(24); err == nil {
+				t.Fatal("accepted an off-diagonal transform whose Y coordinate exceeds the supported limit")
+			}
+		})
 	}
 }
 
