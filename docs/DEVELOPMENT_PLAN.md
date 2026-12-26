@@ -3315,3 +3315,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** BOUNDS CHECK AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. User's full-suite pass validates the preceding commit, not this new hardening change.
 
 **Commits:** `ec394d0fc76bb2fcf8fdba3673d0c9b91ef276cc`, `b2e391090511ad71b584ae71f30b2d682f11d60b`.
+
+## GPOS ScriptList and Script table bounds hardening — 2026-12-27
+
+- [x] Validate the complete ScriptRecord array once before iterating ScriptList entries.
+- [x] Reject a selected DFLT/latn Script offset that points into the ScriptRecord array, is zero, or cannot contain a Script header; malformed selected offsets no longer silently behave like an absent script.
+- [x] Validate the selected Script's complete LangSysRecord array before reading the default LangSys.
+- [x] Require a nonzero default LangSys offset to begin after the Script header and LangSysRecord array and to contain the complete six-byte LangSys header.
+- [x] Add table-driven subtests for truncated ScriptRecord arrays, Script offsets overlapping records, truncated LangSysRecord arrays, and default LangSys offsets overlapping the Script header.
+- [ ] Run focused GPOS feature-selection tests and the full local test suite.
+
+**Status:** SCRIPT STRUCTURE VALIDATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's preceding full-suite pass validates the earlier FeatureList fix only.
+
+**Commits:** `17ad8c2885f3760ba91d8205490f6819c7d1c1ae`, `a5e72198d8d26b111bdb38178c8522779b1a0955`.
