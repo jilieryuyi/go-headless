@@ -11692,3 +11692,77 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
 	}
 }
+
+
+func TestOpenTypeGPOSDeviceTableParsing(t *testing.T) {
+	tests := []struct {
+		name string
+		format uint16
+		packed []byte
+		want []int16
+	}{
+		{name: "2-bit signed deltas", format: 1, packed: []byte{0xb1, 0x00}, want: []int16{-2, -1, 0, 1}},
+		{name: "4-bit signed deltas", format: 2, packed: []byte{0x8f, 0x07}, want: []int16{-8, -1, 0, 7}},
+		{name: "8-bit signed deltas", format: 3, packed: []byte{0x80, 0xff, 0x00, 0x7f}, want: []int16{-128, -1, 0, 127}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := []byte{0, 1, 0, byte(len(tt.want)), byte(tt.format >> 8), byte(tt.format)}
+			data = append(data, tt.packed...)
+			got, err := parseOpenTypeDeviceTable(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got.Deltas) != len(tt.want) {
+				t.Fatalf("delta count = %d, want %d", len(got.Deltas), len(tt.want))
+			}
+			for i := range tt.want {
+				if got.Deltas[i] != tt.want[i] {
+					t.Fatalf("delta[%d] = %d, want %d", i, got.Deltas[i], tt.want[i])
+				}
+			}
+		})
+	}
+
+	t.Run("VariationIndex preserves outer and inner indices", func(t *testing.T) {
+		got, err := parseOpenTypeDeviceTable([]byte{0, 3, 0, 9, 0x80, 0})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !got.VariationIndex || got.StartSize != 3 || got.EndSize != 9 || len(got.Deltas) != 0 {
+			t.Fatalf("VariationIndex parse = %+v", got)
+		}
+	})
+
+	for _, tt := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated header", data: []byte{0, 1, 0, 2, 0}},
+		{name: "reversed PPEM range", data: []byte{0, 3, 0, 2, 0, 1}},
+		{name: "reserved delta format", data: []byte{0, 1, 0, 1, 0, 4}},
+		{name: "truncated packed values", data: []byte{0, 1, 0, 8, 0, 3, 0, 0}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := parseOpenTypeDeviceTable(tt.data); err == nil {
+				t.Fatal("expected malformed Device table to be rejected")
+			}
+		})
+	}
+}
+
+func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
+	device := []byte{0, 1, 0, 2, 0, 1, 0x40, 0}
+	anchor := make([]byte, 10+len(device))
+	binary.BigEndian.PutUint16(anchor[0:], 3)
+	binary.BigEndian.PutUint16(anchor[6:], 10)
+	copy(anchor[10:], device)
+	if _, err := parseOpenTypeAnchorData(anchor); err != nil {
+		t.Fatalf("valid Anchor format 3 Device table rejected: %v", err)
+	}
+
+	binary.BigEndian.PutUint16(anchor[6:], 6) // Overlaps the Anchor header.
+	if _, err := parseOpenTypeAnchorData(anchor); err == nil {
+		t.Fatal("expected overlapping Anchor Device offset to be rejected")
+	}
+}
