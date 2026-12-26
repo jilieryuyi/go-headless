@@ -5321,10 +5321,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing TestApplyOpenTypeContextNestedLigature in font_test.go; do not add another test file.
 - [x] Cover two ordered nested LigatureSubst actions in one ContextSubst rule: the first merges entry inputs 0+1, and the later action targets entry input 4 after the cluster slice contracts.
 - [x] Assert both ligatures execute at the intended targets, both component-text lists survive, and removed positions are returned in the outer rule's entry coordinate space ([1, 5]).
-- [ ] User to run the focused regression and go test ./... -json -timeout=300s after synchronizing origin/main.
+- [x] User confirmed the complete go test ./... -json -timeout=300s suite passes on the current main checkout.
 
-**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No production behavior was changed because the current remapping implementation is intended to support sequential removals; this test now pins that contract.
+**Status:** REGRESSION TEST COMMITTED; USER CONFIRMED FULL-SUITE VALIDATION PASSED. No production behavior was changed because the current remapping implementation is intended to support sequential removals; this test now pins that contract.
 
 **Commits:** 38669f0a51bfa79f9d1de181b82526d4870ccb74 (regression addition), 181b6d378691fc458f116d8bef06d4957ac43e03 (correct test function closure).
 
 **Next:** Add a nested ContextSubst-inside-ContextSubst case where the inner rule removes multiple components, then verify the parent remaps later sibling records and reports all removals in its own entry coordinate space.
+
+
+## GSUB Stage 3883 — Nested ContextSubst multiple-removal propagation (2026-12-27)
+
+- [x] Add TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping to the existing font_test.go test file.
+- [x] Exercise an outer ContextSubst beginning at a nonzero cluster index and invoking an inner ContextSubst that performs two ordered LigatureSubst removals.
+- [x] Verify inner SequenceIndex remapping after the first ligature, the outer later SequenceIndex target after both removals, and returned removal positions in the outer function-entry coordinate space ([2, 4]).
+- [x] Assert prefix/suffix clusters and both ligature component-text lists remain intact.
+- [ ] User to run the focused nested ContextSubst regression and go test ./... -json -timeout=300s.
+
+**Status:** INTEGRATION REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Production code was not changed: this scenario is designed to validate the recursive origin-position mapping already implemented by applyOpenTypeContextSubstitutionRuleGraph.
+
+**Commit:** 104d0a824892e312c7b21868e8419cec4cec1903.
+
+**Next:** Test repeated SubstLookupRecords targeting an input component that has already been absorbed by a prior ligature, and define the intended no-op/target behavior from the OpenType lookup sequencing rules before changing execution semantics.
