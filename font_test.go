@@ -719,8 +719,10 @@ func TestFontLegacyKerningMultipleSubtables(t *testing.T) {
   // The second subtable either adds -5 or replaces the prior adjustment.
   binary.BigEndian.PutUint16(kern[26:],20)
   binary.BigEndian.PutUint16(kern[28:],tc.coverage)
-  binary.BigEndian.PutUint16(kern[30:],1);binary.BigEndian.PutUint16(kern[32:],6)
-  binary.BigEndian.PutUint16(kern[32:],1)
+  binary.BigEndian.PutUint16(kern[30:],1)
+  binary.BigEndian.PutUint16(kern[32:],6)
+  binary.BigEndian.PutUint16(kern[34:],0)
+  binary.BigEndian.PutUint16(kern[36:],0)
   binary.BigEndian.PutUint16(kern[38:],1)
   binary.BigEndian.PutUint16(kern[40:],2)
   binary.BigEndian.PutUint16(kern[42:],uint16(65531))
