@@ -4892,9 +4892,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate nonzero FeatureParams offsets do not point into the Feature header or lookup-index array.
 - [x] Reject overlapping Feature table header/lookup-index bodies.
 - [x] Add malformed-input regression cases in the existing `font_test.go`.
-- [ ] Run the focused malformed-Script test and full local suite against these commits.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed with the FeatureRecord directory implementation and regression tests present.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Implementation commit:** `e2742acdc3851def19819b8ae0eb075409509b8b` (`fix(font): validate GPOS FeatureRecord directory`).
 
@@ -4903,3 +4903,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** FeatureRecords are a sorted directory keyed by unique FeatureTags. The parser now validates the entire directory before filtering to positioning features, preventing malformed unselected records from bypassing validation. Feature table extents include the four-byte header and declared LookupListIndex array; FeatureParams offsets must begin after that inline data.
 
 **Next:** Validate Stage 3858. Then audit LookupList directory records and Lookup table offsets/extents, including lookup subtable offsets, mark-filtering-set fields, and malformed unselected lookup records. CI remains excluded from development decisions.
+
+## GPOS Stage 3859 — Strengthen LookupList and Lookup boundary regressions
+
+- [x] Audit the common GSUB/GPOS layout parser's LookupList offset-array bounds, per-Lookup header bounds, lookup type/flag validation, and unique Lookup offsets.
+- [x] Confirm per-Lookup subtable offsets begin after the complete header, subtable-offset array, and optional MarkFilteringSet field.
+- [x] Add regression coverage that rejects a truncated optional MarkFilteringSet field.
+- [x] Add regression coverage that rejects a subtable offset targeting the trailing MarkFilteringSet field.
+- [ ] Run the focused layout-directory test and full local test suite against these commits.
+
+**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `f5f8b5b6afb060051103c578d9e48cf47df1bfa5` (`test(font): cover Lookup MarkFilteringSet boundaries`).
+
+**Rationale:** The shared GSUB/GPOS layout parser already validates LookupList offsets, unique Lookup table starts, lookup header/type/flag fields, subtable offset-array bounds, and sibling lookup boundaries. This stage adds explicit regression coverage for the optional MarkFilteringSet tail so a malformed lookup cannot omit that field or alias it as a subtable.
+
+**Next:** Validate Stage 3859. Then inspect format-specific GPOS/GSUB subtable parsers for nested offset arrays that can escape their owning subtable's boundary. Keep tests grouped in `font_test.go`; CI remains excluded from development decisions.
