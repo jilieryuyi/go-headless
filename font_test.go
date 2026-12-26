@@ -3382,6 +3382,39 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(overLimitDirectorySeed)
 
+	// Keep glyph-location index corruption in the seed corpus. These inputs
+	// remain valid SFNT containers so the outline accessors, rather than the
+	// directory parser, must reject malformed loca metadata.
+	locaDirectoryOffset, headDirectoryOffset := -1, -1
+	for i := 0; i < 6; i++ {
+		entry := malformedBase[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			locaDirectoryOffset = 12 + 16*i
+		case "head":
+			headDirectoryOffset = 12 + 16*i
+		}
+	}
+	if locaDirectoryOffset >= 0 && headDirectoryOffset >= 0 {
+		locaTableOffset := int(binary.BigEndian.Uint32(malformedBase[locaDirectoryOffset+8:]))
+		shortLoca := append([]byte(nil), malformedBase...)
+		binary.BigEndian.PutUint32(shortLoca[locaDirectoryOffset+12:], 11)
+		f.Add(shortLoca)
+
+		descendingLoca := append([]byte(nil), malformedBase...)
+		binary.BigEndian.PutUint32(descendingLoca[locaTableOffset+8:], 16)
+		f.Add(descendingLoca)
+
+		outOfBoundsLoca := append([]byte(nil), malformedBase...)
+		binary.BigEndian.PutUint32(outOfBoundsLoca[locaTableOffset+8:], 36)
+		f.Add(outOfBoundsLoca)
+
+		unsupportedLocaFormat := append([]byte(nil), malformedBase...)
+		headTableOffset := int(binary.BigEndian.Uint32(unsupportedLocaFormat[headDirectoryOffset+8:]))
+		binary.BigEndian.PutUint16(unsupportedLocaFormat[headTableOffset+50:], 2)
+		f.Add(unsupportedLocaFormat)
+	}
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
