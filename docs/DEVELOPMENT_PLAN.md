@@ -3006,3 +3006,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
 
 **Progress:** Commit `22e4cdd4` adds `TestFetchResourceBatchUsesValueConcurrentFetcher` in the existing `page_pipeline_test.go`. Atomic counters verify capability negotiation and dispatch counts without introducing test races; response-body assertions verify result-slot ordering.
+
+## Stage 3776 — Verify cancellation cleanup for value concurrent fetchers
+
+- [x] Add a value-receiver concurrent fetcher that deliberately completes after its context is canceled.
+- [x] Verify the batch waits for workers and discards every late response.
+- [x] Verify every result slot reports `context.Canceled` and exposes no response.
+- [ ] Run focused regressions and the complete local Go test suite on the updated commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+
+**Progress:** Commit `bfa13070` adds `TestFetchResourceBatchDiscardsLateValueFetcherResponsesAfterCancellation` to `page_pipeline_test.go`. The fetcher intentionally ignores cancellation while blocked on a release channel, making the test deterministic about the late-completion cleanup path.
