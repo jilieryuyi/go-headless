@@ -2896,11 +2896,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Replace descendant-searching `errors.As` in the recursive sanitizer with node-local `*url.Error` handling.
 - [x] Recursively sanitize ordinary single-cause `%w` wrappers instead of selecting only the first nested URL error.
 - [x] Extend the joined-error regression so the complete join is wrapped in an ordinary formatted error; assert all branches, sanitized URL markers, and `errors.Is` causes remain available.
-- [ ] Run the focused wrapped-join regression and complete local test suite.
+- [x] Run the focused wrapped-join regression and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit `559cb44a` updates `redactResourceFetchError` to recognize a `*url.Error` only at the current error node, then recurse through ordinary single-cause wrappers. This avoids `errors.As` selecting only one URL error hidden below a wrapper around `errors.Join`. Commit `1099d5e7` changes the existing joined-error regression to wrap the complete aggregate in `fmt.Errorf("%w")`, asserting that all independent branches remain represented and sanitized.
+
+**Rationale:** A recursive sanitizer must preserve the topology of an error graph. Searching descendants with `errors.As` before traversing ordinary wrappers can collapse a wrapped multi-cause error into its first matching URL branch, losing sibling diagnostics and their discoverable causes. Sanitizing each node locally preserves all joined branches without retaining potentially sensitive wrapper text.
+
+
+
+## Stage 3768 — Reject nil contexts in resource batch fetching
+
+- [x] Validate the batch context before invoking context methods or fetcher callbacks when work is pending.
+- [x] Return one deterministic error per requested resource and leave response slots empty when the context is nil.
+- [x] Add a regression test covering multiple requests and verifying no response is published.
+- [ ] Run the focused nil-context regression and complete local test suite.
 
 **Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Commit `ee5fa93b` updates `redactResourceFetchError` to recognize a `*url.Error` only at the current error node, then recurse through ordinary single-cause wrappers. This avoids `errors.As` selecting only one URL error hidden below a wrapper around `errors.Join`. Commit `1099d5e7` changes the existing joined-error regression to wrap the complete aggregate in `fmt.Errorf("%w")`, asserting that all independent branches remain represented and sanitized.
+**Progress:** Commit `f05508b9` makes `fetchResourceBatch` reject a nil context for non-empty batches instead of panicking on `ctx.Err()`. Commit `c06f8f4b` adds `TestFetchResourceBatchRejectsNilContext`, checking stable per-slot errors and empty response slots.
 
-**Rationale:** A recursive sanitizer must preserve the topology of an error graph. Searching descendants with `errors.As` before traversing ordinary wrappers can collapse a wrapped multi-cause error into its first matching URL branch, losing sibling diagnostics and their discoverable causes. Sanitizing each node locally preserves all joined branches without retaining potentially sensitive wrapper text.
+**Rationale:** Batch fetching currently calls `ctx.Err()` before dispatching work. A nil context therefore causes a panic rather than a controlled failure, unlike other navigation and parser boundaries that validate nil contexts explicitly. Returning a result for each requested slot keeps the batch result shape deterministic and prevents any fetcher callback from running without a valid cancellation context.
 
