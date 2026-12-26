@@ -5693,3 +5693,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The previous format 4 parser checked only coarse subtable sizing and the mapping for the requested code point. That allowed malformed segment ordering, reserved data, and offsets into non-glyph arrays to survive unrelated lookups.
 
 **Acceptance:** Malformed segment structure, invalid glyph-array offsets, and out-of-range mappings are rejected deterministically; valid format 4 mappings continue to work. CI is excluded.
+
+
+## Stage 3945 — Keep child-frame async scripts behind DOMContentLoaded
+
+- [x] Reproduce the reported failure path: a fetched child-frame async script was executed while parser-blocking/deferred work was still running, before a blocking DOMContentLoaded listener could be superseded.
+- [x] Stop pumping completed async scripts after parser-blocking scripts and after deferred scripts.
+- [x] While waiting for deferred script fetches, retain completed async fetch results in the pending queue instead of executing them.
+- [x] Preserve the existing regression test `TestChildFrameReplacementDiscardsFetchedAsyncScriptBeforeExecution` as coverage for replacement cancellation.
+- [ ] Run the focused child-frame replacement test and `go test ./... -json -timeout=300s` against this commit.
+
+**Status:** IN_PROGRESS — SCHEDULER FIX COMMITTED; VALIDATION PENDING.
+
+**Root cause:** The child-frame scheduler collected async fetch completions for post-`DOMContentLoaded` execution, but also called `processReadyAsync(false)` after parser-blocking scripts and while settling deferred scripts. That allowed a ready async script to execute before `DOMContentLoaded`, violating the intended queue boundary and making replacement unable to discard it.
+
+**Acceptance:** Completed async fetches remain queued through parser-blocking and deferred execution; they execute only after the `DOMContentLoaded` dispatch and microtask checkpoint finish. A replacement that supersedes the old navigation must cancel the old scheduler before any queued async source executes. CI is excluded.

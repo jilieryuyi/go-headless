@@ -1863,19 +1863,11 @@ func executeChildFrameParserScripts(
 		if err := session.Execute(execCtx, candidate, record, source); err != nil {
 			return resources, fmt.Errorf("goheadless: execute child-frame parser-blocking script %d: %w", script.order, err)
 		}
-		for {
-			processed, err := processReadyAsync(false)
-			if err != nil {
-				return resources, err
-			}
-			if !processed {
-				break
-			}
-		}
 	}
 
-	// Deferred scripts retain document order. While each deferred resource is
-	// loading, process async completions immediately on this navigation goroutine.
+	// Deferred scripts retain document order. Async fetches may complete while
+	// a deferred resource is loading, but their results stay queued until after
+	// DOMContentLoaded so a blocking lifecycle handler cannot be bypassed.
 	for _, script := range deferredScripts {
 		if err := execCtx.Err(); err != nil {
 			return resources, err
@@ -1931,9 +1923,7 @@ func executeChildFrameParserScripts(
 			case <-session.owner.done:
 				return resources, session.owner.closedError()
 			case completed := <-asyncResults:
-				if err := processAsync(completed); err != nil {
-					return resources, err
-				}
+				pendingAsync = append(pendingAsync, completed)
 			}
 		}
 		{
@@ -1966,11 +1956,6 @@ func executeChildFrameParserScripts(
 			}
 		}
 	deferSettled:
-		for {
-			processed, err := processReadyAsync(false)
-			if err != nil { return resources, err }
-			if !processed { break }
-		}
 	}
 
 	// Deliver async request observers before publishing the candidate. When
