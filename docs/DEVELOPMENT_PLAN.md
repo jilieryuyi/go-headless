@@ -6913,3 +6913,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The existing shallow oversized-point fixture proves rejection within one composite, but not cumulative accounting across nested composites and repeated child outlines.
 
 **Acceptance:** The nested repeated-point expansion is rejected; the existing shallow point-budget, nested component-budget, recursion-depth, and cycle regressions remain intact; focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4024 — Reject negative composite transform coordinate overflow
+
+- [x] Reuse the existing signed-coordinate boundary font builder in `TestGlyphOutlineExpansionBudgets`.
+- [x] Add a near-2.0 uniform-scale case that transforms an exact negative X boundary point below `-(1<<30)`.
+- [x] Add the equivalent negative Y-axis transformed-overflow case.
+- [ ] Run the focused glyph-outline regression and `go test ./... -json -timeout=300s` against the commit containing these assertions.
+
+**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `769e1665` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go` with negative X and Y composite-transform overflow cases. Each source simple-glyph coordinate is valid at exactly `-(1<<30)`; a near-2.0 F2Dot14 uniform scale must make `GlyphOutline` reject the transformed coordinate. This complements the existing positive transformed-overflow regression and the exact positive/negative simple and composite coordinate-boundary coverage. No new test file or production code was added. The user reported that the full `go test ./... -json -timeout=300s` suite passed before this commit; that result does not validate the new assertions. This GitHub editing session cannot execute Go commands locally, so validation remains pending. CI results are excluded.
+
+**Rationale:** Existing transformed-coordinate overflow coverage exercises the positive X direction. The output-coordinate guard must be symmetric for negative coordinates and must protect both axes after component transforms.
+
+**Acceptance:** Exact negative X/Y boundary coordinates remain accepted without an expanding transform; applying the near-2.0 component scale beyond the negative limit returns an error for both axes; all existing positive/negative coordinate and transform regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
