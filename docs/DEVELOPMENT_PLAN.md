@@ -5057,3 +5057,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `parseExportDeclaration` now accepts module `IdentifierName` tokens in the source-side position of named re-exports, so forms such as `export { default } from "./source.js"` and `export { class as default } from "./source.js"` parse consistently with keyword-named imports. For source-less exports, keyword tokens in the local position are rejected as invalid local binding identifiers. Regression cases are grouped in the existing parser module test file. Implementation commit: `812094678d59764653344b2288408156ae03ff86`; regression commit: `86348f8690a25a307876e30508cbaa866fbcc181`; formatting follow-up: `842476fcb914a7faa8151b296a316024b635cf59`. The user reports `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26). The full suite includes the focused parser package regression tests; this is recorded as user-reported local validation, not as a command executed by the GitHub editing environment. CI results are excluded.
 
 **Acceptance:** Keyword source names are accepted only when a `from` clause makes them re-export names; source-less local export bindings remain restricted. Both focused and full local test commands pass on the exact commit.
+
+
+## Stage 3905 — Cover keyword names in namespace re-exports
+
+- [x] Verify `export * as default from "..."` accepts a reserved-word export name.
+- [x] Verify `export * as class from "..."` accepts a reserved-word export name.
+- [x] Verify namespace re-export names share the same uniqueness namespace as named re-exports.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `b0dfda81abcb6bb5f4bd4c3ec31c16524686600d`.
+
+**Rationale:** Namespace re-exports use the same module `IdentifierName` grammar as named re-exports. The parser implementation already routes namespace export names through `parseModuleIdentifier` and registers them in the shared export-name set; these tests lock down reserved-word acceptance and collision behavior across namespace and named re-export forms. No production change or additional test file was needed.
+
+**Acceptance:** Both reserved-word namespace re-export forms parse, duplicate public names are rejected across namespace and named re-exports, and the focused plus full local test suites pass on the exact commit. CI is excluded.
