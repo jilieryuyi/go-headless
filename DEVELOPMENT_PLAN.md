@@ -30,7 +30,7 @@
 - [x] Apply LookupFlag filtering to MarkToBase/MarkToLigature mark and base candidates, MarkToMark attachment marks, and CursivePos visible-neighbor traversal.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching and all currently implemented mark/cursive attachment traversals now apply the parent lookup's GDEF LookupFlag rules.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Contextual matching and all currently implemented mark/cursive attachment traversals now apply the parent lookup's GDEF LookupFlag rules.
 
 ---
 
@@ -25955,10 +25955,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Bound Coverage by PairSet and Device siblings and validate its exact encoded extent.
 - [x] Reject Device references overlapping PairSet records or Coverage, and reject Device payloads crossing the next sibling.
 - [x] Add grouped regressions for Coverage overlap, PairSet overlap, shared references, and Device sibling crossing.
-- [ ] Run focused PairPos Device tests and the complete local Go test suite.
-- [ ] Record user-reported validation before closing the stage.
+- [x] Run focused PairPos Device tests and the complete local Go test suite (user reports full suite passed).
+- [x] Record user-reported validation before closing the stage.
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** PairPos Format 1 previously resolved each ValueRecord Device offset against the remaining subtable bytes, without considering the sibling PairSet and Coverage tables or other Device targets. The parser now first validates and collects PairSet records, then bounds Coverage and unique Device targets against the complete sibling-offset set. Tests remain grouped in font_test.go; CI is excluded.
 
@@ -25967,6 +25967,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Apply the Runtime Owner's existing execution-timeout and cancellation-interruption pattern to JavaScript timer callbacks.
 - [x] Ensure the timer callback watcher is joined before clearing the Runtime interrupt state, preventing watcher/owner overlap during shutdown.
 - [x] Add `TestPageRuntimeOwnerTimerCallbackIsInterruptedOnCancellation` to the existing `javascript_test.go` module test file; do not create a separate test file.
-- [ ] User-local focused Runtime Owner timer test and `go test ./... -json -timeout=300s` after this change.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The previous timer branch invoked its handler synchronously without a watcher, unlike request, wake, and host-completion callbacks. A non-terminating JavaScript timer could therefore prevent context cancellation and Page shutdown from completing. The new watcher interrupts execution on timeout or owner-context cancellation and is joined before the Runtime interrupt is cleared. CI is intentionally excluded from progress decisions.
