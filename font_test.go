@@ -12074,6 +12074,19 @@ func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
 	if err := validateGPOSLookupFlag(0x0001, 0, nil); err != nil {
 		t.Fatalf("rejected defined RightToLeft LookupFlag bit: %v", err)
 	}
+
+	if err := validateGPOSLookupFlag(0x0002, 0, &gposGlyphDefinition{}); err == nil {
+		t.Fatal("accepted IgnoreBaseGlyphs without GDEF GlyphClassDef")
+	}
+	if err := validateGPOSLookupFlag(0x0100, 0, &gposGlyphDefinition{}); err == nil {
+		t.Fatal("accepted MarkAttachmentType without GDEF MarkAttachClassDef")
+	}
+	if err := validateGPOSLookupFlag(0x0002, 0, &gposGlyphDefinition{hasGlyphClassDef: true}); err != nil {
+		t.Fatalf("rejected IgnoreBaseGlyphs with GDEF GlyphClassDef: %v", err)
+	}
+	if err := validateGPOSLookupFlag(0x0100, 0, &gposGlyphDefinition{hasMarkAttachClassDef: true}); err != nil {
+		t.Fatalf("rejected MarkAttachmentType with GDEF MarkAttachClassDef: %v", err)
+	}
 }
 
 func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
@@ -12095,6 +12108,8 @@ func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
 		{name: "mark attachment mismatch", lookup: gposPairLookup{lookupFlag: 0x0200, glyphDefinition: gdef}, glyph: 2, want: true},
 		{name: "mark filtering set match", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 4, want: false},
 		{name: "mark filtering set mismatch", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 3, want: true},
+		{name: "mark filtering set supersedes attachment type", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{1}, markGlyphSets: [][]uint16{{0}}}}, glyph: 0, want: false},
+		{name: "ignore marks supersedes both mark filters", lookup: gposPairLookup{lookupFlag: 0x0218, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{0}}}}, glyph: 0, want: true},
 		{name: "mark filters do not suppress base", lookup: gposPairLookup{lookupFlag: 0x0118, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 0, want: false},
 		{name: "component remains eligible", lookup: gposPairLookup{lookupFlag: 0x000e, glyphDefinition: gdef}, glyph: 5, want: false},
 	}
