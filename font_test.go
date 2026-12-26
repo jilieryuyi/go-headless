@@ -1012,6 +1012,44 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		t.Fatal("accepted a cycle hidden in a non-USE_MY_METRICS component subtree")
 	}
 
+	// The same unselected branch must enforce maxComponentDepth even when
+	// it is acyclic: glyph 2 -> glyph 3 -> glyph 4 (simple).
+	nonMetricDepthData := append([]byte(nil), data...)
+	var depthLocaOffset, depthGlyfOffset uint32
+	for i := 0; i < int(binary.BigEndian.Uint16(nonMetricDepthData[4:])); i++ {
+		entry := nonMetricDepthData[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			depthLocaOffset = binary.BigEndian.Uint32(entry[8:])
+		case "glyf":
+			depthGlyfOffset = binary.BigEndian.Uint32(entry[8:])
+		}
+	}
+	glyphTwoOffset := binary.BigEndian.Uint32(nonMetricDepthData[int(depthLocaOffset)+4*2:])
+	glyphThreeOffset := binary.BigEndian.Uint32(nonMetricDepthData[int(depthLocaOffset)+4*3:])
+	glyphTwoSecond := int(depthGlyfOffset+glyphTwoOffset) + 18
+	glyphThreeChild := int(depthGlyfOffset+glyphThreeOffset) + 12
+	binary.BigEndian.PutUint16(nonMetricDepthData[glyphTwoSecond:], 0x0003) // clear USE_MY_METRICS
+	binary.BigEndian.PutUint16(nonMetricDepthData[glyphTwoSecond+2:], 3)
+	binary.BigEndian.PutUint16(nonMetricDepthData[glyphThreeChild+2:], 4)
+	binary.BigEndian.PutUint16(nonMetricDepthData[int(depthLocaOffset)+4*0:], 0) // keep loca fixture unchanged
+	binary.BigEndian.PutUint16(nonMetricDepthData[0:], binary.BigEndian.Uint16(nonMetricDepthData[0:])) // no-op
+	depthMaxpOffset := -1
+	for i := 0; i < int(binary.BigEndian.Uint16(nonMetricDepthData[4:])); i++ {
+		entry := nonMetricDepthData[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "maxp" {
+			depthMaxpOffset = int(binary.BigEndian.Uint32(entry[8:]))
+			break
+		}
+	}
+	if depthMaxpOffset < 0 { t.Fatal("missing maxp table in depth fixture") }
+	binary.BigEndian.PutUint16(nonMetricDepthData[depthMaxpOffset+30:], 1)
+	nonMetricDepthFont, err := ParseFontContainer(nonMetricDepthData)
+	if err != nil { t.Fatalf("parse non-metric depth fixture: %v", err) }
+	if _, _, err := nonMetricDepthFont.GlyphHorizontalMetrics(2); err == nil {
+		t.Fatal("accepted maxComponentDepth overflow hidden in a non-USE_MY_METRICS branch")
+	}
+
 	// Every component glyph index must be valid, even when that component
 	// does not carry USE_MY_METRICS and is not recursively selected.
 	invalidChildData := append([]byte(nil), data...)
