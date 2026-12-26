@@ -49,27 +49,31 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   if off<directoryEnd||off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
   if platform!=0&&(platform!=3||(enc!=1&&enc!=10)){continue}
   s:=b[int(off):];format:=u16(s);score:=0
-  if format==4{score=1};if format==12{score=2}
+  if format==4{score=1};if format==13{score=2};if format==12{score=3}
   if score>best{best=score;sub=s;subOffset=off}
  }
  if best==0{return 0,errors.New("goheadless: no supported Unicode cmap")}
  subLimit:=uint64(len(b))-subOffset
  for _,off:=range offsets { if off>subOffset && off-subOffset<subLimit { subLimit=off-subOffset } }
  var glyph uint32
- if best==2 {
-  if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
-  if u16(sub[2:])!=0{return 0,errors.New("goheadless: invalid cmap 12 reserved field")}
-  if binary.BigEndian.Uint32(sub[8:])!=0{return 0,errors.New("goheadless: invalid cmap 12 language")}
+ if best==3 || best==2 {
+  format:=u16(sub)
+  if len(sub)<16{return 0,errors.New("goheadless: invalid cmap full-repertoire subtable")}
+  if u16(sub[2:])!=0{return 0,errors.New("goheadless: invalid cmap full-repertoire reserved field")}
+  if binary.BigEndian.Uint32(sub[8:])!=0{return 0,errors.New("goheadless: invalid cmap full-repertoire language")}
   size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
-  if size<16||size>uint64(len(sub))||size>subLimit||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap 12 groups")}
+  if size<16||size>uint64(len(sub))||size>subLimit||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap full-repertoire groups")}
   var previousEnd uint32
   for i:=uint64(0);i<groups;i++{
    p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
    if start>end||end>0x10ffff||(start<=0xdfff&&end>=0xd800)||(i>0&&start<=previousEnd){return 0,errors.New("goheadless: invalid cmap 12 range")}
-   lastGlyph:=uint64(base)+uint64(end-start)
-   if lastGlyph>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap 12 glyph range")}
+   lastGlyph:=uint64(base)
+   if format==12 { lastGlyph+=uint64(end-start) }
+   if lastGlyph>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap full-repertoire glyph range")}
    previousEnd=end
-   if uint32(r)>=start&&uint32(r)<=end{glyph=base+(uint32(r)-start)}
+   if uint32(r)>=start&&uint32(r)<=end {
+    if format==12 { glyph=base+(uint32(r)-start) } else { glyph=base }
+   }
   }
  } else {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
