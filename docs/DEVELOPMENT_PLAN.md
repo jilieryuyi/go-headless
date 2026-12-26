@@ -1638,7 +1638,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate `vhea.numberOfLongVerMetrics` is nonzero and no greater than `maxp.numGlyphs` before returning font-wide metrics.
 - [x] Validate that the required `vmtx` table exists and has the exact compact/full metric-array length.
 - [x] Reuse the existing malformed-table matrix in `font_test.go`; do not add another test file.
-- [ ] Run focused vertical-metrics tests and the full local Go test suite on the updated `main` checkout.
+- [x] Run focused vertical-metrics tests and the full local Go test suite on the updated `main` checkout (full suite reported passing by user).
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PASSED (USER-REPORTED).
 
