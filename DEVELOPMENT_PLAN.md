@@ -26164,3 +26164,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Run focused GSUB nested-context tests and `go test ./... -json -timeout=300s` locally after these changes.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Parser commit: `5bc509f35504c221a4b6fb2fddebae23bd677c33`; parser regression commit: `15c6c57907f73f34eb49b7e129831e034d7f38bd`; runtime implementation commits: `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, and `c2abbc3f95536142d10a7e31c86e48fbd25bd062`; runtime regression commit: `8b71b3689ffd765a3fb1e766aae19d5762711069`. Nested type-5 references now execute through the same parsed lookup graph, with the root lookup included in the active path, a bounded depth, and rollback of cluster mutations if a cycle/depth error is encountered. Direct helper tests cover successful nested SingleSubst execution, cycle rejection, and maximum-depth rejection; the parsed-font end-to-end fixture exercises the complete three-lookup chain through SFNTShaper. Regression commits: `8b71b3689ffd765a3fb1e766aae19d5762711069`, `8375715e9bf1e6ce33fb70113322ae0f55ac20fa`, and `015f0d75a30accf63230af348aa99f22f2655c08`. The user reports the focused nested-context tests and full suite pass on the current `main` state after the runtime implementation and regression commits. CI results are excluded.
+
+
+## Stage 3878 — Harden GSUB Script/LangSys/FeatureList selection directories
+
+- [x] Validate the complete ScriptList record directory before selecting DFLT/latn, including sorted unique ScriptTags, bounded Script offsets, and duplicate-offset rejection.
+- [x] Bound the selected Script table by its next Script sibling instead of consuming the rest of the layout table.
+- [x] Validate the selected Script's default and named LangSys directory, including sorted unique language tags, bounded offsets, valid lookupOrder, and non-overlapping LangSys tables.
+- [x] Validate FeatureList record ordering, offsets, duplicate offsets, bounded lookup arrays, FeatureParams offsets, and non-overlapping feature records before selecting rlig/liga.
+- [x] Add malformed ScriptList, ScriptRecord, LangSys, and FeatureList regressions to the existing font_test.go selector test.
+- [ ] Run focused GSUB feature-selection tests and go test ./... -json -timeout=300s locally after these changes.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The selector continues to use DFLT then latn precedence and the default LangSys only; named LangSys tables are validated but not selected because SFNTShaper does not yet expose script/language options. The user's preceding full-suite pass validates Stage 3877 and the earlier GPOS contextual Coverage regressions, not this new selector hardening. CI results are excluded.
