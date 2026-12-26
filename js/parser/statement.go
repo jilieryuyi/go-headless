@@ -149,7 +149,7 @@ func (self *_parser) parseStatement() ast.Statement {
 func (self *_parser) parseModuleIdentifier() *ast.Identifier {
 	idx := self.idx
 	name := self.parsedLiteral
-	if self.token != token.IDENTIFIER {
+	if self.token != token.IDENTIFIER && self.token != token.KEYWORD && self.token != token.DEFAULT {
 		self.errorUnexpectedToken(self.token)
 		return &ast.Identifier{Name: name, Idx: idx}
 	}
@@ -254,7 +254,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 		self.optionalSemicolon()
 		return node
 	}
-	if self.token == token.IDENTIFIER && self.literal == "default" {
+	if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
 		node.Default = true
 		self.next()
 		node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
