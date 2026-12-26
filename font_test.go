@@ -4840,3 +4840,56 @@ func TestFontCmap12MapsNullScalar(t *testing.T) {
 		}
 	}
 }
+
+
+func TestFontCmap12PreservesExplicitGlyphZero(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+
+	// A format-12 group may begin at glyph zero; subsequent code points
+	// advance linearly from that explicit starting glyph ID.
+	cmap := make([]byte, 40)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 10)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	sub := cmap[12:]
+	binary.BigEndian.PutUint16(sub, 12)
+	binary.BigEndian.PutUint32(sub[4:], 28)
+	binary.BigEndian.PutUint32(sub[12:], 1)
+	binary.BigEndian.PutUint32(sub[16:], 0x41)
+	binary.BigEndian.PutUint32(sub[20:], 0x43)
+	binary.BigEndian.PutUint32(sub[24:], 0)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse cmap format-12 glyph-zero group: %v", err)
+	}
+	for _, tc := range []struct {
+		scalar rune
+		want   uint16
+	}{{0x41, 0}, {0x42, 1}, {0x43, 2}, {0x44, 0}} {
+		got, lookupErr := font.GlyphIndex(tc.scalar)
+		if lookupErr != nil || got != tc.want {
+			t.Fatalf("GlyphIndex(%U) = %d, err=%v; want %d", tc.scalar, got, lookupErr, tc.want)
+		}
+	}
+}
