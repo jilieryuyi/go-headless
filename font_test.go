@@ -13607,12 +13607,15 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 3, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply GPOS lookup with multiple PairPos subtables: %v", err)
 	}
-	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[1].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v), want (70, 100): only the first matching subtable may apply", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
+	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[1].Advance != 100 ||
+		shaped.Clusters[2].Advance != 70 || shaped.Clusters[3].Advance != 100 {
+		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
 	}
 }
 
