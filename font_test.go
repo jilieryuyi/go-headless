@@ -12708,6 +12708,29 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 		}
 	})
 
+	t.Run("VariationIndex ends exactly at next Device sibling", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[18:], 48)
+		binary.BigEndian.PutUint16(data[42:], 3)      // OuterIndex
+		binary.BigEndian.PutUint16(data[44:], 9)      // InnerIndex
+		binary.BigEndian.PutUint16(data[46:], 0x8000) // VariationIndex format
+		binary.BigEndian.PutUint16(data[48:], 12)
+		binary.BigEndian.PutUint16(data[50:], 12)
+		binary.BigEndian.PutUint16(data[52:], 1)
+		binary.BigEndian.PutUint16(data[54:], 0x4000)
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err != nil {
+			t.Fatalf("parse adjacent VariationIndex and Device siblings: %v", err)
+		}
+		value := lookup.classMatrix[0]
+		if device := value.Devices[2]; device == nil || !device.VariationIndex || device.OuterIndex != 3 || device.InnerIndex != 9 {
+			t.Fatalf("first ValueRecord VariationIndex = %+v, want outer=3 inner=9", device)
+		}
+		if device := value.Devices[5]; device == nil || device.VariationIndex || len(device.Deltas) != 1 || device.Deltas[0] != 1 {
+			t.Fatalf("second ValueRecord Device = %+v, want one +1 delta", device)
+		}
+	})
+
 	t.Run("shared Device reference is accepted", func(t *testing.T) {
 		data := fixture()
 		binary.BigEndian.PutUint16(data[18:], 42)
