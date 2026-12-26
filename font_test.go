@@ -9245,6 +9245,7 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 		base := 102 + i*16
 		binary.BigEndian.PutUint16(data[base:], uint16(i+1))
 		binary.BigEndian.PutUint16(data[base+4:], uint16(i+2))
+		binary.BigEndian.PutUint16(data[base+8:], uint16(i+3))
 	}
 	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
 	if err != nil {
