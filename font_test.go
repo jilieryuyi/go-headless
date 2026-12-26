@@ -12185,6 +12185,14 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
+	t.Run("nonzero unselected LangSys lookupOrder rejected", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "FRA ", 32, 40)
+		binary.BigEndian.PutUint16(data[40:], 1)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted nonzero lookupOrder in unselected GPOS LangSysRecord")
+		}
+	})
+
 	t.Run("named LangSys aliases default offset rejected", func(t *testing.T) {
 		data := makeLangSysScript("ENG ", "FRA ", 16, 40)
 		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
