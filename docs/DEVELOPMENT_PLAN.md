@@ -1927,3 +1927,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — CHILD-FRAME REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
 **Progress:** Stages 3702–3704 now have user-reported full-suite validation. The image and CSS-background diagnostic paths redact URL userinfo, while stylesheet loading has separate error producers (including child-frame stylesheet fetch and import expansion). This stage checks that adjacent stylesheet diagnostics uphold the same credential non-disclosure contract. CI results are excluded.
+
+
+## Stage 3706 — Fix CSS diagnostic test context-package shadowing
+
+- [x] Resolve the reported package compilation failure in `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword`.
+- [x] Rename the table-loop variable from `context` to `browsingContext`, preserving the test cases while allowing calls to `context.Background()`.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally and report the result.
+
+**Status:** FIX COMMITTED — LOCAL VALIDATION PENDING
+
+**Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged.
