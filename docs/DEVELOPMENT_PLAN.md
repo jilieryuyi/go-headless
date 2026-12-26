@@ -3038,8 +3038,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Make the value-receiver concurrent test fetcher reserve response bytes from the shared budget.
 - [x] Verify concurrent requests cannot collectively exceed the shared budget.
 - [x] Verify one admitted response and one budget-rejected response retain correct result slots.
+- [x] Run focused regressions and the complete local Go test suite on the updated commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit `fea8d707` adds `TestFetchResourceBatchEnforcesSharedBudgetForValueConcurrentFetcher` in `page_pipeline_test.go`. Two equal-size concurrent responses compete for a budget that can admit only one; the test checks exactly one success, one `errResourceBudgetExceeded`, and exact aggregate byte accounting.
+
+**Validation note:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3778 regression was committed. This is recorded as user-reported full-suite validation; CI results are excluded.
+
+## Stage 3779 — Preserve nested budget accounting for value concurrent fetchers
+
+- [x] Extend the value-receiver concurrent test fetcher with immutable per-request child-budget overrides.
+- [x] Verify concurrent sibling child budgets share a parent navigation limit.
+- [x] Verify a parent-budget rejection does not publish usage in the rejected child.
+- [x] Verify successful and rejected responses retain their corresponding batch slots.
 - [ ] Run focused regressions and the complete local Go test suite on the updated commit.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
 
-**Progress:** Commit `fea8d707` adds `TestFetchResourceBatchEnforcesSharedBudgetForValueConcurrentFetcher` in `page_pipeline_test.go`. Two equal-size concurrent responses compete for a budget that can admit only one; the test checks exactly one success, one `errResourceBudgetExceeded`, and exact aggregate byte accounting.
+**Progress:** Commit `e5ba488b` adds `TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetcher` in `page_pipeline_test.go`. Two sibling child budgets compete against a parent that can admit one response; the test verifies exactly one child records usage and that child usage sums exactly to parent usage.
