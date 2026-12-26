@@ -1135,7 +1135,7 @@ func TestNestedCompositeGlyphTransforms(t *testing.T) {
 	binary.BigEndian.PutUint16(outer[10:], 0x0083) // words, XY arguments, 2x2 matrix
 	binary.BigEndian.PutUint16(outer[12:], 1)
 	binary.BigEndian.PutUint16(outer[14:], 3)
-	binary.BigEndian.PutUint16(outer[16:], uint16(int16(-2)))
+	binary.BigEndian.PutUint16(outer[16:], 0xfffe) // signed -2 in two's-complement form
 	binary.BigEndian.PutUint16(outer[18:], 16384) // a = 1
 	binary.BigEndian.PutUint16(outer[20:], 8192)  // c = 0.5
 	binary.BigEndian.PutUint16(outer[22:], 0)     // e = 0
