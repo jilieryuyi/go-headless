@@ -13989,7 +13989,7 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 
 func TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot(t *testing.T) {
 	const (
-		rootLimit = int64(113)
+		rootLimit      = int64(113)
 		workersPerPath = 128
 	)
 	root := NewResourceBudget(rootLimit)
