@@ -3341,3 +3341,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** FEATURE OFFSET VALIDATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Commits:** `67152e8132979b2ca1f8886985953fcab74bb558`, `5ad77b7999d21bb49af532ef114a4eb3544e7e63`.
+
+## GPOS Stage 3768 validation and completion — 2026-12-27
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout.
+- [x] Validate the committed FeatureList/ScriptList bounds hardening and Feature table offset checks through that user-reported full-suite pass.
+- [x] Validate the Stage 3768 multiple PairPos Format 2 lookup accumulation and LookupList identity regression.
+- [x] Validate independent first/second glyph ValueRecord field accumulation across selected lookups.
+- [x] Validate that a shared LookupList entry selected by multiple features is deduplicated and applied once.
+- [x] Close the outstanding GPOS feature-selection and multi-lookup regression validation items.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** The full-suite result is user-reported. No local Go test command was executed in this editing environment. CI was not inspected or used.
+
+## Next task — Stage 3769: PairPos Format 1 multi-lookup accumulation parity
+
+- [ ] Add a regression proving two selected PairPos Format 1 lookups accumulate adjustments on the same glyph pair.
+- [ ] Use distinct ValueRecord fields on both glyphs and assert that applying the second lookup preserves the first lookup's independent fields.
+- [ ] Verify feature selection, LookupList identity, and once-only execution remain consistent with the Format 2 path.
+- [ ] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally when a Go checkout is available; distinguish local execution from user-reported validation.
+
+**Status:** TODO.
