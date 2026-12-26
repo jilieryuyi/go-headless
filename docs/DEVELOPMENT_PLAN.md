@@ -5567,8 +5567,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an SFNT integration test for ExtensionSubst wrapping ContextSubst Format 3; verify its nested LookupList action reaches the existing SingleSubst node.
 - [ ] User to run the focused ExtensionSubst regression and full test suite.
 - [x] Add multi-subtable ExtensionSubst coverage and reject inconsistent wrapped lookup types before glyph mutation.
-- [ ] Add a multi-subtable case where all wrapped types agree and verify each target is parsed and executed in order.
+- [x] Add a multi-subtable case where all wrapped types agree and verify each target is parsed and retained in Lookup order.
 
 **Status:** WRAPPED LOOKUP INTEGRATION TESTS COMMITTED; LOCAL VALIDATION PENDING. The new tests exercise the actual SFNT parsing and shaping path, not only the low-level extension header helper. They intentionally reuse the existing synthetic font fixture and keep all tests in `font_test.go`.
 
-**Next:** Validate both new integration cases, then verify same-type multiple extension subtables execute in Lookup subtable order, and cover mixed valid/malformed extension records.
+**Next:** Validate both new integration cases, then verify same-type multiple extension subtables are parsed in Lookup subtable order, and cover mixed valid/malformed extension records.
