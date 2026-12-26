@@ -4929,10 +4929,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a valid two-sibling VariationIndex fixture and assert both offsets resolve independently.
 - [x] Add malformed regressions for an offset into the Anchor header, sibling overlap, a truncated terminal Device table, and a truncated packed-delta payload.
 - [x] Keep all cases in the existing MarkToBase positioning test in `font_test.go`.
-- [ ] Run the focused MarkToBase/Anchor format 3 regression locally.
-- [ ] Run the full local test suite after this increment (the user's passing report predates this test addition).
+- [x] Run the focused MarkToBase/Anchor format 3 regression locally (covered by the user's full-suite pass report).
+- [x] Run the full local test suite after this increment; user confirmed `go test ./... -json -timeout=300s` passed after the test-only compile fixes.
 
-**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION TESTS COMMITTED; FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Implementation note:** The current `parseOpenTypeAnchorData` already validates Device offsets against the Anchor header, computes each nested Device table's encoded size, and bounds each table by its next sibling. This stage adds explicit positive and negative coverage for both VariationIndex and packed-delta encodings; no production parser change was justified by the audit.
 
@@ -4944,18 +4944,36 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Fix the duplicate short variable declaration in `TestOpenTypeContextualPositioningFormat3Parsers`: the ContextPos and ChainContextPos fixtures previously declared `truncatedTerminalCoverage` twice in the same function scope.
 - [x] Rename the chained fixture to `truncatedTerminalChainCoverage` so the two independent malformed-input cases remain explicit.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally to verify compilation and the complete suite.
+- [x] Re-run `go test ./... -json -timeout=300s`; user confirmed the complete suite passes after both compile fixes.
 
 **Commit:** `8eb3fb692c4d72f1ff54a56389a9ee36e03f715a` (`fix(test): avoid contextual coverage variable redeclaration`).
 
-**Status:** COMPILE-TIME TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The reported compiler error was a test-only short-declaration collision, not a production parser failure.
+**Status:** VERIFIED — USER CONFIRMED THE COMPLETE LOCAL TEST SUITE PASSES AFTER THE TEST-ONLY SHORT-DECLARATION FIXES. The reported compiler error was a test-only short-declaration collision, not a production parser failure.
 
 ### Follow-up 2 — isolate ChainContextPos terminal Coverage fixture (2026-12-27)
 
 - [x] Move the terminal chained-Coverage truncation fixture into its own lexical block and give it a dedicated fixture name, preventing short-declaration collisions in the large contextual-positioning test function.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally; the compile fix is committed but not yet validated by a test run.
+- [x] Re-run `go test ./... -json -timeout=300s`; user confirmed the complete suite passes after the isolated-scope correction.
 
 **Commit:** `1ceab0273718639f0ecea9b85365ff4ecbb12221` (`fix(test): isolate chained coverage fixture scope`).
 
-**Status:** SECOND COMPILE-TIME FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE COMPLETE LOCAL TEST SUITE PASSES AFTER THE ISOLATED-SCOPE CORRECTION.
+
+## GPOS Stage 3861 — Bound FeatureVariations by the next top-level layout sibling (2026-12-27)
+
+- [x] Audit the FeatureVariations validation call in the shared GSUB/GPOS layout-table parser.
+- [x] Fix the validator input extent so FeatureVariations nested ConditionSet and FeatureTableSubstitution offsets cannot consume bytes from a following top-level ScriptList, FeatureList, or LookupList sibling.
+- [x] Add regression coverage for a ConditionSet offset that points exactly into the following LookupList.
+- [x] Keep the regression in the existing shared layout-directory test section of `font_test.go`.
+- [ ] Run the focused layout-directory regression and full local test suite after this production/test change.
+
+**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation commit:** `f9987661844ed718c166dfa8bf633d34972a74e6` (`fix(font): bound FeatureVariations to top-level sibling`).
+
+**Test commit:** `118454ec81b9420a16524a140bbe3afae04bfd49` (`test(font): reject FeatureVariations crossing top-level sibling`).
+
+**Rationale:** The parser already computes a boundary for every top-level layout structure, but passed the entire table to FeatureVariations validation. That allowed a nested ConditionSet or substitution table to appear valid by borrowing bytes from the next top-level structure. Passing a prefix ending at the next sibling preserves absolute offsets while enforcing the computed extent.
+
+**Next:** Continue auditing nested offsets in GSUB/GPOS extension and contextual subtables. Keep regressions in `font_test.go`; do not split tests into new files. CI remains excluded.
 
