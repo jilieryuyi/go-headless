@@ -26149,3 +26149,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused format 3 validation and full-suite validation.
 
 **Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new cases mutate Coverage glyph counts so the declared Coverage payload crosses the next sibling boundary or the end of the enclosing subtable, and separately verify empty Coverage rejection. Existing format 3 parser bounds appear correct; parser code is unchanged. Test commit: `d0ab041eed8e5a86a4ace20c37187ee88f81ef6c`. CI is excluded.
+
+
+## Stage 3877 — Expand reachable nested GSUB ContextSubst lookup graphs iteratively
+
+- [x] Replace one-level nested ContextSubst discovery with an iterative LookupList work queue.
+- [x] Parse each reachable nested lookup index once, preserving its LookupFlag and MarkFilteringSet metadata.
+- [x] Follow nested type-5 records transitively without recursive parsing; cyclic lookup graphs remain representable for bounded execution-time handling.
+- [ ] Add regression coverage for a multi-level nested ContextSubst graph and a cyclic graph.
+- [ ] Run focused GSUB nested-context tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTATION COMMITTED; TESTING PENDING. Commit: `5bc509f35504c221a4b6fb2fddebae23bd677c33`. The parser now walks the reachable type-1, type-4, and type-5 lookup graph iteratively, so nested ContextSubst records can discover their own referenced lookups without recursive descent through untrusted font data. This increment does not yet execute nested ContextSubst actions; execution-time graph traversal, cycle/depth enforcement at the call site, and regression fixtures remain outstanding. The user's reported full-suite pass predates this parser change and is not evidence for this commit. CI results are excluded.
