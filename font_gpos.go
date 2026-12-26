@@ -144,7 +144,9 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		if lookupType != 2 {
+		// PairPos is lookup type 2; ExtensionPos (type 9) can wrap PairPos
+		// and must reach the extension-subtable resolver below.
+		if lookupType != 2 && lookupType != 9 {
 			continue
 		}
 		offsets := make([]int, count)
