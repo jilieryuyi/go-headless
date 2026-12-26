@@ -10937,8 +10937,14 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 		t.Fatalf("parse ChainContextPos format 2 with range ClassDefs: %v", err)
 	}
 	equalGlyphs := func(got, want []uint16) bool {
-		if len(got) != len(want) { return false }
-		for i := range want { if got[i] != want[i] { return false } }
+		if len(got) != len(want) {
+			return false
+		}
+		for i := range want {
+			if got[i] != want[i] {
+				return false
+			}
+		}
 		return true
 	}
 	if len(rules) != 1 ||
