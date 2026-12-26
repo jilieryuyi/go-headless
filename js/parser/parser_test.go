@@ -4449,6 +4449,14 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `import { item as first, item as second } from "./aliases.js";`,
 		},
 		{
+			name: "re-exported name may match an imported local binding",
+			source: `import { value } from "./first.js"; export { other as value } from "./second.js";`,
+		},
+		{
+			name: "re-export local name does not conflict with imported binding",
+			source: `import { remote } from "./first.js"; export { remote as public } from "./second.js";`,
+		},
+		{
 			name: "same local export under distinct names is valid",
 			source: `export { local as first, local as second };`,
 		},
