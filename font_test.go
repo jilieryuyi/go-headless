@@ -1075,27 +1075,34 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    offset := binary.BigEndian.Uint32(loca[i*4:])
    binary.BigEndian.PutUint32(loca[i*4:], offset+uint32(len(padding)))
   }
-  rebuilt := make([]byte, 12+16*tableCount)
-  copy(rebuilt, data[:12+16*tableCount])
+  headerLength := 12 + 16*tableCount
+  tableData := make([][]byte, tableCount)
+  totalLength := headerLength
   for i := 0; i < tableCount; i++ {
    source := data[12+i*16 : 12+(i+1)*16]
-   var tableData []byte
    switch string(source[:4]) {
    case "glyf":
-    tableData = expanded
+    tableData[i] = expanded
    case "loca":
-    tableData = loca
+    tableData[i] = loca
    default:
     offset := binary.BigEndian.Uint32(source[8:12])
     length := binary.BigEndian.Uint32(source[12:16])
-    tableData = data[int(offset):int(offset+length)]
+    tableData[i] = data[int(offset):int(offset+length)]
    }
-   offset := len(rebuilt)
-   rebuilt = append(rebuilt, tableData...)
-   // append may reallocate rebuilt; reacquire the directory entry afterward.
+   totalLength += len(tableData[i])
+  }
+  // Allocate the complete SFNT once so directory entries never alias a
+  // backing array that can be replaced by append.
+  rebuilt := make([]byte, totalLength)
+  copy(rebuilt, data[:headerLength])
+  offset := headerLength
+  for i, payload := range tableData {
+   copy(rebuilt[offset:], payload)
    entry := rebuilt[12+i*16 : 12+(i+1)*16]
    binary.BigEndian.PutUint32(entry[8:12], uint32(offset))
-   binary.BigEndian.PutUint32(entry[12:16], uint32(len(tableData)))
+   binary.BigEndian.PutUint32(entry[12:16], uint32(len(payload)))
+   offset += len(payload)
   }
   return rebuilt
  }
