@@ -2329,11 +2329,10 @@ func TestNestedCompositePointIndicesAcrossContours(t *testing.T) {
 	binary.BigEndian.PutUint16(simple, 2)
 	binary.BigEndian.PutUint16(simple[10:], 1)
 	binary.BigEndian.PutUint16(simple[12:], 3)
-	simple[14] = 0
-	simple[15] = 0x31 // zero X/Y deltas for point 0
-	simple[16], simple[17], simple[18] = 0x33, 0x33, 0x33
-	simple[19], simple[20], simple[21] = 10, 90, 10
-	// Byte 22 is the final Y delta stream terminator/padding (zero).
+	simple[14], simple[15] = 0, 0 // no instructions
+	simple[16] = 0x31 // zero X/Y deltas for point 0
+	simple[17], simple[18], simple[19] = 0x33, 0x33, 0x33
+	simple[20], simple[21], simple[22] = 10, 90, 10
 
 	// Glyph 1 wraps the two-contour simple glyph in a composite.
 	inner := make([]byte, 18)
