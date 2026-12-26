@@ -233,9 +233,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		}
 		var timerC <-chan time.Time
 		if deadline, _ := o.timerHooks(); deadline != nil {
-			if due, ok := deadline(); ok {
+			var due time.Time
+			var ok bool
+			// Deadline providers are host callbacks too. A faulty provider must
+			// not panic out of the Runtime owner goroutine and terminate the
+			// process; treat its failed lookup as no currently scheduled timer.
+			if err := invokePageRuntimeOwnerCallback(func() { due, ok = deadline() }); err == nil && ok {
 				delay := time.Until(due)
-				if delay < 0 { delay = 0 }
+				if delay < 0 {
+					delay = 0
+				}
 				timerC = time.After(delay)
 			}
 		}
