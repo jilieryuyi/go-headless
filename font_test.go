@@ -16181,7 +16181,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 
 func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 	makeFont := func(secondValueFormat uint16) *FontContainer {
-		gpos := make([]byte, 144)
+		gpos := make([]byte, 146)
 		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 		binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
@@ -16212,21 +16212,22 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[72:], 56)
 
 		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
-			coverageOffset := uint16(16)
+			coverageOffset := uint16(18)
 			if secondValueFormat != 0 {
-				coverageOffset = 18
+				coverageOffset = 20
 			}
 			binary.BigEndian.PutUint16(gpos[start:], 1) // PairPos format 1
 			binary.BigEndian.PutUint16(gpos[start+2:], coverageOffset)
 			binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
 			binary.BigEndian.PutUint16(gpos[start+6:], secondValueFormat)
 			binary.BigEndian.PutUint16(gpos[start+8:], 1) // PairSetCount
-			binary.BigEndian.PutUint16(gpos[start+10:], 10)
-			binary.BigEndian.PutUint16(gpos[start+10:], 1) // PairValueCount
-			binary.BigEndian.PutUint16(gpos[start+12:], secondGlyph)
-			binary.BigEndian.PutUint16(gpos[start+14:], uint16(firstAdvance))
+			binary.BigEndian.PutUint16(gpos[start+10:], 12) // PairSet offset
+			pairSet := start + 12
+			binary.BigEndian.PutUint16(gpos[pairSet:], 1) // PairValueCount
+			binary.BigEndian.PutUint16(gpos[pairSet+2:], secondGlyph)
+			binary.BigEndian.PutUint16(gpos[pairSet+4:], uint16(firstAdvance))
 			if secondValueFormat != 0 {
-				binary.BigEndian.PutUint16(gpos[start+16:], uint16(secondAdvance))
+				binary.BigEndian.PutUint16(gpos[pairSet+6:], uint16(secondAdvance))
 			}
 			coverage := start + int(coverageOffset)
 			binary.BigEndian.PutUint16(gpos[coverage:], 1) // Coverage format 1
