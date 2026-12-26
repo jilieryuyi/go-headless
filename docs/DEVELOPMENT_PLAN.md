@@ -1424,3 +1424,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The reported failure says the first point was `{X:12 Y:0 OnCurve:true}` but expected the origin. The current GitHub `main` version of `font_test.go` (blob `b91a265b63c490bed1fca06e4561da800ed746c9`) already sets the repeated-positive-short-vector case's first expected point to `GlyphPoint{12, 0, true}` and its second expected point to `GlyphPoint{20, 0, true}`. The decoder in `font_outline.go` expands the repeated flag and correctly applies the positive short X delta to each point. Therefore this report does not identify a remaining production-code defect in the current source; it indicates the failing test was run against an older or otherwise divergent checkout. No production change is justified. The next verification must confirm the local checkout is on `main` and contains the current fixture before rerunning. CI remains excluded.
 
 **Acceptance:** On the exact current `main` checkout, the focused repeated-flag test and full local suite pass; if the failure persists, capture the local `git rev-parse HEAD` and the test's current source lines before changing implementation.
+
+## Stage 3662 — Make optional first-point assertions explicit in signed-delta fixtures
+
+- [x] Identify why ordinary signed-delta cases unexpectedly compare their first point against the zero-value `GlyphPoint`.
+- [x] Add an explicit `checkFirst` fixture switch and only assert the first point when requested.
+- [x] Enable the first-point assertion for the repeated positive short-vector case, which specifically needs to verify both decoded points.
+- [x] Keep all regressions in the existing `font_test.go` module test file; do not change production decoding logic.
+- [ ] Run the focused signed-coordinate test and the full local Go test suite.
+
+**Status:** IN_PROGRESS — TEST FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The previous Stage 3661 correction added `wantFirst` for the repeated-flag case but the shared test loop compared the first point unconditionally. Other table entries leave `wantFirst` at its zero value (`GlyphPoint{0,0,false}`), while their first decoded point is correctly on-curve, producing the five reported false failures. The fixture now has an explicit `checkFirst` boolean; only the repeated-positive-short-vector case enables it. This preserves meaningful verification of both points in that regression and removes accidental assertions from unrelated cases. Production code is unchanged. CI is excluded.
+
+**Acceptance:** The signed-coordinate test no longer compares unspecified first-point expectations, the repeated-flag case still checks both points, and focused plus full local tests pass.
