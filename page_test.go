@@ -44244,3 +44244,75 @@ func TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 		t.Fatal("child document did not commit after normalizing dot-segment CSS imports")
 	}
 }
+
+
+// TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports verifies
+// percent-encoded path segments survive nested child-frame CSS URL resolution.
+func TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T) {
+	var mainHits, nestedHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/styles/themes/theme dark.css":
+			mainHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/themes/theme%20dark.css" {
+				t.Errorf("escaped main stylesheet path = %q, want /styles/themes/theme%%20dark.css", got)
+			}
+			_, _ = io.WriteString(w, `@import url("../tokens/color%20palette.css");`)
+		case "/styles/tokens/color palette.css":
+			nestedHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/tokens/color%20palette.css" {
+				t.Errorf("escaped nested stylesheet path = %q, want /styles/tokens/color%%20palette.css", got)
+			}
+			_, _ = io.WriteString(w, `p { color: navy; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = fmt.Fprintf(w, `@import url("%s/styles/themes/theme%%20dark.css");`, cssServer.URL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with percent-encoded recursive CSS import paths: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Errorf("percent-encoded main stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Errorf("percent-encoded nested stylesheet request count = %d, want 1", got)
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving percent-encoded CSS import paths")
+	}
+}
