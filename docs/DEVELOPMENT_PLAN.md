@@ -2023,3 +2023,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commit `dae7ac5d` adds the regression to the existing `page_test.go`. Stage 3712's direct child-frame import-cycle regression is marked complete based on the user's report that the full suite passed. This stage checks that cache reuse cannot bypass the CSS nesting safety limit in the child-frame serial-fetch path. The user reports the full suite passed with the regression included. No production code was changed. CI results are excluded.
+
+
+## Stage 3714 — Cover child-frame CSS import count enforcement
+
+- [x] Exercise an over-budget sibling `@import` list during child-frame navigation.
+- [x] Assert the import-count limit error is returned before any imported stylesheet request is issued.
+- [ ] Run `TestChildFrameCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `a9a514a4` adds the regression to the existing `page_test.go`. Stage 3713's child-frame cached-import depth-boundary test is marked complete based on the user's report that the full suite passed. This stage checks that child-frame serial fetching cannot begin an over-budget sibling batch. No production code was changed. CI results are excluded.
