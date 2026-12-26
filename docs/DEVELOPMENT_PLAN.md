@@ -3575,6 +3575,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Bound each alternate Feature table by the next alternate Feature offset.
 - [x] Preserve the full bounded alternate Feature payload, including optional FeatureParams data, rather than returning only its LookupListIndex array.
 - [x] Add GSUB/GPOS regression coverage for alternate FeatureParams and verify GPOS lookup-index parsing.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `8cf16c7`.
+- [x] Close bounded alternate Feature payload preservation based on the user-reported full-suite pass.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Commit:** `8cf16c7840304c3dd01a7ada3f8af6496b89dfa5`.
+
+
+## GPOS Stage 3780 — Reject malformed FeatureVariations alternate FeatureParams
+
+- [x] Add GSUB and GPOS selection regressions for alternate FeatureParams offsets overlapping LookupListIndex data.
+- [x] Add GSUB and GPOS selection regressions for alternate FeatureParams offsets outside the bounded alternate Feature payload.
+- [x] Exercise validation through the public FeatureVariations selection helper, not only the lower-level validator.
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change.
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.

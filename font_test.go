@@ -13702,6 +13702,21 @@ func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) 
 					t.Fatalf("selected GPOS lookup indices = %v, want [2]", indices)
 				}
 			}
+
+			for _, tc := range []struct {
+				name   string
+				offset uint16
+			}{
+				{name: "FeatureParams overlaps lookup indices", offset: 4},
+				{name: "FeatureParams outside alternate Feature", offset: 9},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					binary.BigEndian.PutUint16(data[alternate:], tc.offset)
+					if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
+						t.Fatalf("accepted invalid alternate FeatureParams offset %d", tc.offset)
+					}
+				})
+			}
 		})
 	}
 }
