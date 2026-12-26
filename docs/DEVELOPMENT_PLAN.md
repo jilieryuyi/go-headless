@@ -5849,10 +5849,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate the following loca offset is not smaller than the current glyph end.
 - [x] Apply the same adjacent-offset checks to simple and composite outline entry points.
 - [x] Add a descending-loca regression case covering both outline APIs to the existing `font_test.go`.
-- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Checking only the current glyph's start and end permits an individually plausible range even when an adjacent loca entry overlaps or reverses the glyph record sequence. Neighbor checks reject malformed local ranges without rescanning the entire loca table for every glyph lookup.
 
-**Acceptance:** A glyph is decoded only when its preceding, current, and following loca offsets form a nondecreasing sequence and remain within the glyf table. The full local Go suite must pass after this change. CI is excluded.
+**Acceptance:** A glyph is decoded only when its preceding, current, and following loca offsets form a nondecreasing sequence and remain within the glyf table. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
