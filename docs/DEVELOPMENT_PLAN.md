@@ -2052,10 +2052,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace the child-frame embedded `<style>` expansion path separately from linked stylesheet loading.
 - [x] Add an over-budget sibling-import regression for an embedded child-frame stylesheet in the existing `page_test.go`.
 - [x] Assert the child navigation returns the CSS import-count limit error before issuing any imported stylesheet request.
-- [ ] Run `TestChildFrameInlineCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameInlineCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s`; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `ee773ea5` adds coverage for the embedded stylesheet call path, which uses its own import-expansion invocation and counter. The test supplies `maxCSSImportCount+1` distinct sibling imports and asserts that the operation fails before any imported resource request is issued. The user reports the full local test suite passes with this regression included. This complements Stages 3714–3715, which cover linked child-frame stylesheets. No production code was changed. CI results are excluded.
+
+**Acceptance:** Child-frame embedded stylesheets enforce the same per-stylesheet import-count limit as linked stylesheets, and an over-budget sibling batch issues no imported-resource requests.
+
+
+## Stage 3717 — Cover main-frame embedded stylesheet import count enforcement
+
+- [x] Trace main-frame embedded `<style>` processing to its stylesheet import expansion call site.
+- [x] Add an over-budget sibling-import regression to the existing `page_test.go`.
+- [x] Assert main-frame navigation returns the CSS import-count limit error before issuing any imported stylesheet request.
+- [ ] Run `TestNavigateInlineCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Commit `ee773ea5` adds coverage for the embedded stylesheet call path, which uses its own import-expansion invocation and counter. The test supplies `maxCSSImportCount+1` distinct sibling imports and asserts that the operation fails before any imported resource request is issued. This complements Stages 3714–3715, which cover linked child-frame stylesheets. No production code was changed. This GitHub editing session cannot execute the local Go toolchain; the new regression remains pending local validation. CI results are excluded.
+**Progress:** Commit `f09a48d3` adds a main-frame counterpart to Stage 3716 using an embedded `<style>` block with `maxCSSImportCount+1` distinct sibling imports. It asserts that the import budget rejects the graph before any imported stylesheet request is made. This closes a separate execution-path coverage gap: linked main-frame stylesheets already had count-boundary coverage, while embedded stylesheets use their own expansion call site. No production code was changed. Local validation is pending. CI results are excluded.
 
-**Acceptance:** Child-frame embedded stylesheets enforce the same per-stylesheet import-count limit as linked stylesheets, and an over-budget sibling batch issues no imported-resource requests.
+**Acceptance:** Main-frame embedded stylesheets reject over-budget import lists before issuing imported resource requests.
