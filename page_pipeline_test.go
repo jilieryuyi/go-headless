@@ -1285,6 +1285,94 @@ func TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot(t *testing
 	}
 }
 
+
+func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T) {
+	const fetchCount = 8
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	redirectPolicy := func(*http.Request, []*http.Request) error { return nil }
+	var transportCalls atomic.Int32
+	var transportMu sync.Mutex
+	bodies := make([]*closeTrackingResourceBody, 0, fetchCount)
+	transport := resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		transportCalls.Add(1)
+		payload := request.URL.Path
+		body := &closeTrackingResourceBody{Reader: strings.NewReader(payload)}
+		transportMu.Lock()
+		bodies = append(bodies, body)
+		transportMu.Unlock()
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+			Request: request,
+		}, nil
+	})
+	client := &http.Client{Transport: transport, Jar: jar, CheckRedirect: redirectPolicy}
+	loader := &HTTPResourceLoader{Client: client}
+	start := make(chan struct{})
+	errs := make([]error, fetchCount)
+	results := make([]*ResourceResponse, fetchCount)
+	var workers sync.WaitGroup
+	workers.Add(fetchCount)
+	for i := 0; i < fetchCount; i++ {
+		i := i
+		go func() {
+			defer workers.Done()
+			<-start
+			path := fmt.Sprintf("/concurrent-%d", i)
+			requestURL, parseErr := url.Parse("https://example.test" + path)
+			if parseErr != nil {
+				errs[i] = parseErr
+				return
+			}
+			results[i], errs[i] = loader.Fetch(
+				context.Background(),
+				ResourceRequest{URL: requestURL, Kind: ResourceKindDocument},
+				128,
+				NewResourceBudget(128),
+			)
+		}()
+	}
+	close(start)
+	workers.Wait()
+
+	for i := 0; i < fetchCount; i++ {
+		if errs[i] != nil {
+			t.Errorf("Fetch %d returned error: %v", i, errs[i])
+			continue
+		}
+		want := fmt.Sprintf("/concurrent-%d", i)
+		if results[i] == nil || string(results[i].Body) != want {
+			t.Errorf("Fetch %d body = %v, want %q", i, results[i], want)
+		}
+	}
+	if got := transportCalls.Load(); got != fetchCount {
+		t.Errorf("transport calls = %d, want %d", got, fetchCount)
+	}
+	transportMu.Lock()
+	defer transportMu.Unlock()
+	if len(bodies) != fetchCount {
+		t.Fatalf("created response bodies = %d, want %d", len(bodies), fetchCount)
+	}
+	for i, body := range bodies {
+		if body.closeCalls != 1 {
+			t.Errorf("transport response body %d Close calls = %d, want exactly once", i, body.closeCalls)
+		}
+	}
+	if client.Transport != transport {
+		t.Error("concurrent Fetch mutated the shared HTTP client Transport")
+	}
+	if client.Jar != jar {
+		t.Error("concurrent Fetch mutated the shared HTTP client CookieJar")
+	}
+	if client.CheckRedirect == nil || fmt.Sprintf("%p", client.CheckRedirect) != fmt.Sprintf("%p", redirectPolicy) {
+		t.Error("concurrent Fetch mutated the shared HTTP client CheckRedirect policy")
+	}
+}
+
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
