@@ -5109,3 +5109,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Default imports introduce a local binding through a separate parser branch from named-import aliases and namespace imports. These cases ensure that branch also rejects reserved words as binding identifiers. No production change or additional test file was needed.
 
 **Acceptance:** Reserved words are rejected as default-import local bindings, while ordinary default imports continue to parse. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3908 — Cover duplicate default-import bindings across declarations
+
+- [x] Verify duplicate default-import bindings are rejected across separate import declarations.
+- [x] Verify a default import conflicts with a named-import local alias declared later.
+- [x] Verify a default import conflicts with a namespace-import local binding declared later.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `2226dc6687accabbb88aa60b3773b86113b47a5b`.
+
+**Rationale:** The parser's import-binding registry is shared across declarations, and default, named, and namespace imports all create local bindings. These regression cases ensure that default imports participate in cross-declaration duplicate detection regardless of the form of the later import. No production change or additional test file was needed.
+
+**Acceptance:** Duplicate local import names are rejected across separate declarations for default/default, default/named-alias, and default/namespace combinations. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
