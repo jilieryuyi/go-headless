@@ -2798,6 +2798,56 @@ func TestResourceBudgetNonPositiveLimitsAreUnlimited(t *testing.T) {
 	}
 }
 
+
+func TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor(t *testing.T) {
+	const rootLimit int64 = 257
+	const workersPerLeaf = 128
+	root := NewResourceBudget(rootLimit)
+	localLimits := []int64{0, -1, -64, 0}
+	branches := make([]*ResourceBudget, len(localLimits))
+	leaves := make([]*ResourceBudget, len(localLimits))
+	for i, limit := range localLimits {
+		branches[i] = newChildResourceBudget(limit, root)
+		leaves[i] = newChildResourceBudget(-1, branches[i])
+	}
+
+	var wg sync.WaitGroup
+	var accepted atomic.Int64
+	for _, leaf := range leaves {
+		for range workersPerLeaf {
+			wg.Add(1)
+			go func(budget *ResourceBudget) {
+				defer wg.Done()
+				if budget.Reserve(1) {
+					accepted.Add(1)
+				}
+			}(leaf)
+		}
+	}
+	wg.Wait()
+
+	if got := accepted.Load(); got != rootLimit {
+		t.Fatalf("accepted reservations = %d, want finite root capacity %d", got, rootLimit)
+	}
+	var totalLeafUsage int64
+	for i, leaf := range leaves {
+		used := leaf.Used()
+		totalLeafUsage += used
+		if got := branches[i].Used(); got != used {
+			t.Errorf("branch %d usage = %d, want leaf usage %d", i, got, used)
+		}
+		if leaf.Reserve(1) {
+			t.Errorf("leaf %d bypassed the exhausted finite root", i)
+		}
+	}
+	if totalLeafUsage != rootLimit {
+		t.Errorf("sum of leaf usage = %d, want %d", totalLeafUsage, rootLimit)
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage = %d, want %d", got, rootLimit)
+	}
+}
+
 func TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants(t *testing.T) {
 	const maxInt64 = int64(^uint64(0) >> 1)
 
