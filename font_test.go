@@ -4543,3 +4543,71 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
+	makeFont := func(parentPoint, childPoint uint16) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 3)
+
+		simple := make([]byte, 17)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 1)
+		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
+		child := append([]byte(nil), simple...)
+
+		composite := make([]byte, 26)
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		binary.BigEndian.PutUint16(composite[10:], 0x0023) // words, XY arguments, more components
+		binary.BigEndian.PutUint16(composite[12:], 0)
+		binary.BigEndian.PutUint16(composite[18:], 0x0001) // words, point attachment
+		binary.BigEndian.PutUint16(composite[20:], 1)
+		binary.BigEndian.PutUint16(composite[22:], parentPoint)
+		binary.BigEndian.PutUint16(composite[24:], childPoint)
+
+		glyf := append(append(append([]byte(nil), simple...), child...), composite...)
+		loca := make([]byte, 16)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+		binary.BigEndian.PutUint32(loca[8:], uint32(2*len(simple)))
+		binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse point-attachment fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name        string
+		parentPoint uint16
+		childPoint  uint16
+	}{
+		{name: "parent point out of range", parentPoint: 2, childPoint: 0},
+		{name: "child point out of range", parentPoint: 0, childPoint: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.parentPoint, tc.childPoint).GlyphOutline(2); err == nil {
+				t.Fatal("accepted an out-of-range point attachment index")
+			}
+		})
+	}
+}
