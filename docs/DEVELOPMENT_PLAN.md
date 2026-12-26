@@ -7694,11 +7694,14 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Give the same scalar different glyph mappings in each subtable so the selected format is observable.
 - [x] Verify format 12 wins over format 4 for the same supported Unicode scalar.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Run `go test ./... -run '^TestFontCmapPrefersFormat12OverFormat4$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+- [x] Run `go test ./... -run '^TestFontCmapPrefersFormat12OverFormat4
 
-**Status:** IN PROGRESS — FORMAT-12 SELECTION-PRIORITY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Acceptance:** A valid format-12 Unicode subtable is selected ahead of a valid format-4 subtable when both are present, and lookup uses the format-12 glyph mapping.
+ -count=1 -v`; the user reports that the focused regression passes.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed on the current `main` checkout.
 
-**Progress:** When a cmap directory offers both format 4 and format 12, the implementation ranks format 12 higher because it supports the full Unicode repertoire. The new fixture deliberately maps the same BMP scalar to different glyph IDs in each subtable, making accidental selection of format 4 detectable. This pins selection behavior without changing parser code. Test commit: `1100c22b`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Progress:** When a cmap directory offers both format 4 and format 12, the implementation ranks format 12 higher because it supports the full Unicode repertoire. The new fixture deliberately maps the same BMP scalar to different glyph IDs in each subtable, making accidental selection of format 4 detectable. This pins selection behavior without changing parser code. Test commit: `1100c22b`. The user reports that the focused regression and full local suite pass on the current checkout. This is user-reported validation; no local command was executed in this editing environment. CI is excluded.
 
 **Acceptance:** A valid format-12 Unicode subtable is selected ahead of a valid format-4 subtable when both are present, and lookup uses the format-12 glyph mapping.
