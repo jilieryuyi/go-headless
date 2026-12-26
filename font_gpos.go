@@ -553,11 +553,11 @@ func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLoo
 	return nil
 }
 
-// parseOpenTypeAnchor reads an Anchor table relative to its containing
-// MarkToBase subtable. Device tables are bounds-checked but not evaluated.
+// parseOpenTypeAnchor reads an Anchor table relative to its containing mark
+// attachment array. Device tables are bounds-checked but not evaluated.
 func parseOpenTypeAnchor(data []byte, offset int) (*gposMarkBaseAnchor, error) {
 	if offset == 0 { return nil, nil }
-	if offset < 0 || offset > len(data)-6 { return nil, errors.New("goheadless: GPOS MarkToBase anchor offset out of bounds") }
+	if offset < 0 || offset > len(data)-6 { return nil, errors.New("goheadless: GPOS mark attachment anchor offset out of bounds") }
 	anchor := data[offset:]
 	format := binary.BigEndian.Uint16(anchor[:2])
 	result := &gposMarkBaseAnchor{X:int16(binary.BigEndian.Uint16(anchor[2:4])), Y:int16(binary.BigEndian.Uint16(anchor[4:6]))}
@@ -706,14 +706,14 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		record:=markArray[2+i*4:]
 		class:=binary.BigEndian.Uint16(record[:2])
 		anchorOffset:=int(binary.BigEndian.Uint16(record[2:4]))
-		if class>=classCount || anchorOffset==0 || anchorOffset>len(markArray)-6 { return nil,errors.New("goheadless: invalid GPOS MarkRecord class or anchor offset") }
+		if class>=classCount || anchorOffset < 2+markCount*4 || anchorOffset>len(markArray)-6 { return nil,errors.New("goheadless: invalid GPOS MarkRecord class or anchor offset") }
 		anchor,anchorErr:=parseOpenTypeAnchor(markArray,anchorOffset)
 		if anchorErr!=nil{return nil,anchorErr}
 		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
 	}
 	for i,glyph:=range ligatureCoverage {
 		attachOffset:=int(binary.BigEndian.Uint16(ligatureArray[2+i*2:]))
-		if attachOffset==0 || attachOffset>len(ligatureArray)-2{return nil,errors.New("goheadless: GPOS LigatureAttach offset out of bounds")}
+		if attachOffset < 2+ligatureCount*2 || attachOffset>len(ligatureArray)-2{return nil,errors.New("goheadless: GPOS LigatureAttach offset out of bounds")}
 		attach:=ligatureArray[attachOffset:]
 		componentCount:=int(binary.BigEndian.Uint16(attach[:2]))
 		recordSize:=2*int(classCount)
@@ -725,7 +725,7 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 			for class:=0;class<int(classCount);class++{
 				offset:=int(binary.BigEndian.Uint16(record[class*2:]))
 				if offset==0{continue}
-				if offset>len(attach)-6{return nil,errors.New("goheadless: GPOS LigatureAttach anchor offset out of bounds")}
+				if offset < 2+componentCount*recordSize || offset>len(attach)-6{return nil,errors.New("goheadless: GPOS LigatureAttach anchor offset out of bounds")}
 				anchor,anchorErr:=parseOpenTypeAnchor(attach,offset)
 				if anchorErr!=nil{return nil,anchorErr}
 				anchors[class]=anchor
