@@ -4445,6 +4445,19 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "api"`,
 		},
 		{
+			name: "keyword namespace re-export name default is valid",
+			source: `export * as default from "./first.js";`,
+		},
+		{
+			name: "keyword namespace re-export name class is valid",
+			source: `export * as class from "./first.js";`,
+		},
+		{
+			name: "keyword namespace re-export collides with named re-export",
+			source: `export * as default from "./first.js"; export { item as default } from "./second.js";`,
+			want: `Duplicate export name "default"`,
+		},
+		{
 			name: "same re-export source name with distinct public aliases is valid",
 			source: `export { item as first, item as second } from "./source.js";`,
 		},
