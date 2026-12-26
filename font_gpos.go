@@ -36,6 +36,7 @@ type gposPairLookup struct {
 	// selected-feature result slice. Contextual PosLookupRecords use this index.
 	lookupListIndex int
 	lookupFlag uint16
+	markFilteringSet uint16
 	featureSelected bool
 	unsupported bool
 	markBase *gposMarkBaseLookup
@@ -58,6 +59,18 @@ type gposPairLookup struct {
 // LookupList indices referenced by ContextPos and ChainContextPos records.
 // It only discovers entries; callers keep featureSelected false for these
 // dependencies so they are never applied as ordinary run-wide features.
+// parseGPOSMarkFilteringSet reads the optional trailing LookupList field.
+func parseGPOSMarkFilteringSet(lookup []byte, lookupFlag uint16, subtableCount int) (uint16, error) {
+	if lookupFlag&0x0010 == 0 {
+		return 0, nil
+	}
+	offset := 6 + 2*subtableCount
+	if subtableCount < 0 || offset < 6 || offset+2 > len(lookup) {
+		return 0, errors.New("goheadless: truncated GPOS MarkFilteringSet field")
+	}
+	return binary.BigEndian.Uint16(lookup[offset : offset+2]), nil
+}
+
 func appendGPOSContextLookupReferences(queue []int, seen map[int]bool, rules []gposContextRule) []int {
 	for _, rule := range rules {
 		for _, record := range rule.Records {
@@ -199,12 +212,17 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
+		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, count)
+		if markSetErr != nil {
+			return nil, markSetErr
+		}
 		// Preserve unknown lookup kinds so a contextual reference to one
 		// fails explicitly instead of silently becoming a no-op.
 		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 7 && lookupType != 8 && lookupType != 9 {
 			result = append(result, gposPairLookup{
 				lookupListIndex: index,
 				lookupFlag: lookupFlag,
+				markFilteringSet: markFilteringSet,
 				featureSelected: featureSelected[index],
 				unsupported: true,
 			})
@@ -300,6 +318,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			}
 			parsed.lookupListIndex = index
 			parsed.lookupFlag = lookupFlag
+			parsed.markFilteringSet = markFilteringSet
 			parsed.featureSelected = featureSelected[index]
 			result = append(result, parsed)
 			lookupIndices = appendGPOSContextLookupReferences(lookupIndices, seen, parsed.contextual)
