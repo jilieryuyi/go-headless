@@ -13970,10 +13970,10 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[126:], 0x2000)
 	binary.BigEndian.PutUint16(gpos[128:], 0x3000)
 	binary.BigEndian.PutUint16(gpos[130:], 1) // wdth Condition format 1
-	binary.BigEndian.PutUint16(gpos[70020:], 1) // axis index 1
-	binary.BigEndian.PutUint16(gpos[70022:], 0)
+	binary.BigEndian.PutUint16(gpos[132:], 1) // axis index 1
+	binary.BigEndian.PutUint16(gpos[134:], 0)
 	binary.BigEndian.PutUint16(gpos[136:], 0x2000)
-	binary.BigEndian.PutUint16(gpos[70032:], 1)  // substitution major version
+	binary.BigEndian.PutUint16(gpos[144:], 1)  // substitution major version
 	binary.BigEndian.PutUint16(gpos[146:], 0)  // substitution minor version
 	binary.BigEndian.PutUint16(gpos[148:], 1)
 	binary.BigEndian.PutUint16(gpos[150:], 0) // replace feature 0
@@ -14576,11 +14576,11 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint32(gpos[70008:], 0)  // unconditional ConditionSet
 	binary.BigEndian.PutUint32(gpos[70012:], 16) // substitution at 70016
 	binary.BigEndian.PutUint16(gpos[70016:], 1)
-	binary.BigEndian.PutUint16(gpos[132:], 1)
-	binary.BigEndian.PutUint16(gpos[134:], 0)
+	binary.BigEndian.PutUint16(gpos[70020:], 1)
+	binary.BigEndian.PutUint16(gpos[70022:], 0)
 	binary.BigEndian.PutUint32(gpos[70024:], 14) // alternate Feature at 70030
 	binary.BigEndian.PutUint16(gpos[70030:], 0)
-	binary.BigEndian.PutUint16(gpos[144:], 1)
+	binary.BigEndian.PutUint16(gpos[70032:], 1)
 	binary.BigEndian.PutUint16(gpos[70034:], 1) // replacement lookup 1
 
 	fontData := make([]byte, len(gpos)+20+10+6)
