@@ -4415,3 +4415,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - Stage 3831 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
 - The report predates Stage 3832 and does not validate the new selected-lookup integration tests.
 - CI results remain excluded.
+
+
+## Stage 3832 validation correction — missing test import
+
+- [x] Resolve the reported compile-time failure in `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` by adding the required standard-library `strings` import.
+- [x] Normalize the existing `font_test.go` import block.
+- [ ] Re-run the focused Stage 3832 regressions and the full `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** IN_PROGRESS — compile error correction committed; awaiting user local validation. The earlier full-suite pass predates this test increment and does not validate it.
+
+**Failure evidence:** The user reported package compilation failed at `font_test.go:11793:20` with `undefined: strings`. This was a missing test import, not a production-code failure. CI results remain excluded.
