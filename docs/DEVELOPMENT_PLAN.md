@@ -2313,3 +2313,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3732 verifies stale resource discovery stops after redirected-import cancellation and that the replacement has no resource errors at that point. This stage deliberately delays a failing server response until after replacement commit to exercise the late-completion boundary. Reuse `page_test.go`.
 
 **Acceptance:** A late HTTP failure from a canceled redirected stylesheet import must not be published into the replacement child Document's resource snapshot or resource-error list.
+
+
+## Stage 3734 — Make deferred-script microtask ordering regression deterministic
+
+- [x] Trace the reported failure in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch` to its async/defer release barrier.
+- [x] Release the first deferred fetch only after both initial async scripts have executed and the first async script's Promise microtask has actually run.
+- [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `43c76c2c` updates the existing `page_pipeline_test.go` regression. The test now installs a Runtime callback invoked from the first async script's Promise microtask and gates the first deferred fetch on that signal as well as both async script executions. This removes the invalid assumption that a custom ScriptExecutor returning means the event loop has already completed its post-task microtask checkpoint. The script-order assertions remain unchanged. The reported full-suite failure is recorded as pending validation; no production scheduler behavior was changed in this stage.
+
+**Rationale:** The failing assertion reported that the first deferred script ran before the initial async microtask. The test previously released the deferred fetch immediately after the custom executor returned, which occurs inside the event-loop task callback, before `runNextTask` performs its post-task microtask checkpoint. The release barrier must observe the microtask itself rather than infer its completion from the executor callback return.
+
+**Acceptance:** The test's deferred-fetch release cannot occur until the Promise microtask has run, and the deferred script still verifies the expected initial async/microtask ordering. Stage 3733 remains awaiting a successful full-suite run.
