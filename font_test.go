@@ -9595,8 +9595,27 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	copy(contextData[:len(gsub)], extensionData[:len(gsub)])
 	copy(contextData[len(gsub)+contextGSUBGrowth:], extensionData[len(gsub):])
 	contextGSUB := contextData[:len(gsub)+contextGSUBGrowth]
-	copy(contextGSUB[120:142], extensionData[112:134]) // Move Lookup 2.
-	put16(contextGSUB, 52, 74) // LookupList[2] now starts at byte 120.
+	// Rebuild Lookup 2 at its new location instead of copying a range that
+	// also contains the old lookup's padding. LookupList offsets are relative
+	// to byte 46, so 74 resolves exactly to byte 120.
+	put16(contextGSUB, 52, 74)  // LookupList[2] now starts at byte 120.
+	put16(contextGSUB, 120, 1) // Lookup 2: SingleSubst.
+	put16(contextGSUB, 122, 0) // LookupFlag.
+	put16(contextGSUB, 124, 1) // One subtable.
+	put16(contextGSUB, 126, 8) // Subtable offset.
+	put16(contextGSUB, 128, 2) // SingleSubst Format 2.
+	put16(contextGSUB, 130, 8) // Coverage offset.
+	put16(contextGSUB, 132, 1) // One substitute glyph.
+	put16(contextGSUB, 134, 1) // Glyph 0 -> glyph 1.
+	put16(contextGSUB, 136, 1) // Coverage Format 1.
+	put16(contextGSUB, 138, 1) // One covered glyph.
+	put16(contextGSUB, 140, 0) // Coverage glyph 0.
+	if got := binary.BigEndian.Uint16(contextGSUB[120:122]); got != 1 {
+		t.Fatalf("relocated LookupList[2] type = %d, want SingleSubst type 1", got)
+	}
+	if got := binary.BigEndian.Uint16(contextGSUB[52:54]); got != 74 {
+		t.Fatalf("relocated LookupList[2] offset = %d, want 74", got)
+	}
 	put16(contextGSUB, 90, 5)  // Wrapped ContextSubst.
 	put16(contextGSUB, 96, 3)  // ContextSubst Format 3.
 	put16(contextGSUB, 98, 1)  // One input glyph.
