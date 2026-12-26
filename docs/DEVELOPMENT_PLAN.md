@@ -4966,9 +4966,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add regression coverage for a ConditionSet offset that points exactly into the following LookupList.
 - [x] Add regression coverage for a FeatureTableSubstitution offset that points exactly into the following LookupList.
 - [x] Keep both regressions in the existing shared layout-directory test section of `font_test.go`.
-- [ ] Run the focused layout-directory regression and full local test suite after these production/test changes.
+- [x] Run the focused layout-directory regression and full local test suite after these production/test changes (user confirmed `go test ./... -json -timeout=300s` passed).
 
-**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE IMPLEMENTATION AND REGRESSION TESTS.
 
 **Implementation commit:** `f9987661844ed718c166dfa8bf633d34972a74e6` (`fix(font): bound FeatureVariations to top-level sibling`).
 
@@ -4984,9 +4984,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Construct a malformed GSUB/GPOS fixture whose substitution offset targets the following LookupList exactly.
 - [x] Keep the regression in the existing `font_test.go` layout-directory tests; no new test file.
 - [x] Audit the GPOS ExtensionPos wrapper parser and selected-lookup caller: the wrapper is sliced to its next subtable/Lookup boundary before the 32-bit ExtensionOffset is resolved; header size, format, wrapped lookup type, minimum target offset, and target extent are checked. Existing regression coverage already exercises offsets beyond 64 KiB and sibling-boundary crossing, so no redundant test or production change was added.
-- [ ] Run focused FeatureVariations/ExtensionPos tests and the full local suite after the latest test addition.
+- [x] Run focused FeatureVariations/ExtensionPos tests and the full local suite after the latest test addition (user confirmed `go test ./... -json -timeout=300s` passed).
 
-**Status:** ADDITIONAL REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE ADDITIONAL REGRESSION.
 
 **Test commit:** `689c4199303c665b31e8e6cc255c4b130853a9ca` (`test(font): reject FeatureVariations substitution crossing sibling`).
 
@@ -4998,13 +4998,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a regression where the backtrack ClassDef's range count can be satisfied only by borrowing bytes from the following input ClassDef.
 - [x] Make the borrowed bytes form a valid second ClassDef range, so the test specifically proves sibling isolation rather than generic malformed-range rejection.
 - [x] Keep the regression in the existing `TestOpenTypeChainContextPositioningFormat2RangeClassExpansion` test in `font_test.go`.
-- [ ] Run the focused chained-format-2 test and full local suite after this test addition.
+- [x] Run the focused chained-format-2 test and full local suite after this test addition (user confirmed `go test ./... -json -timeout=300s` passed).
 
-**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE REGRESSION.
 
 **Test commit:** `a902fbb69c99469d36752418937e275a696089b2` (`test(font): reject chained ClassDef crossing sibling`).
 
 **Rationale:** The parser currently bounds each ClassDef by the next peer offset before decoding it. The new fixture makes the next ClassDef's header bytes double as a syntactically valid second range if the first ClassDef is accidentally given the remainder of the subtable. This guards against a subtle regression where parsing succeeds by consuming a sibling's bytes.
 
 **Next:** After validation, audit ContextPos format 2 ClassDef boundaries and chained format 1 rule-set/rule boundaries using equivalent adversarial sibling fixtures. Keep all tests in `font_test.go`; CI remains excluded.
+
+## GPOS Stage 3864 — ContextPos format 2 ClassDef/Coverage isolation (2026-12-27)
+
+- [x] Confirm ContextPos format 2 bounds Coverage, ClassDef, and PosClassSet as peer structures.
+- [x] Add a ClassDef format 1 regression whose declared class-value count can consume the following Coverage format word if sibling bounds are ignored.
+- [x] Keep the regression in the existing `TestOpenTypeContextualPositioningFormat2Parser` test in `font_test.go`.
+- [ ] Run focused ContextPos format 2 tests and the full local suite after this test addition.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `c320837bbd41ac797243df18e16e2a3e3e5ae642` (`test(font): reject ContextPos ClassDef crossing Coverage`).
+
+**Audit note:** The parser computes a bounded slice for the ClassDef using the next sibling offset. This regression ensures future refactors cannot accidentally pass the remainder of the contextual subtable and read Coverage bytes as ClassDef values.
+
+**Next:** After validation, continue ChainContextPos format 1 rule-set/rule sibling adversarial cases, then review PosLookupRecord count/sequence bounds across all contextual formats. Keep tests in `font_test.go`; CI remains excluded.
 
