@@ -3898,10 +3898,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported arrow parameter using a dotted member expression as a computed property key.
 - [x] Assert the key is represented as `*ast.DotExpression`.
 - [x] Assert the receiver, member identifier, and destructured binding remain distinct AST nodes.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — COMPUTED MEMBER-EXPRESSION KEY REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — COMPUTED MEMBER-EXPRESSION KEY REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[source.field]: value}) => value;`. The assertions verify `PropertyKeyed.Computed`, the `DotExpression` key, its `source` receiver and `field` member, and the separate `value` binding. This covers a computed key whose AST is neither an identifier nor a string literal.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3834 — Assert call expressions in computed destructuring keys
+
+- [x] Add a default-exported arrow parameter using a function call as a computed property key.
+- [x] Assert the key is represented as `*ast.CallExpression`.
+- [x] Assert the callee and argument are preserved independently from the destructured binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — COMPUTED CALL-EXPRESSION KEY REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[resolve(key)]: value}) => value;`. It verifies the computed property flag, call-expression key, `resolve` callee, `key` argument, and separate `value` binding.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.

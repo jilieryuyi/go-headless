@@ -1598,6 +1598,47 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({[resolve(key)]: value}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default call-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("call-key arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("call-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("call-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed call property = %#v", pattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.CallExpression)
+				if !ok || len(key.ArgumentList) != 1 {
+					t.Fatalf("computed call key = %#v", property.Key)
+				}
+				callee, ok := key.Callee.(*ast.Identifier)
+				if !ok || string(callee.Name) != "resolve" {
+					t.Fatalf("computed call callee = %#v", key.Callee)
+				}
+				argument, ok := key.ArgumentList[0].(*ast.Identifier)
+				if !ok || string(argument.Name) != "key" {
+					t.Fatalf("computed call argument = %#v", key.ArgumentList[0])
+				}
+				value, ok := property.Value.(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("computed call property binding = %#v", property.Value)
+				}
+			},
+		},
+		{
 			source: `export default ({[source.field]: value}) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
