@@ -326,3 +326,69 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	}
 	return store, nil
 }
+
+
+// variationRegionScalar evaluates one support region against normalized
+// fvar coordinates. A zero peak means that axis does not participate.
+func variationRegionScalar(region variationRegion, coordinates []float64) (float64, error) {
+	if len(coordinates) != len(region.Axes) {
+		return 0, fmt.Errorf("goheadless: variation coordinate count %d does not match region axis count %d", len(coordinates), len(region.Axes))
+	}
+	scalar := 1.0
+	for i, axis := range region.Axes {
+		coordinate := coordinates[i]
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return 0, fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", i)
+		}
+		if axis.Peak == 0 {
+			continue
+		}
+		if coordinate < axis.Start || coordinate > axis.End {
+			return 0, nil
+		}
+		axisScalar := 1.0
+		if coordinate < axis.Peak {
+			if axis.Peak == axis.Start {
+				return 0, nil
+			}
+			axisScalar = (coordinate - axis.Start) / (axis.Peak - axis.Start)
+		} else if coordinate > axis.Peak {
+			if axis.End == axis.Peak {
+				return 0, nil
+			}
+			axisScalar = (axis.End - coordinate) / (axis.End - axis.Peak)
+		}
+		if axisScalar <= 0 {
+			return 0, nil
+		}
+		scalar *= axisScalar
+	}
+	return scalar, nil
+}
+
+// evaluateDelta returns the interpolated design-unit delta identified by an
+// ItemVariationStore outer/inner index pair.
+func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, coordinates []float64) (float64, error) {
+	if store == nil {
+		return 0, fmt.Errorf("goheadless: missing ItemVariationStore")
+	}
+	if int(outerIndex) >= len(store.Data) {
+		return 0, fmt.Errorf("goheadless: VariationIndex outer index %d out of range", outerIndex)
+	}
+	data := store.Data[outerIndex]
+	if int(innerIndex) >= len(data.Deltas) {
+		return 0, fmt.Errorf("goheadless: VariationIndex inner index %d out of range", innerIndex)
+	}
+	var result float64
+	for i, regionIndex := range data.RegionIndices {
+		if int(regionIndex) >= len(store.Regions) {
+			return 0, fmt.Errorf("goheadless: ItemVariationData region index %d out of range", regionIndex)
+		}
+		scalar, err := variationRegionScalar(store.Regions[regionIndex], coordinates)
+		if err != nil {
+			return 0, err
+		}
+		result += float64(data.Deltas[innerIndex][i]) * scalar
+	}
+	return result, nil
+}
