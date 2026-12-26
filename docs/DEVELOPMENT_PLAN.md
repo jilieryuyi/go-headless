@@ -7097,6 +7097,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Run `go test ./... -json -timeout=300s` after adding parser input-ownership and table-copy invariants to `FuzzFontContainerGlyphOutline`; the user reports all tests pass (2026-12-26).
 - [x] Expand the fuzz ownership invariant to cover every parsed SFNT directory tag, including non-standard tables (commit `6b871c66`).
 - [x] Add a valid zero-length custom-tag SFNT table seed at the exact end-of-file boundary; retain invalid-offset seeds for comparison (commit `af555c23`).
+- [x] Add a maximum-size (4096-entry) valid SFNT directory seed using unique zero-length custom tables at EOF (commit `0482e8cd`).
+- [ ] Run `go test ./... -json -timeout=300s` after adding the maximum-directory-count seed.
 - [ ] Run `go test ./... -json -timeout=300s` after adding the valid empty custom-table boundary seed.
 - [ ] Run `go test ./... -json -timeout=300s` after expanding the ownership invariant to all parsed table tags; the user's preceding pass predates this final test edit.
 - [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest `main` head; bounded fuzz validation remains pending.
