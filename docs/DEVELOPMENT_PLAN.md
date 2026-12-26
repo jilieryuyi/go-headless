@@ -1452,3 +1452,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The latest report again fails at the unconditional first-point assertion for cases that do not define `wantFirst`. The current `main` blob for `font_test.go` is `ad4101bccb6d3caacc1c01eef2e6435c47a13c80`; it declares `checkFirst bool`, wraps the first-point comparison in `if tc.checkFirst`, and enables the check only for the repeated-positive-short-vector fixture. Thus the supplied failure cannot come from that exact committed test source. No additional code change is justified until the tested checkout is identified. CI remains excluded.
 
 **Acceptance:** The local checkout is confirmed to contain the Stage 3662 test body, the focused signed-coordinate test and full local suite pass, and no stale unconditional first-point assertion remains.
+
+## Stage 3664 — Accept the TrueType OVERLAP_SIMPLE point flag
+
+- [x] Correct the simple-glyph flag mask: bit 6 is the defined `OVERLAP_SIMPLE` metadata flag, not a reserved bit.
+- [x] Continue rejecting reserved bit 7.
+- [x] Add coverage proving both `SimpleGlyphOutline` and `GlyphOutline` accept bit 6 without changing decoded contour geometry.
+- [x] Keep the regression in the existing font outline test section.
+- [ ] Run focused outline tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — SPEC-COMPLIANCE FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Inspection found a real TrueType compatibility defect: `simpleGlyphOutline` rejected both bits 6 and 7 using mask `0xc0`. In the TrueType simple-glyph point flag, bit 6 is `OVERLAP_SIMPLE` metadata (introduced for overlap handling) and is valid; bit 7 remains reserved. The decoder now rejects only bit 7. Existing reserved-flag coverage was corrected so bit 6 is explicitly accepted by both public outline APIs while bit 7 remains rejected. The metadata does not affect the unhinted point coordinates or on-curve state. CI is excluded.
+
+**Acceptance:** Both outline APIs accept an otherwise valid glyph with `OVERLAP_SIMPLE`, reject bit 7, preserve point geometry, and the full local Go test suite passes.
