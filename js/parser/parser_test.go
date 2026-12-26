@@ -4690,6 +4690,36 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "default"`,
 		},
 		{
+			name: "duplicate default namespace re-export before anonymous async function",
+			source: `export * as default from "./earlier.js"; export default async function () {}` ,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate anonymous async function before namespace re-export",
+			source: `export default async function () {}; export * as default from "./later.js";`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default namespace re-export before anonymous generator",
+			source: `export * as default from "./earlier.js"; export default function* () {}` ,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate anonymous generator before namespace re-export",
+			source: `export default function* () {}; export * as default from "./later.js";`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default namespace re-export before anonymous async generator",
+			source: `export * as default from "./earlier.js"; export default async function* () {}` ,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate anonymous async generator before namespace re-export",
+			source: `export default async function* () {}; export * as default from "./later.js";`,
+			want: `Duplicate export name "default"`,
+		},
+		{
 			name: "duplicate default namespace re-export before anonymous default class",
 			source: `export * as default from "./earlier.js"; export default class {}`,
 			want: `Duplicate export name "default"`,

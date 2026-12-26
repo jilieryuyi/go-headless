@@ -5392,13 +5392,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an anonymous default-exported function followed by a namespace re-export named `default` reports a duplicate default export.
 - [x] Verify the same two declaration orders for an anonymous default-exported class.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by the user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `fdc9f6d5eefd47d15e97edc87b4fa4fe7a79ee43`.
 
 **Rationale:** Stages 3922–3923 cover namespace default re-exports against named generator declarations and expression-form defaults. Anonymous default-exported functions and classes have no local binding name, but still occupy the module's public `default` export. This stage checks both declaration orders for both forms in the existing duplicate-export table.
 
 **Acceptance:** A namespace re-export named `default` conflicts with an anonymous default-exported function or class regardless of source order. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3925 — Cover namespace default re-export collisions with anonymous async and generator declarations
+
+- [x] Add both source orders for an anonymous async default-exported function colliding with a namespace re-export named `default`.
+- [x] Add both source orders for an anonymous generator default export colliding with a namespace re-export named `default`.
+- [x] Add both source orders for an anonymous async-generator default export colliding with a namespace re-export named `default`.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table; do not create a new test file.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+
+**Rationale:** Stage 3924 covered anonymous ordinary functions and classes. Async functions, generators, and async generators are separate parser declaration paths and must occupy the same module-level `default` export namespace regardless of whether the namespace re-export appears before or after them.
+
+**Acceptance:** All six source-order permutations reject duplicate public `default` exports consistently. Focused and full local Go test suites pass. CI is excluded.
