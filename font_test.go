@@ -2842,3 +2842,62 @@ func TestNestedCompositePointIndicesAcrossContours(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCompositeGlyphInstructionPayload(t *testing.T) {
+ makeFont := func(instructions []byte) *FontContainer {
+  head:=make([]byte,54)
+  binary.BigEndian.PutUint16(head[18:],1000)
+  binary.BigEndian.PutUint16(head[50:],1) // long loca
+  hhea:=make([]byte,10)
+  maxp:=make([]byte,6)
+  binary.BigEndian.PutUint16(maxp[4:],2)
+  simple:=make([]byte,17)
+  binary.BigEndian.PutUint16(simple,1)
+  binary.BigEndian.PutUint16(simple[10:],1)
+  simple[14],simple[15],simple[16]=0x31,0x33,10
+  // Final component: word-sized XY arguments and WE_HAVE_INSTRUCTIONS.
+  composite:=make([]byte,10+8+2+len(instructions))
+  binary.BigEndian.PutUint16(composite,0xffff)
+  binary.BigEndian.PutUint16(composite[10:],0x0103)
+  binary.BigEndian.PutUint16(composite[12:],0)
+  binary.BigEndian.PutUint16(composite[14:],0)
+  binary.BigEndian.PutUint16(composite[16:],0)
+  binary.BigEndian.PutUint16(composite[18:],uint16(len(instructions)))
+  copy(composite[20:],instructions)
+  if len(composite)%2!=0 { composite=append(composite,0) }
+  glyf:=append(append([]byte(nil),simple...),composite...)
+  loca:=make([]byte,12)
+  binary.BigEndian.PutUint32(loca[4:],uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:],uint32(len(glyf)))
+  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+  data:=make([]byte,12+16*len(tables))
+  copy(data,"OTTO")
+  binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,table:=range tables {
+   offset:=len(data)
+   data=append(data,table.data...)
+   entry:=data[12+16*i:]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  }
+  font,err:=ParseFontContainer(data)
+  if err!=nil {t.Fatalf("parse instruction fixture: %v",err)}
+  return font
+ }
+ for _,tc:=range []struct{name string;instructions []byte}{
+  {name:"empty instruction program",instructions:nil},
+  {name:"non-empty instruction program with alignment padding",instructions:[]byte{0xb0,0x00,0x2f}},
+ } {
+  t.Run(tc.name,func(t *testing.T){
+   outline,err:=makeFont(tc.instructions).GlyphOutline(1)
+   if err!=nil {t.Fatalf("decode composite with %s: %v",tc.name,err)}
+   if len(outline.Contours)!=1||len(outline.Contours[0])!=2||
+    outline.Contours[0][0]!=(GlyphPoint{0,0,true})||
+    outline.Contours[0][1]!=(GlyphPoint{10,0,true}) {
+    t.Fatalf("outline with %s = %+v; want unchanged two-point contour",tc.name,outline.Contours)
+   }
+  })
+ }
+}
