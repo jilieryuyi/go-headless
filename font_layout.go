@@ -59,9 +59,6 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			if uint64(variations) < uint64(headerLength) || uint64(variations) > uint64(len(data)-8) {
 				return nil, fmt.Errorf("goheadless: invalid %s table: FeatureVariations offset out of bounds", tag)
 			}
-			if err := validateOpenTypeFeatureVariations(data, int(variations), tag); err != nil {
-				return nil, err
-			}
 		}
 	}
 	listStarts := []int{int(scriptOffset), int(featureOffset), int(lookupOffset)}
@@ -87,6 +84,14 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	featureCount, err := validateOpenTypeFeatureList(featureData, int(featureOffset), lookupCount, tag)
 	if err != nil {
 		return nil, err
+	}
+	if minor == 1 {
+		variations := binary.BigEndian.Uint32(data[10:14])
+		if variations != 0 {
+			if err := validateOpenTypeFeatureVariations(data, int(variations), featureCount, lookupCount, tag); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if err := validateOpenTypeScriptList(scriptData, int(scriptOffset), featureCount, tag); err != nil {
 		return nil, err
@@ -156,13 +161,11 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 
 // validateOpenTypeFeatureList validates FeatureRecords, Feature tables, and
 // every lookup index referenced by a feature. FeatureParams remains opaque.
-func validateOpenTypeFeatureVariations(data []byte, offset int, tag string) error {
+func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookupCount int, tag string) error {
 	if offset < 0 || offset > len(data)-8 {
 		return fmt.Errorf("goheadless: invalid %s table: FeatureVariations header out of bounds", tag)
 	}
-	major := binary.BigEndian.Uint16(data[offset:])
-	minor := binary.BigEndian.Uint16(data[offset+2:])
-	if major != 1 || minor != 0 {
+	if binary.BigEndian.Uint16(data[offset:]) != 1 || binary.BigEndian.Uint16(data[offset+2:]) != 0 {
 		return fmt.Errorf("goheadless: invalid %s table: unsupported FeatureVariations version", tag)
 	}
 	count := uint64(binary.BigEndian.Uint32(data[offset+4:]))
@@ -175,23 +178,82 @@ func validateOpenTypeFeatureVariations(data []byte, offset int, tag string) erro
 		record := offset + 8 + int(i*8)
 		conditionOffset := uint64(binary.BigEndian.Uint32(data[record:]))
 		substitutionOffset := uint64(binary.BigEndian.Uint32(data[record+4:]))
-		if conditionOffset < recordsEnd-uint64(offset) || conditionOffset > uint64(len(data)-offset-2) {
-			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offset out of bounds", tag, i)
+		if conditionOffset != 0 {
+			if conditionOffset < recordsEnd-uint64(offset) || conditionOffset > uint64(len(data)-offset-2) {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offset out of bounds", tag, i)
+			}
+			condition := offset + int(conditionOffset)
+			conditionCount := uint64(binary.BigEndian.Uint16(data[condition:]))
+			conditionHeaderEnd := uint64(2) + conditionCount*4
+			if conditionHeaderEnd > uint64(len(data)-condition) {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
+			}
+			for j := uint64(0); j < conditionCount; j++ {
+				relative := uint64(binary.BigEndian.Uint32(data[condition+2+int(j*4):]))
+				if relative < conditionHeaderEnd || relative > uint64(len(data)-condition-2) {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d offset out of bounds", tag, i, j)
+				}
+				conditionTable := condition + int(relative)
+				format := binary.BigEndian.Uint16(data[conditionTable:])
+				if format == 1 && len(data)-conditionTable < 8 {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d is truncated", tag, i, j)
+				}
+			}
+		}
+		if substitutionOffset == 0 {
+			continue
 		}
 		if substitutionOffset < recordsEnd-uint64(offset) || substitutionOffset > uint64(len(data)-offset-6) {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d FeatureTableSubstitution offset out of bounds", tag, i)
-		}
-		condition := offset + int(conditionOffset)
-		if uint64(binary.BigEndian.Uint16(data[condition:])) > uint64(len(data)-condition-2)/4 {
-			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
 		}
 		substitution := offset + int(substitutionOffset)
 		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d unsupported FeatureTableSubstitution version", tag, i)
 		}
-		subCount := uint64(binary.BigEndian.Uint16(data[substitution+4:]))
-		if subCount > uint64(len(data)-substitution-6)/6 {
+		subCount := int(binary.BigEndian.Uint16(data[substitution+4:]))
+		if subCount > (len(data)-substitution-6)/6 {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d substitution records are truncated", tag, i)
+		}
+		tableStarts := make([]int, subCount)
+		lastFeatureIndex := -1
+		for j := 0; j < subCount; j++ {
+			record := substitution + 6 + j*6
+			featureIndex := int(binary.BigEndian.Uint16(data[record:]))
+			if featureIndex <= lastFeatureIndex || featureIndex >= featureCount {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d has invalid or unordered feature index %d", tag, i, featureIndex)
+			}
+			lastFeatureIndex = featureIndex
+			relative := uint64(binary.BigEndian.Uint32(data[record+2:]))
+			if relative < uint64(6+subCount*6) || relative > uint64(len(data)-substitution-4) {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d offset out of bounds", tag, i, j)
+			}
+			tableStarts[j] = substitution + int(relative)
+		}
+		ordered := append([]int(nil), tableStarts...)
+		sort.Ints(ordered)
+		for j, tableStart := range tableStarts {
+			tableEnd := len(data)
+			for _, next := range ordered {
+				if next > tableStart { tableEnd = next; break }
+			}
+			feature := data[tableStart:tableEnd]
+			if len(feature) < 4 {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d header out of bounds", tag, i, j)
+			}
+			paramsOffset := int(binary.BigEndian.Uint16(feature[0:2]))
+			lookupEntries := int(binary.BigEndian.Uint16(feature[2:4]))
+			if lookupEntries > (len(feature)-4)/2 {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d lookup indices are truncated", tag, i, j)
+			}
+			if paramsOffset != 0 && (paramsOffset < 4+2*lookupEntries || paramsOffset > len(feature)-2) {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d parameters offset out of bounds", tag, i, j)
+			}
+			for k := 0; k < lookupEntries; k++ {
+				index := int(binary.BigEndian.Uint16(feature[4+k*2:]))
+				if index >= lookupCount {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d lookup index out of range", tag, i, j)
+				}
+			}
 		}
 	}
 	return nil
