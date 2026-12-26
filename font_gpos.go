@@ -508,9 +508,13 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if flagErr := validateGPOSLookupFlag(lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil {
 			return nil, flagErr
 		}
-		// Preserve unknown lookup kinds so a contextual reference to one
-		// fails explicitly instead of silently becoming a no-op.
+		// Preserve unknown lookup kinds only when they are dependencies of
+		// contextual rules. A directly selected feature lookup must never be
+		// silently skipped, because that would produce incomplete positioning.
 		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 7 && lookupType != 8 && lookupType != 9 {
+			if featureSelected[index] {
+				return nil, fmt.Errorf("goheadless: unsupported selected GPOS lookup type %d", lookupType)
+			}
 			result = append(result, gposPairLookup{
 				lookupListIndex: index,
 				lookupFlag: lookupFlag,
