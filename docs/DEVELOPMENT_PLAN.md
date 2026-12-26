@@ -4992,3 +4992,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Next:** After local validation, continue with format-specific contextual positioning nested Coverage/ClassDef/lookup-record boundaries. Keep tests consolidated in `font_test.go`; CI remains excluded.
 
+## GPOS Stage 3863 — ChainContextPos ClassDef sibling isolation (2026-12-27)
+
+- [x] Confirm ChainContextPos format 2 collects Coverage, all three ClassDef tables, and ChainPosClassSet offsets as peer structures.
+- [x] Add a regression where the backtrack ClassDef's range count can be satisfied only by borrowing bytes from the following input ClassDef.
+- [x] Make the borrowed bytes form a valid second ClassDef range, so the test specifically proves sibling isolation rather than generic malformed-range rejection.
+- [x] Keep the regression in the existing `TestOpenTypeChainContextPositioningFormat2RangeClassExpansion` test in `font_test.go`.
+- [ ] Run the focused chained-format-2 test and full local suite after this test addition.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `a902fbb69c99469d36752418937e275a696089b2` (`test(font): reject chained ClassDef crossing sibling`).
+
+**Rationale:** The parser currently bounds each ClassDef by the next peer offset before decoding it. The new fixture makes the next ClassDef's header bytes double as a syntactically valid second range if the first ClassDef is accidentally given the remainder of the subtable. This guards against a subtle regression where parsing succeeds by consuming a sibling's bytes.
+
+**Next:** After validation, audit ContextPos format 2 ClassDef boundaries and chained format 1 rule-set/rule boundaries using equivalent adversarial sibling fixtures. Keep all tests in `font_test.go`; CI remains excluded.
+
