@@ -574,22 +574,22 @@ type gposContextualExecutionKey struct {
 	position        int
 }
 
-func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
 	if depth > maxGPOSContextualLookupDepth {
-		return false, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
-	for _, lookup := range lookups {
+	for _, lookup := range lookupList {
 		if lookup.unsupported {
-			return false, fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if lookup.lookupFlag != 0 {
-			return false, fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			matched, err := applyGPOSContextualLookupAt(clusters, lookups, lookup.lookupListIndex, target, scale, active, depth)
+			matched, err := applyGPOSContextualLookupAt(clusters, allLookupsForIndex(lookupList, lookup.lookupListIndex), lookup.lookupListIndex, target, scale, active, depth)
 			if err != nil {
 				return err
 			}
@@ -606,7 +606,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				cluster.Advance += float64(value.XAdvance) * scale
 				cluster.YAdvance += float64(value.YAdvance) * scale
 				if cluster.Advance < 0 {
-					return false, fmt.Errorf("goheadless: contextual GPOS single adjustment produced negative horizontal advance")
+					return fmt.Errorf("goheadless: contextual GPOS single adjustment produced negative horizontal advance")
 				}
 				return nil
 			}
@@ -629,15 +629,19 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 			right.Advance += float64(value.SecondXAdvance) * scale
 			right.YAdvance += float64(value.SecondYAdvance) * scale
 			if left.Advance < 0 || right.Advance < 0 {
-				return false, fmt.Errorf("goheadless: contextual GPOS pair adjustment produced negative horizontal advance")
+				return fmt.Errorf("goheadless: contextual GPOS pair adjustment produced negative horizontal advance")
 			}
 			return nil
 		}
 		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
-			return false, fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
 		}
 	}
-	return false, nil
+	return nil
+}
+
+func allLookupsForIndex(lookups []gposPairLookup, lookupListIndex int) []gposPairLookup {
+	return gposLookupSubtables(lookups, lookupListIndex)
 }
 
 func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int) (bool, error) {
@@ -672,14 +676,14 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 					}
 					target := inputIndices[sequence]
 					if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), target, scale, active, depth+1); err != nil {
-						return err
+						return false, err
 					}
 				}
-				return nil
+				return true, nil
 			}
 		}
 	}
-	return nil
+	return false, nil
 }
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64) error {
