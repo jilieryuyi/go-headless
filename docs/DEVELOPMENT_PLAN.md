@@ -4480,10 +4480,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add regression coverage for collisions between default and namespace import bindings.
 - [x] Add regression coverage for duplicate exported names across declarations.
 - [x] Add regression coverage for repeated default exports.
-- [ ] Run the focused duplicate-module regression and full Go suite on the exact commit.
+- [x] Run the focused duplicate-module regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — DUPLICATE-NAME REGRESSIONS ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — DUPLICATE IMPORT/EXPORT NAME REGRESSIONS AND FULL-SUITE VALIDATION PASSED.
 
 **Delivered tests:** Added and expanded TestParseModuleDuplicateBindingsAndExports to cover duplicate local names across default, namespace, and named imports; duplicate exported names within a specifier list, across declarations, and across namespace re-exports; repeated default exports; and valid cases where one imported name has distinct local aliases or one local binding is exported under distinct names. Initial test commit: 3675ad81d4319b00a76278b2827505b6c8a7bc85. Expanded edge-case commit: b10278fffde85bfa00b83bca63b369e00450ab70.
 
-**Validation boundary:** The preceding user-reported full-suite pass validates Stage 3871 and Stage 3872 on bd76b950a6d2f83254ddba1bb8fe648eabd59e64; it predates Stage 3873. The expanded duplicate-name cases have not yet been run locally. Run the focused duplicate-module test and full suite on the updated main checkout. CI results are excluded.
+**Validation:** The user reported `go test ./... -json -timeout=300s` passed on the expanded test commit (b87645b2c7bcbd73e347f2381ab845a0112ff944). CI results are excluded.
