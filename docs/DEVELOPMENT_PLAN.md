@@ -5530,3 +5530,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** test `189e3b2e0074e4f0ea5ed2f3101f16fb4cb8d796`.
 
 **Next:** Once the corrected regression passes, continue ExtensionSubst Format 1 implementation and bounded offset validation.
+
+## GSUB Stage 3895 — Reconcile local malformed-lookup diagnostics with main (2026-12-27)
+
+- [x] Inspect the current `main` implementation of `parseOpenTypeLayoutTable` in `font_layout.go`.
+- [x] Confirm that the whole-table validator checks every LookupList entry before the nested ContextSubst graph parser runs.
+- [x] Confirm the current `main` test assertions in `font_test.go` expect the whole-table validator's diagnostics: `lookup 1 offset out of bounds`, `lookup 1 subtable 0 offset out of bounds`, and `lookup 1 has reserved type 0`.
+- [x] Compare those assertions with the user's reported `want` strings; the reported expectations (`invalid GSUB lookup bounds`, `GSUB lookup subtable offset out of bounds`, and `invalid GSUB nested lookup 1 type 0`) are not the assertions currently present in the fetched `main` file.
+- [ ] Synchronize the local worktree with the latest `origin/main`, preserve any intentional local changes, and rerun the focused GSUB regression.
+- [ ] After the focused regression passes, run `go test ./... -json -timeout=300s`.
+
+**Status:** REMOTE SOURCE RECONCILED; LOCAL WORKTREE VERSION MISMATCH SUSPECTED; NO PRODUCTION CHANGE JUSTIFIED.
+
+**Finding:** The production parser's current errors are intentional results of whole-table validation, which rejects malformed LookupList entries before nested-graph traversal. The current remote test source already asserts those earlier-layer diagnostics and retains no-mutation checks. The user's failure output expects different, lower-level wording that is absent from the fetched `main` test source. Do not weaken the parser or rewrite the validator's diagnostics to satisfy those mismatched expectations. First reconcile the local checkout and any uncommitted test edits; preserve them rather than overwriting blindly.
+
+**Next:** Once the local source matches the intended `main` revision, continue the planned bounded GSUB ExtensionSubst Format 1 implementation for wrapped lookup types 1, 4, and 5, with explicit rejection of recursive type-7 wrapping and 32-bit offset bounds checks.
