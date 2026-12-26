@@ -1617,3 +1617,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added `FontVerticalMetrics`, `VerticalMetrics()`, and `GlyphVerticalMetrics()` in `font_vertical.go`. The per-glyph accessor mirrors the TrueType `hmtx` compact layout: glyphs beyond `numberOfLongVerMetrics` reuse the last advance height and read their own top side bearing from the trailing array. Validation rejects missing or malformed headers, nonzero reserved fields, invalid metric counts, malformed `maxp`, and truncated or trailing `vmtx` data. Tests are grouped in `font_test.go`; negative signed bearings are encoded as their exact 16-bit two's-complement values in the fixtures. The user subsequently reported that `go test ./... -json -timeout=300s` passed in full. CI is excluded.
 
 **Acceptance:** Valid vertical font metrics and all glyph metric entries decode correctly, including glyphs using the final shared advance height; malformed headers and metric arrays are rejected; the full local Go test suite passes.
+
+## Stage 3675 — Parse VORG vertical glyph origins
+
+- [x] Parse the VORG 1.0 header and default vertical origin Y.
+- [x] Resolve per-glyph vertical origin overrides, falling back to the table default.
+- [x] Validate exact record-array length, supported version, glyph-index range, and strictly increasing unique glyph indices.
+- [x] Add grouped valid and malformed VORG regressions in the existing `font_test.go`.
+- [ ] Run focused VORG tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** Added `GlyphVerticalOriginY()` in `font_vertical.go`. It returns the per-glyph `vertOriginY` when an override exists and otherwise returns `defaultVertOriginY`. The parser validates VORG version 1.0, exact table length, glyph indices against `maxp.numGlyphs`, and strictly increasing record order (which also rejects duplicates). Tests cover defaults, overrides, invalid glyph requests, malformed versions, truncated/trailing data, duplicate/unsorted records, and out-of-range indices. CI is excluded.
+
+**Acceptance:** VORG default and per-glyph vertical origins resolve correctly; malformed tables and invalid glyph IDs are rejected; the full local Go test suite passes. Source: Microsoft OpenType VORG specification, <https://learn.microsoft.com/en-us/typography/opentype/otspec184/vorg>.
