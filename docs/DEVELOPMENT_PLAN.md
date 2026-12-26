@@ -1962,9 +1962,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit the mismatch between SFNT shaping and whole-run font selection for Unicode variation selectors.
 - [x] Treat a variation selector as part of its preceding scalar during font coverage checks; use cmap format 14 when supported and the base glyph fallback otherwise.
 - [x] Add grouped supported/unsupported variation-sequence selection regressions to the existing `font_test.go`.
-- [ ] Run the focused selection regression and `go test ./... -json -timeout=300s`; record the user's result.
+- [x] Run the focused selection regression and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED.
 
 **Progress:** `SFNTShaper` consumes a base+variation-selector pair as one cluster, but `SelectSFNTFont` previously tested every rune independently. Fonts generally do not provide standalone cmap glyphs for variation selectors, so a font capable of shaping a valid variation sequence could be incorrectly rejected. Selection now mirrors the shaper: it resolves the pair through cmap format 14, accepts a mapped variation glyph, and otherwise tests the base glyph while consuming the selector. Grouped tests cover both a mapped A+FE0F sequence and an unsupported B+FE0F sequence that falls back to the base glyph.
 
@@ -1977,10 +1977,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exercise a shared non-default UVS payload offset across two selector records.
 - [x] Verify supplementary-selector shaping produces one source-preserving cluster with the alternate glyph advance.
 - [x] Verify whole-run font selection accepts the supplementary variation sequence.
+- [x] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
+
+**Status:** COMPLETED.
+
+**Progress:** Production helpers already recognize the supplementary variation-selector range U+E0100–U+E01EF, but the prior end-to-end regression covered only BMP FE0F. The grouped fixture now gives FE0F and U+E0100 the same non-default mapping payload, also exercising the format-14 rule that same-kind payload offsets may be shared. Both shaping and whole-run font selection are asserted for the supplementary sequence. The user subsequently confirmed `go test ./... -json -timeout=300s` passes, completing this stage.
+
+**Acceptance:** BMP and supplementary variation selectors resolve consistently through shaping and font selection; shared same-kind UVS payload offsets remain valid; source text and one-cluster behavior are preserved; focused and full local tests pass.
+
+
+## Stage 3701 — Select fonts using explicit non-default UVS coverage without a base cmap glyph
+
+- [x] Audit whole-run font selection when the base scalar has no ordinary cmap mapping but cmap format 14 provides an explicit non-default glyph.
+- [x] Change the grouped synthetic fixture so A maps to glyph zero in the ordinary cmap while A+FE0F maps to a valid non-default glyph.
+- [x] Assert A+FE0F is selectable and shapes through the explicit alternate glyph, while standalone A remains uncovered.
+- [x] Keep the regression in the existing `font_test.go` variation-sequence test.
 - [ ] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** Production helpers already recognize the supplementary variation-selector range U+E0100–U+E01EF, but the prior end-to-end regression covered only BMP FE0F. The grouped fixture now gives FE0F and U+E0100 the same non-default mapping payload, also exercising the format-14 rule that same-kind payload offsets may be shared. Both shaping and whole-run font selection are asserted for the supplementary sequence.
+**Progress:** A format-14 non-default UVS mapping is an explicit glyph mapping and can provide coverage even when the ordinary cmap has no glyph for the base scalar. `GlyphIndexForVariation` already resolves the explicit alternate independently of a nonzero base glyph, and `SelectSFNTFont` uses that result. The prior fixture did not prove this because A already had an ordinary glyph. The updated fixture makes A's ordinary cmap result glyph zero, retains a valid A+FE0F alternate glyph, and asserts that only the variation sequence—not standalone A—is covered.
 
-**Acceptance:** BMP and supplementary variation selectors resolve consistently through shaping and font selection; shared same-kind UVS payload offsets remain valid; source text and one-cluster behavior are preserved; focused and full local tests pass.
+**Acceptance:** Explicit non-default UVS glyph coverage is sufficient for selecting a font for the sequence; the same font does not falsely claim standalone base coverage; shaping uses the mapped glyph and full tests pass.

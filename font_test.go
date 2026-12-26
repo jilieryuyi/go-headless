@@ -7895,7 +7895,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	binary.BigEndian.PutUint32(format12[12:],2)
 	binary.BigEndian.PutUint32(format12[16:],65)
 	binary.BigEndian.PutUint32(format12[20:],65)
-	binary.BigEndian.PutUint32(format12[24:],1)
+	binary.BigEndian.PutUint32(format12[24:],0) // A has no ordinary cmap glyph; its UVS maps explicitly below.
 	binary.BigEndian.PutUint32(format12[28:],66)
 	binary.BigEndian.PutUint32(format12[32:],66)
 	binary.BigEndian.PutUint32(format12[36:],1)
@@ -7955,6 +7955,9 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 		if selectErr!=nil || selected!=font {
 			t.Errorf("SelectSFNTFont(%q) = %p, err=%v; want variation-capable font",sequence,selected,selectErr)
 		}
+	}
+	if selected,selectErr:=SelectSFNTFont("A",[]*FontContainer{font}); selectErr==nil || selected!=nil {
+		t.Errorf("SelectSFNTFont(base without cmap glyph) = %p, err=%v; want no font",selected,selectErr)
 	}
 	supplementary,err:=(SFNTShaper{Font:font}).ShapeText("A\U000E0100",TextStyle{FontSize:"20px"})
 	if err!=nil || len(supplementary.Clusters)!=1 || supplementary.Clusters[0].Text!="A\U000E0100" || supplementary.Clusters[0].Advance!=14 {
