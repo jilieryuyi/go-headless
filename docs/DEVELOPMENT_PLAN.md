@@ -3364,3 +3364,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally when a Go checkout is available; distinguish local execution from user-reported validation.
 
 **Status:** TODO.
+
+## GPOS Stage 3769 implementation progress — 2026-12-27
+
+- [x] Add `TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFields` to the existing `font_test.go` module test file.
+- [x] Build two selected PairPos Format 1 lookups with independent first/second glyph ValueRecord fields.
+- [x] Assert both LookupList entries are retained and both adjustments accumulate without overwriting the other glyph's X/Y fields.
+- [ ] Run the focused regression and full local suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Validation boundary:** The fixture was checked against the PairPos Format 1 record layout and LookupList offsets by source inspection. No local Go test execution is claimed in this environment. The user's preceding full-suite pass predates this new regression and does not validate it.
+
+**Commit:** `0162effe7af28ab843a32379c2c1060ed0928cc8`.
