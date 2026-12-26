@@ -25569,7 +25569,7 @@ The user confirmed `go test ./... -json -timeout=300s` passes after this stage's
 - [x] Audit LookupList parsing and identify that subtable offsets were checked against the end of the whole layout table rather than the next Lookup table.
 - [x] Reject duplicate LookupList offsets.
 - [x] Bound each Lookup header and its subtable-offset array by the next Lookup table start, independent of offset ordering.
-- [x] Add GSUB and GPOS regressions for cross-Lookup subtable references and duplicate Lookup offsets in the existing font_test.go.
+- [x] Add GSUB and GPOS regressions for cross-Lookup subtable references, duplicate offsets, and valid out-of-order LookupList entries in the existing font_test.go.
 - [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
 
 **Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
