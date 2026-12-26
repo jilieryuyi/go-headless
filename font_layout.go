@@ -198,6 +198,7 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 		return fmt.Errorf("goheadless: invalid %s table: truncated ScriptList records", tag)
 	}
 	headerEnd := offset + 2 + 6*count
+	starts := make([]int, count)
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
@@ -205,20 +206,39 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
 			return fmt.Errorf("goheadless: invalid %s table: ScriptRecord %d offset out of bounds", tag, i)
 		}
-		script := data[absolute:]
+		starts[i] = absolute
+	}
+	orderedStarts := append([]int(nil), starts...)
+	sort.Ints(orderedStarts)
+	for i := 1; i < len(orderedStarts); i++ {
+		if orderedStarts[i] == orderedStarts[i-1] {
+			return fmt.Errorf("goheadless: invalid %s table: duplicate ScriptList offset", tag)
+		}
+	}
+	for i, absolute := range starts {
+		scriptEnd := len(data)
+		for _, next := range orderedStarts {
+			if next > absolute {
+				scriptEnd = next
+				break
+			}
+		}
+		script := data[absolute:scriptEnd]
+		if len(script) < 4 {
+			return fmt.Errorf("goheadless: invalid %s table: Script %d header out of bounds", tag, i)
+		}
 		defaultOffset := int(binary.BigEndian.Uint16(script[0:2]))
 		languageCount := int(binary.BigEndian.Uint16(script[2:4]))
 		if languageCount > (len(script)-4)/6 {
 			return fmt.Errorf("goheadless: invalid %s table: Script %d language records are truncated", tag, i)
 		}
 		scriptHeaderEnd := 4 + 6*languageCount
+		langStarts := make([]int, 0, languageCount+1)
 		if defaultOffset != 0 {
 			if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 {
 				return fmt.Errorf("goheadless: invalid %s table: Script %d default LangSys offset out of bounds", tag, i)
 			}
-			if err := validateOpenTypeLangSys(script[defaultOffset:], featureCount); err != nil {
-				return fmt.Errorf("goheadless: invalid %s table: Script %d default LangSys: %w", tag, i, err)
-			}
+			langStarts = append(langStarts, defaultOffset)
 		}
 		for j := 0; j < languageCount; j++ {
 			languageRecord := script[4+j*6 : 10+j*6]
@@ -226,14 +246,30 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 			if languageOffset < scriptHeaderEnd || languageOffset > len(script)-6 {
 				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d offset out of bounds", tag, i, j)
 			}
-			if err := validateOpenTypeLangSys(script[languageOffset:], featureCount); err != nil {
+			langStarts = append(langStarts, languageOffset)
+		}
+		orderedLangStarts := append([]int(nil), langStarts...)
+		sort.Ints(orderedLangStarts)
+		for j := 1; j < len(orderedLangStarts); j++ {
+			if orderedLangStarts[j] == orderedLangStarts[j-1] {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d duplicate LangSys offset", tag, i)
+			}
+		}
+		for j, langStart := range langStarts {
+			langEnd := len(script)
+			for _, next := range orderedLangStarts {
+				if next > langStart {
+					langEnd = next
+					break
+				}
+			}
+			if err := validateOpenTypeLangSys(script[langStart:langEnd], featureCount); err != nil {
 				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d: %w", tag, i, j, err)
 			}
 		}
 	}
 	return nil
 }
-
 func validateOpenTypeLangSys(data []byte, featureCount int) error {
 	if len(data) < 6 {
 		return errors.New("truncated LangSys table")
