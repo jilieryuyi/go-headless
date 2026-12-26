@@ -13844,13 +13844,13 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	// GPOS 1.1: the default LangSys selects feature 0 (kern), whose base
 	// Feature table references lookup 0. An unconditional FeatureVariation
 	// replaces that Feature with one referencing lookup 1 instead.
-	gpos := make([]byte, 100)
+	gpos := make([]byte, 118)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
 	binary.BigEndian.PutUint16(gpos[2:], 1)
 	binary.BigEndian.PutUint16(gpos[4:], 14) // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
 	binary.BigEndian.PutUint16(gpos[8:], 46) // LookupList
-	binary.BigEndian.PutUint32(gpos[10:], 66) // FeatureVariations
+	binary.BigEndian.PutUint32(gpos[10:], 84) // FeatureVariations
 
 	binary.BigEndian.PutUint16(gpos[14:], 1)
 	copy(gpos[16:20], "DFLT")
@@ -13870,23 +13870,29 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[46:], 2)
 	binary.BigEndian.PutUint16(gpos[48:], 6)
 	binary.BigEndian.PutUint16(gpos[50:], 12)
-	for _, start := range []int{52, 58} {
-		binary.BigEndian.PutUint16(gpos[start:], 0x7fff) // Preserved unsupported lookup kind.
-		binary.BigEndian.PutUint16(gpos[start+2:], 0)
-		binary.BigEndian.PutUint16(gpos[start+4:], 0)
-	}
+	binary.BigEndian.PutUint16(gpos[52:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[58:], 1)
+	binary.BigEndian.PutUint16(gpos[62:], 1)
+	binary.BigEndian.PutUint16(gpos[64:], 8)
+	binary.BigEndian.PutUint16(gpos[66:], 1)
+	binary.BigEndian.PutUint16(gpos[68:], 8)
+	binary.BigEndian.PutUint16(gpos[70:], 4)
+	binary.BigEndian.PutUint16(gpos[72:], 25)
+	binary.BigEndian.PutUint16(gpos[74:], 1)
+	binary.BigEndian.PutUint16(gpos[76:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 1)
 
-	binary.BigEndian.PutUint16(gpos[66:], 1) // FeatureVariations 1.0
-	binary.BigEndian.PutUint32(gpos[70:], 1)
-	binary.BigEndian.PutUint32(gpos[74:], 0) // Unconditional ConditionSet
-	binary.BigEndian.PutUint32(gpos[78:], 16)
-	binary.BigEndian.PutUint16(gpos[82:], 1) // FeatureTableSubstitution 1.0
-	binary.BigEndian.PutUint16(gpos[86:], 1)
-	binary.BigEndian.PutUint16(gpos[88:], 0) // Replace feature 0
-	binary.BigEndian.PutUint32(gpos[90:], 12)
-	binary.BigEndian.PutUint16(gpos[94:], 0) // Alternate FeatureParams
-	binary.BigEndian.PutUint16(gpos[96:], 1)
-	binary.BigEndian.PutUint16(gpos[98:], 1) // Replacement lookup 1
+	binary.BigEndian.PutUint16(gpos[84:], 1) // FeatureVariations 1.0
+	binary.BigEndian.PutUint32(gpos[88:], 1)
+	binary.BigEndian.PutUint32(gpos[92:], 0) // Unconditional ConditionSet
+	binary.BigEndian.PutUint32(gpos[96:], 16)
+	binary.BigEndian.PutUint16(gpos[100:], 1) // FeatureTableSubstitution 1.0
+	binary.BigEndian.PutUint16(gpos[104:], 1)
+	binary.BigEndian.PutUint16(gpos[106:], 0) // Replace feature 0
+	binary.BigEndian.PutUint32(gpos[108:], 12)
+	binary.BigEndian.PutUint16(gpos[112:], 0) // Alternate FeatureParams
+	binary.BigEndian.PutUint16(gpos[114:], 1)
+	binary.BigEndian.PutUint16(gpos[116:], 1) // Replacement lookup 1
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -13915,8 +13921,15 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if lookups[0].lookupListIndex != 1 {
 		t.Fatalf("selected lookup index = %d, want replacement lookup 1 (base lookup 0 must be replaced)", lookups[0].lookupListIndex)
 	}
-	if !lookups[0].unsupported {
-		t.Fatal("replacement lookup should remain explicitly marked as unsupported")
+	if lookups[0].single[1].XAdvance != 25 {
+		t.Fatalf("replacement SinglePos value = %+v, want XAdvance 25", lookups[0].single[1])
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply replacement GPOS SinglePos lookup: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 125 {
+		t.Fatalf("shaped advance = %v, want 125 from alternate Feature lookup", shaped.Clusters[0].Advance)
 	}
 }
 
