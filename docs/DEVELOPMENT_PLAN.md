@@ -4224,8 +4224,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve anchor/device adjustment evaluation and LookupFlag traversal in nested attachment execution.
 - [x] Add a table-driven regression for all four attachment lookup types in the existing `font_test.go`.
 - [x] Correct the MarkToLigature regression's expected X offset using the selected component anchor and preceding advance.
-- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27 after the corrected expectation was committed.
-- [x] User reported the full test suite passing on 2026-12-27.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after the corrected expectation was committed.
 
 **Status:** COMPLETE — the corrected attachment regression and full suite are covered by the user's 2026-12-27 full-suite pass.
 
@@ -4239,8 +4238,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Audit contextual record dispatch to ensure each record is executed in source order without deduplication by target glyph or referenced LookupList index.
 - [x] Add a regression with multiple records targeting the same SequenceIndex and a repeated reference to the same SinglePos lookup.
 - [x] Verify positioning adjustments accumulate on the intended target and do not leak to other input glyphs.
-- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27.
-- [x] User reported the full test suite passing on 2026-12-27.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after this regression was committed.
 
 **Status:** COMPLETE — repeated-record dispatch and accumulation regression included in the user's 2026-12-27 full-suite pass.
 
@@ -4256,9 +4254,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve nested contextual lookup behavior by allowing nested invocations to stage and commit within the parent staging area.
 - [x] Add a regression where an early SinglePos record succeeds but a later referenced LookupList index is missing; verify the original clusters remain unchanged.
 - [x] Add a regression where a later PosLookupRecord has an out-of-range SequenceIndex; verify earlier staged changes are discarded.
-- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27.
-- [x] The full suite also covers the attachment and repeated-record regressions.
-- [x] User reported the full test suite passing on 2026-12-27.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after the atomicity and rollback regressions were committed.
 
 **Status:** COMPLETE — atomic contextual execution and rollback regressions included in the user's 2026-12-27 full-suite pass.
 
