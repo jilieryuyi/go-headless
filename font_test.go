@@ -10977,3 +10977,44 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 		t.Fatal("accepted Coverage glyph whose input class exceeds ChainPosClassSet count")
 	}
 }
+
+
+func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
+	data := make([]byte, 52)
+
+	// DFLT default LangSys selects kern, mark, mkmk, and one unsupported
+	// feature. Selection must preserve order while retaining mkmk.
+	binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
+	binary.BigEndian.PutUint16(data[8:], 4) // DefaultLangSys offset.
+	binary.BigEndian.PutUint16(data[10:], 0) // No named LangSys records.
+	binary.BigEndian.PutUint16(data[12:], 0) // LookupOrder.
+	binary.BigEndian.PutUint16(data[14:], 0xffff)
+	binary.BigEndian.PutUint16(data[16:], 4) // Feature index count.
+	for i := 0; i < 4; i++ {
+		binary.BigEndian.PutUint16(data[18+i*2:], uint16(i))
+	}
+
+	const featureOffset = 26
+	binary.BigEndian.PutUint16(data[featureOffset:], 4)
+	for i, tag := range []string{"kern", "mark", "mkmk", "xxxx"} {
+		record := featureOffset + 2 + i*6
+		copy(data[record:record+4], tag)
+		binary.BigEndian.PutUint16(data[record+4:], uint16(30+i*2))
+	}
+
+	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
+	if err != nil {
+		t.Fatalf("select GPOS positioning features: %v", err)
+	}
+	want := []int{0, 1, 2}
+	if len(indices) != len(want) {
+		t.Fatalf("selected feature indices = %v, want %v", indices, want)
+	}
+	for i := range want {
+		if indices[i] != want[i] {
+			t.Fatalf("selected feature indices = %v, want %v", indices, want)
+		}
+	}
+}
