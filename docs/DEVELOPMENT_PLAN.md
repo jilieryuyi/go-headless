@@ -6762,9 +6762,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the resulting contour coordinates, covering the transformed offset and transformed child geometry together.
 - [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+**Status:** IN PROGRESS — follow-up fixture correction committed; validation pending.
 
-**Progress:** Commit `cac0b69c` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. The user reported a full-suite pass after this test was added. The fixture uses the matrix coefficients a=1.5, c=0.5, e=-0.25, d=2 and a nonzero XY offset (4,6). The expected output distinguishes the full matrix calculation from implementations that scale each offset axis independently or ignore off-diagonal terms. No production code was changed.
+**Progress:** The initial expected coordinates were incorrect: the shared simple-glyph fixture starts at (0,0), and signed F2Dot14 cannot encode +2.0 as a positive value. Commit `db9d19ef` corrects the matrix coefficient to representable +1.75 and updates the expected points to (5,13) and (35,13). The user's subsequent test report exposed the bad expectation; the corrected fixture still requires a focused and full-suite rerun. The fixture uses the matrix coefficients a=1.5, c=0.5, e=-0.25, d=2 and a nonzero XY offset (4,6). The expected output distinguishes the full matrix calculation from implementations that scale each offset axis independently or ignore off-diagonal terms. No production code was changed.
 
 **Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The implementation also supports XY-scale and full 2×2 encodings; the full matrix path needs direct coverage because both offset coordinates can contribute to each output axis.
 
@@ -6777,9 +6777,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert both transformed contour points to distinguish X and Y scale handling.
 - [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+**Status:** IN PROGRESS — regression coverage and expected-coordinate correction committed; validation pending.
 
-**Progress:** Commit `e2fa4d54` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
+**Progress:** Commit `e2fa4d54` extends the existing `TestCompositeGlyphOutline` in `font_test.go`; commit `db9d19ef` corrects the expected coordinates to match the shared child glyph's actual origin and anisotropic transform. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
 
 **Rationale:** Stage 4014 covers off-diagonal 2×2 transforms; this stage independently exercises the `WE_HAVE_AN_X_AND_Y_SCALE` branch and its scaled-offset behavior.
 
