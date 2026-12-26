@@ -175,10 +175,13 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			for j := 0; j < subtableCount; j++ {
 				subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 				target := absolute + subOffset
-				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(lookupData)-8 {
+				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data)-8 {
 					continue
 				}
-				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(lookupData[target:])
+				// The candidate can intentionally lie beyond this Lookup's
+				// bounded slice (the malformed condition being diagnosed), but
+				// must remain inside the enclosing GSUB table.
+				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:])
 				if typeErr != nil {
 					continue
 				}
