@@ -26200,3 +26200,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB tests and the user-local `go test ./... -json -timeout=300s` after implementation. CI results remain excluded.
 
 **Progress:** 0%. Source audit confirms that the current top-level execution plan is assembled only from ContextSubst Type 5 and LigatureSubst Type 4 entries. MultipleSubst Type 2 is parsed when reachable as a nested contextual action, but a selected Type 2 lookup is not currently represented as a top-level execution-plan operation. This is a concrete shaping-coverage gap; implementation and local validation remain pending.
+
+
+## Stage 3881 — Stabilize nested GSUB removal reporting and MultipleSubst malformed-input coverage
+
+- [x] Preserve nested LigatureSubst removal reporting order instead of iterating a Go map.
+- [x] Keep original-coordinate de-duplication when MultipleSubst descendants share one source cluster.
+- [x] Add a valid MultipleSubst Format 1 nested fixture with an out-of-range Sequence offset; assert the specific parser error.
+- [x] Assert malformed Sequence data is rejected before any shaped glyph mutation.
+- [ ] Run the focused nested-context and interleaved GSUB tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the fixes.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The removal-coordinate fix preserves the order supplied by the nested ligature operation while retaining origin de-duplication. The malformed-input regression now builds a real MultipleSubst Format 1 subtable before corrupting its Sequence offset, so it tests the intended Sequence boundary rather than merely presenting a ContextSubst header under lookup type 2. Local test execution has not been performed in this environment. CI results are excluded.
