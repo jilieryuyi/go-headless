@@ -48,6 +48,8 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  if start==end{return out,nil}
  b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
  count:=int(int16(u16(b)));if count<0{return out,errors.New("goheadless: composite glyph not supported")}
+ // The glyf header stores signed x/y minima and maxima; reversed bounds are malformed.
+ if int16(u16(b[2:]))>int16(u16(b[6:])) || int16(u16(b[4:]))>int16(u16(b[8:])) { return out,bad }
  if count>(len(b)-10)/2{return out,bad}
  pos:=10;ends:=make([]int,count);points:=0
  for j:=range ends{v:=int(u16(b[pos:]));pos+=2;if v<points{return out,bad};ends[j]=v;points=v+1}
