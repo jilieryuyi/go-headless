@@ -506,6 +506,7 @@ type (
 		Export      file.Idx
 		Default     bool
 		All         bool
+		Namespace   *Identifier
 		Declaration Statement
 		Specifiers  []ExportSpecifier
 		Source      *StringLiteral
