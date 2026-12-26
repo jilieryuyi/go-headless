@@ -5,6 +5,7 @@ import (
  "encoding/binary"
  "bytes"
  "image/png"
+	"math"
  "context"
  "net/http"
  "net/http/httptest"
@@ -8724,5 +8725,211 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	}
 	if len(unmatched.Clusters) != 2 || unmatched.Clusters[0].GlyphID != 1 || unmatched.Clusters[1].GlyphID != 1 || unmatched.Clusters[0].Text != "A" || unmatched.Clusters[1].Text != "A" {
 		t.Fatalf("unmatched sequence was changed: %+v", unmatched.Clusters)
+	}
+}
+
+
+func TestFontVariationAxesAndCoordinateNormalization(t *testing.T) {
+	makeFont := func(fvar []byte) *FontContainer {
+		if fvar == nil {
+			data := make([]byte, 28)
+			copy(data, "OTTO")
+			binary.BigEndian.PutUint16(data[4:], 1)
+			copy(data[12:], "head")
+			binary.BigEndian.PutUint32(data[20:], 28)
+			returnFont, err := ParseFontContainer(data)
+			if err != nil {
+				t.Fatalf("parse static font fixture: %v", err)
+			}
+			return returnFont
+		}
+		data := make([]byte, 28)
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], 1)
+		copy(data[12:], "fvar")
+		binary.BigEndian.PutUint32(data[20:], 28)
+		binary.BigEndian.PutUint32(data[24:], uint32(len(fvar)))
+		data = append(data, fvar...)
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse fvar font fixture: %v", err)
+		}
+		return font
+	}
+	makeFvar := func(axisTags []string, minValues, defaults, maxValues []int32, instanceCoordinates [][]int32) []byte {
+		axisCount := len(axisTags)
+		instanceCount := len(instanceCoordinates)
+		instanceSize := 0
+		if instanceCount > 0 {
+			instanceSize = 4 + axisCount*4
+		}
+		data := make([]byte, 16+axisCount*20+instanceCount*instanceSize)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 0)
+		binary.BigEndian.PutUint16(data[4:], 16)
+		binary.BigEndian.PutUint16(data[6:], 2)
+		binary.BigEndian.PutUint16(data[8:], uint16(axisCount))
+		binary.BigEndian.PutUint16(data[10:], 20)
+		binary.BigEndian.PutUint16(data[12:], uint16(instanceCount))
+		binary.BigEndian.PutUint16(data[14:], uint16(instanceSize))
+		for i, tag := range axisTags {
+			record := data[16+i*20 : 16+(i+1)*20]
+			copy(record, tag)
+			binary.BigEndian.PutUint32(record[4:], uint32(minValues[i]))
+			binary.BigEndian.PutUint32(record[8:], uint32(defaults[i]))
+			binary.BigEndian.PutUint32(record[12:], uint32(maxValues[i]))
+			binary.BigEndian.PutUint16(record[18:], uint16(256+i))
+		}
+		for i, coordinates := range instanceCoordinates {
+			record := data[16+axisCount*20+i*instanceSize:]
+			binary.BigEndian.PutUint16(record[0:], uint16(300+i))
+			for axisIndex, coordinate := range coordinates {
+				binary.BigEndian.PutUint32(record[4+axisIndex*4:], uint32(coordinate))
+			}
+		}
+		return data
+	}
+	fixed := func(value int32) int32 { return value * 65536 }
+	font := makeFont(makeFvar(
+		[]string{"wght", "wdth"},
+		[]int32{fixed(100), fixed(50)},
+		[]int32{fixed(400), fixed(100)},
+		[]int32{fixed(900), fixed(200)},
+		[][]int32{{fixed(700), fixed(120)}},
+	))
+	axes, err := font.VariationAxes()
+	if err != nil {
+		t.Fatalf("parse valid fvar axes: %v", err)
+	}
+	if len(axes) != 2 || axes[0].Tag != "wght" || axes[0].MinValue != 100 || axes[0].DefaultValue != 400 || axes[0].MaxValue != 900 || axes[1].Tag != "wdth" {
+		t.Fatalf("unexpected axes: %+v", axes)
+	}
+	coordinates, err := font.NormalizeVariationCoordinates(nil)
+	if err != nil {
+		t.Fatalf("normalize default coordinates: %v", err)
+	}
+	if coordinates["wght"] != 0 || coordinates["wdth"] != 0 {
+		t.Fatalf("default coordinates = %v, want both zero", coordinates)
+	}
+	coordinates, err = font.NormalizeVariationCoordinates(map[string]float64{"wght": 100, "wdth": 200})
+	if err != nil {
+		t.Fatalf("normalize minimum/maximum coordinates: %v", err)
+	}
+	if coordinates["wght"] != -1 || coordinates["wdth"] != 1 {
+		t.Fatalf("boundary coordinates = %v, want wght=-1 and wdth=1", coordinates)
+	}
+	coordinates, err = font.NormalizeVariationCoordinates(map[string]float64{"wght": 650, "wdth": 125})
+	if err != nil {
+		t.Fatalf("normalize intermediate coordinates: %v", err)
+	}
+	if coordinates["wght"] != 0.5 || coordinates["wdth"] != 0.5 {
+		t.Fatalf("intermediate coordinates = %v, want both 0.5", coordinates)
+	}
+	coordinates, err = font.NormalizeVariationCoordinates(map[string]float64{"wght": -100, "wdth": 500})
+	if err != nil {
+		t.Fatalf("clamp out-of-range coordinates: %v", err)
+	}
+	if coordinates["wght"] != -1 || coordinates["wdth"] != 1 {
+		t.Fatalf("clamped coordinates = %v, want -1/+1", coordinates)
+	}
+	if _, err := font.NormalizeVariationCoordinates(map[string]float64{"opsz": 12}); err == nil {
+		t.Fatal("accepted unknown variation axis")
+	}
+	if _, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": math.NaN()}); err == nil {
+		t.Fatal("accepted NaN variation coordinate")
+	}
+	if _, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": math.Inf(1)}); err == nil {
+		t.Fatal("accepted infinite variation coordinate")
+	}
+
+	staticFont := makeFont(nil)
+	staticAxes, err := staticFont.VariationAxes()
+	if err != nil || len(staticAxes) != 0 {
+		t.Fatalf("static font axes = %v, error = %v; want empty axes and no error", staticAxes, err)
+	}
+	staticCoordinates, err := staticFont.NormalizeVariationCoordinates(nil)
+	if err != nil || len(staticCoordinates) != 0 {
+		t.Fatalf("static font coordinates = %v, error = %v; want empty map and no error", staticCoordinates, err)
+	}
+}
+
+func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
+	makeFont := func(fvar []byte) *FontContainer {
+		data := make([]byte, 28)
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], 1)
+		copy(data[12:], "fvar")
+		binary.BigEndian.PutUint32(data[20:], 28)
+		binary.BigEndian.PutUint32(data[24:], uint32(len(fvar)))
+		data = append(data, fvar...)
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse SFNT fixture: %v", err)
+		}
+		return font
+	}
+	valid := func() []byte {
+		data := make([]byte, 36)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[4:], 16)
+		binary.BigEndian.PutUint16(data[6:], 2)
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 20)
+		copy(data[16:], "wght")
+		binary.BigEndian.PutUint32(data[20:], uint32(int32(100*65536)))
+		binary.BigEndian.PutUint32(data[24:], uint32(int32(400*65536)))
+		binary.BigEndian.PutUint32(data[28:], uint32(int32(900*65536)))
+		return data
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func([]byte) []byte
+	}{
+		{name: "truncated header", mutate: func(data []byte) []byte { return data[:15] }},
+		{name: "unsupported version", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data, 2); return data }},
+		{name: "invalid reserved field", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[6:], 0); return data }},
+		{name: "zero axes", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[8:], 0); return data }},
+		{name: "too many axes", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[8:], 65); return data }},
+		{name: "invalid axis record size", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[10:], 19); return data }},
+		{name: "axes offset overlaps header", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[4:], 12); return data }},
+		{name: "truncated axis record", mutate: func(data []byte) []byte { return data[:35] }},
+		{name: "invalid axis range", mutate: func(data []byte) []byte { binary.BigEndian.PutUint32(data[20:], uint32(int32(500*65536))); return data }},
+		{name: "reserved axis flags", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[32:], 2); return data }},
+		{name: "non-printable axis tag", mutate: func(data []byte) []byte { data[16] = 0; return data }},
+		{name: "duplicate axis tags", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 20)...)
+			binary.BigEndian.PutUint16(data[8:], 2)
+			copy(data[36:], data[16:20])
+			binary.BigEndian.PutUint32(data[40:], uint32(int32(100*65536)))
+			binary.BigEndian.PutUint32(data[44:], uint32(int32(400*65536)))
+			binary.BigEndian.PutUint32(data[48:], uint32(int32(900*65536)))
+			return data
+		}},
+		{name: "instance size too small", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 10)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 10)
+			return data
+		}},
+		{name: "truncated instance record", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 13)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 10)
+			return data
+		}},
+		{name: "instance coordinate outside axis range", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 10)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 10)
+			binary.BigEndian.PutUint32(data[40:], uint32(int32(1000*65536)))
+			return data
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := tc.mutate(valid())
+			if _, err := makeFont(data).VariationAxes(); err == nil {
+				t.Fatal("accepted malformed fvar table")
+			}
+		})
 	}
 }
