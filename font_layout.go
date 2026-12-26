@@ -91,7 +91,10 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	for i, absolute := range lookupStarts {
 		lookupEnd := len(data)
 		for _, next := range orderedLookupStarts {
-			if next > absolute { lookupEnd = next; break }
+			if next > absolute {
+				lookupEnd = next
+				break
+			}
 		}
 		lookup := data[absolute:lookupEnd]
 		if len(lookup) < 6 {
@@ -107,7 +110,9 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved type zero", tag, i)
 		}
 		extra := 0
-		if lookupFlag&0x0010 != 0 { extra = 2 }
+		if lookupFlag&0x0010 != 0 {
+			extra = 2
+		}
 		if subtableCount > (len(lookup)-6-extra)/2 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has truncated subtable offsets", tag, i)
 		}
