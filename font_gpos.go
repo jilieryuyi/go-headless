@@ -2245,10 +2245,12 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	// Parse the inline matrix first. Device offsets are relative to PairPos,
 	// so their sibling boundaries must include all three side tables as well
 	// as every other Device target in the matrix.
-	result.classMatrix = make([]gposPairAdjustment, matrixCount)
-	deviceOffsets := make([]int, 0, matrixCount*4)
+	if recordSize != 0 {
+		result.classMatrix = make([]gposPairAdjustment, matrixCount)
+	}
+	deviceOffsets := make([]int, 0)
 	position := 16
-	for i := 0; i < matrixCount; i++ {
+	for i := 0; recordSize != 0 && i < matrixCount; i++ {
 		first, parseErr := parseOpenTypeValueRecord(data[position:position+size1], valueFormat1)
 		if parseErr != nil {
 			return result, parseErr
