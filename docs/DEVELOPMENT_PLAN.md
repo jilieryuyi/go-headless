@@ -5772,13 +5772,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3950 — Validate composite-glyph bounding boxes
 
-- [ ] Validate signed glyf header bounds before decoding composite components.
-- [ ] Reject reversed horizontal or vertical bounds.
-- [ ] Add grouped malformed-bounds regression cases to the existing `font_test.go`.
+- [x] Validate signed glyf header bounds before decoding composite components.
+- [x] Reject reversed horizontal or vertical bounds.
+- [x] Add grouped malformed-bounds regression cases to the existing `font_test.go`.
 - [ ] Run focused composite-outline tests and the full local Go suite after changes.
 
-**Status:** TODO.
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
 
 **Rationale:** Composite glyph records carry the same signed bounding-box header as simple glyphs. The composite decoder must not bypass the structural validation applied to simple glyphs.
 
-**Acceptance:** Composite glyphs with xMin greater than xMax or yMin greater than yMax are rejected, while valid component transforms and point attachment remain unchanged. CI is excluded.
+**Acceptance:** Composite glyphs with xMin greater than xMax or yMin greater than yMax are rejected, while valid component transforms and point attachment remain unchanged. The full local Go suite must pass after this change. CI is excluded.
