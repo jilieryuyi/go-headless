@@ -11953,6 +11953,45 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	if _, err := variationRegionScalar(region, []float64{math.NaN()}); err == nil {
 		t.Fatal("expected non-finite coordinate to fail")
 	}
+
+	// Multi-axis support scalars multiply, while ItemVariationData sums
+	// independently weighted region deltas.
+	multiRegion := variationRegion{Axes: []variationRegionAxis{
+		{Start: 0, Peak: 0.5, End: 1},
+		{Start: -1, Peak: -0.5, End: 0},
+	}}
+	multiCoordinates := []float64{0.25, -0.5}
+	multiScalar, err := variationRegionScalar(multiRegion, multiCoordinates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(multiScalar-0.5) > 1e-9 {
+		t.Fatalf("multi-axis region scalar = %v, want 0.5", multiScalar)
+	}
+
+	multiStore := &itemVariationStore{
+		AxisCount: 2,
+		Regions: []variationRegion{
+			multiRegion,
+			{Axes: []variationRegionAxis{
+				{Start: 0, Peak: 0.5, End: 1},
+				{Start: 0, Peak: 0.5, End: 1},
+			}},
+		},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0, 1},
+			Deltas:        [][]int32{{10, -4}},
+		}},
+	}
+	multiDelta, err := multiStore.evaluateDelta(0, 0, multiCoordinates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Region 0 contributes 10*0.5; region 1 is outside its second-axis
+	// support and contributes zero.
+	if math.Abs(multiDelta-5) > 1e-9 {
+		t.Fatalf("multi-region ItemVariationStore delta = %v, want 5", multiDelta)
+	}
 }
 
 func TestOpenTypeVariationRegionZeroPeakAxisIsIgnored(t *testing.T) {
