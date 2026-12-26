@@ -9160,6 +9160,26 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 	if cycleErr == nil || !strings.Contains(cycleErr.Error(), "cyclic GSUB nested lookup") {
 		t.Fatalf("cycle error = %v, want contextual lookup cycle rejection", cycleErr)
 	}
+
+	depthContexts := make(map[uint16][]*openTypeContextSubstitutionRule)
+	for lookupIndex := uint16(1); lookupIndex <= maxOpenTypeGSUBNestedLookupDepth; lookupIndex++ {
+		depthContexts[lookupIndex] = []*openTypeContextSubstitutionRule{{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: lookupIndex + 1}},
+		}}
+	}
+	depthRoot := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	var depthPath openTypeGSUBNestedLookupPath
+	leaveDepthRoot, err := depthPath.enter(0, 0)
+	if err != nil { t.Fatalf("enter depth root lookup: %v", err) }
+	_, _, depthErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, depthRoot, nil, nil, depthContexts, 0, 0, nil, nil, nil, &depthPath, 0)
+	leaveDepthRoot()
+	if depthErr == nil || !strings.Contains(depthErr.Error(), "depth exceeds limit") {
+		t.Fatalf("depth error = %v, want nested lookup depth rejection", depthErr)
+	}
 }
 
 func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
