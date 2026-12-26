@@ -36,6 +36,9 @@ func (self *_parser) parseStatementList() (list []ast.Statement) {
 }
 
 func (self *_parser) parseStatement() ast.Statement {
+	self.statementDepth++
+	defer func() { self.statementDepth-- }()
+
 
 	if self.token == token.EOF {
 		self.errorUnexpectedToken(self.token)
@@ -43,9 +46,18 @@ func (self *_parser) parseStatement() ast.Statement {
 	}
 
 	if self.token == token.IDENTIFIER && self.literal == "import" {
-		return self.parseImportDeclaration()
+		next := self.peek()
+		if next != token.LEFT_PARENTHESIS && next != token.PERIOD {
+			if self.statementDepth > 1 {
+				self.error(self.idx, "Import declaration is only valid at the top level")
+			}
+			return self.parseImportDeclaration()
+		}
 	}
 	if self.token == token.IDENTIFIER && self.literal == "export" {
+		if self.statementDepth > 1 {
+			self.error(self.idx, "Export declaration is only valid at the top level")
+		}
 		return self.parseExportDeclaration()
 	}
 
