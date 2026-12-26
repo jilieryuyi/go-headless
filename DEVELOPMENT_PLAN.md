@@ -25320,11 +25320,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the existing malformed-component flag table with the triple combination of uniform, independent-axis, and 2×2 transform flags.
 - [x] Reuse the expanded fixture that can hold a complete 2×2 transform record, keeping the failure attributable to the mutually exclusive flag combination.
 - [x] Keep the regression in the existing font-module test file; no new test file or production change.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the three-way conflict case was committed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `da46872b` adds the final three-way transform-format conflict (`WE_HAVE_A_SCALE | WE_HAVE_AN_X_AND_Y_SCALE | WE_HAVE_A_TWO_BY_TWO`) to the existing malformed flag matrix. The user subsequently reported that the full local suite passes after this addition. All pairwise and three-way combinations of the mutually exclusive bits are now covered. CI is excluded.
+
+**Acceptance:** Every combination of two or more transform-format flags is rejected, while each individual transform format remains covered by valid transform tests.
+
+
+## Stage 3633 — Verify signed byte-sized composite XY offsets
+
+- [x] Add regression coverage for the minimum and maximum signed byte offsets in the existing `font_test.go` font module tests.
+- [x] Cover mixed-sign X/Y offsets to ensure each byte argument is independently sign-extended.
+- [x] Keep the fixture local to the test and avoid adding a test file or changing production code.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineByteXYArgumentsAreSigned$' -count=1 -v`.
 - [ ] Run `go test ./... -json -timeout=300s` after this addition.
 
 **Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
 
-**Progress:** Commit `da46872b` adds the final three-way transform-format conflict (`WE_HAVE_A_SCALE | WE_HAVE_AN_X_AND_Y_SCALE | WE_HAVE_A_TWO_BY_TWO`) to the existing malformed flag matrix. The previous stage covered all three pairwise conflicts; this closes the remaining non-empty combination of the three mutually exclusive bits. This is test-only and does not alter runtime behavior. The user's latest full-suite pass predates this addition and is not claimed as validation of this commit. CI is excluded.
+**Progress:** Commit `3ff8dde1` adds three byte-argument cases: (-128,-128), (127,127), and (-128,127). They assert the resulting two-point contour coordinates, guarding against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. The implementation already uses `int8`; this stage locks that behavior in with boundary tests. The user's latest full-suite pass predates this new test and is not claimed as validation of it. CI is excluded.
 
-**Acceptance:** Every combination of two or more transform-format flags is rejected, while each individual transform format remains covered by valid transform tests.
+**Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
