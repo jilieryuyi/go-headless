@@ -4769,9 +4769,6 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		{name: "reserved flag bit 14", flags: 0x4000},
 		{name: "reserved flag bit 15", flags: 0x8000},
 		{name: "instructions before final component", flags: 0x0123},
-		{name: "scaled offset without XY arguments", flags: 0x0801},
-		{name: "unscaled offset without XY arguments", flags: 0x1001},
-		{name: "grid rounding without XY arguments", flags: 0x0005},
 		{name: "conflicting offset modes", flags: 0x1803},
 		{name: "uniform and independent scale flags", flags: 0x004b},
 		{name: "uniform and 2x2 scale flags", flags: 0x008b},
@@ -4979,7 +4976,7 @@ func TestCompositeGlyphOutlineRejectsTruncatedComponentRecords(t *testing.T) {
 
 
 func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
-	makeFont := func(parentPoint, childPoint uint16) *FontContainer {
+	makeFont := func(parentPoint, childPoint, componentFlags uint16) *FontContainer {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1)
@@ -4997,7 +4994,7 @@ func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
 		binary.BigEndian.PutUint16(composite, 0xffff)
 		binary.BigEndian.PutUint16(composite[10:], 0x0023) // words, XY arguments, more components
 		binary.BigEndian.PutUint16(composite[12:], 0)
-		binary.BigEndian.PutUint16(composite[18:], 0x0001) // words, point attachment
+		binary.BigEndian.PutUint16(composite[18:], componentFlags)
 		binary.BigEndian.PutUint16(composite[20:], 1)
 		binary.BigEndian.PutUint16(composite[22:], parentPoint)
 		binary.BigEndian.PutUint16(composite[24:], childPoint)
@@ -5029,6 +5026,26 @@ func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
 		return font
 	}
 
+
+	for _, tc := range []struct {
+		name  string
+		flags uint16
+	}{
+		{name: "rounding ignored for point attachment", flags: 0x0005},
+		{name: "scaled offset ignored for point attachment", flags: 0x0801},
+		{name: "unscaled offset ignored for point attachment", flags: 0x1001},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			outline, err := makeFont(1, 0, tc.flags).GlyphOutline(2)
+			if err != nil {
+				t.Fatalf("ignored XY-only flags rejected valid point attachment: %v", err)
+			}
+			if len(outline.Contours) != 2 || outline.Contours[1][0] != (GlyphPoint{10, 0, true}) {
+				t.Fatalf("point attachment result = %+v", outline.Contours)
+			}
+		})
+	}
+
 	for _, tc := range []struct {
 		name        string
 		parentPoint uint16
@@ -5038,7 +5055,7 @@ func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
 		{name: "child point out of range", parentPoint: 0, childPoint: 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := makeFont(tc.parentPoint, tc.childPoint).GlyphOutline(2); err == nil {
+			if _, err := makeFont(tc.parentPoint, tc.childPoint, 0x0001).GlyphOutline(2); err == nil {
 				t.Fatal("accepted an out-of-range point attachment index")
 			}
 		})
