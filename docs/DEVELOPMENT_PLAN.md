@@ -2490,3 +2490,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FORMAT 2 FIXTURE OFFSET CORRECTED; FORMAT 1 BOUNDARY DIAGNOSTICS ADDED; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** The Format 2 fixture wrote its only ChainPosClassSet offset at byte 14 even though the array begins at byte 12, so the parser did not read the intended set offset. The Format 1 failure persists despite the nominal byte layout; the parser now reports the exact read cursor and bounded rule end to distinguish a malformed rule from an offset/boundary issue without weakening bounds validation.
+
+
+## Regression follow-up — Restore the Format 2 class-rule offset entry
+
+- [x] Restore the missing ChainPosClassRule offset word at byte 18 in the Format 2 fixture; its value is 4 relative to the ChainPosClassSet at byte 16, so the rule begins at byte 20.
+- [x] Keep the corrected ChainPosClassSet offset at byte 12 and the contiguous child-table layout.
+- [ ] Re-run the focused Format 2 test, both chained-context tests, and the full Go test suite locally; validation pending.
+
+**Status:** FORMAT 2 CLASS-RULE OFFSET RESTORED; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** The parser returned an empty rule slice without an error because the class-set offset was present, but its rule-offset array entry at byte 18 had been omitted. The zero value was interpreted as no usable rule offset, so no rules were emitted. The fixture now explicitly points to the rule body at byte 20.
