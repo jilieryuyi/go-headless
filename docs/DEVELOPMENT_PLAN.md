@@ -2166,3 +2166,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Main-frame coverage verifies nested CSS imports containing both `..` and `.` segments, including a second-level traversal. Child-frame tests now cover redirects, final URL bases, and query propagation, but not dot-segment normalization. This stage adds the equivalent child-frame regression with exact request counters for each normalized path. Production code is unchanged. Local validation is pending. CI results are excluded.
 
 **Acceptance:** Dot segments in nested child-frame CSS imports normalize against each importing stylesheet URL, fetch only the canonical target paths, and allow child navigation to commit.
+
+
+## Stage 3725 — Preserve percent-encoded paths in child-frame CSS imports
+
+- [x] Compare main-frame recursive percent-encoded CSS path coverage with child-frame import URL tests.
+- [x] Add a child-frame regression with a percent-encoded space in the initial stylesheet URL and a nested relative import.
+- [x] Assert decoded request paths and exact escaped paths at both recursive levels.
+- [ ] Run `TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Main-frame coverage verifies percent-encoded spaces are preserved in both initial and nested recursive CSS import URLs. Child-frame coverage now includes redirects, query propagation, and dot-segment normalization, but lacks the equivalent encoded-path assertion. This stage adds a child-frame counterpart with decoded and escaped path checks. Production code is unchanged. Local validation is pending. CI results are excluded.
+
+**Acceptance:** Child-frame recursive CSS imports preserve percent-encoded path segments through URL resolution and issue requests for the intended decoded resources with their expected escaped paths.
