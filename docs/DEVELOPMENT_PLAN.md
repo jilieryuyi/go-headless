@@ -3803,13 +3803,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the GPOS variable-font integration fixture with the fvar default coordinate, both axis extrema, and coordinates just outside the declared min/max.
 - [x] Assert the default and out-of-condition normalized values retain the base Feature lookup.
 - [x] Assert coordinates below/above the fvar range clamp to the declared extrema without spuriously activating the conditional Feature.
-- [ ] Run the focused GPOS FeatureVariations test and full suite after this normalization regression.
+- [x] Run the focused GPOS FeatureVariations test and full suite after this normalization regression; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — default/extrema/clamping regression committed; post-change validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Implementation commit:** `834b891`.
 
-**Validation boundary:** The user-reported full-suite pass closes Stage 3794 and predates this additional normalization regression. No local Go tests or CI were run here.
+**Validation boundary:** The user reported the full local suite passing after the Stage 3795–3797 changes. This closes the default/extrema/clamping regression; no local Go test command was executed in this editing environment. CI was not consulted.
 
 **Rationale:** The GPOS path uses normalized fvar coordinates. Boundary coverage now checks not only ConditionTable endpoints but also the fvar default, legal extrema, and out-of-range user values that are clamped before FeatureVariations selection.
 
@@ -3818,13 +3818,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Diagnose the reported failure: wght=701 normalizes to 0.602, which is inside [0.5, 0.75], so selecting the alternate Feature is correct.
 - [x] Replace the erroneous outside coordinate 701 with 776, which normalizes to 0.752 and is genuinely above the inclusive upper bound.
-- [ ] Re-run the focused GPOS FeatureVariations regression and full suite after the fixture correction.
+- [x] Re-run the focused GPOS FeatureVariations regression and full suite after the fixture correction; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — incorrect test expectation corrected; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Fix commit:** `d7ae978`.
 
-**Validation boundary:** The reported failure is a test expectation error, not a production-code defect. The existing successful tests before the added boundary cases remain unaffected. No local Go tests or CI were run here.
+**Validation boundary:** The user-reported full-suite pass confirms the corrected 776 upper-bound fixture. The earlier 701 expectation was invalid because that coordinate normalizes inside the inclusive condition interval. No local Go test command was executed in this editing environment; CI was not consulted.
 
 
 ## GPOS Stage 3797 — Exercise multi-axis FeatureVariations through GPOS shaping
@@ -3833,12 +3833,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add two ConditionTables to one ConditionSet and require both normalized axis ranges to match.
 - [x] Verify the alternate Feature is selected when both axes match.
 - [x] Verify wdth values below, at, and above its inclusive normalized interval select the expected base/alternate Feature.
-- [ ] Run the focused GPOS FeatureVariations regression and full suite after this integration extension.
+- [x] Run the focused GPOS FeatureVariations regression and full suite after this integration extension; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — multi-axis GPOS integration regression committed; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Implementation commit:** `4064856`.
 
-**Validation boundary:** The previous correction of the wght upper-bound test coordinate (commit `d7ae978`) has not yet been confirmed by a subsequent user test report. This new multi-axis regression is also pending execution. No local Go tests or CI were run here.
+**Validation boundary:** The user-reported full-suite pass confirms the two-axis wght/wdth ConditionSet selection and lookup-list assertions. No local Go test command was executed in this editing environment; CI was not consulted.
 
 **Rationale:** Selector-level tests already verify that all axis conditions must match. This stage moves that invariant through the actual GPOS feature-selection and shaping path, using fvar axis ordering and normalized user coordinates for both wght and wdth.
+
+
+## GPOS Stage 3798 — Verify multi-axis FeatureVariations through final shaping
+
+- [x] Reuse the existing two-axis GPOS integration fixture; do not create another test file or duplicate font setup.
+- [x] Add end-to-end shaping cases where both wght and wdth conditions match, including the inclusive wdth upper endpoint.
+- [x] Add negative shaping cases where either axis falls outside its ConditionTable range.
+- [x] Assert the final glyph advance changes from 100 to 125 only when both conditions match.
+- [ ] Run the focused GPOS FeatureVariations regression and full local suite after this extension.
+
+**Status:** IN PROGRESS — end-to-end multi-axis shaping regression added; user validation pending.
+
+**Validation boundary:** The preceding Stage 3795–3797 changes were confirmed by the user's report that `go test ./... -json -timeout=300s` passes (2026-12-27). The new Stage 3798 assertions have not yet been executed locally in this environment. CI is excluded.
+
+**Rationale:** Lookup-index selection alone does not prove that the selected alternate Feature reaches the final shaping result. This stage verifies both positive and negative multi-axis cases through coordinate normalization, FeatureVariations replacement, SinglePos lookup parsing, and GPOS application.

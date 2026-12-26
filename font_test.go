@@ -14089,6 +14089,53 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		}
 	}
 
+	// Verify the selected alternate Feature affects final shaping only when
+	// every axis condition matches. This checks the complete fvar normalization,
+	// FeatureVariations selection, SinglePos parsing, and GPOS application path.
+	for _, tc := range []struct {
+		name        string
+		coordinates map[string]float64
+		wantAdvance float64
+	}{
+		{
+			name:        "both axes match at interior coordinates",
+			coordinates: map[string]float64{"wght": 650, "wdth": 100},
+			wantAdvance: 125,
+		},
+		{
+			name:        "both axes match at width upper endpoint",
+			coordinates: map[string]float64{"wght": 650, "wdth": 150},
+			wantAdvance: 125,
+		},
+		{
+			name:        "width below condition",
+			coordinates: map[string]float64{"wght": 650, "wdth": 50},
+			wantAdvance: 100,
+		},
+		{
+			name:        "width above condition",
+			coordinates: map[string]float64{"wght": 650, "wdth": 151},
+			wantAdvance: 100,
+		},
+		{
+			name:        "weight below condition",
+			coordinates: map[string]float64{"wght": 649, "wdth": 100},
+			wantAdvance: 100,
+		},
+	} {
+		t.Run("shaping/"+tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
+			shaper := SFNTShaper{Font: font, VariationCoordinates: tc.coordinates}
+			if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply GPOS with coordinates %v: %v", tc.coordinates, err)
+			}
+			if got := shaped.Clusters[0].Advance; got != tc.wantAdvance {
+				t.Fatalf("shaped advance with coordinates %v = %v, want %v", tc.coordinates, got, tc.wantAdvance)
+			}
+		})
+	}
+
+
 }
 
 func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) {
