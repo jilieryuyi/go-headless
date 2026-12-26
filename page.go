@@ -3196,6 +3196,20 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), diagnosticURL.Redacted(), loaded.StatusCode)
 				}
 				candidate.resourceErrors = append(candidate.resourceErrors, errors.New(diagnostic))
+			} else if passiveRequests[i].Kind == ResourceKindModuleScript {
+				moduleURL := loaded.FinalURL
+				if moduleURL == nil {
+					moduleURL = resourceURL
+				}
+				if dependencyErr := p.loadStaticModuleDependencies(
+					navigationCtx, string(loaded.Body), moduleURL, navigationSeq, candidate,
+				); dependencyErr != nil {
+					if navigationCtx.Err() != nil {
+						return p.navigationCancellationError(navigationSeq, parsed.Redacted(), dependencyErr)
+					}
+					candidate.resourceErrors = append(candidate.resourceErrors,
+						fmt.Errorf("goheadless: load module dependencies for %s: %w", moduleURL.Redacted(), dependencyErr))
+				}
 			}
 		}
 	}
