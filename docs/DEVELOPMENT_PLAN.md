@@ -5127,3 +5127,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The parser's import-binding registry is shared across declarations, and default, named, and namespace imports all create local bindings. These regression cases ensure that default imports participate in cross-declaration duplicate detection regardless of the form of the later import. No production change or additional test file was needed.
 
 **Acceptance:** Duplicate local import names are rejected across separate declarations for default/default, default/named-alias, and default/namespace combinations. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3909 — Verify import-binding collision checks are declaration-order independent
+
+- [x] Verify a named import declared first conflicts with a later default import using the same local name.
+- [x] Verify a namespace import declared first conflicts with a later default import using the same local name.
+- [x] Keep the regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `0905b16cb2f10175c4e144524d5263f1adec1f54`.
+
+**Rationale:** Stage 3908 covered default-import bindings registered before later named or namespace imports. These reverse-order cases ensure the shared module-binding registry also detects collisions when named or namespace imports appear first. No production change or additional test file was needed.
+
+**Acceptance:** Duplicate local import names are rejected for both declaration orders across default/named and default/namespace combinations. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
