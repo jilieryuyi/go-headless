@@ -33,6 +33,31 @@ func TestFontContainer(t *testing.T) {
 }
 
 
+
+func TestFontContainerValidatesTableDirectoryCountBoundary(t *testing.T) {
+ makeFont:=func(count int) []byte {
+  directoryEnd:=12+16*count
+  data:=make([]byte,directoryEnd)
+  copy(data,"OTTO")
+  binary.BigEndian.PutUint16(data[4:6],uint16(count))
+  for i:=0;i<count;i++ {
+   entry:=data[12+16*i:12+16*(i+1)]
+   copy(entry,fmt.Sprintf("T%03d",i))
+   binary.BigEndian.PutUint32(entry[8:12],uint32(directoryEnd))
+  }
+  return data
+ }
+ if _,err:=ParseFontContainer(makeFont(4096));err!=nil {
+  t.Fatalf("rejected maximum supported table count: %v",err)
+ }
+ if _,err:=ParseFontContainer(makeFont(4097));err==nil {
+  t.Fatal("accepted table count above the parser limit")
+ }
+ if _,err:=ParseFontContainer(makeFont(0));err==nil {
+  t.Fatal("accepted an empty SFNT table directory")
+ }
+}
+
 func TestFontContainerRejectsDuplicateTableTags(t *testing.T) {
  data:=make([]byte,12+2*16+8)
  copy(data,"OTTO")
