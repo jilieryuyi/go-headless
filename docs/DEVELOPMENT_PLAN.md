@@ -6888,12 +6888,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a nested fixture where each composite record has fewer than the component limit.
 - [x] Expand a 64-component outer glyph whose 64 repeated children each contain 64 components.
 - [x] Verify the shared traversal budget rejects the 4,160 component visits, exceeding the 4,096 global cap.
-- [ ] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change.
+- [x] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — nested cumulative-budget regression committed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `a8a7efbe` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. Commit `3af925dc` completes the empty simple-glyph record with its required zero instruction-length word. The fixture contains an empty simple glyph, an inner composite with 64 references to it, and an outer composite with 64 references to the inner glyph. Each individual composite record is below the 4,096-component cap, but expanding the outer glyph requires 64 + (64 × 64) = 4,160 component visits. `GlyphOutline(2)` must reject the expansion, demonstrating that the component budget is shared across recursive and repeated component expansion rather than reset for each child. No production code changed; the implementation already passes a single budget pointer through recursive calls.
+**Progress:** Commit `a8a7efbe` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. Commit `3af925dc` completes the empty simple-glyph record with its required zero instruction-length word. The fixture contains an empty simple glyph, an inner composite with 64 references to it, and an outer composite with 64 references to the inner glyph. Each individual composite record is below the 4,096-component cap, but expanding the outer glyph requires 64 + (64 × 64) = 4,160 component visits. `GlyphOutline(2)` must reject the expansion, demonstrating that the component budget is shared across recursive and repeated component expansion rather than reset for each child. No production code changed; the implementation already passes a single budget pointer through recursive calls. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full on the updated `main` checkout, validating the nested cumulative-component-budget regression.
 
 **Rationale:** A shallow oversized-record test does not prove that the budget remains cumulative across nested and repeated component expansion. This fixture isolates that invariant while keeping every individual glyph record valid and below the cap.
 
 **Acceptance:** The 4,160-visit nested expansion is rejected; existing shallow component-limit, expanded-point, recursion-depth, and valid nested-outline tests remain intact; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4023 — Verify cumulative expanded-point budgets across nested composites
+
+- [x] Add a simple glyph with 20,000 points and an inner composite with 16 references to it.
+- [x] Add an outer composite with two references to the inner composite.
+- [x] Verify that repeated nested expansion is rejected by the shared expanded-point budget.
+- [ ] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — nested cumulative-point-budget regression committed; runtime validation pending.
+
+**Progress:** Commit `8876968a` adds the nested point-budget fixture to the existing `TestGlyphOutlineExpansionBudgets`; commit `3ce8ad6f` fixes the explicit uint16 encoding of the contour endpoint. The 20,000-point simple glyph is referenced 16 times by an inner composite, which is then referenced twice by an outer composite. The inner and outer records are individually small, but recursive decoding and repeated contour expansion must share the global `maxGlyphOutlinePoints` budget. `GlyphOutline(2)` must reject the expanded result. No production code changed; the recursive outline implementation already shares a single point-budget object.
+
+**Rationale:** The existing shallow oversized-point fixture proves rejection within one composite, but not cumulative accounting across nested composites and repeated child outlines.
+
+**Acceptance:** The nested repeated-point expansion is rejected; the existing shallow point-budget, nested component-budget, recursion-depth, and cycle regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
