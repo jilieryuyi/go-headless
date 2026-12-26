@@ -5352,10 +5352,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Execute a subsequent LookupRecord targeting the consumed SequenceIndex 1 and verify it resolves to the resulting ligature glyph.
 - [x] Execute a further record targeting SequenceIndex 0 and verify both logical input positions consistently resolve to the same current ligature cluster.
 - [x] Assert ordered substitutions, one removed position ([1]), merged text, and preserved LigatureComponents.
-- [ ] User to run the focused regression and go test ./... -json -timeout=300s.
+- [x] User confirmed go test ./... -json -timeout=300s passes on this main checkout.
 
-**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. The current implementation explicitly remaps consumed sequence positions to the surviving ligature target; this test locks down that behavior before any semantic changes are considered.
+**Status:** REGRESSION TEST COMMITTED; USER CONFIRMED FULL-SUITE VALIDATION PASSED. The current implementation explicitly remaps consumed sequence positions to the surviving ligature target; this test locks down that behavior before any semantic changes are considered.
 
 **Commit:** 10e0d62ec74b74f25b3f1e311f9f22fb50039cd9.
 
 **Next:** Review GSUB lookup ordering and test nested lookup-path cycle detection and sibling reuse, ensuring the same LookupList index can be reused by separate records but cannot recursively re-enter itself on an active path.
+
+
+## GSUB Stage 3885 — Sibling nested Lookup reuse and cycle guard audit (2026-12-27)
+
+- [x] Audit existing openTypeGSUBNestedLookupPath tests: active-path re-entry is rejected, sibling reuse after leave is allowed, and the maximum nesting depth is enforced.
+- [x] Add TestOpenTypeGSUBNestedLookupSiblingReuseExecutesInOrder to exercise sibling reuse through applyOpenTypeContextSubstitutionRuleGraph, not only by calling the path guard directly.
+- [x] Reuse the same nested LookupList index in two ordered sibling records and verify the child lookup runs twice, advancing glyph 0 -> 1 -> 2.
+- [ ] User to run the focused sibling-reuse and consumed-SequenceIndex regressions plus go test ./... -json -timeout=300s.
+
+**Status:** INTEGRATION REGRESSION COMMITTED; LOCAL VALIDATION PENDING. No production changes were necessary: the active-path guard removes the lookup from the active set when each sibling action returns, permitting sequential reuse while still rejecting recursive cycles.
+
+**Commit:** 9275a5dcaf543962392fce0686310b6f7ff774e1.
+
+**Next:** Validate malformed nested Lookup references and transactional behavior on errors, especially whether partially applied substitutions are intentionally retained or rolled back when a later nested action hits a cycle/depth error.
