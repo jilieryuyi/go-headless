@@ -7344,3 +7344,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** The reported zero result was not a Format-4 decoder defect. The fixture retained a valid Format-12 subtable mapping 'A' to glyph zero. Since `GlyphIndex` intentionally prefers Format 12 over Format 4, the parser correctly selected Format 12 and never reached the new Format-4 glyph-array case. The fixture now changes the shifted Format-12 format field to unsupported format 14 before asserting the Format-4 mapping. The independent assertion that Format 12 takes precedence remains unchanged. No production code was changed and no new test file was created. The Go test suite cannot be executed in the GitHub editing environment; local verification remains pending. CI is excluded.
 
 **Acceptance:** The focused test passes with Format 12 still preferred in its dedicated precedence case, while the glyph-array and zero-sentinel cases exercise Format 4 in isolation; the full Go suite passes.
+
+
+## Stage 4050 — Make the Format-4 fixture's encoding eligibility explicit
+
+- [x] Replace the subtable-format mutation with an unsupported encoding ID on the second, still correctly ordered encoding record.
+- [x] Preserve the Format-12 precedence case independently and keep the Format-4 glyph-array fixture limited to eligible Format-4 records.
+- [x] Record a checkout-revision diagnostic because the repeated failure's reported line number does not reflect the three-line insertion in the preceding fix.
+- [ ] Verify `git rev-parse HEAD` equals `21f4e5139f75971bbc6cafa538e241982becaf35` or this new commit before rerunning tests.
+- [ ] Run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test and the full Go suite.
+
+**Status:** IN PROGRESS — FIXTURE HARDENED; LOCAL CHECKOUT AND TEST VALIDATION PENDING.
+
+**Progress:** The prior fix disabled Format 12 by changing the subtable format field. This revision makes eligibility explicit at the encoding-record level instead: the second record remains lexicographically ordered after platform 3 / encoding 1, but its encoding ID becomes 2, which `GlyphIndex` intentionally skips. This removes ambiguity about which subtable the Format-4 regression exercises while retaining the original independent Format-12 precedence assertion. The latest reported failure still cites line 3810, whereas the previous commit inserted three lines immediately before that assertion; this is consistent with testing a checkout that does not include commit `21f4e513`. The user should verify the local HEAD before interpreting another identical failure. No production code or new test files are changed. CI is excluded.
+
+**Acceptance:** The local checkout contains this commit, the focused test passes, and the full local Go suite passes.
