@@ -808,6 +808,20 @@ func TestCompositeGlyphOutline(t *testing.T) {
   if parseErr!=nil{t.Fatalf("parse reserved-flag fixture %04x: %v",reserved,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted reserved component flag bits %04x",reserved)}
  }
+ // Offset mode flags are mutually exclusive, and exactly one transform
+ // encoding may be selected for a component.
+ for _,tc:=range []struct{name string;flags uint16}{
+  {"conflicting scaled and unscaled offset flags",0x180b},
+  {"uniform and XY scale flags together",0x004a},
+  {"uniform scale and 2x2 transform flags together",0x008a},
+  {"XY scale and 2x2 transform flags together",0x00c2},
+ }{
+  malformed:=append([]byte(nil),data...)
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17+10:],tc.flags)
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted component with %s",tc.name)}
+ }
  // Composite glyph headers must reject reversed signed bounds as well.
  for _,tc:=range []struct{name string;offset int;value int16}{
   {"xMin greater than xMax",2,10},
