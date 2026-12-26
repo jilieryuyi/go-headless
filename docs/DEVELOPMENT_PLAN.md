@@ -7199,10 +7199,24 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a Format-12 group whose range crosses the UTF-16 surrogate block.
 - [x] Add a multi-code-point Format-12 group whose final mapped glyph exceeds `maxp.numGlyphs`.
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head after these additional seeds.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 
-**Status:** IN PROGRESS — FORMAT-12 BOUNDARY SEEDS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `5fbd801f` adds two further Format-12 boundary cases. One spans from the last scalar before the surrogate block through the first scalar after it; the other extends a valid one-code-point mapping to a two-code-point group while leaving the final glyph ID outside `maxp.numGlyphs`. Commit `23c507d9` explicitly sets the group's starting glyph ID to 1, ensuring the second code point maps to glyph 2 and actually crosses the two-glyph `maxp` limit. Both cases target existing scalar-range and complete glyph-span checks. The user-reported full-suite pass predates this commit, so these additions still require local validation. The GitHub editing environment cannot execute Go commands. CI is excluded.
+**Progress:** Commit `5fbd801f` adds two further Format-12 boundary cases. One spans from the last scalar before the surrogate block through the first scalar after it; the other extends a valid one-code-point mapping to a two-code-point group while leaving the final glyph ID outside `maxp.numGlyphs`. Commit `23c507d9` explicitly sets the group's starting glyph ID to 1, ensuring the second code point maps to glyph 2 and actually crosses the two-glyph `maxp` limit. Both cases target existing scalar-range and complete glyph-span checks. The user reports the full suite passes on this updated `main` revision (2026-12-26); this is user-reported local validation, not an independently executed run here. The GitHub editing environment cannot execute Go commands. CI is excluded.
 
 **Acceptance:** Both new seeds are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
+
+## Stage 4040 — Fuzz cmap encoding-record offsets
+
+- [x] Add a Format-12 cmap seed whose encoding-record offset points into the cmap header/directory.
+- [x] Add a seed whose encoding-record offset leaves fewer than two bytes for the subtable format.
+- [x] Add a seed whose encoding-record offset lies beyond the cmap table.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head after these additional seeds.
+
+**Status:** IN PROGRESS — CMAP OFFSET CORRUPTION SEEDS COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `80825079` adds three Format-12-derived seeds that corrupt only the encoding-record subtable offset. The cases point into the cmap header/directory, to the final byte of the cmap table (so no complete format word remains), and beyond the table. The SFNT directory and cmap table extent remain intact, isolating the encoding-record offset checks in `GlyphIndex`. The previous user-reported full-suite pass predates this commit; the new seeds require fresh local validation. The GitHub editing environment cannot execute Go commands. CI is excluded.
+
+**Acceptance:** All three malformed offsets are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
