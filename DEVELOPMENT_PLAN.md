@@ -25725,3 +25725,18 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 **Acceptance:** Direct selection rejects malformed nested references and sibling-crossing ConditionTables for both GSUB and GPOS; valid selection behavior and the full local Go test suite pass.
 
 The user confirmed `go test ./... -json -timeout=300s` passes after the standalone selector validation change. CI remains excluded.
+
+
+## Stage 3676 — Bound GPOS PairPos format 2 side tables
+
+- [x] Calculate the inline class-pair matrix extent from class counts and ValueRecord formats with overflow-safe bounds.
+- [x] Collect Coverage, ClassDef1, and ClassDef2 offsets; reject missing, out-of-range, and duplicate targets.
+- [x] Reject matrix overlap with the first side table and pass each Coverage/ClassDef parser only its next-sibling-bounded slice.
+- [x] Add regressions for duplicate ClassDef offsets, matrix-to-Coverage overlap, and Coverage crossing into ClassDef1 in font_test.go.
+- [ ] Run focused PairPos format 2 tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** PairPos format 2 stores its class-pair matrix inline after the 16-byte header and references Coverage and two ClassDef tables by offsets. Previously those referenced parsers received the entire remaining PairPos payload, so a malformed Coverage or ClassDef could consume bytes from a following sibling or the matrix. The parser now computes the matrix end, validates the three side-table targets as distinct siblings, and slices each side table at the next target before parsing. Existing valid format 2 coverage remains in place; tests stay grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid PairPos format 2 data continues to parse; duplicate or invalid side-table targets, matrix overlap, and cross-sibling Coverage/ClassDef reads are rejected; the complete local Go suite passes.
