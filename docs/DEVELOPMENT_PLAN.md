@@ -3410,9 +3410,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain successful module responses through the existing committed resource pipeline and report failures as non-fatal resource errors.
 - [x] Add an integration regression in the existing `page_test.go` module proving the entry point is fetched exactly once with the expected content negotiation.
 - [ ] Implement static import/export dependency discovery, recursive module graph loading, cycle handling, and module execution in subsequent stages.
-- [ ] Re-run `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource` and `go test ./... -json -timeout=300s` after the navigation-abort regression fix.
+- [x] Restore the script-tree visitor closure and extraction-error check accidentally omitted by the first module-navigation fix.
+- [ ] Re-run `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource` and `go test ./... -json -timeout=300s` after the syntax correction.
 
-**Status:** REOPENED — USER REPORTED MODULE NAVIGATION FAILURE; FIX COMMITTED, VALIDATION PENDING
+**Status:** REOPENED — USER REPORTED MODULE NAVIGATION FAILURE; NAVIGATION FIX AND FOLLOW-UP SYNTAX FIX COMMITTED, VALIDATION PENDING
+
+**Follow-up compiler regression:** The first fix removed the closing `})` for the `walk` callback and the subsequent `extractionErr` check. This caused the reported parser errors at the next function declaration. Both statements are restored; the corrected source has been re-fetched from `main`, but no local Go compiler is available here.
 
 **Regression:** The reported failure showed that `executeDocumentScripts` still treated every `type="module"` node as a fatal unsupported script type, even though the navigation resource pipeline fetched the external entry point.
 
