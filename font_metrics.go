@@ -58,6 +58,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  if best==2 {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
   if u16(sub[2:])!=0{return 0,errors.New("goheadless: invalid cmap 12 reserved field")}
+  if binary.BigEndian.Uint32(sub[8:])!=0{return 0,errors.New("goheadless: invalid cmap 12 language")}
   size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
   if size<16||size>uint64(len(sub))||size>subLimit||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap 12 groups")}
   var previousEnd uint32
@@ -71,6 +72,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   }
  } else {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
+  if u16(sub[4:])!=0{return 0,errors.New("goheadless: invalid cmap 4 language")}
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
   if size>len(sub)||uint64(size)>subLimit||size<16||seg2%2!=0||n==0||16+8*n>size||(size-(16+8*n))%2!=0{return 0,errors.New("goheadless: invalid cmap 4 segments")}
   searchRange:=int(u16(sub[8:]))
