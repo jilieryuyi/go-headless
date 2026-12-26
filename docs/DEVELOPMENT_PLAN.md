@@ -2417,4 +2417,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** FORMAT 2 FIXTURE AND EDGE-CASE REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Implementation note:** The earlier fixture declared only one ChainPosClassSet while its Coverage glyph belonged to input class 1. The parser correctly rejects this because Coverage's class selects the ChainPosClassSet. The corrected fixture declares two class sets, leaves class set 1 absent, and points Coverage to class 1 only where intended; the positive rule itself remains in class set 0, so its Coverage class is set to 0 by the input ClassDef. The regression separately checks rejection of a Coverage class outside the declared set range.
+**Implementation note:** The earlier fixture declared only one ChainPosClassSet while its Coverage glyph belonged to input class 1. The corrected fixture declares two class sets, leaves class set 1 absent, and uses the input ClassDef to map the Coverage glyph to class 0 while retaining three class-1 glyphs for the following input position. The regression separately checks rejection of a Coverage class outside the declared set range.
+
+
+**Fixture refinement:** The Format 2 positive fixture now gives the input ClassDef its own five-glyph range, assigning Coverage glyph 4 to class 0 and glyphs 2, 5, and 6 to class 1. This makes the class-set index, first-input Coverage, and expected expanded glyph set consistent while preserving independent backtrack/lookahead class expansion checks.
