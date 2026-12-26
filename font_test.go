@@ -5053,6 +5053,19 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if _, err := malformedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
 		t.Fatal("accepted a default UVS count that overlaps the next payload table")
 	}
+
+	// Even when both offsets are within the declared subtable, a distance
+	// shorter than the four-byte payload header must not cause a slice panic.
+	truncatedHeader := append([]byte(nil), data...)
+	cmapOffset = int(binary.BigEndian.Uint32(truncatedHeader[12+16*3+8:]))
+	binary.BigEndian.PutUint32(truncatedHeader[cmapOffset+20+17:], 23)
+	truncatedFont, err := ParseFontContainer(truncatedHeader)
+	if err != nil {
+		t.Fatalf("parse font with truncated UVS payload header: %v", err)
+	}
+	if _, err := truncatedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted a UVS payload whose local boundary truncates its header")
+	}
 }
 
 func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
