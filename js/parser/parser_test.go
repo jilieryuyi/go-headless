@@ -1377,6 +1377,15 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export * as publicAPI from "./namespace.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.All || node.Namespace == nil || string(node.Namespace.Name) != "publicAPI" || node.Source == nil || string(node.Source.Value) != "./namespace.js" {
+					t.Fatalf("namespace re-export = %#v", statement)
+				}
+			},
+		},
+		{
 			source: `export { local as publicName };`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
