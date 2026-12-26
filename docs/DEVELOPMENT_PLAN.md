@@ -6950,14 +6950,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 4026 — Verify scaled and unscaled composite offsets across affine transforms
 
-- [ ] Extend the existing scaled-offset fixture to cover non-uniform scaling and 2×2 matrices.
-- [ ] Verify scaled versus unscaled XY offsets produce the expected distinct translations.
-- [ ] Verify `ROUND_XY_TO_GRID` rounds the transformed offset before adding it to component points for each transform form.
-- [ ] Cover positive and negative fractional offsets and preserve existing uniform-scale behavior.
-- [ ] Run focused offset regressions and `go test ./... -json -timeout=300s`.
+- [x] Extend the existing scaled-offset fixture to cover non-uniform scaling and 2×2 matrices.
+- [x] Verify scaled versus unscaled XY offsets produce distinct translations under non-uniform and matrix transforms.
+- [x] Verify `ROUND_XY_TO_GRID` rounds transformed offsets before adding component points for all transform forms.
+- [x] Cover positive and negative fractional offsets while preserving uniform-scale behavior.
+- [ ] Run focused offset regressions and `go test ./... -json -timeout=300s` against the committed assertions.
 
-**Status:** NOT STARTED.
+**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Rationale:** The current scaled-offset regression exercises only uniform scaling. Composite components can also use independent X/Y scales and 2×2 matrices, where cross-axis terms affect the transformed offset. Offset scaling and grid rounding must remain consistent with the component's point transform.
+**Progress:** Commits `3b34712c` and `74cd7c69` extend the existing `TestCompositeGlyphOutlineRoundScaledOffset` in `font_test.go`. Its fixture now accepts arbitrary transform coefficients and signed XY offsets. Cases cover uniform, independent X/Y, and 2×2 transforms; scaled and unscaled offsets; positive and negative fractional offsets; and `ROUND_XY_TO_GRID` rounding of the transformed offset before component-point placement. The matrix cases verify that off-diagonal coefficients participate in scaled offset calculation. No production code or new test file was added. This GitHub editing environment cannot execute Go commands locally; validation must be reported against the checkout containing these assertions. CI results are excluded.
+
+**Rationale:** The previous scaled-offset regression exercised only uniform scaling. Independent scales and 2×2 matrices also transform offsets, and matrix cross-axis terms must participate. Rounding must apply to the transformed offset itself, not to the source offset or only to final points.
 
 **Acceptance:** Uniform, non-uniform, and 2×2 transforms apply scaled/unscaled XY offsets consistently; scaled offsets use the full transform; `ROUND_XY_TO_GRID` rounds the transformed offset before point placement; positive and negative fractional cases are correct; focused and full local Go test suites pass. CI results are excluded.
