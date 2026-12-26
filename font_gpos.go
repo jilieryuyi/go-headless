@@ -771,6 +771,9 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		}
 		seenOffsets[offset] = true
 		lang := script[offset:]
+		if lookupOrder := binary.BigEndian.Uint16(lang[:2]); lookupOrder != 0 {
+			return fmt.Errorf("goheadless: GPOS LangSysRecord %q lookupOrder is nonzero (%d at byte offset %d)", tag, lookupOrder, selectedScript+offset)
+		}
 		count := int(binary.BigEndian.Uint16(lang[4:6]))
 		size := 6 + count*2
 		if size > len(lang) {
