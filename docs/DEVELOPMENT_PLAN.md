@@ -2876,3 +2876,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** DOCUMENTATION CORRECTED; LOCAL VALIDATION PENDING.
 
 **Progress:** The PairPos adjustment model comment had become inaccurate after Device/VariationIndex execution was implemented and covered by regression tests. Updated the comment to describe both ValueRecords and their respective Device slot ranges. No runtime behavior or assertions changed. CI remains excluded.
+
+
+## Stage 3738 — Correct VariationIndex scalar expectations in ValueRecord regression
+
+- [x] Recalculate the ItemVariationStore region scalar for normalized coordinate 0.25.
+- [x] Correct first ValueRecord YPlacement VariationIndex expectation from 8 to 4.
+- [x] Correct second ValueRecord XPlacement VariationIndex expectation from 8 to 4 while retaining its independent pixel YPlacement delta.
+- [ ] Re-run the focused ValueRecord Device/VariationIndex regression and full local Go test suite.
+
+**Status:** TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The fixture's single-axis region has peak 0.5 and normalized coordinate 0.25, producing a region scalar of 0.5. Its stored delta 4 therefore evaluates to 2 design units, then the test's scale 2 produces a 4-unit adjustment. The previous expected value 8 incorrectly treated the region scalar as 1. Corrected both first- and second-ValueRecord assertions to verify the actual scaled VariationIndex contribution while preserving the independent two-pixel Device adjustment and scalar positioning values. No production code changed. CI remains excluded.
