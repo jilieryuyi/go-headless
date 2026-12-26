@@ -2408,6 +2408,7 @@ func TestSFNTShaper(t *testing.T) {
  s:=SFNTShaper{Font:f};style:=TextStyle{FontSize:"20px"}
  shaped,err:=s.ShapeText("AB",style);if err!=nil{t.Fatal(err)}
  if shaped.Ascent!=16||shaped.Descent!=4||len(shaped.Clusters)!=2||shaped.Clusters[0].Advance!=9.4||shaped.Clusters[1].Advance!=10{t.Fatalf("shaped=%+v",shaped)}
+ if !shaped.Clusters[0].HasGlyph||shaped.Clusters[0].GlyphID!=1||!shaped.Clusters[1].HasGlyph||shaped.Clusters[1].GlyphID!=2{t.Fatalf("shaped clusters lost resolved glyph identities: %+v",shaped.Clusters)}
  empty,err:=s.ShapeText("",style);if err!=nil||empty.Ascent!=16||len(empty.Clusters)!=0{t.Fatalf("empty=%+v err=%v",empty,err)}
  if _,err=s.ShapeText("AB",TextStyle{FontSize:"bad"});err==nil{t.Fatal("accepted invalid size")}
  if _,err=(SFNTShaper{}).ShapeText("AB",style);err==nil{t.Fatal("accepted nil font")}
@@ -7943,7 +7944,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	if len(shaped.Clusters)!=2 {
 		t.Fatalf("clusters=%+v; want two base+selector clusters",shaped.Clusters)
 	}
-	if shaped.Clusters[0].Text!="A\ufe0f" || shaped.Clusters[0].Advance!=14 {
+	if shaped.Clusters[0].Text!="A\ufe0f" || shaped.Clusters[0].Advance!=14 || !shaped.Clusters[0].HasGlyph || shaped.Clusters[0].GlyphID!=2 {
 		t.Fatalf("first variation cluster=%+v; want mapped glyph 2 at 14px",shaped.Clusters[0])
 	}
 	if shaped.Clusters[1].Text!="B\ufe0f" || shaped.Clusters[1].Advance!=10 {
@@ -7969,7 +7970,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 		t.Errorf("SelectSFNTFont(leading standalone selector) = %p, err=%v; want B font",selected,selectErr)
 	}
 	selectorOnly,selectorOnlyErr:=(SFNTShaper{Font:font}).ShapeText("\ufe0f\U000E0100",TextStyle{FontSize:"20px"})
-	if selectorOnlyErr!=nil || len(selectorOnly.Clusters)!=2 || selectorOnly.Clusters[0].Advance!=0 || selectorOnly.Clusters[1].Advance!=0 || selectorOnly.Clusters[0].Text+selectorOnly.Clusters[1].Text!="\ufe0f\U000E0100" {
+	if selectorOnlyErr!=nil || len(selectorOnly.Clusters)!=2 || selectorOnly.Clusters[0].Advance!=0 || selectorOnly.Clusters[1].Advance!=0 || selectorOnly.Clusters[0].HasGlyph || selectorOnly.Clusters[1].HasGlyph || selectorOnly.Clusters[0].Text+selectorOnly.Clusters[1].Text!="\ufe0f\U000E0100" {
 		t.Errorf("selector-only text shape=%+v, err=%v; want two zero-advance source clusters",selectorOnly,selectorOnlyErr)
 	}
 	if selected,selectErr:=SelectSFNTFont("\ufe0f\U000E0100",[]*FontContainer{font}); selectErr!=nil || selected!=font {
