@@ -2370,4 +2370,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
+**Commits:** `367fa94` adds the Format 2 parser and selected-lookup dispatch; `0c83c14` adds grouped parser regressions in `font_test.go`; `534f2cb` corrects input-class validation to compare against the declared PosClassSet count rather than the number of populated classes.
+
+**Progress:** ClassDef format 1 and format 2 are both supported. Coverage glyphs are partitioned by their ClassDef value for first-glyph matching; subsequent PosClassRule class IDs are expanded to glyph sets for the existing `gposContextRule` representation. A post-implementation review corrected an edge case where a valid but currently unpopulated class was incorrectly rejected based on map cardinality. The focused and full local Go test suites have not been run in this execution environment; the user's reported passing full-suite result predates this increment.
+
 **Acceptance:** Valid class-based contextual rules preserve input sequence and PosLookupRecord indices; malformed offsets, class definitions, and class references are rejected before shaping. CI results are excluded.
