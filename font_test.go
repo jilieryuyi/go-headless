@@ -770,6 +770,11 @@ func TestCompositeGlyphOutline(t *testing.T) {
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{offset:=len(data);data=append(data,tab.data...);e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(offset));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)))}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ var boundsGlyfOffset uint32
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
+  entry:=data[12+16*i:]
+  if string(entry[:4])=="glyf"{boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
+ }
 
  // XY component offsets have distinct scaled and unscaled interpretations.
  // Keep this fixture minimal so only the offset-mode flag differs.
@@ -959,12 +964,6 @@ func TestCompositeGlyphOutline(t *testing.T) {
   })
  }
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
- var boundsGlyfOffset uint32
- for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
-  entry:=data[12+16*i:]
-  if string(entry[:4])=="glyf"{boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
- }
-
  // USE_MY_METRICS and OVERLAP_COMPOUND are valid composite metadata
  // flags. Outline extraction does not consume them as argument or transform
  // encodings, so they must preserve the component's geometry.
