@@ -10,9 +10,11 @@ import (
 type fixtureTextShaper struct {
 	results map[string]ShapedText
 	err error
+	calls *[]string
 }
 
 func (s fixtureTextShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
+	if s.calls != nil { *s.calls = append(*s.calls, text) }
 	if s.err != nil { return ShapedText{}, s.err }
 	result, ok := s.results[text]
 	if !ok { return ShapedText{}, fmt.Errorf("missing shaping fixture for text %q (white-space=%q, font-size=%q, line-height=%q)", text, style.WhiteSpace, style.FontSize, style.LineHeight) }
@@ -144,5 +146,32 @@ func TestBuildTextLinesPropagatesShaperErrors(t *testing.T) {
 	}}, 10, fixtureTextShaper{err: wantErr})
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("error = %v, want wrapped %v", err, wantErr)
+	}
+}
+
+func TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	var calls []string
+	shaper := fixtureTextShaper{
+		calls: &calls,
+		results: map[string]ShapedText{
+			"A": {Clusters: []ShapedCluster{{Text: "A", Advance: 6}}, Ascent: 8, Descent: 2},
+			"V": {Clusters: []ShapedCluster{{Text: "V", Advance: 7}}, Ascent: 8, Descent: 2},
+		},
+	}
+	items := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "A", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "V", Style: style, AllowSoftWrap: true},
+	}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(calls, []string{"A", "V"}) {
+		t.Fatalf("ShapeText calls = %#v, want independent runs [A V]", calls)
+	}
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 || lines[0].Fragments[0].Text != "AV" {
+		t.Fatalf("adjacent shaped runs should still merge into one visual fragment: %#v", lines)
+	}
+	if lines[0].Fragments[0].Width != 13 {
+		t.Fatalf("merged fragment width = %v, want 13", lines[0].Fragments[0].Width)
 	}
 }
