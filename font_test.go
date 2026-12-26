@@ -14367,3 +14367,150 @@ func TestOpenTypeFeatureVariationsFirstMatchingRecordReplacesMultipleFeatures(t 
 		t.Fatalf("selected Feature count = %d, want 2", len(selected))
 	}
 }
+
+
+func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T) {
+	// Two LangSys-selected Features are both replaced by one matching
+	// FeatureVariationRecord. Their distinct SinglePos lookups must remain
+	// ordered and both contribute to the final glyph advance.
+	gpos := make([]byte, 286)
+	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.1
+	binary.BigEndian.PutUint16(gpos[2:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
+	binary.BigEndian.PutUint16(gpos[6:], 260) // FeatureList
+	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
+	binary.BigEndian.PutUint32(gpos[10:], 96)
+
+	// DFLT Script with a default LangSys selecting Feature 0 and Feature 1.
+	binary.BigEndian.PutUint16(gpos[14:], 1)
+	copy(gpos[16:20], "DFLT")
+	binary.BigEndian.PutUint16(gpos[20:], 8)
+	binary.BigEndian.PutUint16(gpos[22:], 8)
+	binary.BigEndian.PutUint16(gpos[24:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 0)
+	binary.BigEndian.PutUint16(gpos[32:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[34:], 2)
+	binary.BigEndian.PutUint16(gpos[36:], 0)
+	binary.BigEndian.PutUint16(gpos[38:], 1)
+
+	// Three lookups: an unsupported base lookup and two SinglePos lookups.
+	binary.BigEndian.PutUint16(gpos[60:], 3)
+	binary.BigEndian.PutUint16(gpos[62:], 8)   // lookup 0 at 68
+	binary.BigEndian.PutUint16(gpos[64:], 14)  // lookup 1 at 74
+	binary.BigEndian.PutUint16(gpos[66:], 170) // lookup 2 at 230
+	binary.BigEndian.PutUint16(gpos[68:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[74:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 1)
+	binary.BigEndian.PutUint16(gpos[80:], 8)
+	binary.BigEndian.PutUint16(gpos[82:], 1)
+	binary.BigEndian.PutUint16(gpos[84:], 8)
+	binary.BigEndian.PutUint16(gpos[86:], 4)
+	binary.BigEndian.PutUint16(gpos[88:], 25)
+	binary.BigEndian.PutUint16(gpos[90:], 1)
+	binary.BigEndian.PutUint16(gpos[92:], 1)
+	binary.BigEndian.PutUint16(gpos[94:], 1)
+
+	binary.BigEndian.PutUint16(gpos[230:], 1)
+	binary.BigEndian.PutUint16(gpos[234:], 1)
+	binary.BigEndian.PutUint16(gpos[236:], 8)
+	binary.BigEndian.PutUint16(gpos[238:], 1)
+	binary.BigEndian.PutUint16(gpos[240:], 8)
+	binary.BigEndian.PutUint16(gpos[242:], 4)
+	binary.BigEndian.PutUint16(gpos[244:], 40)
+	binary.BigEndian.PutUint16(gpos[246:], 1)
+	binary.BigEndian.PutUint16(gpos[248:], 1)
+	binary.BigEndian.PutUint16(gpos[250:], 1)
+
+	// One unconditional FeatureVariationRecord replaces both Features.
+	binary.BigEndian.PutUint16(gpos[96:], 1)
+	binary.BigEndian.PutUint32(gpos[100:], 1)
+	binary.BigEndian.PutUint32(gpos[108:], 16) // substitution at 112
+	binary.BigEndian.PutUint16(gpos[112:], 1)
+	binary.BigEndian.PutUint16(gpos[114:], 0)
+	binary.BigEndian.PutUint16(gpos[116:], 2)
+	binary.BigEndian.PutUint16(gpos[118:], 0)
+	binary.BigEndian.PutUint32(gpos[120:], 18) // alternate Feature 0 at 130
+	binary.BigEndian.PutUint16(gpos[124:], 1)
+	binary.BigEndian.PutUint32(gpos[126:], 24) // alternate Feature 1 at 136
+	for _, alternate := range []struct {
+		offset int
+		lookup uint16
+	}{{130, 1}, {136, 2}} {
+		binary.BigEndian.PutUint16(gpos[alternate.offset:], 0)
+		binary.BigEndian.PutUint16(gpos[alternate.offset+2:], 1)
+		binary.BigEndian.PutUint16(gpos[alternate.offset+4:], alternate.lookup)
+	}
+
+	// Base Feature tables both point at unsupported lookup 0.
+	binary.BigEndian.PutUint16(gpos[260:], 2)
+	copy(gpos[262:266], "kern")
+	binary.BigEndian.PutUint16(gpos[266:], 14)
+	copy(gpos[268:272], "mark")
+	binary.BigEndian.PutUint16(gpos[272:], 20)
+	for _, feature := range []int{274, 280} {
+		binary.BigEndian.PutUint16(gpos[feature:], 0)
+		binary.BigEndian.PutUint16(gpos[feature+2:], 1)
+		binary.BigEndian.PutUint16(gpos[feature+4:], 0)
+	}
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 2)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse GPOS with two replaced Features: %v", err)
+	}
+	if len(lookups) != 2 {
+		t.Fatalf("selected lookup count = %d, want 2: %+v", len(lookups), lookups)
+	}
+	for i, want := range []struct {
+		index  int
+		advance float64
+	}{{1, 25}, {2, 40}} {
+		if lookups[i].lookupListIndex != want.index {
+			t.Fatalf("lookup[%d] index = %d, want %d", i, lookups[i].lookupListIndex, want.index)
+		}
+		if got := lookups[i].single[1].XAdvance; got != want.advance {
+			t.Fatalf("lookup[%d] glyph 1 XAdvance = %v, want %v", i, got, want.advance)
+		}
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply both alternate GPOS lookups: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 165 {
+		t.Fatalf("combined alternate GPOS advance = %v, want 165", got)
+	}
+
+	// If both alternate Features reference the same lookup, the selected
+	// LookupList index is executed only once.
+	binary.BigEndian.PutUint16(gpos[140:], 1)
+	lookups, err = font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse duplicate alternate GPOS lookup references: %v", err)
+	}
+	if len(lookups) != 1 || lookups[0].lookupListIndex != 1 {
+		t.Fatalf("duplicate lookup references produced %+v, want one lookup 1", lookups)
+	}
+	shaped = ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply deduplicated alternate GPOS lookup: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 125 {
+		t.Fatalf("deduplicated alternate GPOS advance = %v, want 125", got)
+	}
+}

@@ -3893,8 +3893,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the first-match/multiple-Feature regression with the same parser-level assertions.
 - [ ] Run focused FeatureVariations tests and the full local suite.
 
-**Status:** IN PROGRESS — selector outputs now receive GPOS Feature parser coverage; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** Stage 3801 test changes have not been executed locally in this environment. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3801 was added (2026-12-27). This stage is closed on the basis of that user-run full-suite result; CI is excluded.
 
 **Rationale:** The selector tests previously inspected raw lookup-index bytes. Parsing each selected alternate with the production GPOS Feature parser verifies the returned table shape and lookup-list interpretation, catching disagreements between replacement extraction and execution-time consumption.
+
+
+## GPOS Stage 3802 — Combine multiple FeatureVariation replacements in shaping
+
+- [x] Build a GPOS 1.1 fixture whose LangSys selects two Features and whose matching FeatureVariationRecord replaces both.
+- [x] Verify the two alternate Features resolve to distinct LookupList entries in Feature order.
+- [x] Verify both SinglePos lookups contribute to the final glyph advance.
+- [x] Verify a LookupList entry referenced by both alternate Features is deduplicated and applied once.
+- [ ] Run the focused integration test and the full local suite.
+
+**Status:** IN PROGRESS — multi-Feature GPOS shaping and shared-lookup deduplication regression added; user validation pending.
+
+**Validation boundary:** Stage 3802 has not been executed locally in this environment. CI is excluded.
+
+**Rationale:** The previous tests proved alternate Feature extraction and GPOS Feature parsing independently. This integration fixture exercises LangSys selection, simultaneous Feature replacement, LookupList aggregation, lookup deduplication, SinglePos execution, and the resulting shaped advance.
