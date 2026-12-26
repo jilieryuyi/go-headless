@@ -1756,3 +1756,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `GlyphOutline` already rejected reversed signed composite bounding boxes, but `GlyphHorizontalMetrics` could accept the same malformed glyph because its separate component resolver did not inspect the composite header bounds. The metrics resolver now performs the same signed xMin/xMax and yMin/yMax ordering check before processing component records. A regression mutates the existing composite fixture so xMin exceeds xMax and verifies that horizontal metric lookup rejects it. Production change: `38da9d572d2e3be287d40f529167fc4b8d2d23f0`; regression: `f25ed3bd167aaf23f579281483d3243d1713ee5c`. Local validation is pending. CI is excluded.
 
 **Acceptance:** Horizontal metric lookup rejects malformed composite bounds consistently with outline decoding; valid composite metrics and inheritance remain unchanged; focused and full local tests pass.
+
+## Stage 3685 — Enforce maxp composite limits in horizontal metric lookup
+
+- [x] Read TrueType maxp version 1.0 composite limits in the horizontal-metrics resolver.
+- [x] Reject composite nesting deeper than `maxp.maxComponentDepth`.
+- [x] Reject component records exceeding `maxp.maxComponentElements`.
+- [x] Keep the limits aligned with `GlyphOutline` and add grouped regressions to the existing horizontal-metrics test in `font_test.go`.
+- [ ] Run focused composite metric tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The outline decoder enforced maxp v1.0 composite element and nesting limits, but `GlyphHorizontalMetrics` used a separate `USE_MY_METRICS` resolver with only a generic recursion safety cap. A malformed composite could therefore be rejected by outline decoding but accepted by horizontal-metrics lookup. The resolver now reads the same `maxComponentElements` and `maxComponentDepth` fields, rejects truncated maxp v1.0 tables, and checks the per-glyph component count and composite nesting depth. The existing grouped horizontal-metrics fixture now uses a maxp v1.0 table and tests an exceeded component count, exceeded nested depth, and the accepted depth boundary. Production: `1e2739402266385f9d9cb2d3acb023ab2dee61bb`; regression tests: `1a5e4426f614b4c88ac66c0a79300d2f5b9f223b`. Local validation is pending; CI is excluded.
+
+**Acceptance:** Horizontal metrics and outline decoding enforce the same maxp v1.0 composite element/depth limits; valid composites at the declared boundary remain accepted; focused and full local tests pass.
