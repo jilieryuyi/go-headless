@@ -9587,8 +9587,16 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	// Wrapped ContextSubst Format 3 references Lookup 2, proving the
 	// ExtensionSubst target is parsed as a graph node rather than as a
 	// top-level-only substitution.
-	contextData := append([]byte(nil), extensionData...)
-	contextGSUB := contextData[:len(gsub)]
+	// ContextSubst's Coverage occupies bytes 108..113. Lookup 2 originally
+	// began at byte 112, so grow GSUB and relocate that lookup rather than
+	// corrupting its lookup-type header while building the Coverage table.
+	const contextGSUBGrowth = 8
+	contextData := make([]byte, len(extensionData)+contextGSUBGrowth)
+	copy(contextData[:len(gsub)], extensionData[:len(gsub)])
+	copy(contextData[len(gsub)+contextGSUBGrowth:], extensionData[len(gsub):])
+	contextGSUB := contextData[:len(gsub)+contextGSUBGrowth]
+	copy(contextGSUB[120:142], extensionData[112:134]) // Move Lookup 2.
+	put16(contextGSUB, 52, 74) // LookupList[2] now starts at byte 120.
 	put16(contextGSUB, 90, 5)  // Wrapped ContextSubst.
 	put16(contextGSUB, 96, 3)  // ContextSubst Format 3.
 	put16(contextGSUB, 98, 1)  // One input glyph.
@@ -9599,7 +9607,16 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(contextGSUB, 108, 1) // Coverage Format 1.
 	put16(contextGSUB, 110, 1)
 	put16(contextGSUB, 112, 0)
-	contextFont := &FontContainer{data: contextData, tables: font.tables}
+	contextTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(contextGSUB))
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += contextGSUBGrowth
+		}
+		contextTables[tag] = table
+	}
+	contextFont := &FontContainer{data: contextData, tables: contextTables}
 	contextShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
 	if err := (SFNTShaper{Font: contextFont}).applyGSUBSubstitutions(&contextShaped, 1); err != nil {
 		t.Fatalf("execute nested GSUB ExtensionSubst ContextSubst: %v", err)
