@@ -12229,7 +12229,7 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5, LigatureComponents: []string{"f", "i"}}, {GlyphID: 2, HasGlyph: true}}}
 		lookup := &gposMarkLigatureLookup{
 			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 5}}},
-			ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{{X: 10, Y: 20, XDevice: pixel, YDevice: variation}}}}},
+			ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{nil, {{X: 10, Y: 20, XDevice: pixel, YDevice: variation}}}}},
 			classCount: 1,
 		}
 		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
