@@ -11,31 +11,15 @@ type FontVerticalMetrics struct {
 	GlyphCount uint16
 }
 
-// verticalGlyphCount validates the vertical header and returns the font's glyph count.
-// It deliberately does not require vmtx: VORG-based vertical origins can be
-// queried independently, including for CFF fonts without vertical metrics.
-func (f *FontContainer) verticalGlyphCount() (uint16, error) {
-	head, ok := f.Table("head")
-	if !ok || len(head) < 20 {
-		return 0, errors.New("goheadless: invalid head table")
-	}
-	vhea, ok := f.Table("vhea")
-	if !ok || len(vhea) != 36 {
-		return 0, errors.New("goheadless: invalid vertical header")
-	}
-	for _, value := range vhea[24:34] {
-		if value != 0 {
-			return 0, errors.New("goheadless: invalid vertical header reserved fields")
-		}
-	}
+// fontGlyphCount reads the maxp glyph count shared by font-wide tables.
+func (f *FontContainer) fontGlyphCount() (uint16, error) {
 	maxp, ok := f.Table("maxp")
 	if !ok || len(maxp) < 6 {
 		return 0, errors.New("goheadless: invalid maxp table")
 	}
 	glyphCount := binary.BigEndian.Uint16(maxp[4:6])
-	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
-	if glyphCount == 0 || longMetrics == 0 || longMetrics > int(glyphCount) {
-		return 0, errors.New("goheadless: invalid vertical metric count")
+	if glyphCount == 0 {
+		return 0, errors.New("goheadless: invalid font glyph count")
 	}
 	return glyphCount, nil
 }
@@ -43,11 +27,27 @@ func (f *FontContainer) verticalGlyphCount() (uint16, error) {
 // VerticalMetrics reads the vertical font-wide metrics from vhea, maxp and vmtx.
 func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 	var metrics FontVerticalMetrics
-	glyphCount, err := f.verticalGlyphCount()
+	head, ok := f.Table("head")
+	if !ok || len(head) < 20 {
+		return metrics, errors.New("goheadless: invalid head table")
+	}
+	vhea, ok := f.Table("vhea")
+	if !ok || len(vhea) != 36 {
+		return metrics, errors.New("goheadless: invalid vertical header")
+	}
+	for _, value := range vhea[24:34] {
+		if value != 0 {
+			return metrics, errors.New("goheadless: invalid vertical header reserved fields")
+		}
+	}
+	glyphCount, err := f.fontGlyphCount()
 	if err != nil {
 		return metrics, err
 	}
-	vhea, _ := f.Table("vhea")
+	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
+	if longMetrics == 0 || longMetrics > int(glyphCount) {
+		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metric count")
+	}
 	metrics.Ascent = int16(binary.BigEndian.Uint16(vhea[4:6]))
 	metrics.Descent = int16(binary.BigEndian.Uint16(vhea[6:8]))
 	metrics.LineGap = int16(binary.BigEndian.Uint16(vhea[8:10]))
@@ -90,7 +90,7 @@ func (f *FontContainer) GlyphVerticalMetrics(glyph uint16) (uint16, int16, error
 
 // GlyphVerticalOriginY returns the VORG vertical origin for a glyph in design units.
 func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
-	glyphCount, err := f.verticalGlyphCount()
+	glyphCount, err := f.fontGlyphCount()
 	if err != nil {
 		return 0, err
 	}
