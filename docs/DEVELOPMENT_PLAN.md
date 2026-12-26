@@ -6016,14 +6016,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3967 — Validate cmap encoding-record ordering
 
-- [ ] Require encoding records to be strictly ordered by platform ID and then encoding ID.
-- [ ] Reject duplicate platform/encoding pairs.
-- [ ] Preserve valid ascending records that share one subtable offset.
-- [ ] Add ordered, reversed, and duplicate-record regressions to the existing `font_test.go`.
-- [ ] Run focused cmap tests and the full local Go suite.
+- [x] Require encoding records to be strictly ordered by platform ID and then encoding ID.
+- [x] Reject duplicate platform/encoding pairs.
+- [x] Preserve valid ascending records that share one subtable offset.
+- [x] Add ordered, reversed, and duplicate-record regressions to the existing `font_test.go`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — DIRECTORY ORDER VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — STRICT CMAP DIRECTORY ORDER VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout. It is not represented as a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The cmap encoding-record directory is specified in ascending platform-ID and encoding-ID order. The parser previously ignored this structural invariant, including duplicate records for the same platform/encoding pair. Strict ordering provides deterministic directory interpretation while retaining multiple distinct encoding records that intentionally reference the same subtable.
 
 **Acceptance:** Records are strictly lexicographically ordered by (platform ID, encoding ID); duplicate pairs and out-of-order entries are rejected. Valid sorted aliases remain supported. CI is excluded.
+
+
+## Stage 3968 — Reject surrogate code points in cmap format 4 segments
+
+- [ ] Reject format 4 segments wholly inside or crossing U+D800–U+DFFF.
+- [ ] Preserve valid BMP scalar mappings and the required U+FFFF sentinel segment.
+- [ ] Add focused surrogate-range regressions to the existing `font_test.go`.
+- [ ] Run focused cmap tests and the full local Go suite.
+
+**Status:** IN PROGRESS — FORMAT 4 SCALAR-RANGE CHECK AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** Format 4 maps BMP code points, but its segment validation previously allowed ranges that included UTF-16 surrogate code points. Format 12 already rejects these non-scalar values. Applying the same scalar-value invariant to format 4 makes the supported Unicode cmap formats consistent.
+
+**Acceptance:** No format 4 segment may intersect U+D800–U+DFFF; ordinary BMP ranges and the terminal U+FFFF sentinel remain valid. CI is excluded.
