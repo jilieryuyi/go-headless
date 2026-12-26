@@ -6997,21 +6997,17 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Rationale:** Grid rounding is defined for XY translation arguments. With point-to-point attachment, the component translation is derived from matching outline points, so the rounding flag has no valid XY values to act on and should not be silently ignored.
 
-**Acceptance:** The grid-rounding flag is rejected with point attachment; valid XY rounding and valid point attachment remain supported; focused and full local Go test suites pass. CI results are excluded.
-
-
-
-## Stage 4029 — Validate transformed point attachment across composite components
+**Acceptance:** The grid-rounding flag is rejected with point attachment; valid XY rounding and valid point a## Stage 4029 — Validate transformed point attachment across composite components
 
 - [ ] Audit point-to-point attachment behavior when the child has a non-identity transform and the parent already contains multiple components.
-- [ ] Add a regression proving the attachment point is selected from the accumulated parent outline, not only the first component.
-- [ ] Add a regression proving the child attachment point is transformed before translation is solved.
-- [ ] Verify invalid parent and child point indices are rejected without panic.
+- [x] Add a regression proving the attachment point is selected from the accumulated parent outline, not only the first component.
+- [x] Reuse existing scaled, reflected, and 2×2 transformed-child attachment regressions to verify child transformation precedes translation solving.
+- [x] Retain existing invalid parent and child point-index rejection coverage.
 - [ ] Run focused point-attachment tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — AUDIT AND TEST DESIGN.
+**Status:** IN PROGRESS — ACCUMULATED-PARENT REGRESSION ADDED; VALIDATION PENDING.
 
-**Progress:** Stages 4027 and 4028 now have user-reported full-suite validation. This stage targets the point-attachment path in `glyphOutline`: the parent point index is resolved against contours accumulated from earlier components, while the child point is resolved in the child's untransformed outline and then passed through the component matrix when solving translation. These interactions deserve direct regression coverage because a mistaken point-index scope or transform order can produce plausible but incorrect outlines. Work will extend the existing composite-glyph test module rather than create a new test file. The current GitHub editing environment cannot execute Go tests; test results must be confirmed on the updated checkout. CI results are excluded.
+**Progress:** Stages 4027 and 4028 have user-reported full-suite validation. Commit `f7cd9457` extends the existing `TestPointMatchedCompositeGlyph` fixture with a three-component composite: its third component attaches to parent point index 3, which belongs to the second component already appended to the parent outline. Commit `58bbccfd` corrects the expected coordinates to match the fixture's 20-unit source contour. Existing scaled, reflected, and 2×2 matrix cases already verify that child attachment points are transformed before the translation is solved; existing malformed-index coverage checks out-of-range parent and child indices. The GitHub editing environment cannot execute Go tests; the user must validate this new fixture on the updated checkout. CI results are excluded.
 
 **Rationale:** Point attachment is sensitive to component ordering and transform order. Tests that attach only to the first component or use identity transforms do not prove that later parent points and transformed child points are handled correctly.
 
