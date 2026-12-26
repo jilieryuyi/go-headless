@@ -434,4 +434,23 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 		t.Fatal("accepted composite expansion beyond the shared point budget")
 	}
 
+	// A shallow composite with empty components must still respect the
+	// independent component-count limit.
+	const tooManyComponents = maxGlyphOutlineComponents + 1
+	wide := make([]byte, 10+tooManyComponents*6)
+	binary.BigEndian.PutUint16(wide, 0xffff)
+	pos = 10
+	for i := 0; i < tooManyComponents; i++ {
+		flags := uint16(0x22)
+		if i == tooManyComponents-1 { flags = 0x02 }
+		binary.BigEndian.PutUint16(wide[pos:], flags)
+		pos += 6
+	}
+	wideLoca := make([]byte, 12)
+	binary.BigEndian.PutUint32(wideLoca[8:], uint32(len(wide)))
+	wideTables := []struct { tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",wideLoca},{"glyf",wide}}
+	wideData := make([]byte,12+16*len(wideTables));copy(wideData,"OTTO");binary.BigEndian.PutUint16(wideData[4:],uint16(len(wideTables)))
+	for i,table := range wideTables { entry:=wideData[12+16*i:];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(len(wideData)));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)));wideData=append(wideData,table.data...) }
+	wideFont,err:=ParseFontContainer(wideData);if err!=nil{t.Fatal(err)}
+	if _,err:=wideFont.GlyphOutline(1);err==nil{t.Fatal("accepted composite expansion beyond the component budget")}
 }
