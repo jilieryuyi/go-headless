@@ -666,7 +666,7 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 		base:=6+i*4
 		for _, off:=range []int{int(binary.BigEndian.Uint16(data[base:])),int(binary.BigEndian.Uint16(data[base+2:]))} {
 			if off!=0 {
-				if off<coverageEnd || off>len(data)-6 { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records/Coverage") }
+				if off<recordsEnd || off>len(data)-6 || off>=coverageOffset && off<coverageEnd { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records/Coverage") }
 				offsets=append(offsets,off)
 			}
 		}
@@ -682,12 +682,12 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 		for _, item:=range []struct{offset int; target **gposMarkBaseAnchor}{{entryOffset,&record.Entry},{exitOffset,&record.Exit}} {
 			if item.offset==0 { continue }
 			end:=len(data)
-			for _, next:=range offsets { if next>item.offset { end=next; break } }
+			for _, next:=range offsets { if next>item.offset && next<end { end=next } }
+			if coverageOffset>item.offset && coverageOffset<end { end=coverageOffset }
 			anchor,anchorErr:=parseOpenTypeAnchorData(data[item.offset:end])
 			if anchorErr!=nil { return nil, anchorErr }
 			*item.target=anchor
 		}
-		if record.Entry==nil && record.Exit==nil { return nil, errors.New("goheadless: GPOS CursivePos record has no anchors") }
 		result.records[glyph]=record
 	}
 	return result,nil
