@@ -43093,3 +43093,37 @@ func TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword(t *
 		t.Errorf("child navigation diagnostic = %q, want parser-blocking script context", message)
 	}
 }
+
+
+func TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, `<html><body><iframe></iframe></body></html>`)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	invalidURL := "http://alice:super-secret@example.test/%zz"
+
+	if err := page.Navigate(context.Background(), invalidURL); err == nil {
+		t.Fatal("main-frame navigation unexpectedly accepted malformed URL")
+	} else if strings.Contains(err.Error(), "super-secret") {
+		t.Fatalf("main-frame URL parse diagnostic leaked credentials: %v", err)
+	}
+	if err := child.Navigate(context.Background(), invalidURL); err == nil {
+		t.Fatal("child-frame navigation unexpectedly accepted malformed URL")
+	} else if strings.Contains(err.Error(), "super-secret") {
+		t.Fatalf("child-frame URL parse diagnostic leaked credentials: %v", err)
+	}
+}

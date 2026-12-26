@@ -928,7 +928,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	parsed, err := url.ParseRequestURI(rawURL)
 	if err != nil {
-		return fmt.Errorf("goheadless: invalid frame navigation URL: %w", err)
+		return errors.New("goheadless: invalid frame navigation URL")
 	}
 	if (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 		return errors.New("goheadless: frame navigation URL must be absolute HTTP(S)")
@@ -2670,7 +2670,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
-		return fmt.Errorf("goheadless: invalid navigation URL: %w", err)
+		return errors.New("goheadless: invalid navigation URL")
 	}
 	// Page.Navigate accepts relative references, including fragment-only
 	// references. Resolve them against the last committed URL before applying

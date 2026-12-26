@@ -1768,19 +1768,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a shared diagnostic URL formatter that applies `url.URL.Redacted()` and does not echo malformed URL input.
 - [x] Replace raw script source URL interpolation across shared parser/async/deferred error wrappers.
 - [x] Add focused table-driven coverage to the existing `javascript_test.go` module test file for credential redaction, URLs without credentials, and malformed URLs.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally against the resulting commit.
+- [x] Validate with the user's reported `go test ./... -json -timeout=300s` full-suite pass after the implementation commit.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** The shared script diagnostic paths now use `redactScriptSourceURL`. Valid URLs retain their useful host/path and mask passwords through `url.URL.Redacted()`; malformed values are represented by a fixed label rather than echoed. This also hardens the shared async/deferred paths used by child frames. The user-reported full-suite pass preceded this change and is not treated as validation of this stage. CI results are excluded.
+**Progress:** The shared script diagnostic paths now use `redactScriptSourceURL`. Valid URLs retain their useful host/path and mask passwords through `url.URL.Redacted()`; malformed values are represented by a fixed label rather than echoed. This also hardens the shared async/deferred paths used by child frames. The user subsequently reported a full-suite pass on the current `main` containing commit `bedafad4`; this is recorded as user-reported validation. This editing environment did not independently execute Go tests. CI results are excluded.
 
 ## Stage 3693 — Audit remaining resource diagnostics for URL credential disclosure
 
-- [ ] Search document, stylesheet, image, media, and worker diagnostics for raw URL interpolation.
-- [ ] Prioritize any externally observable error string that can include URL userinfo.
-- [ ] Add regressions to existing module test files and preserve current failure/recovery semantics.
+- [x] Audit document, stylesheet, image, media, and child-frame resource diagnostics; URL-bearing resource labels use `URL.Redacted()`.
+- [x] Audit navigation URL parse failures and identify wrapped `url.Error` values that can echo malformed URLs containing credentials.
+- [x] Replace raw parse-error wrapping for main-frame and child-frame navigation with fixed, non-sensitive diagnostics while preserving rejection behavior.
+- [x] Add a regression in the existing `page_test.go` module test file covering malformed credential-bearing URLs in both main-frame and child-frame navigation.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Resource-loading diagnostics for stylesheets, images, passive resources, and HTTP fetches already format URLs through `URL.Redacted()`. The audit found a separate leak in malformed navigation URL handling: wrapping `url.Parse` / `url.ParseRequestURI` errors can echo the complete input URL. Main-frame and child-frame navigation now return stable generic parse diagnostics instead, and `TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials` covers both entry points. The current user-reported full-suite pass predates this stage and is not treated as validation of these new changes. CI results are excluded.
+
+## Stage 3694 — Audit remaining externally observable URL-bearing diagnostics
+
+- [ ] Review request observer errors, redirect failures, CSS import failures, and resource decode errors for nested raw URL strings.
+- [ ] Distinguish URL redaction from error causes supplied by custom transports and processors.
+- [ ] Add targeted regressions only where an externally visible credential leak is reproducible.
 - [ ] Validate focused tests and the full local suite before completion.
 
 **Status:** TODO
 
-**Rationale:** Script diagnostics now share a safe URL formatter. Continue the same targeted audit across other resource types without broad API or error-contract changes. CI results are excluded.
+**Rationale:** The primary navigation and resource URL formatting paths have been reviewed. Continue checking nested error causes and extension points without weakening useful diagnostics or changing resource recovery semantics. CI results are excluded.
