@@ -2912,3 +2912,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — fixture correction committed; local execution pending.
 
 **Evidence:** The executor's secondOpenTypeGPOSValueRecord helper explicitly reads Devices[4:8]. The failing fixture incorrectly initialized slots 0 and 1, so the second record received no device adjustments. The observed (0,6), advance 4 exactly matches the scaled scalar fields without either device delta; the expected (4,8), advance 4 requires the VariationIndex delta in the second XPlacement slot and the pixel delta in the second YPlacement slot. Production execution logic is unchanged because the parser and helper already use the specified second-record slots. CI results are excluded.
+
+
+## Stage 3755 — GPOS second ValueRecord Device slot regression (CLOSED)
+
+- [x] Trace the second ValueRecord Device references through the eight-slot PairPos model and shared executor.
+- [x] Add explicit mapping and Device/VariationIndex evaluator assertions for the second ValueRecord.
+- [x] Verify the second record produces XOffset 4, YOffset 8, and Advance 4.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Resolution:** The focused regression separates source slots 4–7 from normalized second-record slots 0–3, verifies mapped references and independent evaluated deltas, and checks the final shaped result. The user confirmed the complete test suite passes. Production slot mapping is unchanged; CI is excluded.
+
+
+## Stage 3756 — Make GPOS ValueRecord execution atomic on errors
+
+- [x] Stage scalar and Device/VariationIndex adjustments in a local ShapedCluster copy.
+- [x] Commit the updated cluster only after all Device evaluations succeed and the resulting horizontal advance is valid.
+- [x] Add grouped regressions for missing Device context, invalid VariationIndex references, and negative resulting advance, asserting the original cluster remains unchanged.
+- [ ] Run the focused atomicity regression and complete local Go test suite.
+- [ ] Record user-reported validation before closing the stage.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** The former executor mutated positioning fields before all Device references were evaluated and before validating the final advance. Errors could return with partially applied state. Execution now uses a local shallow copy and commits only on success. Tests remain grouped in font_test.go. CI is excluded.
