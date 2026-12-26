@@ -10795,13 +10795,17 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	}
 	// Backtrack and lookahead ClassDefs: glyphs 2-4 are class 1.
 	for _, off := range []int{44,70} {
-		binary.BigEndian.PutUint16(data[off:], 1)
-		binary.BigEndian.PutUint16(data[off+2:], 2)
-		binary.BigEndian.PutUint16(data[off+4:], 3)
-		binary.BigEndian.PutUint16(data[off+6:], 1)
-		binary.BigEndian.PutUint16(data[off+8:], 1)
-		binary.BigEndian.PutUint16(data[off+10:], 1)
-			}
+		// Format 1 ClassDef: format, startGlyph, glyphCount, three class values.
+		if off < 0 || off+12 > len(data) {
+			t.Fatalf("ClassDef fixture at %d exceeds %d-byte buffer", off, len(data))
+		}
+		binary.BigEndian.PutUint16(data[off:off+2], 1)
+		binary.BigEndian.PutUint16(data[off+2:off+4], 2)
+		binary.BigEndian.PutUint16(data[off+4:off+6], 3)
+		binary.BigEndian.PutUint16(data[off+6:off+8], 1)
+		binary.BigEndian.PutUint16(data[off+8:off+10], 1)
+		binary.BigEndian.PutUint16(data[off+10:off+12], 1)
+	}
 	// Input ClassDef: glyph 4 is class 0; glyphs 5-7 are class 1.
 	binary.BigEndian.PutUint16(data[56:], 1)
 	binary.BigEndian.PutUint16(data[58:], 4)
