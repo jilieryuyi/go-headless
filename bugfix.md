@@ -6403,3 +6403,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change was required; the existing parser and shaper path already supported this behavior. Updated comments in `font_layout.go` and `font_shaper.go` to describe the implemented nested lookup families and visible-glyph filtering accurately.
 - **Validation:** The user-reported full-suite pass predates this new integration fixture. Focused and full local test execution remain pending; no CI result is used.
 - **Status:** Implementation and regression committed directly to `main`; validation pending.
+
+
+## Bugfix 2156 — Selected GSUB lookups inherited feature discovery order
+
+- **Symptom:** The selected ContextSubst and LigatureSubst parser paths appended LookupList indices while traversing selected Feature records. A font whose features reference lookups out of index order could therefore receive an execution order different from the LookupList order; duplicate references could also obscure ordering assumptions.
+- **Fix:** Added `orderedOpenTypeLookupIndices` to deduplicate and sort selected indices, and applied it to both selected GSUB lookup-family parser paths.
+- **Regression:** Added `TestOrderedOpenTypeLookupIndices` to the existing `font_test.go`, covering unordered indices, duplicate references, and empty input.
+- **Scope limitation:** The current shaper still executes the type-4 ligature pass before the type-5 contextual pass. This change normalizes order within each parser family; full cross-type LookupList interleaving remains tracked in GSUB Stage 3874.
+- **Validation:** User reports the full suite passed immediately before this increment. The new regression and changed parser paths require a fresh focused and full local run; no local execution or CI result is claimed.
+- **Status:** Implementation committed directly to `main`; validation pending.
