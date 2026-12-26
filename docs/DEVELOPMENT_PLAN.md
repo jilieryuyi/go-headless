@@ -5856,3 +5856,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Checking only the current glyph's start and end permits an individually plausible range even when an adjacent loca entry overlaps or reverses the glyph record sequence. Neighbor checks reject malformed local ranges without rescanning the entire loca table for every glyph lookup.
 
 **Acceptance:** A glyph is decoded only when its preceding, current, and following loca offsets form a nondecreasing sequence and remain within the glyf table. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
+
+
+## Stage 3956 — Cover preceding glyph-location offset violations
+
+- [x] Add a simple-glyph regression where the preceding loca entry exceeds the requested glyph start.
+- [x] Exercise the malformed preceding entry through both `SimpleGlyphOutline` and `GlyphOutline`.
+- [x] Add equivalent coverage for a composite glyph.
+- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+
+**Status:** IN PROGRESS — REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Rationale:** Stage 3955 added checks for both preceding and following loca entries, but its regression case exercised only a descending following entry. Explicit preceding-entry fixtures ensure both sides of the local range invariant remain protected for simple and composite glyph decoding.
+
+**Acceptance:** Simple and composite outline APIs reject a requested glyph whose preceding loca offset is greater than its start. The full local Go suite must pass after this change. CI is excluded.
