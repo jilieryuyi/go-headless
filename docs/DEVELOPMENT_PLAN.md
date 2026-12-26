@@ -3264,3 +3264,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REMOTE SOURCE VERIFIED; LOCAL CHECKOUT IDENTITY STILL UNKNOWN. Stage 3768 behavior changes remain paused to avoid modifying code based on a stale-source diagnostic.
 
 **Required evidence to resume:** local commit SHA plus the package-declaration search output from the same shell and directory used for the failing test.
+
+## GPOS Stage 3768 fixture repair — 2026-12-27
+
+- [x] Investigated the three reported failures against the current test fixtures and the GPOS feature-selection/parser implementation.
+- [x] Replaced the unrecognized synthetic feature tag `xxxx` with the supported standard GPOS `dist` tag, so both feature records participate in selection.
+- [x] Corrected the second LookupList entry offset from 60 to 68 and moved its lookup body from byte 118 to byte 126, preventing it from overlapping the first lookup's ClassDef2 table.
+- [x] Extended the two expanded ValueRecord fixture buffers from 180 to 188 bytes to contain the relocated second lookup's complete PairPos subtable and ClassDef tables.
+- [x] Kept the first compact fixture at 180 bytes, which is sufficient for its smaller PairPos records.
+- [ ] Run the three focused tests: `TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate`, `TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields`, and `TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures`.
+- [ ] Run `go test ./... -json -timeout=300s` and report the result.
+
+**Status:** TEST FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. No production GPOS parser change was made because all three failures were explained by invalid fixture feature tags or overlapping/out-of-bounds lookup layout.
+
+**Commits:** `43ae747726e5c1dbbeebc96ac122e7c9966a0092`, `ce87c5c9da0566a569d0c4d9c0dd3f8a214e2ea2`.
