@@ -7742,3 +7742,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Acceptance:** Valid default and non-default UVS payloads continue to resolve; a payload whose declared count crosses into the next UVS payload is rejected without panic; the full local test suite passes.
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
+
+
+## Stage 4075 — Reject truncated cmap format-14 UVS payload headers
+
+- [x] Check the locally bounded default UVS payload contains its four-byte count header before reading it.
+- [x] Check the locally bounded non-default UVS payload contains its four-byte count header before reading it.
+- [x] Add a regression where two individually in-range offsets are only two bytes apart.
+- [x] Keep the regression in the existing `font_test.go` cmap format-14 test group.
+- [ ] Run focused format-14 tests and the full local test suite.
+
+**Status:** IN PROGRESS — PANIC GUARD AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** After Stage 4074 introduced per-payload boundaries, review found a shorter malformed-input edge case: two valid-in-subtable offsets can be fewer than four bytes apart. The first payload then has a local slice shorter than its count header, so reading the count without checking the local length could panic. Both default and non-default paths now reject local payloads shorter than four bytes before decoding the count. Regression commit uses an offset gap of two bytes to exercise the boundary. Implementation commit: `f2a5aa88`; test commit: `ccf04fe0`. The user-reported full-suite pass validates the prior stages 4072–4074, not these new Stage 4075 changes. CI is excluded.
+
+**Acceptance:** Truncated local UVS headers return a parse error without panic; valid format-14 sequences still resolve; the full local test suite passes.
