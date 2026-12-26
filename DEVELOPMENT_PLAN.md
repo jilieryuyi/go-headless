@@ -25338,6 +25338,22 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127), with expected endpoints aligned to the fixture's 20-unit local segment. The user subsequently reported a passing full suite after these tests were committed. They guard against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. CI is excluded.
+**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127). The user subsequently reported a passing full suite after the test was committed. A follow-up fixture review corrected the expected second-point delta from 20 to the fixture's actual 10 units in commit `76658b78`; this expectation-only correction is tracked for revalidation in Stage 3634. The implementation already uses `int8`; these tests lock in signed decoding at the boundaries and with mixed signs. CI is excluded.
 
 **Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
+
+
+## Stage 3634 — Cover signed word-sized composite XY offsets
+
+- [x] Add boundary tests for the minimum and maximum signed 16-bit XY arguments.
+- [x] Add a mixed-sign X/Y word-argument case.
+- [x] Correct the byte-offset test's expected endpoint to match its 10-unit local segment fixture.
+- [x] Keep all cases in the existing `font_test.go` module tests; no production changes or new test files.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutline(Word|Byte)XYArgumentsAreSigned$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after these test updates.
+
+**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commits `76658b78` and `58e8eb99` correct the byte fixture's expected segment delta and add word-sized XY argument cases at -32768, 32767, and mixed signs. The tests assert the translated contour coordinates, checking signed decoding independently on both axes. Test-only; runtime behavior is unchanged. The user's latest full-suite pass predates these follow-up test edits and is not claimed as validation of this stage. CI is excluded.
+
+**Acceptance:** Both byte-sized and word-sized composite XY arguments preserve their signed ranges at both boundaries and with mixed signs.
