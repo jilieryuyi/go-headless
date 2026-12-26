@@ -3236,3 +3236,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** MULTI-LOOKUP ORDER/ACCUMULATION VALIDATED BY USER; CROSS-GLYPH VALUE FIELDS AND SHARED-LOOKUP DEDUPLICATION COMMITTED, VALIDATION PENDING.
 
 **Validation boundary:** The reported full-suite pass occurred before the two new tests in this section. It does not validate these newly committed fixtures.
+
+
+## Build-blocker repair — duplicate package declaration in font tests (2026-12-27)
+
+- [x] Reproduced the reported compiler location against `main`: `font_test.go` contained a second `package goheadless` declaration at line 12789.
+- [x] Confirmed the file had an exact repeated 12,788-line prefix; removed only that duplicate copy and preserved the additional GPOS regression tests that followed it.
+- [x] Verified the repaired source text contains exactly one package declaration.
+- [ ] Run `gofmt -w font_test.go`, focused GPOS tests, and `go test ./... -json -timeout=300s` in a local Go environment.
+- [ ] Record the user's post-fix test result before marking the affected GPOS regression stage validated.
+
+**Status:** SOURCE REPAIR COMMITTED; LOCAL GO VALIDATION PENDING.
+
+**Commit:** `6a30c4d39213733c8b86d93e69acaa2adaa54da5`.
+
+**Validation boundary:** The GitHub source edit is committed on `main`. This editing session has no local checkout/Go execution result, so no formatting, compilation, or test pass is claimed. CI was not consulted.
