@@ -2428,11 +2428,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the failed media request is attempted exactly once and does not fail document navigation.
 - [x] Assert the committed resource snapshot contains the document response only, with no fabricated media response.
 - [x] Assert a non-fatal resource diagnostic retains the media kind and original request URL.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit `f2cb1df2` adds `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`. It complements Stage 3740's HTTP-status coverage by exercising the distinct case where no response exists at all. The test uses a local HTTP server that accepts and then closes the media connection, checks that the page still commits, and distinguishes the document response from the failed media request. Production behavior is unchanged. The user reported the full Go test suite passing immediately before this stage was added, so that result does not validate this new test. CI results are excluded.
+**Progress:** Commit `f2cb1df2` adds `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`. It complements Stage 3740's HTTP-status coverage by exercising the distinct case where no response exists at all. The test uses a local HTTP server that accepts and then closes the media connection, checks that the page still commits, and distinguishes the document response from the failed media request. The user subsequently reported the full `go test ./... -json -timeout=300s` suite passing on the updated checkout, validating this regression. Production behavior is unchanged. CI results are excluded.
 
 **Rationale:** A passive media request can fail before response headers arrive. The resource snapshot must not invent a response, while the diagnostic channel must still explain which media request failed.
 
@@ -2444,11 +2444,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reconcile the HTTP 404 regression with the committed resource model, which includes both the main document response and the failed media response.
 - [x] Assert exactly one document response and one media response without relying on their slice positions.
 - [x] Preserve checks for the media initiator, HTTP status, final URL, and non-fatal resource diagnostic.
-- [ ] Run `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** The user reported that `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` failed because `Page.Resources()` contained two entries while the test expected one. Inspection confirms this is an incorrect test expectation, not a production regression: committed snapshots retain the main document response as well as the failed passive media response. Commit `ff2df6eb` updates the test to require exactly those two resource kinds, identify them by kind rather than slice position, and continue validating the failed media response metadata and diagnostic. Production code is unchanged. The latest user-reported test run failed, so no validation is claimed. CI results are excluded.
+**Progress:** The user reported that `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` failed because `Page.Resources()` contained two entries while the test expected one. Inspection confirms this is an incorrect test expectation, not a production regression: committed snapshots retain the main document response as well as the failed passive media response. Commit `ff2df6eb` updates the test to require exactly those two resource kinds, identify them by kind rather than slice position, and continue validating the failed media response metadata and diagnostic. The user subsequently reported the full `go test ./... -json -timeout=300s` suite passing on the updated checkout, validating this correction. Production code is unchanged. CI results are excluded.
 
 **Rationale:** A resource snapshot represents every response committed by navigation. A failed passive media HTTP response is retained alongside—not instead of—the successful document response.
 
@@ -2460,11 +2460,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace the duplicate request report through the navigation resource-discovery and passive-fetch paths.
 - [x] Confirm the audio element is discovered once and enters one passive-resource fetch batch.
 - [x] Prevent the document response from leaving a reusable keep-alive connection in the transport-failure fixture, so the hijacked media connection cannot trigger a transparent retry of an idempotent GET.
-- [ ] Run `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`, the corrected HTTP-status regression, and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`, the corrected HTTP-status regression, and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** The user reported that `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError` observed two server hits instead of one. Inspection of `DiscoverResourcesForViewport` shows the explicit audio `src` is appended once, and the main-frame navigation builds one passive request entry from each discovered media/text-track resource before calling `fetchResourceBatch` once. The test server had reused the document's HTTP/1.1 keep-alive connection and then hijacked and closed the media connection without returning a response. Go's HTTP transport can transparently retry replayable idempotent requests after failures on reused connections, making the server-side hit count unsuitable as a direct count of application-level fetch invocations. Commit `288b39fa` adds `Connection: close` to the document response in this fixture, forcing the media request onto a fresh connection and removing that retry ambiguity. Production code is unchanged. This is a test-fixture correction only; the user-reported local checkout also still appears to contain the pre-Stage-3742 HTTP-status assertion, so neither regression is claimed validated. CI results are excluded.
+**Progress:** The user reported that `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError` observed two server hits instead of one. Inspection of `DiscoverResourcesForViewport` shows the explicit audio `src` is appended once, and the main-frame navigation builds one passive request entry from each discovered media/text-track resource before calling `fetchResourceBatch` once. The test server had reused the document's HTTP/1.1 keep-alive connection and then hijacked and closed the media connection without returning a response. Go's HTTP transport can transparently retry replayable idempotent requests after failures on reused connections, making the server-side hit count unsuitable as a direct count of application-level fetch invocations. Commit `288b39fa` adds `Connection: close` to this fixture's document response, forcing the media request onto a fresh connection and removing that retry ambiguity. The user subsequently reported `go test ./... -json -timeout=300s` passing on the updated checkout, validating the focused transport-failure regression and the corrected HTTP-status regression together. Production code is unchanged. This is a test-fixture correction only. CI results are excluded.
 
 **Rationale:** The regression intends to verify that the page pipeline schedules one passive media fetch, not to test the HTTP transport's automatic retry policy. Isolating the media request on a fresh connection makes the server hit count deterministic for that purpose.
 
