@@ -3666,8 +3666,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Require every supplied variation axis tag to contain exactly four printable ASCII bytes.
 - [x] Retain duplicate-tag rejection in the standalone FeatureVariations selector.
 - [x] Add regressions for short, long, non-printable, and duplicate axis tags in the existing `font_test.go`.
-- [ ] Run focused FeatureVariations tests and the complete local test suite.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; user reported all tests passed.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The selector accepts caller-supplied axis metadata and can be invoked independently of `VariationAxes`. Enforcing the OpenType four-byte printable Tag contract at this boundary prevents malformed metadata from being treated as valid normalized-coordinate axes.
