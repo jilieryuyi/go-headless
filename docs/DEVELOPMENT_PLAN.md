@@ -2198,6 +2198,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add focused model-validation tests in the existing `font_test.go`; model validation and PairPos Format 1 scalar/malformed-coverage tests are present; dedicated end-to-end GPOS table-selection tests and Format 2 parser tests now cover a valid class matrix, truncated matrix payload, and ClassDef format 2 ranges; full end-to-end GPOS table-selection fixtures remain pending.
 - [x] Add GPOS Extension Positioning lookup type 9 resolution for PairPos lookup type 2, with extension format/type/offset validation.
 - [ ] Add an end-to-end synthetic GPOS table fixture covering ScriptList → FeatureList → LookupList → ExtensionPos → PairPos.
+- [x] Correct the PairPos Format 2 test fixture so its class matrix begins immediately after the 16-byte header, before the Coverage and ClassDef tables.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
 **Status:** IN PROGRESS — GPOS PAIR POSITIONING FORMATS 1 AND 2 PLUS EXTENSION LOOKUP RESOLUTION IMPLEMENTED; END-TO-END FIXTURES AND ADVANCED VALUE ADJUSTMENTS PENDING.
