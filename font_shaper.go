@@ -3,6 +3,7 @@ package goheadless
 import (
  "errors"
  "math"
+ "strings"
  "unicode/utf8"
 )
 
@@ -55,6 +56,18 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
   prev=glyph
   prevCluster=len(out.Clusters)-1
  }
+ // Apply only the supported standard ligature substitutions after cmap
+ // mapping. The substitution preserves the exact source text and stores the
+ // final glyph ID so rasterization never has to remap the merged cluster.
+ if err := s.applyGSUBLigatures(&out, scale); err != nil {
+  return ShapedText{}, err
+ }
+ // Apply only the supported standard ligature substitutions after cmap
+ // mapping. The substitution preserves the exact source text and stores the
+ // final glyph ID so rasterization never has to remap the merged cluster.
+ if err := s.applyGSUBLigatures(&out, scale); err != nil {
+  return ShapedText{}, err
+ }
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
  return out,nil
 }
@@ -95,4 +108,98 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) 
 // isUnicodeVariationSelector reports the two Unicode variation-selector ranges.
 func isUnicodeVariationSelector(r rune) bool {
  return r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
+}
+
+
+// applyGSUBLigatures applies selected rlig/liga type-4 substitutions to the
+// current glyph run, then recomputes advances and legacy kerning for the
+// resulting glyph sequence. Unsupported GSUB lookup types remain unapplied.
+func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error {
+ if shaped == nil || len(shaped.Clusters) < 2 {
+  return nil
+ }
+ lookups, err := s.Font.parseSelectedGSUBLigatureLookups()
+ if err != nil {
+  return err
+ }
+ for _, subtable := range lookups {
+  if len(subtable) == 0 {
+   continue
+  }
+  for i := 0; i < len(shaped.Clusters); {
+   current := shaped.Clusters[i]
+   if !current.HasGlyph {
+    i++
+    continue
+   }
+   rules := subtable[current.GlyphID]
+   matched := false
+   for _, rule := range rules {
+    componentCount := len(rule.Components)
+    if componentCount == 0 || i+componentCount >= len(shaped.Clusters) {
+     continue
+    }
+    valid := true
+    for j, glyph := range rule.Components {
+     next := shaped.Clusters[i+1+j]
+     if !next.HasGlyph || next.GlyphID != glyph {
+      valid = false
+      break
+     }
+    }
+    if !valid {
+     continue
+    }
+    merged := current
+    merged.GlyphID = rule.OutputGlyph
+    merged.HasGlyph = true
+    merged.Advance = 0
+    merged.BreakAfter = shaped.Clusters[i+componentCount].BreakAfter
+    var source strings.Builder
+    source.WriteString(current.Text)
+    for j := 0; j < componentCount; j++ {
+     source.WriteString(shaped.Clusters[i+1+j].Text)
+    }
+    merged.Text = source.String()
+    end := i + componentCount + 1
+    nextClusters := make([]ShapedCluster, 0, len(shaped.Clusters)-componentCount)
+    nextClusters = append(nextClusters, shaped.Clusters[:i]...)
+    nextClusters = append(nextClusters, merged)
+    nextClusters = append(nextClusters, shaped.Clusters[end:]...)
+    shaped.Clusters = nextClusters
+    matched = true
+    break
+   }
+   if !matched {
+    i++
+   }
+  }
+ }
+ var previous uint16
+ previousCluster := -1
+ for i := range shaped.Clusters {
+  cluster := &shaped.Clusters[i]
+  if !cluster.HasGlyph {
+   cluster.Advance = 0
+   continue
+  }
+  advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+  if metricErr != nil {
+   return metricErr
+  }
+  cluster.Advance = float64(advance) * scale
+  if previousCluster >= 0 {
+   kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
+   if kernErr != nil {
+    return kernErr
+   }
+   shaped.Clusters[previousCluster].Advance += float64(kern) * scale
+   if shaped.Clusters[previousCluster].Advance < 0 {
+    return errors.New("goheadless: negative kerned advance after GSUB")
+   }
+  }
+  previous = cluster.GlyphID
+  previousCluster = i
+ }
+ return nil
 }
