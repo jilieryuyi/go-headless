@@ -4950,3 +4950,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** COMPILE-TIME TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The reported compiler error was a test-only short-declaration collision, not a production parser failure.
 
+### Follow-up 2 — isolate ChainContextPos terminal Coverage fixture (2026-12-27)
+
+- [x] Move the terminal chained-Coverage truncation fixture into its own lexical block and give it a dedicated fixture name, preventing short-declaration collisions in the large contextual-positioning test function.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally; the compile fix is committed but not yet validated by a test run.
+
+**Commit:** `1ceab0273718639f0ecea9b85365ff4ecbb12221` (`fix(test): isolate chained coverage fixture scope`).
+
+**Status:** SECOND COMPILE-TIME FIX COMMITTED; LOCAL VALIDATION PENDING.
+
