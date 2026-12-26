@@ -3160,7 +3160,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				diagnosticURL := resourceURL
-				if loaded.FinalURL != nil {
+				// The HTTP response request is the authoritative effective URL
+				// after redirects. Some fetchers preserve the originally requested
+				// URL in FinalURL, so prefer response metadata when available.
+				if loaded.Response != nil && loaded.Response.Request != nil && loaded.Response.Request.URL != nil {
+					diagnosticURL = loaded.Response.Request.URL
+				} else if loaded.FinalURL != nil {
 					diagnosticURL = loaded.FinalURL
 				}
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, diagnosticURL.Redacted(), loaded.StatusCode))
