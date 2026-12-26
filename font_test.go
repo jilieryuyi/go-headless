@@ -11545,6 +11545,48 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 		}
 	})
 
+	t.Run("MarkToLigature ignores ligature candidate", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 2, HasGlyph: true},
+		}}
+		ligature := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: markAnchor}},
+			ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{baseAnchor}}}},
+			classCount: 1,
+		}
+		flags := &gposPairLookup{lookupFlag: 0x0004, glyphDefinition: gdef}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, ligature, flags, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+			t.Fatalf("mark attached to ignored ligature at (%v,%v)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset)
+		}
+	})
+
+	t.Run("MarkToMark skips excluded parent mark", func(t *testing.T) {
+		markDefinition := &gposGlyphDefinition{
+			glyphClasses:  []uint16{0, 3, 3},
+			markGlyphSets: [][]uint16{{2}},
+		}
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 2, HasGlyph: true},
+		}}
+		markMark := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: markAnchor}},
+			mark2: map[uint16][]*gposMarkBaseAnchor{1: {baseAnchor}},
+			classCount: 1,
+		}
+		flags := &gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: markDefinition}
+		if err := applyOpenTypeMarkToMarkWithLookup(shaped, markMark, flags, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+			t.Fatalf("mark attached to excluded parent mark at (%v,%v)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset)
+		}
+	})
+
 	t.Run("Cursive skips ignored mark between visible glyphs", func(t *testing.T) {
 		shaped := &ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 0, HasGlyph: true, Advance: 5},

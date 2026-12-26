@@ -8,9 +8,8 @@
 - [x] Apply LookupFlag filtering to MarkToBase/MarkToLigature mark and base candidates, MarkToMark attachment marks, and CursivePos visible-neighbor traversal.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching now uses the parent lookup's GDEF metadata. Mark/cursive attachment traversal remains a separate follow-up.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching and all currently implemented mark/cursive attachment traversals now apply the parent lookup's GDEF LookupFlag rules.
 
----
 ---
 
 ## Regression follow-up — Isolate GPOS ScriptList and FeatureList fixture (2026-12-27)
