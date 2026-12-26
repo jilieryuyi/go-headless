@@ -3689,17 +3689,17 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok {
 					t.Fatalf("computed optional chain = %#v", property.Key)
 				}
-				optional, ok := chain.Expression.(*ast.Optional)
-				if !ok {
-					t.Fatalf("optional-chain segment = %#v", chain.Expression)
-				}
-				member, ok := optional.Expression.(*ast.DotExpression)
+				member, ok := chain.Expression.(*ast.DotExpression)
 				if !ok || string(member.Identifier.Name) != "field" {
-					t.Fatalf("optional-chain member = %#v", optional.Expression)
+					t.Fatalf("optional-chain member = %#v", chain.Expression)
 				}
-				receiver, ok := member.Left.(*ast.Identifier)
+				optional, ok := member.Left.(*ast.Optional)
+				if !ok {
+					t.Fatalf("optional-chain receiver segment = %#v", member.Left)
+				}
+				receiver, ok := optional.Expression.(*ast.Identifier)
 				if !ok || string(receiver.Name) != "source" {
-					t.Fatalf("optional-chain receiver = %#v", member.Left)
+					t.Fatalf("optional-chain receiver = %#v", optional.Expression)
 				}
 				array, ok := property.Value.(*ast.ArrayPattern)
 				if !ok || len(array.Elements) != 1 {
