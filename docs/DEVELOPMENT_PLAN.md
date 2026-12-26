@@ -2204,23 +2204,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare main-frame escaped-reserved-character recursive CSS import coverage with child-frame URL tests.
 - [x] Add a child-frame regression with escaped `#` and `?` in the imported stylesheet path and escaped `;` in its nested relative import.
 - [x] Assert decoded request paths and exact escaped paths at both recursive levels.
-- [ ] Run `TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `67e28c62` adds the child-frame counterpart to the existing main-frame escaped-reserved-character regression in the existing `page_test.go`. The test checks that encoded fragment/query delimiters remain path data in the initial import, that an encoded semicolon remains escaped in a nested relative import, and that the child document commits. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Commit `67e28c62` adds the child-frame counterpart to the existing main-frame escaped-reserved-character regression in the existing `page_test.go`. The test checks that encoded fragment/query delimiters remain path data in the initial import, that an encoded semicolon remains escaped in a nested relative import, and that the child document commits. The user reports the full suite passes with this test included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Acceptance:** Child-frame recursive CSS imports preserve escaped reserved characters as path data at each resolution level, request the expected decoded resources with their exact escaped paths, and commit the child document.
 
 
 ## Stage 3728 — Cover protocol-relative CSS imports in child frames
 
-- [ ] Add a child-frame regression where a CSS import uses a protocol-relative URL.
-- [ ] Add a nested relative import from the protocol-relative stylesheet and verify it remains on that stylesheet's origin.
-- [ ] Assert each stylesheet is requested exactly once and the child document commits.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+- [x] Add a child-frame regression where a CSS import uses a protocol-relative URL.
+- [x] Add a nested relative import from the protocol-relative stylesheet and verify it remains on that stylesheet's origin.
+- [x] Assert each stylesheet is requested exactly once and the child document commits.
+- [ ] Run `TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `461eb5b7` adds the regression to the existing `page_test.go`. The test serves the child document and its root stylesheet from one origin, imports a stylesheet through a protocol-relative URL on a second origin, and resolves a nested relative import there. It checks exact request counts, rejects accidental requests to the child origin for either imported resource, and verifies child-document commit. Production code is unchanged. Local validation is pending. CI results are excluded.
 
 **Rationale:** Main-frame coverage verifies protocol-relative CSS imports and nested URL bases, while recent child-frame stages cover absolute, redirected, query-bearing, dot-segment, and encoded paths. The protocol-relative scheme-inheritance case remains a distinct URL-resolution behavior without an equivalent child-frame regression. Reuse the existing `page_test.go` module test file.
 
