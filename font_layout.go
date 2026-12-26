@@ -889,30 +889,57 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 			return nil, fmt.Errorf("goheadless: %s FeatureTableSubstitution out of bounds", tag)
 		}
 		substitution := offset + int(substitutionOffset)
+
+		// Bound FeatureTableSubstitution by the next sibling nested table,
+		// including ConditionSets from later records.
+		substitutionEnd := len(data)
+		for i := uint64(0); i < recordCount; i++ {
+			recordStart := offset + 8 + int(i*8)
+			for _, raw := range []uint32{binary.BigEndian.Uint32(data[recordStart:]), binary.BigEndian.Uint32(data[recordStart+4:])} {
+				if raw == 0 {
+					continue
+				}
+				sibling := offset + int(raw)
+				if sibling > substitution && sibling < substitutionEnd {
+					substitutionEnd = sibling
+				}
+			}
+		}
+		if substitutionEnd-substitution < 6 {
+			return nil, fmt.Errorf("goheadless: truncated %s FeatureTableSubstitution header", tag)
+		}
 		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
 			return nil, fmt.Errorf("goheadless: unsupported %s FeatureTableSubstitution version", tag)
 		}
 		count := int(binary.BigEndian.Uint16(data[substitution+4:]))
-		if count > (len(data)-substitution-6)/6 {
+		if count > (substitutionEnd-substitution-6)/6 {
 			return nil, fmt.Errorf("goheadless: truncated %s FeatureTableSubstitution records", tag)
 		}
+		featureStarts := make([]int, count)
+		featureIndices := make([]int, count)
 		for i := 0; i < count; i++ {
 			entry := substitution + 6 + i*6
-			featureIndex := int(binary.BigEndian.Uint16(data[entry:]))
+			featureIndices[i] = int(binary.BigEndian.Uint16(data[entry:]))
 			relative := uint64(binary.BigEndian.Uint32(data[entry+2:]))
-			if featureIndex >= featureCount || relative > uint64(len(data)-substitution-4) {
+			if featureIndices[i] >= featureCount || relative > uint64(substitutionEnd-substitution-4) {
 				return nil, fmt.Errorf("goheadless: %s alternate feature record out of bounds", tag)
 			}
-			feature := substitution + int(relative)
-			if feature > len(data)-4 {
+			featureStarts[i] = substitution + int(relative)
+		}
+		orderedFeatureStarts := append([]int(nil), featureStarts...)
+		sort.Ints(orderedFeatureStarts)
+		for i, feature := range featureStarts {
+			featureEnd := substitutionEnd
+			for _, next := range orderedFeatureStarts {
+				if next > feature {
+					featureEnd = next
+					break
+				}
+			}
+			if feature > featureEnd-4 {
 				return nil, fmt.Errorf("goheadless: %s alternate feature table truncated", tag)
 			}
-			lookupCount := int(binary.BigEndian.Uint16(data[feature+2:]))
-			if lookupCount > (len(data)-feature-4)/2 {
-				return nil, fmt.Errorf("goheadless: %s alternate feature lookup indices truncated", tag)
-			}
-			featureEnd := feature + 4 + lookupCount*2
-			alternates[featureIndex] = append([]byte(nil), data[feature:featureEnd]...)
+			alternates[featureIndices[i]] = append([]byte(nil), data[feature:featureEnd]...)
 		}
 		return alternates, nil
 	}

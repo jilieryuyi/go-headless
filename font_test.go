@@ -13662,3 +13662,46 @@ func TestOpenTypePositioningFeatureTableBoundsAndReservedParams(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) {
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag, func(t *testing.T) {
+			data := make([]byte, 40)
+			const variationsOffset = 4
+			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+12:], 16) // substitution at +20
+			substitution := variationsOffset + 16
+			binary.BigEndian.PutUint16(data[substitution:], 1)
+			binary.BigEndian.PutUint16(data[substitution+2:], 0)
+			binary.BigEndian.PutUint16(data[substitution+4:], 1)
+			binary.BigEndian.PutUint16(data[substitution+6:], 0)
+			binary.BigEndian.PutUint32(data[substitution+8:], 12) // alternate at +32
+			alternate := substitution + 12
+			binary.BigEndian.PutUint16(data[alternate:], 6) // optional FeatureParams payload
+			binary.BigEndian.PutUint16(data[alternate+2:], 1)
+			binary.BigEndian.PutUint16(data[alternate+4:], 2)
+			data[alternate+6] = 0xaa
+			data[alternate+7] = 0xbb
+
+			selected, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag)
+			if err != nil {
+				t.Fatalf("select alternate feature with FeatureParams: %v", err)
+			}
+			feature, ok := selected[0]
+			if !ok || len(feature) != 8 {
+				t.Fatalf("selected alternate Feature length = %d, present=%v; want 8", len(feature), ok)
+			}
+			if tag == "GPOS" {
+				indices, err := openTypePositioningFeatureLookupIndices(feature)
+				if err != nil {
+					t.Fatalf("parse selected GPOS alternate Feature: %v", err)
+				}
+				if len(indices) != 1 || indices[0] != 2 {
+					t.Fatalf("selected GPOS lookup indices = %v, want [2]", indices)
+				}
+			}
+		})
+	}
+}

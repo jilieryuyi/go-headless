@@ -3563,6 +3563,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reject FeatureParams offsets that overlap the Feature header or LookupListIndex array.
 - [x] Reject FeatureParams offsets that point outside the bounded Feature payload.
 - [x] Add regression coverage for valid nonzero FeatureParams and invalid overlapping offsets in the existing `font_test.go`.
-- [ ] Run focused Feature table tests and `go test ./... -json -timeout=300s` on this revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `43f78f4`.
+- [x] Close valid optional FeatureParams parsing and boundary regressions based on the user-reported full-suite pass.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this correction.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+
+## GPOS Stage 3779 — Preserve bounded FeatureVariations alternate Feature payloads
+
+- [x] Bound selected FeatureTableSubstitution by the next nested sibling table across all FeatureVariationRecords.
+- [x] Bound each alternate Feature table by the next alternate Feature offset.
+- [x] Preserve the full bounded alternate Feature payload, including optional FeatureParams data, rather than returning only its LookupListIndex array.
+- [x] Add GSUB/GPOS regression coverage for alternate FeatureParams and verify GPOS lookup-index parsing.
+- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change.
