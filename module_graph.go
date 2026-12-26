@@ -34,7 +34,11 @@ func (p *Page) loadStaticModuleDependencies(
 	if candidate == nil || candidate.budget == nil {
 		return errors.New("goheadless: module dependency navigation candidate is not initialized")
 	}
-	visited := map[string]struct{}{stylesheetURLKey(rootURL): {}}
+	if candidate.moduleResources == nil {
+		candidate.moduleResources = make(map[string]struct{})
+	}
+	candidate.moduleResources[stylesheetURLKey(rootURL)] = struct{}{}
+	visited := candidate.moduleResources
 	count := 0
 	limit := p.pipeline.maxResourceBytes
 	if limit <= 0 {
