@@ -20871,6 +20871,74 @@ func TestNavigateRetainsTextTrackResponsesWithoutParsingThem(t *testing.T) {
 }
 
 
+func TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors(t *testing.T) {
+	var mediaHits, trackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body>
+<video src="/missing.mp4"><track src="/missing.vtt"></video>
+</body></html>`)
+		case "/missing.mp4":
+			mediaHits.Add(1)
+			http.Error(w, "media unavailable", http.StatusNotFound)
+		case "/missing.vtt":
+			trackHits.Add(1)
+			http.Error(w, "track unavailable", http.StatusGone)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "failed-passive-media-retention-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should commit despite passive media HTTP failures: %v", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Errorf("media requests = %d, want 1", got)
+	}
+	if got := trackHits.Load(); got != 1 {
+		t.Errorf("text-track requests = %d, want 1", got)
+	}
+
+	retained := map[string]bool{}
+	for _, resource := range page.resources {
+		if resource.FinalURL == nil {
+			continue
+		}
+		switch resource.FinalURL.Path {
+		case "/missing.mp4":
+			retained[resource.FinalURL.Path] = true
+			if resource.Request.Kind != ResourceKindMedia || resource.StatusCode != http.StatusNotFound {
+				t.Errorf("media response = (kind %s, status %d), want (media, 404)", resource.Request.Kind, resource.StatusCode)
+			}
+		case "/missing.vtt":
+			retained[resource.FinalURL.Path] = true
+			if resource.Request.Kind != ResourceKindTextTrack || resource.StatusCode != http.StatusGone {
+				t.Errorf("track response = (kind %s, status %d), want (text-track, 410)", resource.Request.Kind, resource.StatusCode)
+			}
+		}
+	}
+	if !retained["/missing.mp4"] || !retained["/missing.vtt"] {
+		t.Fatalf("failed passive responses were not retained: %#v", retained)
+	}
+
+	errorsByPath := map[string]bool{}
+	for _, err := range page.ResourceErrors() {
+		message := err.Error()
+		if strings.Contains(message, "/missing.mp4") && strings.Contains(message, "404") {
+			errorsByPath["/missing.mp4"] = true
+		}
+		if strings.Contains(message, "/missing.vtt") && strings.Contains(message, "410") {
+			errorsByPath["/missing.vtt"] = true
+		}
+	}
+	if !errorsByPath["/missing.mp4"] || !errorsByPath["/missing.vtt"] {
+		t.Errorf("resource errors = %#v, want media 404 and text-track 410 diagnostics", page.ResourceErrors())
+	}
+}
+
 func TestNavigateMediaResourcesShareNavigationByteBudget(t *testing.T) {
 	markup := `<html><body><video src="/large.mp4"></video></body></html>`
 	var mediaHits atomic.Int32
