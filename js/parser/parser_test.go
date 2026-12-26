@@ -2002,6 +2002,177 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[(key <<= fallback)]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default shift-left-assignment-key key array binding export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("shift-left-assignment-key key array binding declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("shift-left-assignment-key key array binding arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("shift-left-assignment-key key object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed shift-left-assignment-key key property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.AssignExpression)
+				if !ok || key.Operator != token.SHIFT_LEFT {
+					t.Fatalf("computed shift-left-assignment-key expression = %#v", property.Key)
+				}
+				operand, ok := key.Left.(*ast.Identifier)
+				if !ok || string(operand.Name) != "key" {
+					t.Fatalf("computed shift-left-assignment-key left operand = %#v", key.Left)
+				}
+				right, ok := key.Right.(*ast.Identifier)
+				if !ok || string(right.Name) != "fallback" {
+					t.Fatalf("computed shift-left-assignment-key right operand = %#v", key.Right)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("shift-left-assignment-key key array binding pattern = %#v", property.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("shift-left-assignment-key key array default initializer = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("shift-left-assignment-key key array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("shift-left-assignment-key key array fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("shift-left-assignment-key key array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
+			source: `export default ({[(key >>= fallback)]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default shift-right-assignment-key key array binding export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("shift-right-assignment-key key array binding declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("shift-right-assignment-key key array binding arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("shift-right-assignment-key key object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed shift-right-assignment-key key property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.AssignExpression)
+				if !ok || key.Operator != token.SHIFT_RIGHT {
+					t.Fatalf("computed shift-right-assignment-key expression = %#v", property.Key)
+				}
+				operand, ok := key.Left.(*ast.Identifier)
+				if !ok || string(operand.Name) != "key" {
+					t.Fatalf("computed shift-right-assignment-key left operand = %#v", key.Left)
+				}
+				right, ok := key.Right.(*ast.Identifier)
+				if !ok || string(right.Name) != "fallback" {
+					t.Fatalf("computed shift-right-assignment-key right operand = %#v", key.Right)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("shift-right-assignment-key key array binding pattern = %#v", property.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("shift-right-assignment-key key array default initializer = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("shift-right-assignment-key key array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("shift-right-assignment-key key array fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("shift-right-assignment-key key array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
+			source: `export default ({[(key >>>= fallback)]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default unsigned-shift-right-assignment-key key array binding export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("unsigned-shift-right-assignment-key key array binding declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("unsigned-shift-right-assignment-key key array binding arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("unsigned-shift-right-assignment-key key object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed unsigned-shift-right-assignment-key key property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.AssignExpression)
+				if !ok || key.Operator != token.UNSIGNED_SHIFT_RIGHT {
+					t.Fatalf("computed unsigned-shift-right-assignment-key expression = %#v", property.Key)
+				}
+				operand, ok := key.Left.(*ast.Identifier)
+				if !ok || string(operand.Name) != "key" {
+					t.Fatalf("computed unsigned-shift-right-assignment-key left operand = %#v", key.Left)
+				}
+				right, ok := key.Right.(*ast.Identifier)
+				if !ok || string(right.Name) != "fallback" {
+					t.Fatalf("computed unsigned-shift-right-assignment-key right operand = %#v", key.Right)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("unsigned-shift-right-assignment-key key array binding pattern = %#v", property.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("unsigned-shift-right-assignment-key key array default initializer = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("unsigned-shift-right-assignment-key key array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("unsigned-shift-right-assignment-key key array fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("unsigned-shift-right-assignment-key key array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[(key &&= fallback)]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
