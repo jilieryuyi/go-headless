@@ -6760,12 +6760,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a composite fixture using a full 2×2 component matrix and `SCALED_COMPONENT_OFFSET`.
 - [x] Use nonzero off-diagonal coefficients so both input offset axes contribute to the transformed translation.
 - [x] Assert the resulting contour coordinates, covering the transformed offset and transformed child geometry together.
-- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `cac0b69c` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. The fixture uses the matrix coefficients a=1.5, c=0.5, e=-0.25, d=2 and a nonzero XY offset (4,6). The expected output distinguishes the full matrix calculation from implementations that scale each offset axis independently or ignore off-diagonal terms. No production code was changed.
+**Progress:** Commit `cac0b69c` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. The user reported a full-suite pass after this test was added. The fixture uses the matrix coefficients a=1.5, c=0.5, e=-0.25, d=2 and a nonzero XY offset (4,6). The expected output distinguishes the full matrix calculation from implementations that scale each offset axis independently or ignore off-diagonal terms. No production code was changed.
 
 **Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The implementation also supports XY-scale and full 2×2 encodings; the full matrix path needs direct coverage because both offset coordinates can contribute to each output axis.
 
 **Acceptance:** The 2×2 scaled-offset fixture decodes and produces the expected transformed contour points; focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+
+## Stage 4015 — Verify anisotropic XY-scale component offsets
+
+- [x] Add a component fixture using the separate X/Y scale encoding and a nonzero XY offset.
+- [x] Compare scaled and explicitly unscaled offset modes against the same child geometry.
+- [x] Assert both transformed contour points to distinguish X and Y scale handling.
+- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+
+**Progress:** Regression coverage is being added to the existing `TestCompositeGlyphOutline` in `font_test.go`. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
+
+**Rationale:** Stage 4014 covers off-diagonal 2×2 transforms; this stage independently exercises the `WE_HAVE_AN_X_AND_Y_SCALE` branch and its scaled-offset behavior.
+
+**Acceptance:** Both offset modes decode, the X and Y translations follow their respective scale factors only in the scaled mode, and the transformed child geometry matches the expected points. Focused and full local Go test suites pass on the updated checkout. CI results are excluded.
