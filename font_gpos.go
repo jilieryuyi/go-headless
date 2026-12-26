@@ -567,16 +567,29 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 // applyGPOSReferencedLookupAt applies the supported non-contextual
 // positioning subtables of one referenced LookupList entry at a single
 // matched input position. It deliberately does not scan the complete run.
-func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPairLookup, target int, scale float64) error {
+const maxGPOSContextualLookupDepth = 32
+
+type gposContextualExecutionKey struct {
+	lookupListIndex int
+	position        int
+}
+
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
-	for _, lookup := range lookupList {
+	if depth > maxGPOSContextualLookupDepth {
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
+	for _, lookup := range lookups {
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if lookup.lookupFlag != 0 {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
+		}
+		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
+			return applyGPOSContextualLookupAt(clusters, lookups, lookup.lookupListIndex, target, scale, active, depth)
 		}
 		if lookup.single != nil {
 			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
@@ -613,51 +626,60 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPair
 			}
 			return nil
 		}
-		if lookup.contextual != nil || lookup.chainedContextual != nil || lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
-			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported nested or attachment lookup", lookup.lookupListIndex)
+		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
+		}
+	}
+	return nil
+}
+
+func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
+	if depth > maxGPOSContextualLookupDepth {
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
+	key := gposContextualExecutionKey{lookupListIndex: lookupListIndex, position: position}
+	if active[key] {
+		return fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
+	}
+	active[key] = true
+	defer delete(active, key)
+
+	for _, parent := range lookups {
+		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
+			continue
+		}
+		if parent.lookupFlag != 0 {
+			return fmt.Errorf("goheadless: contextual GPOS parent lookup %d uses unsupported LookupFlag 0x%04x", parent.lookupListIndex, parent.lookupFlag)
+		}
+		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
+		for _, rules := range ruleSets {
+			for _, rule := range rules {
+				inputIndices, matched := matchOpenTypeContextRule(clusters, position, rule)
+				if !matched {
+					continue
+				}
+				for _, record := range rule.Records {
+					sequence := int(record.SequenceIndex)
+					if sequence < 0 || sequence >= len(inputIndices) {
+						return fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
+					}
+					target := inputIndices[sequence]
+					if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), target, scale, active, depth+1); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
 		}
 	}
 	return nil
 }
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64) error {
-	matchedLookupPositions := make(map[[2]int]bool)
-	for _, parent := range lookups {
-		if !parent.featureSelected || parent.lookupListIndex != lookupListIndex {
-			continue
-		}
-		if parent.lookupFlag != 0 && (len(parent.contextual) != 0 || len(parent.chainedContextual) != 0) {
-			return fmt.Errorf("goheadless: contextual GPOS parent lookup %d uses unsupported LookupFlag 0x%04x", parent.lookupListIndex, parent.lookupFlag)
-		}
-		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
-		for _, rules := range ruleSets {
-			for position := range clusters {
-				key := [2]int{parent.lookupListIndex, position}
-				if matchedLookupPositions[key] {
-					continue
-				}
-				for _, rule := range rules {
-					inputIndices, matched := matchOpenTypeContextRule(clusters, position, rule)
-					if !matched {
-						continue
-					}
-					// Lookup subtables are alternatives: once one subtable
-					// matches at this position, later subtables of the same
-					// LookupList entry must not also apply.
-					matchedLookupPositions[key] = true
-					for _, record := range rule.Records {
-						sequence := int(record.SequenceIndex)
-						if sequence < 0 || sequence >= len(inputIndices) {
-							return fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
-						}
-					target := inputIndices[sequence]
-						if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), target, scale); err != nil {
-							return err
-						}
-					}
-					break
-				}
-			}
+	active := make(map[gposContextualExecutionKey]bool)
+	for position := range clusters {
+		if err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0); err != nil {
+			return err
 		}
 	}
 	return nil
