@@ -1499,3 +1499,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `6d3d02c5` and `086cdb43` extend `TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders` to exercise HTTPS → HTTP → HTTP, rather than stopping after a single downgrade hop. This checks that the per-fetch CookieJar suppression remains active after the first insecure redirect and that explicit credentials remain stripped throughout the chain. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
+
+
+## Stage 3673 — Preserve normal CookieJar behavior on secure redirect chains
+
+- [x] Add a focused HTTPS-to-HTTPS redirect regression with a CookieJar.
+- [x] Verify a cookie received from the first HTTPS response is stored and sent on the next same-origin HTTPS hop.
+- [x] Verify Fetch does not replace the caller's shared CookieJar.
+- [ ] Run the focused CookieJar redirect tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `cad02b9d` adds `TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects`. Stage 3671 introduced a per-fetch CookieJar wrapper to prevent cookie reapplication after TLS downgrade; this regression ensures the wrapper remains transparent for ordinary secure redirects and still delegates response cookie storage to the caller's jar. The latest user-reported full-suite pass predates this Stage 3673 test and does not validate it. CI is excluded.
