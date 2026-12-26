@@ -5388,3 +5388,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** 5bf6f916390135c13db85e1e34d2a7a8aaa5b651 (correct assertion); 7e4d69ff3282ffddd431cb165a6f1de81e950d87 (revert unnecessary production experiment).
 
 **Next:** After validation, continue with a genuinely distinct parent-before-child-removal scenario only if it adds coverage beyond the existing global entry-coordinate contract; avoid duplicating equivalent coordinate cases.
+
+## GSUB Stage 3887 — Roll back contextual substitutions on nested lookup errors (2026-12-27)
+
+- [x] Confirm the active-path cycle guard and maximum nesting-depth guard can fail after earlier records in the same contextual rule have already mutated glyphs.
+- [x] Make each contextual rule transactional: preserve its entry cluster slice and restore it whenever a nested execution error is returned.
+- [x] Add cycle and maximum-depth rollback regressions to the existing `font_test.go` module test file.
+- [ ] User to run the focused rollback regression, sibling lookup reuse and consumed-SequenceIndex regressions, then `go test ./... -json -timeout=300s`.
+- [ ] Run the Go test suite locally when a Go workspace is available; this remote GitHub editing session does not expose a local repository checkout or Go toolchain.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. A nested cycle/depth error no longer leaves earlier single substitutions or ligature removals from the same contextual rule partially applied. The rollback boundary is one invocation of `applyOpenTypeContextSubstitutionRuleGraph`; errors propagate through parent invocations, so each affected parent restores its own entry state. Non-error non-matches retain their existing behavior.
+
+**Next:** Validate malformed nested LookupList references at parse time and verify they fail before shaping mutates any clusters; keep parser-level validation separate from runtime cycle/depth protection.
