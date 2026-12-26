@@ -7832,3 +7832,17 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Added OpenType cmap format 10 support. Unlike formats 12 and 13, format 10 stores a contiguous Unicode interval followed by one uint16 glyph ID per scalar. The parser validates exact array sizing, scalar boundaries, and every glyph ID before returning a mapping. Selection priority is format 12, format 13, format 10, then format 4. Implementation commit: `c7ca3655`; regression commit: `852f34d3`. The user-reported full-suite pass validates Stage 4079, not this new format-10 support. CI is excluded.
 
 **Acceptance:** Valid supplementary-plane format-10 mappings resolve correctly; unmapped scalars return glyph zero; malformed ranges, truncated arrays, and invalid glyph IDs are rejected; the full local test suite passes.
+
+
+## Stage 3636 — Cover the negative F2Dot14 d coefficient
+
+- [x] Add a two-by-two composite transform with a negative diagonal d coefficient and positive remaining coefficients.
+- [x] Assert the transformed Y coordinate independently, including the negative contribution from the source Y value.
+- [x] Keep the regression beside the existing composite transform matrix cases in `font_test.go`.
+- [ ] Run the focused composite transform test and the full local test suite.
+
+**Status:** TEST COMMITTED — LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `c3dc42f5` adds a case with a=1/2, c=1/4, b=1/4 and d=-1. The second source point (20,20) must transform to (25,-10) before the component translation is added; the expected final point is (25,-10) after the fixture's translation is included in the constructed expected coordinates. This complements Stage 3635, which already covers negative a, b and c coefficients. No production code changed. CI is excluded.
+
+**Acceptance:** Every coefficient in the F2Dot14 2×2 matrix is independently exercised with a negative value, and the focused plus full local suites pass.
