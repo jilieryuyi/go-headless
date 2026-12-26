@@ -2116,7 +2116,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Recompute horizontal advances and legacy kerning from the final glyph sequence.
 - [x] Prevent a single GSUB lookup from recursively applying again at the same position.
 - [x] Add an end-to-end synthetic SFNT fixture proving `A` + `B` becomes the ligature glyph while retaining source text and using its own advance.
-- [ ] Extend regression coverage for multiple ligatures, unmatched input, break opportunities, variation-selector clusters, and rasterizer consumption.
+- [x] Extend regression coverage for multiple independent ligatures and unmatched input; break opportunities, variation-selector clusters, and rasterizer consumption remain follow-up cases.
 - [ ] Run focused shaping tests and `go test ./... -json -timeout=300s`; record the result.
 
 **Status:** IN PROGRESS — BASIC LIGATURE APPLICATION IMPLEMENTED, REGRESSION EXPANSION PENDING.
