@@ -24494,8 +24494,10 @@ func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 	var mu sync.Mutex
 	requestCounts := make(map[string]int)
 	bodies := map[string][]byte{
-		"/document": []byte(`<html><body><script type="module" src="/main.js"></script></body></html>`),
-		"/main.js": []byte(`import "./dep.js"; import { value } from "./other.js"; export * from "./dep.js";`),
+		"/document": []byte(`<html><body><script type="module" src="/main.js"></script><script type="module" src="/second.js"></script></body></html>`),
+		"/main.js": []byte(`import "./dep.js"; import { value } from "./other.js"; import "./shared.js"; export * from "./dep.js";`),
+		"/second.js": []byte(`import "./shared.js"; export const second = true;`),
+		"/shared.js": []byte(`export const shared = true;`),
 		"/dep.js": []byte(`import "./main.js"; export const dep = true;`),
 		"/other.js": []byte(`import "./leaf.js"; export { value } from "./leaf.js";`),
 		"/leaf.js": []byte(`export const value = 1;`),
@@ -24528,7 +24530,7 @@ func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 
 	mu.Lock()
 	defer mu.Unlock()
-	for _, path := range []string{"/main.js", "/dep.js", "/other.js", "/leaf.js"} {
+	for _, path := range []string{"/main.js", "/second.js", "/dep.js", "/other.js", "/leaf.js", "/shared.js"} {
 		if got := requestCounts[path]; got != 1 {
 			t.Errorf("request count for %s = %d, want exactly one; all counts: %#v", path, got, requestCounts)
 		}
