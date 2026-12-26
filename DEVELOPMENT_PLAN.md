@@ -25515,12 +25515,12 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 ## Stage 3663 — Audit TrueType simple-glyph coordinate delta decoding
 
 - [ ] Review the simple-glyph flag decoder against all X/Y short-vector and same/positive flag combinations, including signed negative short deltas and signed 16-bit long deltas.
-- [ ] Add focused regression cases for both axes and accumulated coordinate boundaries in the existing `TestSimpleGlyphOutline` module coverage in `font_test.go`; do not create a new test file.
+- [x] Add `TestSimpleGlyphOutlineSignedCoordinateDeltas` in the existing `font_test.go`, covering negative X/Y short deltas, mixed-sign short deltas, and the signed 16-bit long-delta extremes; do not create a new test file.
 - [ ] Confirm malformed/truncated delta streams remain rejected and valid signed deltas preserve exact point coordinates.
 - [ ] Run focused simple-glyph tests and the complete `go test ./... -json -timeout=300s` suite.
 
 **Status:** IN PROGRESS — SOURCE AUDIT STARTED.
 
-**Progress:** Stages 3661 and 3662 are now closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. The next font task shifts from composite components to the simple-glyph coordinate decoder in `font_outline.go`, concentrating on signed short-vector and long-vector delta semantics. Keep all tests with the existing font tests and ignore CI.
+**Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`; it covers negative short deltas on both axes, both mixed-sign directions, and -32768/+32767 long deltas. Focused and full-suite validation are pending. Keep tests in the existing font test file and ignore CI.
 
 **Acceptance:** Positive/negative short deltas and signed 16-bit long deltas decode correctly on both axes; accumulated coordinates stay within the established safety bound; malformed streams fail without panic; focused and full local tests pass.
