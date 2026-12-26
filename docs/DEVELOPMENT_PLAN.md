@@ -2589,10 +2589,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Apply referenced PairPos adjustments to the target cluster and its following glyph cluster.
 - [x] Preserve unknown LookupList lookup kinds as unsupported metadata and return an explicit error if a contextual record references one.
 - [x] Reject nonzero LookupFlags explicitly until IgnoreBaseGlyphs/IgnoreLigatures/IgnoreMarks/MarkFilteringSet semantics are implemented.
-- [x] Add grouped regressions for SequenceIndex=1 targeting, contextual PairPos, nonmatching context, unsupported lookup kinds, and LookupFlag rejection.
+- [x] Add grouped regressions for multiple ordered PosLookupRecords, SequenceIndex targeting, contextual PairPos, nonmatching context, first-matching-subtable precedence, unsupported lookup kinds, and LookupFlag rejection.
 - [ ] Add recursion/cycle protection and nested contextual lookup execution.
-- [ ] Run focused and full Go tests after this implementation; validation pending.
+- [ ] Run focused contextual GPOS tests and the full Go suite after this implementation; validation pending.
 
 **Status:** FIRST-LEVEL CONTEXTUAL SINGLEPOS/PAIRPOS EXECUTION IMPLEMENTED; RECURSIVE LOOKUP EXECUTION AND LOOKUPFLAG FILTERING NOT IMPLEMENTED.
 
 **Implementation note:** Referenced lookups are applied only at the matched input cluster. PairPos affects that cluster and the immediately following shaped cluster, consistent with the current non-contextual PairPos path. Nested contextual and attachment lookup kinds are rejected explicitly; nonzero flags are rejected rather than ignored. This is an intentionally bounded first execution stage, not full OpenType contextual positioning coverage.
+
+
+### Stage 3724 progress — Preserve contextual subtable precedence
+
+- [x] Treat subtables within one contextual LookupList entry as alternatives and stop after the first matching subtable at each input position.
+- [x] Add a regression proving a later matching contextual subtable does not apply a second referenced adjustment after an earlier subtable has matched.
+- [x] Add a multi-record regression proving PosLookupRecords execute in stored order and can target different SequenceIndex positions.
+- [ ] Validate the contextual execution changes with focused and full Go tests; pending user run.
+
+**Status:** FIRST-MATCHING-SUBTABLE PRECEDENCE AND MULTI-RECORD ORDER COVERED; CURRENT IMPLEMENTATION VALIDATION PENDING.
+
+**Progress:** A lookup may contain multiple subtables, but they are alternatives rather than independent positioning operations. Context execution now tracks matched LookupListIndex/input-cluster pairs so a later subtable from the same lookup cannot also apply at that position. The regression suite additionally verifies ordered records targeting two different input clusters.
