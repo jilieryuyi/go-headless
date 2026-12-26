@@ -959,6 +959,12 @@ func TestCompositeGlyphOutline(t *testing.T) {
   })
  }
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ var boundsGlyfOffset uint32
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
+  entry:=data[12+16*i:]
+  if string(entry[:4])=="glyf"{boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
+ }
+
  // USE_MY_METRICS and OVERLAP_COMPOUND are valid composite metadata
  // flags. Outline extraction does not consume them as argument or transform
  // encodings, so they must preserve the component's geometry.
@@ -981,11 +987,6 @@ func TestCompositeGlyphOutline(t *testing.T) {
   })
  }
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
- var boundsGlyfOffset uint32
- for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
-  entry:=data[12+16*i:]
-  if string(entry[:4])=="glyf"{boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
- }
 
  // Component offset scaling is controlled independently from the glyph
  // transform. The default and explicit unscaled flags preserve (10,5),
