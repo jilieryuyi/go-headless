@@ -4988,3 +4988,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Exported variable declarations register every bound identifier as an exported name. The recursive binding-target visitor handles object shorthand, renamed properties, array rest, and nested patterns; these tests protect those paths against future traversal regressions. No production change or additional test file was needed.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3900 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
+
+
+## Stage 3901 — Distinguish re-export names from local module bindings
+
+- [x] Add a regression proving a re-exported public name may match an imported local binding.
+- [x] Add a regression proving the re-export specifier's source-side name does not create a second local binding.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `7957b8303ec5b2d808c3c96bf18ec9c20e8236ca`.
+
+**Rationale:** A re-export declaration with a `from` clause introduces an exported name in the module's export namespace, not a local lexical binding for the imported/source-side identifier. The new positive cases guard against conflating exported aliases with local import bindings and against falsely reporting a duplicate binding. No production change or additional test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3900, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
