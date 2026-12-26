@@ -7078,13 +7078,15 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 ## Stage 4034 — Add fuzz coverage for SFNT parsing and glyph outline extraction
 
 - [x] Add a fuzz target to the existing `font_test.go` module test file; do not create a separate test file.
-- [x] Seed the target with a minimally valid SFNT containing head, hhea, maxp, loca, and glyf tables, plus truncated/empty inputs.
+- [x] Seed the target with a minimally valid SFNT containing head, hhea, maxp, loca, glyf, and cmap tables, plus truncated/empty inputs.
+- [x] Include valid Format-4 and Format-12 Unicode cmap seeds.
 - [x] Exercise simple and composite outline entry points, valid and out-of-range glyph IDs, font metrics, cmap lookup, and kerning after successful container parsing.
-- [x] Run `go test ./... -json -timeout=300s`; user reports all tests pass (2026-12-26).
-- [ ] Run a bounded fuzz session against the latest valid two-glyph/Format-12 seed; resolve any discovered panic or regression.
+- [x] Run `go test ./... -json -timeout=300s` after the Format-12 seed and accessor expansion; user reports all tests pass (2026-12-26).
+- [ ] Re-run the full suite after adding the Format-4 seed and run a bounded fuzz session.
+- [ ] Run a bounded fuzz session against the latest valid two-glyph/Format-4 and Format-12 seeds; resolve any discovered panic or regression.
 
-**Status:** IN_PROGRESS — FULL TEST SUITE PASSES; BOUNDED FUZZ SESSION PENDING
+**Status:** IN_PROGRESS — FORMAT-4 SEED ADDED; LATEST VALIDATION PENDING
 
-**Progress:** Commit `f5ce8be4` adds `FuzzFontContainerGlyphOutline` to the existing `font_test.go` module test file; commit `c82e9c60` simplifies expected-error handling. Commit `f72610fa` replaces the empty-glyf seed with a valid two-glyph fixture containing a simple glyph and a composite glyph. Commit `4de4b442` adds a valid Format-12 cmap mapping and exercises `Metrics`, `GlyphIndex`, `Kerning`, simple outlines, composite outlines, and an out-of-range glyph. Inputs are capped at 1 MiB. The user reports that `go test ./... -json -timeout=300s` passes on the latest `main` head, validating compilation and execution of the fuzz seed corpus in the regular test suite. A time-bounded fuzzing session remains pending; CI is excluded.
+**Progress:** Commit `f5ce8be4` adds `FuzzFontContainerGlyphOutline` to the existing `font_test.go` module test file; commit `c82e9c60` simplifies expected-error handling. Commit `f72610fa` adds a valid two-glyph fixture containing a simple glyph and a composite glyph. Commit `4de4b442` adds a valid Format-12 cmap mapping and exercises `Metrics`, `GlyphIndex`, `Kerning`, simple outlines, composite outlines, and an out-of-range glyph. Commit `992922c6` adds a valid Format-4 cmap seed alongside Format 12; `d022639f` corrects the builder signature and seed registration. Inputs are capped at 1 MiB. The user reported that the full test suite passes after the Format-12 seed and accessor expansion. The Format-4 seed was added afterward and still requires a fresh full-suite run. A time-bounded fuzzing session remains pending; CI is excluded.
 
 **Acceptance:** Seed corpus runs under the normal test suite; a bounded fuzz run completes without panic; malformed SFNT/glyf inputs return errors or valid outlines without process crashes; full local Go tests pass. CI results are excluded.
