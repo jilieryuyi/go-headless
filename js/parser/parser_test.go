@@ -1546,6 +1546,36 @@ func TestParseDefaultExportDeclarationAST(t *testing.T) {
 			},
 		},
 		{
+			source: `export default function* generatorName() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default export = %#v", statement) }
+				declaration, ok := node.Declaration.(*ast.FunctionDeclaration)
+				if !ok { t.Fatalf("default generator declaration = %T", node.Declaration) }
+				if !declaration.Function.Generator || declaration.Function.Async { t.Fatalf("generator flags = async:%v generator:%v", declaration.Function.Async, declaration.Function.Generator) }
+			},
+		},
+		{
+			source: `export default async function* asyncGeneratorName() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default export = %#v", statement) }
+				declaration, ok := node.Declaration.(*ast.FunctionDeclaration)
+				if !ok { t.Fatalf("default async generator declaration = %T", node.Declaration) }
+				if !declaration.Function.Generator || !declaration.Function.Async { t.Fatalf("async generator flags = async:%v generator:%v", declaration.Function.Async, declaration.Function.Generator) }
+			},
+		},
+		{
+			source: `export default class Derived extends Base {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default export = %#v", statement) }
+				declaration, ok := node.Declaration.(*ast.ClassDeclaration)
+				if !ok { t.Fatalf("default derived class declaration = %T", node.Declaration) }
+				if declaration.Class.SuperClass == nil { t.Fatal("default derived class has no superclass") }
+			},
+		},
+		{
 			source: `export default 42;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1586,6 +1616,9 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default class {} export const publicName = 1;`,
 		`export default async function internalAsyncName() {} export const publicName = 1;`,
 		`export default async function() {} export const publicName = 1;`,
+		`export default function* generatorName() {} export const publicName = 1;`,
+		`export default async function* asyncGeneratorName() {} export const publicName = 1;`,
+		`export default class Derived extends Base {} export const publicName = 1;`,
 	} {
 		if _, _, err := testParse(source); err != nil {
 			t.Errorf("parse %q: %v", source, err)
