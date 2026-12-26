@@ -4158,6 +4158,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Track CursivePos matches by left/right shaped-cluster occurrence, allowing repeated glyph-ID pairs at different positions to be evaluated independently.
 - [x] Record a match only after the subtable has a complete applicable attachment (including required anchors); a later subtable may still match when an earlier one does not.
 - [x] Add focused regressions proving later MarkToBase, MarkToLigature, MarkToMark, and CursivePos subtables cannot overwrite the first successful attachment for the same occurrence.
+- [x] Add focused regressions proving a later subtable can still match when an earlier attachment subtable lacks a required anchor.
 - [ ] Run the new attachment first-match regression and existing attachment positioning tests locally.
 - [ ] Run go test ./... -json -timeout=300s locally and fix any failures.
 
@@ -4166,4 +4167,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** PairPos and SinglePos already used occurrence-keyed match tracking, but attachment lookups were still applied subtable-by-subtable without shared state. That allowed a later subtable in the same Lookup to reposition a mark or cursive pair already handled by an earlier subtable. The implementation now shares a target-cluster map for MarkToBase, MarkToLigature, and MarkToMark, and a pair-occurrence map for CursivePos. Different LookupList entries retain independent maps and continue to accumulate in order. The key uses shaped cluster positions rather than glyph IDs, so repeated glyphs and repeated cursive pairs remain independent.
 
 **Validation boundary:** The user reported the complete `go test ./... -json -timeout=300s` suite passing after the Stage 3815 fixture corrections. Stage 3816's new code and tests have not yet been run locally. CI remains excluded.
+
+## GPOS Stage 3817 — Attachment-subtable fallback when anchors are missing
+
+- [x] Add MarkToBase coverage proving a subtable with a missing base anchor does not consume the mark occurrence and a later subtable can attach it.
+- [x] Add equivalent missing-anchor fallback coverage for MarkToLigature and MarkToMark.
+- [x] Add CursivePos coverage proving a missing exit/entry anchor does not consume the glyph-pair occurrence and a later subtable can position it.
+- [ ] Run the focused Stage 3816 and Stage 3817 attachment regressions locally.
+- [ ] Run the complete `go test ./... -json -timeout=300s` suite locally and fix any failures.
+
+**Status:** IN PROGRESS — four fallback regressions committed; local validation pending.
+
+**Rationale:** First-match handling has two complementary requirements: a later subtable must not overwrite a successful earlier match, but an earlier subtable that lacks a required anchor must not block a later valid match. The new tests explicitly cover both sides for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. These tests exercise repeated-subtable behavior using the same occurrence-scoped state used by the shaping path.
+
+**Validation boundary:** The user reported the full suite passing after Stage 3815. The Stage 3816/3817 changes have not yet been run locally. CI remains excluded.
 
