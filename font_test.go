@@ -3294,6 +3294,13 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(makeEmptyTableSeed(27)) // Points into the directory.
 	f.Add(makeEmptyTableSeed(29)) // One byte beyond the input.
 
+	// A zero-length table is valid when its offset is exactly at EOF. Use a
+	// non-standard tag to exercise directory-wide ownership checks for tables
+	// that are not interpreted by the font accessors.
+	emptyTableAtEOF := makeEmptyTableSeed(28)
+	copy(emptyTableAtEOF[12:16], "ZZZZ")
+	f.Add(emptyTableAtEOF)
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
