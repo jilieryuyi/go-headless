@@ -1,10 +1,23 @@
+## Current increment — Execute GPOS LookupFlag filtering for ordinary positioning (2026-12-27)
+
+- [x] Implement GDEF glyph-class filtering for IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet.
+- [x] Apply LookupFlag filtering to ordinary SinglePos targets and PairPos input matching, including skipping ignored glyphs between pair participants.
+- [x] Remove the previous blanket rejection of nonzero LookupFlags from referenced single/pair positioning lookups.
+- [x] Add focused helper and pair-skip tests in the existing `font_test.go`; no new test file.
+- [ ] Extend LookupFlag-aware filtering to contextual/chained-context rule matching and mark/cursive attachment positioning.
+- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual parent matching and attachment lookup traversal remain explicitly scoped follow-ups; this increment covers ordinary SinglePos/PairPos execution.
+
+---
+
 ## Regression follow-up — Isolate GPOS ScriptList and FeatureList fixture (2026-12-27)
 
 - [x] Move ScriptList, Script, LangSys, and FeatureList into explicitly disjoint regions; FeatureList now starts at byte 64.
 - [x] Add direct assertions for LangSys feature count, each selected feature index, and FeatureList count before invoking the selector.
-- [ ] User-local focused test and `go test ./... -json -timeout=300s`.
+- [x] User-local `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The prior byte-30 adjustment did not clear the reported failure. This revision makes fixture offsets independently inspectable and leaves production bounds validation unchanged.
+**Status:** COMPLETED. The regression fixture now uses disjoint ScriptList, Script, LangSys, and FeatureList regions with pre-parse assertions. The prior byte-30 adjustment did not clear the reported failure. This revision makes fixture offsets independently inspectable and leaves production bounds validation unchanged.
 
 ---
 

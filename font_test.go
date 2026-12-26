@@ -11463,3 +11463,43 @@ func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
 		t.Fatalf("rejected defined RightToLeft LookupFlag bit: %v", err)
 	}
 }
+
+func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{1, 2, 3, 3, 3, 4},
+		markAttachClasses: []uint16{0, 0, 1, 2, 1, 0},
+		markGlyphSets:     [][]uint16{{2, 4}},
+	}
+	tests := []struct {
+		name string
+		lookup gposPairLookup
+		glyph uint16
+		want bool
+	}{
+		{name: "ignore base", lookup: gposPairLookup{lookupFlag: 0x0002, glyphDefinition: gdef}, glyph: 0, want: true},
+		{name: "ignore ligature", lookup: gposPairLookup{lookupFlag: 0x0004, glyphDefinition: gdef}, glyph: 1, want: true},
+		{name: "ignore marks", lookup: gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}, glyph: 2, want: true},
+		{name: "mark attachment match", lookup: gposPairLookup{lookupFlag: 0x0100, glyphDefinition: gdef}, glyph: 2, want: false},
+		{name: "mark attachment mismatch", lookup: gposPairLookup{lookupFlag: 0x0200, glyphDefinition: gdef}, glyph: 2, want: true},
+		{name: "mark filtering set match", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 4, want: false},
+		{name: "mark filtering set mismatch", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 3, want: true},
+		{name: "mark filters do not suppress base", lookup: gposPairLookup{lookupFlag: 0x0118, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 0, want: false},
+		{name: "component remains eligible", lookup: gposPairLookup{lookupFlag: 0x000e, glyphDefinition: gdef}, glyph: 5, want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := gposLookupIgnoresGlyph(test.lookup, test.glyph); got != test.want {
+				t.Fatalf("gposLookupIgnoresGlyph(%d) = %v, want %v", test.glyph, got, test.want)
+			}
+		})
+	}
+}
+
+func TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 1}}
+	lookup := gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
+	clusters := []ShapedCluster{{GlyphID: 0, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}}
+	if got := nextGPOSLookupGlyph(clusters, 1, lookup); got != 2 {
+		t.Fatalf("next eligible glyph index = %d, want 2", got)
+	}
+}

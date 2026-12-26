@@ -189,6 +189,47 @@ func gdefMarkGlyphSetContains(gdef *gposGlyphDefinition, setIndex int, glyph uin
 	return index < len(set) && set[index] == glyph
 }
 
+
+// gposLookupIgnoresGlyph applies the GDEF-dependent filtering portion of a
+// lookup's LookupFlag. Non-mark glyphs are affected only by IgnoreBaseGlyphs
+// and IgnoreLigatures; mark-specific filters never suppress bases/ligatures.
+func gposLookupIgnoresGlyph(lookup gposPairLookup, glyph uint16) bool {
+	gdef := lookup.glyphDefinition
+	if gdef == nil || int(glyph) >= len(gdef.glyphClasses) {
+		return false
+	}
+	class := gdef.glyphClasses[glyph]
+	switch class {
+	case 1: // Base glyph.
+		return lookup.lookupFlag&0x0002 != 0
+	case 2: // Ligature glyph.
+		return lookup.lookupFlag&0x0004 != 0
+	case 3: // Mark glyph.
+		if lookup.lookupFlag&0x0008 != 0 {
+			return true
+		}
+		attachmentType := lookup.lookupFlag >> 8
+		if attachmentType != 0 && (int(glyph) >= len(gdef.markAttachClasses) || gdef.markAttachClasses[glyph] != attachmentType) {
+			return true
+		}
+		if lookup.lookupFlag&0x0010 != 0 && !gdefMarkGlyphSetContains(gdef, int(lookup.markFilteringSet), glyph) {
+			return true
+		}
+	}
+	return false
+}
+
+// nextGPOSLookupGlyph finds the next glyph participating in a lookup, skipping
+// clusters excluded by its LookupFlag while preserving their source positions.
+func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLookup) int {
+	for i := start; i < len(clusters); i++ {
+		if clusters[i].HasGlyph && !gposLookupIgnoresGlyph(lookup, clusters[i].GlyphID) {
+			return i
+		}
+	}
+	return -1
+}
+
 // validateGPOSLookupFlag checks the reserved LookupFlag bits and resolves the
 // MarkFilteringSet reference against the GDEF table associated with the font.
 func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
@@ -796,9 +837,6 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
-		if lookup.lookupFlag != 0 {
-			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
-		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
 			matched, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth)
 			if err != nil {
@@ -810,6 +848,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			continue
 		}
 		if lookup.single != nil {
+			if gposLookupIgnoresGlyph(lookup, clusters[target].GlyphID) {
+				continue
+			}
 			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
 				cluster := &clusters[target]
 				cluster.XOffset += float64(value.XPlacement) * scale
@@ -823,14 +864,18 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			}
 		}
 		if lookup.format1 != nil || lookup.classMatrix != nil {
-			if target+1 >= len(clusters) || !clusters[target+1].HasGlyph {
+			if gposLookupIgnoresGlyph(lookup, clusters[target].GlyphID) {
 				continue
 			}
-			value, ok := lookup.adjustment(clusters[target].GlyphID, clusters[target+1].GlyphID)
+			rightIndex := nextGPOSLookupGlyph(clusters, target+1, lookup)
+			if rightIndex < 0 {
+				continue
+			}
+			value, ok := lookup.adjustment(clusters[target].GlyphID, clusters[rightIndex].GlyphID)
 			if !ok {
 				continue
 			}
-			left, right := &clusters[target], &clusters[target+1]
+			left, right := &clusters[target], &clusters[rightIndex]
 			left.XOffset += float64(value.XPlacement) * scale
 			left.YOffset += float64(value.YPlacement) * scale
 			left.Advance += float64(value.XAdvance) * scale
@@ -868,9 +913,6 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
-		}
-		if parent.lookupFlag != 0 {
-			return false, fmt.Errorf("goheadless: contextual GPOS parent lookup %d uses unsupported LookupFlag 0x%04x", parent.lookupListIndex, parent.lookupFlag)
 		}
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {
@@ -957,7 +999,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
 				cluster := &shaped.Clusters[i]
-				if !cluster.HasGlyph {
+				if !cluster.HasGlyph || gposLookupIgnoresGlyph(pairs, cluster.GlyphID) {
 					continue
 				}
 				value, ok := pairs.single[cluster.GlyphID]
@@ -973,11 +1015,17 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				}
 			}
 		}
-		for i := 0; i+1 < len(shaped.Clusters); i++ {
-			left, right := &shaped.Clusters[i], &shaped.Clusters[i+1]
-			if !left.HasGlyph || !right.HasGlyph {
-				continue
+		for i := 0; i < len(shaped.Clusters); i++ {
+			leftIndex := nextGPOSLookupGlyph(shaped.Clusters, i, pairs)
+			if leftIndex < 0 {
+				break
 			}
+			i = leftIndex
+			rightIndex := nextGPOSLookupGlyph(shaped.Clusters, leftIndex+1, pairs)
+			if rightIndex < 0 {
+				break
+			}
+			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			value, ok := pairs.adjustment(left.GlyphID, right.GlyphID)
 			if !ok {
 				continue
