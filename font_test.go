@@ -9629,13 +9629,13 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	binary.BigEndian.PutUint16(data[46:], 10)
 	binary.BigEndian.PutUint16(data[48:], 20)
 
-	anchor2 := []byte{0, 2, 0, 5, 0, 6, 0, 9}
-	parsedAnchor, err := parseOpenTypeAnchor(anchor2, 0)
+	anchor2 := []byte{0, 0, 2, 0, 5, 0, 6, 0, 9}
+	parsedAnchor, err := parseOpenTypeAnchor(anchor2, 1)
 	if err != nil || parsedAnchor.X != 5 || parsedAnchor.Y != 6 {
 		t.Fatalf("parse Anchor format 2: anchor=%+v err=%v", parsedAnchor, err)
 	}
-	anchor3 := []byte{0, 3, 0, 7, 0, 8, 0, 0, 0, 0}
-	parsedAnchor, err = parseOpenTypeAnchor(anchor3, 0)
+	anchor3 := []byte{0, 0, 3, 0, 7, 0, 8, 0, 0, 0, 0}
+	parsedAnchor, err = parseOpenTypeAnchor(anchor3, 1)
 	if err != nil || parsedAnchor.X != 7 || parsedAnchor.Y != 8 {
 		t.Fatalf("parse Anchor format 3: anchor=%+v err=%v", parsedAnchor, err)
 	}
