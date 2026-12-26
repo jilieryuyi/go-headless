@@ -9390,6 +9390,42 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 	}
 }
 
+
+func TestOpenTypeGSUBNestedLookupSiblingReuseExecutesInOrder(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}
+	rootRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 0, LookupListIndex: 1},
+		},
+	}
+	childRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0, 1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		2: {{0: 1, 1: 2}},
+	}
+	nestedContexts := map[uint16][]*openTypeContextSubstitutionRule{1: {childRule}}
+	var path openTypeGSUBNestedLookupPath
+	leaveRoot, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rootRule, substitutions, nil, nestedContexts,
+		0, 0, nil, nil, nil, &path, 0,
+	)
+	leaveRoot()
+	if applyErr != nil {
+		t.Fatalf("reuse nested lookup from sibling records: %v", applyErr)
+	}
+	if !matched || len(removed) != 0 || len(clusters) != 1 || clusters[0].GlyphID != 2 {
+		t.Fatalf("sibling nested lookup result = matched %v, removed %v, clusters %#v; want glyph 2 with no removals", matched, removed, clusters)
+	}
+}
+
 func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
 	var path openTypeGSUBNestedLookupPath
 	leaveRoot, err := path.enter(2, 0)
