@@ -5036,6 +5036,51 @@ func TestFontCmap10MapsTrimmedUnicodeGlyphArray(t *testing.T) {
 	if _, lookupErr := truncatedFont.GlyphIndex(0x1f600); lookupErr == nil {
 		t.Fatal("accepted a format-10 subtable with a truncated glyph array")
 	}
+
+	invalidCases := []struct {
+		name   string
+		mutate func([]byte)
+	}{
+		{
+			name: "reserved field",
+			mutate: func(b []byte) { binary.BigEndian.PutUint16(b[cmapOffset+12+2:], 1) },
+		},
+		{
+			name: "language field",
+			mutate: func(b []byte) { binary.BigEndian.PutUint32(b[cmapOffset+12+8:], 1) },
+		},
+		{
+			name: "surrogate range",
+			mutate: func(b []byte) {
+				binary.BigEndian.PutUint32(b[cmapOffset+12+12:], 0xd7ff)
+				binary.BigEndian.PutUint32(b[cmapOffset+12+16:], 2)
+			},
+		},
+		{
+			name: "range beyond Unicode",
+			mutate: func(b []byte) {
+				binary.BigEndian.PutUint32(b[cmapOffset+12+12:], 0x10ffff)
+				binary.BigEndian.PutUint32(b[cmapOffset+12+16:], 2)
+			},
+		},
+		{
+			name: "invalid unmapped-slot glyph",
+			mutate: func(b []byte) { binary.BigEndian.PutUint16(b[cmapOffset+12+22:], 4) },
+		},
+	}
+	for _, tc := range invalidCases {
+		t.Run(tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), data...)
+			tc.mutate(malformed)
+			malformedFont, parseErr := ParseFontContainer(malformed)
+			if parseErr != nil {
+				t.Fatalf("parse malformed format-10 fixture container: %v", parseErr)
+			}
+			if _, lookupErr := malformedFont.GlyphIndex(0x1f600); lookupErr == nil {
+				t.Fatal("accepted malformed format-10 subtable")
+			}
+		})
+	}
 }
 
 func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
