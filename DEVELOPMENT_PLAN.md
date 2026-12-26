@@ -25313,3 +25313,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `7042c226` expands the malformed flag matrix with the three remaining reserved bits and all three pairwise combinations of transform-format flags. The user subsequently reported that the full local test suite passes after these additions. The fixture holds enough bytes for a complete 2×2 transform, so the tests isolate flag validation. CI is excluded.
 
 **Acceptance:** All reserved component flag bits and mutually exclusive transform-format combinations are rejected, while valid transform variants remain covered by the existing positive tests.
+
+
+## Stage 3632 — Reject the complete composite transform-flag conflict
+
+- [x] Extend the existing malformed-component flag table with the triple combination of uniform, independent-axis, and 2×2 transform flags.
+- [x] Reuse the expanded fixture that can hold a complete 2×2 transform record, keeping the failure attributable to the mutually exclusive flag combination.
+- [x] Keep the regression in the existing font-module test file; no new test file or production change.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after this addition.
+
+**Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `da46872b` adds the final three-way transform-format conflict (`WE_HAVE_A_SCALE | WE_HAVE_AN_X_AND_Y_SCALE | WE_HAVE_A_TWO_BY_TWO`) to the existing malformed flag matrix. The previous stage covered all three pairwise conflicts; this closes the remaining non-empty combination of the three mutually exclusive bits. This is test-only and does not alter runtime behavior. The user's latest full-suite pass predates this addition and is not claimed as validation of this commit. CI is excluded.
+
+**Acceptance:** Every combination of two or more transform-format flags is rejected, while each individual transform format remains covered by valid transform tests.
