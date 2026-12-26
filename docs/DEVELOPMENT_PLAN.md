@@ -4766,8 +4766,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Add a catch-body regression with a non-declaration statement before the conflicting `var`.
 - [ ] Add a finally-body regression with a non-declaration statement before the conflicting `var`.
 - [ ] Keep all cases in `TestParseModuleDuplicateBindingsAndExports`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout (user-reported).
 
 - [x] Add a try-body regression with a non-declaration statement before the conflicting `var`.
 - [x] Add a catch-body regression with a non-declaration statement before the conflicting `var`.
@@ -4776,12 +4776,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
-
-**Rationale:** Existing try/catch/finally regressions place the conflicting declaration as the first statement in each block. These cases ensure traversal still discovers it after an ordinary expression statement.
-
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 **Commit:** `aa635a4139d8a61955a92cfe4021b0cc96fd879b`.
 
-**Validation:** Stage 3890 cases have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `c306f999d2dc8bcbdd2c85e100d7ab5b07725f91`, before these additions. CI is excluded.
+**Validation:** The user reports the full suite passes on `main` HEAD `e99a656547ba7ff25027049f134a7df94edbf000`, including all three Stage 3890 try/catch/finally statement-list regressions. CI results are excluded.
 
 **Rationale:** Existing try/catch/finally regressions place the conflicting declaration as the first statement in each block. These cases ensure traversal still discovers it after an ordinary expression statement.
+
+
+
+## Stage 3891 — Verify nested statement wrappers preserve complete traversal
+
+- [ ] Add an import/var collision regression with a declaration after an expression in a labelled block.
+- [ ] Add an import/var collision regression with a declaration after an expression in an if consequent block.
+- [ ] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — NESTED WRAPPER STATEMENT-LIST COVERAGE.
+
+**Rationale:** The visitor follows labelled and conditional statement edges before descending into blocks. These cases ensure the wrapper traversal does not lose later declarations in the nested statement list.
