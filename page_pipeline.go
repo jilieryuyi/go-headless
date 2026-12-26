@@ -600,6 +600,47 @@ func (j *downgradeAwareCookieJar) SetCookies(u *url.URL, cookies []*http.Cookie)
 	}
 }
 
+type redirectDowngradeState struct {
+	mu sync.RWMutex
+	downgraded bool
+}
+
+func (s *redirectDowngradeState) mark() {
+	s.mu.Lock()
+	s.downgraded = true
+	s.mu.Unlock()
+}
+
+func (s *redirectDowngradeState) active() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.downgraded
+}
+
+// downgradeAwareRoundTripper is the final enforcement boundary. CheckRedirect
+// is intended to remove credentials, but the transport must also enforce the
+// policy after net/http has finished constructing each redirected request.
+type downgradeAwareRoundTripper struct {
+	base http.RoundTripper
+	state *redirectDowngradeState
+}
+
+func (t *downgradeAwareRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	outgoing := req
+	if req != nil && req.URL != nil && strings.EqualFold(req.URL.Scheme, "http") && t.state != nil && t.state.active() {
+		outgoing = req.Clone(req.Context())
+		outgoing.Header = req.Header.Clone()
+		for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
+			outgoing.Header.Del(header)
+		}
+	}
+	base := t.base
+	if base == nil {
+		base = http.DefaultTransport
+	}
+	return base.RoundTrip(outgoing)
+}
+
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
@@ -635,11 +676,11 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		client.Jar = redirectJar
 	}
 	previousCheckRedirect := client.CheckRedirect
-	// net/http may rebuild redirect headers from the initial request on each
-	// hop, not only from the immediately preceding request. Once a chain has
-	// crossed from HTTPS to HTTP, keep credentials suppressed for every
-	// subsequent redirect in that chain.
-	downgraded := false
+	// Enforce the downgrade policy at the transport boundary as well as in
+	// CheckRedirect, so headers copied or reintroduced while net/http builds
+	// a later redirect cannot reach the wire.
+	downgradeState := &redirectDowngradeState{}
+	client.Transport = &downgradeAwareRoundTripper{base: client.Transport, state: downgradeState}
 	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
 		var policyErr error
 		if previousCheckRedirect != nil {
@@ -650,9 +691,9 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if len(via) > 0 && via[len(via)-1].URL != nil &&
 			strings.EqualFold(via[len(via)-1].URL.Scheme, "https") &&
 			strings.EqualFold(next.URL.Scheme, "http") {
-			downgraded = true
+			downgradeState.mark()
 		}
-		if downgraded {
+		if downgradeState.active() {
 			for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
 				next.Header.Del(header)
 			}
