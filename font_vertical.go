@@ -35,8 +35,14 @@ func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 	metrics.Descent = int16(binary.BigEndian.Uint16(vhea[6:8]))
 	metrics.LineGap = int16(binary.BigEndian.Uint16(vhea[8:10]))
 	metrics.GlyphCount = binary.BigEndian.Uint16(maxp[4:6])
-	if metrics.GlyphCount == 0 {
-		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical glyph count")
+	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
+	if metrics.GlyphCount == 0 || longMetrics == 0 || longMetrics > int(metrics.GlyphCount) {
+		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metric count")
+	}
+	vmtx, ok := f.Table("vmtx")
+	wantLength := 4*longMetrics + 2*(int(metrics.GlyphCount)-longMetrics)
+	if !ok || len(vmtx) != wantLength {
+		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metrics")
 	}
 	return metrics, nil
 }
