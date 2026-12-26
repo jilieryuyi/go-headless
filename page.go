@@ -2861,6 +2861,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	var stylesheetRequests []ResourceRequest
 	hasImageRequests := false
 	hasPassiveMediaRequests := false
+	hasModuleScriptRequests := false
 	for _, request := range candidate.resources.Resources {
 		switch request.Kind {
 		case ResourceKindStylesheet:
@@ -2869,9 +2870,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			hasImageRequests = true
 		case ResourceKindMedia, ResourceKindTextTrack:
 			hasPassiveMediaRequests = true
+		case ResourceKindModuleScript:
+			hasModuleScriptRequests = true
 		}
 	}
-	if len(stylesheetRequests) > 0 || hasImageRequests || hasPassiveMediaRequests {
+	if len(stylesheetRequests) > 0 || hasImageRequests || hasPassiveMediaRequests || hasModuleScriptRequests {
 		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
 	}
 	processor := p.pipeline.stylesheetProcessor
@@ -3101,22 +3104,26 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 
 
-	// Audio/video and text-track resources are fetched as opaque host resources.
-	// This stage deliberately does not decode media, parse WebVTT, or create
-	// playback state. It shares the navigation byte budget and cancellation
-	// context, retains responses in discovery order, and reports failures through
-	// the same non-fatal resource error channel used for images.
+	// Audio/video, text-track, and top-level module-script resources are fetched
+	// as opaque host resources. Module dependencies and execution are not yet
+	// implemented. This stage deliberately does not decode media, parse WebVTT,
+	// create playback state, or evaluate module source. All requests share the
+	// navigation byte budget and cancellation context, retain responses in
+	// discovery order, and report failures through the non-fatal resource channel.
 	var passiveRequests []ResourceRequest
 	var passiveURLs []*url.URL
 	for _, discovered := range candidate.resources.Resources {
-		if discovered.Kind != ResourceKindMedia && discovered.Kind != ResourceKindTextTrack {
+		if discovered.Kind != ResourceKindMedia && discovered.Kind != ResourceKindTextTrack && discovered.Kind != ResourceKindModuleScript {
 			continue
 		}
 		accept := "*/*"
-		if discovered.Kind == ResourceKindMedia {
+		switch discovered.Kind {
+		case ResourceKindMedia:
 			accept = "audio/*,video/*,*/*;q=0.1"
-		} else {
+		case ResourceKindTextTrack:
 			accept = "text/vtt,*/*;q=0.1"
+		case ResourceKindModuleScript:
+			accept = "text/javascript,application/javascript,*/*;q=0.1"
 		}
 		passiveURLs = append(passiveURLs, cloneURL(discovered.URL))
 		passiveRequests = append(passiveRequests, ResourceRequest{
