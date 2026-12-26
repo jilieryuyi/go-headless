@@ -6121,9 +6121,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [ ] Re-run focused kerning tests and the full local Go suite after correcting the malformed second-subtable fixture.
 
-**Status:** IN PROGRESS — USER-REPORTED TEST FAILURE IDENTIFIED AS INCORRECT SECOND-SUBTABLE SEARCH METADATA; FIXTURE CORRECTED, VALIDATION PENDING.
+**Status:** IN PROGRESS — REPEATED USER-REPORTED FAILURE; REBUILT BOTH FORMAT 0 SUBTABLES FROM SELF-CONTAINED BUFFERS TO REMOVE OFFSET-BASED FIXTURE AMBIGUITY; VALIDATION PENDING.
 
-**Validation note:** The user reported a failure in `TestFontLegacyKerningMultipleSubtables`. Inspection identified that the test wrote `entrySelector` over `searchRange` and omitted `rangeShift` in its second subtable. The fixture is corrected in this revision; a passing rerun is still required. CI results are excluded.
+**Validation note:** The user reported a failure in `TestFontLegacyKerningMultipleSubtables`. The first fixture correction did not resolve the user's reported failure. The test now builds each 20-byte format 0 subtable independently, writes all fields relative to that subtable, and appends both complete records after the four-byte kern header. This removes manually calculated absolute offsets as a source of fixture corruption. A passing rerun is still required. CI results are excluded.
 
 **Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
 
