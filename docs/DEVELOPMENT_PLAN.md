@@ -1664,3 +1664,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation update — 2026-12-26:** The user reports the full `go test ./... -json -timeout=300s` suite passes after commit `df71e1a5`, which corrects the expected final response body newline. Stage 3683 is accepted on that user-reported result. This editing environment did not independently execute Go tests; CI results remain excluded.
+
+
+## Stage 3684 — Bound passive media redirect loops
+
+- [x] Add a redirect-cycle regression to the existing `page_pipeline_test.go` module test file.
+- [x] Assert the default net/http redirect limit stops the cycle after ten redirect responses.
+- [x] Assert the redirect failure is reported as one non-fatal resource error and does not abort document navigation.
+- [x] Assert no intermediate redirect response is committed as a media resource.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+
+**Status:** IN_PROGRESS — REDIRECT-LOOP REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** Commit `9c020952` adds `TestNavigateStopsPassiveMediaRedirectLoopAsResourceError`. Commit `918e1aaa` corrects the expected redirect count to net/http's default ten-redirect limit rather than assuming immediate cycle detection. The user's latest full-suite pass validates Stage 3683 but predates this redirect-loop regression. This editing environment did not execute Go tests; CI results are excluded.
