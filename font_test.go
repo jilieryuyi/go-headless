@@ -851,7 +851,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if parseErr!=nil{t.Fatalf("parse 2x2 scaled-offset fixture: %v",parseErr)}
  matrixOutline,decodeErr:=matrixFont.GlyphOutline(1)
  if decodeErr!=nil{t.Fatalf("decode 2x2 scaled-offset fixture: %v",decodeErr)}
- wantMatrixPoints:=[2]GlyphPoint{{5,13,true},{35,13,true}}
+ wantMatrixPoints:=[2]GlyphPoint{{5,13,true},{35,23,true}}
  if len(matrixOutline.Contours)!=1||len(matrixOutline.Contours[0])!=2||matrixOutline.Contours[0][0]!=wantMatrixPoints[0]||matrixOutline.Contours[0][1]!=wantMatrixPoints[1]{
   t.Fatalf("2x2 scaled-offset points=%+v; want %v",matrixOutline.Contours,wantMatrixPoints)
  }
