@@ -4430,13 +4430,12 @@ func TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset(t *testing.
 				simple = append(simple, 0)
 			}
 
-			composite := make([]byte, 14)
+			composite := make([]byte, 18)
 			binary.BigEndian.PutUint16(composite, 0xffff)
 			binary.BigEndian.PutUint16(composite[10:], 0x0003) // words, XY arguments
 			binary.BigEndian.PutUint16(composite[12:], 0)      // component glyph zero
-			binary.BigEndian.PutUint16(composite[14-2:], uint16(tc.offset))
-			// The second XY argument (Y offset) is zero.
-			binary.BigEndian.PutUint16(composite[12+4:], 0)
+			binary.BigEndian.PutUint16(composite[14:], uint16(tc.offset))
+			binary.BigEndian.PutUint16(composite[16:], 0) // Y offset
 
 			glyf := append(append([]byte(nil), simple...), composite...)
 			loca := make([]byte, 12)
