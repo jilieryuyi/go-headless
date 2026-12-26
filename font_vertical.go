@@ -27,9 +27,9 @@ func (f *FontContainer) fontGlyphCount() (uint16, error) {
 // VerticalMetrics reads the vertical font-wide metrics from vhea, maxp and vmtx.
 func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 	var metrics FontVerticalMetrics
-	head, ok := f.Table("head")
-	if !ok || len(head) < 20 {
-		return metrics, errors.New("goheadless: invalid head table")
+	fontMetrics, err := f.Metrics()
+	if err != nil {
+		return metrics, err
 	}
 	vhea, ok := f.Table("vhea")
 	if !ok || len(vhea) != 36 {
@@ -40,10 +40,7 @@ func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 			return metrics, errors.New("goheadless: invalid vertical header reserved fields")
 		}
 	}
-	glyphCount, err := f.fontGlyphCount()
-	if err != nil {
-		return metrics, err
-	}
+	glyphCount := fontMetrics.GlyphCount
 	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
 	if longMetrics == 0 || longMetrics > int(glyphCount) {
 		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metric count")
