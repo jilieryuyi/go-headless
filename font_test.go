@@ -123,6 +123,14 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  if _, err := makeFont([][3]uint32{{0x100, 0x110, 1}, {0x120, 0x130, 20}}).GlyphIndex('A'); err != nil {
   t.Fatalf("rejected ordered non-overlapping groups: %v", err)
  }
+
+ reservedFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
+ cmapTable := reservedFont.tables["cmap"]
+ reservedOffset := int(cmapTable.Offset) + 12
+ binary.BigEndian.PutUint16(reservedFont.data[reservedOffset+2:], 1)
+ if _, err := reservedFont.GlyphIndex('A'); err == nil {
+  t.Fatal("accepted nonzero cmap format 12 reserved field")
+ }
 }
 
 func TestFontCmap4(t *testing.T) {
