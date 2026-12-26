@@ -4375,6 +4375,26 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with exported lexical declaration",
+			source: `import { value } from "./first.js"; export const value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with exported function declaration",
+			source: `import { value } from "./first.js"; export function value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with exported class declaration",
+			source: `import { value } from "./first.js"; export class value {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with exported destructured var declaration",
+			source: `import { value } from "./first.js"; export var { nested: value } = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
