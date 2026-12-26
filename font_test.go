@@ -9750,3 +9750,73 @@ func TestSelectedGPOSMarkToBasePositioning(t *testing.T) {
 	}
 }
 
+func TestOpenTypeMarkToLigaturePositioning(t *testing.T) {
+	data := make([]byte, 62)
+	binary.BigEndian.PutUint16(data[0:], 1) // MarkToLigature format 1.
+	binary.BigEndian.PutUint16(data[2:], 12)
+	binary.BigEndian.PutUint16(data[4:], 20)
+	binary.BigEndian.PutUint16(data[6:], 1)
+	binary.BigEndian.PutUint16(data[8:], 28)
+	binary.BigEndian.PutUint16(data[10:], 40)
+	// MarkCoverage: glyph 3.
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 3)
+	// LigatureCoverage: glyph 7.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 7)
+	// MarkArray with one class-0 record and anchor at +6.
+	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	binary.BigEndian.PutUint16(data[32:], 6)
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 3)
+	binary.BigEndian.PutUint16(data[38:], 4)
+	// LigatureArray points to one LigatureAttach at +4.
+	binary.BigEndian.PutUint16(data[40:], 1)
+	binary.BigEndian.PutUint16(data[42:], 4)
+	// Two components, one class each; anchors at +6 and +12.
+	binary.BigEndian.PutUint16(data[44:], 2)
+	binary.BigEndian.PutUint16(data[46:], 6)
+	binary.BigEndian.PutUint16(data[48:], 12)
+	binary.BigEndian.PutUint16(data[50:], 1)
+	binary.BigEndian.PutUint16(data[52:], 10)
+	binary.BigEndian.PutUint16(data[54:], 20)
+	binary.BigEndian.PutUint16(data[56:], 1)
+	binary.BigEndian.PutUint16(data[58:], 30)
+	binary.BigEndian.PutUint16(data[60:], 40)
+
+	lookup, err := parseOpenTypeMarkToLigaturePositioning(data, 10)
+	if err != nil { t.Fatalf("parse MarkToLigature: %v", err) }
+	attach, ok := lookup.ligatures[7]
+	if !ok || len(attach.Components) != 2 || attach.Components[0][0].X != 10 || attach.Components[1][0].X != 30 {
+		t.Fatalf("unexpected component anchors: %+v", attach)
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text:"fi", GlyphID:7, HasGlyph:true, Advance:12, LigatureComponents:[]string{"f","i"}},
+		{Text:"acute", GlyphID:3, HasGlyph:true, Advance:4},
+	}}
+	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil { t.Fatalf("apply MarkToLigature: %v", err) }
+	if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 || shaped.Clusters[1].Advance != 4 {
+		t.Fatalf("unexpected final-component mark placement: %+v", shaped.Clusters[1])
+	}
+	// Missing component metadata must not guess an attachment component.
+	shaped.Clusters[0].LigatureComponents = nil
+	shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset = 0, 0
+	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil { t.Fatalf("apply without component metadata: %v", err) }
+	if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+		t.Fatalf("attached mark without component metadata: %+v", shaped.Clusters[1])
+	}
+	badCount := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badCount[44:], 0)
+	if _, err := parseOpenTypeMarkToLigaturePositioning(badCount, 10); err == nil {
+		t.Fatal("accepted zero LigatureAttach component count")
+	}
+	badOffset := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badOffset[46:], 0xffff)
+	if _, err := parseOpenTypeMarkToLigaturePositioning(badOffset, 10); err == nil {
+		t.Fatal("accepted out-of-bounds LigatureAttach anchor")
+	}
+}
+
