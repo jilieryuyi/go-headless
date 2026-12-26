@@ -5677,3 +5677,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** For GSUB Lookup type 7 only, the generic validator now performs a bounded diagnostic preflight of readable ExtensionSubst headers within the GSUB LookupList data. It reports a mixed wrapped type before a later local subtable-offset error. The original strict per-Lookup offset check remains unchanged and still rejects malformed offsets when wrapped types agree.
 - **Commit:** 44cec89e837ce57e213b9f27942d10c6a412416d.
 - **Acceptance:** Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete before local test confirmation.
+
+
+## Nested GSUB ExtensionSubst preflight correction — 2026-12-27
+
+- **Status:** IN_PROGRESS; committed, awaiting local test confirmation.
+- **Root cause refinement:** The failing ExtensionSubst Lookup is referenced as a nested contextual lookup. Its offsets are validated by the local `parseSubtables` closure before the ExtensionSubst-specific two-pass decoder. The earlier top-level Layout preflight therefore did not cover this path.
+- **Change:** `parseSubtables` now receives the absolute Lookup start. For nested GSUB Lookup type 7, it inspects readable ExtensionSubst headers against the full GSUB table bounds before enforcing the nested Lookup slice boundary. Mixed wrapped types are reported first; same-type malformed offsets still fail the original strict boundary check. Top-level preflight remains in place for top-level GSUB ExtensionSubst lookups.
+- **Commit:** 4ee40d9488c909b97ec092458c678e52cdbea1eb.
+- **Acceptance:** Re-run TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete until local tests pass.
