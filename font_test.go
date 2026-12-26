@@ -129,6 +129,44 @@ func TestFontMetricsValidatesUnitsPerEmBoundaries(t *testing.T) {
  }
 }
 
+
+func TestFontMetricsRejectsTruncatedRequiredTables(t *testing.T) {
+ makeFont:=func(headLength,hheaLength,maxpLength int)*FontContainer {
+  head:=make([]byte,headLength)
+  if headLength>=20 {binary.BigEndian.PutUint16(head[18:],1000)}
+  hhea:=make([]byte,hheaLength)
+  maxp:=make([]byte,maxpLength)
+  if maxpLength>=6 {binary.BigEndian.PutUint16(maxp[4:],1)}
+  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp}}
+  data:=make([]byte,12+16*len(tables))
+  copy(data,"OTTO")
+  binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,table:=range tables {
+   entry:=data[12+16*i:]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(len(data)))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+   data=append(data,table.data...)
+  }
+  font,err:=ParseFontContainer(data)
+  if err!=nil {t.Fatalf("build font: %v",err)}
+  return font
+ }
+ cases:=[]struct{name string;head,hhea,maxp int;valid bool}{
+  {"minimum valid lengths",20,10,6,true},
+  {"head one byte short",19,10,6,false},
+  {"hhea one byte short",20,9,6,false},
+  {"maxp one byte short",20,10,5,false},
+ }
+ for _,tc:=range cases {
+  t.Run(tc.name,func(t *testing.T) {
+   _,err:=makeFont(tc.head,tc.hhea,tc.maxp).Metrics()
+   if tc.valid&&err!=nil {t.Fatalf("rejected minimum valid tables: %v",err)}
+   if !tc.valid&&err==nil {t.Fatal("accepted truncated required table")}
+  })
+ }
+}
+
 func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  makeFont := func(groups [][3]uint32) *FontContainer {
   head := make([]byte, 20)
