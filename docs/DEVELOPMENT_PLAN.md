@@ -5983,3 +5983,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The format 4 parser already checks startCode <= endCode, but the regression suite did not isolate this invariant. A dedicated malformed-segment case protects the guard against accidental removal or reordering that could otherwise lead to invalid range iteration.
 
 **Acceptance:** A segment with startCode greater than endCode is rejected; existing valid segments and independent overlap/order checks remain covered. CI is excluded.
+
+
+## Stage 3965 — Reject surrogate code points in cmap format 12 groups
+
+- [x] Reject format 12 groups that include UTF-16 surrogate code points, including groups wholly inside or crossing the surrogate block.
+- [x] Add focused malformed-group regressions to the existing `font_test.go`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the implementation and regression changes (2026-12-26).
+
+**Status:** COMPLETED — FORMAT 12 SCALAR-RANGE VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Rationale:** Format 12 maps Unicode scalar values, but the group validator previously accepted ranges containing U+D800–U+DFFF. Those values are UTF-16 surrogate code points, not Unicode scalar values. Rejecting any group that intersects this interval prevents malformed mappings from being accepted even when a lookup happens to request a different character in the same group.
+
+**Acceptance:** Format 12 groups remain ordered, non-overlapping, within U+10FFFF, and must not intersect the surrogate interval. Valid BMP and supplementary-plane groups remain supported. The full-suite result is user-reported, not a command executed in this environment. CI is excluded.
