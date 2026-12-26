@@ -2896,7 +2896,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Replace descendant-searching `errors.As` in the recursive sanitizer with node-local `*url.Error` handling.
 - [x] Recursively sanitize ordinary single-cause `%w` wrappers instead of selecting only the first nested URL error.
 - [x] Extend the joined-error regression so the complete join is wrapped in an ordinary formatted error; assert all branches, sanitized URL markers, and `errors.Is` causes remain available.
-- [x] Run the focused wrapped-join regression and complete local test suite after correcting the contradictory username assertion.
+- [ ] Run the focused wrapped-join regression and complete local test suite after correcting the contradictory username assertion.
 
 **Status:** IMPLEMENTATION COMPLETE — REGRESSION ASSERTION CORRECTED; REVALIDATION PENDING
 
