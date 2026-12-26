@@ -234,6 +234,41 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	if err != nil {
 		return 0, err
 	}
+	// UVS payloads are separate offset-addressed tables. Bound each payload
+	// by the next payload offset so a malformed count cannot consume a
+	// neighboring table as if it were part of the current one.
+	recordsEnd := uint64(10) + 11*records
+	dataOffsets := make([]uint64, 0, 2*records)
+	for i := uint64(0); i < records; i++ {
+		record := sub[10+i*11 : 10+(i+1)*11]
+		for _, offset := range []uint64{
+			uint64(binary.BigEndian.Uint32(record[3:7])),
+			uint64(binary.BigEndian.Uint32(record[7:11])),
+		} {
+			if offset == 0 {
+				continue
+			}
+			if offset < recordsEnd || offset+4 > length {
+				return 0, errors.New("goheadless: invalid cmap 14 UVS data offset")
+			}
+			for _, previous := range dataOffsets {
+				if previous == offset {
+					return 0, errors.New("goheadless: overlapping cmap 14 UVS data")
+				}
+			}
+			dataOffsets = append(dataOffsets, offset)
+		}
+	}
+	uvsData := func(offset uint64) []byte {
+		limit := length
+		for _, candidate := range dataOffsets {
+			if candidate > offset && candidate < limit {
+				limit = candidate
+			}
+		}
+		return sub[int(offset):int(limit)]
+	}
+
 	var previousSelector uint32
 	var result uint16
 	foundSelector, foundMapping := false, false
@@ -252,10 +287,7 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 			foundSelector = true
 		}
 		if defaultOffset != 0 {
-			if defaultOffset < 10+11*records || defaultOffset+4 > length {
-				return 0, errors.New("goheadless: invalid cmap 14 default UVS offset")
-			}
-			p := sub[int(defaultOffset):]
+			p := uvsData(defaultOffset)
 			n := uint64(binary.BigEndian.Uint32(p))
 			if n > (uint64(len(p))-4)/4 {
 				return 0, errors.New("goheadless: invalid cmap 14 default UVS ranges")
@@ -276,10 +308,7 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 			}
 		}
 		if nonDefaultOffset != 0 {
-			if nonDefaultOffset < 10+11*records || nonDefaultOffset+4 > length {
-				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS offset")
-			}
-			p := sub[int(nonDefaultOffset):]
+			p := uvsData(nonDefaultOffset)
 			n := uint64(binary.BigEndian.Uint32(p))
 			if n > (uint64(len(p))-4)/5 {
 				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mappings")
