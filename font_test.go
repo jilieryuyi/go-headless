@@ -7944,7 +7944,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	if err:=ValidateShapedText("A\ufe0fB\ufe0f",shaped);err!=nil {
 		t.Fatalf("variation clusters do not preserve source text: %v",err)
 	}
-	for _, sequence := range []string{"A\\ufe0f", "B\\ufe0f"} {
+	for _, sequence := range []string{"A\ufe0f", "B\ufe0f"} {
 		selected,selectErr:=SelectSFNTFont(sequence,[]*FontContainer{font})
 		if selectErr!=nil || selected!=font {
 			t.Errorf("SelectSFNTFont(%q) = %p, err=%v; want variation-capable font",sequence,selected,selectErr)
