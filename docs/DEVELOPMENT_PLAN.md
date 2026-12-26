@@ -1178,10 +1178,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a two-glyph mutual-reference cycle fixture.
 - [x] Assert both cycles are rejected through the public `GlyphOutline` entry point.
 - [x] Keep coverage in the existing `font_test.go` module test file.
-- [ ] Run the focused cycle test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `634ac4db` adds two cycle cases using a shared compact SFNT fixture. The cases distinguish immediate self-reference from an indirect two-glyph cycle; both must fail without recursing until the depth limit. This is test-only; production behavior is unchanged. The user subsequently reported that `go test ./... -json -timeout=300s` passed with all tests after commit `634ac4db`, validating Stage 3645. CI is excluded.
+
+**Acceptance:** Self-cycles and indirect composite-glyph cycles are rejected by `GlyphOutline`; focused and full local Go test runs pass.
+
+**Validation:** User reported a full local test-suite pass after commit `634ac4db`; Stage 3645 is closed as user-validated.
+
+
+## Stage 3646 — Preserve repeated use of acyclic shared composite subcomponents
+
+- [x] Build an acyclic composite graph in which two sibling components reference the same leaf glyph through separate intermediate composites.
+- [x] Verify both expansions are retained as separate contours with unchanged point coordinates.
+- [x] Keep the fixture and assertions in `font_test.go`.
+- [ ] Run the focused shared-subcomponent test and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `634ac4db` adds two cycle cases using a shared compact SFNT fixture. The cases distinguish immediate self-reference from an indirect two-glyph cycle; both must fail without recursing until the depth limit. This is test-only; production behavior is unchanged. The preceding user-reported full-suite pass validates Stage 3644, not this newly added Stage 3645 test. CI is excluded.
+**Progress:** Commit `ef4839dd` adds a four-glyph fixture: a simple leaf, two composites that each reference the leaf, and a root composite that references both intermediates. This complements Stage 3645 by ensuring cycle detection is path-local and does not incorrectly treat a previously completed sibling expansion as a cycle. Test-only; production behavior is unchanged. The user's preceding full-suite pass validates Stage 3645, not this newly added Stage 3646 test. CI is excluded.
 
-**Acceptance:** Self-cycles and indirect composite-glyph cycles are rejected by `GlyphOutline`; focused and full local Go test runs pass.
+**Acceptance:** A repeated acyclic subcomponent expands successfully for both siblings and preserves both contours; focused and full local Go test runs pass.
