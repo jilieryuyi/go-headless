@@ -4566,6 +4566,7 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		{name: "uniform and independent scale flags", flags: 0x004b},
 		{name: "uniform and 2x2 scale flags", flags: 0x008b},
 		{name: "independent and 2x2 scale flags", flags: 0x00c3},
+		{name: "uniform independent and 2x2 scale flags", flags: 0x00cb},
 		{name: "reversed composite bounds", flags: 0x0003, reverseBounds: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
