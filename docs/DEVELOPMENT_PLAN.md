@@ -1969,3 +1969,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `SFNTShaper` consumes a base+variation-selector pair as one cluster, but `SelectSFNTFont` previously tested every rune independently. Fonts generally do not provide standalone cmap glyphs for variation selectors, so a font capable of shaping a valid variation sequence could be incorrectly rejected. Selection now mirrors the shaper: it resolves the pair through cmap format 14, accepts a mapped variation glyph, and otherwise tests the base glyph while consuming the selector. Grouped tests cover both a mapped A+FE0F sequence and an unsupported B+FE0F sequence that falls back to the base glyph.
 
 **Acceptance:** Font selection and shaping agree on variation-sequence coverage; selectors do not require standalone glyph mappings; unsupported sequences retain base-glyph fallback; focused and full local tests pass.
+
+
+## Stage 3700 — Cover supplementary Unicode variation selectors end to end
+
+- [x] Extend the existing synthetic cmap format-14 fixture with U+E0100 alongside FE0F.
+- [x] Exercise a shared non-default UVS payload offset across two selector records.
+- [x] Verify supplementary-selector shaping produces one source-preserving cluster with the alternate glyph advance.
+- [x] Verify whole-run font selection accepts the supplementary variation sequence.
+- [ ] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's result.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Progress:** Production helpers already recognize the supplementary variation-selector range U+E0100–U+E01EF, but the prior end-to-end regression covered only BMP FE0F. The grouped fixture now gives FE0F and U+E0100 the same non-default mapping payload, also exercising the format-14 rule that same-kind payload offsets may be shared. Both shaping and whole-run font selection are asserted for the supplementary sequence.
+
+**Acceptance:** BMP and supplementary variation selectors resolve consistently through shaping and font selection; shared same-kind UVS payload offsets remain valid; source text and one-cluster behavior are preserved; focused and full local tests pass.

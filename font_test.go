@@ -7881,7 +7881,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 
 	// Format 12 maps A and B to glyph 1. Format 14 maps A+FE0F
 	// to glyph 2; B+FE0F is unsupported and falls back to B's base glyph.
-	cmap:=make([]byte,20+40+30)
+	cmap:=make([]byte,20+40+41)
 	binary.BigEndian.PutUint16(cmap[2:],2)
 	binary.BigEndian.PutUint16(cmap[4:],0)
 	binary.BigEndian.PutUint16(cmap[6:],4)
@@ -7901,17 +7901,23 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	binary.BigEndian.PutUint32(format12[36:],1)
 	format14:=cmap[60:]
 	binary.BigEndian.PutUint16(format14,14)
-	binary.BigEndian.PutUint32(format14[2:],30)
-	binary.BigEndian.PutUint32(format14[6:],1)
+	binary.BigEndian.PutUint32(format14[2:],41)
+	binary.BigEndian.PutUint32(format14[6:],2)
 	format14[10]=0x00
 	format14[11]=0xfe
 	format14[12]=0x0f
-	binary.BigEndian.PutUint32(format14[17:],21)
-	binary.BigEndian.PutUint32(format14[21:],1)
-	format14[25]=0
-	format14[26]=0
-	format14[27]='A'
-	binary.BigEndian.PutUint16(format14[28:],2)
+	binary.BigEndian.PutUint32(format14[17:],32)
+	// The supplementary selector U+E0100 shares the same non-default
+	// mapping payload as FE0F, exercising shared format-14 offsets.
+	format14[21]=0x0e
+	format14[22]=0x01
+	format14[23]=0x00
+	binary.BigEndian.PutUint32(format14[28:],32)
+	binary.BigEndian.PutUint32(format14[32:],1)
+	format14[36]=0
+	format14[37]=0
+	format14[38]='A'
+	binary.BigEndian.PutUint16(format14[39:],2)
 
 	tables:=[]struct{tag string;data []byte}{
 		{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},
@@ -7949,5 +7955,12 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 		if selectErr!=nil || selected!=font {
 			t.Errorf("SelectSFNTFont(%q) = %p, err=%v; want variation-capable font",sequence,selected,selectErr)
 		}
+	}
+	supplementary,err:=(SFNTShaper{Font:font}).ShapeText("A\\U000E0100",TextStyle{FontSize:"20px"})
+	if err!=nil || len(supplementary.Clusters)!=1 || supplementary.Clusters[0].Text!="A\\U000E0100" || supplementary.Clusters[0].Advance!=14 {
+		t.Errorf("supplementary variation sequence shape=%+v, err=%v; want one 14px alternate cluster",supplementary,err)
+	}
+	if selected,selectErr:=SelectSFNTFont("A\\U000E0100",[]*FontContainer{font}); selectErr!=nil || selected!=font {
+		t.Errorf("SelectSFNTFont(supplementary UVS) = %p, err=%v; want variation-capable font",selected,selectErr)
 	}
 }
