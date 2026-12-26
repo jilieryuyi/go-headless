@@ -3221,3 +3221,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** PRIOR GPOS BASELINE VALIDATED BY USER; STAGE 3768 MULTI-LOOKUP REGRESSION COMMITTED, VALIDATION PENDING.
 
 **Validation boundary:** The user's full-suite pass was reported before the new Stage 3768 test was added. It validates the earlier committed work, not this newly added test. No local test execution is claimed.
+
+
+## GPOS Stage 3768 validation and ValueRecord field interaction — 2026-12-27
+
+- [x] Record the user's full-suite pass after `TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate`; the cumulative lookup-order and once-only execution regression is validated.
+- [x] Add `TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields`.
+- [x] Exercise distinct ValueRecord formats across two selected PairPos Format 2 lookups: Lookup 0 applies first-glyph XAdvance -30 and second-glyph YPlacement +11; Lookup 1 applies first-glyph XPlacement +5 and second-glyph XAdvance +20.
+- [x] Assert the resulting clusters retain the independent fields: first glyph Advance 70 and XOffset 5; second glyph Advance 120 and YOffset 11.
+- [x] Correct the expanded 2x2 matrix's Coverage offset to follow all four four-byte ValueRecord pairs.
+- [x] Add `TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures`: two selected features reference the same LookupList entry; selection must deduplicate it and execution must apply its adjustments once.
+- [ ] Run both new focused regressions and the full local test suite.
+
+**Status:** MULTI-LOOKUP ORDER/ACCUMULATION VALIDATED BY USER; CROSS-GLYPH VALUE FIELDS AND SHARED-LOOKUP DEDUPLICATION COMMITTED, VALIDATION PENDING.
+
+**Validation boundary:** The reported full-suite pass occurred before the two new tests in this section. It does not validate these newly committed fixtures.
