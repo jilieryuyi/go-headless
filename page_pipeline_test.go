@@ -22487,27 +22487,32 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 	firstCause := errors.New("first transport cause")
 	secondCause := errors.New("second transport cause")
 	thirdCause := errors.New("malformed authority cause")
+	fourthCause := errors.New("nested malformed authority cause")
+	nested := errors.Join(
+		fmt.Errorf("nested failure: %w", &url.Error{Op: "redirect", URL: "http://dave:fourth-secret@example.test:bad/nested", Err: fourthCause}),
+	)
 	joined := errors.Join(
 		&url.Error{Op: "fetch", URL: "https://alice:first-secret@example.test/one", Err: firstCause},
 		fmt.Errorf("secondary failure: %w", &url.Error{Op: "redirect", URL: "https://bob:second-secret@example.test/two", Err: secondCause}),
 		fmt.Errorf("tertiary failure: %w", &url.Error{Op: "redirect", URL: "http://carol:third-secret@example.test:bad/path", Err: thirdCause}),
+		&url.Error{Op: "outer", URL: "https://erin:outer-secret@example.test/wrapper", Err: nested},
 	)
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return nil, joined
 	}), ResourceRequest{}, 1024, nil)
 	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
 	message := err.Error()
-	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "carol", "example.test:bad"} {
+	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "fourth-secret", "outer-secret", "carol", "dave", "erin", "example.test:bad"} {
 		if strings.Contains(message, secret) {
 			t.Fatalf("joined resource diagnostic leaked sensitive URL text %q: %v", secret, err)
 		}
 	}
-	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test", "invalid URL"} {
+	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test", "erin:xxxxx@example.test", "invalid URL"} {
 		if !strings.Contains(message, safe) {
 			t.Fatalf("joined resource diagnostic lost sanitized URL marker %q: %v", safe, err)
 		}
 	}
-	if !errors.Is(err, firstCause) || !errors.Is(err, secondCause) || !errors.Is(err, thirdCause) {
+	if !errors.Is(err, firstCause) || !errors.Is(err, secondCause) || !errors.Is(err, thirdCause) || !errors.Is(err, fourthCause) {
 		t.Fatalf("sanitized joined error lost a cause: %v", err)
 	}
 }
