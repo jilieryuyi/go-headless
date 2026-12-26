@@ -340,6 +340,24 @@ func TestFontHorizontalMetricsRejectsIncorrectHeaderLength(t *testing.T) {
 }
 
 
+
+func TestFontHorizontalMetricsAcceptsAllLongMetrics(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],2)
+ hmtx:=make([]byte,8)
+ binary.BigEndian.PutUint16(hmtx,400);binary.BigEndian.PutUint16(hmtx[2:],-10)
+ binary.BigEndian.PutUint16(hmtx[4:],600);binary.BigEndian.PutUint16(hmtx[6:],20)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("build font: %v",err)}
+ for _,tc:=range []struct{glyph uint16;advance uint16;bearing int16}{{0,400,-10},{1,600,20}} {
+  advance,bearing,err:=f.GlyphHorizontalMetrics(tc.glyph)
+  if err!=nil||advance!=tc.advance||bearing!=tc.bearing{t.Errorf("glyph %d: advance=%d bearing=%d err=%v",tc.glyph,advance,bearing,err)}
+ }
+}
+
 func TestFontHorizontalMetricsRejectsInvalidMetricCount(t *testing.T) {
  for _,tc:=range []struct{name string;metricCount uint16}{{"zero",0},{"greater than glyph count",2}} {
   head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
