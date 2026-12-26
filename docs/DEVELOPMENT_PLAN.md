@@ -3443,3 +3443,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Diagnostic note:** The repeated output still places `LookupIndexCount=1` at returned-slice bytes 4–5, which corresponds to a Feature table beginning two bytes later than the corrected fixture. The current `main` source writes the six-byte Feature table at byte 8 and the resolver returns from the record's relative offset. The new precondition will distinguish a stale local checkout from an unexpected fixture mutation.
 
 **Commit:** `0d1f8691c929ebe62ce8fffb7225d4063ab8b897`.
+
+## GPOS validation closure — Stage 3770 and Feature fixture (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` after the explicit six-byte Feature fixture and PairPos Format 1 Coverage-overlap regression were committed.
+- [x] Close the valid Feature table fixture regression; the byte-level precondition and structural lookup-count/index assertions are included.
+- [x] Close the PairPos Format 1 Device sibling-bound audit, including independent/shared references, PairSet overlap, Coverage overlap, and truncated payload cases.
+- [x] Close the Stage 3770 full-suite validation based on the user's reported pass.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** This pass was reported by the user after commit `98fb5bb03b3d3b8e8ccda99cd1c690e038a8fc4c). No local Go test command was executed in this environment.
+
+## GPOS Stage 3771 — PairPos Format 2 Device side-table overlap parity
+
+- [x] Extend `TestOpenTypePairPositionFormat2DeviceSiblingBounds` with Device references into Coverage and ClassDef2, complementing the existing ClassDef1 overlap case.
+- [x] Keep all cases in the existing `font_test.go` module test file.
+- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
+- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+
+**Status:** NEGATIVE REGRESSIONS ADDED — VALIDATION PENDING.
+
+**Audit scope:** Ensure Device targets cannot alias any structural side table (Coverage, ClassDef1, ClassDef2), while retaining legal shared Device references and rejecting payloads that cross the next sibling.
+
+**Commit:** `0a7859db787aa9e512ea1178d51c27bf63fa8216`.
