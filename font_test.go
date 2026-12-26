@@ -7893,19 +7893,21 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	binary.BigEndian.PutUint16(format12,12)
 	binary.BigEndian.PutUint32(format12[4:],28)
 	binary.BigEndian.PutUint32(format12[12:],1)
-	binary.BigEndian.PutUint32(format12[16:]+0,65)
+	binary.BigEndian.PutUint32(format12[16:],65)
 	binary.BigEndian.PutUint32(format12[20:],66)
 	binary.BigEndian.PutUint32(format12[24:],1)
 	format14:=cmap[48:]
 	binary.BigEndian.PutUint16(format14,14)
 	binary.BigEndian.PutUint32(format14[2:],30)
 	binary.BigEndian.PutUint32(format14[6:],1)
-	format14[10]=0xfe
-	format14[11]=0x0f
+	format14[10]=0x00
+	format14[11]=0xfe
+	format14[12]=0x0f
 	binary.BigEndian.PutUint32(format14[17:],21)
 	binary.BigEndian.PutUint32(format14[21:],1)
 	format14[25]=0
-	format14[26]='A'
+	format14[26]=0
+	format14[27]='A'
 	binary.BigEndian.PutUint16(format14[28:],2)
 
 	tables:=[]struct{tag string;data []byte}{
