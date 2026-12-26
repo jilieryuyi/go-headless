@@ -3800,3 +3800,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `472eacb3e77c48aaab0d5c119029093e3e8fdf18`.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3826 aliased and nested object-pattern assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3827 — Assert nested array-rest binding inside object parameters
+
+- [x] Add an object-destructuring arrow parameter whose `items` property contains an array pattern.
+- [x] Assert the property key and nested array-pattern node.
+- [x] Assert the nested first binding and array Rest identifier.
+- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+
+**Status:** IN PROGRESS — NESTED ARRAY-REST PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseDefaultExportDeclarationAST` in `js/parser/parser_test.go` for `export default ({items: [first, ...remaining]}) => first;`. It verifies the outer object pattern, keyed `items` property, nested `*ast.ArrayPattern`, `first` element binding, and `remaining` array Rest binding. No production parser code changed.
+
+**Commit:** `5b1e5195f8a570c645cc821d70b63fb114b5a959`.
+
+**Validation boundary:** The user-reported full-suite pass applies through Stage 3826, not this new Stage 3827 regression. This environment cannot execute a local Go checkout.
