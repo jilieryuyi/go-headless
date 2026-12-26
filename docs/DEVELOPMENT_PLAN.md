@@ -7524,3 +7524,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Stage 4060 covered a positive source Y coordinate mapped into overflowing X through a 2x2 matrix's off-diagonal coefficient. This complementary case accumulates a valid source Y coordinate of exactly `-2^30`, then applies the same near-2x coefficient so transformed X falls below the negative boundary. The test checks that the source outline is accepted and composite extraction rejects the transformed result. It is grouped in `font_test.go`; production code and dependencies are unchanged. Commit: `988873df3b24fa3464e1250db34445540d9310b9`. The user's full-suite pass predates this test, so validation remains pending. CI is excluded.
 
 **Acceptance:** The source Y coordinate at `-2^30` is accepted, the negative off-diagonal transformed X is rejected, and the focused plus full local tests pass.
+
+## Stage 4062 — Reject cumulative nested composite coordinate overflow
+
+- [x] Build a valid simple glyph whose final X coordinate is within the supported range.
+- [x] Apply a first 1.5x composite transform and assert its result remains within `2^30`.
+- [x] Apply a second nested 1.5x transform and assert the cumulative result is rejected for exceeding `2^30`.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestNestedCompositeGlyphOutlineRejectsCumulativeCoordinateOverflow$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — NESTED TRANSFORM REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** This stage checks overflow across two nested composite levels rather than within one transform. A simple glyph with 20,000 positive X deltas remains within the source limit. The first 1.5x composite produces a valid intermediate coordinate below `2^30`; a second 1.5x composite pushes the cumulative coordinate beyond the supported range and must be rejected. This isolates cumulative nested-transform handling while keeping the test in `font_test.go`; production code and dependencies are unchanged. Test commit: `762f93fc3f77dfcd4b37472ced10b23e5c8172a9`; follow-up assertion correction: `dff499ec2b5e0156942be42d2feb50c441548399`. Stage 4061 remains pending local validation; no new test result has been reported for either stage. CI is excluded.
+
+**Acceptance:** The source and first-level composite are accepted, the second-level cumulative overflow is rejected, and the focused plus full local tests pass.
