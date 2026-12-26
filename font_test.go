@@ -8168,7 +8168,9 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			}
 		})
 		t.Run(tag+" accepts zero FeatureVariations record offsets", func(t *testing.T) {
-			data := make([]byte, 42)
+			// FeatureVariations has an 8-byte header followed by one complete
+			// 8-byte FeatureVariationRecord, even when both optional offsets are zero.
+			data := make([]byte, 48)
 			binary.BigEndian.PutUint16(data[0:], 1)
 			binary.BigEndian.PutUint16(data[2:], 1)
 			binary.BigEndian.PutUint16(data[4:], 14)
@@ -8232,7 +8234,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint32(data[44:], 18)
 			binary.BigEndian.PutUint16(data[50:], 1)
 			binary.BigEndian.PutUint16(data[54:], 1)
-			binary.BigEndian.PutUint16(data[56:], 0)
+			binary.BigEndian.PutUint16(data[56:], 1) // FeatureIndex 1 is outside the single-entry FeatureList.
 			binary.BigEndian.PutUint32(data[58:], 12)
 			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
 				t.Fatal("accepted a substitution FeatureIndex outside the FeatureList")
