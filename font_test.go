@@ -6968,6 +6968,12 @@ func TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents(t *testing.T)
 		loca := make([]byte, 4*(len(glyphs)+1))
 		glyf := make([]byte, 0, len(simple)+len(composite)+18)
 		for i, glyphData := range glyphs {
+			// TrueType glyf records begin on two-byte boundaries. The simple
+			// one-point fixture is 15 bytes, so pad it before recording the
+			// following composite glyph's loca offset.
+			if len(glyf)&1 != 0 {
+				glyf = append(glyf, 0)
+			}
 			binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
 			glyf = append(glyf, glyphData...)
 		}
@@ -7050,6 +7056,11 @@ func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
 		loca := make([]byte, 4*(len(glyphs)+1))
 		glyf := make([]byte, 0, len(simple)+18*compositeDepth)
 		for i, glyph := range glyphs {
+			// Keep each glyph start two-byte aligned, including the first
+			// composite after the 15-byte simple-glyph fixture.
+			if len(glyf)&1 != 0 {
+				glyf = append(glyf, 0)
+			}
 			binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
 			glyf = append(glyf, glyph...)
 		}
