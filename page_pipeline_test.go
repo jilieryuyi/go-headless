@@ -22161,7 +22161,11 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackTransportError(t *
 	defer server.Close()
 
 	trackURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/redirect/captions"
-	page := newInitializedPipelineTestPage(t, server.Client(), "redirected-passive-track-transport-error-redaction-test")
+	client := server.Client()
+	transport := client.Transport.(*http.Transport).Clone()
+	transport.DisableKeepAlives = true
+	client.Transport = transport
+	page := newInitializedPipelineTestPage(t, client, "redirected-passive-track-transport-error-redaction-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate should remain successful after a redirected passive text-track transport error: %v", err)
 	}
@@ -22220,7 +22224,11 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveMediaTransportError(t *test
 	defer server.Close()
 
 	mediaURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/redirect/media"
-	page := newInitializedPipelineTestPage(t, server.Client(), "redirected-passive-media-transport-error-redaction-test")
+	client := server.Client()
+	transport := client.Transport.(*http.Transport).Clone()
+	transport.DisableKeepAlives = true
+	client.Transport = transport
+	page := newInitializedPipelineTestPage(t, client, "redirected-passive-media-transport-error-redaction-test")
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate should remain successful after a redirected passive media transport error: %v", err)
 	}
