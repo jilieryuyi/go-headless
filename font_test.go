@@ -6928,23 +6928,30 @@ func TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents(t *testing.T)
 		binary.BigEndian.PutUint16(simple[12:], 0)
 		simple[14] = 0x31 // on-curve, zero x/y delta
 
-		makeComponent := func(glyph uint16, more bool) []byte {
-			component := make([]byte, 18)
-			// Composite glyph header: numberOfContours = -1, followed by
-			// the 10-byte header before the first component record.
-			binary.BigEndian.PutUint16(component, 0xffff)
+		makeComponentRecord := func(glyph uint16, more bool) []byte {
+			record := make([]byte, 8)
 			flags := uint16(0x0003) // words + XY arguments
 			if more {
 				flags |= 0x0020
 			}
-			binary.BigEndian.PutUint16(component[10:], flags)
-			binary.BigEndian.PutUint16(component[12:], glyph)
-			// The two signed XY arguments at bytes 14..17 are zero.
-			return component
+			binary.BigEndian.PutUint16(record, flags)
+			binary.BigEndian.PutUint16(record[2:], glyph)
+			// The two signed XY arguments at bytes 4..7 are zero.
+			return record
 		}
-		composite := append(makeComponent(0, true), makeComponent(0, false)...)
+		makeComposite := func(records ...[]byte) []byte {
+			glyph := make([]byte, 10)
+			binary.BigEndian.PutUint16(glyph, 0xffff) // composite glyph header
+			for _, record := range records {
+				glyph = append(glyph, record...)
+			}
+			return glyph
+		}
+		composite := makeComposite(makeComponentRecord(0, true), makeComponentRecord(0, false))
 		glyphs := [][]byte{simple, composite}
-		if nested { glyphs = append(glyphs, makeComponent(1, false)) }
+		if nested {
+			glyphs = append(glyphs, makeComposite(makeComponentRecord(1, false)))
+		}
 
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
@@ -7035,6 +7042,8 @@ func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
 		maxp := make([]byte, 32)
 		binary.BigEndian.PutUint32(maxp, 0x00010000)
 		binary.BigEndian.PutUint16(maxp[4:], uint16(len(glyphs)))
+		binary.BigEndian.PutUint16(maxp[10:], 1) // one expanded point
+		binary.BigEndian.PutUint16(maxp[12:], 1) // one expanded contour
 		binary.BigEndian.PutUint16(maxp[28:], 1)
 		binary.BigEndian.PutUint16(maxp[30:], maxDepth)
 
