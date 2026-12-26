@@ -25586,10 +25586,26 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 - [x] Reject duplicate FeatureRecord offsets.
 - [x] Bound Feature headers, lookup-index arrays, and FeatureParams offsets by the next Feature table start.
 - [x] Add GSUB and GPOS regressions for cross-Feature lookup arrays and duplicate Feature offsets in the existing font_test.go.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** FeatureRecord offsets are now collected and sorted only for sibling-bound calculation; the original FeatureList order is preserved. Duplicate targets are rejected. Each Feature table's fixed header, lookup-index array, and nonzero FeatureParams offset are checked against the next Feature start instead of the enclosing table end. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid Feature records in arbitrary offset order pass; duplicate Feature offsets and Feature lookup arrays or parameter offsets crossing into a later Feature are rejected for GSUB and GPOS; full local Go tests pass.
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
+## Stage 3668 — Bound Script and LangSys tables by sibling offsets
+
+- [x] Bound each Script table by the next ScriptRecord target, independent of ScriptList offset ordering.
+- [x] Reject duplicate ScriptRecord offsets.
+- [x] Bound default and named LangSys tables by sibling LangSys offsets within each Script.
+- [x] Reject duplicate LangSys offsets within a Script.
+- [x] Add GSUB and GPOS regressions for Script and LangSys cross-sibling boundaries and duplicate Script offsets in the existing font_test.go.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Script targets are collected before validation, sorted only for calculating sibling bounds, and validated within their own slices while preserving ScriptList order. Within each Script, default and named LangSys offsets are similarly bounded against the next LangSys target; duplicate targets are rejected. Regression cases remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid Script/LangSys tables pass; Script tables and LangSys records cannot consume bytes belonging to their next sibling; duplicate Script and LangSys offsets are rejected; full local Go tests pass.
