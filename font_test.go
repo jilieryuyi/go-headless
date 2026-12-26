@@ -8038,8 +8038,8 @@ func TestOpenTypeLayoutRecordTagOrdering(t *testing.T) {
 				binary.BigEndian.PutUint16(data[14:], 24)
 				// Both LangSys tables have no required feature; zero is not the
 				// sentinel and would be invalid with an empty FeatureList.
-				binary.BigEndian.PutUint16(data[16:], 0xffff)
-				binary.BigEndian.PutUint16(data[24:], 0xffff)
+				binary.BigEndian.PutUint16(data[18:], 0xffff)
+				binary.BigEndian.PutUint16(data[26:], 0xffff)
 				return data
 			}
 			makeScriptList := func(script []byte) []byte {
