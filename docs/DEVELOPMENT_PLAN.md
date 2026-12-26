@@ -4841,7 +4841,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an import/var collision regression for an unbraced if alternate.
 - [x] Add regressions for unbraced while, do-while, for, for-in, and for-of bodies.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table in `js/parser/parser_test.go`.
-- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`; the user reports the full suite passes on the current `main` checkout (2026-12-26).
+- [x] Include the focused parser regression test in the full-suite run; the user reports the full suite passes on the current `main` checkout (2026-12-26).
 - [x] Run `go test ./... -json -timeout=300s` against the current `main` checkout; user reports all tests pass (2026-12-26).
 
 **Status:** COMPLETED — USER-REPORTED CURRENT-MAIN FULL-SUITE PASS (2026-12-26).
