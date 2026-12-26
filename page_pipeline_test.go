@@ -22129,6 +22129,62 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackHTTPStatusError(t 
 }
 
 
+func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackTransportError(t *testing.T) {
+	var redirectHits, finalHits atomic.Int32
+	var trackURL string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><audio><track kind="captions" src="`+trackURL+`"></audio></body></html>`)
+		case "/redirect/captions":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/assets/captions.vtt", http.StatusFound)
+		case "/assets/captions.vtt":
+			finalHits.Add(1)
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				t.Error("HTTP server does not support hijacking")
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				t.Errorf("hijack final text-track connection: %v", err)
+				return
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	trackURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/redirect/captions"
+	page := newInitializedPipelineTestPage(t, server.Client(), "redirected-passive-track-transport-error-redaction-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a redirected passive text-track transport error: %v", err)
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Fatalf("text-track redirect requests = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Fatalf("final text-track requests = %d, want 1", got)
+	}
+
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal redirected text-track transport diagnostic", len(resourceErrors))
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "text-track") || !strings.Contains(message, "alice:xxxxx@") ||
+		!strings.Contains(message, "/redirect/captions") {
+		t.Errorf("resource diagnostic = %q, want redacted original text-track URL", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("resource diagnostic leaked URL password: %q", message)
+	}
+}
+
+
 func TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError(t *testing.T) {
 	client := &http.Client{
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
