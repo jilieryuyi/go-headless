@@ -13987,6 +13987,84 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent(t *testing.T) {
+	const (
+		limit   = int64(64)
+		workers = 256
+	)
+	root := NewResourceBudget(limit)
+	group := newChildResourceBudget(limit, root)
+	leaves := []*ResourceBudget{
+		newChildResourceBudget(limit, group),
+		newChildResourceBudget(limit, group),
+	}
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var positiveAccepted atomic.Int64
+	var zeroAccepted atomic.Int64
+	for i := 0; i < workers; i++ {
+		leaf := leaves[i%len(leaves)]
+		wg.Add(1)
+		go func(budget *ResourceBudget) {
+			defer wg.Done()
+			<-start
+			if budget.Reserve(0) {
+				zeroAccepted.Add(1)
+			}
+			if budget.Reserve(1) {
+				positiveAccepted.Add(1)
+			}
+		}(leaf)
+	}
+	close(start)
+	wg.Wait()
+
+	if got := zeroAccepted.Load(); got != workers {
+		t.Errorf("accepted zero-byte reservations = %d, want %d", got, workers)
+	}
+	if got := positiveAccepted.Load(); got != limit {
+		t.Errorf("accepted positive reservations = %d, want shared limit %d", got, limit)
+	}
+	var leafUsage int64
+	for i, leaf := range leaves {
+		used := leaf.Used()
+		if used > limit {
+			t.Errorf("leaf %d usage = %d, exceeds limit %d", i, used, limit)
+		}
+		leafUsage += used
+	}
+	if leafUsage != limit {
+		t.Errorf("combined leaf usage = %d, want %d", leafUsage, limit)
+	}
+	if got := group.Used(); got != limit {
+		t.Errorf("group usage = %d, want %d", got, limit)
+	}
+	if got := root.Used(); got != limit {
+		t.Errorf("root usage = %d, want %d", got, limit)
+	}
+
+	// Once the shared hierarchy is full, zero-byte reservations remain valid
+	// no-ops while every positive reservation is rejected.
+	for i, leaf := range leaves {
+		if !leaf.Reserve(0) {
+			t.Errorf("leaf %d rejected zero-byte reservation after exhaustion", i)
+		}
+		if leaf.Reserve(1) {
+			t.Errorf("leaf %d accepted positive reservation after shared exhaustion", i)
+		}
+	}
+	for name, budget := range map[string]*ResourceBudget{
+		"root": root, "group": group, "leaf 0": leaves[0], "leaf 1": leaves[1],
+	} {
+		if got := budget.Used(); name == "root" || name == "group" {
+			if got != limit {
+				t.Errorf("%s usage after final boundary checks = %d, want %d", name, got, limit)
+			}
+		}
+	}
+}
+
 func TestResourceBudgetZeroByteReservationAtExhaustedNestedLimits(t *testing.T) {
 	t.Run("leaf limit exhausted while ancestors have capacity", func(t *testing.T) {
 		root := NewResourceBudget(12)
