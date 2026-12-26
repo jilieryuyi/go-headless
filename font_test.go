@@ -3821,9 +3821,17 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	}
 
 	// A zero glyphIdArray entry maps to glyph zero directly; idDelta must
-	// not be applied to that sentinel value.
-	zeroArrayData := append([]byte(nil), rangeOffsetData...)
-	binary.BigEndian.PutUint16(zeroArrayData[rangeCmapOffset+44:], 0) // cmap header (12) + Format-4 subtable glyph-array offset (32).
+	// not be applied to that sentinel value. Mutate the local Format-4
+	// subtable before rebuilding the isolated cmap, avoiding stale absolute
+	// file offsets after the cmap table has been resized.
+	zeroArrayCmap := append([]byte(nil), expandedCmap...)
+	binary.BigEndian.PutUint16(zeroArrayCmap[52:], 0)
+	zeroIsolatedCmap := make([]byte, len(isolatedCmap))
+	copy(zeroIsolatedCmap, isolatedCmap)
+	copy(zeroIsolatedCmap[12:], zeroArrayCmap[20:54])
+	zeroArrayData := append([]byte(nil), data...)
+	zeroArrayData = append(zeroArrayData[:rangeCmapOffset], append(zeroIsolatedCmap, data[rangeCmapOffset+len(cmap):]...)...)
+	binary.BigEndian.PutUint32(zeroArrayData[rangeCmapLengthField:], uint32(len(zeroIsolatedCmap)))
 	zeroArrayFont, err := ParseFontContainer(zeroArrayData)
 	if err != nil {
 		t.Fatalf("parse font with zero Format-4 glyph-array entry: %v", err)

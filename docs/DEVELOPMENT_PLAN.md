@@ -7384,8 +7384,24 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [ ] Run `go test ./... -run '^TestGlyphIndexPrefersFormat12OverFormat4$' -count=1 -v`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — TEST FIXTURE OFFSET CORRECTED; LOCAL VALIDATION PENDING.
+**Status:** SUPERSEDED — THE ABSOLUTE FILE-OFFSET APPROACH PANICKED AFTER RESIZING THE TABLE; REPLACED BY STAGE 4053.
 
 **Progress:** After Stage 4051 rebuilt the cmap as a 12-byte cmap header/directory followed by a 34-byte Format-4 subtable, the glyphIdArray entry is at cmap-relative offset 44 (12 + 32), not 52. The old zero-sentinel mutation therefore wrote beyond the isolated subtable and did not reliably exercise the intended zero glyph-array case. This change corrects the mutation to `rangeCmapOffset+44`. The earlier user-reported full-suite pass validates the state before this latest test-only correction; validation of Stage 4052 is pending. Production code is unchanged. CI is excluded.
 
-**Acceptance:** The focused test proves that a zero glyphIdArray entry maps to glyph zero without applying idDelta, and the full Go suite passes.
+**Resolution:** The reported panic showed that mutating the resized font via a stale absolute slice offset was unsafe. Stage 4053 instead mutates the local Format-4 subtable bytes before rebuilding the isolated cmap.
+
+
+## Stage 4053 — Rebuild the zero-sentinel fixture without stale absolute offsets
+
+- [x] Mutate the Format-4 glyphIdArray in the local expanded cmap buffer at its known subtable-relative offset.
+- [x] Rebuild a separate one-record cmap and replace the original cmap table using its original table boundary.
+- [x] Update the cmap table length in the SFNT directory for the zero-sentinel variant.
+- [x] Keep all related assertions in `font_test.go`.
+- [ ] Run `go test ./... -run '^TestGlyphIndexPrefersFormat12OverFormat4$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — PANIC PATH REMOVED; LOCAL VALIDATION PENDING.
+
+**Progress:** Stage 4052 attempted to mutate the rebuilt font using `rangeCmapOffset+44`. The user's run panicked with a slice start beyond the resized data length, showing that this absolute-offset mutation was not safe in the rebuilt fixture. The zero-sentinel case now changes `zeroArrayCmap[52:]` while the Format-4 subtable is still in the known local cmap-relative layout, copies that subtable into a fresh one-record cmap, and independently replaces the original cmap table in a fresh copy of the original SFNT data. The cmap directory length is updated to the rebuilt table's length. This avoids slicing at an absolute offset derived from a resized buffer. Production code remains unchanged; no new test file is created. CI is excluded.
+
+**Acceptance:** The focused test no longer panics; the zero glyph-array sentinel returns glyph 0 without idDelta, the nonzero entry still returns glyph 1, and the full Go suite passes.
