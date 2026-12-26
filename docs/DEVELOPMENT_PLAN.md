@@ -3679,7 +3679,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an unconditional FeatureVariation replacing that Feature with a table referencing lookup 1.
 - [x] Exercise the complete `parseSelectedGPOSPairLookups` integration path and assert the base lookup is replaced, not merged.
 - [x] Keep the integration regression in the existing `font_test.go`.
-- [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
+- [x] Run `go test ./... -json -timeout=300s`; user reported all tests passed.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
