@@ -3065,15 +3065,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression beside the existing value-concurrent-fetcher budget tests in `page_pipeline_test.go`: one request exceeds its child-local budget while a sibling request remains admissible under the parent budget.
 - [x] Assert the rejected child records zero bytes, the admitted child records exactly its response size, and parent usage equals only the admitted response size.
 - [x] Preserve result-slot ordering and the original `errResourceBudgetExceeded` classification.
-- [ ] Run the focused budget regressions and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the child-local rejection regression was committed.
 - [x] Inspect the production child-budget reservation path before changing implementation; add production changes only if the regression exposes a real defect.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `62583a4b` adds `TestFetchResourceBatchChildLocalBudgetRejectionDoesNotConsumeParentCapacity` to `page_pipeline_test.go`. The test gives one child a limit smaller than its response and a sibling enough capacity, while the parent can admit only the sibling response. It checks stable result slots, `errors.Is(errResourceBudgetExceeded)`, zero rejected-child usage, exact admitted-child usage, and exact parent usage.
 
 **Implementation review:** `ResourceBudget.Reserve` in `page_pipeline.go` checks the child's own limit before reserving against the parent, and publishes child usage only after the parent reservation succeeds. This ordering already enforces the intended invariant; no production change was justified by the reviewed path.
 
-**Validation note:** The user reports the full suite passed before this regression was added. The exact updated revision has not yet been run locally in this execution environment, so the validation checkbox remains open. CI results are excluded.
+**Validation note:** The user subsequently reported the full local suite passed after commit `62583a4b`, covering the added regression. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
 
 **Acceptance criteria:** A child-local rejection must not reserve bytes against the shared parent, while a sibling's valid response remains successful and the aggregate parent accounting remains exact. Keep all coverage in `page_pipeline_test.go`; do not create a new test file.
+
+
+## Stage 3781 — Verify concurrent reservations across nested budget hierarchies
+
+- [x] Add a focused concurrency regression to `page_pipeline_test.go` with two leaf budgets under separate intermediate budgets sharing one root.
+- [x] Race both leaf reservations against a root limit that admits exactly one complete reservation.
+- [x] Assert exactly one branch succeeds, root usage is exact, each intermediate budget matches its leaf, and the losing branch publishes no usage.
+- [ ] Run the focused nested-budget regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [ ] Review the regression under the race detector when local execution is available.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `57890557` adds `TestResourceBudgetConcurrentNestedReservationsKeepEveryLevelConsistent` to the existing `page_pipeline_test.go`. Two goroutines simultaneously reserve through distinct two-level child chains sharing a root with capacity for one reservation. The assertions are independent of which goroutine wins.
+
+**Acceptance criteria:** Concurrent nested reservations must never exceed the root ceiling; each successful reservation must be reflected exactly once at every ancestor, and a rejected branch must leave its intermediate and leaf usage unchanged. No new test file is needed.
