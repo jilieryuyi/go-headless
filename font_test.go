@@ -9466,9 +9466,9 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			wantError: "lookup 1 has reserved type 0",
 		},
 		{
-			name: "MultipleSubst lookup rejects malformed Sequence offsets",
+			name: "MultipleSubst lookup rejects incompatible subtable header",
 			lookupType: 2,
-			wantError: "offsets or sequence count out of bounds",
+			wantError: "invalid GSUB multiple substitution format 1 subtable",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
