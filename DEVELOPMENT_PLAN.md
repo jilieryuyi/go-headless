@@ -25357,3 +25357,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commits `76658b78` and `58e8eb99` correct the byte fixture's expected segment delta and add word-sized XY argument cases at -32768, 32767, and mixed signs. The tests assert the translated contour coordinates, checking signed decoding independently on both axes. Test-only; runtime behavior is unchanged. The user's latest full-suite pass predates these follow-up test edits and is not claimed as validation of this stage. CI is excluded.
 
 **Acceptance:** Both byte-sized and word-sized composite XY arguments preserve their signed ranges at both boundaries and with mixed signs.
+
+
+## Stage 3635 — Verify signed F2Dot14 composite matrix coefficients
+
+- [x] Extend the existing composite transform-matrix table with a 2×2 matrix containing negative coefficients.
+- [x] Assert both transformed axes so negative diagonal and cross-axis terms are independently observable.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production change.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineTransformMatrixVariants$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new regression.
+
+**Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** The added case encodes negative F2Dot14 values for the matrix coefficients (a, c, and b), while retaining a positive d coefficient. Its source point (20,20) makes the negative diagonal and cross-axis contributions visible in the resulting X and Y coordinates. This locks down signed 16-bit coefficient decoding; production code is unchanged. Stages 3633–3634 remain pending local validation after synchronizing to current `main`. CI is excluded.
+
+**Acceptance:** All four 2×2 matrix coefficients are interpreted as signed F2Dot14 values, including negative diagonal and off-diagonal terms.
