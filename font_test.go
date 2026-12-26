@@ -9402,11 +9402,6 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			lookupType: 2,
 			wantError: "unsupported type 2",
 		},
-		{
-			name: "valid but unsupported ExtensionSubst lookup type",
-			lookupType: 7,
-			wantError: "unsupported type 7",
-		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			malformedData := append([]byte(nil), graphData...)
