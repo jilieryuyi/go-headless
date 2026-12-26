@@ -3477,16 +3477,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3804 — Add ECMAScript module declarations to the JavaScript parser
 
-- [ ] Introduce AST nodes for import declarations and named, default, and star export declarations.
-- [ ] Parse side-effect imports, default imports, namespace imports, named imports, and combinations of import clauses.
-- [ ] Parse local exports, re-exports, star exports, namespace re-exports, and default exports.
-- [ ] Preserve source positions and cooked string-literal module specifiers in every declaration node.
-- [ ] Keep dynamic `import()` and `import.meta` as expressions rather than static declarations.
-- [ ] Reject module declarations in nested statement positions and add module-context early-error checks.
-- [ ] Add parser tests in the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
-- [ ] Verify classic-script parsing and existing parser tests remain unchanged.
+- [x] Introduce AST nodes for import declarations and named, default, namespace, and star export declarations, with source-range methods.
+- [x] Parse side-effect imports, default imports, namespace imports, named imports, and default-plus-namespace combinations.
+- [x] Parse local export lists, re-exports, star exports, namespace re-exports, default expressions, and declaration exports.
+- [x] Preserve declaration start positions and cooked string-literal module specifiers in AST nodes.
+- [x] Keep dynamic `import()` and `import.meta` as expressions rather than static declarations.
+- [x] Reject import/export declarations in nested statement positions.
+- [x] Add parser coverage to the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
+- [ ] Expand IdentifierName handling for reserved words in imported/exported names and validate malformed clause combinations.
+- [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
-**Status:** PLANNED — PARSER GAP CONFIRMED; MODULE AST AND GRAMMAR WORK NOT YET STARTED
+**Status:** IN PROGRESS — INITIAL MODULE AST AND DECLARATION GRAMMAR COMMITTED; GRAMMAR EDGE CASES AND LOCAL VALIDATION PENDING
 
-**Implementation note:** The current `js/ast` statement model has no import/export declaration nodes, and `js/parser/statement.go` dispatches ordinary statements without module declaration cases. The token package does not define dedicated import/export tokens. The next parser change must account for these gaps rather than trying to execute module source as an ordinary script. Module linking and evaluation will follow after parser support is in place.
+**Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the pre-parser revision at the start of this continuation. The AST/parser changes and their new tests have not yet been executed locally; do not attribute that earlier result to this revision.
