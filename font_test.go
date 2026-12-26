@@ -10880,3 +10880,89 @@ func TestOpenTypeContextualPositioningRuleMatcher(t *testing.T) {
 		t.Fatal("matched a rule starting at a non-glyph cluster")
 	}
 }
+
+
+func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T) {
+	// Format 2 ClassDefs cover backtrack glyphs 2-4, input glyph 4 as
+	// class 0 and glyphs 5-7 as class 1, and lookahead glyphs 2-4.
+	data := make([]byte, 78)
+	put := func(offset int, value uint16) {
+		t.Helper()
+		if offset < 0 || offset > len(data)-2 {
+			t.Fatalf("fixture uint16 at %d exceeds %d-byte buffer", offset, len(data))
+		}
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// ChainContextPos format 2 header and its single class set.
+	for offset, value := range map[int]uint16{
+		0: 2, 2: 36, 4: 42, 6: 52, 8: 68, 10: 1, 12: 14,
+		14: 1, 16: 4, // One ChainPosClassRule at +4 from the class set.
+		18: 1, 20: 1, // One backtrack class: 1.
+		22: 1, 24: 1, // One input-tail class: 1.
+		26: 1, 28: 1, // One lookahead class: 1.
+		30: 1, 32: 1, 34: 2, // One PosLookupRecord.
+		36: 1, 38: 1, 40: 4, // Coverage format 1: glyph 4.
+	} {
+		put(offset, value)
+	}
+
+	// Backtrack ClassDef format 2: glyphs 2-4 belong to class 1.
+	put(42, 2)
+	put(44, 1)
+	put(46, 2)
+	put(48, 4)
+	put(50, 1)
+
+	// Input ClassDef format 2: glyph 4 belongs to class 0; glyphs 5-7
+	// belong to class 1. The two ranges are adjacent and non-overlapping.
+	put(52, 2)
+	put(54, 2)
+	put(56, 4)
+	put(58, 4)
+	put(60, 0)
+	put(62, 5)
+	put(64, 7)
+	put(66, 1)
+
+	// Lookahead ClassDef format 2: glyphs 2-4 belong to class 1.
+	put(68, 2)
+	put(70, 1)
+	put(72, 2)
+	put(74, 4)
+	put(76, 1)
+
+	rules, err := parseOpenTypeChainContextPositionFormat2(data, 8, 3)
+	if err != nil {
+		t.Fatalf("parse ChainContextPos format 2 with range ClassDefs: %v", err)
+	}
+	if len(rules) != 1 ||
+		len(rules[0].Backtrack) != 1 || !reflect.DeepEqual(rules[0].Backtrack[0], []uint16{2, 3, 4}) ||
+		len(rules[0].Input) != 2 || !reflect.DeepEqual(rules[0].Input[0], []uint16{4}) ||
+		!reflect.DeepEqual(rules[0].Input[1], []uint16{5, 6, 7}) ||
+		len(rules[0].Lookahead) != 1 || !reflect.DeepEqual(rules[0].Lookahead[0], []uint16{2, 3, 4}) {
+		t.Fatalf("unexpected range-expanded chained rules: %#v", rules)
+	}
+	if len(rules[0].Records) != 1 ||
+		rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("unexpected range-expanded PosLookupRecords: %#v", rules[0].Records)
+	}
+
+	overlappingRanges := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(overlappingRanges[62:], 4)
+	if _, err := parseOpenTypeChainContextPositionFormat2(overlappingRanges, 8, 3); err == nil {
+		t.Fatal("accepted overlapping input ClassDef format 2 ranges")
+	}
+
+	outOfRangeGlyph := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(outOfRangeGlyph[64:], 8)
+	if _, err := parseOpenTypeChainContextPositionFormat2(outOfRangeGlyph, 8, 3); err == nil {
+		t.Fatal("accepted input ClassDef format 2 range beyond glyph count")
+	}
+
+	invalidCoverageClass := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(invalidCoverageClass[60:], 1)
+	if _, err := parseOpenTypeChainContextPositionFormat2(invalidCoverageClass, 8, 3); err == nil {
+		t.Fatal("accepted Coverage glyph whose input class exceeds ChainPosClassSet count")
+	}
+}
