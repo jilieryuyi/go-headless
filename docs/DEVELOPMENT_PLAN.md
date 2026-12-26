@@ -1884,14 +1884,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3694 — Audit cmap format 13 constant-glyph group validation
 
-- [ ] Verify format 13 header length, reserved/language fields, and group-count boundaries.
-- [ ] Verify every group has a valid ordered Unicode scalar range, excludes surrogate code points, and maps to a glyph within maxp.numGlyphs.
-- [ ] Add grouped malformed format-13 regressions to the existing cmap tests in font_test.go; do not add a new test file.
-- [ ] Fix only confirmed parser inconsistencies while preserving format-13 constant-glyph semantics and format-12 precedence.
-- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+- [x] Verify format 13 header length, reserved/language fields, and group-count boundaries.
+- [x] Verify every group has a valid ordered Unicode scalar range, excludes surrogate code points, and maps to a glyph within maxp.numGlyphs.
+- [x] Add grouped malformed format-13 regressions to the existing cmap tests in font_test.go; do not add a new test file.
+- [x] Audit production logic; existing checks correctly preserve format-13 constant-glyph semantics and format-12 precedence, so no production change was needed.
+- [x] Run focused cmap tests and the full local Go test suite; user confirmed `go test ./... -json -timeout=300s` passes.
 
-**Status:** TODO.
+**Status:** COMPLETED.
 
-**Progress:** Stage 3693's full-suite validation has been confirmed by the user. Format 13 shares the 12-byte group layout with format 12 but maps each scalar in a group to a constant glyph; this stage concentrates on ensuring malformed groups are rejected across the entire declared range.
+**Progress:** Stage 3693 and Stage 3694 full-suite validations have been confirmed by the user. Format 13 shares the 12-byte group layout with format 12 but maps each scalar in a group to a constant glyph; this stage concentrates on ensuring malformed groups are rejected across the entire declared range.
 
 **Acceptance:** Format 13 rejects malformed headers, truncated or inconsistent group arrays, invalid scalar ranges, and out-of-domain glyph IDs; valid constant-glyph mappings and format-12 precedence remain unchanged; grouped tests and full suite pass.
+
+
+## Stage 3695 — Audit cmap format 10 trimmed-array Unicode boundaries
+
+- [ ] Verify the 32-bit start/count arithmetic uses an exclusive end without overflow and cannot include code points above U+10FFFF.
+- [ ] Verify non-empty ranges cannot intersect the surrogate block and all glyph array entries remain inside maxp.numGlyphs.
+- [ ] Add a valid U+10FFFF terminal-range regression to the existing Format 10 test in font_test.go; keep malformed cases grouped in that test.
+- [ ] Fix only confirmed parser inconsistencies; preserve valid empty/unmapped behavior and exact subtable payload bounds.
+- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Progress:** Stage 3694's Format 13 malformed-group regressions have passed the user's full local test suite. The Format 10 implementation already uses uint64 for start-plus-count, checks the exclusive end against U+110000, rejects surrogate intersections for non-empty ranges, and validates every glyph-array entry. This stage adds an explicit valid upper-boundary case to protect the inclusive final scalar U+10FFFF.
+
+**Acceptance:** Format 10 accepts a one-entry range at U+10FFFF, rejects ranges extending beyond Unicode or crossing surrogates, rejects truncated/inconsistent payloads and out-of-domain glyph IDs, and preserves glyph-zero fallback; focused tests and full suite pass.
