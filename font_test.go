@@ -12074,3 +12074,58 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 		t.Fatal("expected missing ItemVariationStore to fail")
 	}
 }
+ 
+func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := &gposDeviceContext{PPEM: 12, Store: store, Coordinates: []float64{0.25}}
+	pixel := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+
+	t.Run("MarkToBase", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5}, {GlyphID: 2, HasGlyph: true}}}
+		lookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 5}}},
+			bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20, XDevice: pixel, YDevice: variation}}},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 11 || shaped.Clusters[1].YOffset != 34 { t.Fatalf("mark offset = (%v,%v), want (11,34)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
+	})
+
+	t.Run("MarkToLigature", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5, LigatureComponents: []string{"f", "i"}}, {GlyphID: 2, HasGlyph: true}}}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 5}}},
+			ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{{X: 10, Y: 20, XDevice: pixel, YDevice: variation}}}}},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 11 || shaped.Clusters[1].YOffset != 34 { t.Fatalf("ligature mark offset = (%v,%v), want (11,34)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
+	})
+
+	t.Run("MarkToMark", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 1, YOffset: 2}, {GlyphID: 2, HasGlyph: true}}}
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 5}}},
+			mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20, XDevice: pixel, YDevice: variation}}},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 36 { t.Fatalf("Mark1 offset = (%v,%v), want (12,36)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
+	})
+
+	t.Run("Cursive", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5}, {GlyphID: 2, HasGlyph: true}}}
+		lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20, XDevice: pixel}},
+			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 5, YDevice: variation}},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, 2, context); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 21 || shaped.Clusters[1].YOffset != 22 { t.Fatalf("cursive offset = (%v,%v), want (21,22)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
+	})
+}
+
