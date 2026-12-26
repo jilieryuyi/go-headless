@@ -2539,7 +2539,7 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 }
 
 // parseOpenTypeExtensionPositioningSubtable resolves a GPOS ExtensionPos
-// wrapper for the supported SinglePos (type 1) and PairPos (type 2) consumers.
+// wrapper for any non-extension lookup type (1 through 8).
 func parseOpenTypeExtensionPositioningSubtable(extension []byte) ([]byte, error) {
 	if len(extension) < 8 {
 		return nil, errors.New("goheadless: GPOS ExtensionPos header out of bounds")
