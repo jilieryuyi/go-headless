@@ -3025,7 +3025,7 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
 // FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
 // panic during parsing or bounded outline extraction.
 func FuzzFontContainerGlyphOutline(f *testing.F) {
-	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan, format12NonBMP, format12MaxScalar bool) []byte {
+	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan, format12NonBMP, format12MaxScalar, pointAttachment bool) []byte {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1) // long loca
@@ -3045,6 +3045,20 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		binary.BigEndian.PutUint16(composite[12:], 0)
 		binary.BigEndian.PutUint16(composite[14:], 0)
 		binary.BigEndian.PutUint16(composite[16:], 0)
+		if pointAttachment {
+			// The first component is placed by XY offsets; the second is
+			// attached by aligning child point 1 with parent point 0.
+			composite = make([]byte, 26)
+			binary.BigEndian.PutUint16(composite, 0xffff)
+			binary.BigEndian.PutUint16(composite[10:], 0x0023) // words, XY, more components
+			binary.BigEndian.PutUint16(composite[12:], 0)
+			binary.BigEndian.PutUint16(composite[14:], 0)
+			binary.BigEndian.PutUint16(composite[16:], 0)
+			binary.BigEndian.PutUint16(composite[18:], 0x0001) // words, point attachment
+			binary.BigEndian.PutUint16(composite[20:], 0)
+			binary.BigEndian.PutUint16(composite[22:], 0)
+			binary.BigEndian.PutUint16(composite[24:], 1)
+		}
 		glyf := append(append([]byte(nil), simple...), composite...)
 		loca := make([]byte, 12)
 		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
@@ -3139,13 +3153,14 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
-	f.Add(buildSeed(false, false, false, false, false, false))
-	f.Add(buildSeed(false, false, false, false, true, false))
-	f.Add(buildSeed(false, false, false, false, false, true))
-	f.Add(buildSeed(true, false, false, false, false, false))
-	f.Add(buildSeed(true, true, false, false, false, false))
-	f.Add(buildSeed(true, true, true, false, false, false))
-	f.Add(buildSeed(true, true, false, true, false, false))
+	f.Add(buildSeed(false, false, false, false, false, false, false))
+	f.Add(buildSeed(false, false, false, false, true, false, false))
+	f.Add(buildSeed(false, false, false, false, false, true, false))
+	f.Add(buildSeed(true, false, false, false, false, false, false))
+	f.Add(buildSeed(true, true, false, false, false, false, false))
+	f.Add(buildSeed(true, true, true, false, false, false, false))
+	f.Add(buildSeed(true, true, false, true, false, false, false))
+	f.Add(buildSeed(false, false, false, false, false, false, true))
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
