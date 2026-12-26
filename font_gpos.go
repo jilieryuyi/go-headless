@@ -430,8 +430,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	seen := make(map[int]bool)
 	featureSelected := make(map[int]bool)
 	for _, featureIndex := range featureIndices {
-		record := data[int(layout.FeatureListOffset)+2+featureIndex*6 : int(layout.FeatureListOffset)+8+featureIndex*6]
-		feature := data[int(layout.FeatureListOffset)+int(binary.BigEndian.Uint16(record[4:6])):]
+		feature, featureErr := openTypeFeatureTable(data, int(layout.FeatureListOffset), featureIndex)
+		if featureErr != nil {
+			return nil, featureErr
+		}
 		if alternate, ok := alternates[featureIndex]; ok {
 			feature = alternate
 		}
@@ -605,6 +607,28 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		}
 	}
 	return result, nil
+}
+
+// openTypeFeatureTable resolves a FeatureList index without allowing its
+// relative offset to point into the FeatureRecord array or beyond the table.
+func openTypeFeatureTable(data []byte, featureListOffset, featureIndex int) ([]byte, error) {
+	if featureListOffset < 0 || featureListOffset > len(data)-2 {
+		return nil, errors.New("goheadless: invalid GPOS FeatureList offset")
+	}
+	count := int(binary.BigEndian.Uint16(data[featureListOffset:]))
+	recordsEnd := 2 + count*6
+	if recordsEnd > len(data)-featureListOffset {
+		return nil, errors.New("goheadless: truncated GPOS FeatureList records")
+	}
+	if featureIndex < 0 || featureIndex >= count {
+		return nil, errors.New("goheadless: selected GPOS feature index out of range")
+	}
+	record := data[featureListOffset+2+featureIndex*6 : featureListOffset+8+featureIndex*6]
+	relative := int(binary.BigEndian.Uint16(record[4:6]))
+	if relative < recordsEnd || relative > len(data)-featureListOffset-4 {
+		return nil, errors.New("goheadless: selected GPOS feature offset is invalid or truncated")
+	}
+	return data[featureListOffset+relative:], nil
 }
 
 func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset int) ([]int, error) {
