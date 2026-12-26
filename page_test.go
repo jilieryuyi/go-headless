@@ -42912,3 +42912,65 @@ func TestChildFrameImageHTTPStatusDiagnosticRedactsURLPassword(t *testing.T) {
 		t.Errorf("child resource diagnostic = %q, want HTTP 404 context", message)
 	}
 }
+
+// TestChildFrameImageTransportDiagnosticRedactsURLPassword verifies that
+// transport failures for child-frame images do not expose URL userinfo passwords.
+func TestChildFrameImageTransportDiagnosticRedactsURLPassword(t *testing.T) {
+	var imageURL string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><img src="`+imageURL+`"></body></html>`)
+		case "/disconnected.png":
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				return
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	imageURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/disconnected.png"
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frames = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with disconnected image: %v", err)
+	}
+	resourceErrors := children[0].ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("child resource errors = %v, want one image transport diagnostic", resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("child resource diagnostic = %q, want redacted image URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("child resource diagnostic leaked URL password: %q", message)
+	}
+	if !strings.Contains(message, "load child frame image") {
+		t.Errorf("child resource diagnostic = %q, want image transport context", message)
+	}
+}
