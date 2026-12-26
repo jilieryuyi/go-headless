@@ -11091,7 +11091,7 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 
 	const featureOffset = 64
 	binary.BigEndian.PutUint16(data[featureOffset:], 6)
-	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "xxxx"} {
+	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "dist"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
 		binary.BigEndian.PutUint16(data[record+4:], uint16(72+i*2))
@@ -12789,7 +12789,7 @@ func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T
 
 
 func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) {
-	gpos := make([]byte, 172)
+	gpos := make([]byte, 180)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 32)
@@ -12805,11 +12805,11 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and xxxx -> lookup 1; both are selected.
+	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
 	copy(gpos[34:38], "kern")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "xxxx")
+	copy(gpos[40:44], "dist")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -12820,7 +12820,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	// must accumulate once each, in LookupList order.
 	binary.BigEndian.PutUint16(gpos[58:], 2)
 	binary.BigEndian.PutUint16(gpos[60:], 6)
-	binary.BigEndian.PutUint16(gpos[62:], 60)
+	binary.BigEndian.PutUint16(gpos[62:], 68)
 
 	writePairLookup := func(start int, adjustment int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // Pair Adjustment
@@ -12855,7 +12855,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 		binary.BigEndian.PutUint16(gpos[sub+44:], 1)
 	}
 	writePairLookup(64, -30)
-	writePairLookup(118, 99)
+	writePairLookup(126, 99)
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -12920,11 +12920,11 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and xxxx -> lookup 1; both are selected.
+	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
 	copy(gpos[34:38], "kern")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "xxxx")
+	copy(gpos[40:44], "dist")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -12935,7 +12935,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 	// must accumulate once each, in LookupList order.
 	binary.BigEndian.PutUint16(gpos[58:], 2)
 	binary.BigEndian.PutUint16(gpos[60:], 6)
-	binary.BigEndian.PutUint16(gpos[62:], 60)
+	binary.BigEndian.PutUint16(gpos[62:], 68)
 
 	writePairLookup := func(start int, firstFormat, secondFormat uint16, firstValue, secondValue int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // Pair Adjustment
@@ -12974,7 +12974,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 		binary.BigEndian.PutUint16(gpos[sub+52:], 1)
 	}
 	writePairLookup(64, 0x0004, 0x0002, -30, 11) // first XAdvance, second YPlacement
-	writePairLookup(118, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
+	writePairLookup(126, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -13041,11 +13041,11 @@ func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and xxxx -> lookup 1; both are selected.
+	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
 	copy(gpos[34:38], "kern")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "xxxx")
+	copy(gpos[40:44], "dist")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -13056,7 +13056,7 @@ func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t
 	// must accumulate once each, in LookupList order.
 	binary.BigEndian.PutUint16(gpos[58:], 2)
 	binary.BigEndian.PutUint16(gpos[60:], 6)
-	binary.BigEndian.PutUint16(gpos[62:], 60)
+	binary.BigEndian.PutUint16(gpos[62:], 68)
 
 	writePairLookup := func(start int, firstFormat, secondFormat uint16, firstValue, secondValue int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // Pair Adjustment
@@ -13095,7 +13095,7 @@ func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t
 		binary.BigEndian.PutUint16(gpos[sub+52:], 1)
 	}
 	writePairLookup(64, 0x0004, 0x0002, -30, 11) // first XAdvance, second YPlacement
-	writePairLookup(118, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
+	writePairLookup(126, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
