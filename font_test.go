@@ -3224,6 +3224,16 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		f.Add(partialTableOverlap)
 	}
 
+	// A directory count larger than the available records must be rejected
+	// before any table-entry slice is formed.
+	oversizedDirectoryCount := append([]byte(nil), malformedBase...)
+	binary.BigEndian.PutUint16(oversizedDirectoryCount[4:6], 0xffff)
+	f.Add(oversizedDirectoryCount)
+
+	zeroTableDirectory := append([]byte(nil), malformedBase...)
+	binary.BigEndian.PutUint16(zeroTableDirectory[4:6], 0)
+	f.Add(zeroTableDirectory)
+
 	duplicateTableTag := append([]byte(nil), malformedBase...)
 	for i := 0; i < 6; i++ {
 		entry := duplicateTableTag[12+16*i : 12+16*(i+1)]
