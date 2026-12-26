@@ -6002,7 +6002,7 @@ func TestFontCmap10MapsTrimmedUnicodeGlyphArray(t *testing.T) {
 	cmap := make([]byte, 12)
 	binary.BigEndian.PutUint16(cmap[2:], 1)
 	binary.BigEndian.PutUint16(cmap[4:], 0)
-	binary.BigEndian.PutUint16(cmap[6:], 6)
+	binary.BigEndian.PutUint16(cmap[6:], 4)
 	binary.BigEndian.PutUint32(cmap[8:], 12)
 	cmap = append(cmap, format10...)
 
@@ -6114,6 +6114,17 @@ func TestFontCmap10MapsTrimmedUnicodeGlyphArray(t *testing.T) {
 	if got, lookupErr := lastFont.GlyphIndex(0x10ffff); lookupErr != nil || got != 1 {
 		t.Fatalf("format-10 maximum scalar = %d, err=%v; want glyph 1", got, lookupErr)
 	}
+
+	// Format 10 uses Unicode platform encoding 4, not encoding 6 (Format 13).
+	wrongEncoding := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(wrongEncoding[cmapOffset+6:], 6)
+	wrongFont, err := ParseFontContainer(wrongEncoding)
+	if err != nil {
+		t.Fatalf("parse format-10 wrong-encoding fixture: %v", err)
+	}
+	if _, lookupErr := wrongFont.GlyphIndex(0x1f600); lookupErr == nil {
+		t.Fatal("accepted format 10 under Unicode encoding 6")
+	}
 }
 
 func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
@@ -6182,6 +6193,16 @@ func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
 	}
 
 	font13 := makeFont(false)
+	wrongFormat13Encoding := append([]byte(nil), font13.data...)
+	wrongCmapOffset := int(font13.tables["cmap"].Offset)
+	binary.BigEndian.PutUint16(wrongFormat13Encoding[wrongCmapOffset+6:], 4)
+	wrongEncodingFont, err := ParseFontContainer(wrongFormat13Encoding)
+	if err != nil {
+		t.Fatalf("parse format-13 wrong-encoding fixture: %v", err)
+	}
+	if _, lookupErr := wrongEncodingFont.GlyphIndex(0x1f600); lookupErr == nil {
+		t.Fatal("accepted format 13 under Unicode encoding 4")
+	}
 	for _, scalar := range []rune{0x1f600, 0x1f601} {
 		got, err := font13.GlyphIndex(scalar)
 		if err != nil || got != 1 {
