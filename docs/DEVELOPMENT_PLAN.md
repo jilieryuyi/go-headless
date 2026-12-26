@@ -4504,4 +4504,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 - Coverage format 2 consists of a format field, range count, and six-byte range records. For a single range its encoded size is ten bytes.
 - MarkToMark's two Coverage tables therefore occupy subtable-relative offsets 12 and 22; Mark1Array and Mark2Array begin at offsets 32 and 44 respectively.
 - The new Stage 3835 fixture follows those boundaries and keeps both Coverage range records separate from their array records.
-- [ ] Run the focused Stage 3835 regression and the full `go test ./... -json -timeout=300s` suite locally.
+- [x] User reported `go test ./... -json -timeout=300s` passing after Stage 3835 was committed.
+
+
+## GPOS Stage 3836 — Selected SinglePos Coverage format 2 integration
+
+- [x] Add a selected Lookup Type 1 SinglePos format 1 fixture whose Coverage table uses format 2.
+- [x] Verify the selected glyph receives the SinglePos XAdvance adjustment while a non-covered glyph remains unchanged.
+- [x] Exercise the selected lookup through `SFNTShaper.applyGPOSPairAdjustments`.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 3836 regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+
+**Status:** IN PROGRESS — integration regression committed; awaiting local validation.
+
+**Rationale:** Mark attachment and CursivePos now have selected Coverage format-2 integration regressions. This increment adds the equivalent selected SinglePos execution path, ensuring a Coverage format-2 range drives a real positioning adjustment rather than parser-only acceptance. No production code was changed. CI results remain excluded.
