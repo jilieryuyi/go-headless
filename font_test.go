@@ -2034,7 +2034,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   maxp := make([]byte, 6)
   binary.BigEndian.PutUint16(maxp[4:], 3)
 
-  empty := make([]byte, 10) // glyph 0: empty simple glyph
+  empty := make([]byte, 12) // glyph 0: empty simple glyph with zero instruction length
   makeComposite := func(componentCount int, childGlyph uint16) []byte {
    record := make([]byte, 10+componentCount*6)
    binary.BigEndian.PutUint16(record, 0xffff)
