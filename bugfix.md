@@ -6359,4 +6359,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage gap:** The existing end-to-end GPOS replacement regression used an unconditional record, so it did not prove that user-supplied axis coordinates activate the alternate Feature.
 - **Regression:** Updated the existing test fixture with a real `wght` fvar axis (100/400/900), a ConditionSet format-1 interval [0.5, 0.75], and a shaper override of 650 (normalized +0.5). The alternate SinglePos lookup must still change advance from 100 to 125.
 - **Production code:** No change required; the coordinate flow was already wired correctly.
-- **Validation:** Pending user execution after commit `f3f0fe8`. The preceding selector preflight passed according to the user's full-suite report.
+- **Validation:** User reported `go test ./... -json -timeout=300s` passes after commit `f3f0fe8` (2026-12-27). No independent Go test execution is claimed here.
+- **Status:** CLOSED — USER-REPORTED FULL-SUITE PASS.
+
+
+## Bugfix 2151 — GPOS conditional FeatureVariation endpoint integration coverage
+
+- **Coverage gap:** Selector unit tests already asserted inclusive normalized endpoints, but the GPOS variable-font integration test only exercised one interior coordinate.
+- **Regression:** Added GPOS feature-selection assertions for wght 649, 650, 700, and 701 against the normalized inclusive interval [0.5, 0.75]. The exact endpoints select alternate lookup 1; immediately outside coordinates retain base lookup 0.
+- **Production code:** No change required; the implementation already uses inclusive ConditionTable comparisons and normalized fvar coordinates.
+- **Validation:** Pending user execution after commit `3d7e911`. The preceding conditional shaping regression passed according to the user's full-suite report.
