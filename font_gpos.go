@@ -3182,7 +3182,13 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 	start := -1
 	for i := range clusters {
 		cluster := clusters[i]
-		if !cluster.HasGlyph || (lookup != nil && gposLookupIgnoresGlyph(*lookup, cluster.GlyphID)) {
+		if !cluster.HasGlyph {
+			continue
+		}
+		// LookupFlag filters glyphs around the current glyph, not the
+		// current glyph itself. Nested lookups apply their own flags later
+		// when the PosLookupRecord is dispatched.
+		if i != position && lookup != nil && gposLookupIgnoresGlyph(*lookup, cluster.GlyphID) {
 			continue
 		}
 		if i == position {
