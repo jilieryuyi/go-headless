@@ -8992,6 +8992,78 @@ func TestOpenTypeFeatureVariationsSelectFirstMatchingRecord(t *testing.T) {
 	}
 }
 
+func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
+	data := make([]byte, 66)
+	const variationsOffset = 4
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+	binary.BigEndian.PutUint32(data[variationsOffset+12:], 44)
+
+	conditionSet := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[conditionSet:], 2)
+	binary.BigEndian.PutUint32(data[conditionSet+2:], 10)
+	binary.BigEndian.PutUint32(data[conditionSet+6:], 18)
+	firstCondition := conditionSet + 10
+	binary.BigEndian.PutUint16(data[firstCondition:], 1)
+	binary.BigEndian.PutUint16(data[firstCondition+2:], 0) // wght
+	binary.BigEndian.PutUint16(data[firstCondition+4:], uint16(int16(-8192)))
+	binary.BigEndian.PutUint16(data[firstCondition+6:], uint16(int16(8192)))
+	secondCondition := conditionSet + 18
+	binary.BigEndian.PutUint16(data[secondCondition:], 1)
+	binary.BigEndian.PutUint16(data[secondCondition+2:], 1) // wdth
+	binary.BigEndian.PutUint16(data[secondCondition+4:], uint16(int16(4096)))
+	binary.BigEndian.PutUint16(data[secondCondition+6:], uint16(int16(12288)))
+
+	substitution := variationsOffset + 44
+	binary.BigEndian.PutUint16(data[substitution:], 1)
+	binary.BigEndian.PutUint16(data[substitution+4:], 1)
+	binary.BigEndian.PutUint16(data[substitution+6:], 0)
+	binary.BigEndian.PutUint32(data[substitution+8:], 12)
+	alternate := substitution + 12
+	binary.BigEndian.PutUint16(data[alternate+2:], 1)
+	binary.BigEndian.PutUint16(data[alternate+4:], 2)
+
+	axes := []FontVariationAxis{
+		{Tag: "wght", MinValue: 100, DefaultValue: 400, MaxValue: 900},
+		{Tag: "wdth", MinValue: 50, DefaultValue: 100, MaxValue: 200},
+	}
+	selected, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes,
+		map[string]float64{"wght": 0, "wdth": 0.5}, 1, "GSUB")
+	if err != nil {
+		t.Fatalf("select record matching both axes: %v", err)
+	}
+	if got := binary.BigEndian.Uint16(selected[0][4:]); got != 2 {
+		t.Fatalf("selected lookup index = %d, want 2", got)
+	}
+
+	// A record matches only when every axis condition matches.
+	selected, err = selectOpenTypeFeatureVariations(data, variationsOffset, axes,
+		map[string]float64{"wght": 0.75, "wdth": 0.5}, 1, "GSUB")
+	if err != nil {
+		t.Fatalf("select record with first axis outside range: %v", err)
+	}
+	if len(selected) != 0 {
+		t.Fatalf("selected alternate despite first axis mismatch: %v", selected)
+	}
+	selected, err = selectOpenTypeFeatureVariations(data, variationsOffset, axes,
+		map[string]float64{"wght": 0, "wdth": 0.8}, 1, "GSUB")
+	if err != nil {
+		t.Fatalf("select record with second axis outside range: %v", err)
+	}
+	if len(selected) != 0 {
+		t.Fatalf("selected alternate despite second axis mismatch: %v", selected)
+	}
+
+	// Even after an earlier condition fails, malformed later conditions must
+	// still be rejected instead of being skipped by short-circuit evaluation.
+	binary.BigEndian.PutUint16(data[secondCondition:], 2)
+	if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes,
+		map[string]float64{"wght": 0.75, "wdth": 0.5}, 1, "GSUB"); err == nil {
+		t.Fatal("ignored malformed second condition after first condition did not match")
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
 	data := make([]byte, 48)
 	const variationsOffset = 4
