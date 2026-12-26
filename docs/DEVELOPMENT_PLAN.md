@@ -3825,3 +3825,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Fix commit:** `d7ae978`.
 
 **Validation boundary:** The reported failure is a test expectation error, not a production-code defect. The existing successful tests before the added boundary cases remain unaffected. No local Go tests or CI were run here.
+
+
+## GPOS Stage 3797 — Exercise multi-axis FeatureVariations through GPOS shaping
+
+- [x] Extend the existing GPOS variable-font fixture from one fvar axis to two axes: wght and wdth.
+- [x] Add two ConditionTables to one ConditionSet and require both normalized axis ranges to match.
+- [x] Verify the alternate Feature is selected when both axes match.
+- [x] Verify wdth values below, at, and above its inclusive normalized interval select the expected base/alternate Feature.
+- [ ] Run the focused GPOS FeatureVariations regression and full suite after this integration extension.
+
+**Status:** IN PROGRESS — multi-axis GPOS integration regression committed; user validation pending.
+
+**Implementation commit:** `4064856`.
+
+**Validation boundary:** The previous correction of the wght upper-bound test coordinate (commit `d7ae978`) has not yet been confirmed by a subsequent user test report. This new multi-axis regression is also pending execution. No local Go tests or CI were run here.
+
+**Rationale:** Selector-level tests already verify that all axis conditions must match. This stage moves that invariant through the actual GPOS feature-selection and shaping path, using fvar axis ordering and normalized user coordinates for both wght and wdth.
