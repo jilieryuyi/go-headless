@@ -6620,18 +6620,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 4005 — Reject malformed composite glyph trailing padding
 
-- [x] Extend the existing composite glyph test with a non-zero trailing alignment byte.
-- [x] Add a case with more than one trailing byte.
-- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
+- [x] Add a case for one zero alignment byte.
+- [x] Add cases for one non-zero trailing byte and multiple trailing bytes.
+- [ ] Rebuild the SFNT fixture without corrupting its table directory.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this corrected `main` checkout.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+**Status:** IN_PROGRESS — a user-reported test failure exposed a bug in the test fixture builder; corrected table-directory writes are committed, but validation is pending.
 
-**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` add the valid alignment case and two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that one zero alignment byte remains accepted, while a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user subsequently reports the full-suite pass after these commits; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` introduced the three padding cases. The user subsequently reported that the valid zero-padding case failed with `invalid glyph location data`. Inspection found that the fixture builder retained a slice into the SFNT header across `append`, which may reallocate the backing array; it then wrote table offsets through the stale slice. Commit `f7c9690` reacquires the directory entry after appending each table, ensuring offsets and lengths are written into the current buffer. The earlier reported full-suite pass did not establish valid coverage for these cases because the fixture was malformed. The corrected fixture has not yet been run by the user. No production code or new test file was changed. CI results are excluded.
 
-**Rationale:** Composite glyph records are length-bounded by `loca`; accepting arbitrary trailing bytes can hide malformed structure or desynchronize subsequent data interpretation. A single zero alignment byte is the only tolerated trailing data.
+**Rationale:** Regression tests must validate the intended glyph-record boundary rather than pass or fail because their own rebuilt SFNT directory is corrupted.
 
-**Acceptance:** A single zero padding byte remains accepted; a non-zero padding byte and multiple trailing bytes return errors without panic or out-of-record reads; focused and full local Go test suites pass. CI results are excluded.
-
+**Acceptance:** The rebuilt font has valid monotonic `loca` entries and table ranges; a single zero padding byte is accepted; a non-zero byte and multiple trailing bytes are rejected; focused and full local Go test suites pass. CI results are excluded.
 
 ## Stage 4006 — Bound transformed composite coordinates
 
