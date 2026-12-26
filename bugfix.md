@@ -6560,3 +6560,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `7db009ebc7d1bda46e6585a7ec949035dd7030ab`.
 - **Validation:** Not run locally in this environment; focused and full-suite user-local tests remain pending. CI results are excluded.
 - **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2167 — Explicitly rebuild relocated LookupList[2] in ExtensionSubst fixture
+
+- **Symptom:** The interleaved GSUB regression still failed with `lookup 2 has reserved type 0` in the wrapped ContextSubst fixture after relocating the lookup.
+- **Correction:** Removed the bulk byte-range copy of the original lookup. Rebuilt LookupList[2] explicitly at byte 120: SingleSubst type 1, zero flags, one subtable at offset 8, Format 2 substitution, and its Coverage. Added fixture assertions for the lookup type and the LookupList-relative offset (74 from list base 46).
+- **Commit:** `0435a0263f8b6e2842b47c4f8c020523bc5e4eb9`.
+- **Validation:** Not run locally in this environment. Focused and full-suite user-local tests remain pending. CI results are excluded.
+- **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
