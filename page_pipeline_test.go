@@ -13987,6 +13987,73 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity(t *testing.T) {
+	const (
+		rootLimit = int64(100)
+		narrowLimit = int64(10)
+		wideLimit = int64(90)
+		narrowWorkers = 40
+		wideWorkers = 120
+	)
+	root := NewResourceBudget(rootLimit)
+	narrowBranch := newChildResourceBudget(narrowLimit, root)
+	wideBranch := newChildResourceBudget(wideLimit, root)
+	narrowLeaf := newChildResourceBudget(narrowLimit, narrowBranch)
+	wideLeaf := newChildResourceBudget(wideLimit, wideBranch)
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var narrowAccepted atomic.Int64
+	var wideAccepted atomic.Int64
+	for i := 0; i < narrowWorkers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			if narrowLeaf.Reserve(1) {
+				narrowAccepted.Add(1)
+			}
+		}()
+	}
+	for i := 0; i < wideWorkers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			if wideLeaf.Reserve(1) {
+				wideAccepted.Add(1)
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	if got := narrowAccepted.Load(); got != narrowLimit {
+		t.Errorf("narrow branch accepted = %d, want its local limit %d", got, narrowLimit)
+	}
+	if got := wideAccepted.Load(); got != wideLimit {
+		t.Errorf("wide branch accepted = %d, want remaining shared capacity %d", got, wideLimit)
+	}
+	if got := narrowLeaf.Used(); got != narrowBranch.Used() || got != narrowLimit {
+		t.Errorf("narrow branch leaf/intermediate usage = %d/%d, want %d", narrowLeaf.Used(), narrowBranch.Used(), narrowLimit)
+	}
+	if got := wideLeaf.Used(); got != wideBranch.Used() || got != wideLimit {
+		t.Errorf("wide branch leaf/intermediate usage = %d/%d, want %d", wideLeaf.Used(), wideBranch.Used(), wideLimit)
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage = %d, want %d", got, rootLimit)
+	}
+	if narrowLeaf.Reserve(1) || narrowBranch.Reserve(1) {
+		t.Fatal("narrow branch accepted a reservation after reaching its local limit")
+	}
+	if wideLeaf.Reserve(1) || wideBranch.Reserve(1) || root.Reserve(1) {
+		t.Fatal("a budget accepted a reservation after the shared root limit was exhausted")
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage changed after rejected boundary reservations = %d, want %d", got, rootLimit)
+	}
+}
+
 func TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting(t *testing.T) {
 	const (
 		rootLimit = int64(101)
