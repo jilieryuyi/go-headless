@@ -1032,8 +1032,6 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 	binary.BigEndian.PutUint16(nonMetricDepthData[glyphTwoSecond:], 0x0003) // clear USE_MY_METRICS
 	binary.BigEndian.PutUint16(nonMetricDepthData[glyphTwoSecond+2:], 3)
 	binary.BigEndian.PutUint16(nonMetricDepthData[glyphThreeChild+2:], 4)
-	binary.BigEndian.PutUint16(nonMetricDepthData[int(depthLocaOffset)+4*0:], 0) // keep loca fixture unchanged
-	binary.BigEndian.PutUint16(nonMetricDepthData[0:], binary.BigEndian.Uint16(nonMetricDepthData[0:])) // no-op
 	depthMaxpOffset := -1
 	for i := 0; i < int(binary.BigEndian.Uint16(nonMetricDepthData[4:])); i++ {
 		entry := nonMetricDepthData[12+16*i : 12+16*(i+1)]
