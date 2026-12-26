@@ -3370,10 +3370,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add `TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFields` to the existing `font_test.go` module test file.
 - [x] Build two selected PairPos Format 1 lookups with independent first/second glyph ValueRecord fields.
 - [x] Assert both LookupList entries are retained and both adjustments accumulate without overwriting the other glyph's X/Y fields.
-- [ ] Run the focused regression and full local suite.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the Format 1 multi-lookup regression was added.
+- [x] Validate the two selected Format 1 LookupList entries and independent first/second glyph ValueRecord accumulation through the user-reported full-suite pass.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Validation boundary:** The fixture was checked against the PairPos Format 1 record layout and LookupList offsets by source inspection. No local Go test execution is claimed in this environment. The user's preceding full-suite pass predates this new regression and does not validate it.
+**Validation boundary:** The full-suite result is user-reported; no local Go test command was executed in this editing environment. CI was not inspected or used.
 
 **Commit:** `0162effe7af28ab843a32379c2c1060ed0928cc8`.
+
+## Next task — Stage 3770: PairPos Format 1 malformed sibling and Device bounds audit
+
+- [ ] Audit PairPos Format 1 Coverage, PairSet, and Device offsets against the complete PairPos header and sibling table ranges.
+- [ ] Reject Device tables that overlap PairSet records or Coverage data, while preserving valid shared Device references if the format permits them.
+- [ ] Add malformed-offset and overlap regressions to the existing `font_test.go` module test file.
+- [ ] Compare Format 1 validation behavior with the existing Format 2 bounded parser; avoid duplicating helpers when a shared helper is justified.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally when a Go checkout is available.
+
+**Status:** TODO.
