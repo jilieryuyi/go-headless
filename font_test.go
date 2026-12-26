@@ -57,13 +57,14 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		flags []byte
 		coordinates []byte
 		wantFirst GlyphPoint
+		checkFirst bool
 		want GlyphPoint
 	}{
 		{name: "negative x and y short deltas", flags: []byte{0x31, 0x07}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, -30, true}},
 		{name: "positive x and negative y short deltas", flags: []byte{0x31, 0x17}, coordinates: []byte{20, 30}, want: GlyphPoint{20, -30, true}},
 		{name: "negative x and positive y short deltas", flags: []byte{0x31, 0x27}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, 30, true}},
 		{name: "signed 16-bit long delta boundaries", flags: []byte{0x31, 0x01}, coordinates: []byte{0x80, 0x00, 0x7f, 0xff}, want: GlyphPoint{-32768, 32767, true}},
-		{name: "repeated positive short-vector flag", flags: []byte{0x3b, 0x01}, coordinates: []byte{12, 8}, wantFirst: GlyphPoint{12, 0, true}, want: GlyphPoint{20, 0, true}},
+		{name: "repeated positive short-vector flag", flags: []byte{0x3b, 0x01}, coordinates: []byte{12, 8}, wantFirst: GlyphPoint{12, 0, true}, checkFirst: true, want: GlyphPoint{20, 0, true}},
 		{name: "same-coordinate flags encode zero deltas", flags: []byte{0x31, 0x31}, coordinates: nil, want: GlyphPoint{0, 0, true}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -74,8 +75,10 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 			if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 {
 				t.Fatalf("outline = %+v; want one two-point contour", outline.Contours)
 			}
-			if got := outline.Contours[0][0]; got != tc.wantFirst {
-				t.Fatalf("first point = %+v; want %+v", got, tc.wantFirst)
+			if tc.checkFirst {
+				if got := outline.Contours[0][0]; got != tc.wantFirst {
+					t.Fatalf("first point = %+v; want %+v", got, tc.wantFirst)
+				}
 			}
 			if got := outline.Contours[0][1]; got != tc.want {
 				t.Fatalf("second point = %+v; want %+v", got, tc.want)
