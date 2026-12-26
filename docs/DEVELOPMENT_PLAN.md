@@ -1948,10 +1948,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Apply the variation glyph's horizontal advance and pair kerning using the resolved glyph ID.
 - [x] Preserve base-glyph fallback when a sequence has no supported variation mapping.
 - [x] Add grouped format-14 shaping regressions to the existing `font_test.go`; no new test file.
-- [ ] Run the focused shaping regression and `go test ./... -json -timeout=300s`; record the user's result.
+- [x] Run the focused shaping regression and `go test ./... -json -timeout=300s`; user confirmed the full suite passes.
+
+**Status:** COMPLETED.
+
+**Progress:** The font parser already exposed `GlyphIndexForVariation`, but `SFNTShaper` iterated every Unicode scalar independently. This incorrectly emitted a variation selector as its own glyph cluster and advance, and it never selected the format-14 alternate glyph. The shaper now recognizes both BMP and supplementary variation-selector ranges, resolves supported base+selector pairs through cmap format 14, and retains the pair in one source-preserving cluster. If the font does not define that variation sequence, shaping falls back to the base glyph and still consumes the selector. A grouped regression covers a non-default UVS mapping and an unsupported sequence fallback. The first user validation exposed a compile-time constant conversion in the raster-budget fixture (`uint16(int16(-65))`); it now encodes the signed cmap delta as its equivalent 16-bit bit pattern (`0xffbf`). A follow-up fixture audit also corrected the format-12 groups so both base characters map to glyph 1 while the format-14 non-default mapping selects glyph 2; this makes the expected 10px fallback and 14px alternate advances consistent with the synthetic hmtx table. The user subsequently confirmed `go test ./... -json -timeout=300s` passes, completing Stage 3698.
+
+**Acceptance:** A supported UVS shapes to its mapped glyph and advance as one cluster; an unsupported UVS does not create an extra glyph or advance; source text is preserved exactly; focused and full local tests pass.
+
+
+## Stage 3699 — Make SFNT font selection variation-sequence aware
+
+- [x] Audit the mismatch between SFNT shaping and whole-run font selection for Unicode variation selectors.
+- [x] Treat a variation selector as part of its preceding scalar during font coverage checks; use cmap format 14 when supported and the base glyph fallback otherwise.
+- [x] Add grouped supported/unsupported variation-sequence selection regressions to the existing `font_test.go`.
+- [ ] Run the focused selection regression and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** The font parser already exposed `GlyphIndexForVariation`, but `SFNTShaper` iterated every Unicode scalar independently. This incorrectly emitted a variation selector as its own glyph cluster and advance, and it never selected the format-14 alternate glyph. The shaper now recognizes both BMP and supplementary variation-selector ranges, resolves supported base+selector pairs through cmap format 14, and retains the pair in one source-preserving cluster. If the font does not define that variation sequence, shaping falls back to the base glyph and still consumes the selector. A grouped regression covers a non-default UVS mapping and an unsupported sequence fallback. The first user validation exposed a compile-time constant conversion in the raster-budget fixture (`uint16(int16(-65))`); it now encodes the signed cmap delta as its equivalent 16-bit bit pattern (`0xffbf`). A follow-up fixture audit also corrected the format-12 groups so both base characters map to glyph 1 while the format-14 non-default mapping selects glyph 2; this makes the expected 10px fallback and 14px alternate advances consistent with the synthetic hmtx table. Full validation remains pending.
+**Progress:** `SFNTShaper` consumes a base+variation-selector pair as one cluster, but `SelectSFNTFont` previously tested every rune independently. Fonts generally do not provide standalone cmap glyphs for variation selectors, so a font capable of shaping a valid variation sequence could be incorrectly rejected. Selection now mirrors the shaper: it resolves the pair through cmap format 14, accepts a mapped variation glyph, and otherwise tests the base glyph while consuming the selector. Grouped tests cover both a mapped A+FE0F sequence and an unsupported B+FE0F sequence that falls back to the base glyph.
 
-**Acceptance:** A supported UVS shapes to its mapped glyph and advance as one cluster; an unsupported UVS does not create an extra glyph or advance; source text is preserved exactly; focused and full local tests pass.
+**Acceptance:** Font selection and shaping agree on variation-sequence coverage; selectors do not require standalone glyph mappings; unsupported sequences retain base-glyph fallback; focused and full local tests pass.

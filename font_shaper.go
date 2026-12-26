@@ -51,17 +51,28 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  return out,nil
 }
 
-// SelectSFNTFont selects the first font covering every scalar in text.
+// SelectSFNTFont selects the first font that can shape the complete text run.
+// Variation selectors are evaluated with their preceding scalar through cmap
+// format 14; they are not required to have standalone cmap glyphs. Unsupported
+// variation sequences fall back to the base scalar, matching SFNTShaper.
 // A zero glyph index is treated as missing. This is whole-run selection,
 // not per-character fallback; malformed fonts return an error.
 func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) {
  if !utf8.ValidString(text){return nil,errors.New("goheadless: invalid UTF-8 text")}
+ runes:=[]rune(text)
  for _,font:=range fonts {
   if font==nil{return nil,errors.New("goheadless: nil font candidate")}
   if _,err:=font.Metrics();err!=nil{return nil,err}
   covered:=true
-  for _,r:=range text {
+  for i:=0;i<len(runes);i++ {
+   r:=runes[i]
    glyph,err:=font.GlyphIndex(r);if err!=nil{return nil,err}
+   if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
+    variationGlyph,variationErr:=font.GlyphIndexForVariation(r,runes[i+1])
+    if variationErr!=nil{return nil,variationErr}
+    if variationGlyph!=0 { glyph=variationGlyph }
+    i++
+   }
    if glyph==0{covered=false;break}
   }
   if covered{return font,nil}
