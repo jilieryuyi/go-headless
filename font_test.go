@@ -10579,3 +10579,47 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
+	coverage := func(glyph uint16) []byte {
+		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
+	}
+	context := []byte{0, 3, 0, 2, 0, 1, 0, 10, 0, 16, 0, 1, 0, 2}
+	context = append(context, coverage(4)...)
+	context = append(context, coverage(7)...)
+	rules, err := parseOpenTypeContextPositionFormat3(context, 16, 4)
+	if err != nil { t.Fatalf("parse ContextPos format 3: %v", err) }
+	if len(rules) != 1 || len(rules[0].Input) != 2 || rules[0].Input[0][0] != 4 || rules[0].Input[1][0] != 7 {
+		t.Fatalf("unexpected ContextPos rules: %#v", rules)
+	}
+	if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("unexpected ContextPos records: %#v", rules[0].Records)
+	}
+	if _, err := parseOpenTypeContextPositionFormat3(context, 16, 2); err == nil {
+		t.Fatal("expected out-of-range contextual lookup index to fail")
+	}
+	badSequence := append([]byte(nil), context...)
+	badSequence[11] = 2
+	if _, err := parseOpenTypeContextPositionFormat3(badSequence, 16, 4); err == nil {
+		t.Fatal("expected out-of-range contextual sequence index to fail")
+	}
+
+	chain := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
+	chain = append(chain, coverage(2)...)
+	chain = append(chain, coverage(4)...)
+	chain = append(chain, coverage(9)...)
+	chainRules, err := parseOpenTypeChainContextPositionFormat3(chain, 16, 4)
+	if err != nil { t.Fatalf("parse ChainContextPos format 3: %v", err) }
+	if len(chainRules) != 1 || len(chainRules[0].Backtrack) != 1 || chainRules[0].Backtrack[0][0] != 2 || chainRules[0].Input[0][0] != 4 || chainRules[0].Lookahead[0][0] != 9 {
+		t.Fatalf("unexpected ChainContextPos rules: %#v", chainRules)
+	}
+	if len(chainRules[0].Records) != 1 || chainRules[0].Records[0].LookupListIndex != 3 {
+		t.Fatalf("unexpected ChainContextPos records: %#v", chainRules[0].Records)
+	}
+	badOffset := append([]byte(nil), chain...)
+	badOffset[4], badOffset[5] = 0, 1
+	if _, err := parseOpenTypeChainContextPositionFormat3(badOffset, 16, 4); err == nil {
+		t.Fatal("expected Coverage offset overlapping ChainContextPos header to fail")
+	}
+}
