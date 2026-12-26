@@ -27,6 +27,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		return nil, err
 	}
 	data, _ := f.Table("GPOS")
+	metrics, err := f.Metrics()
+	if err != nil {
+		return nil, err
+	}
 	featureIndices, err := selectOpenTypePositioningFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset))
 	if err != nil {
 		return nil, err
@@ -127,7 +131,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 					break
 				}
 			}
-			pairs, parseErr := parseOpenTypePairPositionFormat1(lookup[offset:subEnd], 65535)
+			pairs, parseErr := parseOpenTypePairPositionFormat1(lookup[offset:subEnd], metrics.GlyphCount)
 			if parseErr != nil {
 				return nil, parseErr
 			}
@@ -240,6 +244,13 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 		pairSetOffsets[i] = int(binary.BigEndian.Uint16(data[10+i*2:]))
 		if pairSetOffsets[i] < 10+pairSetCount*2 || pairSetOffsets[i] > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS PairSet offset out of bounds")
+		}
+	}
+	orderedPairSetOffsets := append([]int(nil), pairSetOffsets...)
+	sort.Ints(orderedPairSetOffsets)
+	for i := 1; i < len(orderedPairSetOffsets); i++ {
+		if orderedPairSetOffsets[i] == orderedPairSetOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS PairSet offset")
 		}
 	}
 	for i, offset := range pairSetOffsets {
