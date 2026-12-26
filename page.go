@@ -1767,7 +1767,7 @@ func executeChildFrameParserScripts(
 		return nil
 	}
 	processReadyAsync := func(wait bool) (bool, error) {
-		if asyncResults == nil || asyncRemaining == 0 {
+		if asyncRemaining == 0 {
 			return false, nil
 		}
 		var completed completedScriptFetch
@@ -1775,6 +1775,9 @@ func executeChildFrameParserScripts(
 			completed = pendingAsync[0]
 			pendingAsync = pendingAsync[1:]
 			return true, processAsync(completed)
+		}
+		if asyncResults == nil {
+			return false, errors.New("goheadless: child-frame async result stream closed early")
 		}
 		if wait {
 			select {
@@ -1922,7 +1925,11 @@ func executeChildFrameParserScripts(
 				return resources, execCtx.Err()
 			case <-session.owner.done:
 				return resources, session.owner.closedError()
-			case completed := <-asyncResults:
+			case completed, open := <-asyncResults:
+				if !open {
+					asyncResults = nil
+					continue
+				}
 				pendingAsync = append(pendingAsync, completed)
 			}
 		}
