@@ -3588,8 +3588,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Correct earlier positive fixtures that redundantly re-exported bindings already exported by their declarations; retain them as duplicate-export rejection cases.
 - [x] Cover repeated default exports across function and class forms.
 - [x] Add valid default function/class cases to ensure their internal names do not become additional exported names.
+- [x] Parse default-exported function and class forms as declaration AST nodes while allowing anonymous default declarations.
+- [x] Add named, anonymous, and async default-function regressions alongside subsequent declarations.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
 
-**Status:** IN PROGRESS — DEFAULT-EXPORT CROSS-FORM REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — DEFAULT-EXPORT DECLARATION PARSING FIX AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
 
-**Validation boundary:** The user reported a passing full suite on parent revision `f1165b21db6e2e0a705669d194239c9a1dc92417`. The Stage 3812 cases have not yet been tested.
+**Delivered source:** `js/parser/statement.go` now distinguishes default-exported function, async-function, and class declarations from default-export expressions. Declaration forms are stored in their corresponding AST declaration wrappers, and their optional internal names are not registered as separate exported names. `js/parser/parser_test.go` covers named and anonymous declarations followed by additional exports.
+
+**Validation boundary:** The user-reported failures identify the previous parser behavior. This environment has no local Go workspace, so the focused parser tests and full Go suite have not been executed on the new commits. Do not mark this stage complete until those tests pass on the exact revision.
