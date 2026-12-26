@@ -8254,15 +8254,16 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint32(data[40:], 30)
 			binary.BigEndian.PutUint16(data[48:], 1)
 			binary.BigEndian.PutUint32(data[50:], 6)
-			binary.BigEndian.PutUint16(data[56:], conditionFormat)
-			binary.BigEndian.PutUint16(data[58:], 0)
-			binary.BigEndian.PutUint16(data[60:], minimum)
-			binary.BigEndian.PutUint16(data[60:], minimum)
-			binary.BigEndian.PutUint16(data[62:], maximum)
-			binary.BigEndian.PutUint16(data[64:], 1)
-			binary.BigEndian.PutUint16(data[66:], 0)
-			binary.BigEndian.PutUint32(data[68:], 12)
-			return data
+			binary.BigEndian.PutUint16(data[54:], conditionFormat)
+			binary.BigEndian.PutUint16(data[56:], 0)
+			binary.BigEndian.PutUint16(data[58:], minimum)
+			binary.BigEndian.PutUint16(data[60:], maximum)
+			binary.BigEndian.PutUint16(data[62:], 1)
+			binary.BigEndian.PutUint16(data[64:], 0)
+			binary.BigEndian.PutUint16(data[66:], 1)
+			binary.BigEndian.PutUint16(data[68:], 0)
+			binary.BigEndian.PutUint32(data[70:], 12)
+					return data
 		}
 		t.Run(tag+" rejects unsupported ConditionTable format", func(t *testing.T) {
 			data := makeConditionFixture(2, 0, 0)
