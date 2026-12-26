@@ -1827,10 +1827,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Reuse the malformed global loca fixture from Stage 3689.
 - [x] Assert `SimpleGlyphOutline` rejects an unrelated out-of-range loca offset, matching `GlyphOutline` and horizontal metrics.
-- [ ] Run the focused loca regression and the full local Go test suite.
+- [x] Run the focused loca regression and the full local Go test suite; the user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — LOCAL TESTS PASSING (USER-REPORTED).
 
-**Progress:** Stage 3689 established that horizontal metrics and `GlyphOutline` reject a malformed loca entry unrelated to the requested glyph. `SimpleGlyphOutline` also calls the shared `validateGlyphLocations` helper, but this public entry point was not explicitly asserted in the regression. The existing grouped fixture now verifies all three public paths without adding a test file or changing production code. Regression commit: b87048f5f1a24e4db7d0d63a083cd2154d325a1b. Local validation is pending; CI is excluded.
+**Progress:** Stage 3689 established that horizontal metrics and `GlyphOutline` reject a malformed loca entry unrelated to the requested glyph. `SimpleGlyphOutline` also calls the shared `validateGlyphLocations` helper, but this public entry point was not explicitly asserted in the regression. The existing grouped fixture now verifies all three public paths without adding a test file or changing production code. Regression commit: b87048f5f1a24e4db7d0d63a083cd2154d325a1b. The user subsequently confirmed that the complete local suite passes. CI is excluded.
 
 **Acceptance:** `GlyphHorizontalMetrics`, `GlyphOutline`, and `SimpleGlyphOutline` consistently reject malformed global loca indexes; valid fonts remain unaffected; focused and full local tests pass.
+
+
+## Stage 3691 — Audit SFNT core table metadata consistency
+
+- [ ] Trace the current validation boundaries for the SFNT directory and the `head`, `hhea`, and `maxp` tables used by font metrics and glyph decoding.
+- [ ] Compare required table versions, minimum/exact structure lengths, and cross-table count/format constraints against the supported TrueType/OpenType profiles.
+- [ ] Identify concrete malformed-font cases accepted by one public font API but rejected by another; avoid imposing TrueType-only constraints on supported CFF/OpenType paths.
+- [ ] Add grouped regressions to the existing font test module for confirmed inconsistencies; do not create a new test file.
+- [ ] Fix only demonstrated validation gaps while preserving valid-font behavior.
+- [ ] Run focused font tests and the full local Go test suite; record the user's result if local execution is unavailable in the editing environment.
+
+**Status:** TODO.
+
+**Progress:** The latest font work aligned loca validation across horizontal metrics, composite outlines, and simple outlines. The next bounded audit moves one layer outward to the SFNT core metadata that establishes glyph counts, units-per-em, metric tables, and glyph-location interpretation. No stricter format rule should be added until the supported font profiles and existing fixtures have been checked.
+
+**Acceptance:** Core table metadata is validated consistently for each supported font profile; malformed version/length/count combinations fail safely; valid TrueType and supported OpenType fixtures remain accepted; focused and full local tests pass.
