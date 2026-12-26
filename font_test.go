@@ -10658,7 +10658,7 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 		t.Fatal("expected ContextPos Coverage count mismatch to fail")
 	}
 	badRule := append([]byte(nil), data...)
-	badRule[18], badRule[19] = 0, 16
+	badRule[16], badRule[17] = 0, 16
 	if _, err := parseOpenTypeContextPositionFormat1(badRule, 16, 4); err == nil {
 		t.Fatal("expected out-of-range ContextPos input glyph to fail")
 	}
