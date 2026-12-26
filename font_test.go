@@ -958,6 +958,30 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 	if _, _, err := invalidChildFont.GlyphHorizontalMetrics(4); err == nil {
 		t.Fatal("accepted out-of-range non-metric composite component glyph")
 	}
+
+	// Horizontal metric lookup must reject malformed composite bounds just
+	// like the full outline decoder does.
+	invalidBoundsData := append([]byte(nil), data...)
+	var boundsLocaOffset, boundsGlyfOffset uint32
+	for i := 0; i < int(binary.BigEndian.Uint16(invalidBoundsData[4:])); i++ {
+		entry := invalidBoundsData[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			boundsLocaOffset = binary.BigEndian.Uint32(entry[8:])
+		case "glyf":
+			boundsGlyfOffset = binary.BigEndian.Uint32(entry[8:])
+		}
+	}
+	boundsGlyphStart := binary.BigEndian.Uint32(invalidBoundsData[int(boundsLocaOffset)+4*4:])
+	boundsGlyph := int(boundsGlyfOffset + boundsGlyphStart)
+	binary.BigEndian.PutUint16(invalidBoundsData[boundsGlyph+2:], 1) // xMin > xMax
+	invalidBoundsFont, err := ParseFontContainer(invalidBoundsData)
+	if err != nil {
+		t.Fatalf("parse invalid composite bounds fixture: %v", err)
+	}
+	if _, _, err := invalidBoundsFont.GlyphHorizontalMetrics(4); err == nil {
+		t.Fatal("accepted composite glyph with reversed horizontal bounds")
+	}
 }
 
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
