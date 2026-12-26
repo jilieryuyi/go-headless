@@ -3704,6 +3704,7 @@ type navigationCandidate struct {
 	budget *ResourceBudget
 	loadedResources []*ResourceResponse
 	resourceErrors []error
+	moduleResources map[string]struct{}
 	stylesheets []*StylesheetModel
 	scripts []ScriptExecution
 	runtimeOwner *pageRuntimeOwner
