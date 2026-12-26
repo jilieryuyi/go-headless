@@ -8201,6 +8201,26 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a FeatureList record crossing into LookupList")
 			}
 		})
+		t.Run(tag+" rejects FeatureVariations nested table crossing into LookupList", func(t *testing.T) {
+			// FeatureVariations is a top-level sibling before LookupList. Its
+			// ConditionSet offset points exactly at the LookupList body.
+			data := make([]byte, 42)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 40)
+			binary.BigEndian.PutUint32(data[10:], 24)
+			binary.BigEndian.PutUint16(data[14:], 0) // empty ScriptList
+			binary.BigEndian.PutUint16(data[16:], 0) // empty FeatureList
+			binary.BigEndian.PutUint16(data[24:], 1) // FeatureVariations 1.0
+			binary.BigEndian.PutUint32(data[28:], 1) // one record
+			binary.BigEndian.PutUint32(data[32:], 16) // ConditionSet at LookupList
+			binary.BigEndian.PutUint16(data[40:], 0) // empty LookupList / fake empty ConditionSet
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted FeatureVariations ConditionSet crossing into LookupList")
+			}
+		})
 		t.Run(tag+" accepts valid FeatureVariations 1.1", func(t *testing.T) {
 			data := make([]byte, 32)
 			binary.BigEndian.PutUint16(data[0:], 1)
