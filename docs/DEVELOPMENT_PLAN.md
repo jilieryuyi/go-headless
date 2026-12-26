@@ -3367,3 +3367,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. The user reports the full local test suite passes on the revision containing this deterministic synchronization; this is user-reported validation, not an independent execution in this editing session. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
 
 **Acceptance criteria:** The test deterministically establishes the intended initial async completion order and continues to prove that Promise microtasks are checkpointed before the first defer, and that the third async completion is pumped during the later deferred fetch.
+
+## Stage 3798 — Keep HTTPS downgrade guards isolated across concurrent Fetch calls
+
+- [x] Share one HTTP client and CookieJar between two overlapping HTTPResourceLoader.Fetch calls.
+- [x] Force the first Fetch to traverse HTTPS → HTTP and verify its downgraded hop receives no CookieJar cookie.
+- [x] Start an independent Fetch directly on HTTP after the first downgrade is active.
+- [x] Verify the independent Fetch still receives its eligible CookieJar cookie and the shared client retains the original Jar.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+
+**Status:** IN PROGRESS — FETCH-SCOPED DOWNGRADE REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+
+**Rationale:** The per-fetch client wrapper owns a `downgradeAwareCookieJar` whose sticky `blockHTTP` state must apply only to that Fetch's redirect chain. The existing concurrent shared-client test checks that the caller's Jar pointer is not replaced, while the HTTPS downgrade tests check credential stripping within one redirect chain; neither directly proves that a downgrade in one concurrent Fetch cannot suppress cookies on another Fetch's initial HTTP request.
+
+**Progress:** Adds `TestHTTPResourceLoaderConcurrentRedirectDowngradesRemainFetchScoped` to `page_pipeline_test.go`. A deterministic transport signals only after the first Fetch reaches its downgraded HTTP hop; the second Fetch then begins independently on HTTP and must still receive the shared Jar's eligible cookie. This tests isolation without relying on sleeps or timing windows. No production change is made because the implementation already creates the downgrade-aware Jar wrapper per Fetch.
+
+**Acceptance criteria:** A TLS downgrade must suppress CookieJar credentials only within the Fetch whose redirect chain downgraded. Concurrent or subsequent Fetch calls sharing the same caller-owned Jar must retain their own independent downgrade state. Keep coverage in `page_pipeline_test.go`.
+
