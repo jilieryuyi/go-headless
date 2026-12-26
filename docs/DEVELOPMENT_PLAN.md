@@ -6791,12 +6791,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a nested composite fixture with a transformed simple-glyph child and a second outer transform.
 - [x] Use distinct inner and outer transforms plus nonzero translations so transform order is observable.
 - [x] Assert the final contour coordinates after both recursive transformations.
-- [ ] Run the focused nested-composite test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — regression test committed; validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `801943d1` adds `TestNestedCompositeGlyphTransforms`. The inner component applies a 1.5× scale and translation; the outer component applies a 2×2 transform with an off-diagonal coefficient and a second translation. The expected final points are (13,8) and (43,23). The test was added after the user-reported full-suite pass for Stages 4014 and 4015; it has not yet been executed in this environment.
+**Progress:** Commit `801943d1` adds `TestNestedCompositeGlyphTransforms`. The inner component applies a 1.5× scale and translation; the outer component applies a 2×2 transform with an off-diagonal coefficient and a second translation. The expected final points are (13,8) and (43,23). The user subsequently reported that the full Go test suite passes on the current `main` checkout, including this regression. Validation is user-reported; this editing environment did not execute Go tests. CI results are excluded.
 
 **Rationale:** Individual component transform tests do not fully establish that recursive composite expansion preserves the correct order of nested transforms and translations. A nested fixture verifies that child geometry is transformed at each composite level.
 
-**Acceptance:** The nested outline decodes with the expected coordinates and both focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** The nested outline decodes with the expected coordinates and the user reports the full local Go test suite passes. CI results are excluded.
+
+## Stage 4017 — Verify nested point-matched composite attachment
+
+- [x] Add a nested composite fixture whose child is itself a transformed composite glyph.
+- [x] Attach a transformed point in the nested child to an already-expanded point in the outer parent.
+- [x] Assert all resulting contour coordinates, including the point that must coincide after attachment.
+- [ ] Run `TestNestedPointMatchedCompositeGlyph`, the focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — regression test committed; local validation pending.
+
+**Progress:** Commit `97be7bc0` adds `TestNestedPointMatchedCompositeGlyph` to the existing `font_test.go` module test file. The child composite first scales and translates a simple glyph. The outer composite then applies a shear before attaching its second component's child point 1 to parent point 1. Expected expanded contours are (0,0)/(20,0) and (-10,-15)/(20,0). The user-reported full-suite pass predates this new regression and does not validate it. This environment has no local repository checkout and cannot resolve GitHub for cloning, so no post-change Go command is claimed.
+
+**Rationale:** Existing point-matched tests cover simple children with uniform scale, reflection, and a 2×2 matrix. Existing nested-transform coverage uses XY arguments. Combining nested expansion with point matching verifies that parent and child point indices are interpreted against the expanded contours and that the outer transform is applied before attachment translation is calculated.
+
+**Acceptance:** The nested point-matched fixture decodes to the expected coordinates, the attachment points coincide exactly, and focused plus full local Go test suites pass. CI results are excluded.
