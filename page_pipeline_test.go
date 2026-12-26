@@ -21777,6 +21777,12 @@ func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
 	if got := len(page.ResourceErrors()); got != 1 {
 		t.Fatalf("resource errors = %d, want one redirect-loop diagnostic", got)
 	}
+	resourceErrors := page.ResourceErrors()
+	if message := resourceErrors[0].Error(); !strings.Contains(message, "/loop/a") {
+		t.Errorf("redirect-loop diagnostic = %q, want original discovered media URL /loop/a", message)
+	} else if !strings.Contains(message, "stopped after 10 redirects") {
+		t.Errorf("redirect-loop diagnostic = %q, want net/http redirect-limit cause", message)
+	}
 	for _, resource := range page.resources {
 		if resource.FinalURL != nil && (resource.FinalURL.Path == "/loop/a" || resource.FinalURL.Path == "/loop/b") {
 			t.Errorf("redirect-loop response unexpectedly committed as a resource: %s", resource.FinalURL)
