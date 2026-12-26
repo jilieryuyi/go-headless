@@ -62,6 +62,8 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		{name: "positive x and negative y short deltas", flags: []byte{0x31, 0x17}, coordinates: []byte{20, 30}, want: GlyphPoint{20, -30, true}},
 		{name: "negative x and positive y short deltas", flags: []byte{0x31, 0x27}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, 30, true}},
 		{name: "signed 16-bit long delta boundaries", flags: []byte{0x31, 0x01}, coordinates: []byte{0x80, 0x00, 0x7f, 0xff}, want: GlyphPoint{-32768, 32767, true}},
+		{name: "repeated positive short-vector flag", flags: []byte{0x3b, 0x01}, coordinates: []byte{12, 8}, want: GlyphPoint{20, 0, true}},
+		{name: "same-coordinate flags encode zero deltas", flags: []byte{0x31, 0x31}, coordinates: nil, want: GlyphPoint{0, 0, true}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			outline, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0)
