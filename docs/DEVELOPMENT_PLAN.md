@@ -1992,10 +1992,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Change the grouped synthetic fixture so A maps to glyph zero in the ordinary cmap while A+FE0F maps to a valid non-default glyph.
 - [x] Assert A+FE0F is selectable and shapes through the explicit alternate glyph, while standalone A remains uncovered.
 - [x] Keep the regression in the existing `font_test.go` variation-sequence test.
+- [x] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
+
+**Status:** COMPLETED.
+
+**Progress:** A format-14 non-default UVS mapping is an explicit glyph mapping and can provide coverage even when the ordinary cmap has no glyph for the base scalar. `GlyphIndexForVariation` already resolves the explicit alternate independently of a nonzero base glyph, and `SelectSFNTFont` uses that result. The prior fixture did not prove this because A already had an ordinary glyph. The updated fixture makes A's ordinary cmap result glyph zero, retains a valid A+FE0F alternate glyph, and asserts that only the variation sequence—not standalone A—is covered. The user subsequently confirmed `go test ./... -json -timeout=300s` passes, completing this stage.
+
+**Acceptance:** Explicit non-default UVS glyph coverage is sufficient for selecting a font for the sequence; the same font does not falsely claim standalone base coverage; shaping uses the mapped glyph and full tests pass.
+
+
+## Stage 3702 — Treat standalone variation selectors as default-ignorable
+
+- [x] Audit leading or otherwise unpaired variation selectors in the simple SFNT shaping and whole-run selection paths.
+- [x] Preserve an isolated selector in source clusters with zero advance, without requiring a standalone cmap glyph.
+- [x] Ensure isolated selectors do not replace the previous real glyph for kerning.
+- [x] Ignore isolated selectors during whole-run font coverage checks while continuing to validate adjacent base+selector pairs.
+- [x] Add grouped leading-selector shaping and selection regressions to the existing variation-sequence test.
 - [ ] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** A format-14 non-default UVS mapping is an explicit glyph mapping and can provide coverage even when the ordinary cmap has no glyph for the base scalar. `GlyphIndexForVariation` already resolves the explicit alternate independently of a nonzero base glyph, and `SelectSFNTFont` uses that result. The prior fixture did not prove this because A already had an ordinary glyph. The updated fixture makes A's ordinary cmap result glyph zero, retains a valid A+FE0F alternate glyph, and asserts that only the variation sequence—not standalone A—is covered.
+**Progress:** The shaper already consumed selectors following a base scalar, but a leading or unpaired selector was treated as an ordinary character. Since variation selectors are default-ignorable and fonts do not need standalone cmap entries for them, shaping now preserves an isolated selector as a zero-advance source cluster and selection skips it. Kerning tracks the last actual glyph cluster so an intervening ignored selector cannot receive a pair adjustment or break kerning between real glyphs.
 
-**Acceptance:** Explicit non-default UVS glyph coverage is sufficient for selecting a font for the sequence; the same font does not falsely claim standalone base coverage; shaping uses the mapped glyph and full tests pass.
+**Acceptance:** Leading and unpaired BMP/supplementary selectors preserve source text without visible advance or standalone glyph requirements; adjacent UVS behavior remains unchanged; kerning remains attached to the previous actual glyph; focused and full tests pass.

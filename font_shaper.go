@@ -23,8 +23,15 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  out.LineGap=math.Max(0,float64(m.LineGap)*scale)
  runes:=[]rune(text)
  var prev uint16
+ prevCluster:=-1
  for i:=0;i<len(runes);i++ {
   r:=runes[i]
+  // A selector without a preceding base scalar is default-ignorable. Keep a
+  // zero-advance source cluster, but do not let it affect glyph kerning.
+  if isUnicodeVariationSelector(r) {
+   out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r)})
+   continue
+  }
   glyph,err:=s.Font.GlyphIndex(r); if err!=nil{return ShapedText{},err}
   clusterText:=string(r)
   // A variation selector belongs to the preceding scalar. Resolve the
@@ -38,14 +45,15 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
    i++
   }
   advance,_,err:=s.Font.GlyphHorizontalMetrics(glyph); if err!=nil{return ShapedText{},err}
-  if len(out.Clusters)>0 {
+  if prevCluster>=0 {
    kern,err:=s.Font.Kerning(prev,glyph); if err!=nil{return ShapedText{},err}
-   last:=&out.Clusters[len(out.Clusters)-1]
-   last.Advance+=float64(kern)*scale
-   if last.Advance<0{return ShapedText{},errors.New("goheadless: negative kerned advance")}
+   previous:=&out.Clusters[prevCluster]
+   previous.Advance+=float64(kern)*scale
+   if previous.Advance<0{return ShapedText{},errors.New("goheadless: negative kerned advance")}
   }
   out.Clusters=append(out.Clusters,ShapedCluster{Text:clusterText,Advance:float64(advance)*scale,BreakAfter:r==' '})
   prev=glyph
+  prevCluster=len(out.Clusters)-1
  }
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
  return out,nil
@@ -66,6 +74,9 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) 
   covered:=true
   for i:=0;i<len(runes);i++ {
    r:=runes[i]
+   // Standalone variation selectors are default-ignorable and do not require
+   // a cmap glyph. A selector following a base is consumed with that base.
+   if isUnicodeVariationSelector(r) { continue }
    glyph,err:=font.GlyphIndex(r);if err!=nil{return nil,err}
    if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
     variationGlyph,variationErr:=font.GlyphIndexForVariation(r,runes[i+1])
