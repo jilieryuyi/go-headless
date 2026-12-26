@@ -3067,3 +3067,37 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO.
 
 **Rationale:** Once Format 2 table extents are isolated, the next useful step is validating semantic consistency across Coverage, ClassDef tables, and the class matrix, rather than broadening into unrelated GPOS features.
+
+
+## Stage 3764 validation update — 2026-12-27
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the PairPos Format 2 Device sibling-boundary changes.
+- [x] Close Stage 3764 based on the reported full-suite result.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The reported pass is user-provided and is treated as validation of the preceding Stage 3764 commits. No local test execution or CI result is claimed.
+
+## Stage 3765 progress update — 2026-12-27
+
+- [x] Audit PairPos Format 2 Coverage and class-matrix semantics: Coverage selects first glyphs; it is not required to have the same cardinality as the class matrix.
+- [x] Confirm ClassDef format 1 and format 2 reject class values greater than or equal to their respective Class1Count/Class2Count.
+- [x] Add PairPos-level negative tests for out-of-range ClassDef1 and ClassDef2 values.
+- [x] Add a positive regression for implicit class-zero assignments and Coverage gating.
+- [ ] Run focused PairPos Format 2 semantic tests and the complete local Go test suite after these additions.
+
+**Status:** SEMANTIC REGRESSIONS COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Progress:** The semantic audit found the parser already enforces class-value bounds in both ClassDef formats. The new tests exercise those checks through the PairPos Format 2 entry point, and verify that unlisted glyphs retain the OpenType implicit class zero while Coverage still gates the first glyph. No invalid Coverage-to-matrix cardinality constraint was introduced: the class matrix is indexed by class IDs, not by Coverage entries.
+
+## Next task — Stage 3766: GPOS PairPos Format 2 class-matrix execution coverage
+
+- [ ] Exercise a multi-class matrix with distinct adjustments for multiple class-pair combinations.
+- [ ] Verify class-pair lookup for glyphs explicitly assigned to nonzero classes and glyphs implicitly assigned to class zero.
+- [ ] Verify the second glyph's ValueRecord fields and Device adjustments survive class-matrix lookup and application.
+- [ ] Add regressions to the existing `font_test.go`.
+- [ ] Run focused GPOS tests and the complete local Go test suite.
+
+**Status:** TODO.
+
+**Rationale:** After parser structure and class-value validation, exercise end-to-end selection of distinct matrix cells to detect indexing, record-field mapping, and second-glyph application regressions.
