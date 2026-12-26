@@ -432,6 +432,17 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	baseOutline, err := font.SimpleGlyphOutline(0)
+	if err != nil {
+		t.Fatalf("decode large simple-glyph fixture: %v", err)
+	}
+	basePoints := 0
+	for _, contour := range baseOutline.Contours {
+		basePoints += len(contour)
+	}
+	if basePoints != 65536 {
+		t.Fatalf("simple-glyph fixture has %d points, want 65536", basePoints)
+	}
 	if _, err := font.GlyphOutline(1); err == nil {
 		t.Fatal("accepted composite expansion beyond the shared point budget")
 	}
