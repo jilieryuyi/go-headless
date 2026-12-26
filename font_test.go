@@ -5049,14 +5049,15 @@ func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
-	format14 := make([]byte, 26)
+	format14 := make([]byte, 30)
 	binary.BigEndian.PutUint16(format14, 14)
 	binary.BigEndian.PutUint32(format14[2:], uint32(len(format14)))
 	binary.BigEndian.PutUint32(format14[6:], 1)
 	format14[10], format14[11], format14[12] = 0, 0xfe, 0x0f
 	binary.BigEndian.PutUint32(format14[17:], 21)
 	binary.BigEndian.PutUint32(format14[21:], 1)
-	format14[25] = 0 // The glyph ID is intentionally truncated by the malformed length.
+	format14[25], format14[26], format14[27] = 0, 0, 'A'
+	binary.BigEndian.PutUint16(format14[28:], 2) // GlyphCount is two, so glyph ID two is out of range.
 
 	format12 := make([]byte, 28)
 	binary.BigEndian.PutUint16(format12, 12)
