@@ -6832,3 +6832,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Existing point-match tests use one-contour simple children, while nested point-matching coverage uses one contour per glyph. TrueType point indices address the flattened point sequence across all contours, including contours produced by recursively expanded components. This fixture verifies both parent and child indices at the first point of a later contour.
 
 **Acceptance:** Index 2 resolves to (100,0) in both the parent and expanded nested child before the child transform; the transformed attachment point coincides exactly after a +50 X translation; all four contours match the expected coordinates; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4019 — Reject out-of-range nested composite attachment indices
+
+- [x] Extend the Stage 4018 multi-contour fixture with an out-of-range parent attachment index.
+- [x] Add the corresponding out-of-range child attachment index case.
+- [x] Verify both malformed references are rejected by `GlyphOutline` while the valid cross-contour attachment still decodes.
+- [ ] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — malformed-index regression committed; runtime validation pending.
+
+**Progress:** Commit `b6d37654` extends the existing `TestNestedCompositePointIndicesAcrossContours` in `font_test.go`. After checking the valid four-contour result, the test mutates the outer component's parent-point and child-point arguments independently from index 2 to index 4. Since the expanded parent and nested child each contain exactly four points, index 4 is out of range for both. Each malformed case must make `GlyphOutline(2)` return an error, and the fixture restores the valid index before the next case. The test reuses the Stage 4018 fixture and adds no separate test file. No post-change Go test execution is available in this editing environment.
+
+**Rationale:** The composite decoder resolves point indices by walking the flattened contour sequence. Valid cross-contour references alone do not prove that the final legal index boundary is enforced consistently for both the already-expanded parent and recursively expanded child. This regression checks that both lookups reject the first index beyond the four-point outline.
+
+**Acceptance:** Valid index 2 attachment still produces the expected four contours; parent index 4 and child index 4 are each rejected; focused and full local Go test suites pass. CI results are excluded.
