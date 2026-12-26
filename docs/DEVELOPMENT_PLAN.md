@@ -3486,7 +3486,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add parser coverage to the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
 - [x] Accept reserved IdentifierName forms such as `default` in imported and exported names, while retaining the parser's ordinary binding checks for aliases.
 - [x] Reject empty `export default` declarations and add negative coverage for missing import/export clauses and module source strings.
-- [ ] Validate duplicate commas/specifiers, malformed mixed import clauses, and missing/duplicate module clauses beyond the covered cases.
+- [x] Reject duplicate local import bindings and duplicate names within an export list, with negative parser tests.
+- [ ] Validate duplicate commas/specifiers, malformed mixed import clauses, and duplicate exported names across separate declarations.
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
