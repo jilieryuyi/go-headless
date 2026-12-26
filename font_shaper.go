@@ -86,39 +86,110 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
 // applyOpenTypeContextSubstitutionRule matches one consecutive glyph sequence
 // and applies its nested SingleSubst lookup records in their encoded order.
 func applyOpenTypeContextSubstitutionRule(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule) bool {
-	if clusters == nil || rule == nil || len(rule.Input) == 0 { return false }
-	if start < 0 || start+len(rule.Input) > len(*clusters) { return false }
+	return applyOpenTypeContextSubstitutionRuleWithFlags(clusters, start, rule, substitutions, ligatures, 0, 0, nil, nil, nil)
+}
+
+func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16) bool {
+	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) { return false }
+	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
+	sequencePositions := make([]int, len(rule.Input))
+	position := start
 	for sequenceIndex, coverage := range rule.Input {
-		cluster := (*clusters)[start+sequenceIndex]
-		if !cluster.HasGlyph { return false }
+		for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) { position++ }
+		if position >= len(*clusters) { return false }
+		cluster := (*clusters)[position]
 		found := false
 		for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
 		if !found { return false }
+		sequencePositions[sequenceIndex] = position
+		position++
 	}
-	sequencePositions := make([]int, len(rule.Input))
-	for i := range sequencePositions { sequencePositions[i] = start+i }
 	for _, record := range rule.Records {
 		if int(record.SequenceIndex) >= len(sequencePositions) { return false }
 		target := sequencePositions[record.SequenceIndex]
 		if target < 0 || target >= len(*clusters) { return false }
+		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
+		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
-			updated, consumed, matched := applyOpenTypeNestedLigature(*clusters, target, rules)
+			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
 			if matched {
 				*clusters = updated
-				for i, position := range sequencePositions {
-					if position > target+consumed { sequencePositions[i] = position-consumed
-					} else if position > target { sequencePositions[i] = target }
+				for i, oldPosition := range sequencePositions {
+					if oldPosition > target {
+						removed := 0
+						for _, removedPosition := range consumedPositions { if removedPosition < oldPosition { removed++ } }
+						sequencePositions[i] = oldPosition-removed
+					}
 				}
 			}
 		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
-			if output, ok := subtable[(*clusters)[target].GlyphID]; ok {
-				(*clusters)[target].GlyphID = output
-				break
-			}
+			if output, ok := subtable[(*clusters)[target].GlyphID]; ok { (*clusters)[target].GlyphID = output; break }
 		}
 	}
 	return true
+}
+
+type gsubLookupFilter struct {
+	lookupFlag uint16
+	markFilteringSet uint16
+	glyphDefinition *gposGlyphDefinition
+}
+
+func gsubLookupIgnoresGlyph(filter gsubLookupFilter, glyph uint16) bool {
+	gdef := filter.glyphDefinition
+	if gdef == nil || int(glyph) >= len(gdef.glyphClasses) { return false }
+	switch gdef.glyphClasses[glyph] {
+	case 1: return filter.lookupFlag&0x0002 != 0
+	case 2: return filter.lookupFlag&0x0004 != 0
+	case 3:
+		if filter.lookupFlag&0x0008 != 0 { return true }
+		if filter.lookupFlag&0x0010 != 0 { return !gdefMarkGlyphSetContains(gdef, int(filter.markFilteringSet), glyph) }
+		attachmentType := filter.lookupFlag >> 8
+		return attachmentType != 0 && (int(glyph) >= len(gdef.markAttachClasses) || gdef.markAttachClasses[glyph] != attachmentType)
+	}
+	return false
+}
+
+func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, rules map[uint16][]openTypeLigatureRule, filter gsubLookupFilter) ([]ShapedCluster, []int, bool) {
+	if start < 0 || start >= len(clusters) || !clusters[start].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[start].GlyphID) { return clusters, nil, false }
+	current := clusters[start]
+	for _, rule := range rules[current.GlyphID] {
+		matchedPositions := []int{start}
+		cursor := start+1
+		valid := true
+		for _, component := range rule.Components {
+			for cursor < len(clusters) && (!clusters[cursor].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[cursor].GlyphID)) { cursor++ }
+			if cursor >= len(clusters) || clusters[cursor].GlyphID != component { valid = false; break }
+			matchedPositions = append(matchedPositions, cursor)
+			cursor++
+		}
+		if !valid || len(rule.Components) == 0 { continue }
+		merged := current
+		merged.GlyphID = rule.OutputGlyph
+		merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
+		if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
+		var source strings.Builder
+		source.WriteString(current.Text)
+		for _, componentPosition := range matchedPositions[1:] {
+			next := clusters[componentPosition]
+			if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...) } else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
+			source.WriteString(next.Text)
+		}
+		merged.HasGlyph = true
+		merged.Advance = 0
+		merged.BreakAfter = clusters[matchedPositions[len(matchedPositions)-1]].BreakAfter
+		merged.Text = source.String()
+		remove := make(map[int]bool, len(matchedPositions)-1)
+		for _, p := range matchedPositions[1:] { remove[p] = true }
+		updated := make([]ShapedCluster, 0, len(clusters)-len(remove))
+		for i, cluster := range clusters {
+			if i == start { updated = append(updated, merged); continue }
+			if !remove[i] { updated = append(updated, cluster) }
+		}
+		return updated, matchedPositions[1:], true
+	}
+	return clusters, nil, false
 }
 
 // applyOpenTypeNestedLigature returns a new cluster slice when a nested type-4
@@ -174,7 +245,7 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	for _, lookup := range lookups {
 		for start := 0; start < len(shaped.Clusters); start++ {
 			for _, rule := range lookup.Rules {
-				if applyOpenTypeContextSubstitutionRule(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures) {
+				if applyOpenTypeContextSubstitutionRuleWithFlags(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets) {
 					break
 				}
 			}

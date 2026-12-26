@@ -8844,6 +8844,39 @@ func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
 	}
 }
 
+func TestApplyOpenTypeContextSubstitutionSkipsIgnoredMark(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3}, hasGlyphClassDef: true}
+	rule := &openTypeContextSubstitutionRule{Input: [][]uint16{{1}, {2}}}
+	clusters := []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "\u0301", HasGlyph: true},
+		{GlyphID: 1, Text: "b", HasGlyph: true},
+	}
+	if !applyOpenTypeContextSubstitutionRuleWithFlags(&clusters, 0, rule, nil, nil, 0x0008, 0, gdef, nil, nil) {
+		t.Fatal("expected context to match across ignored mark")
+	}
+	if len(clusters) != 3 || clusters[1].GlyphID != 2 || clusters[1].Text != "\u0301" {
+		t.Fatalf("ignored mark was not preserved: %#v", clusters)
+	}
+}
+
+func TestApplyOpenTypeNestedLigaturePreservesIgnoredMark(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2}, hasGlyphClassDef: true}
+	clusters := []ShapedCluster{
+		{GlyphID: 0, Text: "f", HasGlyph: true},
+		{GlyphID: 2, Text: "\u0301", HasGlyph: true},
+		{GlyphID: 1, Text: "i", HasGlyph: true},
+	}
+	rules := map[uint16][]openTypeLigatureRule{0: {{OutputGlyph: 3, Components: []uint16{1}}}}
+	updated, removed, matched := applyOpenTypeNestedLigatureFiltered(clusters, 0, rules, gsubLookupFilter{lookupFlag: 0x0008, glyphDefinition: gdef})
+	if !matched || len(removed) != 1 || len(updated) != 2 {
+		t.Fatalf("filtered ligature result = %#v removed=%v matched=%v", updated, removed, matched)
+	}
+	if updated[0].GlyphID != 3 || updated[1].GlyphID != 2 || updated[1].Text != "\u0301" {
+		t.Fatalf("ligature did not preserve ignored mark cluster: %#v", updated)
+	}
+}
+
 func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	rule := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{3}, {5}},

@@ -5147,18 +5147,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Next:** Continue Stage 3872 with actual GDEF-aware glyph traversal filtering; add bounded recursion/cycle protection before enabling nested contextual lookup families.
 
 
-## GSUB Stage 3872 — GDEF-aware LookupFlag validation (2026-12-27)
+## GSUB Stage 3872 — GDEF-aware LookupFlag filtering (2026-12-27)
 
-- [x] Reuse the validated GDEF glyph-class, mark-attachment-class, and MarkGlyphSet parser when inspecting selected GSUB contextual lookups.
-- [x] Extract shared GSUB/GPOS LookupFlag structural validation for reserved bits, required GDEF class definitions, and MarkFilteringSet bounds.
-- [x] Validate both the selected ContextSubst lookup and every referenced nested SingleSubst/LigatureSubst lookup before deciding whether its filtering semantics are supported.
-- [x] Add focused GSUB LookupFlag/GDEF validation regressions to the existing `font_test.go`.
-- [ ] Implement actual GSUB glyph traversal filtering for IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet.
-- [ ] Preserve ignored glyph clusters during contextual matching and nested ligature application; add interleaved-mark regressions.
+- [x] Reuse the validated GDEF glyph-class, mark-attachment-class, and MarkGlyphSet parser for selected GSUB contextual lookups.
+- [x] Share GSUB/GPOS LookupFlag structural validation and validate selected and nested lookup flag references.
+- [x] Apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet when matching ContextSubst input sequences and nested LigatureSubst components.
+- [x] Preserve filtered-out glyph clusters while matching contextual sequences and forming ligatures.
+- [x] Add focused GDEF-aware GSUB filtering regressions to the existing `font_test.go`.
+- [ ] Add full font-table integration fixtures covering LookupFlag fields and real GDEF tables.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 
-**Status:** GDEF-AWARE GSUB LOOKUPFLAG VALIDATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** GDEF-AWARE CONTEXT AND NESTED LIGATURE FILTERING IMPLEMENTED; LOCAL VALIDATION PENDING.
 
-**Scope:** This stage validates GSUB flag structure and GDEF references, but deliberately continues to reject nonzero GSUB lookup flags at execution time. It does not claim to implement glyph filtering. Nested contextual recursion remains unsupported; do not accept contextual lookup types until bounded recursion/cycle detection and ordered execution are implemented.
+**Scope:** Filtering is applied to the currently implemented ContextSubst Format 3 and nested SingleSubst/LigatureSubst execution path. Other GSUB lookup families and nested contextual recursion remain unsupported. Filtered clusters remain in the output; ligature matching can cross them without consuming them.
 
-**Next:** Implement shared lookup-filter semantics for GSUB contextual traversal, then add cycle/depth protection before allowing nested contextual lookup families. CI remains excluded.
+**Next:** Add bounded recursion/cycle protection and ordered nested contextual execution only after the current filtering changes pass local validation. CI remains excluded.
