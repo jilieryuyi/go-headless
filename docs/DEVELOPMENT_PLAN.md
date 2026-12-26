@@ -3834,3 +3834,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `6869ae6e102486f48fbaaa6a4945f333673e17bc`.
 
 **Validation boundary:** This is a correction made after the reported failure. No local Go test command was run in this environment; validation is pending a fresh user-reported test run.
+
+
+## Stage 3829 — Compare hybrid Unicode string values through their API
+
+- [x] Replace raw Go string conversions for AST string-literal property keys with `unistring.String.String()`.
+- [x] Apply the same semantic comparison to the array-valued, aliased, and nested object-pattern key assertions.
+- [ ] Run the focused parser regression and the full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — STRING-VALUE ASSERTIONS USE THE UNICODE-AWARE CONVERSION; VALIDATION PENDING.
+
+**Failure addressed:** The corrected Stage 3828 test still failed at the `items` key/value assertion despite diagnostics showing a `*ast.StringLiteral` key and `*ast.ArrayPattern` value. AST string values use the hybrid `unistring.String` representation, whose supported conversion to ordinary text is its `String()` method. Comparing through that API avoids relying on the representation's underlying bytes.
+
+**Delivered fix:** Updated the three object-pattern property-key checks (`items`, `source`, and `nested`) in the existing `js/parser/parser_test.go` test file to call `.Value.String()`. No production parser behavior changed and no test file was added.
+
+**Validation boundary:** This editing environment can update GitHub files and commits but cannot execute the Go test suite locally. The user's reported failure remains unverified after this correction; focused and full-suite validation are pending.
