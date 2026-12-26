@@ -2267,12 +2267,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3731 — Cancel child-frame redirected CSS imports on navigation replacement
 
-- [ ] Commit a stable child document, then start a replacement navigation whose nested CSS import follows a redirect to a blocked response.
-- [ ] Replace the child navigation while the redirected import is in flight and assert the request context is canceled.
-- [ ] Assert the canceled navigation returns an error and cannot replace the previously committed Document or URL.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+- [x] Commit a stable child document, then start a replacement navigation whose nested CSS import follows a redirect to a blocked response.
+- [x] Replace the child navigation while the redirected import is in flight and assert the request context is canceled.
+- [x] Assert the canceled navigation returns an error and cannot replace the previously committed Document or URL.
+- [ ] Run `TestChildFrameReplacementCancelsRedirectedStylesheetImport` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `9e57de95` adds the regression to the existing `page_test.go`. It commits an initial child document, starts a candidate navigation whose nested stylesheet import redirects to a blocked endpoint, then replaces the child navigation. The test asserts the redirected request context is canceled, the superseded navigation returns an error, and the replacement document/URL remain committed. Local validation is pending. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Existing cancellation tests cover redirected imports canceled by ancestor replacement and Page.Close. A direct child-frame navigation replacement is a distinct lifecycle boundary and should prove stale redirected stylesheet work cannot commit over the replacement document. Reuse the existing `page_test.go` module test file.
 
