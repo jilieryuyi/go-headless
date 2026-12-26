@@ -43141,3 +43141,77 @@ func TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials(t *testing.T) {
 		t.Fatalf("child-frame URL parse diagnostic leaked credentials: %v", err)
 	}
 }
+
+// TestPageImageDiagnosticsRedactURLPassword verifies that Page image transport,
+// HTTP-status, and decode diagnostics never expose URL userinfo passwords.
+func TestPageImageDiagnosticsRedactURLPassword(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "transport", path: "/disconnected.png", want: "fetch image"},
+		{name: "HTTP status", path: "/missing.png", want: "unexpected HTTP status 404"},
+		{name: "decode", path: "/invalid.png", want: "decode image"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			imageURL := ""
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/page":
+					_, _ = io.WriteString(w, `<!doctype html><html><body><img src="`+imageURL+`"></body></html>`)
+				case "/missing.png":
+					http.Error(w, "image unavailable", http.StatusNotFound)
+				case "/disconnected.png":
+					hijacker, ok := w.(http.Hijacker)
+					if !ok {
+						return
+					}
+					conn, _, err := hijacker.Hijack()
+					if err != nil {
+						return
+					}
+					_ = conn.Close()
+				case "/invalid.png":
+					w.Header().Set("Content-Type", "image/png")
+					_, _ = io.WriteString(w, "not a valid image payload")
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+
+			imageURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + tt.path
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := page.Navigate(context.Background(), server.URL+"/page"); err != nil {
+				t.Fatalf("navigate Page with failed image: %v", err)
+			}
+
+			resourceErrors := page.ResourceErrors()
+			if len(resourceErrors) != 1 {
+				t.Fatalf("Page resource errors = %v, want one image diagnostic", resourceErrors)
+			}
+			message := resourceErrors[0].Error()
+			if !strings.Contains(message, "alice:xxxxx@") {
+				t.Errorf("Page resource diagnostic = %q, want redacted image URL userinfo", message)
+			}
+			if strings.Contains(message, "super-secret") {
+				t.Errorf("Page resource diagnostic leaked URL password: %q", message)
+			}
+			if !strings.Contains(message, tt.want) {
+				t.Errorf("Page resource diagnostic = %q, want %q context", message, tt.want)
+			}
+		})
+	}
+}
+
