@@ -5563,10 +5563,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a positive regression where a computed object-pattern key is ignored but a nested binding in that property's value is still registered as an exported name.
 - [x] Keep the case in the existing `TestParseModuleDuplicateBindingsAndExports` table; no new test file.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION CASE COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION CASE COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
-**Rationale:** Ignoring computed property keys must not cause the binding walker to skip the corresponding property value. This case combines a non-binding key expression with a nested shorthand default binding and checks that the actual binding is still exported.
+**Rationale:** Ignoring computed property keys must not cause the binding walker to skip the corresponding property value. The regression case combines a non-binding key expression with a nested shorthand default binding and checks that the actual binding is still exported.
 
-**Acceptance:** The computed-key identifier does not become an exported binding, while the nested value binding does and conflicts with a later export of the same public name. Focused parser and full local Go test suites pass. CI is excluded.
+**Acceptance:** The computed-key identifier does not become an exported binding, while the nested value binding does and conflicts with a later export of the same public name. The user reports the full local Go test suite passes. CI is excluded.
+
+
+## Stage 3936 — Centralize module declaration binding registration
+
+- [x] Extract one helper for registering module-scope declaration identifiers and reporting import-name collisions.
+- [x] Reuse the helper for ordinary declarations, function/class declarations, and nested module-level `var` declarations.
+- [x] Preserve the existing binding walker, error text, and identifier source locations.
+- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` on this refactor.
+
+**Status:** IN_PROGRESS — REFACTOR COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The ordinary declaration and nested-`var` paths previously duplicated the same import-collision check and map update. A shared helper keeps collision behavior and error positioning consistent as additional declaration forms are handled.
+
+**Acceptance:** All existing module import/export collision regressions pass unchanged, and the full local Go test suite passes. CI is excluded.
