@@ -43215,3 +43215,114 @@ func TestPageImageDiagnosticsRedactURLPassword(t *testing.T) {
 	}
 }
 
+// TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword verifies that
+// CSS background image transport, HTTP-status, and decode diagnostics never
+// expose URL userinfo passwords in either browsing context.
+func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T) {
+	failures := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "transport", path: "/disconnected.png", want: "fetch image"},
+		{name: "HTTP status", path: "/missing.png", want: "unexpected HTTP status 404"},
+		{name: "decode", path: "/invalid.png", want: "decode image"},
+	}
+	contexts := []struct {
+		name string
+		child bool
+	}{
+		{name: "Page"},
+		{name: "child Frame", child: true},
+	}
+
+	for _, context := range contexts {
+		for _, failure := range failures {
+			t.Run(context.name+"/"+failure.name, func(t *testing.T) {
+				imageURL := ""
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					switch r.URL.Path {
+					case "/parent":
+						_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+					case "/page", "/child":
+						cssPath := "/page.css"
+						if r.URL.Path == "/child" {
+							cssPath = "/child.css"
+						}
+						_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="`+cssPath+`"></head><body><p>background</p></body></html>`)
+					case "/page.css", "/child.css":
+						w.Header().Set("Content-Type", "text/css; charset=utf-8")
+						_, _ = io.WriteString(w, "p { background-image: url('"+imageURL+"'); }")
+					case "/missing.png":
+						http.Error(w, "image unavailable", http.StatusNotFound)
+					case "/disconnected.png":
+						hijacker, ok := w.(http.Hijacker)
+						if !ok {
+							return
+						}
+						conn, _, err := hijacker.Hijack()
+						if err != nil {
+							return
+						}
+						_ = conn.Close()
+					case "/invalid.png":
+						w.Header().Set("Content-Type", "image/png")
+						_, _ = io.WriteString(w, "not a valid image payload")
+					default:
+						http.NotFound(w, r)
+					}
+				}))
+				defer server.Close()
+
+				imageURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + failure.path
+				browser, err := New()
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer browser.Close()
+				page, err := browser.NewPage()
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				var frame *Frame
+				if context.child {
+					if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+						t.Fatalf("navigate parent: %v", err)
+					}
+					children := page.MainFrame().Children()
+					if len(children) != 1 {
+						t.Fatalf("child Frame count = %d, want 1", len(children))
+					}
+					frame = children[0]
+				} else {
+					frame = page.MainFrame()
+				}
+
+				documentPath := "/page"
+				if context.child {
+					documentPath = "/child"
+				}
+				if err := frame.Navigate(context.Background(), server.URL+documentPath); err != nil {
+					t.Fatalf("navigate %s with failed CSS background image: %v", context.name, err)
+				}
+
+				resourceErrors := frame.ResourceErrors()
+				if len(resourceErrors) != 1 {
+					t.Fatalf("%s resource errors = %v, want one CSS background image diagnostic", context.name, resourceErrors)
+				}
+				message := resourceErrors[0].Error()
+				if !strings.Contains(message, "alice:xxxxx@") {
+					t.Errorf("%s resource diagnostic = %q, want redacted image URL userinfo", context.name, message)
+				}
+				if strings.Contains(message, "super-secret") {
+					t.Errorf("%s resource diagnostic leaked URL password: %q", context.name, message)
+				}
+				if !strings.Contains(message, failure.want) {
+					t.Errorf("%s resource diagnostic = %q, want %q context", context.name, message, failure.want)
+				}
+			})
+		}
+	}
+}
+
