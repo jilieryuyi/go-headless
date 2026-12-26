@@ -4415,10 +4415,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an async generator function as a default export to the existing module-declaration AST regression table.
 - [x] Assert default-export wrapper, function name, and async/generator flags.
 - [x] Assert nested object/array parameter destructuring, default initializer, array rest, and function rest parameter.
-- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+- [x] Run the focused module-declaration regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing regression commit `f84d3cc271391705f9feb54aa0b201e69c5a485a`. This validates the async-generator default-export AST regression. The GitHub editing environment cannot independently execute Go commands; CI results remain excluded.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function* stream({items: [first = fallback, ...remaining]}, ...rest) { yield first; }`. Assertions independently verify the default export, async/generator flags, named function, nested object/array binding pattern, default initializer, array rest, and function rest parameter. Test commit: `f84d3cc271391705f9feb54aa0b201e69c5a485a`.
 
 **Validation boundary:** The user's full-suite pass applies to the checkout before this new Stage 3869 regression. Do not mark this stage complete until the focused parser test and full suite pass on the exact updated `main` checkout. CI results are excluded.
+
+
+## Stage 3870 — Verify exact rest-binding identities in async generator default exports
+
+- [x] Strengthen the nested array-rest assertion to verify the bound identifier is `remaining`.
+- [x] Strengthen the function-rest assertion to verify the bound identifier is `rest`.
+- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — ASSERTIONS STRENGTHENED; VALIDATION PENDING.
+
+**Delivered test refinement:** Tightened the Stage 3869 case in the existing `TestParseModuleDeclarations` table. The nested array rest and function rest now each assert both AST node type and exact identifier spelling, rather than merely checking that a rest node exists. Test commit: `48414a078d34b23e8617b6ab925621ea7f3340a2`.
+
+**Validation boundary:** The user's full-suite pass applies to the Stage 3869 regression before this assertion-only refinement. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3870. CI results are excluded.
