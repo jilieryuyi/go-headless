@@ -1,15 +1,16 @@
 package goheadless
 
 import (
+	"bytes"
+	"context"
+	"encoding/binary"
 	"fmt"
- "encoding/binary"
- "bytes"
- "image/png"
+	"image/png"
 	"math"
- "context"
- "net/http"
- "net/http/httptest"
- "testing"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
 )
 
 
