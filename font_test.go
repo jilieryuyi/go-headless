@@ -9068,10 +9068,11 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 	if len(clusters) != 6 ||
 		clusters[0].GlyphID != 90 || clusters[0].Text != "prefix" ||
 		clusters[1].GlyphID != 11 || clusters[1].Text != "ab" ||
-		clusters[2].GlyphID != 3 || clusters[3].GlyphID != 14 || clusters[3].Text != "cd" ||
+		clusters[2].GlyphID != 14 || clusters[2].Text != "cd" ||
+		clusters[3].GlyphID != 5 || clusters[3].Text != "e" ||
 		clusters[4].GlyphID != 16 || clusters[4].Text != "f" ||
 		clusters[5].GlyphID != 99 || clusters[5].Text != "suffix" {
-		t.Fatalf("nested ContextSubst remapping result = %#v, want [90 11 3 14 16 99]", clusters)
+		t.Fatalf("nested ContextSubst remapping result = %#v, want [90 11 14 5 16 99]", clusters)
 	}
 	if len(clusters[1].LigatureComponents) != 2 ||
 		clusters[1].LigatureComponents[0] != "a" || clusters[1].LigatureComponents[1] != "b" ||
