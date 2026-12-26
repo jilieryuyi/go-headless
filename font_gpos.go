@@ -36,6 +36,7 @@ type gposPairLookup struct {
 	// selected-feature result slice. Contextual PosLookupRecords use this index.
 	lookupListIndex int
 	lookupFlag uint16
+	featureSelected bool
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
@@ -50,6 +51,23 @@ type gposPairLookup struct {
 	class1Count uint16
 	class2Count uint16
 	classMatrix []gposPairAdjustment
+}
+
+// appendGPOSContextLookupReferences extends a lookup worklist with exact
+// LookupList indices referenced by ContextPos and ChainContextPos records.
+// It only discovers entries; callers keep featureSelected false for these
+// dependencies so they are never applied as ordinary run-wide features.
+func appendGPOSContextLookupReferences(queue []int, seen map[int]bool, rules []gposContextRule) []int {
+	for _, rule := range rules {
+		for _, record := range rule.Records {
+			index := int(record.LookupListIndex)
+			if !seen[index] {
+				seen[index] = true
+				queue = append(queue, index)
+			}
+		}
+	}
+	return queue
 }
 
 // gposLookupSubtables returns every parsed subtable belonging to one
@@ -121,6 +139,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	}
 	lookupIndices := make([]int, 0)
 	seen := make(map[int]bool)
+	featureSelected := make(map[int]bool)
 	for _, featureIndex := range featureIndices {
 		record := data[int(layout.FeatureListOffset)+2+featureIndex*6 : int(layout.FeatureListOffset)+8+featureIndex*6]
 		feature := data[int(layout.FeatureListOffset)+int(binary.BigEndian.Uint16(record[4:6])):]
@@ -141,6 +160,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			}
 			if !seen[index] {
 				seen[index] = true
+				featureSelected[index] = true
 				lookupIndices = append(lookupIndices, index)
 			}
 		}
@@ -153,7 +173,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	orderedStarts := append([]int(nil), starts...)
 	sort.Ints(orderedStarts)
 	var result []gposPairLookup
-	for _, index := range lookupIndices {
+	for workIndex := 0; workIndex < len(lookupIndices); workIndex++ {
+		index := lookupIndices[workIndex]
 		start := starts[index]
 		end := len(data)
 		for _, next := range orderedStarts {
@@ -271,7 +292,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			}
 			parsed.lookupListIndex = index
 			parsed.lookupFlag = lookupFlag
+			parsed.featureSelected = featureSelected[index]
 			result = append(result, parsed)
+			lookupIndices = appendGPOSContextLookupReferences(lookupIndices, seen, parsed.contextual)
+			lookupIndices = appendGPOSContextLookupReferences(lookupIndices, seen, parsed.chainedContextual)
 		}
 	}
 	return result, nil
