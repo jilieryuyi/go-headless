@@ -10612,6 +10612,49 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 		t.Fatalf("parse bounded Anchor at slice start: anchor=%+v err=%v", boundedAnchor, err)
 	}
 
+
+	// Anchor format 3 contains two independently offset Device tables. Keep
+	// their nested extents bounded by the next Device sibling and the Anchor.
+	anchorWithDevices := []byte{
+		0, 3, 0, 7, 0, 8, 0, 10, 0, 16,
+		0, 1, 0, 2, 0x80, 0, // X Device: VariationIndex (outer=1, inner=2).
+		0, 3, 0, 4, 0x80, 0, // Y Device: VariationIndex (outer=3, inner=4).
+	}
+	deviceAnchor, err := parseOpenTypeAnchorData(anchorWithDevices)
+	if err != nil || deviceAnchor.XDevice == nil || deviceAnchor.YDevice == nil ||
+		!deviceAnchor.XDevice.VariationIndex || !deviceAnchor.YDevice.VariationIndex ||
+		deviceAnchor.XDevice.OuterIndex != 1 || deviceAnchor.XDevice.InnerIndex != 2 ||
+		deviceAnchor.YDevice.OuterIndex != 3 || deviceAnchor.YDevice.InnerIndex != 4 {
+		t.Fatalf("parse Anchor format 3 Device siblings: anchor=%+v err=%v", deviceAnchor, err)
+	}
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{
+		{
+			name: "Device offset overlaps Anchor header",
+			data: []byte{0, 3, 0, 7, 0, 8, 0, 8, 0, 0},
+		},
+		{
+			name: "X Device overlaps next Y Device sibling",
+			data: []byte{0, 3, 0, 7, 0, 8, 0, 10, 0, 12, 0, 1, 0, 2, 0x80, 0, 0, 3, 0, 4, 0x80, 0},
+		},
+		{
+			name: "truncated terminal Device table",
+			data: []byte{0, 3, 0, 7, 0, 8, 0, 10, 0, 0, 0, 1, 0, 2, 0x80},
+		},
+		{
+			name: "truncated packed delta payload",
+			data: []byte{0, 3, 0, 7, 0, 8, 0, 10, 0, 0, 0, 1, 0, 1, 0, 1},
+		},
+	} {
+		t.Run("reject Anchor format 3 "+tc.name, func(t *testing.T) {
+			if _, err := parseOpenTypeAnchorData(tc.data); err == nil {
+				t.Fatalf("accepted malformed Anchor format 3: %s", tc.name)
+			}
+		})
+	}
+
 	lookup, err := parseOpenTypeMarkToBasePositioning(data, 8)
 	if err != nil { t.Fatalf("parse MarkToBase: %v", err) }
 	shaped := ShapedText{Clusters: []ShapedCluster{
