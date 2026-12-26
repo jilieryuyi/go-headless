@@ -9,7 +9,7 @@ import (
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
 // metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions,
-// coordinate-driven GSUB FeatureVariations, and legacy kerning. GPOS, bidi,
+// coordinate-driven GSUB FeatureVariations, and legacy kerning plus GPOS PairPos format 1. Bidi,
 // full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
@@ -65,6 +65,10 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  // Apply supported standard ligature substitutions using this shaper's
  // variation coordinates. The merged cluster retains its source text.
  if err := s.applyGSUBLigatures(&out, scale); err != nil {
+  return ShapedText{}, err
+ }
+ // Apply positioning after substitutions so GPOS sees final glyph IDs.
+ if err := s.applyGPOSPairAdjustments(&out, scale); err != nil {
   return ShapedText{}, err
  }
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
