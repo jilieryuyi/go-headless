@@ -1854,7 +1854,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("computed logical-and-assignment-key key property = %#v", objectPattern.Properties[0])
 				}
 				key, ok := property.Key.(*ast.AssignExpression)
-				if !ok || key.Operator != token.LOGICAL_AND_ASSIGN {
+				if !ok || key.Operator != token.LOGICAL_AND {
 					t.Fatalf("computed logical-and-assignment-key expression = %#v", property.Key)
 				}
 				operand, ok := key.Left.(*ast.Identifier)
@@ -1911,7 +1911,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("computed logical-or-assignment-key key property = %#v", objectPattern.Properties[0])
 				}
 				key, ok := property.Key.(*ast.AssignExpression)
-				if !ok || key.Operator != token.LOGICAL_OR_ASSIGN {
+				if !ok || key.Operator != token.LOGICAL_OR {
 					t.Fatalf("computed logical-or-assignment-key expression = %#v", property.Key)
 				}
 				operand, ok := key.Left.(*ast.Identifier)
@@ -1968,7 +1968,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("computed coalesce-assignment-key key property = %#v", objectPattern.Properties[0])
 				}
 				key, ok := property.Key.(*ast.AssignExpression)
-				if !ok || key.Operator != token.COALESCE_ASSIGN {
+				if !ok || key.Operator != token.COALESCE {
 					t.Fatalf("computed coalesce-assignment-key expression = %#v", property.Key)
 				}
 				operand, ok := key.Left.(*ast.Identifier)
@@ -2025,7 +2025,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("computed compound-assignment-key key property = %#v", objectPattern.Properties[0])
 				}
 				key, ok := property.Key.(*ast.AssignExpression)
-				if !ok || key.Operator != token.ADD_ASSIGN {
+				if !ok || key.Operator != token.PLUS {
 					t.Fatalf("computed compound-assignment-key expression = %#v", property.Key)
 				}
 				operand, ok := key.Left.(*ast.Identifier)
