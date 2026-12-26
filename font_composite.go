@@ -52,7 +52,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
    if pos+2>len(b){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated byte arguments")}
    if flags&2!=0{dx=float64(int8(b[pos]));dy=float64(int8(b[pos+1]))}else{parentPoint=int(b[pos]);childPoint=int(b[pos+1])};pos+=2
   }
-  a,d,c,e:=1.0,1.0,0.0,0.0
+  a,b,c,d:=1.0,1.0,0.0,0.0
   read:=func()(float64,bool){if pos+2>len(b){return 0,false};v:=float64(int16(u16(b[pos:])))/16384;pos+=2;return v,true}
   switch flags&0xc8 {
   case 0:
@@ -61,27 +61,27 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   case 0x40:
    var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated x/y scale")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated y scale")}
   case 0x80:
-   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c")};e,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient b")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d")}
+   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a")};b,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient b")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d")}
   default:return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: transformed coordinate out of range")
   }
   if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting scaled and unscaled offset flags")}
   if flags&0x1800!=0 && flags&2==0{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: offset mode requires XY arguments")}
   if flags&4!=0 && flags&2==0{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: grid rounding requires XY arguments")}
-  if flags&0x800!=0{dx,dy=a*dx+e*dy,c*dx+d*dy}
+  if flags&0x800!=0{dx,dy=a*dx+c*dy,b*dx+d*dy}
   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
   child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
    p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: parent point index %d out of range",parentPoint)}
    q,ok:=pointAt(child,childPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: child point index %d out of range",childPoint)}
-   dx=float64(p.X)-(a*float64(q.X)+e*float64(q.Y));dy=float64(p.Y)-(c*float64(q.X)+d*float64(q.Y))
+   dx=float64(p.X)-(a*float64(q.X)+c*float64(q.Y));dy=float64(p.Y)-(b*float64(q.X)+d*float64(q.Y))
   }
   for _,contour:=range child.Contours{
    total+=len(contour)
    if total>maxGlyphOutlinePoints || len(contour)>maxGlyphOutlinePoints-budget.points { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: expanded point budget exceeded") }
    budget.points += len(contour)
    dst:=make([]GlyphPoint,len(contour))
-   for i,p:=range contour{x,y:=a*float64(p.X)+e*float64(p.Y)+dx,c*float64(p.X)+d*float64(p.Y)+dy
+   for i,p:=range contour{x,y:=a*float64(p.X)+c*float64(p.Y)+dx,b*float64(p.X)+d*float64(p.Y)+dy
     if math.Abs(x)>1<<30||math.Abs(y)>1<<30{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
     dst[i]=GlyphPoint{int(math.Round(x)),int(math.Round(y)),p.OnCurve}
    }
