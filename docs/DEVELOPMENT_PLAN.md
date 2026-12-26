@@ -6933,13 +6933,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 4025 — Verify coordinate limits under non-uniform and 2×2 composite transforms
 
-- [ ] Extend the existing composite transform boundary fixtures to cover non-uniform X/Y scaling at the positive and negative coordinate limits.
-- [ ] Add 2×2 matrix cases where cross-axis coefficients push X or Y beyond the inclusive coordinate bound.
-- [ ] Verify exact in-range transformed coordinates remain accepted and one-step out-of-range results are rejected.
-- [ ] Run focused transform-boundary tests and `go test ./... -json -timeout=300s`.
+- [x] Extend the existing composite transform boundary fixture to encode independent X/Y scales and 2×2 matrices.
+- [x] Cover positive and negative X/Y overflow under non-uniform scaling.
+- [x] Cover both 2×2 cross-axis coefficients with positive and negative source coordinates.
+- [x] Verify exact positive and negative endpoints remain accepted with non-uniform scaling and an identity 2×2 matrix.
+- [ ] Run focused transform-boundary tests and `go test ./... -json -timeout=300s` against the committed assertions.
 
-**Status:** NOT STARTED.
+**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Rationale:** Stage 4024 closes the negative overflow gap for uniform scaling. The decoder also supports independent X/Y scales and full 2×2 matrices; cross-axis terms can amplify a coordinate even when the corresponding same-axis coefficient is small. Boundary coverage should prove the same post-transform limit is enforced for every supported transform form.
+**Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` extend the existing `TestGlyphOutlineExpansionBudgets` fixture in `font_test.go`. The fixture now emits uniform, independent X/Y scale, or 2×2 transform records without duplicating the font builder. Added cases verify exact endpoints with non-uniform scaling and an identity matrix; positive and negative overflow on both axes with non-uniform scaling; and positive/negative cross-axis overflow through both 2×2 off-diagonal coefficients. No production code or new test file was added. This GitHub editing environment cannot execute Go commands locally; the user-reported full-suite pass predates these new assertions and does not validate them. CI results are excluded.
+
+**Rationale:** Uniform-scale checks do not prove that each independently scaled axis or either off-diagonal matrix term is subject to the same post-transform coordinate limit. The new fixtures isolate those transform paths while keeping the source coordinates valid at their inclusive boundary.
 
 **Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass. CI results are excluded.
