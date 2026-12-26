@@ -2233,12 +2233,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3729 — Verify HTTPS inheritance for child-frame protocol-relative CSS imports
 
-- [ ] Add an HTTPS child-frame regression whose root stylesheet imports another stylesheet using a protocol-relative URL.
-- [ ] Add a nested relative import and verify both imported resources are fetched over TLS.
-- [ ] Assert each resource is requested exactly once and the child document commits.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+- [x] Add an HTTPS child-frame regression whose root stylesheet imports another stylesheet using a protocol-relative URL.
+- [x] Add a nested relative import and verify both imported resources are fetched over TLS.
+- [x] Assert each resource is requested exactly once and the child document commits.
+- [ ] Run `TestChildFrameProtocolRelativeCSSImportsInheritHTTPS` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commits `a279a1be` and `4d5f6291` add an HTTPS child-frame regression to the existing `page_test.go`. It serves the parent, child, root stylesheet, protocol-relative stylesheet, and nested stylesheet from a TLS test server; checks TLS is present on all stylesheet requests; verifies each resource is requested exactly once; and confirms child-document commit. Local validation is pending. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Stage 3728 verifies protocol-relative URL resolution over HTTP. Scheme inheritance must also preserve HTTPS; an HTTP-only test would not detect an accidental downgrade or failure to use the document's secure scheme. Keep the regression in the existing `page_test.go` module test file.
 
