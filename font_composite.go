@@ -52,7 +52,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
    if pos+2>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated byte arguments")}
    if flags&2!=0{dx=float64(int8(glyphBytes[pos]));dy=float64(int8(glyphBytes[pos+1]))}else{parentPoint=int(glyphBytes[pos]);childPoint=int(glyphBytes[pos+1])};pos+=2
   }
-  a,matrixB,c,d:=1.0,1.0,0.0,0.0
+  a,matrixB,c,d:=1.0,0.0,0.0,1.0
   read:=func()(float64,bool){if pos+2>len(glyphBytes){return 0,false};v:=float64(int16(u16(glyphBytes[pos:])))/16384;pos+=2;return v,true}
   switch flags&0xc8 {
   case 0:
