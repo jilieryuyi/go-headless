@@ -1072,7 +1072,7 @@ func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup
 }
 
 // parseSelectedGSUBLigatureLookups resolves the default LangSys of DFLT, then
-// latn, and returns supported rlig/liga type-4 lookups in feature/lookup order.
+// latn, and returns supported rlig/liga type-4 lookups in LookupList order.
 // Unsupported lookup types are deliberately skipped rather than misapplied.
 func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openTypeLigatureRule, error) {
 	return f.parseSelectedGSUBLigatureLookupsWithCoordinates(nil)
