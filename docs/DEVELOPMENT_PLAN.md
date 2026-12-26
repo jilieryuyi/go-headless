@@ -3251,3 +3251,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `6a30c4d39213733c8b86d93e69acaa2adaa54da5`.
 
 **Validation boundary:** The GitHub source edit is committed on `main`. This editing session has no local checkout/Go execution result, so no formatting, compilation, or test pass is claimed. CI was not consulted.
+
+## Repeated stale-checkout report — 2026-12-27
+
+- [x] Rechecked the latest user report for `font_test.go:12789:1: expected declaration, found 'package'` against current `main`.
+- [x] Confirmed current `font_test.go` is 13,143 lines and contains exactly one package declaration, at line 2; line 12,789 is no longer a package declaration.
+- [x] Confirmed the duplicate-block repair commit `6a30c4d39213733c8b86d93e69acaa2adaa54da5` and its follow-up plan commit are present in the current branch history.
+- [ ] Before resuming Stage 3768 implementation, user must provide the output of `git log -1 --format="%H"` from the exact directory where `go test ./... -json -timeout=300s` is run.
+- [ ] If the local SHA is older than `ef314c4e684e52969c959658536428d67009600d`, fast-forward that checkout to `origin/main`, verify `Select-String -Path font_test.go -Pattern '^\\s*package\\s+'` returns one match, and rerun tests.
+- [ ] If the local SHA is current but the compiler still reports line 12789, inspect the actual working directory and Go package file set (including generated/alternate files) before changing parser or test behavior.
+
+**Status:** REMOTE SOURCE VERIFIED; LOCAL CHECKOUT IDENTITY STILL UNKNOWN. Stage 3768 behavior changes remain paused to avoid modifying code based on a stale-source diagnostic.
+
+**Required evidence to resume:** local commit SHA plus the package-declaration search output from the same shell and directory used for the failing test.
