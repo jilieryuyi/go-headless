@@ -13650,11 +13650,11 @@ func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
+	// FeatureList records are sorted by tag: dist -> lookup 0 and kern -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
-	copy(gpos[34:38], "kern")
+	copy(gpos[34:38], "dist")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "dist")
+	copy(gpos[40:44], "kern")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -13768,9 +13768,9 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
 	binary.BigEndian.PutUint16(gpos[32:], 2)
-	copy(gpos[34:38], "kern")
+	copy(gpos[34:38], "dist")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "dist")
+	copy(gpos[40:44], "kern")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -14191,19 +14191,25 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		wantLookup int
 		wantAlt    bool
 	}{
-		{coordinate: 99, wantLookup: 0},  // clamps to axis minimum
-		{coordinate: 100, wantLookup: 0}, // normalized -1
-		{coordinate: 400, wantLookup: 0}, // default normalized 0
-		{coordinate: 649, wantLookup: 0},
+		{coordinate: 99, wantLookup: -1},  // clamps to axis minimum
+		{coordinate: 100, wantLookup: -1}, // normalized -1
+		{coordinate: 400, wantLookup: -1}, // default normalized 0
+		{coordinate: 649, wantLookup: -1},
 		{coordinate: 650, wantLookup: 1, wantAlt: true},
 		{coordinate: 700, wantLookup: 1, wantAlt: true},
-		{coordinate: 776, wantLookup: 0},
-		{coordinate: 900, wantLookup: 0}, // normalized +1
-		{coordinate: 901, wantLookup: 0}, // clamps to axis maximum
+		{coordinate: 776, wantLookup: -1},
+		{coordinate: 900, wantLookup: -1}, // normalized +1
+		{coordinate: 901, wantLookup: -1}, // clamps to axis maximum
 	} {
 		selected, selectErr := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": tc.coordinate})
 		if selectErr != nil {
 			t.Fatalf("select GPOS Feature for wght=%v: %v", tc.coordinate, selectErr)
+		}
+		if tc.wantLookup < 0 {
+			if len(selected) != 0 {
+				t.Fatalf("wght=%v selected lookups=%+v, want no parsed subtable from the empty base lookup", tc.coordinate, selected)
+			}
+			continue
 		}
 		if len(selected) != 1 || selected[0].lookupListIndex != tc.wantLookup {
 			t.Fatalf("wght=%v selected lookups=%+v, want lookup %d", tc.coordinate, selected, tc.wantLookup)
@@ -14218,15 +14224,21 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		wdth       float64
 		wantLookup int
 	}{
-		{wdth: 50, wantLookup: 0},
+		{wdth: 50, wantLookup: -1},
 		{wdth: 100, wantLookup: 1},
 		{wdth: 150, wantLookup: 1},
-		{wdth: 151, wantLookup: 0},
-		{wdth: 200, wantLookup: 0},
+		{wdth: 151, wantLookup: -1},
+		{wdth: 200, wantLookup: -1},
 	} {
 		selected, selectErr := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": 650, "wdth": tc.wdth})
 		if selectErr != nil {
 			t.Fatalf("select GPOS Feature for wght=650 wdth=%v: %v", tc.wdth, selectErr)
+		}
+		if tc.wantLookup < 0 {
+			if len(selected) != 0 {
+				t.Fatalf("wght=650 wdth=%v selected lookups=%+v, want no parsed subtable from the empty base lookup", tc.wdth, selected)
+			}
+			continue
 		}
 		if len(selected) != 1 || selected[0].lookupListIndex != tc.wantLookup {
 			t.Fatalf("wght=650 wdth=%v selected lookups=%+v, want lookup %d", tc.wdth, selected, tc.wantLookup)
