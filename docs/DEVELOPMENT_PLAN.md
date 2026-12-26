@@ -1720,11 +1720,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Require the first composite component to use XY arguments in the `USE_MY_METRICS` resolver.
 - [x] Reject `OVERLAP_COMPOUND` on every component after the first.
-- [x] Add regressions to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
-- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite.
+- [x] Add regressions to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`, mutating the backing SFNT fixture before parsing.
+- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite after correcting the fixture mutation.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** The outline parser already enforced two composite-record structural constraints that the separate horizontal-metrics resolver did not: the first component must use XY arguments, and `OVERLAP_COMPOUND` may appear only on the first component. The metrics resolver now applies the same checks before interpreting component arguments or selecting `USE_MY_METRICS`. Regressions mutate the existing composite fixture to exercise point-number attachment on the first component and `OVERLAP_COMPOUND` on the second component. Production fix: `436638a0de9f4b53259b8ee1053304893611be65`; tests: `5e0b26ab98b9079fef94930bb97485ccfecce7c9`. Stage 3681 local validation was reported passing by the user. CI was not consulted.
+**Progress:** The outline parser already enforced two composite-record structural constraints that the separate horizontal-metrics resolver did not: the first component must use XY arguments, and `OVERLAP_COMPOUND` may appear only on the first component. The metrics resolver now applies the same checks before interpreting component arguments or selecting `USE_MY_METRICS`. The first regression attempt mutated `glyphData` output, but `glyphData` (like `Table`) deliberately returns a defensive copy; the parser therefore continued to see the original valid bytes. The tests now clone and mutate the backing SFNT fixture, locate the `loca` and `glyf` tables through the directory, and parse a fresh font for each malformed case. They exercise the mutually exclusive offset flags (including valid single-flag cases), point-number attachment on the first component, and `OVERLAP_COMPOUND` on the second component. Production fix: `436638a0de9f4b53259b8ee1053304893611be65`; initial test: `5e0b26ab98b9079fef94930bb97485ccfecce7c9`; corrected fixture tests: `5b45f96a4de19eec962d14d9d9cf825449cb87b2`. Stage 3681 local validation was reported passing by the user. CI was not consulted.
 
 **Acceptance:** Valid composites retain their horizontal metrics; malformed first-component attachment and misplaced overlap metadata are rejected without panic; focused and full font tests pass.
