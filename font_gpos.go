@@ -681,6 +681,58 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 // parseOpenTypeSinglePositioning parses SinglePos formats 1 and 2.
 // Device/VariationIndex offsets are retained as structurally sized fields but
 // their ppem/variation-dependent deltas are not evaluated by this shaper path.
+func openTypeCoverageTableSize(data []byte) (int, error) {
+	if len(data) < 4 {
+		return 0, errors.New("goheadless: truncated GPOS Coverage header")
+	}
+	count := int(binary.BigEndian.Uint16(data[2:4]))
+	switch binary.BigEndian.Uint16(data[:2]) {
+	case 1:
+		return 4 + count*2, nil
+	case 2:
+		return 4 + count*6, nil
+	default:
+		return 0, errors.New("goheadless: unsupported GPOS Coverage format")
+	}
+}
+
+func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAdjustment, minimumOffset, coverageOffset int, deviceOffsets []int) error {
+	if value == nil {
+		return nil
+	}
+	for i, rawOffset := range value.DeviceOffsets {
+		if rawOffset == 0 {
+			continue
+		}
+		offset := int(rawOffset)
+		if offset < minimumOffset || offset > len(subtable)-6 || offset == coverageOffset {
+			return fmt.Errorf("goheadless: GPOS ValueRecord Device offset %d overlaps inline data or Coverage", offset)
+		}
+		end := len(subtable)
+		if coverageOffset > offset {
+			end = coverageOffset
+		}
+		for _, next := range deviceOffsets {
+			if next > offset && next < end {
+				end = next
+			}
+		}
+		size, err := openTypeDeviceTableSize(subtable[offset:end])
+		if err != nil {
+			return err
+		}
+		if size > end-offset {
+			return errors.New("goheadless: GPOS ValueRecord Device table crosses its next sibling")
+		}
+		device, err := parseOpenTypeDeviceTable(subtable[offset : offset+size])
+		if err != nil {
+			return err
+		}
+		value.Devices[i] = &device
+	}
+	return nil
+}
+
 func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]gposPairAdjustment, error) {
 	result := make(map[uint16]gposPairAdjustment)
 	if len(data) < 6 {
@@ -693,37 +745,99 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 		return nil, errors.New("goheadless: GPOS SinglePos ValueRecord has reserved format bits")
 	}
 	recordSize := bits.OnesCount16(valueFormat) * 2
-	coverage, err := parseOpenTypeCoverageAt(data, coverageOffset, glyphCount)
-	if err != nil {
-		return nil, err
-	}
+	var values []gposPairAdjustment
+	var recordEnd int
 	switch format {
 	case 1:
-		if len(data) < 6+recordSize {
+		recordEnd = 6 + recordSize
+		if recordEnd > len(data) {
 			return nil, errors.New("goheadless: truncated GPOS SinglePos format 1 ValueRecord")
 		}
-		value, err := parseOpenTypeValueRecordAt(data, 6, valueFormat, 6+recordSize)
-		if err != nil { return nil, err }
-		for _, glyph := range coverage {
-			result[glyph] = value
+		value, err := parseOpenTypeValueRecord(data[6:recordEnd], valueFormat)
+		if err != nil {
+			return nil, err
 		}
+		values = []gposPairAdjustment{value}
 	case 2:
 		if len(data) < 8 {
 			return nil, errors.New("goheadless: truncated GPOS SinglePos format 2 header")
 		}
 		count := int(binary.BigEndian.Uint16(data[6:8]))
-		if count != len(coverage) || (recordSize != 0 && count > (len(data)-8)/recordSize) {
-			return nil, errors.New("goheadless: invalid or truncated GPOS SinglePos ValueRecords")
+		if recordSize != 0 && count > (len(data)-8)/recordSize {
+			return nil, errors.New("goheadless: truncated GPOS SinglePos ValueRecords")
 		}
-		position := 8
-		for _, glyph := range coverage {
-			value, err := parseOpenTypeValueRecordAt(data, position, valueFormat, 8+count*recordSize)
-			if err != nil { return nil, err }
-			result[glyph] = value
-			position += recordSize
+		recordEnd = 8 + count*recordSize
+		values = make([]gposPairAdjustment, count)
+		for i := range values {
+			start := 8 + i*recordSize
+			value, err := parseOpenTypeValueRecord(data[start:start+recordSize], valueFormat)
+			if err != nil {
+				return nil, err
+			}
+			values[i] = value
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS SinglePos format")
+	}
+	if coverageOffset < recordEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GPOS SinglePos Coverage overlaps inline ValueRecords or is out of bounds")
+	}
+
+	deviceOffsets := make([]int, 0, len(values)*4)
+	for _, value := range values {
+		for _, rawOffset := range value.DeviceOffsets {
+			if rawOffset == 0 {
+				continue
+			}
+			offset := int(rawOffset)
+			if offset < recordEnd || offset > len(data)-6 || offset == coverageOffset {
+				return nil, errors.New("goheadless: GPOS SinglePos Device offset out of bounds or overlaps Coverage")
+			}
+			deviceOffsets = append(deviceOffsets, offset)
+		}
+	}
+	sort.Ints(deviceOffsets)
+	uniqueDeviceOffsets := deviceOffsets[:0]
+	for _, offset := range deviceOffsets {
+		if len(uniqueDeviceOffsets) == 0 || uniqueDeviceOffsets[len(uniqueDeviceOffsets)-1] != offset {
+			uniqueDeviceOffsets = append(uniqueDeviceOffsets, offset)
+		}
+	}
+	deviceOffsets = uniqueDeviceOffsets
+
+	coverageEnd := len(data)
+	for _, offset := range deviceOffsets {
+		if offset > coverageOffset && offset < coverageEnd {
+			coverageEnd = offset
+		}
+	}
+	coverageData := data[coverageOffset:coverageEnd]
+	coverageSize, err := openTypeCoverageTableSize(coverageData)
+	if err != nil {
+		return nil, err
+	}
+	if coverageSize > len(coverageData) {
+		return nil, errors.New("goheadless: GPOS SinglePos Coverage crosses its next sibling")
+	}
+	coverage, err := parseOpenTypeCoverageAt(coverageData[:coverageSize], 0, glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	if format == 2 && len(coverage) != len(values) {
+		return nil, errors.New("goheadless: GPOS SinglePos ValueRecord count differs from Coverage")
+	}
+
+	for i := range values {
+		if err := resolveOpenTypeValueRecordDevicesBounded(data, &values[i], recordEnd, coverageOffset, deviceOffsets); err != nil {
+			return nil, err
+		}
+		if format == 1 {
+			for _, glyph := range coverage {
+				result[glyph] = values[i]
+			}
+		} else {
+			result[coverage[i]] = values[i]
+		}
 	}
 	return result, nil
 }
