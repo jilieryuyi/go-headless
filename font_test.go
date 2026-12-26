@@ -9169,6 +9169,7 @@ func TestOpenTypePairPositionFormat1(t *testing.T) {
 	binary.BigEndian.PutUint16(data[0:], 1)  // PairPos format 1
 	binary.BigEndian.PutUint16(data[2:], 12) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x000f)
+	binary.BigEndian.PutUint16(data[6:], 0x000f)
 	binary.BigEndian.PutUint16(data[8:], 1)  // PairSetCount
 	binary.BigEndian.PutUint16(data[10:], 18)
 	binary.BigEndian.PutUint16(data[12:], 1) // Coverage format 1
