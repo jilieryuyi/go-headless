@@ -9938,6 +9938,21 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	if _, err := parseOpenTypeMarkToBasePositioning(badCount, 8); err == nil {
 		t.Fatal("accepted MarkArray count inconsistent with MarkCoverage")
 	}
+	badCoverageSibling := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badCoverageSibling[4:], 16) // BaseCoverage truncates MarkCoverage.
+	if _, err := parseOpenTypeMarkToBasePositioning(badCoverageSibling, 8); err == nil {
+		t.Fatal("accepted MarkCoverage crossing into BaseCoverage")
+	}
+	badMarkAnchorSibling := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badMarkAnchorSibling[32:], 8) // Anchor has only four bytes before BaseArray.
+	if _, err := parseOpenTypeMarkToBasePositioning(badMarkAnchorSibling, 8); err == nil {
+		t.Fatal("accepted MarkAnchor crossing into BaseArray")
+	}
+	badBaseAnchorEnd := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badBaseAnchorEnd[42:], 6) // Anchor starts with only four bytes left.
+	if _, err := parseOpenTypeMarkToBasePositioning(badBaseAnchorEnd, 8); err == nil {
+		t.Fatal("accepted truncated BaseAnchor at BaseArray boundary")
+	}
 }
 
 func TestSelectedGPOSMarkToBasePositioning(t *testing.T) {
