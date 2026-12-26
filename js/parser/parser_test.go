@@ -1565,6 +1565,39 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({café: value}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default Unicode-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("Unicode-key arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("Unicode-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("Unicode-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok {
+					t.Fatalf("Unicode-key property = %T", pattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.StringLiteral)
+				if !ok || key.Value.String() != "café" {
+					t.Fatalf("Unicode property key = %#v", property.Key)
+				}
+				value, ok := property.Value.(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("Unicode property binding = %#v", property.Value)
+				}
+			},
+			},
+		{
 			source: `export default ({items: [first, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)

@@ -3807,9 +3807,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an object-destructuring arrow parameter whose `items` property contains an array pattern.
 - [x] Assert the property key and nested array-pattern node.
 - [x] Assert the nested first binding and array Rest identifier.
-- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+- [x] Record user-reported focused/full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — NESTED ARRAY-REST PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — NESTED ARRAY-REST PARAMETER AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseDefaultExportDeclarationAST` in `js/parser/parser_test.go` for `export default ({items: [first, ...remaining]}) => first;`. It verifies the outer object pattern, keyed `items` property, nested `*ast.ArrayPattern`, `first` element binding, and `remaining` array Rest binding. No production parser code changed.
 
@@ -3823,9 +3823,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reconcile failing destructuring assertions with the parser's actual object-property key representation.
 - [x] Assert non-computed identifier-like property names as `*ast.StringLiteral` keys, preserving identifier binding values separately.
 - [x] Apply the correction to aliased, nested, and array-valued object properties.
-- [ ] Run focused parser tests and the full Go suite on the exact correction commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — AST EXPECTATION CORRECTION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — AST EXPECTATION CORRECTION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Failure addressed:** The reported test failure showed that the parser emits an `*ast.StringLiteral` for the non-computed object property key `source`, while the test incorrectly asserted `*ast.Identifier`. The same mistaken assumption existed for the `nested` and `items` keys. The parser implementation constructs property keys from parsed literal expressions; the binding value remains an identifier or nested pattern.
 
@@ -3833,19 +3833,33 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Commit:** `6869ae6e102486f48fbaaa6a4945f333673e17bc`.
 
-**Validation boundary:** This is a correction made after the reported failure. No local Go test command was run in this environment; validation is pending a fresh user-reported test run.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this correction (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 
 ## Stage 3829 — Compare hybrid Unicode string values through their API
 
 - [x] Replace raw Go string conversions for AST string-literal property keys with `unistring.String.String()`.
 - [x] Apply the same semantic comparison to the array-valued, aliased, and nested object-pattern key assertions.
-- [ ] Run the focused parser regression and the full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — STRING-VALUE ASSERTIONS USE THE UNICODE-AWARE CONVERSION; VALIDATION PENDING.
+**Status:** COMPLETED — UNICODE-AWARE STRING ASSERTIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Failure addressed:** The corrected Stage 3828 test still failed at the `items` key/value assertion despite diagnostics showing a `*ast.StringLiteral` key and `*ast.ArrayPattern` value. AST string values use the hybrid `unistring.String` representation, whose supported conversion to ordinary text is its `String()` method. Comparing through that API avoids relying on the representation's underlying bytes.
 
 **Delivered fix:** Updated the three object-pattern property-key checks (`items`, `source`, and `nested`) in the existing `js/parser/parser_test.go` test file to call `.Value.String()`. No production parser behavior changed and no test file was added.
 
 **Validation boundary:** This editing environment can update GitHub files and commits but cannot execute the Go test suite locally. The user's reported failure remains unverified after this correction; focused and full-suite validation are pending.
+
+
+## Stage 3830 — Verify Unicode object-property keys in module parameter patterns
+
+- [x] Add a default-exported arrow parameter with a non-ASCII object property key.
+- [x] Assert the parser retains the key as a string literal and the binding as a separate identifier.
+- [x] Compare the key through `unistring.String.String()`, exercising the Unicode-backed representation.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — UNICODE PROPERTY-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({café: value}) => value;`. It checks the default export, arrow parameter object pattern, cooked Unicode property key, and separate local binding. The test reuses the module declaration test file; no new test file or production behavior was added.
+
+**Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new Unicode-key regression has not yet been executed in this editing environment and requires a fresh test run.
