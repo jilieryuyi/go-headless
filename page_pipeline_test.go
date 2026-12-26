@@ -1363,6 +1363,29 @@ func TestHTTPResourceLoaderRejectsUnicodeCaseFoldLookalikeScheme(t *testing.T) {
 	}
 }
 
+func TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost(t *testing.T) {
+	var transportHits atomic.Int32
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(*http.Request) (*http.Response, error) {
+		transportHits.Add(1)
+		return nil, errors.New("transport must not be invoked")
+	})}
+	requestURL := &url.URL{
+		Scheme: "http",
+		Host: "expected.example",
+		Opaque: "//unexpected.example/private",
+	}
+	_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+	}, 16, NewResourceBudget(16))
+	if err == nil || !strings.Contains(err.Error(), "absolute HTTP(S)") {
+		t.Fatalf("Fetch error = %v, want absolute hierarchical HTTP(S) URL validation error", err)
+	}
+	if got := transportHits.Load(); got != 0 {
+		t.Fatalf("transport calls = %d, want 0 for an opaque URL", got)
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
