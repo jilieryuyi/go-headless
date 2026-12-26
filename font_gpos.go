@@ -1203,8 +1203,49 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
 			return applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext)
 		}
-		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
-			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
+		// Attachment lookups operate on a run because their anchor search
+		// needs neighboring glyphs. Restrict their match state to this one
+		// PosLookupRecord target while retaining the complete cluster stream
+		// for base/mark traversal and ligature component metadata.
+		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil {
+			matched := make(map[int]bool, len(clusters))
+			for i := range clusters {
+				if i != target { matched[i] = true }
+			}
+			lookup.matchedAttachmentGlyphs = matched
+			shaped := &ShapedText{Clusters: clusters}
+			if lookup.markBase != nil {
+				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, deviceContext); err != nil { return err }
+			}
+			if lookup.markLigature != nil {
+				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, deviceContext); err != nil { return err }
+			}
+			if lookup.markMark != nil {
+				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, deviceContext); err != nil { return err }
+			}
+			if matched[target] { return nil }
+			continue
+		}
+		if lookup.cursive != nil {
+			leftIndex := target
+			if gposLookupIgnoresGlyph(lookup, clusters[leftIndex].GlyphID) { continue }
+			rightIndex := nextGPOSLookupGlyph(clusters, leftIndex+1, lookup)
+			if rightIndex < 0 { continue }
+			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
+			matched := make(map[uint64]bool)
+			for i := 0; i < len(clusters); i++ {
+				left := nextGPOSLookupGlyph(clusters, i, lookup)
+				if left < 0 { break }
+				right := nextGPOSLookupGlyph(clusters, left+1, lookup)
+				if right < 0 { break }
+				key := uint64(uint32(left))<<32 | uint64(uint32(right))
+				if key != pairKey { matched[key] = true }
+				i = left
+			}
+			lookup.matchedCursivePairs = matched
+			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, deviceContext); err != nil { return err }
+			if matched[pairKey] { return nil }
+			continue
 		}
 	}
 	if !found {
