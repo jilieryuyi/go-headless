@@ -5585,3 +5585,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING. The new tests exercise the shaping path and verify transactional behavior for a malformed later extension record. No production behavior was changed in this stage.
 
 **Next:** Expand nested GSUB graph support to MultipleSubst (Lookup Type 2), beginning with Format 1 parsing, sequence offsets, glyph ID validation, and contextual execution in SubstLookupRecord order.
+
+## GSUB Stage 3899 — Parse and execute nested MultipleSubst Format 1 (2026-12-27)
+
+- [x] Record the user's report that the full test suite passed before this stage's changes.
+- [x] Parse MultipleSubst Format 1 with bounded Sequence offsets, Coverage count consistency, non-empty output sequences, and output glyph-range checks.
+- [x] Allow ExtensionSubst Format 1 to wrap MultipleSubst (Lookup Type 2).
+- [x] Store nested MultipleSubst subtables in encoded order and apply only the first matching subtable.
+- [x] Expand the target cluster into output glyph clusters while preserving source text on the first glyph and break-after metadata on the final glyph.
+- [x] Remap later contextual SequenceIndex positions and origin tracking when a nested MultipleSubst inserts glyphs.
+- [x] Add SFNT end-to-end coverage for ExtensionSubst-wrapped MultipleSubst and malformed Sequence offset, output glyph, and Coverage/sequence count cases, including no-mutation assertions.
+- [ ] Add a multi-input contextual rule where MultipleSubst expands an earlier sequence position and a later SubstLookupRecord targets the shifted position.
+- [ ] User to run the focused nested GSUB regression and full test suite.
+
+**Status:** IMPLEMENTATION AND INITIAL SFNT REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The executor keeps nested action order and adjusts subsequent input positions after one-to-many expansion. Empty output sequences are currently rejected explicitly; deletion semantics are not yet implemented.
+
+**Next:** Verify SequenceIndex remapping after expansion with a two-input contextual rule, then add malformed/truncated Sequence table coverage and revisit empty Sequence semantics against the OpenType specification.
