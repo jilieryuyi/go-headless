@@ -3112,9 +3112,17 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// discovery order, and report failures through the non-fatal resource channel.
 	var passiveRequests []ResourceRequest
 	var passiveURLs []*url.URL
+	moduleEntryKeys := make(map[string]struct{})
 	for _, discovered := range candidate.resources.Resources {
 		if discovered.Kind != ResourceKindMedia && discovered.Kind != ResourceKindTextTrack && discovered.Kind != ResourceKindModuleScript {
 			continue
+		}
+		if discovered.Kind == ResourceKindModuleScript {
+			key := stylesheetURLKey(discovered.URL)
+			if _, exists := moduleEntryKeys[key]; exists {
+				continue
+			}
+			moduleEntryKeys[key] = struct{}{}
 		}
 		accept := "*/*"
 		switch discovered.Kind {
@@ -3133,6 +3141,14 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			Method: http.MethodGet,
 			Header: http.Header{"Accept": []string{accept}},
 		})
+	}
+	if candidate.moduleResources == nil {
+		candidate.moduleResources = make(map[string]struct{})
+	}
+	for _, request := range passiveRequests {
+		if request.Kind == ResourceKindModuleScript {
+			candidate.moduleResources[stylesheetURLKey(request.URL)] = struct{}{}
+		}
 	}
 	if len(passiveRequests) > 0 {
 		limit := p.pipeline.maxResourceBytes
