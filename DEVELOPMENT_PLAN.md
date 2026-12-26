@@ -26285,3 +26285,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the focused GSUB test and full suite locally.
 
 **Status:** FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+
+
+## Stage 3889 — Exercise a partially truncated MultipleSubst Sequence array
+
+- [x] Keep the Sequence offset within the ExtensionSubst target payload.
+- [x] Declare three glyph IDs while leaving capacity for only one before the payload boundary.
+- [x] Preserve relocated Lookup 2 at byte 128 without modifying its bytes.
+- [ ] Run focused GSUB and full-suite tests locally.
+
+**Status:** FIXTURE REFINED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
