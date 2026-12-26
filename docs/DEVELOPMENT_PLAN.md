@@ -4065,3 +4065,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The directory validator previously rejected only lookup type zero, allowing reserved type values to pass in unselected lookups. GSUB defines lookup types 1–8, while GPOS defines 1–9; enforcing the table-specific ranges at directory validation prevents malformed lookup headers from entering later selection and execution paths.
 
 **Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3808 (2026-12-27). Stage 3809's parser change and regression have not yet been run locally; CI is excluded.
+
+
+## GPOS Stage 3810 — Validate LookupFlag reserved and mark-attachment bits
+
+- [x] Permit the defined high-byte MarkAttachmentType field in GSUB and GPOS LookupFlag values.
+- [x] Continue rejecting reserved low-byte bits while allowing defined low-byte flags.
+- [x] Add shared GSUB/GPOS tests for a nonzero MarkAttachmentType combined with all defined low-byte flags.
+- [ ] Run focused layout-directory tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — corrected the LookupFlag mask and added shared acceptance/rejection regressions; user validation pending.
+
+**Rationale:** LookupFlag bits 0–4 are defined flags, bits 5–7 are reserved, and the high byte carries MarkAttachmentType. The previous 0x001f mask incorrectly rejected every nonzero MarkAttachmentType, excluding valid lookups that distinguish mark attachment classes. The 0xff1f mask accepts the defined high byte and low-byte flags while retaining strict rejection of reserved bits.
+
+**Validation boundary:** Stage 3809 remains pending user-reported validation. Stage 3810's parser change and regression have not yet been run locally; CI is excluded.

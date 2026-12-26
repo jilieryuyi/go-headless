@@ -8324,6 +8324,13 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatalf("rejected defined lookup flags: %v", err)
 			}
 		})
+		t.Run(tag+" accepts mark attachment type in lookup flags", func(t *testing.T) {
+			data := append(makeValid(tag), 0, 7)
+			binary.BigEndian.PutUint16(data[20:], 0xab1f)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err != nil {
+				t.Fatalf("rejected defined mark attachment type bits: %v", err)
+			}
+		})
 		t.Run(tag+" rejects reserved lookup flag bits", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[20:], 0x0020)
