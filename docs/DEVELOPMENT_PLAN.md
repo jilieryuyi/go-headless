@@ -6389,3 +6389,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Root cause:** `fmt.Sprintf("T%03d", i)` produced only four-byte strings for low indices and five-byte strings from 1000 onward; copying only the first four bytes caused values such as `T100` to repeat. The fixture now uses `%04X`, yielding a unique four-character tag for every index from 0 through 4095.
 
 **Acceptance:** The 4096-entry fixture parses, 4097 entries are rejected by the configured count limit, and an empty directory is rejected. The full local test command must pass before marking this stage complete. CI results are excluded.
+
+
+## Stage 3990 — Guard SFNT table range arithmetic against uint32 wraparound
+
+- [x] Extend the existing table-range overlap test with a table offset near the uint32 maximum and a length that would wrap a 32-bit end calculation.
+- [x] Assert the parser rejects the out-of-file range while retaining the current uint64 bounds check.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused font-container test and full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** SFNT directory offsets and lengths are uint32 values. Their sum must be widened before addition; otherwise a malicious offset/length pair can wrap and appear to reference a small in-bounds range. The parser already uses uint64 arithmetic, and this regression protects that security property.
+
+**Acceptance:** A range beginning at `0xfffffff0` with length `0x40` is rejected against the bounded font input. Existing adjacent and exact-shared table ranges remain accepted. CI results are excluded.
