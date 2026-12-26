@@ -4252,18 +4252,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key <<= fallback`, `key >>= fallback`, and `key >>>= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.SHIFT_LEFT`, `token.SHIFT_RIGHT`, and `token.UNSIGNED_SHIFT_RIGHT`, both operands, and the nested array default/rest binding structure.
 
-**Validation boundary:** Stage 3858 was committed after the last user-reported full-suite pass. No local Go workspace is available in this editing environment, so these new regressions are not yet claimed as validated.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3858 (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 
 ## Stage 3859 — Cover remaining arithmetic compound-assignment computed keys
 
-- [x] Add computed `-=`, `*=`, `/=`, and `%=` keys to the existing module-declaration AST regression table.
+- [x] Add computed `-=`, `*=`, `**=`, `/=`, and `%=` keys to the existing module-declaration AST regression table.
 - [x] Assert each compound operator is normalized to its binary operator in the AST.
 - [x] Assert each key's left/right operands and nested array default/rest bindings.
 - [ ] Run the focused parser regression and full Go suite on the exact commit.
 
 **Status:** IN_PROGRESS — REMAINING ARITHMETIC COMPOUND-ASSIGNMENT COMPUTED-KEY REGRESSION ADDED; VALIDATION PENDING.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering subtraction, multiplication, division, and remainder assignment in computed destructuring keys. Each property asserts the computed flag, normalized `AssignExpression.Operator`, key/fallback identifiers, nested `ArrayPattern`, default binding, and rest binding. No production parser change or new test file was required.
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering subtraction, multiplication, exponentiation, division, and remainder assignment in computed destructuring keys. Each property asserts the computed flag, normalized `AssignExpression.Operator`, key/fallback identifiers, nested `ArrayPattern`, default binding, and rest binding. No production parser change or new test file was required.
 
 **Validation boundary:** The test change is committed, but this environment cannot execute a local Go checkout. The user's reported full-suite pass predates Stage 3859; run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
