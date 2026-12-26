@@ -1071,7 +1071,7 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
   copy(expanded[43:], padding)
   copy(expanded[43+len(padding):], oldGlyf[43:])
   loca := append([]byte(nil), data[int(locaOffset):int(locaOffset+locaLength)]...)
-  for i := 2; i < 6; i++ {
+  for i := 2; i < 7; i++ {
    offset := binary.BigEndian.Uint32(loca[i*4:])
    binary.BigEndian.PutUint32(loca[i*4:], offset+uint32(len(padding)))
   }
