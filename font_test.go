@@ -8802,7 +8802,7 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 
 
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
-	format1 := []byte{0, 1, 0, 6, 0, 2, 0, 1, 0, 5}
+	format1 := []byte{0, 1, 0, 6, 0, 2, 0, 1, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
 	if err != nil { t.Fatal(err) }
 	if got[5] != 7 { t.Fatalf("format 1 substitution = %d, want 7", got[5]) }
@@ -8810,7 +8810,7 @@ func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	got, err = parseOpenTypeSingleSubstitutionSubtable(format2, 16)
 	if err != nil { t.Fatal(err) }
 	if got[5] != 9 { t.Fatalf("format 2 substitution = %d, want 9", got[5]) }
-	format2[6], format2[7] = 0, 2
+	format2[4], format2[5] = 0, 2
 	if _, err := parseOpenTypeSingleSubstitutionSubtable(format2, 16); err == nil { t.Fatal("accepted mismatched format-2 substitute count") }
 	format2 = []byte{0, 2, 0, 8, 0, 2, 0, 9, 0, 1, 0, 2, 0, 5, 0, 6}
 	if _, err := parseOpenTypeSingleSubstitutionSubtable(format2, 16); err == nil { t.Fatal("accepted substitute array overlapping Coverage") }
