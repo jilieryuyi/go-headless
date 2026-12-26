@@ -834,6 +834,9 @@ type openTypeContextSubstitutionLookup struct {
 	GlyphDefinition *gposGlyphDefinition
 	NestedLookupFlags map[uint16]uint16
 	NestedMarkFilteringSets map[uint16]uint16
+	// NestedContexts stores parsed type-5 rules by referenced LookupList index.
+	// The graph is keyed rather than recursively expanded to keep parsing bounded.
+	NestedContexts map[uint16][]*openTypeContextSubstitutionRule
 }
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
@@ -974,8 +977,21 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 						for first, entries := range rules { parsed[first] = append(parsed[first], entries...) }
 					}
 					contextLookup.Ligatures[record.LookupListIndex] = parsed
+				case 5:
+					// Keep nested ContextSubst rules as a lookup-indexed graph edge.
+					// Do not recursively expand here: cycles are valid graph shapes to
+					// represent and are rejected only when traversed during execution.
+					if contextLookup.NestedContexts == nil { contextLookup.NestedContexts = make(map[uint16][]*openTypeContextSubstitutionRule) }
+					parsed := make([]*openTypeContextSubstitutionRule, 0, len(nestedSubtables))
+					for _, nestedSubtable := range nestedSubtables {
+						if len(nestedSubtable) < 2 || binary.BigEndian.Uint16(nestedSubtable) != 3 { return nil, fmt.Errorf("goheadless: only nested GSUB ContextSubst format 3 is supported for lookup %d", index) }
+						rule, parseErr := parseOpenTypeContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+						if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid nested GSUB ContextSubst lookup %d: %w", index, parseErr) }
+						parsed = append(parsed, rule)
+					}
+					contextLookup.NestedContexts[record.LookupListIndex] = parsed
 				default:
-					return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1 and LigatureSubst 4)", index, nestedKind)
+					return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
 				}
 			}
 		}
