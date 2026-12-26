@@ -3319,3 +3319,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Adds `TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot` beside the existing HTTP response snapshot tests in `page_pipeline_test.go`. Existing coverage verifies closure on cancellation and read/size failures; this stage explicitly covers the successful return path and proves the replayable response snapshot is detached from the closed transport body. No production change is made because `Fetch` already defers transport-body closure and constructs a separate in-memory snapshot.
 
 **Acceptance criteria:** Every successful HTTPResourceLoader fetch must release the original transport response body exactly once while preserving an independently readable response snapshot. Keep coverage in `page_pipeline_test.go`.
+
+## Stage 3795 — Preserve partial-byte accounting and close bodies on read errors
+
+- [x] Add a response body that returns payload bytes and a non-EOF error in the same Read call.
+- [x] Assert the read error remains discoverable through errors.Is.
+- [x] Assert bytes returned alongside the error remain charged to the resource budget.
+- [x] Assert Fetch returns no partial response and closes the transport body exactly once.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+
+**Progress:** Adds `TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError` to `page_pipeline_test.go`. This exercises the io.Reader contract where a single Read may return both n > 0 and a non-EOF error. The loader must account for the consumed bytes before surfacing the error, avoid publishing a partial ResourceResponse, and release the original response body exactly once. No production change is made because the current read loop already accounts n before handling readErr and defers body closure.
+
+**Acceptance criteria:** Bytes actually consumed remain charged even when the same read returns an error; failed fetches publish no partial response and release the transport body exactly once. Keep coverage in `page_pipeline_test.go`.
