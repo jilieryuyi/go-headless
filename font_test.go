@@ -3170,6 +3170,43 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(buildSeed(true, true, false, true, false, false, false))
 	f.Add(buildSeed(false, false, false, false, false, false, true))
 
+	// Valid equal-offset loca entries represent empty glyph records. Keep
+	// both leading- and trailing-empty cases in the corpus so outline lookup
+	// exercises zero-length glyph slices without confusing them with corrupt
+	// descending or out-of-range offsets.
+	leadingEmptyGlyph := append([]byte(nil), malformedBase...)
+	var leadingLocaOffset int
+	for i := 0; i < 6; i++ {
+		entry := leadingEmptyGlyph[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "glyf":
+			binary.BigEndian.PutUint32(entry[12:], 17)
+		case "loca":
+			leadingLocaOffset = int(binary.BigEndian.Uint32(entry[8:]))
+		}
+	}
+	if leadingLocaOffset >= 0 {
+		binary.BigEndian.PutUint32(leadingEmptyGlyph[leadingLocaOffset+4:], 0)
+		binary.BigEndian.PutUint32(leadingEmptyGlyph[leadingLocaOffset+8:], 17)
+		f.Add(leadingEmptyGlyph)
+	}
+
+	trailingEmptyGlyph := append([]byte(nil), malformedBase...)
+	var trailingLocaOffset int
+	for i := 0; i < 6; i++ {
+		entry := trailingEmptyGlyph[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "glyf":
+			binary.BigEndian.PutUint32(entry[12:], 17)
+		case "loca":
+			trailingLocaOffset = int(binary.BigEndian.Uint32(entry[8:]))
+		}
+	}
+	if trailingLocaOffset >= 0 {
+		binary.BigEndian.PutUint32(trailingEmptyGlyph[trailingLocaOffset+8:], 17)
+		f.Add(trailingEmptyGlyph)
+	}
+
 	// Truncate the final byte of a word-argument composite component while
 	// keeping the SFNT directory and long-loca offsets internally consistent.
 	truncatedComposite := buildSeed(false, false, false, false, false, false, false)
