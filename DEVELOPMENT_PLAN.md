@@ -25291,11 +25291,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Cover truncated uniform, independent-axis, and 2×2 transform coefficients.
 - [x] Cover a missing instruction-length field and an instruction payload shorter than its declared length.
 - [x] Keep the fixtures isolated and use a shared minimal font builder; do not add a test file.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsTruncatedComponentRecords$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after these new cases.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the truncated-record regression cases were committed.
 
-**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `d7fa786b` and `b869fd8d` add eight truncated-record cases in the existing font test module. Source inspection indicates the decoder has explicit bounds checks for these record sections; this change protects those checks against regression and does not alter runtime behavior. The user's latest full-suite pass predates these additions and is not claimed as validation of this commit. CI is excluded.
+**Progress:** Commits `d7fa786b` and `b869fd8d` add eight truncated-record cases in the existing font test module. The user subsequently reported that `go test ./... -json -timeout=300s` passes after these cases were committed. The decoder's bounds checks are now protected for component headers, argument payloads, transform coefficients, and composite instruction payloads. CI is excluded.
 
 **Acceptance:** Every truncated composite record is rejected cleanly without panic or partial outline acceptance, while existing valid composite transform and instruction tests continue to pass.
