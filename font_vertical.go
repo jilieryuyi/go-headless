@@ -11,19 +11,6 @@ type FontVerticalMetrics struct {
 	GlyphCount uint16
 }
 
-// fontGlyphCount reads the maxp glyph count shared by font-wide tables.
-func (f *FontContainer) fontGlyphCount() (uint16, error) {
-	maxp, ok := f.Table("maxp")
-	if !ok || len(maxp) < 6 {
-		return 0, errors.New("goheadless: invalid maxp table")
-	}
-	glyphCount := binary.BigEndian.Uint16(maxp[4:6])
-	if glyphCount == 0 {
-		return 0, errors.New("goheadless: invalid font glyph count")
-	}
-	return glyphCount, nil
-}
-
 // VerticalMetrics reads the vertical font-wide metrics from vhea, maxp and vmtx.
 func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 	var metrics FontVerticalMetrics
@@ -86,11 +73,11 @@ func (f *FontContainer) GlyphVerticalMetrics(glyph uint16) (uint16, int16, error
 
 // GlyphVerticalOriginY returns the VORG vertical origin for a glyph in design units.
 func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
-	glyphCount, err := f.fontGlyphCount()
+	fontMetrics, err := f.Metrics()
 	if err != nil {
 		return 0, err
 	}
-	if glyph >= glyphCount {
+	if glyph >= fontMetrics.GlyphCount {
 		return 0, errors.New("goheadless: invalid vertical origin glyph index")
 	}
 	table, ok := f.Table("VORG")
