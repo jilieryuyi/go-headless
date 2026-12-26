@@ -824,6 +824,49 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 	if featureCount > (len(data)-featureOffset-2)/6 {
 		return nil, errors.New("goheadless: truncated GPOS FeatureList records")
 	}
+	featureRecordsEnd := 2 + featureCount*6
+	type featureRange struct {
+		tag   string
+		start int
+		end   int
+	}
+	featureRanges := make([]featureRange, 0, featureCount)
+	featureOffsets := make(map[int]bool, featureCount)
+	previousFeatureTag := ""
+	for i := 0; i < featureCount; i++ {
+		record := data[featureOffset+2+i*6 : featureOffset+8+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousFeatureTag {
+			return nil, errors.New("goheadless: GPOS FeatureRecords are not sorted by unique FeatureTag")
+		}
+		previousFeatureTag = tag
+		relative := int(binary.BigEndian.Uint16(record[4:6]))
+		if relative < featureRecordsEnd || relative > len(data)-featureOffset-4 {
+			return nil, fmt.Errorf("goheadless: GPOS FeatureRecord %q has an invalid or truncated offset", tag)
+		}
+		if featureOffsets[relative] {
+			return nil, errors.New("goheadless: GPOS FeatureRecords share a Feature table offset")
+		}
+		featureOffsets[relative] = true
+		feature := data[featureOffset+relative:]
+		lookupCount := int(binary.BigEndian.Uint16(feature[2:4]))
+		featureSize := 4 + lookupCount*2
+		if featureSize > len(feature) {
+			return nil, fmt.Errorf("goheadless: GPOS FeatureRecord %q has truncated lookup indices", tag)
+		}
+		paramsOffset := int(binary.BigEndian.Uint16(feature[:2]))
+		if paramsOffset != 0 && (paramsOffset < featureSize || paramsOffset >= len(feature)) {
+			return nil, fmt.Errorf("goheadless: GPOS FeatureRecord %q has an invalid FeatureParams offset", tag)
+		}
+		featureRanges = append(featureRanges, featureRange{tag: tag, start: relative, end: relative + featureSize})
+	}
+	for i := range featureRanges {
+		for j := i + 1; j < len(featureRanges); j++ {
+			if featureRanges[i].start < featureRanges[j].end && featureRanges[j].start < featureRanges[i].end {
+				return nil, fmt.Errorf("goheadless: GPOS Feature tables %q and %q overlap", featureRanges[i].tag, featureRanges[j].tag)
+			}
+		}
+	}
 	indices := make([]int, 0, count+1)
 	if required != 0xffff {
 		indices = append(indices, required)
