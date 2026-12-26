@@ -51,7 +51,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
    previous.Advance+=float64(kern)*scale
    if previous.Advance<0{return ShapedText{},errors.New("goheadless: negative kerned advance")}
   }
-  out.Clusters=append(out.Clusters,ShapedCluster{Text:clusterText,Advance:float64(advance)*scale,BreakAfter:r==' '})
+  out.Clusters=append(out.Clusters,ShapedCluster{Text:clusterText,Advance:float64(advance)*scale,BreakAfter:r==' ',GlyphID:glyph,HasGlyph:true})
   prev=glyph
   prevCluster=len(out.Clusters)-1
  }
