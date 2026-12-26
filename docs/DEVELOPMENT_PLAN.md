@@ -7780,8 +7780,6 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
-**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
-
 **Acceptance:** Overlap and non-overlap semantics remain unchanged, and validation advances through each sorted collection at most once; the full local test suite passes.
 
 
