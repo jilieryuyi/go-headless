@@ -1659,3 +1659,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The VORG lookup loop previously stopped as soon as it found the requested glyph or encountered a greater glyph index. That made malformed later records invisible to validation, including duplicate and descending indices. The lookup now scans the complete record array, validates ordering and range for every entry, and remembers the matching origin without early return. The prior truncated-record fixture contained a full 4-byte record despite its name; it now ends two bytes into the declared record so the exact-length check is meaningfully exercised. Production fix: `9b3eaa40de8ae9b985747834f47ecb6881008cee`; fixture correction: `2ead80e49cc2aa6a0c4e44cf6ffdac44e4d5321e`. No CI results were consulted.
 
 **Acceptance:** A requested glyph's origin is returned only after the entire VORG record array has passed length, ordering, uniqueness, and glyph-range validation; malformed records anywhere in the array are rejected; focused and full local tests pass.
+
+## Stage 3678 — Enforce cmap encoding-record order in variation lookup
+
+- [x] Apply the canonical platform/encoding record ordering check to cmap format-14 lookup.
+- [x] Reject duplicate encoding-record keys as well as descending platform/encoding pairs.
+- [x] Add a regression to the existing format-14 test group by mutating the current fixture's directory order.
+- [ ] Run focused cmap format-14 tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** `GlyphIndexForVariation()` previously validated format-14 selector and payload ordering but did not validate the containing cmap encoding-record directory, unlike `GlyphIndex()`. A malformed, unsorted directory could therefore be accepted by variation-sequence lookup while ordinary character lookup rejected it. The format-14 path now checks that platform IDs are nondecreasing and encoding IDs are strictly increasing within a platform, rejecting duplicate keys. A regression reuses the existing format-14 fixture and changes only the directory keys to create an unsorted pair. Production fix: `676df4f802da763fcd57b0b219218a71e51f1df0`; regression: `72716a84bd3c2aa1a982d36105333746a91b0ba3`. The VORG loop cleanup that removes a stale temporary identifier was committed as `3e8b6f4843f2fabb196fc6f55eb7bb575796862a`. No CI results were consulted.
+
+**Acceptance:** Ordinary cmap and format-14 variation lookup enforce the same canonical encoding-record ordering; malformed directory ordering and duplicate keys are rejected; valid variation sequences continue to resolve; focused and full local tests pass.
