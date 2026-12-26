@@ -3789,6 +3789,59 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[source?.field]: {nested: value = fallback, ...remaining}}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default optional-chain nested-object export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("optional-chain nested-object declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("optional-chain nested-object arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("optional-chain nested-object outer pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				outer, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !outer.Computed {
+					t.Fatalf("optional-chain nested-object computed property = %#v", pattern.Properties[0])
+				}
+				inner, ok := outer.Value.(*ast.ObjectPattern)
+				if !ok || len(inner.Properties) != 1 {
+					t.Fatalf("optional-chain nested object pattern = %#v", outer.Value)
+				}
+				property, ok := inner.Properties[0].(*ast.PropertyKeyed)
+				if !ok || property.Computed {
+					t.Fatalf("nested object property = %#v", inner.Properties[0])
+				}
+				key, ok := property.Key.(*ast.Identifier)
+				if !ok || string(key.Name) != "nested" {
+					t.Fatalf("nested object key = %#v", property.Key)
+				}
+				initializer, ok := property.Value.(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("nested object default = %#v", property.Value)
+				}
+				binding, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(binding.Name) != "value" {
+					t.Fatalf("nested object binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("nested object fallback = %#v", initializer.Right)
+				}
+				rest, ok := inner.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "remaining" {
+					t.Fatalf("nested object rest = %#v", inner.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[resolve?.(key)]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
