@@ -1721,6 +1721,67 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[condition ? left : right]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default conditional-key array-default-rest export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("conditional-key array-default-rest declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("conditional-key array-default-rest arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("conditional-key object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed conditional-key array property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.ConditionalExpression)
+				if !ok {
+					t.Fatalf("computed conditional array key = %#v", property.Key)
+				}
+				condition, ok := key.Test.(*ast.Identifier)
+				if !ok || string(condition.Name) != "condition" {
+					t.Fatalf("computed conditional array test = %#v", key.Test)
+				}
+				left, ok := key.Consequent.(*ast.Identifier)
+				if !ok || string(left.Name) != "left" {
+					t.Fatalf("computed conditional array consequent = %#v", key.Consequent)
+				}
+				right, ok := key.Alternate.(*ast.Identifier)
+				if !ok || string(right.Name) != "right" {
+					t.Fatalf("computed conditional array alternate = %#v", key.Alternate)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("conditional-key computed property array = %#v", property.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("conditional-key array default initializer = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("conditional-key array default binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("conditional-key array default fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("conditional-key array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[key + suffix]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
