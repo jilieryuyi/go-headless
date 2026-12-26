@@ -18063,3 +18063,53 @@ func TestOpenTypePositionLookupRecordValidation(t *testing.T) {
 	}
 }
 
+// TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions verifies that
+// cycle and depth failures do not leave earlier records partially applied.
+func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		path  *openTypeGSUBNestedLookupPath
+		depth int
+	}{
+		{
+			name: "active lookup cycle",
+			path: &openTypeGSUBNestedLookupPath{active: map[uint16]struct{}{7: {}}},
+		},
+		{
+			name:  "maximum nesting depth",
+			path:  &openTypeGSUBNestedLookupPath{active: map[uint16]struct{}{}},
+			depth: maxOpenTypeGSUBNestedLookupDepth - 1,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+			}
+			rule := &openTypeContextSubstitutionRule{
+				Input: [][]uint16{{1}, {2}},
+				Records: []openTypeSubstitutionLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 7},
+				},
+			}
+			nested := &openTypeContextSubstitutionRule{Input: [][]uint16{{2}}}
+			matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&clusters, 0, rule,
+				map[uint16]openTypeSingleSubstitutionLookup{1: {1: 10}},
+				nil,
+				map[uint16][]*openTypeContextSubstitutionRule{7: {nested}},
+				0, 0, nil, nil, nil, tc.path, tc.depth,
+			)
+			if err == nil {
+				t.Fatal("expected nested lookup failure")
+			}
+			if matched || removed != nil {
+				t.Fatalf("failed contextual result = matched %v, removed %v; want false/nil", matched, removed)
+			}
+			if len(clusters) != 2 || clusters[0].GlyphID != 1 || clusters[1].GlyphID != 2 {
+				t.Fatalf("failed contextual lookup left partial mutations: %#v", clusters)
+			}
+		})
+	}
+}
