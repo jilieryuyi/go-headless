@@ -9664,3 +9664,89 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	}
 }
 
+func TestSelectedGPOSMarkToBasePositioning(t *testing.T) {
+	gpos := make([]byte, 106)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "mark")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 4) // MarkToBase lookup.
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	// MarkToBase subtable begins at 56. All offsets below are subtable-relative.
+	binary.BigEndian.PutUint16(gpos[56:], 1)
+	binary.BigEndian.PutUint16(gpos[58:], 12)
+	binary.BigEndian.PutUint16(gpos[60:], 20)
+	binary.BigEndian.PutUint16(gpos[62:], 1)
+	binary.BigEndian.PutUint16(gpos[64:], 28)
+	binary.BigEndian.PutUint16(gpos[66:], 40)
+	binary.BigEndian.PutUint16(gpos[68:], 1) // MarkCoverage.
+	binary.BigEndian.PutUint16(gpos[70:], 1)
+	binary.BigEndian.PutUint16(gpos[72:], 2)
+	binary.BigEndian.PutUint16(gpos[76:], 1) // BaseCoverage.
+	binary.BigEndian.PutUint16(gpos[78:], 1)
+	binary.BigEndian.PutUint16(gpos[80:], 1)
+	binary.BigEndian.PutUint16(gpos[84:], 1) // MarkArray.
+	binary.BigEndian.PutUint16(gpos[86:], 0)
+	binary.BigEndian.PutUint16(gpos[88:], 6)
+	binary.BigEndian.PutUint16(gpos[90:], 1) // MarkAnchor.
+	binary.BigEndian.PutUint16(gpos[92:], 3)
+	binary.BigEndian.PutUint16(gpos[94:], 4)
+	binary.BigEndian.PutUint16(gpos[96:], 1) // BaseArray.
+	binary.BigEndian.PutUint16(gpos[98:], 4)
+	binary.BigEndian.PutUint16(gpos[100:], 1) // BaseAnchor.
+	binary.BigEndian.PutUint16(gpos[102:], 10)
+	binary.BigEndian.PutUint16(gpos[104:], 20)
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil { t.Fatalf("select mark feature: %v", err) }
+	if len(lookups) != 1 || lookups[0].markBase == nil {
+		t.Fatalf("selected mark lookups = %+v, want one MarkToBase lookup", lookups)
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text:"base", GlyphID:1, HasGlyph:true, Advance:8},
+		{Text:"mark-a", GlyphID:2, HasGlyph:true, Advance:5},
+		{Text:"mark-b", GlyphID:2, HasGlyph:true, Advance:5},
+	}}
+	if err := (SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply selected MarkToBase: %v", err)
+	}
+	if shaped.Clusters[1].XOffset != -1 || shaped.Clusters[2].XOffset != -6 ||
+		shaped.Clusters[1].YOffset != 16 || shaped.Clusters[2].YOffset != 16 {
+		t.Fatalf("unexpected stacked mark offsets: %+v", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance != 8 || shaped.Clusters[1].Advance != 5 || shaped.Clusters[2].Advance != 5 {
+		t.Fatalf("MarkToBase changed advances: %+v", shaped.Clusters)
+	}
+}
+
