@@ -12,7 +12,14 @@ const maxGlyphOutlineComponents = 4096
 
 func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
  if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
- return f.glyphOutline(glyph,make(map[uint16]bool),0,&glyphOutlineBudget{})
+ budget:=&glyphOutlineBudget{}
+ if maxp,ok:=f.Table("maxp");ok && len(maxp)>=4 && binary.BigEndian.Uint32(maxp[:4])==0x00010000 {
+  if len(maxp)<32{return GlyphOutline{},fmt.Errorf("goheadless: invalid maxp table: truncated version 1.0")}
+  budget.maxComponentElements=int(binary.BigEndian.Uint16(maxp[28:]))
+  budget.maxComponentDepth=int(binary.BigEndian.Uint16(maxp[30:]))
+  budget.hasMaxpCompositeLimits=true
+ }
+ return f.glyphOutline(glyph,make(map[uint16]bool),0,budget)
 }
 
 func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
@@ -29,6 +36,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   return outline,nil
  }
  if contours!=-1{return out,fmt.Errorf("goheadless: invalid composite glyph: invalid contour count")}
+ if budget.hasMaxpCompositeLimits && depth+1>budget.maxComponentDepth { return out,fmt.Errorf("goheadless: invalid composite glyph: maxp maxComponentDepth exceeded") }
  // Composite glyphs use the same signed bounding-box header as simple glyphs.
  if int16(u16(glyphBytes[2:]))>int16(u16(glyphBytes[6:])) || int16(u16(glyphBytes[4:]))>int16(u16(glyphBytes[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
  active[glyph]=true;defer delete(active,glyph)
@@ -43,6 +51,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   // only on its first component record.
   if flags&0x0400!=0 && componentIndex!=0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: OVERLAP_COMPOUND on non-first component") }
   componentIndex++
+  if budget.hasMaxpCompositeLimits && componentIndex>budget.maxComponentElements { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: maxp maxComponentElements exceeded") }
   // The first component establishes the composite origin and must use XY
   // arguments; point-number attachment is only meaningful after points exist.
   if componentIndex==1 && flags&2==0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: first component requires XY arguments") }
