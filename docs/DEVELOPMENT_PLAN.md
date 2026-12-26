@@ -1700,3 +1700,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Format-14 payload boundaries were already constrained by the next greater payload offset, preventing a count from consuming a neighboring structure. However, two nonzero offsets could still be identical, causing a default-range structure and a non-default mapping structure (or structures from different selectors) to alias the same bytes. The parser now tracks offsets across the complete selector-record directory and rejects repeated offsets before interpreting any payload. The existing format-14 test now mutates the non-default offset to equal the default offset and verifies rejection. Production fix: `8d5fa6fb3e54ee1d7213059848c63391e7e4b6b5`; regression: `9896f91e63d6aa001e5057b82639cc77a9011637`. No CI results were consulted.
 
 **Acceptance:** Every nonzero default/non-default UVS payload offset is unique across the format-14 directory; valid default and non-default sequences continue to resolve; duplicate offsets are rejected without panics; focused and full local tests pass.
+
+
+## Stage 3681 — Reject conflicting composite component offset flags
+
+- [x] Validate that `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET` are not both set on a composite glyph component.
+- [x] Return a deterministic malformed-composite error before using component metric data.
+- [x] Add a malformed-flag regression to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
+- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The composite metric resolver already rejected reserved bits and conflicting transform encodings, but it did not reject the mutually exclusive scaled/unscaled component-offset flags. It now rejects the combination before advancing through component arguments or selecting `USE_MY_METRICS`. The regression mutates a valid composite component to set both flags and verifies `GlyphHorizontalMetrics` returns an error. Production fix: `cce21503a1cf2dc6e5ecb04cb38c1784eea99777`; regression: `c3dc698ea10b92e428b1ea098e090eb206fc95b5`. Stage 3680 local validation was reported passing by the user. CI was not consulted.
+
+**Acceptance:** A component with either offset flag alone remains valid; setting both is rejected without panic; existing USE_MY_METRICS and full font tests pass.
