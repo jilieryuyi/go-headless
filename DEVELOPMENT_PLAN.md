@@ -26034,3 +26034,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reports focused timer callback panic regression and full `go test ./... -json -timeout=300s` passed.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Timer deadline providers and other host callbacks already used the owner-scoped execution helper, but timer handlers still duplicated marker management with unconditional stores. The timer handler now uses the same scoped helper, preserving nested execution state and restoring the marker through panic recovery. The user reports the complete test suite passes with the regression included. CI is excluded.
+
+## Runtime Owner follow-up — Unify callback execution scopes (2026-12-27)
+
+- [x] Replace manual execution-marker stores around host completions, wake callbacks, and requests with `invokeCallbackWhileExecuting`.
+- [x] Keep host completion application and its JavaScript-job checkpoint inside one execution scope so Page observer delivery remains deferred for the entire operation.
+- [x] Add `TestPageRuntimeOwnerWakeCallbackPanicRestoresExecutionState` in the existing `javascript_test.go` file; verify panic isolation, execution-marker restoration, and continued owner usability.
+- [ ] User-local focused wake callback panic regression and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer callbacks now use the scoped execution helper, and this follow-up removes the remaining duplicated marker management from request, wake, and host-completion paths. This makes nested owner callbacks preserve their prior execution state consistently. CI is excluded.
