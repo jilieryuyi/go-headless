@@ -47,6 +47,9 @@ func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustmen
 		return gposPairAdjustment{}, false
 	}
 	index := int(class1)*int(lookup.class2Count)+int(class2)
+	if len(lookup.classMatrix) == 0 {
+		return gposPairAdjustment{}, true
+	}
 	if index < 0 || index >= len(lookup.classMatrix) {
 		return gposPairAdjustment{}, false
 	}
@@ -494,6 +497,10 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	matrixCount := int(class1Count)*int(class2Count)
 	if recordSize != 0 && matrixCount > (len(data)-16)/recordSize {
 		return result, errors.New("goheadless: truncated GPOS class-pair matrix")
+	}
+	if recordSize == 0 {
+		// An all-zero ValueRecord matrix has no payload and needs no allocation.
+		return result, nil
 	}
 	result.classMatrix = make([]gposPairAdjustment, matrixCount)
 	position := 16
