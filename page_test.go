@@ -43330,3 +43330,53 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 	}
 }
 
+// TestChildFrameStylesheetImportFailureRedactsURLPassword verifies that a
+// credential-bearing imported stylesheet URL is redacted in navigation errors.
+func TestChildFrameStylesheetImportFailureRedactsURLPassword(t *testing.T) {
+	importURL := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/child.css"></head><body><p>candidate</p></body></html>`)
+		case "/child.css":
+			_, _ = io.WriteString(w, `@import url("`+importURL+`"); p { color: red; }`)
+		case "/missing.css":
+			http.Error(w, "missing imported stylesheet", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	importURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/missing.css"
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	child := page.MainFrame().Children()[0]
+	err = child.Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation unexpectedly succeeded despite imported stylesheet HTTP 404")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("child navigation error = %q, want redacted imported stylesheet URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("child navigation error leaked imported stylesheet URL password: %q", message)
+	}
+	if !strings.Contains(message, "missing.css") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("child navigation error = %q, want imported stylesheet URL and HTTP 404 context", message)
+	}
+}
+
