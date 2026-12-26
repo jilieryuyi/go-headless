@@ -4247,3 +4247,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Contextual PosLookupRecords are an ordered sequence of lookup invocations. Two records may address the same input glyph, and the same LookupList entry may be referenced more than once; those invocations must not be collapsed into a set. The current executor iterates records in serialized order and dispatches each independently. A regression now protects additive ValueRecord behavior for repeated target/lookup references.
 
 **Validation boundary:** The user's full-suite pass on 2026-12-27 validates Stage 3820. Stage 3821's new regression was committed after that report and still requires local focused and full-suite testing. CI remains excluded.
+
+
+## GPOS Stage 3822 — Make contextual PosLookupRecord execution atomic
+
+- [x] Execute each matched contextual rule against a staged copy of the shaped clusters.
+- [x] Commit staged positioning changes only after every PosLookupRecord succeeds.
+- [x] Preserve nested contextual lookup behavior by allowing nested invocations to stage and commit within the parent staging area.
+- [x] Add a regression where an early SinglePos record succeeds but a later referenced LookupList index is missing; verify the original clusters remain unchanged.
+- [ ] Run the focused atomicity regression locally.
+- [ ] Run the focused attachment and repeated-record regressions locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+
+**Status:** IN_PROGRESS — implementation and regression committed; local validation pending.
+
+**Rationale:** Contextual PosLookupRecords execute in order. If a later record fails because its referenced lookup is unavailable or unsupported, retaining earlier records' mutations would expose a partially applied contextual rule even though the operation returned an error. Staging makes the rule's observable mutation all-or-nothing without changing successful lookup ordering or accumulation.
+
+**Validation boundary:** The user's latest report exposed the incorrect MarkToLigature test expectation; that expectation was corrected in commit `ce0b784`, but the corrected attachment regression has not yet been confirmed by a subsequent user test report. Stage 3821 also remains pending local validation. CI remains excluded.
