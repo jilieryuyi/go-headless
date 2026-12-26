@@ -10977,6 +10977,38 @@ func TestOpenTypeCursivePositioning(t *testing.T) {
 		t.Fatalf("CursivePos changed advances or source clusters: %+v",shaped.Clusters)
 	}
 
+	// Coverage format 2 must expand ordered ranges using contiguous
+	// Coverage indices, not assume a format 1 glyph array.
+	format2 := make([]byte, 36)
+	binary.BigEndian.PutUint16(format2[0:], 1)
+	binary.BigEndian.PutUint16(format2[2:], 14)
+	binary.BigEndian.PutUint16(format2[4:], 2)
+	binary.BigEndian.PutUint16(format2[8:], 24) // glyph 1 ExitAnchor
+	binary.BigEndian.PutUint16(format2[10:], 30) // glyph 2 EntryAnchor
+	binary.BigEndian.PutUint16(format2[14:], 2) // Coverage format 2
+	binary.BigEndian.PutUint16(format2[16:], 1) // one range
+	binary.BigEndian.PutUint16(format2[18:], 1) // start glyph
+	binary.BigEndian.PutUint16(format2[20:], 2) // end glyph
+	binary.BigEndian.PutUint16(format2[22:], 0) // start Coverage index
+	binary.BigEndian.PutUint16(format2[24:], 1)
+	binary.BigEndian.PutUint16(format2[26:], 10)
+	binary.BigEndian.PutUint16(format2[28:], 20)
+	binary.BigEndian.PutUint16(format2[30:], 1)
+	binary.BigEndian.PutUint16(format2[32:], 3)
+	binary.BigEndian.PutUint16(format2[34:], 4)
+	format2Lookup, err := parseOpenTypeCursivePositioning(format2, 8)
+	if err != nil {
+		t.Fatalf("parse CursivePos Coverage format 2: %v", err)
+	}
+	if format2Lookup.records[1].Exit == nil || format2Lookup.records[2].Entry == nil {
+		t.Fatalf("Coverage format 2 did not map CursivePos records: %+v", format2Lookup.records)
+	}
+	badCoverageIndex := append([]byte(nil), format2...)
+	binary.BigEndian.PutUint16(badCoverageIndex[22:], 1)
+	if _, err := parseOpenTypeCursivePositioning(badCoverageIndex, 8); err == nil {
+		t.Fatal("accepted non-contiguous CursivePos Coverage format 2 index")
+	}
+
 	badCoverage:=append([]byte(nil),data...)
 	binary.BigEndian.PutUint16(badCoverage[2:],8) // Coverage overlaps the EntryExitRecord array.
 	if _,err:=parseOpenTypeCursivePositioning(badCoverage,8);err==nil { t.Fatal("accepted Coverage overlapping EntryExitRecords") }
