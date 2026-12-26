@@ -943,58 +943,97 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition,
 			NestedLookupFlags: make(map[uint16]uint16), NestedMarkFilteringSets: make(map[uint16]uint16),
 		}
+		// Expand the reachable nested-lookup graph iteratively. A lookup can be
+		// referenced by several contextual rules or participate in a cycle, so
+		// parse each LookupList index once and never recurse through font data.
+		pending := make([]uint16, 0)
 		for _, subtable := range subtables {
-			if len(subtable) < 2 || binary.BigEndian.Uint16(subtable) != 3 { return nil, errors.New("goheadless: only GSUB ContextSubst format 3 is supported") }
+			if len(subtable) < 2 || binary.BigEndian.Uint16(subtable) != 3 {
+				return nil, errors.New("goheadless: only GSUB ContextSubst format 3 is supported")
+			}
 			rule, parseErr := parseOpenTypeContextSubstitutionFormat3(subtable, metrics.GlyphCount, uint16(lookupCount))
-			if parseErr != nil { return nil, parseErr }
+			if parseErr != nil {
+				return nil, parseErr
+			}
 			contextLookup.Rules = append(contextLookup.Rules, rule)
 			for _, record := range rule.Records {
-				index := int(record.LookupListIndex)
-				if _, exists := contextLookup.Substitutions[record.LookupListIndex]; exists { continue }
-				nested, nestedKind, nestedFlag, nestedErr := lookupData(index)
-				if nestedErr != nil { return nil, nestedErr }
-				nestedCount := int(binary.BigEndian.Uint16(nested[4:]))
-				nestedMarkFilteringSet, markSetErr := parseGPOSMarkFilteringSet(nested, nestedFlag, nestedCount)
-				if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, markSetErr) }
-				if flagErr := validateOpenTypeLookupFlag("GSUB", nestedFlag, nestedMarkFilteringSet, glyphDefinition); flagErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, flagErr) }
-				contextLookup.NestedLookupFlags[record.LookupListIndex] = nestedFlag
-				contextLookup.NestedMarkFilteringSets[record.LookupListIndex] = nestedMarkFilteringSet
-				nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
-				if nestedErr != nil { return nil, nestedErr }
-				switch nestedKind {
-				case 1:
-					parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
-					for _, nestedSubtable := range nestedSubtables {
-						substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
-						if parseErr != nil { return nil, parseErr }
-						parsed = append(parsed, substitutions)
+				pending = append(pending, record.LookupListIndex)
+			}
+		}
+		parsedLookups := make(map[uint16]struct{})
+		for len(pending) > 0 {
+			lookupIndex := pending[0]
+			pending = pending[1:]
+			if _, exists := parsedLookups[lookupIndex]; exists {
+				continue
+			}
+			parsedLookups[lookupIndex] = struct{}{}
+			index := int(lookupIndex)
+			nested, nestedKind, nestedFlag, nestedErr := lookupData(index)
+			if nestedErr != nil {
+				return nil, nestedErr
+			}
+			nestedCount := int(binary.BigEndian.Uint16(nested[4:]))
+			nestedMarkFilteringSet, markSetErr := parseGPOSMarkFilteringSet(nested, nestedFlag, nestedCount)
+			if markSetErr != nil {
+				return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, markSetErr)
+			}
+			if flagErr := validateOpenTypeLookupFlag("GSUB", nestedFlag, nestedMarkFilteringSet, glyphDefinition); flagErr != nil {
+				return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, flagErr)
+			}
+			contextLookup.NestedLookupFlags[lookupIndex] = nestedFlag
+			contextLookup.NestedMarkFilteringSets[lookupIndex] = nestedMarkFilteringSet
+			nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
+			if nestedErr != nil {
+				return nil, nestedErr
+			}
+			switch nestedKind {
+			case 1:
+				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
+				for _, nestedSubtable := range nestedSubtables {
+					substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
+					if parseErr != nil {
+						return nil, parseErr
 					}
-					contextLookup.Substitutions[record.LookupListIndex] = parsed
-				case 4:
-					if contextLookup.Ligatures == nil { contextLookup.Ligatures = make(map[uint16]map[uint16][]openTypeLigatureRule) }
-					parsed := make(map[uint16][]openTypeLigatureRule)
-					for _, nestedSubtable := range nestedSubtables {
-						rules, parseErr := parseOpenTypeLigatureSubtable(nestedSubtable, metrics.GlyphCount)
-						if parseErr != nil { return nil, parseErr }
-						for first, entries := range rules { parsed[first] = append(parsed[first], entries...) }
-					}
-					contextLookup.Ligatures[record.LookupListIndex] = parsed
-				case 5:
-					// Keep nested ContextSubst rules as a lookup-indexed graph edge.
-					// Do not recursively expand here: cycles are valid graph shapes to
-					// represent and are rejected only when traversed during execution.
-					if contextLookup.NestedContexts == nil { contextLookup.NestedContexts = make(map[uint16][]*openTypeContextSubstitutionRule) }
-					parsed := make([]*openTypeContextSubstitutionRule, 0, len(nestedSubtables))
-					for _, nestedSubtable := range nestedSubtables {
-						if len(nestedSubtable) < 2 || binary.BigEndian.Uint16(nestedSubtable) != 3 { return nil, fmt.Errorf("goheadless: only nested GSUB ContextSubst format 3 is supported for lookup %d", index) }
-						rule, parseErr := parseOpenTypeContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
-						if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid nested GSUB ContextSubst lookup %d: %w", index, parseErr) }
-						parsed = append(parsed, rule)
-					}
-					contextLookup.NestedContexts[record.LookupListIndex] = parsed
-				default:
-					return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
+					parsed = append(parsed, substitutions)
 				}
+				contextLookup.Substitutions[lookupIndex] = parsed
+			case 4:
+				if contextLookup.Ligatures == nil {
+					contextLookup.Ligatures = make(map[uint16]map[uint16][]openTypeLigatureRule)
+				}
+				parsed := make(map[uint16][]openTypeLigatureRule)
+				for _, nestedSubtable := range nestedSubtables {
+					rules, parseErr := parseOpenTypeLigatureSubtable(nestedSubtable, metrics.GlyphCount)
+					if parseErr != nil {
+						return nil, parseErr
+					}
+					for first, entries := range rules {
+						parsed[first] = append(parsed[first], entries...)
+					}
+				}
+				contextLookup.Ligatures[lookupIndex] = parsed
+			case 5:
+				if contextLookup.NestedContexts == nil {
+					contextLookup.NestedContexts = make(map[uint16][]*openTypeContextSubstitutionRule)
+				}
+				parsed := make([]*openTypeContextSubstitutionRule, 0, len(nestedSubtables))
+				for _, nestedSubtable := range nestedSubtables {
+					if len(nestedSubtable) < 2 || binary.BigEndian.Uint16(nestedSubtable) != 3 {
+						return nil, fmt.Errorf("goheadless: only nested GSUB ContextSubst format 3 is supported for lookup %d", index)
+					}
+					rule, parseErr := parseOpenTypeContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+					if parseErr != nil {
+						return nil, fmt.Errorf("goheadless: invalid nested GSUB ContextSubst lookup %d: %w", index, parseErr)
+					}
+					parsed = append(parsed, rule)
+					for _, record := range rule.Records {
+						pending = append(pending, record.LookupListIndex)
+					}
+				}
+				contextLookup.NestedContexts[lookupIndex] = parsed
+			default:
+				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
 			}
 		}
 		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
