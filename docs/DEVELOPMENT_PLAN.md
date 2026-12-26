@@ -4390,4 +4390,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function load({value}, ...remaining) { await value; }`. The test checks the default export wrapper, named function declaration, async flag, object parameter binding, rest parameter, block body, and await expression. Commit: `d4b129a37afa0d85f779e1a6b932060c6ce75bce`.
 
+**Follow-up (2026-12-26):** The user reported a compile error because `FunctionLiteral.Body` is already a concrete `*ast.BlockStatement`, not an interface. The test incorrectly used a type assertion. It now checks the pointer for nil and reads its statement list directly. Fix committed as `c8c13040b2e4d4f7b7e0690b84dbbd3783850ac9`. Focused and full test validation remains pending on this exact commit.
+
 **Validation boundary:** The user's full-suite pass applies to the checkout before this Stage 3867 regression was added. The current editing environment cannot execute Go commands, so this stage remains in progress until the focused and full local test runs are confirmed on this exact commit.
