@@ -3787,12 +3787,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing variable-font GPOS integration fixture with coordinates immediately below, at, and immediately above both normalized condition endpoints.
 - [x] Assert normalized coordinates at the minimum and maximum endpoints select the alternate Feature lookup list.
 - [x] Assert coordinates immediately outside the interval retain the base Feature lookup list.
-- [ ] Run the focused GPOS FeatureVariations test and full suite after this boundary regression.
+- [x] Run the focused GPOS FeatureVariations test and full suite after this boundary regression; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — endpoint regression committed; post-change validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Implementation commit:** `3d7e911`.
 
-**Validation boundary:** The user-reported full-suite pass closes Stage 3793 and predates this additional endpoint regression. No local Go tests or CI were run here.
+**Validation boundary:** The user supplied the successful full-suite result after the endpoint regression. Tests were not independently executed in this environment; CI was not consulted.
 
 **Rationale:** Existing selector-level tests cover inclusive normalized endpoints, but the GPOS shaping integration fixture previously exercised only one matching interior coordinate. This adds axis-normalization and Feature-lookup selection coverage at both exact endpoints and immediately outside the interval without changing production behavior.
+
+
+## GPOS Stage 3795 — Verify normalized axis defaults and clamping through feature selection
+
+- [x] Extend the GPOS variable-font integration fixture with the fvar default coordinate, both axis extrema, and coordinates just outside the declared min/max.
+- [x] Assert the default and out-of-condition normalized values retain the base Feature lookup.
+- [x] Assert coordinates below/above the fvar range clamp to the declared extrema without spuriously activating the conditional Feature.
+- [ ] Run the focused GPOS FeatureVariations test and full suite after this normalization regression.
+
+**Status:** IN PROGRESS — default/extrema/clamping regression committed; post-change validation pending.
+
+**Implementation commit:** `834b891`.
+
+**Validation boundary:** The user-reported full-suite pass closes Stage 3794 and predates this additional normalization regression. No local Go tests or CI were run here.
+
+**Rationale:** The GPOS path uses normalized fvar coordinates. Boundary coverage now checks not only ConditionTable endpoints but also the fvar default, legal extrema, and out-of-range user values that are clamped before FeatureVariations selection.
