@@ -26234,3 +26234,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
 
 **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The prior relocation copied the old lookup byte range wholesale. The replacement fixture now constructs every field at the destination explicitly and checks the header and LookupList offset before invoking the shaper. No production code was changed. CI results are excluded.
+
+
+## Stage 3884 — Bound the ExtensionSubst-wrapped MultipleSubst fixture correctly
+
+- [x] Relocate the following LookupList entry so the MultipleSubst Format 1 Coverage payload is not truncated by the preceding lookup's boundary.
+- [x] Update LookupList[2] relative offset, GSUB table length, and subsequent SFNT table offsets consistently.
+- [x] Preserve the intended MultipleSubst Sequence and Coverage data and its cluster metadata assertions.
+- [ ] Run the focused interleaved GSUB test locally.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The MultipleSubst Coverage occupies bytes 110..115, but the old Lookup 2 began at byte 112. The fixture now moves Lookup 2 to byte 128, giving the MultipleSubst subtable a complete bounded region. No production code was changed. CI results are excluded.
