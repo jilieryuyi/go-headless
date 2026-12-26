@@ -3297,10 +3297,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert each hierarchy level independently exposes nondecreasing snapshots within the shared ceiling.
 - [x] Contend with concurrent leaf reservations while all hierarchy readers are active.
 - [x] Assert final root, branch, and leaf usage agree exactly.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing the hierarchy snapshot regression.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Adds `TestResourceBudgetConcurrentHierarchySnapshotsAreMonotonic` to `page_pipeline_test.go`. Three readers per hierarchy level repeatedly observe root, intermediate, and leaf counters while six writers reserve 384 bytes through the leaf. Each individual counter must remain monotonic and bounded; all three final counters must equal the shared capacity. The user reports the full suite passes on this revision; this is user-reported validation, not an independent execution in this editing session.
+
+**Acceptance criteria:** Concurrent reads at every hierarchy level must remain individually monotonic and bounded while nested reservations proceed; final accounting must agree across all ancestors and descendants. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3794 — Close transport response bodies after publishing successful snapshots
+
+- [x] Exercise a successful HTTPResourceLoader fetch using a close-tracking transport response body.
+- [x] Assert the original transport body is closed exactly once before Fetch returns.
+- [x] Assert the returned byte slice retains the complete payload.
+- [x] Assert the detached response snapshot body remains independently readable after the transport body closes.
 - [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
 
-**Progress:** Adds `TestResourceBudgetConcurrentHierarchySnapshotsAreMonotonic` to `page_pipeline_test.go`. Three readers per hierarchy level repeatedly observe root, intermediate, and leaf counters while six writers reserve 384 bytes through the leaf. Each individual counter must remain monotonic and bounded; all three final counters must equal the shared capacity. The test intentionally checks each node's observations independently rather than claiming a cross-node atomic snapshot, which the API does not provide.
+**Progress:** Adds `TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot` beside the existing HTTP response snapshot tests in `page_pipeline_test.go`. Existing coverage verifies closure on cancellation and read/size failures; this stage explicitly covers the successful return path and proves the replayable response snapshot is detached from the closed transport body. No production change is made because `Fetch` already defers transport-body closure and constructs a separate in-memory snapshot.
 
-**Acceptance criteria:** Concurrent reads at every hierarchy level must remain individually monotonic and bounded while nested reservations proceed; final accounting must agree across all ancestors and descendants. Keep coverage in `page_pipeline_test.go`.
+**Acceptance criteria:** Every successful HTTPResourceLoader fetch must release the original transport response body exactly once while preserving an independently readable response snapshot. Keep coverage in `page_pipeline_test.go`.
