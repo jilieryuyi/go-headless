@@ -6607,11 +6607,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 4004 — Bound composite instruction payloads to glyph records
 
 - [x] Extend the existing composite glyph test with a final component that has an instruction-length word but declares more instruction bytes than remain in its glyph record.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — oversized-instruction regression case committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `9ff7ebe` adds the oversized instruction-payload case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture is rebuilt with updated `loca` offsets and table lengths, and the final component declares one instruction byte while its record ends immediately after the length word. This complements Stage 4003's missing-length-word case. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4004. CI results are excluded.
+**Progress:** Commit `9ff7ebe` adds the oversized instruction-payload case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture is rebuilt with updated `loca` offsets and table lengths, and the final component declares one instruction byte while its record ends immediately after the length word. This complements Stage 4003's missing-length-word case. No new test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded. CI results are excluded.
 
 **Rationale:** A valid instruction-length field is not sufficient: the declared byte count must fit entirely inside the current composite glyph record. This guards against reads into the next glyph or unrelated table data.
 
