@@ -159,6 +159,7 @@ func TestFontCmap4(t *testing.T) {
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],100)
  cmap:=make([]byte,12+34);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],1);binary.BigEndian.PutUint32(cmap[8:],12)
  s:=cmap[12:];binary.BigEndian.PutUint16(s,4);binary.BigEndian.PutUint16(s[2:],34);binary.BigEndian.PutUint16(s[6:],4)
+ binary.BigEndian.PutUint16(s[8:],4);binary.BigEndian.PutUint16(s[10:],1)
  binary.BigEndian.PutUint16(s[14:],65);binary.BigEndian.PutUint16(s[16:],0xffff)
  binary.BigEndian.PutUint16(s[20:],65);binary.BigEndian.PutUint16(s[22:],0xffff)
  binary.BigEndian.PutUint16(s[24:],0);binary.BigEndian.PutUint16(s[26:],1)
@@ -178,6 +179,7 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
   cmap := make([]byte, 12+34)
   binary.BigEndian.PutUint16(cmap[2:], 1); binary.BigEndian.PutUint16(cmap[4:], 3); binary.BigEndian.PutUint16(cmap[6:], 1); binary.BigEndian.PutUint32(cmap[8:], 12)
   sub := cmap[12:]; binary.BigEndian.PutUint16(sub, 4); binary.BigEndian.PutUint16(sub[2:], 34); binary.BigEndian.PutUint16(sub[6:], 4)
+  binary.BigEndian.PutUint16(sub[8:], 4); binary.BigEndian.PutUint16(sub[10:], 1)
   binary.BigEndian.PutUint16(sub[14:], 65); binary.BigEndian.PutUint16(sub[16:], 0xffff)
   binary.BigEndian.PutUint16(sub[20:], 65); binary.BigEndian.PutUint16(sub[22:], 0xffff)
   binary.BigEndian.PutUint16(sub[24:], 0); binary.BigEndian.PutUint16(sub[26:], 1)
@@ -190,6 +192,9 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
  }
  cases:=[]struct{name string;mutate func([]byte)}{
   {"nonzero reserved pad",func(b []byte){binary.BigEndian.PutUint16(b[18:],1)}},
+  {"incorrect search range",func(b []byte){binary.BigEndian.PutUint16(b[8:],2)}},
+  {"incorrect entry selector",func(b []byte){binary.BigEndian.PutUint16(b[10:],2)}},
+  {"incorrect range shift",func(b []byte){binary.BigEndian.PutUint16(b[12:],2)}},
   {"unsorted segments",func(b []byte){binary.BigEndian.PutUint16(b[16:],64);binary.BigEndian.PutUint16(b[22:],64)}},
   {"missing sentinel",func(b []byte){binary.BigEndian.PutUint16(b[22:],0xfffe)}},
   {"odd glyph offset",func(b []byte){binary.BigEndian.PutUint16(b[28:],3)}},
