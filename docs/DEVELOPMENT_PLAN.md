@@ -2811,42 +2811,64 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3762 — Cover credential redaction for invalid HTTP methods
 
-- [x] Extend request-construction diagnostic coverage to invalid HTTP method tokens as well as malformed URL paths.
+- [x] Extend request-construction diagnostic coverage to invalid HTTP method tokens as well as malformed URL authorities.
 - [x] Assert both failure paths retain a redacted URL and never invoke the transport.
-- [ ] Run the focused request-construction diagnostic regressions and complete local test suite.
+- [x] Run the focused request-construction diagnostic regressions and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN PROGRESS — TEST EXPANDED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `171410fb` expands `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError` into subtests for a malformed percent escape in the path and an invalid method token. Both use credential-bearing URL userinfo and assert that the password is absent from the diagnostic and the transport remains untouched.
 
 **Rationale:** Request construction can fail because either the URL or method is invalid. Both failures share the same public error path, so regression coverage should ensure that neither input-validation path reintroduces credential-bearing parser details.
 
 
+
+**Validation:** The user's passing full-suite report covers the malformed-authority and invalid-method subtests in `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError`. The test asserts safe failure categories, no authority/password reflection, and no transport invocation. CI results are excluded.
+
 ## Stage 3763 — Preserve request-construction failure categories without leaking parser details
 
 - [x] Classify URL parse failures separately from invalid HTTP method failures.
-- [x] Keep both diagnostics free of raw parser text and include only the redacted request URL.
+- [x] Keep both diagnostics free of raw parser text and omit request URL reflection entirely.
 - [x] Extend regression assertions to verify the expected category for each failure path.
-- [ ] Run the focused request-construction diagnostic regressions and complete local test suite.
+- [x] Run the focused request-construction diagnostic regressions and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `b499eb45` distinguishes URL parse failures (identified through `*url.Error`) from invalid method failures while continuing to suppress the underlying error text. Commit `ea77ea61` asserts the correct diagnostic category for both malformed-path and invalid-method cases, in addition to checking password redaction and transport non-invocation.
 
 **Rationale:** Replacing raw parser errors with a single generic message prevents credential disclosure, but it also hides which input was rejected. The loader can retain useful diagnostic precision by classifying the typed URL parse error separately from method validation without returning either underlying error string.
 
 
+
+**Validation:** The user reports the complete local suite passed after the request-construction error categorization and redaction regressions. No CI result is used.
+
 ## Stage 3764 — Prevent malformed URL authority leakage in request diagnostics
 
 - [x] Stop echoing the request URL from request-construction failures; `URL.Redacted()` does not sanitize credential-like text embedded in a malformed `Host` field.
 - [x] Preserve distinct safe categories for URL parse failures and invalid HTTP methods.
 - [x] Strengthen regression coverage to assert that neither the password nor URL authority is echoed.
-- [ ] Run the focused request-construction diagnostic regressions and complete local test suite.
+- [x] Run the focused request-construction diagnostic regressions and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN PROGRESS — FIX IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `fe596908` removes the URL entirely from request-construction diagnostics while preserving the typed URL-versus-method classification. Commit `b8c028ae` updates the regression to reject leakage of both password and authority text and continues to assert that the transport is never invoked.
 
 **Validation note:** The user reported a failure in `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError`: `url.URL.Redacted()` left the password visible because the test placed userinfo-like data in `URL.Host`, not `URL.User`. This stage addresses the actual failure by avoiding URL reflection rather than trying to sanitize malformed authority representations.
 
 **Latest follow-up:** Commit `67d1f7da` renames the regression subcase from `malformed URL path` to `malformed URL authority` and uses an ordinary path. The constructed `url.URL` stores the credential-like text in `Host`; `URL.String()` escapes the path's percent sign, so the parse failure is actually caused by the malformed authority (including the colon interpreted as an invalid port), not by the path. This corrects the fixture's description without weakening its assertions for safe error categorization, authority/password non-disclosure, and zero transport calls. Local Go validation remains pending because this execution environment has no checked-out repository workspace; no CI result is used.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing after the malformed-authority fixture correction. The request-construction diagnostic now distinguishes URL and method failures without reflecting malformed URL authority or credentials. CI results are excluded.
+
+## Stage 3765 — Sanitize malformed URLs inside joined resource-fetch errors
+
+- [x] Extend the existing joined-error regression with a credential-bearing URL whose authority contains an invalid port.
+- [x] Assert malformed URL text, username, and password are absent from the aggregate diagnostic.
+- [x] Assert valid URL branches retain their redacted labels and all underlying causes remain discoverable with `errors.Is`.
+- [ ] Run the focused joined-error regression and complete local test suite.
+
+**Status:** IN PROGRESS — REGRESSION ADDED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `3f511e3a` extends `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` with a third wrapped `url.Error` containing a malformed authority. The test checks that the sanitizer replaces an unparsable URL with the stable `invalid URL` marker, does not echo the malformed authority or userinfo, preserves redaction for valid joined branches, and retains all three underlying causes.
+
+**Rationale:** The existing joined-error test covered multiple valid credential-bearing URLs. A malformed authority takes the parser-failure branch in `redactResourceFetchError`; explicitly exercising it inside an `errors.Join` graph protects the recursive sanitizer against a future regression that could expose raw malformed URL input while formatting aggregate transport errors.
+
