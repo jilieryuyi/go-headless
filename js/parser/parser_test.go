@@ -1509,6 +1509,21 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 || arrow.ParameterList.Rest == nil {
 					t.Fatalf("default async arrow parameters = %#v", arrow.ParameterList)
 				}
+				parameter := arrow.ParameterList.List[0]
+				if parameter == nil || parameter.Initializer == nil {
+					t.Fatalf("default parameter initializer = %#v", parameter)
+				}
+				fallback, ok := parameter.Initializer.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("default parameter initializer expression = %#v", parameter.Initializer)
+				}
+				if _, ok := parameter.Target.(*ast.Identifier); !ok {
+					t.Fatalf("default parameter target = %T", parameter.Target)
+				}
+				rest, ok := arrow.ParameterList.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "rest" {
+					t.Fatalf("rest parameter = %#v", arrow.ParameterList.Rest)
+				}
 				body, ok := arrow.Body.(*ast.ExpressionBody)
 				if !ok {
 					t.Fatalf("default async arrow body = %T", arrow.Body)
