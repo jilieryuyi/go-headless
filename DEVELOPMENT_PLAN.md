@@ -26067,3 +26067,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused `TestOpenTypeLigatureSubtableParsing` and full `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. GSUB LigatureSubst child offsets are relative to the subtable, but the parser previously required every LigatureSet offset to be lower than Coverage and used Coverage as the fixed end of every set. The parser now treats Coverage and LigatureSets as siblings, rejects duplicate sibling starts, and bounds each structure at the next physical sibling. The regression fixture places Coverage at byte 8 and the LigatureSet at byte 14, proving the reverse order parses without weakening truncation checks. Code commit: `14bd004343a02890588c47d0f6e87ea10786d532`; test commit: `f6921e1c98548ea2973ea6bb4df15087d1e02448`. CI is excluded.
+
+
+
+## MarkToBase truncated BaseAnchor regression fixture correction (2026-12-27)
+
+- [x] Trace the reported false acceptance in `TestOpenTypeMarkToBasePositioning` to the fixture mutation targeting bytes 42–43, which are outside the BaseArray record at bytes 46–47.
+- [x] Correct the mutation to write the BaseArray-relative anchor offset at byte 46.
+- [x] Use offset 16, placing the anchor at absolute byte 60 with only four bytes remaining in the bounded 20-byte BaseArray; this correctly exercises the six-byte minimum Anchor header boundary.
+- [ ] User-local focused MarkToBase test and full-suite validation.
+
+**Status:** TEST FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. The failure was caused by a malformed regression mutation, not by a parser acceptance bug: the old test wrote to the two padding bytes immediately before BaseArray. The parser's BaseArray record begins at byte 46, so the test now mutates that record's offset field and targets a genuinely truncated anchor. Test commit: `e39edc7cd3d2f0464b0d0ad223fd70710366b86f`. CI is excluded.
