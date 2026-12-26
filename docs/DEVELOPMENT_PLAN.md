@@ -3278,3 +3278,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. No production GPOS parser change was made because all three failures were explained by invalid fixture feature tags or overlapping/out-of-bounds lookup layout.
 
 **Commits:** `43ae747726e5c1dbbeebc96ac122e7c9966a0092`, `ce87c5c9da0566a569d0c4d9c0dd3f8a214e2ea2`.
+
+## Repeated GPOS fixture failure — stale local test source confirmed by diagnostics (2026-12-27)
+
+- [x] Compared the latest three user-reported failures with the current committed `font_test.go` fixtures.
+- [x] Confirmed the reported `selected lookup count = 1` is consistent with the prior unrecognized `xxxx` feature tag; current `main` uses supported `dist`.
+- [x] Confirmed the reported ClassDef2 overlap is consistent with the prior second LookupList offset 60 (absolute lookup start 118), which truncates the preceding PairPos subtable; current `main` uses offset 68 (absolute lookup start 126).
+- [x] Confirmed current `main` has 188-byte buffers for the two expanded ValueRecord fixtures; the reported overlap matches the earlier 180-byte/old-offset fixture layout.
+- [ ] User must fast-forward the local checkout to commit `db494047be631281d1b8ad293382450d7c5ce065` or later, then rerun the three focused tests and the full suite.
+
+**Status:** REMOTE FIX VERIFIED; USER TEST RESULT IS FROM PRE-FIX LOCAL FIXTURES. No production parser change is justified by these diagnostics. Do not rework the same fixture until the local commit SHA confirms the updated source is being tested.
+
+**Evidence requested:** output of `git log -1 --format="%H"` from the exact directory where Go tests are executed.
