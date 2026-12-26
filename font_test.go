@@ -905,7 +905,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
- hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],5)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],6)
  simple:=make([]byte,17);binary.BigEndian.PutUint16(simple,1);binary.BigEndian.PutUint16(simple[10:],1);simple[14]=0x31;simple[15]=0x33;simple[16]=20
  // First component is translated; second attaches its first point to the first component's second point.
  comp:=make([]byte,26);binary.BigEndian.PutUint16(comp,0xffff)
@@ -921,8 +921,13 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  binary.BigEndian.PutUint16(matrix[10:],0x23);binary.BigEndian.PutUint16(matrix[12:],0);binary.BigEndian.PutUint16(matrix[14:],10)
  binary.BigEndian.PutUint16(matrix[18:],0xa1);binary.BigEndian.PutUint16(matrix[20:],0);binary.BigEndian.PutUint16(matrix[22:],1)
  binary.BigEndian.PutUint16(matrix[24:],16384);binary.BigEndian.PutUint16(matrix[26:],16384);binary.BigEndian.PutUint16(matrix[28:],0);binary.BigEndian.PutUint16(matrix[30:],16384)
- glyf:=append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...)
- loca:=make([]byte,24);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131)
+ // Reflect X before attaching child point 1 to parent point 1.
+ reflected:=make([]byte,34);binary.BigEndian.PutUint16(reflected,0xffff)
+ binary.BigEndian.PutUint16(reflected[10:],0x23);binary.BigEndian.PutUint16(reflected[12:],0);binary.BigEndian.PutUint16(reflected[14:],10)
+ binary.BigEndian.PutUint16(reflected[18:],0xa1);binary.BigEndian.PutUint16(reflected[20:],0);binary.BigEndian.PutUint16(reflected[22:],1)
+ binary.BigEndian.PutUint16(reflected[24:],0xc000);binary.BigEndian.PutUint16(reflected[26:],0);binary.BigEndian.PutUint16(reflected[28:],0);binary.BigEndian.PutUint16(reflected[30:],16384)
+ glyf:=append(append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...),reflected...)
+ loca:=make([]byte,28);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131);binary.BigEndian.PutUint32(loca[24:],165)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
@@ -933,6 +938,8 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  if scaled.Contours[0][1]!=(GlyphPoint{30,0,true})||scaled.Contours[1][0]!=(GlyphPoint{30,0,true})||scaled.Contours[1][1]!=(GlyphPoint{60,0,true}){t.Fatalf("scaled point attachment points=%+v; want parent/child attachment at (30,0) and transformed endpoint (60,0)",scaled.Contours)}
  sheared,err:=f.GlyphOutline(4);if err!=nil||len(sheared.Contours)!=2{t.Fatalf("2x2 point-matched outline=%+v err=%v",sheared,err)}
  if sheared.Contours[0][1]!=(GlyphPoint{30,0,true})||sheared.Contours[1][0]!=(GlyphPoint{30,0,true})||sheared.Contours[1][1]!=(GlyphPoint{50,20,true}){t.Fatalf("2x2 point attachment points=%+v; want attached point (30,0) and transformed endpoint (50,20)",sheared.Contours)}
+ mirrored,err:=f.GlyphOutline(5);if err!=nil||len(mirrored.Contours)!=2{t.Fatalf("reflected point-matched outline=%+v err=%v",mirrored,err)}
+ if mirrored.Contours[0][1]!=(GlyphPoint{30,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{50,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{30,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (30,0) and reflected contour (50,0),(30,0)",mirrored.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
 }
 
