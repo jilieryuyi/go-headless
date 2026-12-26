@@ -4255,6 +4255,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Commit staged positioning changes only after every PosLookupRecord succeeds.
 - [x] Preserve nested contextual lookup behavior by allowing nested invocations to stage and commit within the parent staging area.
 - [x] Add a regression where an early SinglePos record succeeds but a later referenced LookupList index is missing; verify the original clusters remain unchanged.
+- [x] Add a regression where a later PosLookupRecord has an out-of-range SequenceIndex; verify earlier staged changes are discarded.
 - [ ] Run the focused atomicity regression locally.
 - [ ] Run the focused attachment and repeated-record regressions locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
@@ -4263,4 +4264,4 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Rationale:** Contextual PosLookupRecords execute in order. If a later record fails because its referenced lookup is unavailable or unsupported, retaining earlier records' mutations would expose a partially applied contextual rule even though the operation returned an error. Staging makes the rule's observable mutation all-or-nothing without changing successful lookup ordering or accumulation.
 
-**Validation boundary:** The user's latest report exposed the incorrect MarkToLigature test expectation; that expectation was corrected in commit `ce0b784`, but the corrected attachment regression has not yet been confirmed by a subsequent user test report. Stage 3821 also remains pending local validation. CI remains excluded.
+**Validation boundary:** The user's latest report still shows `want (-1, 10)`, while the current `main` version of `font_test.go` has expected `wantX: 1` (commit `ce0b784`). This indicates the reported test ran against a checkout that does not yet include that correction. The new invalid-SequenceIndex regression is also unverified locally. Stage 3821 also remains pending local validation. CI remains excluded.
