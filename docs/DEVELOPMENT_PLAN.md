@@ -1687,8 +1687,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing redirect-loop regression in `page_pipeline_test.go` to assert the single `Page.ResourceErrors()` entry identifies the originally discovered media URL.
 - [x] Assert the diagnostic preserves the net/http `stopped after 10 redirects` cause.
 - [x] Keep the assertions in the existing module test; do not add a test file.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` against the updated `main` head (user-reported full-suite pass).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing the redirect diagnostic assertions. Stage 3685 is accepted on that fresh user-reported result. This editing environment did not independently execute Go tests; CI results are excluded.
+
+## Stage 3686 — Prevent credential disclosure in passive media fetch diagnostics
+
+- [ ] Add a regression in the existing `page_pipeline_test.go` module test file for a passive media redirect failure whose discovered URL contains HTTP userinfo.
+- [ ] Assert the resource error remains attributable to the discovered media URL while masking the URL password.
+- [ ] Assert the diagnostic does not contain the literal password.
+- [ ] Keep the change limited to diagnostic behavior; preserve the existing redirect bound and non-fatal navigation contract.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** IN_PROGRESS — TEST DESIGN STARTED
+
+**Rationale:** Passive-resource diagnostics deliberately format the discovered URL with `URL.Redacted()`. The redirect-loop regression now verifies attribution and the underlying net/http cause, but does not protect the credential-redaction contract. A regression should ensure a URL password never appears in the user-facing resource error while the sanitized URL remains useful for identifying the resource.
 
 **Rationale:** Stage 3684 currently verifies navigation remains successful, the ten-request redirect bound, one non-fatal error, and absence of committed intermediate responses. It does not verify that the user-facing diagnostic remains attributable to the original discovered media URL or retains a useful redirect-limit cause. This is the next narrow acceptance gap before returning to the broader media-discovery matrix. No production behavior change was needed: the passive-resource pipeline already wraps the fetch error with the originally discovered URL, and the regression now locks down both that attribution and the underlying net/http redirect-limit text. Commit `13ee81e6` adds these assertions to the existing module test. The user-reported full-suite pass preceded this new regression; focused and full local validation are still required. CI results are excluded.
