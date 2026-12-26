@@ -14599,6 +14599,13 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 			"maxp": {Offset: maxpOffset, Length: 6},
 		},
 	}
+	layout, err := font.parseOpenTypeLayoutTable("GPOS")
+	if err != nil {
+		t.Fatalf("parse GPOS layout bounds: %v", err)
+	}
+	if layout.LookupListEnd != 70000 {
+		t.Fatalf("LookupList end = %d, want 70000 before FeatureVariations", layout.LookupListEnd)
+	}
 	lookups, err := font.parseSelectedGPOSPairLookups(nil)
 	if err != nil {
 		t.Fatalf("parse alternate ExtensionPos lookup: %v", err)

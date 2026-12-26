@@ -453,6 +453,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		}
 	}
 	lookupBase := int(layout.LookupListOffset)
+	lookupListEnd := layout.LookupListEnd
+	if lookupListEnd <= lookupBase || lookupListEnd > len(data) {
+		return nil, errors.New("goheadless: invalid selected GPOS LookupList bounds")
+	}
 	starts := make([]int, len(layout.LookupOffsets))
 	for i, offset := range layout.LookupOffsets {
 		starts[i] = lookupBase + int(offset)
@@ -463,7 +467,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	for workIndex := 0; workIndex < len(lookupIndices); workIndex++ {
 		index := lookupIndices[workIndex]
 		start := starts[index]
-		end := len(data)
+		end := lookupListEnd
 		for _, next := range orderedStarts {
 			if next > start {
 				end = next

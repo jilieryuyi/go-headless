@@ -18,6 +18,7 @@ type openTypeLayoutTable struct {
 	ScriptListOffset uint16
 	FeatureListOffset uint16
 	LookupListOffset uint16
+	LookupListEnd int
 	LookupOffsets []uint16
 	FeatureVariationsOffset uint32
 }
@@ -168,7 +169,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	return &openTypeLayoutTable{
 		Tag: tag, Major: major, Minor: minor,
 		ScriptListOffset: scriptOffset, FeatureListOffset: featureOffset,
-		LookupListOffset: lookupOffset, LookupOffsets: offsets,
+		LookupListOffset: lookupOffset, LookupListEnd: listEnds[int(lookupOffset)], LookupOffsets: offsets,
 		FeatureVariationsOffset: featureVariationsOffset,
 	}, nil
 }

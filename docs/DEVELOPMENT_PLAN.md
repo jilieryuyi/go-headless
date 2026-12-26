@@ -3982,3 +3982,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — large-offset regression added; user validation pending.
 
 **Validation boundary:** The wrapped SinglePos table now begins at GPOS offset 69972, reached from the ExtensionPos header at offset 80 using a 32-bit relative offset of 69892. This proves the integration fixture exercises an offset greater than 65535 while keeping FeatureVariations after the LookupList. No local Go test execution is claimed; CI is excluded.
+
+
+## GPOS Stage 3804 — Bound selected lookup parsing to the LookupList peer structure
+
+- [x] Preserve the computed end of the LookupList in the parsed OpenType layout metadata, using the next top-level structure (including FeatureVariations) as its boundary.
+- [x] Bound selected GPOS lookup and ExtensionPos target parsing to that LookupList end instead of the entire GPOS table, preventing an extension offset from consuming bytes belonging to FeatureVariations or other peer structures.
+- [x] Extend the large-offset FeatureVariations/ExtensionPos integration regression to assert that the LookupList ends exactly where FeatureVariations begins.
+- [ ] Run focused GPOS FeatureVariations and ExtensionPos tests, then `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — LookupList boundary propagation and selected-lookup enforcement implemented; user validation pending.
+
+**Rationale:** The layout parser already bounded LookupList validation by its next top-level peer, but the selected GPOS execution path reconstructed lookup slices using the full GPOS table length. Carrying the validated LookupList end into execution keeps the 32-bit ExtensionPos target within its owning structure.
+
+**Validation boundary:** No local Go test execution is claimed; CI is excluded.
