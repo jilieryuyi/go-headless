@@ -705,6 +705,7 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
 func TestFontVerticalMetrics(t *testing.T) {
 	head := make([]byte, 20)
 	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
 	vhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(vhea[4:], 900)
 	binary.BigEndian.PutUint16(vhea[6:], 0xff06)
@@ -719,7 +720,7 @@ func TestFontVerticalMetrics(t *testing.T) {
 	binary.BigEndian.PutUint16(vmtx[6:], 30)
 	binary.BigEndian.PutUint16(vmtx[8:], 0xffd8)
 	tables := []struct{ tag string; data []byte }{
-		{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
+		{"head", head}, {"hhea", hhea}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
 	}
 	data := make([]byte, 12+16*len(tables))
 	copy(data, "OTTO")
@@ -787,13 +788,14 @@ func TestFontVerticalMetricsRejectsMalformedTables(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			head := make([]byte, 20)
 			binary.BigEndian.PutUint16(head[18:], 1000)
+			hhea := make([]byte, 10)
 			vhea := make([]byte, tc.vheaLength)
 			if len(vhea) >= 36 { binary.BigEndian.PutUint16(vhea[34:], tc.metricCount) }
 			maxp := make([]byte, 6)
 			binary.BigEndian.PutUint16(maxp[4:], 1)
 			vmtx := make([]byte, tc.vmtxLength)
 			tables := []struct{ tag string; data []byte }{
-				{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
+				{"head", head}, {"hhea", hhea}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
 			}
 			data := make([]byte, 12+16*len(tables))
 			copy(data, "OTTO")
