@@ -6521,3 +6521,20 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
 
 - **Additional boundary coverage:** Commit `83ec6519a7316d5c87cbfc8505bbb92117825feb` adds duplicate Feature offsets, truncated lookup arrays, invalid FeatureParams offsets, overlapping Feature tables, and a default LangSys crossing the next Script sibling boundary.
+
+
+## Bugfix 2163 validation follow-up — User-reported full-suite pass
+
+- The user reports `go test ./... -json -timeout=300s` passes on the Stage 3878 GSUB Script/LangSys/FeatureList directory-validation implementation.
+- Stage 3878 is marked complete in DEVELOPMENT_PLAN.md based on this user-reported result.
+- This validation does not cover the subsequent Feature sibling-boundary follow-up tracked below.
+- **Status:** STAGE 3878 VALIDATED BY USER REPORT.
+
+## Bugfix 2164 — GSUB Feature lookup arrays could cross the next Feature sibling
+
+- **Symptom:** `selectOpenTypeDefaultFeatures` parsed a Feature table using all remaining bytes in the GSUB table. A malformed LookupCount could therefore consume bytes belonging to the next Feature table and appear in-bounds.
+- **Fix:** Collect all Feature offsets first, sort a copy to determine each sibling end, and validate the Feature header, lookup-index array, and FeatureParams offset against that bounded slice.
+- **Regression:** Added a fixture where Feature 0 starts at byte 38, Feature 1 starts at byte 42, and Feature 0 claims two lookup indices so its array would cross into Feature 1.
+- **Commits:** `d67a64962617cb24e6145e22fb449c8832664501`, `258d7f1b67fd6967da4d02cbaaa9bb5583b48c70`, `9e686588aeb2c86c1785a33096f4aaca6f04ed97`.
+- **Validation:** Pending user-local focused and full-suite tests after this change.
+- **Status:** FIX AND REGRESSION COMMITTED — LOCAL VALIDATION PENDING.
