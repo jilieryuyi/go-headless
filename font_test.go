@@ -8802,7 +8802,6 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 
 
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
-	coverage := []byte{0, 1, 0, 1, 0, 5}
 	format1 := []byte{0, 1, 0, 6, 0, 2, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
 	if err != nil { t.Fatal(err) }

@@ -3013,7 +3013,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused PairPos Device tests and the complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTATION, REGRESSIONS, AND LOCAL VALIDATION COMPLETED.
 
 **Progress:** PairPos Format 1 previously resolved each ValueRecord Device offset against the remaining subtable bytes, without considering the sibling PairSet and Coverage tables or other Device targets. The parser now first validates and collects PairSet records, then bounds Coverage and unique Device targets against the complete sibling-offset set. Tests remain grouped in font_test.go; CI is excluded.
 
@@ -5066,7 +5066,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Remove the parser's blanket rejection of duplicate Coverage offsets while retaining bounds checks against the next distinct sibling.
 - [x] Add a positive ContextPos format 3 regression for two input positions sharing one Coverage table.
 - [x] Convert the ChainContextPos format 3 duplicate-offset rejection case into a positive cross-group backtrack/input alias regression.
-- [ ] Run the focused contextual format 3 parser test and the full local suite after these changes.
+- [x] Run the focused contextual format 3 parser test and the full local suite after these changes (user confirmed the full suite passed after Stage 3869).
 - [x] Review GSUB contextual parsing parity and record the actual implementation status in Stage 3868; no GSUB contextual parser/executor exists.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
@@ -5104,10 +5104,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Bound each Coverage slice by the next distinct Coverage offset and reject offsets overlapping the fixed header/record array.
 - [x] Validate nonzero input count, availability of the encoded SubstLookupRecord array, SequenceIndex bounds, LookupListIndex bounds, nonempty Coverage, and glyph IDs against maxp glyph count.
 - [x] Add positive, aliasing, truncation, out-of-range index, and malformed Coverage regressions to the existing `font_test.go`.
-- [ ] Run focused ContextSubst Format 3 parser tests and the complete local Go test suite.
+- [x] Run focused ContextSubst Format 3 parser tests and the complete local Go test suite (user confirmed the full suite passed after the parser commit).
 - [ ] Integrate parsed rules into selected GSUB type-5 lookups and implement ordered nested lookup execution with recursion/cycle protection.
 
-**Status:** PARSER AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** PARSER, REGRESSION TESTS, AND LOCAL VALIDATION COMPLETED.
 
 **Next:** Run `go test ./... -json -timeout=300s` locally. After it passes, wire type-5 selected lookup parsing and shape-time contextual application. CI remains excluded.
 
@@ -5120,13 +5120,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply matched input Coverage rules and ordered SubstLookupRecord actions to glyph clusters before GPOS.
 - [x] Reject nonzero lookup flags, non-format-3 contextual subtables, and nested lookup types other than type 1 instead of silently approximating them.
 - [x] Add concentrated parser and ordered-action regressions in `font_test.go`.
-- [x] Run focused tests and `go test ./... -json -timeout=300s` locally (user confirmed the complete suite passed).
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after Stage 3870 changes.
 - [ ] Extend nested lookup support to ligature and contextual lookup types with cycle/depth protection; implement lookup-flag/GDEF filtering and exact GSUB lookup ordering relative to ligatures.
 
-**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE CHANGE.
+**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
 
 **Limitations:** Context input matching currently uses adjacent glyph clusters. Lookup flags are rejected. Nested actions are restricted to type-1 SingleSubst. Contextual rules are applied after the existing ligature pass, not interleaved with all selected GSUB lookups.
 
-**Validation confirmation:** User reported `go test ./... -json -timeout=300s` passed after Stage 3870 was committed. CI remains excluded.
+**Validation note:** The user's latest passing test result predates Stage 3870 and validates the preceding GPOS/GSUB parser work only. Stage 3870 still requires a fresh local test run. CI remains excluded.
 
 **Next:** Broaden nested lookup execution and preserve full lookup ordering.
