@@ -2681,3 +2681,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] User rerun the three previously failing nested-context tests and the full test suite; validation pending.
 
 **Status:** DISPATCH SIMPLIFIED TO ORIGINAL LOOKUP INDEX; VALIDATION PENDING. The earlier claimed root cause is superseded by this correction.
+
+
+## Stage 3725 — Verify MarkToMark traversal across filtered glyphs
+
+- [x] Audit the MarkToMark attachment traversal against the GPOS LookupFlag-visible glyph stream.
+- [x] Confirm the implementation skips glyphs excluded by the active lookup while retaining original shaped-cluster indices and parent advance compensation.
+- [x] Add a grouped regression to the existing `font_test.go`: an eligible Mark2 parent, an intervening mark excluded by GDEF MarkGlyphSetsDef, and an eligible Mark1 child.
+- [x] Assert the child aligns to the parent's anchor after skipping the excluded glyph and that neither mark advance changes.
+- [ ] Run the focused MarkToMark regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The existing MarkToMark path already walks backward to the previous glyph visible to the lookup, applying Ignore* and MarkFilteringSet rules before testing Mark2 coverage. Existing coverage verified that an excluded parent cannot receive an attachment, but did not prove that an excluded intervening glyph is skipped to reach an earlier eligible Mark2 parent. Added that missing regression to the existing font module test file. Commit: `34aab6d378b88a19fdee0251d6438e8579ecc57d`. No production behavior was changed because the audited traversal already implements the intended visible-glyph behavior. The current editing environment cannot execute the Go test suite; validation remains pending user execution. CI is excluded.
+
+**Acceptance:** A Mark1 glyph attaches to the nearest preceding eligible Mark2 glyph across intervening glyphs excluded by the lookup's GDEF filtering rules; non-excluded intervening glyphs still prevent an invalid attachment; advances remain unchanged; focused and full local tests pass.
