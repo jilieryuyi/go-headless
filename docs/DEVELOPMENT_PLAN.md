@@ -7705,3 +7705,21 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** When a cmap directory offers both format 4 and format 12, the implementation ranks format 12 higher because it supports the full Unicode repertoire. The new fixture deliberately maps the same BMP scalar to different glyph IDs in each subtable, making accidental selection of format 4 detectable. This pins selection behavior without changing parser code. Test commit: `1100c22b`. The user reports that the focused regression and full local suite pass on the current checkout. This is user-reported validation; no local command was executed in this editing environment. CI is excluded.
 
 **Acceptance:** A valid format-12 Unicode subtable is selected ahead of a valid format-4 subtable when both are present, and lookup uses the format-12 glyph mapping.
+
+
+## Stage 4073 — Support cmap format-14 Unicode variation sequences
+
+- [x] Add a public `GlyphIndexForVariation` API without changing the existing scalar-only `GlyphIndex` contract.
+- [x] Parse Unicode variation-selector records from platform 0, encoding 5 cmap entries.
+- [x] Resolve default UVS ranges through the ordinary base-character glyph mapping.
+- [x] Resolve non-default UVS mappings to their explicit glyph IDs, including explicit glyph zero.
+- [x] Return glyph zero for unsupported sequences and reject invalid variation-selector arguments.
+- [x] Validate format-14 subtable length, selector ordering, default ranges, non-default mapping order, and glyph bounds.
+- [x] Add valid/default/non-default/unsupported and malformed-table regressions to the existing `font_test.go`.
+- [ ] Run the focused format-14 regressions and the full local test suite.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Font lookup previously supported cmap formats 4 and 12 only, so text shaping could not resolve standardized Unicode variation sequences. `GlyphIndexForVariation` now reads format-14 selector records, uses the ordinary scalar mapping for default UVS ranges, and uses explicit glyph IDs for non-default mappings. Unsupported sequences return glyph zero; the original `GlyphIndex` API remains unchanged. Implementation commit: `b1912045`; regression commit: `d7b7b22b`. The user-reported full-suite pass preceded these two commits and is not evidence for this increment. The current environment has no local repository checkout, so focused and full local commands remain to be run by the user. CI is excluded.
+
+**Acceptance:** Default and non-default variation sequences resolve according to cmap format 14; unsupported sequences return glyph zero; malformed format-14 data is rejected without panic; scalar-only glyph lookup remains backward compatible.
