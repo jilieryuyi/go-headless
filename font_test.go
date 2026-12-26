@@ -8951,6 +8951,20 @@ func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 }
 
 
+func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
+	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3}, {LookupIndex: 1}}
+	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2}, {LookupIndex: 0}}
+	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
+	wantIndices := []int{0, 1, 2, 3}
+	wantTypes := []uint16{4, 5, 4, 5}
+	if len(plan) != len(wantIndices) { t.Fatalf("execution plan length = %d, want %d", len(plan), len(wantIndices)) }
+	for i := range plan {
+		if plan[i].LookupIndex != wantIndices[i] || plan[i].LookupType != wantTypes[i] {
+			t.Fatalf("plan[%d] = (index %d, type %d), want (index %d, type %d)", i, plan[i].LookupIndex, plan[i].LookupType, wantIndices[i], wantTypes[i])
+		}
+	}
+}
+
 func TestOrderedOpenTypeLookupIndices(t *testing.T) {
 	got := orderedOpenTypeLookupIndices([]int{4, 1, 3, 1, 0, 4, 2})
 	want := []int{0, 1, 2, 3, 4}
