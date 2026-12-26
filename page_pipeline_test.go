@@ -1291,6 +1291,32 @@ func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T
 	}
 }
 
+func TestHTTPResourceLoaderAcceptsCaseInsensitiveURLScheme(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "ok")
+	}))
+	defer server.Close()
+
+	requestURL, err := url.Parse(server.URL + "/resource")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requestURL.Scheme = strings.ToUpper(requestURL.Scheme)
+	result, err := (&HTTPResourceLoader{Client: server.Client()}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+	}, 16, NewResourceBudget(16))
+	if err != nil {
+		t.Fatalf("Fetch with uppercase URL scheme: %v", err)
+	}
+	if string(result.Body) != "ok" {
+		t.Fatalf("response body = %q, want ok", result.Body)
+	}
+	if requestURL.Scheme != "HTTP" {
+		t.Fatalf("Fetch mutated caller URL scheme to %q", requestURL.Scheme)
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
