@@ -2141,18 +2141,34 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Acceptance:** The zero-offset case has a complete record envelope and is accepted; FeatureIndex 1 against FeatureList count 1 is rejected for both GSUB and GPOS; truncated records remain rejected; focused and full local test commands pass.
 
 
-## Stage 3711 — Establish variable-font axis coordinates for FeatureVariations
+## Stage 3711 — Parse variable-font axes and normalize coordinates
 
-- [ ] Inspect and document the current SFNT font API and rendering/shaping call path to identify where per-font variation coordinates belong.
-- [ ] Add validated parsing for the OpenType `fvar` axis directory, including axis tags, min/default/max values, flags, and duplicate-tag/range validation.
-- [ ] Define an immutable, per-font variation-coordinate configuration with default-axis behavior and explicit user overrides; avoid mutable shared state on `FontContainer`.
-- [ ] Normalize user coordinates to the OpenType [-1, +1] axis space using each axis's min/default/max values.
-- [ ] Add focused table-driven tests in the existing `font_test.go` module for valid axes, missing `fvar`, malformed lengths, invalid ranges, unknown tags, clamping/rejection policy, and normalization boundaries.
-- [ ] Keep FeatureVariations record matching and GSUB/GPOS alternate feature substitution as a separate subsequent stage, so axis parsing and normalization can be verified independently.
+- [x] Inspect the SFNT font API and shaping path. Keep variation coordinates outside the immutable shared `FontContainer`; expose axis metadata and normalization as read-only operations.
+- [x] Add OpenType `fvar` 1.0 parsing with header/version/offset/count/record-size validation, printable unique axis tags, supported axis flags, and min/default/max ordering checks.
+- [x] Validate named-instance record sizing, bounds, and each stored coordinate against its axis range.
+- [x] Define `FontVariationAxis` and `FontContainer.VariationAxes()`; static fonts without `fvar` return an empty axis list.
+- [x] Add `FontContainer.NormalizeVariationCoordinates`: defaults map to zero, min/max map to -1/+1, intermediate values are normalized piecewise, explicit values are clamped, and unknown tags/non-finite values are rejected.
+- [x] Add concentrated table-driven regression coverage in `font_test.go` for static fonts, multiple axes, defaults, boundaries, intermediate values, clamping, unknown/non-finite inputs, malformed headers/records, duplicate tags, invalid ranges/flags, and invalid named instances.
+- [ ] Run focused variation tests and `go test ./... -json -timeout=300s`; record the user-reported result.
+- [ ] After validation, proceed to FeatureVariations condition matching and GSUB/GPOS alternate Feature substitution as a separate stage.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION FIXTURES COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation notes:** Added `font_variations.go`. Axis metadata is parsed from the copied `fvar` table on demand, so no mutable state is introduced into `FontContainer`. Normalized coordinates are returned in a newly allocated map and are not retained by the font. The accepted out-of-range policy is clamping; unknown axis tags and NaN/Inf are errors. The parser validates named-instance coordinates before returning axes.
+
+**Acceptance:** Valid `fvar` axes parse deterministically; malformed or duplicate axis records and malformed named instances fail safely; absent overrides use axis defaults; explicit coordinates normalize consistently at min/default/max; static-font behavior remains unchanged. CI is excluded.
+
+
+## Stage 3712 — Match FeatureVariations conditions during shaping
+
+- [ ] Retain parsed GSUB and GPOS FeatureVariations records and condition sets after directory validation.
+- [ ] Match format-1 axis conditions against normalized coordinates from Stage 3711, respecting inclusive minimum/maximum bounds and rejecting unsupported condition formats safely.
+- [ ] Select the first matching FeatureVariationRecord in table order, or use the base FeatureList when no record matches.
+- [ ] Apply FeatureTableSubstitution FeatureIndex replacements without mutating shared font tables or base feature data.
+- [ ] Integrate selected features into the existing GSUB and GPOS selection paths while preserving required-feature and LangSys semantics.
+- [ ] Add focused tests in `font_test.go` for no match, first-match precedence, inclusive bounds, multiple axes, GSUB and GPOS substitution, invalid indices, and static-font compatibility.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** IN PROGRESS — DESIGN/IMPLEMENTATION NOT YET STARTED.
+**Status:** NOT STARTED — BLOCKED ON STAGE 3711 LOCAL VALIDATION.
 
-**Rationale:** The existing GSUB/GPOS version-1.1 directory validator validates FeatureVariations records and alternate Feature tables, but it does not retain them for shaping. Script/feature selection currently operates on default LangSys and base FeatureList entries. Before matching FeatureVariationConditions, the engine needs a stable source of normalized axis coordinates. The current `FontContainer` is immutable and copies the source bytes, so variation coordinates should be supplied through a separate shaping/render configuration rather than mutating shared parsed font data.
-
-**Acceptance:** Valid `fvar` axes are parsed deterministically; malformed or duplicate axis records fail safely; absent overrides use axis defaults; explicit coordinates normalize consistently at min/default/max; existing static-font behavior remains unchanged. CI is excluded.
+**Acceptance:** A normalized coordinate set deterministically selects the first matching FeatureVariations record; alternate feature tables are used only for the matching shaping operation; no-match and static-font paths preserve existing behavior. CI is excluded.
