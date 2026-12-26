@@ -2551,13 +2551,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the committed resource records the final URL and 404 status, while ResourceErrors retains a non-fatal text-track diagnostic.
 - [x] Run the focused redirected-404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
+**Status:** REOPENED — FIX COMMITTED, VALIDATION PENDING
 
 **Progress:** Commit c1ce92d5 adds TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure to page_test.go. The fixture follows a redirect from the declared captions URL to a final endpoint returning HTTP 404. It verifies one request to each endpoint, one observer notification for the document and final response (not an extra notification for the redirect hop), consistent response.Request identity, the final URL/status in Page.Resources(), and the non-fatal ResourceErrors diagnostic. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
 **Rationale:** Stage 3747 covers a direct passive text-track HTTP 404, while Stage 3748 covers a successful redirect. This stage combines both conditions to ensure redirect processing does not drop or misidentify an HTTP failure response or its committed diagnostic.
 
 **Acceptance:** A redirected passive text track ending in HTTP 404 is observable once at the final response URL and remains represented by the final resource snapshot and non-fatal resource error.
+
+**Follow-up:** The user later reported a failure at the final-URL diagnostic assertion. Root cause: the passive-resource HTTP-status error used the originally discovered URL even though the fetched response carried the redirected final URL. Commit ca3530be now prefers `loaded.FinalURL` for HTTP-status diagnostics, falling back to the original URL only when the final URL is unavailable. Re-run this regression and the full suite before closing the stage.
 
 ## Stage 3750 — Preserve passive media HTTP failures across redirects
 
