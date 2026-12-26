@@ -350,6 +350,85 @@ func (self *_parser) registerModuleBindingExpression(expression ast.Expression) 
 	}
 }
 
+// registerModuleDeclarationBindings tracks top-level lexical and var names so
+// imports cannot reuse a local binding declared elsewhere in the module.
+func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) {
+	registerTarget := func(target ast.BindingTarget) {}
+	var registerExpression func(ast.Expression)
+	var registerBindingTarget func(ast.BindingTarget)
+	registerBindingTarget = func(target ast.BindingTarget) {
+		switch target := target.(type) {
+		case *ast.Identifier:
+			name := string(target.Name)
+			if _, exists := self.moduleBindings[name]; exists {
+				self.error(target.Idx, "Duplicate import binding %q", name)
+			} else {
+				self.moduleBindings[name] = struct{}{}
+			}
+		case *ast.ArrayPattern:
+			for _, element := range target.Elements { registerExpression(element) }
+			registerExpression(target.Rest)
+		case *ast.ObjectPattern:
+			for _, property := range target.Properties {
+				switch property := property.(type) {
+				case *ast.PropertyShort:
+					name := string(property.Name.Name)
+					if _, exists := self.moduleBindings[name]; exists {
+						self.error(property.Name.Idx, "Duplicate import binding %q", name)
+					} else {
+						self.moduleBindings[name] = struct{}{}
+					}
+				case *ast.PropertyKeyed:
+					registerExpression(property.Value)
+				case *ast.SpreadElement:
+					registerExpression(property.Expression)
+				}
+			}
+			registerExpression(target.Rest)
+		}
+	}
+	registerExpression = func(expression ast.Expression) {
+		switch expression := expression.(type) {
+		case ast.BindingTarget:
+			registerBindingTarget(expression)
+		case *ast.AssignExpression:
+			registerExpression(expression.Left)
+		case *ast.SpreadElement:
+			registerExpression(expression.Expression)
+		}
+	}
+	registerList := func(bindings []*ast.Binding) {
+		for _, binding := range bindings {
+			if binding != nil { registerBindingTarget(binding.Target) }
+		}
+	}
+	switch declaration := statement.(type) {
+	case *ast.VariableStatement:
+		registerList(declaration.List)
+	case *ast.LexicalDeclaration:
+		registerList(declaration.List)
+	case *ast.FunctionDeclaration:
+		if declaration.Function != nil && declaration.Function.Name != nil {
+			name := string(declaration.Function.Name.Name)
+			if _, exists := self.moduleBindings[name]; exists {
+				self.error(declaration.Function.Name.Idx, "Duplicate import binding %q", name)
+			} else { self.moduleBindings[name] = struct{}{} }
+		}
+	case *ast.ClassDeclaration:
+		if declaration.Class != nil && declaration.Class.Name != nil {
+			name := string(declaration.Class.Name.Name)
+			if _, exists := self.moduleBindings[name]; exists {
+				self.error(declaration.Class.Name.Idx, "Duplicate import binding %q", name)
+			} else { self.moduleBindings[name] = struct{}{} }
+		}
+	case *ast.ExportDeclaration:
+		if declaration.Declaration != nil {
+			self.registerModuleDeclarationBindings(declaration.Declaration)
+		}
+	}
+	_ = registerTarget
+}
+
 func (self *_parser) registerModuleDeclarationExports(statement ast.Statement) {
 	registerBindings := func(bindings []*ast.Binding) {
 		for _, binding := range bindings {
@@ -1203,7 +1282,9 @@ func (self *_parser) parseIfStatement() ast.Statement {
 func (self *_parser) parseSourceElements() (body []ast.Statement) {
 	for self.token != token.EOF {
 		self.scope.allowLet = true
-		body = append(body, self.parseStatement())
+		statement := self.parseStatement()
+		self.registerModuleDeclarationBindings(statement)
+		body = append(body, statement)
 	}
 
 	return body
