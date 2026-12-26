@@ -151,6 +151,22 @@ func jsKeywordAllowsRegex(value string) bool {
 	}
 }
 
+// isModuleItemBoundary rejects import/export keywords that occur while an
+// expression is being continued. Module declarations are only valid as
+// top-level module items, never as operands or arguments.
+func isModuleItemBoundary(tokens []moduleSourceToken, index int) bool {
+	if index == 0 {
+		return true
+	}
+	previous := tokens[index-1].value
+	switch previous {
+	case ".", "=", "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<", ">", "?", ":", ",", "(", "[", "=>":
+		return false
+	default:
+		return true
+	}
+}
+
 // extractStaticModuleSpecifiers returns static import and re-export source
 // strings in source order. Dynamic import(), import.meta, and non-code text
 // are intentionally excluded. It does not resolve or fetch the specifiers.
@@ -164,7 +180,7 @@ func extractStaticModuleSpecifiers(source string) ([]string, error) {
 	for i, tok := range tokens {
 		topLevel := braceDepth == 0 && parenDepth == 0 && bracketDepth == 0
 		if topLevel && tok.kind == 'i' && (tok.value == "import" || tok.value == "export") &&
-			(i == 0 || tokens[i-1].value != ".") {
+			isModuleItemBoundary(tokens, i) && (i == 0 || tokens[i-1].value != ".") {
 			if tok.value == "import" {
 				if i+1 >= len(tokens) {
 					continue
