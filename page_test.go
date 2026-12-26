@@ -44551,3 +44551,76 @@ func TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T)
 		t.Fatal("child document did not commit after resolving protocol-relative CSS imports")
 	}
 }
+
+
+// TestChildFrameProtocolRelativeCSSImportsInheritHTTPS verifies protocol-relative
+// imports in an HTTPS child document never downgrade to plain HTTP.
+func TestChildFrameProtocolRelativeCSSImportsInheritHTTPS(t *testing.T) {
+	var rootHits, mainHits, nestedHits atomic.Int32
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>secure child</p></body></html>`)
+		case "/root.css":
+			rootHits.Add(1)
+			if r.TLS == nil {
+				t.Error("child root stylesheet was not requested over TLS")
+			}
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			protocolRelativeURL := strings.TrimPrefix(serverURLForTest(r), "https:")
+			_, _ = fmt.Fprintf(w, `@import url("%s/assets/css/main.css");`, protocolRelativeURL)
+		case "/assets/css/main.css":
+			mainHits.Add(1)
+			if r.TLS == nil {
+				t.Error("protocol-relative stylesheet was downgraded from HTTPS")
+			}
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("nested/theme.css");`)
+		case "/assets/css/nested/theme.css":
+			nestedHits.Add(1)
+			if r.TLS == nil {
+				t.Error("nested stylesheet was not requested over TLS")
+			}
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `p { color: teal; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate HTTPS parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate HTTPS child with protocol-relative CSS import: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"root stylesheet": rootHits.Load(),
+		"protocol-relative stylesheet": mainHits.Load(),
+		"nested stylesheet": nestedHits.Load(),
+	} {
+		if got != 1 {
+			t.Errorf("%s request count = %d, want 1", name, got)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "secure child" {
+		t.Fatal("HTTPS child document did not commit after resolving protocol-relative CSS imports")
+	}
+}
