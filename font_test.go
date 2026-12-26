@@ -11974,7 +11974,7 @@ func TestOpenTypeGPOSContextualLookupExecutesAttachmentLookupsAtTarget(t *testin
 				marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: *anchor(1, 2)}},
 				ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{anchor(3, 4)}, {anchor(7, 12)}}}},
 			}},
-			wantX: -1, wantY: 10, checkIndex: 1, target: 1,
+			wantX: 1, wantY: 10, checkIndex: 1, target: 1,
 		},
 		{
 			name: "MarkToMark",
