@@ -4964,8 +4964,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Audit the FeatureVariations validation call in the shared GSUB/GPOS layout-table parser.
 - [x] Fix the validator input extent so FeatureVariations nested ConditionSet and FeatureTableSubstitution offsets cannot consume bytes from a following top-level ScriptList, FeatureList, or LookupList sibling.
 - [x] Add regression coverage for a ConditionSet offset that points exactly into the following LookupList.
-- [x] Keep the regression in the existing shared layout-directory test section of `font_test.go`.
-- [ ] Run the focused layout-directory regression and full local test suite after this production/test change.
+- [x] Add regression coverage for a FeatureTableSubstitution offset that points exactly into the following LookupList.
+- [x] Keep both regressions in the existing shared layout-directory test section of `font_test.go`.
+- [ ] Run the focused layout-directory regression and full local test suite after these production/test changes.
 
 **Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
 
@@ -4976,4 +4977,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The parser already computes a boundary for every top-level layout structure, but passed the entire table to FeatureVariations validation. That allowed a nested ConditionSet or substitution table to appear valid by borrowing bytes from the next top-level structure. Passing a prefix ending at the next sibling preserves absolute offsets while enforcing the computed extent.
 
 **Next:** Continue auditing nested offsets in GSUB/GPOS extension and contextual subtables. Keep regressions in `font_test.go`; do not split tests into new files. CI remains excluded.
+
+## GPOS Stage 3862 — FeatureVariations substitution sibling regression (2026-12-27)
+
+- [x] Extend Stage 3861's nested-offset coverage to the second FeatureVariationRecord reference, FeatureTableSubstitution.
+- [x] Construct a malformed GSUB/GPOS fixture whose substitution offset targets the following LookupList exactly.
+- [x] Keep the regression in the existing `font_test.go` layout-directory tests; no new test file.
+- [x] Audit the GPOS ExtensionPos wrapper parser and selected-lookup caller: the wrapper is sliced to its next subtable/Lookup boundary before the 32-bit ExtensionOffset is resolved; header size, format, wrapped lookup type, minimum target offset, and target extent are checked. Existing regression coverage already exercises offsets beyond 64 KiB and sibling-boundary crossing, so no redundant test or production change was added.
+- [ ] Run focused FeatureVariations/ExtensionPos tests and the full local suite after the latest test addition.
+
+**Status:** ADDITIONAL REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `689c4199303c665b31e8e6cc255c4b130853a9ca` (`test(font): reject FeatureVariations substitution crossing sibling`).
+
+**Next:** After local validation, continue with format-specific contextual positioning nested Coverage/ClassDef/lookup-record boundaries. Keep tests consolidated in `font_test.go`; CI remains excluded.
 
