@@ -973,6 +973,12 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			if nestedErr != nil {
 				return nil, nestedErr
 			}
+			// GSUB defines lookup types 1 through 8. Zero and values above
+			// eight are malformed table data, distinct from valid lookup types
+			// that this contextual executor does not yet implement.
+			if nestedKind < 1 || nestedKind > 8 {
+				return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d type %d", index, nestedKind)
+			}
 			nestedCount := int(binary.BigEndian.Uint16(nested[4:]))
 			nestedMarkFilteringSet, markSetErr := parseGPOSMarkFilteringSet(nested, nestedFlag, nestedCount)
 			if markSetErr != nil {
