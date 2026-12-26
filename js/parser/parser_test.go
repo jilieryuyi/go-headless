@@ -4205,6 +4205,9 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`import { value,, other } from "./duplicate-comma.js";`,
 		`export { value,, other };`,
 		`import value, * as namespace, { other } from "./mixed.js";`,
+		`import value { other } from "./missing-default-comma.js";`,
+		`import value * as namespace from "./missing-namespace-comma.js";`,
+		`import value, from "./missing-import-clause.js";`,
 		`export { default };`,
 	}
 	for _, source := range tests {
