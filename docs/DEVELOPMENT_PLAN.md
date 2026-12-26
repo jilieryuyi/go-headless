@@ -3302,3 +3302,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** EXPECTATION CORRECTED TO MATCH THE SUPPORTED GPOS FEATURE SET; LOCAL VALIDATION PENDING.
 
 **Commit:** `a8646e5f4290b1a87cae3e14a52bc628cf28ed5d`.
+
+## GPOS feature-selection bounds hardening — 2026-12-27
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the `dist` expectation correction; this validates the previously pending feature-selection regression and the earlier committed test set.
+- [x] Audit `selectOpenTypePositioningFeatures` for malformed FeatureList handling.
+- [x] Add an explicit FeatureList record-span check before indexing six-byte FeatureRecords; malformed counts now return a descriptive truncation error instead of risking a slice-bounds panic.
+- [x] Add `TestOpenTypePositioningFeatureSelectionRejectsTruncatedFeatureList` with a selected feature index whose advertised record is only partially present.
+- [ ] Run the focused feature-selection tests, including the truncation regression.
+- [ ] Run `go test ./... -json -timeout=300s` and report the result.
+
+**Status:** BOUNDS CHECK AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. User's full-suite pass validates the preceding commit, not this new hardening change.
+
+**Commits:** `ec394d0fc76bb2fcf8fdba3673d0c9b91ef276cc`, `b2e391090511ad71b584ae71f30b2d682f11d60b`.
