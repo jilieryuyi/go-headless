@@ -13640,7 +13640,7 @@ func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t
 	binary.BigEndian.PutUint16(gpos[6:], 32)
 	binary.BigEndian.PutUint16(gpos[8:], 58)
 
-	// DFLT default LangSys selects both kern and xxxx, in that order.
+	// DFLT default LangSys selects both Feature indices 0 and 1.
 	binary.BigEndian.PutUint16(gpos[10:], 1)
 	copy(gpos[12:16], "DFLT")
 	binary.BigEndian.PutUint16(gpos[16:], 8)
@@ -14085,8 +14085,8 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[52:], 1)
 	binary.BigEndian.PutUint16(gpos[54:], 0) // Base lookup 0
 
-	// LookupList at 60. Lookup 0 is a valid, unselected CursivePos lookup
-	// with no subtables; lookup 1 is SinglePos.
+	// LookupList at 60. Lookup 0 is an empty CursivePos used by the base Feature;
+	// lookup 1 is SinglePos and is used by the alternate Feature.
 	binary.BigEndian.PutUint16(gpos[60:], 2)
 	binary.BigEndian.PutUint16(gpos[62:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 12)
@@ -14561,7 +14561,8 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[36:], 0)
 	binary.BigEndian.PutUint16(gpos[38:], 1)
 
-	// Three lookups: an unselected empty CursivePos lookup and two SinglePos lookups.
+	// Three lookups: the base Features share an empty CursivePos lookup and
+	// the replacement Features select two SinglePos lookups.
 	binary.BigEndian.PutUint16(gpos[60:], 3)
 	binary.BigEndian.PutUint16(gpos[62:], 8)   // lookup 0 at 68
 	binary.BigEndian.PutUint16(gpos[64:], 14)  // lookup 1 at 74
@@ -14611,7 +14612,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 		binary.BigEndian.PutUint16(gpos[alternate.offset+4:], alternate.lookup)
 	}
 
-	// Base Feature tables both point at valid but unselected CursivePos lookup 0.
+	// Base Feature tables both point at valid empty CursivePos lookup 0.
 	binary.BigEndian.PutUint16(gpos[260:], 2)
 	copy(gpos[262:266], "kern")
 	binary.BigEndian.PutUint16(gpos[266:], 14)
@@ -14709,7 +14710,7 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[34:], 1)
 	binary.BigEndian.PutUint16(gpos[36:], 0)
 
-	// Base Feature selects an unselected empty CursivePos lookup 0; alternate selects lookup 1.
+	// Base Feature selects empty CursivePos lookup 0; the alternate selects lookup 1.
 	binary.BigEndian.PutUint16(gpos[42:], 1)
 	copy(gpos[44:48], "kern")
 	binary.BigEndian.PutUint16(gpos[48:], 8)
@@ -14717,7 +14718,7 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[52:], 1)
 	binary.BigEndian.PutUint16(gpos[54:], 0)
 
-	// Lookup 0 is an unselected empty CursivePos lookup. Lookup 1 is ExtensionPos wrapping SinglePos.
+	// Lookup 0 is the empty base CursivePos lookup. Lookup 1 is ExtensionPos wrapping SinglePos.
 	binary.BigEndian.PutUint16(gpos[60:], 2)
 	binary.BigEndian.PutUint16(gpos[62:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 12)
