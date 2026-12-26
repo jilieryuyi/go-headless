@@ -4374,3 +4374,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Stage 3829 corrected the fixture's LookupList index so the test reaches the intended lookup. This follow-up makes the expected failure mode explicit, preventing a future unrelated error (such as missing lookup, invalid target, or recursion limit) from satisfying the regression.
 
 **Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing after the Stage 3830 assertion correction. CI remains excluded.
+
+
+## GPOS Stage 3831 — Cover CursivePos Coverage format 2
+
+- [x] Add a direct CursivePos parser regression using Coverage format 2 with a glyph range.
+- [x] Assert range expansion maps Entry/Exit records to the corresponding glyph IDs.
+- [x] Add malformed Coverage format 2 start-index rejection coverage.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused CursivePos parser regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the Coverage format 2 test addition.
+
+**Status:** IN PROGRESS — format 2 success and malformed-index regressions committed; awaiting local validation.
+
+**Rationale:** The CursivePos parser implements both Coverage formats 1 and 2, but the existing direct parser and selected-lookup integration tests exercised only format 1. This adds explicit coverage for range expansion and the required contiguous Coverage index sequence without changing production behavior.
+
+**Validation boundary:** The user reported the full suite passing after Stages 3829–3830. Stage 3831 is a new test-only addition and awaits local validation. CI remains excluded.
