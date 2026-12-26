@@ -3442,10 +3442,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exclude dynamic import(), import.meta, member-property lookalikes, and nested module-like declarations.
 - [x] Reject malformed UTF-8 and unterminated lexical constructs with explicit errors.
 - [x] Add focused table-driven coverage to the existing `page_pipeline_test.go`; do not create a separate test file.
-- [ ] Integrate discovered specifiers with URL resolution and recursive resource fetching.
-- [ ] Add module graph identity, deduplication, cycle handling, and navigation-cancellation coverage.
-- [ ] Run focused scanner tests and the full Go suite on the exact updated revision.
+- [x] Integrate discovered specifiers with URL resolution and recursive resource fetching.
+- [x] Add URL-based graph deduplication and cycle handling; fetch dependencies depth-first with deterministic request ordering.
+- [x] Share the navigation context and resource byte budget with every dependency fetch; bound graph depth and request count.
+- [x] Add an end-to-end navigation test covering transitive imports, re-exports, duplicate edges, and a cycle in the existing `page_pipeline_test.go`.
+- [ ] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
+- [ ] Run focused scanner/graph tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — SOURCE SCANNER AND REGRESSION COVERAGE COMMITTED; RECURSIVE GRAPH INTEGRATION AND POST-CHANGE LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING IMPLEMENTED AND INTEGRATED; CANCELLATION/BUDGET EDGE TESTS AND POST-CHANGE LOCAL VALIDATION PENDING
 
-**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the new scanner. The current environment has not executed Go tests against this revision; the stage remains incomplete until the focused and full local test commands pass on the updated source.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the scanner or recursive graph integration. The current environment has not executed Go tests against this revision; the stage remains incomplete until focused and full local test commands pass on the updated source.
