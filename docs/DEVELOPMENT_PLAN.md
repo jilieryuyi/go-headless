@@ -7628,14 +7628,15 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 - [x] Add a valid group ending at U+D7FF, immediately before the surrogate block.
 - [x] Add a valid group beginning at U+E000, immediately after the surrogate block.
-- [x] Verify actual mappings on both sides and glyph-zero fallback within the surrogate gap and after the final group.
+- [x] Verify actual mappings on both sides and glyph-zero fallback after the final group.
+- [x] Verify U+D800 and U+DFFF are rejected as invalid Unicode scalar inputs.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
 - [x] The user reports the new boundary regression is included in the passing full-suite run.
 - [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+**Status:** IN PROGRESS — TEST EXPECTATIONS CORRECTED; REVALIDATION PENDING.
 
-**Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The regression pins both inclusive boundaries and confirms the gap remains unmapped. Test commit: `8ddf533d`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. This is user-reported local validation; CI is excluded.
+**Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The first version of the test incorrectly expected surrogate code points to succeed with glyph zero; `GlyphIndex` correctly rejects them as invalid Unicode scalars. The test now asserts errors for U+D800 and U+DFFF while retaining valid boundary mappings at U+D7FF and U+E000. Correction commit: `e6f97672`. The earlier full-suite report did not include this corrected expectation; validation is pending. CI is excluded.
 
 **Acceptance:** Valid groups ending at U+D7FF and starting at U+E000 are accepted and map correctly; surrogate scalar inputs remain invalid, and unrelated unmapped scalars return glyph zero.
 
