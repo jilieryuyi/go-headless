@@ -6050,6 +6050,19 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 		t.Fatal("accepted a UVS payload whose local boundary truncates its header")
 	}
 
+	// Distinct default and non-default UVS structures must not alias the
+	// same byte range, even when that range can be interpreted both ways.
+	aliasedPayload := append([]byte(nil), data...)
+	cmapOffset = int(binary.BigEndian.Uint32(aliasedPayload[12+16*3+8:]))
+	binary.BigEndian.PutUint32(aliasedPayload[cmapOffset+20+17:], 21)
+	aliasedFont, err := ParseFontContainer(aliasedPayload)
+	if err != nil {
+		t.Fatalf("parse font with aliased UVS payload offsets: %v", err)
+	}
+	if _, err := aliasedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted aliased default and non-default UVS payload offsets")
+	}
+
 	// A scalar cannot be listed as both a default range and an explicit
 	// non-default mapping for the same variation selector.
 	overlap := append([]byte(nil), data...)
