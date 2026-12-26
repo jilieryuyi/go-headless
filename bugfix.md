@@ -6394,3 +6394,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression:** Expanded the GPOS integration fixture to define wght and wdth axes, added two ConditionTables to the same ConditionSet, and asserted that both conditions are required before the alternate Feature lookup is selected. The wdth boundary matrix covers values 50, 100, 150, 151, and 200.
 - **Production code:** No change; the existing selector receives normalized coordinates for all fvar axes.
 - **Validation:** Pending user execution after commit `4064856`. The earlier correction in Bugfix 2153 also remains pending a confirming test report.
+
+
+## Bugfix 2155 — GSUB LookupFlag filtering lacked real GDEF table integration coverage
+
+- **Coverage gap:** Existing GSUB LookupFlag tests exercised filtering with an in-memory GDEF structure. They did not prove that a selected ContextSubst lookup's encoded LookupFlag, the GSUB LookupList offsets, and a real GDEF GlyphClassDef were parsed and applied together.
+- **Regression:** Added `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` to the existing `font_test.go`. Its minimal GSUB 1.0 table selects a ContextSubst Format 3 lookup with IgnoreMarks and a nested SingleSubst. Its GDEF 1.0 table classifies an intervening glyph as a mark. The test asserts substitution of the second visible glyph and preservation of the ignored mark cluster.
+- **Production behavior:** No change was required; the existing parser and shaper path already supported this behavior. Updated comments in `font_layout.go` and `font_shaper.go` to describe the implemented nested lookup families and visible-glyph filtering accurately.
+- **Validation:** The user-reported full-suite pass predates this new integration fixture. Focused and full local test execution remain pending; no CI result is used.
+- **Status:** Implementation and regression committed directly to `main`; validation pending.
