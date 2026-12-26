@@ -373,8 +373,8 @@ func TestSFNTRasterizer(t *testing.T) {
 
 func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	// A simple glyph with 65,536 points is referenced repeatedly by one
-	// composite. The shared expansion budget must stop decoding before the
-	// seventeenth copy allocates another point array.
+	// composite. The shared expansion budget must count both component decoding and
+	// expanded output points, rejecting growth before the global cap is exceeded.
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
 	binary.BigEndian.PutUint16(head[50:], 1)
