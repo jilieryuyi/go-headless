@@ -25,9 +25,12 @@ type gposPairAdjustment struct {
 type gposMarkBaseAnchor struct { X, Y int16 }
 type gposMarkBaseRecord struct { Class uint16; Anchor gposMarkBaseAnchor }
 type gposMarkBaseLookup struct { marks map[uint16]gposMarkBaseRecord; bases map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
+type gposMarkLigatureAttach struct { Components [][]*gposMarkBaseAnchor }
+type gposMarkLigatureLookup struct { marks map[uint16]gposMarkBaseRecord; ligatures map[uint16]gposMarkLigatureAttach; classCount uint16 }
 
 type gposPairLookup struct {
 	markBase *gposMarkBaseLookup
+	markLigature *gposMarkLigatureLookup
 	single map[uint16]gposPairAdjustment
 	format1 map[uint32]gposPairAdjustment
 	coverage []bool
@@ -152,7 +155,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		}
 		// SinglePos (type 1), PairPos (type 2), and ExtensionPos (type 9)
 		// are the currently supported positioning lookup families.
-		if lookupType != 1 && lookupType != 2 && lookupType != 4 && lookupType != 9 {
+		if lookupType != 1 && lookupType != 2 && lookupType != 4 && lookupType != 5 && lookupType != 9 {
 			continue
 		}
 		offsets := make([]int, count)
@@ -209,6 +212,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				}
 			case 4:
 				parsed.markBase, parseErr = parseOpenTypeMarkToBasePositioning(subtable, metrics.GlyphCount)
+			case 5:
+				parsed.markLigature, parseErr = parseOpenTypeMarkToLigaturePositioning(subtable, metrics.GlyphCount)
 			default:
 				return nil, errors.New("goheadless: unsupported selected GPOS ExtensionPos lookup type")
 			}
@@ -630,6 +635,71 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 	return nil
 }
 
+
+// parseOpenTypeMarkToLigaturePositioning parses MarkToLigaturePos Format 1.
+// Component anchors are retained in LigatureAttach component order.
+func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gposMarkLigatureLookup, error) {
+	if len(data) < 12 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS MarkToLigature format")
+	}
+	markCoverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	ligatureCoverageOffset := int(binary.BigEndian.Uint16(data[4:6]))
+	classCount := binary.BigEndian.Uint16(data[6:8])
+	markArrayOffset := int(binary.BigEndian.Uint16(data[8:10]))
+	ligatureArrayOffset := int(binary.BigEndian.Uint16(data[10:12]))
+	if classCount == 0 || markArrayOffset < 12 || ligatureArrayOffset < 12 || markArrayOffset >= len(data) || ligatureArrayOffset >= len(data) {
+		return nil, errors.New("goheadless: invalid GPOS MarkToLigature offsets or class count")
+	}
+	markCoverage, err := parseOpenTypeCoverageAt(data, markCoverageOffset, glyphCount)
+	if err != nil { return nil, err }
+	ligatureCoverage, err := parseOpenTypeCoverageAt(data, ligatureCoverageOffset, glyphCount)
+	if err != nil { return nil, err }
+	markArray, ligatureArray := data[markArrayOffset:], data[ligatureArrayOffset:]
+	if len(markArray) < 2 || len(ligatureArray) < 2 {
+		return nil, errors.New("goheadless: truncated GPOS MarkToLigature arrays")
+	}
+	markCount := int(binary.BigEndian.Uint16(markArray[:2]))
+	ligatureCount := int(binary.BigEndian.Uint16(ligatureArray[:2]))
+	if markCount != len(markCoverage) || ligatureCount != len(ligatureCoverage) ||
+		markCount > (len(markArray)-2)/4 || ligatureCount > (len(ligatureArray)-2)/2 {
+		return nil, errors.New("goheadless: GPOS Mark/Ligature array count does not match Coverage")
+	}
+	result := &gposMarkLigatureLookup{marks:make(map[uint16]gposMarkBaseRecord,markCount),ligatures:make(map[uint16]gposMarkLigatureAttach,ligatureCount),classCount:classCount}
+	for i,glyph := range markCoverage {
+		record:=markArray[2+i*4:]
+		class:=binary.BigEndian.Uint16(record[:2])
+		anchorOffset:=int(binary.BigEndian.Uint16(record[2:4]))
+		if class>=classCount || anchorOffset==0 || anchorOffset>len(markArray)-6 { return nil,errors.New("goheadless: invalid GPOS MarkRecord class or anchor offset") }
+		anchor,anchorErr:=parseOpenTypeAnchor(markArray,anchorOffset)
+		if anchorErr!=nil{return nil,anchorErr}
+		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
+	}
+	for i,glyph:=range ligatureCoverage {
+		attachOffset:=int(binary.BigEndian.Uint16(ligatureArray[2+i*2:]))
+		if attachOffset==0 || attachOffset>len(ligatureArray)-2{return nil,errors.New("goheadless: GPOS LigatureAttach offset out of bounds")}
+		attach:=ligatureArray[attachOffset:]
+		componentCount:=int(binary.BigEndian.Uint16(attach[:2]))
+		recordSize:=2*int(classCount)
+		if componentCount==0 || componentCount>(len(attach)-2)/recordSize{return nil,errors.New("goheadless: invalid or truncated GPOS LigatureAttach components")}
+		components:=make([][]*gposMarkBaseAnchor,componentCount)
+		for component:=0;component<componentCount;component++{
+			record:=attach[2+component*recordSize:2+(component+1)*recordSize]
+			anchors:=make([]*gposMarkBaseAnchor,int(classCount))
+			for class:=0;class<int(classCount);class++{
+				offset:=int(binary.BigEndian.Uint16(record[class*2:]))
+				if offset==0{continue}
+				if offset>len(attach)-6{return nil,errors.New("goheadless: GPOS LigatureAttach anchor offset out of bounds")}
+				anchor,anchorErr:=parseOpenTypeAnchor(attach,offset)
+				if anchorErr!=nil{return nil,anchorErr}
+				anchors[class]=anchor
+			}
+			components[component]=anchors
+		}
+		result.ligatures[glyph]=gposMarkLigatureAttach{Components:components}
+	}
+	return result,nil
+}
+
 // parseOpenTypeClassDefinition expands a ClassDef table to one class value per
 // glyph. Unlisted glyphs are class zero as required by the OpenType layout
 // model. Class values are checked against the caller's class count.
@@ -757,7 +827,7 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
 	}
 	extensionType := binary.BigEndian.Uint16(extension[2:4])
-	if extensionType != 1 && extensionType != 2 && extensionType != 4 {
+	if extensionType != 1 && extensionType != 2 && extensionType != 4 && extensionType != 5 {
 		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
 	}
 	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
