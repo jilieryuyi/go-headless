@@ -2820,3 +2820,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `171410fb` expands `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError` into subtests for a malformed percent escape in the path and an invalid method token. Both use credential-bearing URL userinfo and assert that the password is absent from the diagnostic and the transport remains untouched.
 
 **Rationale:** Request construction can fail because either the URL or method is invalid. Both failures share the same public error path, so regression coverage should ensure that neither input-validation path reintroduces credential-bearing parser details.
+
+
+## Stage 3763 — Preserve request-construction failure categories without leaking parser details
+
+- [x] Classify URL parse failures separately from invalid HTTP method failures.
+- [x] Keep both diagnostics free of raw parser text and include only the redacted request URL.
+- [x] Extend regression assertions to verify the expected category for each failure path.
+- [ ] Run the focused request-construction diagnostic regressions and complete local test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `b499eb45` distinguishes URL parse failures (identified through `*url.Error`) from invalid method failures while continuing to suppress the underlying error text. Commit `ea77ea61` asserts the correct diagnostic category for both malformed-path and invalid-method cases, in addition to checking password redaction and transport non-invocation.
+
+**Rationale:** Replacing raw parser errors with a single generic message prevents credential disclosure, but it also hides which input was rejected. The loader can retain useful diagnostic precision by classifying the typed URL parse error separately from method validation without returning either underlying error string.
