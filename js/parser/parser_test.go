@@ -4445,6 +4445,24 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "api"`,
 		},
 		{
+			name: "same re-export source name with distinct public aliases is valid",
+			source: `export { item as first, item as second } from "./source.js";`,
+		},
+		{
+			name: "same re-export source name across declarations with distinct aliases is valid",
+			source: `export { item as first } from "./first.js"; export { item as second } from "./second.js";`,
+		},
+		{
+			name: "duplicate public name across re-export declarations",
+			source: `export { first as shared } from "./first.js"; export { second as shared } from "./second.js";`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate public name between local export and re-export",
+			source: `export { local as shared }; export { remote as shared } from "./remote.js";`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
 			name: "same imported name with distinct local aliases is valid",
 			source: `import { item as first, item as second } from "./aliases.js";`,
 		},
