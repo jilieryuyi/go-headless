@@ -6333,24 +6333,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a two-entry directory fixture whose entries use the same four-byte table tag.
 - [x] Assert ParseFontContainer rejects the duplicate tag rather than silently replacing the first directory entry.
-- [ ] Run focused font-container tests and the full local Go suite.
+- [x] Run focused font-container tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** SFNT table tags identify unique directory entries. A duplicate must be rejected explicitly; otherwise map insertion can silently discard the earlier entry and make the parsed font ambiguous.
 
 **Acceptance:** A directory with duplicate tags is rejected, while existing valid, adjacent, and intentionally shared table-range cases retain their established behavior. CI results are excluded.
 
 
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
 ## Stage 3987 — Validate zero-length SFNT table offsets
 
 - [x] Verify a zero-length table at the exact end of the directory is accepted.
 - [x] Verify a zero-length table offset beyond the font data is rejected.
 - [x] Verify a zero-length table cannot point into the SFNT directory.
-- [ ] Run focused font-container tests and the full local Go suite.
+- [x] Run focused font-container tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Empty table payloads contribute no byte range to overlap detection, but their offsets must still be bounded and must not alias the header or directory. This isolates the boundary behavior from non-empty range checks.
 
 **Acceptance:** An empty table at the first byte after the directory is accepted; offsets before the directory end or beyond the file are rejected. CI results are excluded.
+
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
