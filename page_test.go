@@ -665,11 +665,32 @@ func TestNavigateRetainsPassiveMediaTransportFailureAsResourceError(t *testing.T
 	if err != nil {
 		t.Fatalf("create page: %v", err)
 	}
+	observedResponses := make(chan string, 2)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || request.URL == nil || response == nil {
+			observedResponses <- "<incomplete>"
+			return
+		}
+		observedResponses <- request.URL.Path
+	})
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate should succeed when a passive media request disconnects: %v", err)
 	}
 	if got := mediaHits.Load(); got != 1 {
 		t.Fatalf("media request count = %d, want 1", got)
+	}
+	select {
+	case path := <-observedResponses:
+		if path != "/" {
+			t.Errorf("OnRequest path = %q, want only the document response", path)
+		}
+	default:
+		t.Fatal("OnRequest did not observe the document response")
+	}
+	select {
+	case path := <-observedResponses:
+		t.Errorf("unexpected OnRequest notification for response-less media transport failure: %q", path)
+	default:
 	}
 
 	resources := page.Resources()
