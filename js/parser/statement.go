@@ -169,6 +169,18 @@ func (self *_parser) parseModuleSource() *ast.StringLiteral {
 
 func (self *_parser) parseImportDeclaration() ast.Statement {
 	node := &ast.ImportDeclaration{Import: self.idx}
+	seenBindings := make(map[string]struct{})
+	checkBinding := func(identifier *ast.Identifier) {
+		if identifier == nil {
+			return
+		}
+		name := string(identifier.Name)
+		if _, exists := seenBindings[name]; exists {
+			self.error(identifier.Idx, "Duplicate import binding %q", name)
+			return
+		}
+		seenBindings[name] = struct{}{}
+	}
 	self.next()
 	if self.token == token.STRING {
 		node.Source = self.parseModuleSource()
@@ -177,6 +189,7 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 	}
 	if self.token == token.IDENTIFIER && self.literal != "from" {
 		node.Default = self.parseModuleIdentifier()
+		checkBinding(node.Default)
 		if self.token == token.COMMA { self.next() }
 	}
 	if self.token == token.MULTIPLY {
@@ -186,6 +199,7 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 		} else {
 			self.next()
 			node.Namespace = self.parseModuleIdentifier()
+			checkBinding(node.Namespace)
 		}
 	} else if self.token == token.LEFT_BRACE {
 		self.next()
@@ -196,6 +210,7 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 				self.next()
 				local = self.parseModuleIdentifier()
 			}
+			checkBinding(local)
 			node.Named = append(node.Named, ast.ImportSpecifier{Imported: imported, Local: local})
 			if self.token != token.RIGHT_BRACE {
 				self.expect(token.COMMA)
@@ -215,6 +230,18 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 
 func (self *_parser) parseExportDeclaration() ast.Statement {
 	node := &ast.ExportDeclaration{Export: self.idx}
+	seenExports := make(map[string]struct{})
+	checkExport := func(identifier *ast.Identifier) {
+		if identifier == nil {
+			return
+		}
+		name := string(identifier.Name)
+		if _, exists := seenExports[name]; exists {
+			self.error(identifier.Idx, "Duplicate export name %q", name)
+			return
+		}
+		seenExports[name] = struct{}{}
+	}
 	self.next()
 	if self.token == token.MULTIPLY {
 		node.All = true
@@ -241,6 +268,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 				self.next()
 				exported = self.parseModuleIdentifier()
 			}
+			checkExport(exported)
 			node.Specifiers = append(node.Specifiers, ast.ExportSpecifier{Local: local, Export: exported})
 			if self.token != token.RIGHT_BRACE {
 				self.expect(token.COMMA)
