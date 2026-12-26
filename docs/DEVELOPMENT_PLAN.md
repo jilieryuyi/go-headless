@@ -5918,10 +5918,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Require the cmap table version field to be zero.
 - [x] Require every encoding-record subtable offset to begin after the complete encoding-record directory and leave room for a format field.
 - [x] Add regressions for an unsupported cmap version and a subtable offset pointing into the encoding-record directory.
-- [ ] Run focused cmap tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3960 implementation and regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — DIRECTORY VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — DIRECTORY VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** GlyphIndex previously trusted the cmap table version and only checked subtable offsets against the end of the table. A malformed offset could point into the encoding-record directory and be misinterpreted as a subtable. Validating the top-level version and requiring offsets to follow the complete directory prevents that ambiguity before format-specific parsing.
 
 **Acceptance:** Unsupported cmap versions and offsets into the directory are rejected; valid format 4 and format 12 tables continue through their existing validation paths. CI is excluded.
+
+
+## Stage 3961 — Require exact cmap format 12 group payload length
+
+- [x] Require the format 12 length field to account for exactly all declared group records.
+- [x] Add a regression where the group count omits an otherwise present trailing group record.
+- [ ] Run focused cmap tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — EXACT-LENGTH VALIDATION AND REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** The parser checked that the declared groups fit within the format 12 length, but accepted extra unaccounted bytes within that declared subtable length. Requiring the length to equal the fixed header plus exactly twelve bytes per group prevents inconsistent group-count/length pairs from being silently accepted.
+
+**Acceptance:** Format 12 subtables are accepted only when the declared length exactly describes their header and group records; truncated or unaccounted group payloads are rejected. CI is excluded.
