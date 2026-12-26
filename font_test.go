@@ -12596,6 +12596,34 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 	if _, err := evaluateOpenTypeDeviceAdjustment(variation, 12, nil, []float64{0}); err == nil {
 		t.Fatal("expected missing ItemVariationStore to fail")
 	}
+
+	for _, tc := range []struct {
+		name string
+		device *gposDeviceTable
+		coordinates []float64
+	}{
+		{
+			name: "outer index out of range",
+			device: &gposDeviceTable{VariationIndex: true, OuterIndex: 1, InnerIndex: 0},
+			coordinates: coordinates,
+		},
+		{
+			name: "inner index out of range",
+			device: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1},
+			coordinates: coordinates,
+		},
+		{
+			name: "coordinate axis count mismatch",
+			device: variation,
+			coordinates: nil,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := evaluateOpenTypeDeviceAdjustment(tc.device, 12, store, tc.coordinates); err == nil {
+				t.Fatal("accepted invalid VariationIndex reference or coordinates")
+			}
+		})
+	}
 }
  
 func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
