@@ -4799,3 +4799,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Regression:** Added TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT to the existing font_test.go. The test uses one compact ScriptList/FeatureList fixture and covers both supported kern selection and unsupported optional-feature filtering. Commit: ed97f5f50b1587ca5ddf2fd6e56dfa06d5a91260.
 
 **Next:** Validate Stage 3852. Then continue auditing GPOS feature-tag policy against supported lookup types, without expanding the selector to features whose lookup semantics are not implemented.
+
+## GPOS Stage 3853 — Correct default-LangSys precedence fixture layout
+
+- [x] Reproduce the reported failure in `TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence` from the supplied test output.
+- [x] Correct the DFLT default and named ENG LangSys field offsets, explicitly writing the reserved `lookupOrder` field as zero.
+- [x] Move the `latn` Script and its default LangSys to non-overlapping offsets.
+- [x] Move the FeatureList and its three Feature tables so they do not overlap the Script/LangSys records.
+- [ ] Run the focused GPOS selection regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Findings:** The failing fixture wrote `0xffff` at the start of the DFLT default LangSys, which is the reserved `lookupOrder` field rather than `reqFeatureIndex`. The correct LangSys layout is `lookupOrder=0`, `reqFeatureIndex=0xffff`, `featureCount=1`, followed by the selected feature index. The fixture also placed the `latn` Script at byte 40, overlapping the tail of the named ENG LangSys. The revised fixture places DFLT data, latn data, and FeatureList/Feature tables in disjoint ranges while preserving the intended DFLT-default-over-named-ENG-and-latn precedence assertion.
+
+**Commit:** `58a77ef93d13c83ed2848e1c5f696d9d86096e73` (`test(font): fix GPOS LangSys fixture offsets`).
+
+**Validation note:** The repository editing environment exposes GitHub file operations but no local checkout or Go execution workspace. This stage is therefore not marked completed until the user runs the focused test and full local suite. CI is intentionally not consulted.
+
+**Next:** Validate Stage 3853. If it passes, continue the GPOS feature-selection audit with malformed LangSys/ScriptList boundary cases while retaining strict reserved-field validation.
