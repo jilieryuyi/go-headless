@@ -2840,3 +2840,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPILE-TIME CLEANUP COMMITTED; LOCAL VALIDATION PENDING.
 
 **Progress:** `size2` was declared but never read in `parseOpenTypePairPositionFormat2`. The parser already computes the combined `recordSize`, advances each pair by that total, and uses `size1` to locate the second ValueRecord. Removed only the dead local; no parsing behavior or test expectations were changed. CI is excluded.
+
+
+## Stage 3735 — Verify PairPos format 2 Device deltas reach shaped glyphs
+
+- [x] Extend the existing grouped PairPos format 2 Device regression rather than creating another test file.
+- [x] Resolve a class-pair adjustment through the parsed lookup and apply both glyph ValueRecords with an active PPEM context.
+- [x] Assert first-glyph XAdvance and second-glyph YPlacement receive their expected pixel deltas.
+- [ ] Run the focused PairPos format 2 Device regression and the full local Go test suite.
+
+**Status:** EXECUTION REGRESSION ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** Existing coverage verified that PairPos format 2 retained the first and second ValueRecord Device references, but stopped before exercising class lookup and the shared ValueRecord executor. Extended that same test to resolve glyph pair (3,4), apply the first and second ValueRecords, and assert the +1 advance and -1 Y-placement adjustments at PPEM 12. This closes a meaningful execution-coverage gap without adding test files or weakening existing assertions. CI remains excluded.
