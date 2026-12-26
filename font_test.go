@@ -8836,7 +8836,7 @@ func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
 		t.Fatalf("context lookup results = [%d %d], want [7 8]", clusters[0].GlyphID, clusters[1].GlyphID)
 	}
 	unmatched := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
-	if applyOpenTypeContextSubstitutionRule(unmatched, 0, rule, substitutions) {
+	if applyOpenTypeContextSubstitutionRule(unmatched, 0, rule, substitutions, nil) {
 		t.Fatal("unexpectedly matched a glyph outside the input Coverage")
 	}
 	if unmatched[0].GlyphID != 4 || unmatched[1].GlyphID != 5 {
@@ -8867,8 +8867,8 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	if len(clusters) != 1 || clusters[0].GlyphID != 10 || clusters[0].Text != "abc" {
 		t.Fatalf("nested ligature result = %#v, want one glyph 10 with text abc", clusters)
 	}
-	if got := strings.Join(clusters[0].LigatureComponents, ""); got != "abc" {
-		t.Fatalf("ligature components = %q, want abc", got)
+	if len(clusters[0].LigatureComponents) != 3 || clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" || clusters[0].LigatureComponents[2] != "c" {
+		t.Fatalf("ligature components = %#v, want [a b c]", clusters[0].LigatureComponents)
 	}
 }
 

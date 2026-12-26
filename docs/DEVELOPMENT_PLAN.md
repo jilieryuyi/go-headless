@@ -5140,8 +5140,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 - [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
 
-**Status:** NESTED LIGATURE PARSING IMPLEMENTED; EXECUTION AND LOCAL VALIDATION PENDING.
+**Status:** NESTED LIGATURE PARSING AND EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
 
-**Limitations:** This stage adds type-4 parsing only. The shaping executor must still apply a nested ligature to the sequence beginning at the record's SequenceIndex and remove consumed clusters safely. CI remains excluded.
+**Limitations:** Nested lookup execution currently supports type-1 SingleSubst and type-4 LigatureSubst only. Context matching still assumes adjacent glyph clusters; lookup flags/GDEF filtering and general nested contextual recursion are not implemented. CI remains excluded.
 
-**Next:** Implement nested ligature application using the existing cluster merge semantics, then test and validate locally.
+**Next:** Validate locally, then add bounded recursion/cycle protection and GDEF-aware lookup filtering.
