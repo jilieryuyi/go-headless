@@ -43236,9 +43236,9 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 		{name: "child Frame", child: true},
 	}
 
-	for _, context := range contexts {
+	for _, browsingContext := range contexts {
 		for _, failure := range failures {
-			t.Run(context.name+"/"+failure.name, func(t *testing.T) {
+			t.Run(browsingContext.name+"/"+failure.name, func(t *testing.T) {
 				imageURL := ""
 				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					switch r.URL.Path {
@@ -43286,7 +43286,7 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 				}
 
 				var frame *Frame
-				if context.child {
+				if browsingContext.child {
 					if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 						t.Fatalf("navigate parent: %v", err)
 					}
@@ -43300,30 +43300,30 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 				}
 
 				documentPath := "/page"
-				if context.child {
+				if browsingContext.child {
 					documentPath = "/child"
 				}
 				if err := frame.Navigate(context.Background(), server.URL+documentPath); err != nil {
-					t.Fatalf("navigate %s with failed CSS background image: %v", context.name, err)
+					t.Fatalf("navigate %s with failed CSS background image: %v", browsingContext.name, err)
 				}
 
 				resourceErrors := frame.ResourceErrors()
 				if len(resourceErrors) != 1 {
-					t.Fatalf("%s resource errors = %v, want one CSS background image diagnostic", context.name, resourceErrors)
+					t.Fatalf("%s resource errors = %v, want one CSS background image diagnostic", browsingContext.name, resourceErrors)
 				}
 				message := resourceErrors[0].Error()
 				if !strings.Contains(message, "alice:xxxxx@") {
-					t.Errorf("%s resource diagnostic = %q, want redacted image URL userinfo", context.name, message)
+					t.Errorf("%s resource diagnostic = %q, want redacted image URL userinfo", browsingContext.name, message)
 				}
 				if strings.Contains(message, "super-secret") {
-					t.Errorf("%s resource diagnostic leaked URL password: %q", context.name, message)
+					t.Errorf("%s resource diagnostic leaked URL password: %q", browsingContext.name, message)
 				}
 				wantContext := failure.want
-				if context.child && failure.name == "decode" {
+				if browsingContext.child && failure.name == "decode" {
 					wantContext = "decode child frame image"
 				}
 				if !strings.Contains(message, wantContext) {
-					t.Errorf("%s resource diagnostic = %q, want %q context", context.name, message, wantContext)
+					t.Errorf("%s resource diagnostic = %q, want %q context", browsingContext.name, message, wantContext)
 				}
 			})
 		}
