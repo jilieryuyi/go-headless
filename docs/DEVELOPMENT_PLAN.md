@@ -4693,9 +4693,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a valid function-expression or arrow-function body case containing the same local `var`.
 - [x] Add a valid class-method body case containing the same local `var`.
 - [x] Confirm by source inspection that the statement visitor does not descend into nested function or class scopes.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout (user-reported).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Rationale:** Module-level imports conflict with module-scoped `var` declarations, but function-local `var` declarations must remain isolated. Positive collision tests alone do not prove the visitor stops at function and class boundaries. This stage adds negative cases to protect that semantic boundary.
+
+
+
+## Stage 3887 — Cover var declarations in loop bodies
+
+- [x] Add a classic `for` body import/var collision regression.
+- [x] Add a `for-in` body import/var collision regression.
+- [x] Add a `for-of` body import/var collision regression.
+- [x] Reuse the existing `TestParseModuleDuplicateBindingsAndExports` table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — SCOPE-BOUNDARY REGRESSION COVERAGE.
+**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
 
-**Rationale:** Module-level imports conflict with module-scoped `var` declarations, but function-local `var` declarations must remain isolated. Positive collision tests alone do not prove the visitor stops at function and class boundaries. This stage adds negative cases to protect that semantic boundary.
+**Rationale:** Existing tests cover classic loop initializers and destructured `for-in`/`for-of` headers. These additional cases exercise the shared visitor's traversal into each loop body's statement subtree, ensuring module-scoped `var` declarations are found regardless of loop form.
+
+**Commit:** `21646fb108899d32e45438c11168f5194d12ae4b`.
+
+**Validation:** New Stage 3887 cases have not yet been run. The user's full-suite pass applies to the prior `main` HEAD `0b229be144df7e8d8467eb935585662e9d4ac6aa`, which includes Stage 3886 but predates Stage 3887. CI is excluded.
