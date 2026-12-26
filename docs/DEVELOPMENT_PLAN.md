@@ -7579,12 +7579,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Cover conflicting scaled and unscaled offset modes.
 - [x] Cover reversed composite glyph bounding-box limits.
 - [x] Keep all cases in the existing `font_test.go` module test file.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new cases are committed.
+- [x] The user reports that the malformed metadata regression is included in the passing full-suite run.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN_PROGRESS — MALFORMED-METADATA REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** This stage extends composite-glyph negative coverage beyond coordinate arithmetic. A compact table-driven fixture checks structural flag combinations that must be rejected before component outlines can be interpreted, plus invalid composite bounding-box ordering. No production behavior was changed because the current decoder already contains explicit rejection checks for these conditions. Test commit: `ff69bda8`. The user-reported full-suite pass applies to Stage 4064 and predates these new cases. CI is excluded.
+**Progress:** This stage extends composite-glyph negative coverage beyond coordinate arithmetic. A compact table-driven fixture checks structural flag combinations that must be rejected before component outlines can be interpreted, plus invalid composite bounding-box ordering. No production behavior was changed because the current decoder already contains explicit rejection checks for these conditions. Test commit: `ff69bda8`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with these cases included. This is user-reported local validation; no CI result was consulted.
 
 **Acceptance:** Every malformed metadata variant is rejected deterministically without panic, while existing valid composite glyph, offset, matrix, and instruction tests remain intact.
 
@@ -7595,11 +7595,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a parent-point index case equal to the parent outline's point count.
 - [x] Add a child-point index case equal to the child outline's point count.
 - [x] Keep both cases together in the existing `font_test.go` module test file.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new cases are committed.
+- [x] The user reports that both point-attachment boundary cases are included in the passing full-suite run.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN_PROGRESS — POINT-ATTACHMENT BOUNDARY REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** The decoder resolves point attachment against the already accumulated parent outline and the newly decoded child outline. This stage explicitly checks both index spaces at their upper boundary, ensuring malformed attachment references cannot silently resolve or panic. Test commit: `7bda829a`. The user-reported full-suite pass predates this new regression. CI is excluded.
+**Progress:** The decoder resolves point attachment against the already accumulated parent outline and the newly decoded child outline. This stage explicitly checks both index spaces at their upper boundary, ensuring malformed attachment references cannot silently resolve or panic. Test commit: `7bda829a`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. This is user-reported local validation; no CI result was consulted.
 
 **Acceptance:** Both invalid parent and child attachment indices are rejected, while the existing valid nested point-attachment and cross-contour attachment tests continue to pass.
+
