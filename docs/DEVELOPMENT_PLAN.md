@@ -1588,3 +1588,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. The same odd-offset issue was present in this chain's initial simple glyph; the fixture now pads it before writing the next glyph's loca entry. CI is excluded. The user subsequently reported that `go test ./... -json -timeout=300s` passed in full, confirming the depth-boundary fixtures reach the intended maxp depth checks.
 
 **Acceptance:** A chain exactly at the maxp depth is accepted, deeper and zero-depth-invalid chains are rejected, and the full local Go test suite passes.
+
+## Stage 3673 — Honor USE_MY_METRICS in composite glyph horizontal metrics
+
+- [x] Parse the component records of TrueType composite glyphs when resolving horizontal metrics.
+- [x] Follow the last component carrying USE_MY_METRICS, including nested composite metric inheritance.
+- [x] Preserve the composite glyph's own hmtx metrics when no component sets USE_MY_METRICS.
+- [x] Add grouped regressions for multiple flagged components, nested inheritance, and the no-flag fallback in the existing font_test.go.
+- [ ] Run focused horizontal/composite metric tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** `GlyphHorizontalMetrics` now resolves the effective metric glyph for TrueType composites before reading `hmtx`. The resolver parses component argument and transform lengths, follows nested `USE_MY_METRICS` references, and applies the OpenType rule that the last flagged component takes precedence. Fonts without a `glyf` table retain the existing direct-`hmtx` behavior; composites without the flag also retain their own metric entry. Regressions cover last-flag-wins, nested inheritance, and fallback. Source: Microsoft OpenType `glyf` specification and `gvar` specification. CI is excluded.
+
+**Acceptance:** Composite advance width and left side bearing come from the last `USE_MY_METRICS` component (recursively resolved when nested); without the flag, the composite's own `hmtx` entry is returned; malformed component records fail safely; focused and full local tests pass.
