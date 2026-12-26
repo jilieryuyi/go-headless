@@ -142,7 +142,15 @@ func (f *FontContainer) Kerning(left, right uint16) (int, error) {
   // Only horizontal, non-cross-stream, non-minimum format 0.
   if coverage>>8!=0 || coverage&1==0 || coverage&6!=0 { continue }
   if len(sub)<14 { return 0,bad }
-  n:=int(u(sub[6:])); if n>(len(sub)-14)/6 { return 0,bad }
+  n:=int(u(sub[6:])); if n>(len(sub)-14)/6 || 14+6*n!=len(sub) { return 0,bad }
+  var previousKey uint32
+  for i:=0;i<n;i++ {
+   p:=sub[14+6*i:]
+   pairKey:=binary.BigEndian.Uint32(p)
+   pairLeft,pairRight:=uint16(pairKey>>16),uint16(pairKey)
+   if (i>0&&pairKey<=previousKey)||pairLeft>=m.GlyphCount||pairRight>=m.GlyphCount { return 0,bad }
+   previousKey=pairKey
+  }
   key:=uint32(left)<<16|uint32(right)
   lo,hi:=0,n
   for lo<hi { mid:=(lo+hi)/2; p:=sub[14+6*mid:]; k:=binary.BigEndian.Uint32(p); if k<key {lo=mid+1} else {hi=mid} }
