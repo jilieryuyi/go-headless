@@ -44623,3 +44623,99 @@ func TestChildFrameProtocolRelativeCSSImportsInheritHTTPS(t *testing.T) {
 		t.Fatal("HTTPS child document did not commit after resolving protocol-relative CSS imports")
 	}
 }
+
+
+// TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect verifies
+// nested imports use the final HTTPS stylesheet URL as their base.
+func TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect(t *testing.T) {
+	var redirectHits, redirectedHits, nestedHits, wrongOriginHits atomic.Int32
+	cssServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS == nil {
+			t.Error("redirect-target stylesheet request was not protected by TLS")
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/styles/theme.css":
+			redirectedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("../tokens/color.css");`)
+		case "/assets/tokens/color.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: teal; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>secure child</p></body></html>`)
+		case "/root.css":
+			if r.TLS == nil {
+				t.Error("child root stylesheet request was not protected by TLS")
+			}
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			redirectHits.Add(1)
+			if r.TLS == nil {
+				t.Error("stylesheet redirect request was not protected by TLS")
+			}
+			http.Redirect(w, r, cssServer.URL+"/assets/styles/theme.css", http.StatusFound)
+		case "/assets/styles/theme.css", "/assets/tokens/color.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	roots := x509.NewCertPool()
+	roots.AddCert(originServer.Certificate())
+	roots.AddCert(cssServer.Certificate())
+	transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots}}
+	client := &http.Client{Transport: transport}
+	defer client.CloseIdleConnections()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: client}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate HTTPS parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate HTTPS child with cross-origin stylesheet redirect: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"redirect response": redirectHits.Load(),
+		"redirect-target stylesheet": redirectedHits.Load(),
+		"nested stylesheet": nestedHits.Load(),
+		"nested resource requested from original origin": wrongOriginHits.Load(),
+	} {
+		want := int32(1)
+		if strings.Contains(name, "original origin") {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "secure child" {
+		t.Fatal("HTTPS child document did not commit after resolving imports from the redirected stylesheet URL")
+	}
+}
