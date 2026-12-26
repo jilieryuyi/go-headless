@@ -8029,7 +8029,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			}
 		})
 		t.Run(tag+" rejects truncated lookup offsets", func(t *testing.T) {
-			data := makeValid(tag)
+			data := makeValid(tag)[:17]
 			binary.BigEndian.PutUint16(data[14:], 2)
 			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
 				t.Fatal("accepted a truncated LookupList offset array")
