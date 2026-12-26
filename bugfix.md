@@ -6291,5 +6291,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Device parsing received the full remaining positioning subtable and did not account for sibling offsets referenced by other ValueRecords.
 - **Fix:** Parse all ValueRecords first, collect unique Device targets, bound Coverage and each Device table by adjacent referenced targets, and validate the exact encoded Device extent.
 - **Coverage:** Added format 1 Coverage-overlap and format 2 shared-reference/crossing regressions in TestOpenTypeGPOSValueRecordDeviceParsingAndExecution.
+- **Status:** Implementation and tests committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2144 — PairPos Format 1 Device references could cross sibling tables
+
+- **Symptom:** ValueRecord Device references could overlap PairSet records or Coverage, or consume bytes from another Device table.
+- **Root cause:** PairPos Format 1 resolved Device offsets before gathering sibling targets and passed the unbounded remainder of the subtable to the Device parser.
+- **Fix:** Parse PairSet records first, collect unique Device targets across both ValueRecords, bound Coverage by all siblings, and validate each exact Device extent against the next sibling.
+- **Coverage:** Added grouped regressions to TestOpenTypeGPOSValueRecordDeviceParsingAndExecution for Coverage overlap, PairSet overlap, shared Device references, and Device sibling crossing.
 - **Status:** Implementation and tests committed directly to `main`; local validation pending.
 - **CI:** Ignored completely.
