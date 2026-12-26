@@ -6764,7 +6764,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — fixture corrections committed; validation pending.
 
-**Progress:** Commit `cac0b69c` added the fixture. Commit `db9d19ef` corrected the unrepresentable +2.0 signed F2Dot14 coefficient to +1.75, and `6e8b7358` corrected the second point's Y coordinate. With matrix a=1.5, c=0.5, e=-0.25, d=1.75 and XY offset (4,6), the expected points are (5,13) and (35,23). The user's reported failure still showed the original expected values (18,29) and (33,34), which do not match the current committed test source; that run therefore does not validate the corrected fixture. No production code was changed.
+**Progress:** Commit `cac0b69c` added the fixture. Commit `db9d19ef` corrected the unrepresentable +2.0 signed F2Dot14 coefficient to +1.75, and `6e8b7358` corrected the second point's Y coordinate. With matrix a=1.5, c=0.5, e=-0.25, d=1.75 and XY offset (4,6), the expected points are (5,13) and (35,23). The latest user test output reports actual points (5,13) and (35,23), but its expected second point remains (35,13); this isolates the remaining failure to a stale test expectation, not the transform result. Current `main` already contains the corrected expectation. Pull the latest `main` commit `6e8b7358` or newer before rerunning. No production code change is indicated by this failure.
 
 **Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The full matrix path needs direct coverage because both offset coordinates contribute to each output axis.
 
