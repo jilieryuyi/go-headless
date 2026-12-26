@@ -1299,7 +1299,7 @@ func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T
 	transport := resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		transportCalls.Add(1)
 		payload := request.URL.Path
-		body := &closeTrackingResourceBody{Reader: strings.NewReader(payload)}
+		body := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(payload))}
 		transportMu.Lock()
 		bodies = append(bodies, body)
 		transportMu.Unlock()
@@ -1362,7 +1362,7 @@ func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T
 			t.Errorf("transport response body %d Close calls = %d, want exactly once", i, body.closeCalls)
 		}
 	}
-	if client.Transport != transport {
+	if client.Transport == nil || reflect.ValueOf(client.Transport).Pointer() != reflect.ValueOf(transport).Pointer() {
 		t.Error("concurrent Fetch mutated the shared HTTP client Transport")
 	}
 	if client.Jar != jar {
