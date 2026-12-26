@@ -380,7 +380,7 @@ func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) 
 					if _, exists := self.moduleBindings[name]; exists {
 						self.error(property.Name.Idx, "Duplicate import binding %q", name)
 					} else {
-						self.moduleBindings[name] = struct{}{}
+						self.moduleDeclaredBindings[name] = struct{}{}
 					}
 				case *ast.PropertyKeyed:
 					registerExpression(property.Value)
@@ -416,14 +416,14 @@ func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) 
 			name := string(declaration.Function.Name.Name)
 			if _, exists := self.moduleBindings[name]; exists {
 				self.error(declaration.Function.Name.Idx, "Duplicate import binding %q", name)
-			} else { self.moduleBindings[name] = struct{}{} }
+			} else { self.moduleDeclaredBindings[name] = struct{}{} }
 		}
 	case *ast.ClassDeclaration:
 		if declaration.Class != nil && declaration.Class.Name != nil {
 			name := string(declaration.Class.Name.Name)
 			if _, exists := self.moduleBindings[name]; exists {
 				self.error(declaration.Class.Name.Idx, "Duplicate import binding %q", name)
-			} else { self.moduleBindings[name] = struct{}{} }
+			} else { self.moduleDeclaredBindings[name] = struct{}{} }
 		}
 	case *ast.ExportDeclaration:
 		if declaration.Declaration != nil {
