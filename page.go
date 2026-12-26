@@ -3063,7 +3063,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 			loaded := result.response
 			if loaded == nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: resource loader returned an empty response", imageURL.Redacted()))
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch image %s: resource loader returned an empty response", imageURL.Redacted()))
 				continue
 			}
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
@@ -3077,7 +3077,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 			}
 			if loaded.StatusCode >= http.StatusOK && loaded.StatusCode < http.StatusMultipleChoices {
 				decoded, decodeErr := DecodeRasterImage(loaded.Body)
