@@ -885,25 +885,36 @@ type openTypeContextSubstitutionLookup struct {
 	NestedContexts map[uint16][]*openTypeContextSubstitutionRule
 }
 
+// parseOpenTypeGSUBExtensionSubtableType validates the ExtensionSubst header
+// without following its extension offset. Lookup-wide wrapped-type consistency
+// must be checked before any individual payload offset is dereferenced.
+func parseOpenTypeGSUBExtensionSubtableType(data []byte) (uint16, error) {
+	if len(data) < 8 {
+		return 0, errors.New("goheadless: truncated GSUB ExtensionSubst header")
+	}
+	if format := binary.BigEndian.Uint16(data[0:2]); format != 1 {
+		return 0, fmt.Errorf("goheadless: unsupported GSUB ExtensionSubst format %d", format)
+	}
+	wrappedType := binary.BigEndian.Uint16(data[2:4])
+	if wrappedType < 1 || wrappedType > 8 {
+		return 0, fmt.Errorf("goheadless: invalid GSUB ExtensionSubst lookup type %d", wrappedType)
+	}
+	if wrappedType == 7 {
+		return 0, errors.New("goheadless: recursive GSUB ExtensionSubst wrapping is not supported")
+	}
+	if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
+		return 0, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d", wrappedType)
+	}
+	return wrappedType, nil
+}
+
 // parseOpenTypeGSUBExtensionSubtable unwraps one GSUB ExtensionSubst Format 1
 // subtable. The returned target remains bounded by the supplied extension
 // subtable slice, which is itself bounded by the parent Lookup's subtable list.
 func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
-	if len(data) < 8 {
-		return 0, nil, errors.New("goheadless: truncated GSUB ExtensionSubst header")
-	}
-	if format := binary.BigEndian.Uint16(data[0:2]); format != 1 {
-		return 0, nil, fmt.Errorf("goheadless: unsupported GSUB ExtensionSubst format %d", format)
-	}
-	wrappedType := binary.BigEndian.Uint16(data[2:4])
-	if wrappedType < 1 || wrappedType > 8 {
-		return 0, nil, fmt.Errorf("goheadless: invalid GSUB ExtensionSubst lookup type %d", wrappedType)
-	}
-	if wrappedType == 7 {
-		return 0, nil, errors.New("goheadless: recursive GSUB ExtensionSubst wrapping is not supported")
-	}
-	if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
-		return 0, nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d", wrappedType)
+	wrappedType, err := parseOpenTypeGSUBExtensionSubtableType(data)
+	if err != nil {
+		return 0, nil, err
 	}
 	relative := uint64(binary.BigEndian.Uint32(data[4:8]))
 	if relative < 8 || relative > uint64(len(data)-2) {
@@ -1068,17 +1079,27 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				return nil, nestedErr
 			}
 			if nestedKind == 7 {
-				wrappedSubtables := make([][]byte, 0, len(nestedSubtables))
+				// Validate all wrapper headers and enforce the Lookup-wide
+				// wrapped-type invariant before following any extension offset.
+				// This makes malformed payload offsets unable to mask a more
+				// fundamental mixed-lookup-type violation.
 				var wrappedType uint16
 				for subtableIndex, extensionSubtable := range nestedSubtables {
-					targetType, target, extensionErr := parseOpenTypeGSUBExtensionSubtable(extensionSubtable)
-					if extensionErr != nil {
-						return nil, fmt.Errorf("goheadless: invalid GSUB ExtensionSubst lookup %d subtable %d: %w", index, subtableIndex, extensionErr)
+					targetType, typeErr := parseOpenTypeGSUBExtensionSubtableType(extensionSubtable)
+					if typeErr != nil {
+						return nil, fmt.Errorf("goheadless: invalid GSUB ExtensionSubst lookup %d subtable %d: %w", index, subtableIndex, typeErr)
 					}
 					if subtableIndex == 0 {
 						wrappedType = targetType
 					} else if targetType != wrappedType {
 						return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, targetType)
+					}
+				}
+				wrappedSubtables := make([][]byte, 0, len(nestedSubtables))
+				for subtableIndex, extensionSubtable := range nestedSubtables {
+					_, target, extensionErr := parseOpenTypeGSUBExtensionSubtable(extensionSubtable)
+					if extensionErr != nil {
+						return nil, fmt.Errorf("goheadless: invalid GSUB ExtensionSubst lookup %d subtable %d: %w", index, subtableIndex, extensionErr)
 					}
 					wrappedSubtables = append(wrappedSubtables, target)
 				}
