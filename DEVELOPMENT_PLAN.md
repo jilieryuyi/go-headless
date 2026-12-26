@@ -25223,3 +25223,18 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Static inspection found that `setParsedStylesheet` used `cloneCSSRules`, but `setExternalStylesheet` still used a shallow slice copy. The external path therefore retained caller-owned nested maps, slices, pointers, and URL values despite the snapshot cloning performed on read. Commit `6370be84` applies the same deep-copy boundary to external stylesheet insertion. Commit `14955480` adds a module-local regression that mutates both the caller-owned rule graph and a returned snapshot. No local Go test execution is available in this GitHub editing session; the user's earlier passing run predates these two commits.
 
 **Acceptance:** External stylesheet cache entries are isolated from mutation of the original rules and all returned snapshots, with nil collection semantics preserved.
+
+
+## Stage 3626 — Harden cmap format-10 malformed-subtable regression matrix
+
+- [x] Extend the existing `TestFontCmap10MapsTrimmedUnicodeGlyphArray` in `font_test.go`; do not create a separate test file.
+- [x] Add malformed fixtures for nonzero reserved/language fields, surrogate-intersecting and out-of-Unicode scalar ranges, and an invalid glyph ID in an array slot unrelated to the requested scalar.
+- [x] Keep each mutation isolated by cloning the valid font fixture for each subtest.
+- [x] Confirm by source inspection that the current format-10 decoder already rejects these cases; this task strengthens regression protection without changing production behavior.
+- [ ] Run the focused format-10 test and `go test ./... -json -timeout=300s` against the commit containing the expanded regression matrix. The user's reported passing run predates this test-only change; do not mark validation complete until a post-change result is available.
+
+**Status:** IN PROGRESS — REGRESSION MATRIX COMMITTED; POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `a3d2cd3` expands the existing font-module test with five isolated malformed-subtable cases. The cases verify reserved and language fields, Unicode scalar-range boundaries, and full-array glyph-ID validation even when the malformed entry is not the requested code point. Inspection of `font_metrics.go` confirms the implementation already validates these invariants while decoding format 10, so no speculative production change was made. The user reported that `go test ./... -json -timeout=300s` passed before this test extension; that result is retained as the prior baseline, not claimed as validation of this commit. CI results are excluded.
+
+**Acceptance:** Each malformed format-10 fixture is rejected by `GlyphIndex`, valid trimmed-array mapping behavior remains covered, and the focused plus full local test suites pass on the updated commit.
