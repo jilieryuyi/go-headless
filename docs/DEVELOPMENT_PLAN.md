@@ -3252,10 +3252,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify zero-byte reservations remain no-op successes under unlimited budgets.
 - [x] Verify an unlimited child cannot bypass a finite ancestor limit.
 - [x] Verify unlimited budgets still reject signed integer usage overflow.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing the non-positive-limit regression.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Documents the existing `maxBytes <= 0` behavior without changing runtime semantics. Adds `TestResourceBudgetNonPositiveLimitsAreUnlimited` to the existing `page_pipeline_test.go`, covering zero and negative limits, finite ancestor enforcement, zero-byte no-op accounting, and overflow rejection. The user's latest full-suite report predates this new regression.
+**Progress:** Documents the existing `maxBytes <= 0` behavior without changing runtime semantics. Adds `TestResourceBudgetNonPositiveLimitsAreUnlimited` to the existing `page_pipeline_test.go`, covering zero and negative limits, finite ancestor enforcement, zero-byte no-op accounting, and overflow rejection. The user reports the full local test suite passes on the current checkout; this is recorded as user-reported validation.
 
 **Acceptance criteria:** Non-positive local ceilings accept non-negative reservations until signed usage would overflow; child budgets remain bounded by finite ancestors. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3791 — Share finite ancestor capacity across concurrent unlimited child budgets
+
+- [x] Add concurrent one-byte reservations through multiple child branches with zero and negative local limits.
+- [x] Assert all accepted child reservations are bounded by and exactly fill the finite root capacity.
+- [x] Assert each leaf's usage matches its intermediate branch and aggregate root accounting.
+- [x] Assert every branch rejects further reservations after root exhaustion.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+
+**Progress:** Adds `TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor` to the existing `page_pipeline_test.go`. Four sibling branches use zero and negative local ceilings, each with an unlimited leaf, and contend for a finite 257-byte root. The regression checks exact aggregate acceptance, per-branch accounting, and rejection after root exhaustion. This extends non-positive-limit coverage to concurrent sibling contention without changing production behavior.
+
+**Acceptance criteria:** Unlimited local child budgets must not bypass finite ancestor limits under concurrency; all accepted bytes must be charged exactly once at every level. Keep coverage in `page_pipeline_test.go`.
