@@ -3388,3 +3388,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally when a Go checkout is available.
 
 **Status:** TODO.
+
+## GPOS Stage 3770 implementation update — 2026-12-27
+
+- [x] Audited PairPos Format 1 Coverage, PairSet, and Device offset handling against the existing sibling-bounded parser.
+- [x] Confirmed Device references are deduplicated before resolution and bounded by adjacent Coverage, PairSet, and Device sibling offsets.
+- [x] Added `TestOpenTypePairPositionFormat1DeviceSiblingBounds` to the existing `font_test.go` module test file.
+- [x] Cover independent Device references for both ValueRecords, a valid shared Device reference, Device overlap with PairSet records, and a truncated Device payload.
+- [x] Avoided unnecessary production-code changes: the existing parser already enforces the audited boundaries; the gap was direct Format 1 regression coverage.
+- [ ] Run focused PairPos Format 1 Device tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** AUDIT AND REGRESSION FIXTURE IMPLEMENTED — VALIDATION PENDING.
+
+**Validation boundary:** The user's full-suite pass validates Stage 3769 before these new tests. No local Go test execution is claimed for Stage 3770.
+
+**Commits:** `1394badc639c38a01dfec306b515257c569f9cf3`, `2393733016f81b12f7fba3721e90a89fff3932c8`, `2be6cf1b11079e03e13c2929eaef0bfe91849466`.
