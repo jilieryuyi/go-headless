@@ -2970,9 +2970,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Bound the Coverage table by the next Anchor sibling and parse only its exact encoded extent.
 - [x] Preserve Anchor-to-Coverage and Anchor-to-Anchor boundary checks, including records with absent anchors.
 - [x] Add a regression where a malformed Coverage count would otherwise consume bytes from the first Anchor.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+- [x] Record user-reported full-suite validation.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Progress:** CursivePos previously parsed Coverage from its offset to the end of the subtable before checking the Entry/Exit Anchor offsets. A malformed Coverage count could therefore consume bytes belonging to an Anchor even though later checks found the overlap. The parser now gathers Anchor targets first, computes the next-sibling boundary for Coverage, validates the encoded Coverage extent within that slice, and only then expands glyphs. Tests remain grouped in font_test.go; CI is excluded.
+
+## Stage 3761 — Preserve shared GPOS CursivePos Anchor references
+
+- [x] Treat repeated Entry/Exit offsets as references to one shared Anchor target rather than duplicate sibling tables.
+- [x] Keep sibling-boundary calculations based on unique Anchor target offsets.
+- [x] Add a regression where one glyph's EntryAnchor reuses another glyph's ExitAnchor offset.
 - [ ] Run focused CursivePos parser tests and the complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** CursivePos previously parsed Coverage from its offset to the end of the subtable before checking the Entry/Exit Anchor offsets. A malformed Coverage count could therefore consume bytes belonging to an Anchor even though later checks found the overlap. The parser now gathers Anchor targets first, computes the next-sibling boundary for Coverage, validates the encoded Coverage extent within that slice, and only then expands glyphs. Tests remain grouped in font_test.go; CI is excluded.
+**Progress:** The previous bounds hardening rejected repeated Anchor offsets. Offset fields are references, and multiple Entry/Exit records may legally share the same Anchor data. The parser now sorts and deduplicates target offsets for boundary calculation while allowing each record to resolve the shared Anchor. Tests remain grouped in font_test.go; CI is excluded.
