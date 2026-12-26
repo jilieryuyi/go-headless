@@ -2722,10 +2722,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a local-server regression where a credential-bearing passive media URL redirects before the final connection is terminated.
 - [x] Assert the redirect and final endpoint are each requested once and navigation remains successful.
 - [x] Assert the committed resource error identifies the media resource and redacted original URL without exposing the URL password.
-- [ ] Run the focused redirected media/text-track transport-redaction regressions and adjacent HTTP-status regressions.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused redirected media/text-track transport-redaction regressions and adjacent HTTP-status regressions.
+- [x] Run `go test ./... -json -timeout=300s` on the updated checkout; the user reports the complete suite passed.
 
-**Status:** IN_PROGRESS — MEDIA TRANSPORT-ERROR SECURITY REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Rationale:** Stage 3755 closes the redirected passive text-track transport-error credential-redaction gap. Passive media follows the same fetch batch but has distinct resource-kind and source-element paths, so it receives an explicit matching regression in the existing `page_pipeline_test.go`. The first local run exposed a fixture-level duplicate final request: Go's HTTP transport could retry after the hijacked connection was closed on a reused keep-alive connection. Both redirect fixtures now return `Connection: close` so the regression deterministically measures one redirected fetch rather than transport retry behavior. This remains opaque resource loading, not media decoding or playback. The subsequent reported run still counted two final-endpoint requests in both media and text-track cases, so the fixtures now clone the test server's HTTP transport with `DisableKeepAlives = true` as well as returning `Connection: close`. This isolates the assertions from Go's automatic retry behavior on reused connections. The change is committed as `8eb04192`; focused and full local validation are still required before completion.
 
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing after commit `8eb04192`, including the two redirected passive-resource transport-error regressions. Stage 3756 is therefore accepted as complete based on the reported local result. CI results are excluded.
