@@ -3492,8 +3492,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — INITIAL MODULE AST/GRAMMAR AND MISSING-CLAUSE VALIDATION ADDED; LATEST LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — KEYWORD-TOKEN DISPATCH FIXED AFTER LOCAL TEST FEEDBACK; LATEST LOCAL VALIDATION PENDING
 
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
-**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the pre-parser revision at the start of this continuation. The latest parser edge-case changes and their new tests have not yet been executed locally; do not attribute the earlier passing result to this revision.
+**Validation boundary:** The user subsequently reported two failures in `TestParseModuleDeclarations` and `TestParseModuleExpressionsAndNesting`: `import` was tokenized as `KEYWORD`, while the declaration dispatch and expression primary parser only accepted `IDENTIFIER`. The fix now dispatches static module declarations from `KEYWORD` tokens and admits `import` as an expression identifier only when followed by `(` or `.`. This correction has not yet been rerun locally.
