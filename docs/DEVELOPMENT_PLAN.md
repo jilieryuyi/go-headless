@@ -3857,3 +3857,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The preceding Stage 3795–3797 changes were confirmed by the user's report that `go test ./... -json -timeout=300s` passes (2026-12-27). The new Stage 3798 assertions have not yet been executed locally in this environment. CI is excluded.
 
 **Rationale:** Lookup-index selection alone does not prove that the selected alternate Feature reaches the final shaping result. This stage verifies both positive and negative multi-axis cases through coordinate normalization, FeatureVariations replacement, SinglePos lookup parsing, and GPOS application.
+
+
+## GPOS Stage 3799 — Verify multiple Feature replacements in one variation record
+
+- [x] Add a focused regression with one matching FeatureVariationRecord that substitutes two different Feature indices.
+- [x] Verify each alternate Feature is returned under its own Feature index.
+- [x] Verify each replacement preserves its distinct lookup list and does not overwrite the other replacement.
+- [ ] Run the focused FeatureVariations selector tests and full local suite after this extension.
+
+**Status:** IN PROGRESS — multi-Feature substitution regression added; user validation pending.
+
+**Validation boundary:** Stage 3798 end-to-end shaping assertions and this Stage 3799 selector regression have not yet been executed locally in this environment. The user-reported full-suite pass predates both changes. CI is excluded.
+
+**Rationale:** A single FeatureVariationRecord may replace more than one Feature table. Testing the returned replacement map directly protects against accidentally retaining only one alternate or associating a replacement with the wrong Feature index.
