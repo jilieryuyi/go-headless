@@ -502,7 +502,11 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 			if node.Statement != nil { visit(node.Statement) }
 		}
 	}
-	visit(statement)
+	// Direct top-level var declarations are already registered by
+	// registerModuleDeclarationBindings; only walk their containing statements.
+	if _, isTopLevelVar := statement.(*ast.VariableStatement); !isTopLevelVar {
+		visit(statement)
+	}
 }
 
 func (self *_parser) registerModuleDeclarationExports(statement ast.Statement) {
