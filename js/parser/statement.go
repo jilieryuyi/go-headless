@@ -228,6 +228,35 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 			node.Namespace = self.parseModuleBindingIdentifier()
 			checkBinding(node.Namespace)
 		}
+
+		// A namespace import cannot be combined with named imports. Still
+		// consume a following named-import list so binding diagnostics (for
+		// example, duplicate local names) are not hidden by the syntax error.
+		if self.token == token.COMMA {
+			comma := self.idx
+			self.next()
+			if self.token == token.LEFT_BRACE {
+				self.next()
+				for self.token != token.RIGHT_BRACE && self.token != token.EOF {
+					importedIsBinding := self.token == token.IDENTIFIER
+					imported := self.parseModuleIdentifier()
+					local := imported
+					if self.token == token.IDENTIFIER && self.literal == "as" {
+						self.next()
+						local = self.parseModuleBindingIdentifier()
+					} else if !importedIsBinding {
+						self.errorUnexpectedToken(token.KEYWORD)
+					}
+					checkBinding(local)
+					node.Named = append(node.Named, ast.ImportSpecifier{Imported: imported, Local: local})
+					if self.token != token.RIGHT_BRACE {
+						self.expect(token.COMMA)
+					}
+				}
+				self.expect(token.RIGHT_BRACE)
+			}
+			self.error(comma, "Namespace import cannot be combined with named imports")
+		}
 	} else if self.token == token.LEFT_BRACE {
 		self.next()
 		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
