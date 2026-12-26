@@ -1016,14 +1016,40 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		if count == 0 || headerEnd > len(lookup) { return nil, 0, 0, errors.New("goheadless: invalid GSUB lookup subtable array") }
 		return lookup, kind, flag, nil
 	}
-	parseSubtables := func(lookup []byte, kind uint16) ([][]byte, error) {
+	parseSubtables := func(lookup []byte, kind uint16, lookupStart int) ([][]byte, error) {
 		count := int(binary.BigEndian.Uint16(lookup[4:]))
 		headerEnd := 6 + count*2
 		if binary.BigEndian.Uint16(lookup[2:])&0x0010 != 0 { headerEnd += 2 }
 		offsets := make([]int, count)
 		for i := range offsets {
 			offsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
-			if offsets[i] < headerEnd || offsets[i] > len(lookup)-2 { return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds") }
+		}
+		// Nested ExtensionSubst lookups are validated here rather than by
+		// parseOpenTypeLayoutTable's top-level LookupList walk. Inspect any
+		// readable wrapper headers using the parent table's absolute bounds
+		// before rejecting an offset that crosses this Lookup's slice.
+		if kind == 7 {
+			var wrappedType uint16
+			haveWrappedType := false
+			for _, offset := range offsets {
+				target := lookupStart + offset
+				if offset < headerEnd || target < lookupStart || target > len(data)-8 {
+					continue
+				}
+				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:])
+				if typeErr != nil {
+					continue
+				}
+				if !haveWrappedType {
+					wrappedType = candidate
+					haveWrappedType = true
+				} else if candidate != wrappedType {
+					return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, candidate)
+				}
+			}
+		}
+		for _, offset := range offsets {
+			if offset < headerEnd || offset > len(lookup)-2 { return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds") }
 		}
 		ordered := append([]int(nil), offsets...)
 		sort.Ints(ordered)
@@ -1045,7 +1071,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, lookupCountForHeader)
 		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB contextual lookup: %w", markSetErr) }
 		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
-		subtables, subErr := parseSubtables(lookup, kind)
+		subtables, subErr := parseSubtables(lookup, kind, starts[selectedIndex])
 		if subErr != nil { return nil, subErr }
 		contextLookup := openTypeContextSubstitutionLookup{
 			LookupIndex: selectedIndex,
@@ -1100,7 +1126,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			}
 			contextLookup.NestedLookupFlags[lookupIndex] = nestedFlag
 			contextLookup.NestedMarkFilteringSets[lookupIndex] = nestedMarkFilteringSet
-			nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
+			nestedSubtables, nestedErr := parseSubtables(nested, nestedKind, starts[index])
 			if nestedErr != nil {
 				return nil, nestedErr
 			}
