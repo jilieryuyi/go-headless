@@ -4940,3 +4940,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Next:** Continue the nested GPOS/GSUB offset audit with format-specific extension and device references. Do not mark this stage complete until the new focused regression has been executed; CI remains excluded.
 
+### Follow-up — contextual format 3 test compile fix (2026-12-27)
+
+- [x] Fix the duplicate short variable declaration in `TestOpenTypeContextualPositioningFormat3Parsers`: the ContextPos and ChainContextPos fixtures previously declared `truncatedTerminalCoverage` twice in the same function scope.
+- [x] Rename the chained fixture to `truncatedTerminalChainCoverage` so the two independent malformed-input cases remain explicit.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally to verify compilation and the complete suite.
+
+**Commit:** `8eb3fb692c4d72f1ff54a56389a9ee36e03f715a` (`fix(test): avoid contextual coverage variable redeclaration`).
+
+**Status:** COMPILE-TIME TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The reported compiler error was a test-only short-declaration collision, not a production parser failure.
+
