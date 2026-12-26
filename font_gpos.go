@@ -1652,6 +1652,8 @@ func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, sca
 
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
 		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) { continue }
