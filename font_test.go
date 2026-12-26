@@ -998,58 +998,45 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted composite instructions without a length word")}
  })
  t.Run("composite instruction payload exceeds glyph record",func(t *testing.T){
-  malformed:=append([]byte(nil),data...)
-  tableCount:=int(binary.BigEndian.Uint16(malformed[4:6]))
-  var glyfOffset,glyfLength uint32
+  tableCount:=int(binary.BigEndian.Uint16(data[4:6]))
+  var glyfIndex,locaIndex int = -1,-1
   for i:=0;i<tableCount;i++ {
-   entry:=malformed[12+i*16:12+(i+1)*16]
-   if string(entry[:4])=="glyf" {glyfOffset=binary.BigEndian.Uint32(entry[8:12]);glyfLength=binary.BigEndian.Uint32(entry[12:16]);break}
+   entry:=data[12+i*16:12+(i+1)*16]
+   switch string(entry[:4]) {case "glyf":glyfIndex=i;case "loca":locaIndex=i}
   }
-  if glyfOffset==0 {t.Fatal("missing glyf table in fixture")}
-  // Insert a two-byte instruction length at the end of glyph 1. Its
-  // declared payload is one byte, but the loca-bounded record has none.
-  oldGlyf:=malformed[int(glyfOffset):int(glyfOffset+glyfLength)]
+  if glyfIndex<0||locaIndex<0 {t.Fatal("missing glyf or loca table in fixture")}
+  glyfEntry:=data[12+glyfIndex*16:12+(glyfIndex+1)*16]
+  locaEntry:=data[12+locaIndex*16:12+(locaIndex+1)*16]
+  glyfOffset,glyfLength:=binary.BigEndian.Uint32(glyfEntry[8:12]),binary.BigEndian.Uint32(glyfEntry[12:16])
+  locaOffset,locaLength:=binary.BigEndian.Uint32(locaEntry[8:12]),binary.BigEndian.Uint32(locaEntry[12:16])
+  oldGlyf:=data[int(glyfOffset):int(glyfOffset+glyfLength)]
   expanded:=make([]byte,len(oldGlyf)+2)
   copy(expanded,oldGlyf[:43])
   copy(expanded[45:],oldGlyf[43:])
+  // The final component now has a length word declaring one instruction
+  // byte, but the glyph record ends immediately after that length word.
   binary.BigEndian.PutUint16(expanded[17+18:],0x101)
   binary.BigEndian.PutUint16(expanded[43:],1)
-  copy(malformed[int(glyfOffset):],expanded)
-  // The insertion grows glyph 1 and shifts every later glyph location.
-  locaEntry:=-1
-  for i:=0;i<tableCount;i++ {
-   entry:=malformed[12+i*16:12+(i+1)*16]
-   if string(entry[:4])=="loca" {locaEntry=i;break}
-  }
-  if locaEntry<0 {t.Fatal("missing loca table in fixture")}
-  locaOffset:=binary.BigEndian.Uint32(malformed[12+locaEntry*16+8:])
-  locaLength:=binary.BigEndian.Uint32(malformed[12+locaEntry*16+12:])
-  loca:=malformed[int(locaOffset):int(locaOffset+locaLength)]
+  loca:=append([]byte(nil),data[int(locaOffset):int(locaOffset+locaLength)]...)
   for i:=2;i<6;i++ {binary.BigEndian.PutUint32(loca[i*4:],binary.BigEndian.Uint32(loca[i*4:])+2)}
-  binary.BigEndian.PutUint32(malformed[12+locaEntry*16+12:],locaLength)
-  binary.BigEndian.PutUint32(malformed[12+tableCount*16+8:],0) // no-op; keep directory traversal bounded
-  // Update only the glyf table length in its directory entry.
-  for i:=0;i<tableCount;i++ {
-   entry:=malformed[12+i*16:12+(i+1)*16]
-   if string(entry[:4])=="glyf" {binary.BigEndian.PutUint32(entry[12:],glyfLength+2);break}
-  }
-  // The inserted bytes are in the middle of the SFNT payload, so relocate
-  // the bytes following the old glyf table and adjust their directory offsets.
-  // Rebuild the file from its unchanged prefix, expanded glyf, and suffix.
-  oldEnd:=int(glyfOffset+glyfLength)
-  rebuilt:=append([]byte(nil),malformed[:int(glyfOffset)]...)
-  rebuilt=append(rebuilt,expanded...)
-  rebuilt=append(rebuilt,malformed[oldEnd:]...)
+  rebuilt:=make([]byte,12+16*tableCount)
+  copy(rebuilt,data[:12+16*tableCount])
   for i:=0;i<tableCount;i++ {
    entry:=rebuilt[12+i*16:12+(i+1)*16]
-   tag:=string(entry[:4])
-   if tag!="glyf" && tag!="loca" {
-    off:=binary.BigEndian.Uint32(entry[8:12])
-    if off>=uint32(oldEnd) {binary.BigEndian.PutUint32(entry[8:12],off+2)}
-   } else if tag=="loca" {
-    off:=binary.BigEndian.Uint32(entry[8:12])
-    if off>=uint32(oldEnd) {binary.BigEndian.PutUint32(entry[8:12],off+2)}
+   sourceEntry:=data[12+i*16:12+(i+1)*16]
+   tag:=string(sourceEntry[:4])
+   var tableData []byte
+   switch tag {
+   case "glyf":tableData=expanded
+   case "loca":tableData=loca
+   default:
+    off,n:=binary.BigEndian.Uint32(sourceEntry[8:12]),binary.BigEndian.Uint32(sourceEntry[12:16])
+    tableData=data[int(off):int(off+n)]
    }
+   offset:=len(rebuilt)
+   rebuilt=append(rebuilt,tableData...)
+   binary.BigEndian.PutUint32(entry[8:12],uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:16],uint32(len(tableData)))
   }
   badFont,parseErr:=ParseFontContainer(rebuilt)
   if parseErr!=nil {t.Fatalf("parse malformed-instruction fixture: %v",parseErr)}
