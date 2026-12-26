@@ -1732,19 +1732,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression in the existing `page_test.go` module test file for a child-frame image URL containing HTTP userinfo whose server connection is terminated before an HTTP response.
 - [x] Assert child-frame navigation remains non-fatal and records one image transport diagnostic.
 - [x] Assert the diagnostic preserves the sanitized username and image-load context without exposing the URL password.
-- [ ] Run the focused Stage 3689 regression and `go test ./... -json -timeout=300s` against the updated `main` head.
+- [x] Validate with the user's reported full-suite pass on the current `main` checkout.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `86b2df07` adds `TestChildFrameImageTransportDiagnosticRedactsURLPassword`. This covers the child-frame image fetch-error branch separately from the HTTP-status branch accepted in Stage 3688. No test execution is claimed for this new regression. CI results are excluded.
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3689's regression commit `86b2df07` and the subsequent Stage 3690 regression. Stage 3689 is accepted on that fresh user-reported result. This editing environment cannot resolve github.com and has no local repository checkout, so it did not independently execute Go tests. CI results are excluded.
 
 ## Stage 3690 — Redact credentials from child-frame image decode diagnostics
 
 - [x] Add a regression in `page_test.go` for a child-frame image URL containing HTTP userinfo whose successful response body cannot be decoded as an image.
 - [x] Assert child-frame navigation remains non-fatal and records one image decode diagnostic.
 - [x] Assert the diagnostic preserves the sanitized username and decode context without exposing the URL password.
-- [ ] Run the focused Stage 3690 regression and `go test ./... -json -timeout=300s` against the updated `main` head.
+- [x] Validate with the user's reported full-suite pass on the current `main` checkout.
 
-**Status:** IN PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `a62f2a99` adds `TestChildFrameImageDecodeDiagnosticRedactsURLPassword`. This covers the image decode-error branch separately from the HTTP-status and transport-error branches. Stage 3689 remains validation-pending; no test execution is claimed for either unvalidated stage. CI results are excluded.
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3690's regression commit `a62f2a99` and the Stage 3689 regression. Stage 3690 is accepted on that fresh user-reported result. This editing environment cannot resolve github.com and has no local repository checkout, so it did not independently execute Go tests. CI results are excluded.
+
+## Stage 3691 — Redact credentials from child-frame parser-blocking script transport diagnostics
+
+- [ ] Add a regression to the existing `page_test.go` module test file for a child-frame parser-blocking classic script URL containing HTTP userinfo whose server connection terminates before an HTTP response.
+- [ ] Assert the child-frame navigation fails as required for a parser-blocking transport failure.
+- [ ] Assert the returned navigation error preserves the sanitized username and parser-blocking script context without exposing the URL password.
+- [ ] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally before accepting the stage.
+
+**Status:** TODO
+
+**Rationale:** The child-frame parser-blocking fetch error currently formats `script.src` directly, unlike the surrounding resource paths that use `url.URL.Redacted()`. Since the source attribute can contain URL userinfo, a transport failure can disclose its password in the navigation error. Keep this as a narrow diagnostic-hardening slice and extend the existing Page test module rather than creating another test file. CI results are excluded.
