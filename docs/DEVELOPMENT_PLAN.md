@@ -5550,10 +5550,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression proving an identifier used only as a computed object-pattern key is not registered as an exported binding.
 - [x] Add a nested array-default regression proving identifiers referenced only by the default expression are not registered as exported bindings.
 - [x] Keep both cases in the existing `TestParseModuleDuplicateBindingsAndExports` table; no new test file.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` and `go test ./... -json -timeout=300s` on the exact updated `main` revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION CASES COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION CASES COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
-**Rationale:** The shared binding walker must traverse computed property values and assignment-pattern left sides, but never computed keys or assignment default expressions. The new cases isolate those expression-only identifiers in separate AST positions.
+**Rationale:** The shared binding walker must traverse computed property values and assignment-pattern left sides, but never computed keys or assignment default expressions. The regression cases isolate those expression-only identifiers in separate AST positions.
 
-**Acceptance:** Neither computed-key nor default-expression-only identifiers produce duplicate-export errors; focused parser and full local Go test suites pass. CI is excluded.
+**Acceptance:** Neither computed-key nor default-expression-only identifiers produce duplicate-export errors; the user reports the full local Go test suite passes. CI is excluded.
+
+
+## Stage 3935 — Preserve binding discovery below computed destructuring keys
+
+- [x] Add a positive regression where a computed object-pattern key is ignored but a nested binding in that property's value is still registered as an exported name.
+- [x] Keep the case in the existing `TestParseModuleDuplicateBindingsAndExports` table; no new test file.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION CASE COMMITTED; VALIDATION PENDING.
+
+**Rationale:** Ignoring computed property keys must not cause the binding walker to skip the corresponding property value. This case combines a non-binding key expression with a nested shorthand default binding and checks that the actual binding is still exported.
+
+**Acceptance:** The computed-key identifier does not become an exported binding, while the nested value binding does and conflicts with a later export of the same public name. Focused parser and full local Go test suites pass. CI is excluded.
