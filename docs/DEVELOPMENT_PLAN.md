@@ -4399,14 +4399,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Exercise both direct CursivePos lookup type 3 and ExtensionPos lookup type 9.
 - [x] Apply the selected positioning lookup to shaped clusters and assert the resulting cursive offsets.
 - [x] Keep the integration regressions in the existing `font_test.go` module test file.
-- [ ] Run the focused Stage 3832 regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the Stage 3832 import/assertion corrections.
 
 **Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
 
 **Rationale:** Stage 3831 established direct parser coverage for Coverage format 2, while the selected CursivePos integration fixture still exercised only Coverage format 1. This stage closes that gap at the real feature-selection and positioning-application boundary, including ExtensionPos dispatch. No production parser change was required because the selected path already delegates to the shared Coverage format 2 parser.
 
-**Validation boundary:** The user reported the full suite passing before Stage 3832. The new integration test has not been executed in this environment; do not treat the pre-change pass as validation of this increment. CI results are excluded.
+**Validation boundary:** The user reported the full suite passing after the Stage 3832 compile-error corrections on 2026-12-27. This user-reported run is accepted as validation of Stage 3832. CI results are excluded.
 
 
 ## Stage 3831 validation update — 2026-12-27
@@ -4437,3 +4436,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — assertion no longer depends on `strings`; awaiting user validation.
 
 **Failure evidence:** The user reported the same undefined-`strings` compile error again after the prior import correction. Although the latest remote `main` contained the import, this follow-up removes the dependency entirely and strengthens the regression by checking the complete expected error message. CI results remain excluded.
+
+
+## Stage 3832 final validation note — 2026-12-27
+
+- The user reported `go test ./... -json -timeout=300s` passing after the repeated `undefined: strings` compile failures were resolved.
+- The latest test now compares the complete expected unsupported-contextual-Lookup error directly and has no `strings` dependency.
+- Stage 3832 is **COMPLETE — USER-REPORTED FULL-SUITE PASS**.
+- This pass predates the new Stage 3833 test and does not validate that subsequent addition. CI results remain excluded.
+
+
+## GPOS Stage 3833 — Selected MarkToBase Coverage format 2 integration
+
+- [x] Add a complete DFLT → `mark` Feature → Lookup Type 4 → MarkToBase fixture using Coverage format 2 for both MarkCoverage and BaseCoverage.
+- [x] Verify Coverage range expansion maps mark glyph 2 and base glyph 1 to their respective MarkArray and BaseArray records.
+- [x] Execute the selected MarkToBase lookup through `SFNTShaper.applyGPOSPairAdjustments` and assert the resulting attachment offsets and unchanged advances.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 3833 regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+
+**Status:** IN PROGRESS — integration regression committed; awaiting local validation.
+
+**Rationale:** Stage 3832 covered CursivePos Coverage format 2 through direct and ExtensionPos dispatch. MarkToBase uses two independent Coverage tables whose indices address different arrays; this fixture verifies both format-2 mappings survive feature selection and real attachment execution, rather than only testing the shared Coverage parser. No production behavior was changed.
+
+**Validation boundary:** The user's latest full-suite pass occurred before Stage 3833 was added and must not be treated as validation of this test. CI results remain excluded.
