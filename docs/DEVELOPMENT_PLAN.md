@@ -4276,3 +4276,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Stage 3822 established per-rule staging. Nested contextual execution introduces a second transaction boundary: a child rule can succeed and commit into its parent's staging slice, while a later sibling record can still fail. The parent must remain the outer commit boundary so no nested adjustment leaks into the caller's clusters after the parent rule fails.
 
 **Validation boundary:** The user reported the full suite passing on 2026-12-27 after the Stage 3822 changes. Stage 3823's nested rollback regression was added after that report and requires a new local run. CI remains excluded.
+
+
+## GPOS Stage 3824 — Assert contextual rollback result contract
+
+- [x] Update the missing-reference rollback regression to capture both `matched` and `error`, asserting an errored invocation never reports a successful match.
+- [x] Apply the same result-contract assertion to nested-parent rollback and invalid SequenceIndex rollback regressions.
+- [x] Keep all three regressions in the existing `font_test.go` module test file.
+- [ ] Run the three focused contextual rollback tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — regression assertions committed; local Go validation is unavailable in the current remote-editing session.
+
+**Rationale:** The reported compiler errors still describe an older one-result call-site form. The current `main` already used `_, err :=` at all three locations, so the user's checkout and the repository head are not aligned. This increment strengthens the tests beyond mere compilation: an invocation that fails after matching must return `matched == false` and a non-nil error, while preserving the original clusters. This makes the two-result API contract explicit and protects atomic rollback semantics.
+
+**Validation boundary:** GitHub `main` was inspected before and after the edit. No local Go command or CI result was used. The latest user-provided failure is consistent with a stale local source snapshot; synchronize the local `main` before interpreting the same line-number diagnostics as a new regression.
