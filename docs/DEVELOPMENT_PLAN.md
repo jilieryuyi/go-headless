@@ -6390,6 +6390,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance:** The 4096-entry fixture parses, 4097 entries are rejected by the configured count limit, and an empty directory is rejected. The full local test command must pass before marking this stage complete. CI results are excluded.
 
+**Follow-up validation note:** A subsequent local failure still reporting duplicate tag `"T100"` is evidence that the test process ran the pre-fix fixture (`fmt.Sprintf("T%03d", i)`). The current `main` version of `font_test.go` uses `fmt.Sprintf("%04X", i)` and produces unique four-byte tags for all 4096 entries. Before rerunning, synchronize the checkout to the current `main` commit and verify the fixture source; do not alter duplicate-tag rejection in production code to accommodate stale test data.
+
 
 ## Stage 3990 — Guard SFNT table range arithmetic against uint32 wraparound
 
