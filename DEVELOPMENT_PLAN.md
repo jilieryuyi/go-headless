@@ -25729,6 +25729,8 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the standalo
 
 A later full-suite run exposed that the standalone-selection regression fixture passed offset 0, which intentionally means “FeatureVariations absent” and returns before validation. This was a test-fixture defect, not a production validator bypass for a present table. The fixture now places FeatureVariations at a nonzero offset and calls the selector with that offset, so it exercises the intended malformed ConditionSet crossing. Re-run focused and full local tests before closing this stage again.
 
+A repeated run still failed the original regression, so the fixture was simplified further to a single ConditionTable whose 8-byte body starts four bytes before the next sibling. The test now asserts the shared validator rejects the payload directly as well as through the selector, distinguishing validator behavior from selector behavior. Local focused and full-suite revalidation remain required.
+
 ## Stage 3676 — Bound GPOS PairPos format 2 side tables
 
 - [x] Calculate the inline class-pair matrix extent from class counts and ValueRecord formats with overflow-safe bounds.
