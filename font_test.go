@@ -6323,7 +6323,7 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	// Rebuild the format-14 subtable with two sorted selector records sharing
 	// one default UVS payload, and shift the following format-12 subtable.
 	sharedPayload := make([]byte, len(data)+2)
-	cmapOffset = int(binary.BigEndian.Uint32(sharedPayload[12+16*3+8:]))
+	cmapOffset = int(binary.BigEndian.Uint32(data[12+16*3+8:]))
 	oldFormat14Start := cmapOffset + 20
 	copy(sharedPayload, data[:oldFormat14Start])
 	sharedFormat14 := make([]byte, 40)
