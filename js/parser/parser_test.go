@@ -1744,7 +1744,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("computed prefix-decrement key property = %#v", objectPattern.Properties[0])
 				}
 				key, ok := property.Key.(*ast.UnaryExpression)
-				if !ok || key.Operator != token.DECREMENT || !!key.Postfix {
+				if !ok || key.Operator != token.DECREMENT || key.Postfix {
 					t.Fatalf("computed prefix-decrement expression = %#v", property.Key)
 				}
 				operand, ok := key.Operand.(*ast.Identifier)
