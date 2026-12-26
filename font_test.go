@@ -11864,7 +11864,7 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		})
 	}
 
-	region := variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}
+	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{region},
