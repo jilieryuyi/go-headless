@@ -9027,3 +9027,31 @@ func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T)
 		t.Fatal("accepted alternate FeatureIndex outside FeatureList")
 	}
 }
+
+
+func TestOpenTypeFeatureVariationsFirstMatchingRecordWins(t *testing.T) {
+	data := make([]byte, 64)
+	const offset = 4
+	binary.BigEndian.PutUint16(data[offset:], 1)
+	binary.BigEndian.PutUint32(data[offset+4:], 2)
+	// Both records are unconditional. The first substitution must win.
+	binary.BigEndian.PutUint32(data[offset+8+4:], 24)
+	binary.BigEndian.PutUint32(data[offset+16+4:], 42)
+	for i, lookupIndex := range []uint16{2, 3} {
+		substitution := offset + 24 + i*18
+		binary.BigEndian.PutUint16(data[substitution:], 1)
+		binary.BigEndian.PutUint16(data[substitution+4:], 1)
+		binary.BigEndian.PutUint16(data[substitution+6:], 0)
+		binary.BigEndian.PutUint32(data[substitution+8:], 12)
+		feature := substitution + 12
+		binary.BigEndian.PutUint16(data[feature+2:], 1)
+		binary.BigEndian.PutUint16(data[feature+4:], lookupIndex)
+	}
+	selected, err := selectOpenTypeFeatureVariations(data, offset, nil, nil, 1, "GSUB")
+	if err != nil {
+		t.Fatalf("select first matching record: %v", err)
+	}
+	if got := binary.BigEndian.Uint16(selected[0][4:]); got != 2 {
+		t.Fatalf("selected lookup index = %d, want first record's index 2", got)
+	}
+}
