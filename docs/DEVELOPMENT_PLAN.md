@@ -2715,3 +2715,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing the Stage 3755 regression. The redirected passive text-track transport-error credential-redaction coverage is accepted as passing based on that report. CI results are excluded.
+
+
+## Stage 3756 — Redact credentials in redirected passive media transport diagnostics
+
+- [x] Add a local-server regression where a credential-bearing passive media URL redirects before the final connection is terminated.
+- [x] Assert the redirect and final endpoint are each requested once and navigation remains successful.
+- [x] Assert the committed resource error identifies the media resource and redacted original URL without exposing the URL password.
+- [ ] Run the focused redirected media/text-track transport-redaction regressions and adjacent HTTP-status regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — MEDIA TRANSPORT-ERROR SECURITY REGRESSION COMMITTED, VALIDATION PENDING
+
+**Rationale:** Stage 3755 closes the redirected passive text-track transport-error credential-redaction gap. Passive media follows the same fetch batch but has distinct resource-kind and source-element paths, so it receives an explicit matching regression in the existing `page_pipeline_test.go`. This remains opaque resource loading, not media decoding or playback.
+
