@@ -9432,6 +9432,13 @@ func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
 			"maxp": {Offset: maxpOffset, Length: 6},
 		},
 	}
+	featureIndices, err := selectOpenTypePositioningFeatures(gpos, 10, 30)
+	if err != nil {
+		t.Fatalf("select GPOS positioning features: %v", err)
+	}
+	if len(featureIndices) != 1 || featureIndices[0] != 0 {
+		t.Fatalf("selected GPOS feature indices = %v, want [0]", featureIndices)
+	}
 	lookups, err := font.parseSelectedGPOSPairLookups(nil)
 	if err != nil {
 		t.Fatalf("select GPOS pair lookups: %v", err)
