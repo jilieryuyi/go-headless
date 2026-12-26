@@ -13741,6 +13741,54 @@ func (nilSliceResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *R
 	panic("nil slice fetcher must not be invoked")
 }
 
+// valueResourceFetcher deliberately has a value receiver: ResourceFetcher
+// implementations are not required to be pointers.
+type valueResourceFetcher struct {
+	calls *int
+}
+
+func (f valueResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	*f.calls++
+	return &ResourceResponse{
+		Request: request,
+		FinalURL: cloneURL(request.URL),
+		StatusCode: http.StatusOK,
+		Header: make(http.Header),
+		Body: []byte("value-fetcher"),
+	}, nil
+}
+
+func TestFetchResourceBatchAcceptsNonNilValueFetcher(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/one"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/two"}, Kind: ResourceKindImage},
+	}
+	calls := 0
+	results := fetchResourceBatch(context.Background(), valueResourceFetcher{calls: &calls}, requests, 1024, NewResourceBudget(1024))
+	if calls != len(requests) {
+		t.Fatalf("fetch calls = %d, want %d", calls, len(requests))
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if result.err != nil {
+			t.Errorf("result %d error = %v, want nil", i, result.err)
+		}
+		if result.response == nil {
+			t.Errorf("result %d response is nil", i)
+			continue
+		}
+		if !bytes.Equal(result.response.Body, []byte("value-fetcher")) {
+			t.Errorf("result %d body = %q, want %q", i, result.response.Body, "value-fetcher")
+		}
+	}
+}
+
 func TestFetchResourceBatchRejectsNilAbleFetcherImplementations(t *testing.T) {
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/one"}, Kind: ResourceKindImage},
