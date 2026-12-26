@@ -2499,3 +2499,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3744 covers an HTTP response with a failing status; this stage covers a transport failure where no response exists. Keeping the cases separate verifies both branches of the passive-resource fetch result handling.
 
 **Acceptance:** A disconnected passive text track produces one non-fatal text-track transport error, no fabricated response, and no navigation failure.
+
+## Stage 3746 — Keep response observers silent for response-less passive fetch failures
+
+- [x] Extend the passive text-track transport-failure regression with an OnRequest observer.
+- [x] Assert the successful document response is observed exactly once.
+- [x] Assert a text-track fetch that terminates before receiving an HTTP response does not produce an OnRequest response notification.
+- [ ] Run the focused text-track transport regression and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit 0332515e extends TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError in page_test.go. The test now records response-observer notifications, requires the document response notification, and rejects any notification for the disconnected text-track request. This codifies the distinction between request attempts, resource errors, and received HTTP responses without changing production behavior. The user-reported full-suite pass validates Stages 3744 and 3745, but predates this observer assertion. CI results are excluded.
+
+**Rationale:** OnRequest is documented as a response observer. A transport failure with no response belongs in ResourceErrors, not in response-observer notifications; an HTTP 404 remains a real response and is observable.
+
+**Acceptance:** A response-less passive text-track failure creates a resource diagnostic but no OnRequest notification, while the document response remains observable.
