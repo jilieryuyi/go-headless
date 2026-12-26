@@ -4197,3 +4197,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The previous filter path applied MarkAttachmentType and UseMarkFilteringSet cumulatively. The OpenType specification states that a selected MarkFilteringSet supersedes MarkAttachmentType, while IgnoreMarks supersedes both. It also requires the corresponding GDEF class-definition tables whenever the respective flags are used. The parser now preserves table-presence information so an absent ClassDef cannot be mistaken for an all-zero definition. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2.
 
 **Validation boundary:** The user's full-suite pass on 2026-12-27 validates the preceding stages, not these new Stage 3818 changes. This execution environment cannot resolve GitHub for a local checkout, so Stage 3818 still requires a local Go test run. CI remains excluded.
+
+
+## GPOS Stage 3819 — Contextual LookupFlag current-glyph semantics
+
+- [x] Preserve the current glyph as the first glyph of a contextual input sequence even when the parent lookup's IgnoreBaseGlyphs, IgnoreLigatures, or IgnoreMarks flag would filter that glyph when encountered elsewhere in the sequence.
+- [x] Continue applying the parent contextual lookup's flags to subsequent input glyphs and to chained backtrack/lookahead matching.
+- [x] Keep original shaped-cluster indices for PosLookupRecord dispatch after ignored glyphs are skipped.
+- [x] Add focused regressions for a current mark under IgnoreMarks and a current base under IgnoreBaseGlyphs in the existing `font_test.go`.
+- [ ] Add/verify nested-lookup tests proving the nested lookup's own LookupFlag is applied independently of the parent contextual lookup's flags.
+- [ ] Run focused contextual LookupFlag tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+
+**Status:** IN_PROGRESS — current-glyph matching fix and focused regressions committed; local validation pending.
+
+**Rationale:** OpenType Layout common-table rules state that a lookup's LookupFlag filters glyphs around the current glyph, but does not filter the current glyph itself. For chained contextual lookups the flags also apply to backtrack and lookahead sequences. Nested lookups apply their own flags after the parent context has matched; the parent flags do not carry into nested lookup execution. The previous implementation built one filtered stream and accidentally removed the current glyph whenever its class matched an Ignore flag, preventing valid contextual matches. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2.
+
+**Validation boundary:** The user-reported full-suite pass on 2026-12-27 predates Stages 3818 and 3819. Neither stage has been run locally in this execution environment. CI remains excluded.
