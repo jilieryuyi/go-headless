@@ -2023,6 +2023,66 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted composite chain exceeding recursion depth 32")
  }
 
+ // Each composite below stays well under the per-record component limit,
+ // but expanding the outer glyph repeats the inner component list enough
+ // times to exceed the shared 4,096-component budget.
+ makeNestedComponentBudgetFont := func(componentsPerGlyph int) *FontContainer {
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 3)
+
+  empty := make([]byte, 10) // glyph 0: empty simple glyph
+  makeComposite := func(componentCount int, childGlyph uint16) []byte {
+   record := make([]byte, 10+componentCount*6)
+   binary.BigEndian.PutUint16(record, 0xffff)
+   pos := 10
+   for i := 0; i < componentCount; i++ {
+    flags := uint16(0x22) // MORE_COMPONENTS and XY byte arguments
+    if i == componentCount-1 {
+     flags = 0x02 // final component
+    }
+    binary.BigEndian.PutUint16(record[pos:], flags)
+    binary.BigEndian.PutUint16(record[pos+2:], childGlyph)
+    pos += 6 // two zero-valued byte arguments
+   }
+   return record
+  }
+  inner := makeComposite(componentsPerGlyph, 0)
+  outer := makeComposite(componentsPerGlyph, 1)
+  glyf := append(append(append([]byte(nil), empty...), inner...), outer...)
+  loca := make([]byte, 16)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(empty)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(empty)+len(inner)))
+  binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+  tables := []struct { tag string; data []byte }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, parseErr := ParseFontContainer(data)
+  if parseErr != nil {
+   t.Fatalf("parse nested component-budget fixture: %v", parseErr)
+  }
+  return font
+ }
+ // 64 outer components plus 64 expansions of a 64-component child
+ // require 4,160 component visits, while each record contains only 64.
+ if _, err := makeNestedComponentBudgetFont(64).GlyphOutline(2); err == nil {
+  t.Fatal("accepted nested composite expansion beyond the shared component budget")
+ }
+
 }
 
 func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
