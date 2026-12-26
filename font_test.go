@@ -7275,3 +7275,79 @@ func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
 		}
 	})
 }
+
+
+func TestFontGlyphVerticalOriginY(t *testing.T) {
+	makeFont := func(vorg []byte) *FontContainer {
+		head := make([]byte, 20)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		vhea := make([]byte, 36)
+		binary.BigEndian.PutUint16(vhea[34:], 1)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 4)
+		tables := []struct{ tag string; data []byte }{
+			{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"VORG", vorg},
+		}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil { t.Fatalf("parse VORG fixture: %v", err) }
+		return font
+	}
+	vorg := make([]byte, 16)
+	binary.BigEndian.PutUint16(vorg[0:], 1)
+	binary.BigEndian.PutUint16(vorg[2:], 0)
+	binary.BigEndian.PutUint16(vorg[4:], 880)
+	binary.BigEndian.PutUint16(vorg[6:], 2)
+	binary.BigEndian.PutUint16(vorg[8:], 1)
+	binary.BigEndian.PutUint16(vorg[10:], 900)
+	binary.BigEndian.PutUint16(vorg[12:], 3)
+	binary.BigEndian.PutUint16(vorg[14:], 840)
+	font := makeFont(vorg)
+	for _, tc := range []struct{ glyph uint16; want int16 }{{0, 880}, {1, 900}, {2, 880}, {3, 840}} {
+		got, err := font.GlyphVerticalOriginY(tc.glyph)
+		if err != nil || got != tc.want {
+			t.Errorf("glyph %d vertical origin = %d, err=%v; want %d", tc.glyph, got, err, tc.want)
+		}
+	}
+	if _, err := font.GlyphVerticalOriginY(4); err == nil {
+		t.Fatal("accepted out-of-range glyph")
+	}
+}
+
+func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
+	base := make([]byte, 12)
+	binary.BigEndian.PutUint16(base[0:], 1)
+	binary.BigEndian.PutUint16(base[4:], 880)
+	cases := []struct{ name string; data []byte }{
+		{"short header", base[:7]},
+		{"unsupported major version", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b,2); return b }()},
+		{"unsupported minor version", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b[2:],1); return b }()},
+		{"truncated records", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b[6:],1); return b }()},
+		{"trailing bytes", func() []byte { b:=append([]byte(nil),base...); return append(b,0) }()},
+		{"duplicate glyph index", func() []byte { b:=make([]byte,16); binary.BigEndian.PutUint16(b,1); binary.BigEndian.PutUint16(b[6:],2); binary.BigEndian.PutUint16(b[8:],1); binary.BigEndian.PutUint16(b[12:],1); return b }()},
+		{"unsorted glyph indices", func() []byte { b:=make([]byte,16); binary.BigEndian.PutUint16(b,1); binary.BigEndian.PutUint16(b[6:],2); binary.BigEndian.PutUint16(b[8:],2); binary.BigEndian.PutUint16(b[12:],1); return b }()},
+		{"glyph index out of range", func() []byte { b:=make([]byte,12); binary.BigEndian.PutUint16(b,1); binary.BigEndian.PutUint16(b[6:],1); binary.BigEndian.PutUint16(b[8:],4); return b }()},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			head:=make([]byte,20); binary.BigEndian.PutUint16(head[18:],1000)
+			vhea:=make([]byte,36); binary.BigEndian.PutUint16(vhea[34:],1)
+			maxp:=make([]byte,6); binary.BigEndian.PutUint16(maxp[4:],4)
+			tables:=[]struct{tag string; data []byte}{{"head",head},{"vhea",vhea},{"maxp",maxp},{"VORG",tc.data}}
+			data:=make([]byte,12+16*len(tables)); copy(data,"OTTO"); binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+			for i,table:=range tables { offset:=len(data); data=append(data,table.data...); entry:=data[12+16*i:12+16*(i+1)]; copy(entry,table.tag); binary.BigEndian.PutUint32(entry[8:],uint32(offset)); binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
+			font,err:=ParseFontContainer(data); if err!=nil {t.Fatalf("parse malformed VORG fixture: %v",err)}
+			if _,err:=font.GlyphVerticalOriginY(0); err==nil {t.Fatal("accepted malformed VORG")}
+		})
+	}
+}
