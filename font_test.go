@@ -719,7 +719,7 @@ func TestFontLegacyKerningMultipleSubtables(t *testing.T) {
 }
 
 func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
- makeFont := func(firstLeft, firstRight, secondLeft, secondRight, subtableLength uint16, tableTrailingBytes int) *FontContainer {
+ makeFont := func(firstLeft, firstRight, secondLeft, secondRight, subtableLength, searchRange, entrySelector, rangeShift uint16, tableTrailingBytes int) *FontContainer {
   head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
   hhea:=make([]byte,10)
   maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
@@ -728,8 +728,9 @@ func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
   binary.BigEndian.PutUint16(kern[6:],subtableLength)
   binary.BigEndian.PutUint16(kern[8:],1)
   binary.BigEndian.PutUint16(kern[10:],2)
-  binary.BigEndian.PutUint16(kern[12:],12)
-  binary.BigEndian.PutUint16(kern[14:],1)
+  binary.BigEndian.PutUint16(kern[12:],searchRange)
+  binary.BigEndian.PutUint16(kern[14:],entrySelector)
+  binary.BigEndian.PutUint16(kern[16:],rangeShift)
   binary.BigEndian.PutUint16(kern[18:],firstLeft);binary.BigEndian.PutUint16(kern[20:],firstRight)
   binary.BigEndian.PutUint16(kern[24:],secondLeft);binary.BigEndian.PutUint16(kern[26:],secondRight)
   tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
@@ -737,14 +738,17 @@ func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
   for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
   f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("build font: %v",err)};return f
  }
- for _,tc:=range []struct{name string;left1,right1,left2,right2,subtableLength uint16;tableTrailingBytes int}{
-  {"unsorted pair keys",2,1,1,2,26,0},
-  {"duplicate pair keys",1,2,1,2,26,0},
-  {"out-of-range glyph",1,2,4,0,26,0},
-  {"trailing subtable byte",1,2,3,0,27,0},
-  {"trailing kern table byte",1,2,3,0,26,1},
+ for _,tc:=range []struct{name string;left1,right1,left2,right2,subtableLength,searchRange,entrySelector,rangeShift uint16;tableTrailingBytes int}{
+  {"unsorted pair keys",2,1,1,2,26,12,1,0,0},
+  {"duplicate pair keys",1,2,1,2,26,12,1,0,0},
+  {"out-of-range glyph",1,2,4,0,26,12,1,0,0},
+  {"trailing subtable byte",1,2,3,0,27,12,1,0,0},
+  {"trailing kern table byte",1,2,3,0,26,12,1,0,1},
+  {"invalid searchRange",1,2,3,0,26,6,1,0,0},
+  {"invalid entrySelector",1,2,3,0,26,12,0,0,0},
+  {"invalid rangeShift",1,2,3,0,26,12,1,6,0},
  } {
-  f:=makeFont(tc.left1,tc.right1,tc.left2,tc.right2,tc.subtableLength,tc.tableTrailingBytes)
+  f:=makeFont(tc.left1,tc.right1,tc.left2,tc.right2,tc.subtableLength,tc.searchRange,tc.entrySelector,tc.rangeShift,tc.tableTrailingBytes)
   if _,err:=f.Kerning(1,2);err==nil{t.Errorf("%s: accepted malformed kerning pairs",tc.name)}
  }
 }

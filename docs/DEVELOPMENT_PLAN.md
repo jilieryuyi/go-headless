@@ -6135,10 +6135,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Derive the expected searchRange, entrySelector, and rangeShift from nPairs.
 - [x] Reject format 0 subtables whose declared search parameters do not match the pair-array layout.
 - [x] Update valid single- and multi-subtable fixtures to carry canonical search parameters.
-- [ ] Add focused regressions for independently malformed searchRange, entrySelector, and rangeShift fields.
+- [x] Add focused regressions for independently malformed searchRange, entrySelector, and rangeShift fields.
 - [ ] Run focused kerning tests and the full local Go suite.
 
-**Status:** IN PROGRESS — FORMAT 0 SEARCH-PARAMETER VALIDATION IMPLEMENTED; MALFORMED-FIELD REGRESSIONS AND LOCAL TEST VALIDATION PENDING.
+**Status:** IN PROGRESS — FORMAT 0 SEARCH-PARAMETER VALIDATION IMPLEMENTED; MALFORMED-FIELD REGRESSIONS ADDED; LOCAL TEST VALIDATION PENDING.
 
 **Rationale:** Legacy kern format 0 stores binary-search metadata alongside nPairs. The lookup implementation performs its own binary search, but silently accepting inconsistent metadata admits malformed subtables and diverges from the format's structural contract.
 
