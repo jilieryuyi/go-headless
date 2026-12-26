@@ -40,6 +40,10 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 	if depth > 32 || active[glyph] {
 		return 0, errors.New("goheadless: invalid composite metrics: recursion depth or cycle")
 	}
+	glyphCount, err := f.fontGlyphCount()
+	if err != nil {
+		return 0, err
+	}
 	data, err := f.glyphData(glyph)
 	if err != nil { return 0, err }
 	if len(data) == 0 { return glyph, nil }
@@ -57,7 +61,7 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		flags := binary.BigEndian.Uint16(data[pos:])
 		child := binary.BigEndian.Uint16(data[pos+2:])
 		pos += 4
-		if child >= m.GlyphCount {
+		if child >= glyphCount {
 			return 0, errors.New("goheadless: invalid composite metrics: component glyph index out of range")
 		}
 		if flags & ^uint16(0x1fef) != 0 { return 0, errors.New("goheadless: invalid composite metrics: reserved component flags") }
