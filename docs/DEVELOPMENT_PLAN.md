@@ -7678,11 +7678,27 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify subsequent code points advance linearly to glyph IDs one and two.
 - [x] Verify the scalar immediately after the group falls back to glyph zero.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Run `go test ./... -run '^TestFontCmap12PreservesExplicitGlyphZero$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+- [x] The user reports that the explicit glyph-zero regression is included in the passing full-suite run.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN PROGRESS — FORMAT-12 EXPLICIT GLYPH-ZERO REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Format 12 stores a starting glyph ID for each sequential character group. The new fixture pins the valid case where that starting ID is zero: the first character maps to the missing glyph, while following characters still advance to nonzero glyph IDs. This distinguishes an explicit glyph-zero mapping from an absent character mapping without changing parser behavior. Test commit: `bc0bf3c0`. CI is excluded.
+**Progress:** Format 12 stores a starting glyph ID for each sequential character group. The new fixture pins the valid case where that starting ID is zero: the first character maps to the missing glyph, while following characters still advance to nonzero glyph IDs. This distinguishes an explicit glyph-zero mapping from an absent character mapping without changing parser behavior. Test commit: `bc0bf3c0`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. CI is excluded.
 
 **Acceptance:** Format-12 groups preserve a starting glyph ID of zero, apply linear glyph progression correctly, and retain glyph-zero fallback outside the group.
+
+
+## Stage 4072 — Prefer cmap format 12 when both Unicode formats are present
+
+- [x] Build a cmap directory containing both a Unicode BMP format-4 subtable and a full-repertoire format-12 subtable.
+- [x] Give the same scalar different glyph mappings in each subtable so the selected format is observable.
+- [x] Verify format 12 wins over format 4 for the same supported Unicode scalar.
+- [x] Keep the regression in the existing `font_test.go` cmap test section.
+- [ ] Run `go test ./... -run '^TestFontCmapPrefersFormat12OverFormat4$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+
+**Status:** IN PROGRESS — FORMAT-12 SELECTION-PRIORITY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** When a cmap directory offers both format 4 and format 12, the implementation ranks format 12 higher because it supports the full Unicode repertoire. The new fixture deliberately maps the same BMP scalar to different glyph IDs in each subtable, making accidental selection of format 4 detectable. This pins selection behavior without changing parser code. Test commit: `1100c22b`. CI is excluded.
+
+**Acceptance:** A valid format-12 Unicode subtable is selected ahead of a valid format-4 subtable when both are present, and lookup uses the format-12 glyph mapping.
