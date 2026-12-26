@@ -6459,10 +6459,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify the explicit UNSCALED_COMPONENT_OFFSET flag preserves the original XY offset.
 - [x] Verify SCALED_COMPONENT_OFFSET applies the component's transform to the XY offset.
 - [x] Assert resulting outline coordinates for a half-scale component.
-- [ ] Run focused composite glyph tests and the full local Go suite.
+- [x] Run focused composite glyph tests and the full local Go suite; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Composite glyph transforms and XY placement are separate concerns. The parser implements both scaled and unscaled offset flags; regression coverage ensures the offset is transformed only under the scaled flag and that explicit unscaled behavior matches the default.
 
 **Acceptance:** With a half-scale component and offset (10,5), default/explicit-unscaled placement remains (10,5), while scaled placement rounds the transformed offset to (5,3). CI results are excluded.
+
+
+## Stage 3995 — Cover composite anisotropic and two-by-two transforms
+
+- [x] Add an independent X/Y scale component fixture and assert both transformed points.
+- [x] Add a full 2×2 component matrix fixture including a cross-axis term.
+- [x] Keep both cases in the existing composite glyph test module.
+- [ ] Run focused composite glyph tests and the full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** Existing coverage exercises uniform scaling and offset scaling, but independent-axis and cross-axis matrix paths have distinct serialized layouts and coordinate calculations. These cases pin both decoding order and transformed coordinates.
+
+**Acceptance:** The independent scale maps the two source points to (15,10) and (20,10); the 2×2 matrix maps them to (16,10) and (21,10). CI results are excluded.
