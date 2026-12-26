@@ -3199,12 +3199,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the narrow branch reaches its own ceiling while the wide branch can consume the remaining root capacity.
 - [x] Assert leaf and intermediate usage agree exactly for both branches and root usage equals the sum.
 - [x] Assert local and aggregate over-limit follow-up reservations are rejected without changing accounting.
-- [ ] Run the focused sibling-local-exhaustion regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `aa729230` adds `TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity` to `page_pipeline_test.go`. Forty attempts contend in a narrow 10-byte branch while 120 attempts contend in a 90-byte branch under a 100-byte shared root. The test asserts that local rejection in the narrow branch does not consume parent capacity needed by its sibling.
 
 **Implementation review:** `Reserve` validates a node's local ceiling before recursing to the parent, so locally rejected reservations should not consume shared ancestor capacity. The regression exercises that guarantee concurrently. No production change is justified absent a failing test.
 
 **Acceptance criteria:** A sibling's local limit must not reserve or leak unused capacity from shared ancestors; sibling branches collectively remain bounded by the root, with exact accounting at every level. Keep coverage in `page_pipeline_test.go`.
+
+
+**Validation note:** The user reports the full local suite passed after commit `434764f6`, which includes this stage's sibling-local-exhaustion regression. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
+
+
+## Stage 3788 — Share root capacity across paths with different hierarchy depths
+
+- [x] Add direct-root, two-level child, and three-level child reservation paths under one shared root.
+- [x] Contend with 128 concurrent one-byte attempts on each path without assuming which path wins capacity.
+- [x] Assert aggregate accepted reservations equal the root limit and every intermediate counter matches its leaf.
+- [x] Assert root and nested paths reject further reservations after aggregate exhaustion without changing root usage.
+- [ ] Run the focused different-depth regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commits `6f64332d` and `273e2637` add `TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot` to `page_pipeline_test.go`. It runs 128 attempts concurrently on each of three paths: direct root reservations, a leaf with one intermediate parent, and a leaf with two intermediate parents. The test deliberately avoids asserting a scheduler-dependent per-path winner distribution.
+
+**Implementation review:** All paths converge on the same root mutex through upward-only parent reservations. The test checks aggregate capacity and exact accounting at every intermediate node across differing path depths. No production change is justified without a failing regression.
+
+**Acceptance criteria:** Direct and nested callers at different depths must share one root ceiling exactly; successful reservations must be accounted once at each ancestor, and rejected reservations must not mutate accounting. Keep coverage in `page_pipeline_test.go`.
