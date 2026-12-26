@@ -213,17 +213,17 @@ func TestSimpleGlyphOutline(t *testing.T) {
   if _,outlineErr:=badFont.GlyphOutline(0);outlineErr==nil { t.Errorf("GlyphOutline accepted reserved point flag %02x",reserved) }
  }
  // Signed glyph header bounds must not be reversed on either axis.
- var glyfOffset uint32
+ var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++ {
   entry:=data[12+16*i:]
-  if string(entry[:4])=="glyf" { glyfOffset=binary.BigEndian.Uint32(entry[8:]);break }
+  if string(entry[:4])=="glyf" { boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break }
  }
  for _,tc:=range []struct{name string;offset int;value int16}{
   {"xMin greater than xMax",2,10},
   {"yMin greater than yMax",4,10},
  } {
   malformed:=append([]byte(nil),data...)
-  binary.BigEndian.PutUint16(malformed[int(glyfOffset)+tc.offset:],uint16(tc.value))
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+tc.offset:],uint16(tc.value))
   badFont,parseErr:=ParseFontContainer(malformed)
   if parseErr!=nil { t.Fatalf("parse %s fixture: %v",tc.name,parseErr) }
   if _,outlineErr:=badFont.SimpleGlyphOutline(0);outlineErr==nil { t.Errorf("accepted glyph with %s",tc.name) }
@@ -247,14 +247,14 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted cyclic composite")}
  // Reserved component flags are malformed even when all component data is
  // otherwise valid. Reuse the valid font and alter only the component flags.
- var glyfOffset uint32
+ var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
   entry:=data[12+16*i:]
-  if string(entry[:4])=="glyf"{glyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
+  if string(entry[:4])=="glyf"{boundsGlyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
  }
  for _,reserved:=range []uint16{0x0010,0x2000,0x4000,0x8000}{
   malformed:=append([]byte(nil),data...)
-  binary.BigEndian.PutUint16(malformed[int(glyfOffset)+17+10:],0x0002|reserved)
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17+10:],0x0002|reserved)
   badFont,parseErr:=ParseFontContainer(malformed)
   if parseErr!=nil{t.Fatalf("parse reserved-flag fixture %04x: %v",reserved,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted reserved component flag bits %04x",reserved)}
