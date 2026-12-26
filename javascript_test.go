@@ -4933,7 +4933,8 @@ func TestPageRuntimeOwnerWakeCallbackPanicRestoresExecutionState(t *testing.T) {
 	started := make(chan struct{})
 	var panicOnce sync.Once
 	var owner *pageRuntimeOwner
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil, func(*js.Runtime) {
+	var err error
+	owner, err = newPageRuntimeOwnerForGeneration(context.Background(), 1, nil, func(*js.Runtime) {
 		panicOnce.Do(func() {
 			if !owner.executing.Load() {
 				t.Error("wake callback ran without marking the owner as executing")
