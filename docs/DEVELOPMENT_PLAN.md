@@ -4093,10 +4093,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an outer computed property whose value is an object binding pattern with another computed property.
 - [x] Assert both computed keys and their nested object/array binding structure.
 - [x] Assert the innermost array default initializer and rest binding independently.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full Go suite validation on the current main checkout.
 
-**Status:** IN_PROGRESS — NESTED COMPUTED-KEY ARRAY-BINDING REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — NESTED COMPUTED-KEY ARRAY-BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[outer]: {[inner]: [first = fallback, ...remaining]}}) => first;`. It verifies both computed object properties, the nested `ObjectPattern` and `ArrayPattern`, the assignment initializer, and the rest binding.
 
-**Validation boundary:** The user-reported full-suite pass validates Stage 3846 and earlier changes. It predates this newly added Stage 3847 regression. No local Go workspace is available in this editing environment, so no local test result is claimed.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26).
+
+
+## Stage 3848 — Assert sequence-expression keys with nested array defaults and rest
+
+- [x] Add a computed sequence-expression key whose value is a nested array binding pattern.
+- [x] Assert both sequence operands and their order remain intact.
+- [x] Assert the nested array default initializer and rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — COMPUTED SEQUENCE-KEY ARRAY-DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[(primary, secondary)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `SequenceExpression` key, both ordered expressions, nested `ArrayPattern`, assignment initializer, and rest binding.
+
+**Validation boundary:** The user-reported full-suite pass validates Stage 3847 and earlier changes. It predates this newly added Stage 3848 regression. No local Go workspace is available in this editing environment, so no local test result is claimed.
