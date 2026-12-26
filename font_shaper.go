@@ -93,10 +93,18 @@ func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, st
 // applyOpenTypeContextSubstitutionRuleGraph executes contextual actions in
 // encoded order, including recursively referenced ContextSubst lookups.
 // removedPositions are expressed in the cluster-index space at function entry.
-func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (bool, []int, error) {
+func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
 	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
 		return false, nil, nil
 	}
+	// A contextual lookup is one ordered operation: if a nested action fails,
+	// restore every substitution/removal made by this rule before returning.
+	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
+	defer func() {
+		if resultErr != nil {
+			*clusters = originalClusters
+		}
+	}()
 	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
 	sequencePositions := make([]int, len(rule.Input))
 	originPositions := make([]int, len(*clusters))
