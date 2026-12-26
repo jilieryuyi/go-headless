@@ -5588,14 +5588,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3937 — Unify import-binding collision registration
 
-- [ ] Extract a parser helper for checking an imported local identifier against earlier imports and module declarations.
-- [ ] Preserve per-declaration duplicate detection, cross-declaration conflicts, and source-positioned diagnostics.
-- [ ] Keep import parsing behavior and AST construction unchanged.
-- [ ] Add or adjust regression coverage in the existing module import/export test table only if an uncovered edge case is found.
+- [x] Extract `registerModuleImportBinding` to check imported local identifiers against earlier imports and module declarations.
+- [x] Preserve per-declaration duplicate detection, cross-declaration conflicts, and source-positioned diagnostics.
+- [x] Keep import parsing control flow and AST construction unchanged.
+- [x] Review the existing `TestParseModuleDuplicateBindingsAndExports` table; it already covers duplicate local names, default/namespace/named combinations, and conflicts across declarations, so no redundant test was added.
 - [ ] Run focused parser tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
-**Status:** IN_PROGRESS — REVIEW AND REFACTOR PLANNED.
+**Status:** IN_PROGRESS — IMPORT COLLISION HELPER COMMITTED; VALIDATION PENDING.
 
-**Rationale:** Import collision checks currently live in a closure inside `parseImportDeclaration`, while module declarations use a dedicated registration helper. Consolidating the import-side check will make the two directions of module-scope collision detection easier to audit without conflating their separate maps.
+**Rationale:** Import collision checks previously lived in a closure inside `parseImportDeclaration`, while module declarations use a dedicated registration helper. Extracting the import-side check makes both directions of module-scope collision detection easier to audit without conflating their separate maps.
 
 **Acceptance:** Repeated local names within one import declaration and conflicts with prior imports or module declarations produce the same diagnostics at the same identifier positions. AST output remains unchanged. CI is excluded.
