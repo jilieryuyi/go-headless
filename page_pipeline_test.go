@@ -21827,3 +21827,38 @@ func TestNavigateRedactsPasswordFromPassiveMediaResourceError(t *testing.T) {
 		t.Errorf("resource diagnostic leaked URL password: %q", message)
 	}
 }
+
+func TestNavigateRedactsPasswordFromPassiveMediaHTTPStatusError(t *testing.T) {
+	var mediaURL string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="`+mediaURL+`"></video></body></html>`)
+		case "/missing":
+			http.Error(w, "media unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	mediaURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/missing"
+	page := newInitializedPipelineTestPage(t, server.Client(), "passive-media-status-error-redaction-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a passive media HTTP error: %v", err)
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal HTTP status diagnostic", len(resourceErrors))
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("resource diagnostic = %q, want redacted media URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("resource diagnostic leaked URL password: %q", message)
+	}
+	if !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("resource diagnostic = %q, want HTTP 404 context", message)
+	}
+}
