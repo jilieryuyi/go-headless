@@ -25667,14 +25667,17 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 - [x] Validate the complete ConditionFormat 1 record within its sibling boundary.
 - [x] Reject reversed F2DOT14 minimum/maximum ranges.
 - [x] Reject duplicate ConditionTable offsets and bound each condition by its next sibling.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** ConditionSet parsing now gathers and sorts ConditionTable offsets, rejects duplicate targets, and bounds each ConditionFormat 1 table by the next sibling. Unknown formats and reversed signed F2DOT14 ranges are rejected. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid ConditionFormat 1 tables pass; unknown formats, truncated/sibling-crossing tables, duplicate offsets, and reversed ranges fail cleanly; full local Go tests pass.
 
+
+
+The user confirmed `go test ./... -json -timeout=300s` passes after this stage's implementation. CI remains excluded.
 
 ## Stage 3673 — Correct GSUB ligature cmap Format 12 fixture
 
