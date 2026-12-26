@@ -11,6 +11,7 @@ import (
 const maxGlyphOutlineComponents = 4096
 
 func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
+ if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
  return f.glyphOutline(glyph,make(map[uint16]bool),0,&glyphOutlineBudget{})
 }
 
@@ -21,6 +22,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  b,err:=f.glyphData(glyph);if err!=nil{return out,err}
  if len(b)==0{return out,nil}
  if len(b)<10{return out,bad}
+ u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
  contours:=int16(u16(b))
  if contours>=0{return f.simpleGlyphOutline(glyph,budget)}
  if contours!=-1{return out,bad}
