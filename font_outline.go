@@ -106,12 +106,16 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  pts:=make([]GlyphPoint,points)
  for j,flag:=range flags{pts[j].OnCurve=flag&1!=0}
  for axis:=0;axis<2;axis++{
-  coord:=0
+  // Accumulate in int64 so malformed coordinate deltas cannot overflow int
+  // before the outline coordinate bound is checked (including on 32-bit hosts).
+  coord:=int64(0)
   for j,flag:=range flags{
    short,same:=byte(2),byte(16);if axis==1{short,same=4,32}
    delta:=0
    if flag&short!=0{if pos>=len(b){return out,bad};delta=int(b[pos]);pos++;if flag&same==0{delta=-delta}}else if flag&same==0{if pos+2>len(b){return out,bad};delta=int(int16(u16(b[pos:])));pos+=2}
-   coord+=delta;if axis==0{pts[j].X=coord}else{pts[j].Y=coord}
+   coord+=int64(delta)
+   if coord > 1<<30 || coord < -(1<<30) { return GlyphOutline{},bad }
+   if axis==0{pts[j].X=int(coord)}else{pts[j].Y=int(coord)}
   }
  }
  first:=0;for _,last:=range ends{out.Contours=append(out.Contours,pts[first:last+1]);first=last+1}
