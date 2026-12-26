@@ -9432,6 +9432,40 @@ func TestOpenTypeFeatureVariationsRejectsNonFiniteCoordinates(t *testing.T) {
 	}
 }
 
+func TestOpenTypeFeatureVariationsRejectsInvalidUnreferencedCoordinates(t *testing.T) {
+	data := make([]byte, 42)
+	const variationsOffset = 4
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+	conditionSet := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[conditionSet:], 1)
+	binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+	condition := conditionSet + 6
+	binary.BigEndian.PutUint16(data[condition:], 1)
+	binary.BigEndian.PutUint16(data[condition+2:], 0)
+	binary.BigEndian.PutUint16(data[condition+4:], 0xC000)
+	binary.BigEndian.PutUint16(data[condition+6:], 0x4000)
+	axes := []FontVariationAxis{{Tag: "wght"}, {Tag: "wdth"}}
+
+	for _, tc := range []struct {
+		name  string
+		coords map[string]float64
+	}{
+		{name: "unreferenced NaN", coords: map[string]float64{"wght": 0, "wdth": math.NaN()}},
+		{name: "unreferenced infinity", coords: map[string]float64{"wght": 0, "wdth": math.Inf(1)}},
+		{name: "unreferenced below range", coords: map[string]float64{"wght": 0, "wdth": -1.01}},
+		{name: "unreferenced above range", coords: map[string]float64{"wght": 0, "wdth": 1.01}},
+		{name: "unknown axis", coords: map[string]float64{"wght": 0, "opsz": 0}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes, tc.coords, 1, "GPOS"); err == nil {
+				t.Fatalf("accepted invalid normalized-coordinate input: %#v", tc.coords)
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
 	data := make([]byte, 48)
 	const variationsOffset = 4
