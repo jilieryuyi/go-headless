@@ -9348,3 +9348,96 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 		t.Fatal("accepted unsupported extension lookup type")
 	}
 }
+
+
+// TestSelectedGPOSExtensionPairPositioning exercises the complete layout
+// selection path from DFLT/kern through ExtensionPos to a PairPos format 1
+// subtable, using a minimal in-memory font container.
+func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
+	gpos := make([]byte, 88)
+	// GPOS 1.0 header: ScriptList, FeatureList, LookupList.
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[2:], 0)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+
+	// ScriptList: DFLT -> Script -> default LangSys -> feature 0.
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[20:], 0)
+	binary.BigEndian.PutUint16(gpos[22:], 0)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+
+	// FeatureList: kern -> lookup 0.
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "kern")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[38:], 0)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+
+	// LookupList: Extension Positioning lookup with one ExtensionPos.
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 9)
+	binary.BigEndian.PutUint16(gpos[50:], 0)
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	binary.BigEndian.PutUint16(gpos[56:], 1) // ExtensionPos format 1.
+	binary.BigEndian.PutUint16(gpos[58:], 2) // Wrapped PairPos lookup.
+	binary.BigEndian.PutUint32(gpos[60:], 8)
+
+	// PairPos format 1 at byte 64: glyph pair (3,4), XAdvance = -20.
+	binary.BigEndian.PutUint16(gpos[64:], 1)
+	binary.BigEndian.PutUint16(gpos[66:], 18) // Coverage.
+	binary.BigEndian.PutUint16(gpos[68:], 4)  // ValueFormat1: XAdvance.
+	binary.BigEndian.PutUint16(gpos[70:], 0)
+	binary.BigEndian.PutUint16(gpos[72:], 1)
+	binary.BigEndian.PutUint16(gpos[74:], 12) // PairSet.
+	binary.BigEndian.PutUint16(gpos[76:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 4)
+	binary.BigEndian.PutUint16(gpos[80:], 0xffec) // -20.
+	binary.BigEndian.PutUint16(gpos[82:], 1)      // Coverage format 1.
+	binary.BigEndian.PutUint16(gpos[84:], 1)
+	binary.BigEndian.PutUint16(gpos[86:], 3)
+
+	// Minimal metrics tables required by parseSelectedGPOSPairLookups.
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("select GPOS pair lookups: %v", err)
+	}
+	if len(lookups) != 1 {
+		t.Fatalf("selected lookup count = %d, want 1", len(lookups))
+	}
+	adjustment, ok := lookups[0].adjustment(3, 4)
+	if !ok {
+		t.Fatal("selected extension lookup did not expose pair (3,4)")
+	}
+	if adjustment.XAdvance != -20 {
+		t.Fatalf("selected pair XAdvance = %d, want -20", adjustment.XAdvance)
+	}
+	if _, ok := lookups[0].adjustment(3, 5); ok {
+		t.Fatal("selected extension lookup matched an unrelated second glyph")
+	}
+}
