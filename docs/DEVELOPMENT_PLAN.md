@@ -5041,7 +5041,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** The parser registers `default` through both the dedicated default-export path and ordinary export specifiers. These cases ensure both paths share the same exported-name uniqueness rule regardless of declaration order, including a named default-exported function. No production change or additional test file was needed.
 
-**Validation:** The preceding user-reported full-suite pass validates Stage 3902, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
+**Validation:** After this regression commit was pushed, the user reported `go test ./... -json -timeout=300s` passing on the updated `main` checkout (2026-12-26). This is user-reported local validation; no command execution is claimed by the GitHub editing environment. CI is excluded.
 
 
 ## Stage 3904 — Support keyword-named source re-exports
