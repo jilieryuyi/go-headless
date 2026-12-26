@@ -5747,10 +5747,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Identify the undefined high bits in the simple-glyph point flag byte (0x40 and 0x80).
 - [x] Reject either reserved bit before processing repeat counts or coordinate streams.
 - [x] Add grouped regression cases to the existing `font_test.go`, exercising both `SimpleGlyphOutline` and `GlyphOutline`.
-- [ ] Run focused simple-glyph outline tests and `go test ./... -json -timeout=300s` against these changes.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — RESERVED SIMPLE-GLYPH POINT FLAGS REJECTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The simple-glyph decoder previously accepted undefined point-flag bits 6 and 7. Silently accepting reserved bits weakens malformed-font rejection and can cause different implementations to interpret the same glyph inconsistently.
 
-**Acceptance:** Any point flag containing 0x40 or 0x80 is rejected; valid on-curve, short-coordinate, same-coordinate, and repeat semantics remain unchanged. The full local Go suite must pass after this change. The user's full-suite pass reported at the start of this increment predates these modifications and is not counted as post-change validation. CI is excluded.
+**Acceptance:** Any point flag containing 0x40 or 0x80 is rejected; valid on-curve, short-coordinate, same-coordinate, and repeat semantics remain unchanged. The user-reported full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
+
+
+## Stage 3949 — Validate simple-glyph bounding boxes
+
+- [ ] Validate the signed glyf header bounds before decoding simple-glyph contours.
+- [ ] Reject reversed horizontal or vertical bounds.
+- [ ] Add malformed-bounds regression cases to the existing `font_test.go`.
+- [ ] Run focused outline tests and the full local Go suite after changes.
+
+**Status:** TODO.
+
+**Rationale:** A simple glyph's header contains signed minimum and maximum coordinates. Reversed bounds are structurally invalid and should not be accepted as a valid outline.
+
+**Acceptance:** Simple glyphs with xMin greater than xMax or yMin greater than yMax are rejected; valid and empty glyph behavior remains unchanged. CI is excluded.
