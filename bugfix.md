@@ -6487,3 +6487,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `15c6c57907f73f34eb49b7e129831e034d7f38bd`.
 - **Validation:** Not run in this editing session; user-local focused and full-suite validation are required.
 - **Status:** REGRESSION COMMITTED — VALIDATION PENDING.
+
+
+## Bugfix 2162 runtime follow-up — Nested ContextSubst graph was parsed but not executed
+
+- **Symptom:** Nested type-5 lookup rules were present in `NestedContexts`, but the contextual GSUB executor only applied nested SingleSubst and LigatureSubst actions.
+- **Fix:** Added graph-aware contextual rule execution. Nested ContextSubst lookups now recursively evaluate their own rules and records in encoded order, sharing the parsed substitution/ligature/context maps and per-lookup flags.
+- **Safety:** The active LookupList path now guards cycles and the existing maximum-depth limit is enforced at the actual recursive call site. Top-level shaping restores the cluster slice if a nested cycle/depth error occurs, avoiding partial mutation on failure.
+- **Tests:** Added a runtime regression for ContextSubst → ContextSubst → SingleSubst execution and a cyclic ContextSubst graph rejection case in `font_test.go`.
+- **Commits:** `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, `c2abbc3f95536142d10a7e31c86e48fbd25bd062`, `8b71b3689ffd765a3fb1e766aae19d5762711069`, `13630ec3d8957e4e7123998be339f4ec29d937e4`, `e1189d444de93d75fd4ed7c203060850de3dc5c7`.
+- **Validation:** User reported the previous full test suite passed before these changes. No local test execution is available in this editing session; current changes remain pending user-local focused and full-suite validation.
+- **Status:** RUNTIME IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
