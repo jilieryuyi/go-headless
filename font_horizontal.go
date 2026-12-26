@@ -56,6 +56,22 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		return 0, errors.New("goheadless: invalid composite metrics: invalid composite bounding box")
 	}
 
+	// Match GlyphOutline's maxp v1.0 limits so malformed composites cannot
+	// bypass structural validation through the horizontal-metrics path.
+	maxComponentElements, maxComponentDepth := 0, 0
+	hasMaxpCompositeLimits := false
+	if maxp, ok := f.Table("maxp"); ok && len(maxp) >= 4 && binary.BigEndian.Uint32(maxp[:4]) == 0x00010000 {
+		if len(maxp) < 32 {
+			return 0, errors.New("goheadless: invalid maxp table: truncated version 1.0")
+		}
+		maxComponentElements = int(binary.BigEndian.Uint16(maxp[28:]))
+		maxComponentDepth = int(binary.BigEndian.Uint16(maxp[30:]))
+		hasMaxpCompositeLimits = true
+	}
+	if hasMaxpCompositeLimits && depth+1 > maxComponentDepth {
+		return 0, errors.New("goheadless: invalid composite metrics: maxp maxComponentDepth exceeded")
+	}
+
 	active[glyph] = true
 	defer delete(active, glyph)
 	pos, components := 10, 0
@@ -74,6 +90,9 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		}
 		components++
 		if components > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
+		if hasMaxpCompositeLimits && components > maxComponentElements {
+			return 0, errors.New("goheadless: invalid composite metrics: maxp maxComponentElements exceeded")
+		}
 		if flags&0x0400 != 0 && components != 1 {
 			return 0, errors.New("goheadless: invalid composite metrics: OVERLAP_COMPOUND on non-first component")
 		}
