@@ -14316,6 +14316,13 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 		shaped.Clusters[1].Advance != 120 || shaped.Clusters[1].YOffset != 11 {
 		t.Fatalf("shaped clusters = (%+v, %+v); want first advance/x-offset (70, 5), second advance/y-offset (120, 11)", shaped.Clusters[0], shaped.Clusters[1])
 	}
+
+	// Unsupported PairPos formats must fail explicitly instead of silently
+	// dropping the selected lookup and producing incomplete positioning.
+	binary.BigEndian.PutUint16(gpos[72:], 3)
+	if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted unsupported selected PairPos format")
+	}
 }
 
 func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
