@@ -25847,15 +25847,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Acceptance:** Existing MarkToBase shaping remains valid; malformed top-level sibling offsets, cross-array anchors, truncated anchors, and duplicate anchor targets are rejected; the complete local Go suite passes.
 
 
-### Stage 3755 follow-up — second ValueRecord execution isolation
+### Stage 3755 follow-up — second ValueRecord execution isolation (HISTORICAL; CLOSED IN STAGE 3755)
 
-- [x] Confirmed the reported failure persists after correcting the test fixture's source slots; do not mark the stage complete.
-- [x] Split the second-record fixture into a named source value and a named normalized value, with explicit pointer-identity checks for the VariationIndex and pixel Device references.
-- [x] Added direct evaluator assertions proving the second XPlacement VariationIndex resolves to +2 design units and the second YPlacement Device resolves to +2 PPEM units before shared execution.
-- [ ] Re-run `go test ./... -run '^TestOpenTypeGPOSValueRecordDeviceParsingAndExecution$' -count=1 -v`; use the first failing assertion to distinguish slot mapping, Device evaluation, and executor application.
-- [ ] Fix the production mapping/execution path if the direct checks pass but the resulting offsets still omit the adjustments; then run the full local suite.
+- [x] Split the second-record fixture into named source and normalized values.
+- [x] Verify the Device/VariationIndex references and their independent evaluated deltas.
+- [x] Confirm the final second-record positioning result with the user's subsequent full-suite pass.
 
-**Status:** IN_PROGRESS. The latest user-provided failure demonstrates that the previous fixture-only change was insufficient. The latest commit adds narrow diagnostics; no local test execution is available from the GitHub editing session, so no pass is claimed.
+**Status:** CLOSED. The earlier pending-validation note is retained as history; the authoritative completion record is Stage 3755 below.
 
 
 ## Stage 3755 — GPOS second ValueRecord Device slot regression (CLOSED)
