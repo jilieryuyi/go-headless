@@ -3062,12 +3062,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3780 — Verify child-local budget rejection does not consume parent capacity
 
-- [ ] Add a regression beside the existing value-concurrent-fetcher budget tests in `page_pipeline_test.go`: one request exceeds its child-local budget while a sibling request remains admissible under the parent budget.
-- [ ] Assert the rejected child records zero bytes, the admitted child records exactly its response size, and parent usage equals only the admitted response size.
-- [ ] Preserve result-slot ordering and the original `errResourceBudgetExceeded` classification.
+- [x] Add a regression beside the existing value-concurrent-fetcher budget tests in `page_pipeline_test.go`: one request exceeds its child-local budget while a sibling request remains admissible under the parent budget.
+- [x] Assert the rejected child records zero bytes, the admitted child records exactly its response size, and parent usage equals only the admitted response size.
+- [x] Preserve result-slot ordering and the original `errResourceBudgetExceeded` classification.
 - [ ] Run the focused budget regressions and `go test ./... -json -timeout=300s` locally on the exact updated revision.
-- [ ] Inspect the production child-budget reservation path before changing implementation; add production changes only if the regression exposes a real defect.
+- [x] Inspect the production child-budget reservation path before changing implementation; add production changes only if the regression exposes a real defect.
 
-**Status:** TODO — NEXT RESOURCE-BUDGET BOUNDARY REGRESSION
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `62583a4b` adds `TestFetchResourceBatchChildLocalBudgetRejectionDoesNotConsumeParentCapacity` to `page_pipeline_test.go`. The test gives one child a limit smaller than its response and a sibling enough capacity, while the parent can admit only the sibling response. It checks stable result slots, `errors.Is(errResourceBudgetExceeded)`, zero rejected-child usage, exact admitted-child usage, and exact parent usage.
+
+**Implementation review:** `ResourceBudget.Reserve` in `page_pipeline.go` checks the child's own limit before reserving against the parent, and publishes child usage only after the parent reservation succeeds. This ordering already enforces the intended invariant; no production change was justified by the reviewed path.
+
+**Validation note:** The user reports the full suite passed before this regression was added. The exact updated revision has not yet been run locally in this execution environment, so the validation checkbox remains open. CI results are excluded.
 
 **Acceptance criteria:** A child-local rejection must not reserve bytes against the shared parent, while a sibling's valid response remains successful and the aggregate parent accounting remains exact. Keep all coverage in `page_pipeline_test.go`; do not create a new test file.
