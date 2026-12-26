@@ -2762,11 +2762,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3759 — Restrict HTTP resource scheme matching to ASCII case folding
 
-- [ ] Ensure HTTP(S) scheme validation follows the URI scheme's ASCII case-insensitive rules rather than Unicode case folding.
-- [ ] Add a regression proving Unicode case-fold lookalikes are rejected before transport.
-- [ ] Preserve acceptance and normalization of ordinary uppercase ASCII HTTP and HTTPS schemes.
+- [x] Ensure HTTP(S) scheme validation follows the URI scheme's ASCII case-insensitive rules rather than Unicode case folding.
+- [x] Add a regression proving Unicode case-fold lookalikes are rejected before transport.
+- [x] Preserve acceptance and normalization of ordinary uppercase ASCII HTTP and HTTPS schemes.
 - [ ] Run focused scheme-validation regressions and the complete local test suite.
 
-**Status:** IN PROGRESS — INVESTIGATION AND IMPLEMENTATION
+**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `1b0ab533` replaces Unicode-aware scheme matching with a small ASCII-only case-fold comparator. Commit `3fab310c` adds `TestHTTPResourceLoaderRejectsUnicodeCaseFoldLookalikeScheme`, using the Unicode long-s lookalike in a manually constructed URL and asserting rejection occurs before the RoundTripper is called. The existing uppercase HTTP and TLS-backed HTTPS regressions continue to cover valid ASCII case variants.
 
 **Rationale:** `strings.EqualFold` applies Unicode case folding, while URI scheme syntax is ASCII. A manually constructed URL can therefore pass a Unicode-fold comparison even though its scheme is not a valid HTTP or HTTPS scheme. The loader should recognize only ASCII case variants and reject lookalikes consistently at its validation boundary.
