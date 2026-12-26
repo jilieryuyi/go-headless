@@ -4489,3 +4489,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
 
 **Rationale:** Stages 3833 and 3834 covered MarkToBase and MarkToLigature format-2 Coverage paths. This stage completes the same Coverage-format integration matrix for MarkToMark, whose two Coverage tables independently index Mark1Array and Mark2Array. No production code was changed. CI results remain excluded.
+
+
+## Stage 3834 validation confirmation — 2026-12-27
+
+- The user reported `go test ./... -json -timeout=300s` passing after the MarkToLigature Coverage format-2 integration was committed.
+- The selected MarkToLigature test remains in the existing `font_test.go` module test file.
+- Stage 3834 is **COMPLETE — USER-REPORTED FULL-SUITE PASS**.
+- The subsequent MarkToMark test is a separate increment and is not covered by that earlier test run. CI results remain excluded.
+
+
+## Stage 3835 fixture layout note
+
+- Coverage format 2 consists of a format field, range count, and six-byte range records. For a single range its encoded size is ten bytes.
+- MarkToMark's two Coverage tables therefore occupy subtable-relative offsets 12 and 22; Mark1Array and Mark2Array begin at offsets 32 and 44 respectively.
+- The new Stage 3835 fixture follows those boundaries and keeps both Coverage range records separate from their array records.
+- [ ] Run the focused Stage 3835 regression and the full `go test ./... -json -timeout=300s` suite locally.
