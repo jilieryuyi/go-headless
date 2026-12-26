@@ -5119,7 +5119,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Parse ContextSubst format-3 subtables and resolve referenced nested GSUB type-1 lookup subtables.
 - [x] Apply matched input Coverage rules and ordered SubstLookupRecord actions to glyph clusters before GPOS.
 - [x] Reject nonzero lookup flags, non-format-3 contextual subtables, and nested lookup types other than type 1 instead of silently approximating them.
-- [x] Add concentrated parser and ordered-action regressions in `font_test.go`.
+- [x] Add concentrated parser and ordered-action regressions in `font_test.go`, exercising the same rule-application helper used by shaping.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after Stage 3870 changes.
 - [ ] Extend nested lookup support to ligature and contextual lookup types with cycle/depth protection; implement lookup-flag/GDEF filtering and exact GSUB lookup ordering relative to ligatures.
 

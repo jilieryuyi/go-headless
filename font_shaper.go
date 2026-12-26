@@ -83,6 +83,30 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
 }
 
 
+// applyOpenTypeContextSubstitutionRule matches one consecutive glyph sequence
+// and applies its nested SingleSubst lookup records in their encoded order.
+func applyOpenTypeContextSubstitutionRule(clusters []ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup) bool {
+	if rule == nil || len(rule.Input) == 0 || start < 0 || start+len(rule.Input) > len(clusters) { return false }
+	for sequenceIndex, coverage := range rule.Input {
+		cluster := clusters[start+sequenceIndex]
+		if !cluster.HasGlyph { return false }
+		found := false
+		for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
+		if !found { return false }
+	}
+	for _, record := range rule.Records {
+		target := start + int(record.SequenceIndex)
+		if target < start || target >= start+len(rule.Input) { return false }
+		for _, subtable := range substitutions[record.LookupListIndex] {
+			if output, ok := subtable[clusters[target].GlyphID]; ok {
+				clusters[target].GlyphID = output
+				break
+			}
+		}
+	}
+	return true
+}
+
 // applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
 // Nested type-1 lookups are applied in record order. Matching currently uses
 // adjacent glyph clusters; lookup filtering flags and other nested lookup
@@ -94,27 +118,9 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	for _, lookup := range lookups {
 		for start := 0; start < len(shaped.Clusters); start++ {
 			for _, rule := range lookup.Rules {
-				if len(rule.Input) == 0 || start+len(rule.Input) > len(shaped.Clusters) { continue }
-				matches := true
-				for sequenceIndex, coverage := range rule.Input {
-					cluster := shaped.Clusters[start+sequenceIndex]
-					if !cluster.HasGlyph { matches = false; break }
-					found := false
-					for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
-					if !found { matches = false; break }
+				if applyOpenTypeContextSubstitutionRule(shaped.Clusters, start, rule, lookup.Substitutions) {
+					break
 				}
-				if !matches { continue }
-				for _, record := range rule.Records {
-					target := start + int(record.SequenceIndex)
-					if target < start || target >= start+len(rule.Input) { return errors.New("goheadless: GSUB contextual SequenceIndex escaped matched input") }
-					for _, subtable := range lookup.Substitutions[record.LookupListIndex] {
-						if output, ok := subtable[shaped.Clusters[target].GlyphID]; ok {
-							shaped.Clusters[target].GlyphID = output
-							break
-						}
-					}
-				}
-				break // one matching rule per start position for this lookup
 			}
 		}
 	}

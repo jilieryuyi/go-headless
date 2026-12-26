@@ -8822,29 +8822,25 @@ func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
 			{SequenceIndex: 1, LookupListIndex: 3},
 		},
 	}
-	clusters := []ShapedCluster{{GlyphID: 3, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
-	lookup := openTypeContextSubstitutionLookup{
-		Rules: []*openTypeContextSubstitutionRule{rule},
-		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
-			2: {{3: 7}},
-			3: {{5: 8}},
-		},
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		2: {{3: 7}},
+		3: {{5: 8}},
 	}
-	// Exercise the record-ordered lookup action semantics independently of
-	// SFNT metrics and the selected-feature directory.
-	for _, record := range rule.Records {
-		for _, subtable := range lookup.Substitutions[record.LookupListIndex] {
-			if output, ok := subtable[clusters[record.SequenceIndex].GlyphID]; ok {
-				clusters[record.SequenceIndex].GlyphID = output
-				break
-			}
-		}
+	clusters := []ShapedCluster{{GlyphID: 3, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
+	if !applyOpenTypeContextSubstitutionRule(clusters, 0, rule, substitutions) {
+		t.Fatal("expected contextual input sequence to match")
 	}
 	if clusters[0].GlyphID != 7 || clusters[1].GlyphID != 8 {
 		t.Fatalf("context lookup results = [%d %d], want [7 8]", clusters[0].GlyphID, clusters[1].GlyphID)
 	}
+	unmatched := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
+	if applyOpenTypeContextSubstitutionRule(unmatched, 0, rule, substitutions) {
+		t.Fatal("unexpectedly matched a glyph outside the input Coverage")
+	}
+	if unmatched[0].GlyphID != 4 || unmatched[1].GlyphID != 5 {
+		t.Fatalf("unmatched glyph sequence was modified: %#v", unmatched)
+	}
 }
-
 
 func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	makeLayout := func(scriptTag string, required uint16, optional []uint16) []byte {
