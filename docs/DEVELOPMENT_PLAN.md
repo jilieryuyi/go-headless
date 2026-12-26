@@ -2272,7 +2272,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reuse the validated Anchor formats 1–3 parser and validate nested offsets, coverage counts, class indices, and anchor matrix bounds.
 - [x] Attach a following Mark1 glyph to the immediately preceding covered Mark2 glyph using the corresponding Mark2 anchor; inherit parent offsets for stacked mark chains and preserve advances.
 - [x] Integrate lookup type 6 with selected GPOS `mark` feature parsing and ExtensionPos type 9.
-- [ ] Add broader malformed-data boundary cases and a full `ShapeText` stacked-mark integration fixture in the existing `font_test.go`.
+- [x] Add broader malformed-data boundary cases and a full `ShapeText` stacked-mark integration fixture in the existing `font_test.go`, including ExtensionPos wrapping MarkToMark.
 - [ ] Run focused and full-suite validation; record user-reported results.
 
 **Status:** IN PROGRESS — MARKTOMARK FORMAT 1 PARSER, SELECTED `mark` FEATURE DISPATCH, EXTENSION TYPE 6 RESOLUTION, AND INITIAL STACKED-MARK APPLICATION COMMITTED; FOCUSED AND FULL-SUITE VALIDATION PENDING.
@@ -2285,7 +2285,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `font_test.go` MarkToMark parser test with malformed class-count, Coverage/array-count mismatch, anchor-overlap, out-of-range-anchor, and header-overlap cases.
 - [x] Keep all cases in the existing font module test file; do not create a new test file.
 - [ ] Run the focused MarkToMark tests and `go test ./... -json -timeout=300s` against commit `7e013eb684f09d3ae473a23acf50402c2cf35157`.
-- [x] Add a complete `ShapeText` fixture that runs cmap mapping, GSUB ligature substitution, MarkToLigature attachment, and a second MarkToMark lookup attaching the next mark to the positioned parent mark; assert source text, glyph IDs, final offsets, and unchanged advances.
+- [x] Add a complete `ShapeText` fixture that runs cmap mapping, GSUB ligature substitution, MarkToLigature attachment, and a second ExtensionPos-wrapped MarkToMark lookup attaching the next mark to the positioned parent mark; assert source text, glyph IDs, final offsets, and unchanged advances.
 - [ ] Run the focused MarkToMark tests and `go test ./... -json -timeout=300s` after synchronizing the MarkToBase restoration and this integration fixture.
 
 **Status:** IMPLEMENTATION AND INTEGRATION FIXTURE COMMITTED; FOCUSED AND FULL-SUITE USER-RUN VALIDATION PENDING.
