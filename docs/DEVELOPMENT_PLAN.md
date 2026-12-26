@@ -5161,3 +5161,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Existing coverage checks imports that precede function and class declarations. These cases exercise the reverse source order, ensuring module declaration binding registration catches collisions when the declaration has already been parsed before the import. No production change or additional test file was needed.
 
 **Acceptance:** Earlier top-level function and class declarations are both detected as conflicting with later imports using the same local binding. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3911 — Cover var and destructured declarations preceding imports
+
+- [x] Verify an earlier top-level `var` declaration conflicts with a later import binding of the same name.
+- [x] Verify an earlier destructured lexical declaration conflicts with a later import binding of the same name.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `586b2bfbdb15efd9d0f27cdeeaab4ed5e67eb84e`.
+
+**Rationale:** Previous coverage exercised earlier lexical declarations generally and Stage 3910 added earlier function/class declarations. This stage adds earlier `var` and destructured lexical bindings to ensure all common top-level declaration forms are registered before a subsequent import is parsed. No production change or additional test file was needed.
+
+**Acceptance:** Earlier top-level `var` and destructured lexical bindings are both detected as conflicts with later imports using the same local name. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
