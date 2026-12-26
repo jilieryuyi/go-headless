@@ -13987,6 +13987,96 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting(t *testing.T) {
+	const (
+		rootLimit = int64(101)
+		branchLimit = int64(73)
+		workersPerBranch = 256
+	)
+	root := NewResourceBudget(rootLimit)
+	branches := []*ResourceBudget{
+		newChildResourceBudget(branchLimit, root),
+		newChildResourceBudget(branchLimit, root),
+	}
+	leaves := []*ResourceBudget{
+		newChildResourceBudget(branchLimit, branches[0]),
+		newChildResourceBudget(branchLimit, branches[1]),
+	}
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var acceptedBytes [2]atomic.Int64
+	var acceptedRequests [2]atomic.Int64
+	for branch := range leaves {
+		for worker := 0; worker < workersPerBranch; worker++ {
+			size := int64(worker%7 + 1)
+			wg.Add(1)
+			go func(index int, n int64) {
+				defer wg.Done()
+				<-start
+				if leaves[index].Reserve(n) {
+					acceptedBytes[index].Add(n)
+					acceptedRequests[index].Add(1)
+				}
+			}(branch, size)
+		}
+	}
+	close(start)
+	wg.Wait()
+
+	var totalAccepted int64
+	var totalRequests int64
+	for i := range leaves {
+		leafUsage := leaves[i].Used()
+		branchUsage := branches[i].Used()
+		if got := acceptedBytes[i].Load(); leafUsage != got {
+			t.Errorf("branch %d leaf usage = %d, accepted bytes = %d", i, leafUsage, got)
+		}
+		if leafUsage != branchUsage {
+			t.Errorf("branch %d leaf usage = %d, intermediate usage = %d", i, leafUsage, branchUsage)
+		}
+		if leafUsage > branchLimit {
+			t.Errorf("branch %d usage = %d, exceeds local limit %d", i, leafUsage, branchLimit)
+		}
+		if acceptedRequests[i].Load() == 0 {
+			t.Errorf("branch %d accepted no reservations", i)
+		}
+		totalAccepted += leafUsage
+		totalRequests += acceptedRequests[i].Load()
+	}
+	if totalAccepted != root.Used() {
+		t.Errorf("combined branch usage = %d, root usage = %d", totalAccepted, root.Used())
+	}
+	if got := root.Used(); got > rootLimit {
+		t.Errorf("root usage = %d, exceeds limit %d", got, rootLimit)
+	}
+	if totalRequests >= int64(2*workersPerBranch) {
+		t.Errorf("all %d requests were accepted despite aggregate and branch limits", totalRequests)
+	}
+
+	rootBefore := root.Used()
+	branchBefore := [2]int64{branches[0].Used(), branches[1].Used()}
+	leafBefore := [2]int64{leaves[0].Used(), leaves[1].Used()}
+	if root.Reserve(rootLimit) {
+		t.Error("root accepted an oversized reservation after contention")
+	}
+	for i, leaf := range leaves {
+		if leaf.Reserve(branchLimit) {
+			t.Errorf("branch %d accepted an oversized reservation after contention", i)
+		}
+	}
+	if got := root.Used(); got != rootBefore {
+		t.Errorf("root usage changed after rejected reservations: got %d, want %d", got, rootBefore)
+	}
+	for i := range leaves {
+		if got := branches[i].Used(); got != branchBefore[i] {
+			t.Errorf("branch %d intermediate usage changed: got %d, want %d", i, got, branchBefore[i])
+		}
+		if got := leaves[i].Used(); got != leafBefore[i] {
+			t.Errorf("branch %d leaf usage changed: got %d, want %d", i, got, leafBefore[i])
+		}
+	}
+}
+
 func TestResourceBudgetConcurrentDirectAndNestedReservationsShareRootCapacity(t *testing.T) {
 	const (
 		rootLimit = int64(97)
