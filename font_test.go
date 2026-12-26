@@ -13711,14 +13711,14 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 0, Text: "a", HasGlyph: true},
-		{GlyphID: 2, Text: "\\u0301", HasGlyph: true}, // Ignored mark must remain in output.
+		{GlyphID: 2, Text: "mark", HasGlyph: true}, // Ignored mark must remain in output.
 		{GlyphID: 1, Text: "b", HasGlyph: true},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGSUBContextSubstitutions(&shaped, 1); err != nil {
 		t.Fatalf("apply GSUB contextual lookup with font GDEF: %v", err)
 	}
 	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 0 ||
-		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "\\u0301" ||
+		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark" ||
 		shaped.Clusters[2].GlyphID != 4 {
 		t.Fatalf("GDEF-filtered GSUB result = %#v, want glyphs [0 2 4] with mark preserved", shaped.Clusters)
 	}
