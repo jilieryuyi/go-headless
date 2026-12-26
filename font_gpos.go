@@ -838,6 +838,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
+			if lookup.lookupFlag != 0 {
+				return fmt.Errorf("goheadless: contextual GPOS lookup %d still requires LookupFlag-aware rule matching (0x%04x)", lookup.lookupListIndex, lookup.lookupFlag)
+			}
 			matched, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth)
 			if err != nil {
 				return err
@@ -913,6 +916,9 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
+		}
+		if parent.lookupFlag != 0 {
+			return false, fmt.Errorf("goheadless: contextual GPOS parent lookup %d still requires LookupFlag-aware rule matching (0x%04x)", parent.lookupListIndex, parent.lookupFlag)
 		}
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {

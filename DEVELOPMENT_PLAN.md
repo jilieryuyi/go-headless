@@ -4,7 +4,7 @@
 - [x] Apply LookupFlag filtering to ordinary SinglePos targets and PairPos input matching, including skipping ignored glyphs between pair participants.
 - [x] Remove the previous blanket rejection of nonzero LookupFlags from referenced single/pair positioning lookups.
 - [x] Add focused helper and pair-skip tests in the existing `font_test.go`; no new test file.
-- [ ] Extend LookupFlag-aware filtering to contextual/chained-context rule matching and mark/cursive attachment positioning.
+- [ ] Extend LookupFlag-aware filtering to contextual/chained-context rule matching and mark/cursive attachment positioning; those paths continue to reject nonzero flags rather than silently applying incorrect matching.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual parent matching and attachment lookup traversal remain explicitly scoped follow-ups; this increment covers ordinary SinglePos/PairPos execution.
