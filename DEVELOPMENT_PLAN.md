@@ -25338,7 +25338,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The reported failures show expected second-point coordinates using a 20-unit delta, but the simple-glyph fixture encodes a 10-unit delta. Commit `76658b78` already corrects the three expected coordinates to -118, 137, and -118 respectively and corrects the fixture comment to 10 units. The current `main` version of `font_test.go` contains those corrected values; the reported output corresponds to the earlier expectations (-108, 147, -108). No production change is needed. Please synchronize the local checkout with current `main` before rerunning. The earlier full-suite pass does not validate the corrected state. CI is excluded.
+**Progress:** The reported failures show expected second-point coordinates using a 20-unit delta, but the simple-glyph fixture encodes a 10-unit delta. Commit `76658b78` already corrects the three expected coordinates to -118, 137, and -118 respectively and corrects the fixture comment to 10 units. The current `main` version of `font_test.go` contains those corrected values; the reported output corresponded to earlier expectations (-108, 147, -108). The latest full-suite pass validates the corrected state. No production change is needed. Please synchronize the local checkout with current `main` before rerunning. The user now reports that the full local test suite passes on the current `main` checkout, validating the corrected expectations. CI is excluded. CI is excluded.
 
 **Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
 
@@ -25354,7 +25354,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `76658b78` and `58e8eb99` correct the byte fixture's expected segment delta and add word-sized XY argument cases at -32768, 32767, and mixed signs. The tests assert the translated contour coordinates, checking signed decoding independently on both axes. Test-only; runtime behavior is unchanged. The user's latest full-suite pass predates these follow-up test edits and is not claimed as validation of this stage. CI is excluded.
+**Progress:** Commits `76658b78` and `58e8eb99` correct the byte fixture's expected segment delta and add word-sized XY argument cases at -32768, 32767, and mixed signs. The tests assert the translated contour coordinates, checking signed decoding independently on both axes. Test-only; runtime behavior is unchanged. The user reports that the full local test suite passes on the current `main` checkout, validating these byte- and word-sized offset regressions. CI is excluded. CI is excluded.
 
 **Acceptance:** Both byte-sized and word-sized composite XY arguments preserve their signed ranges at both boundaries and with mixed signs.
 
@@ -25369,7 +25369,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The added case encodes negative F2Dot14 values for the matrix coefficients (a, c, and b), while retaining a positive d coefficient. Its source point (20,20) makes the negative diagonal and cross-axis contributions visible in the resulting X and Y coordinates. This locks down signed 16-bit coefficient decoding; production code is unchanged. Stages 3633–3634 remain pending local validation after synchronizing to current `main`. CI is excluded.
+**Progress:** The added case encodes negative F2Dot14 values for the matrix coefficients (a, c, and b), while retaining a positive d coefficient. Its source point (20,20) makes the negative diagonal and cross-axis contributions visible in the resulting X and Y coordinates. This locks down signed 16-bit coefficient decoding; production code is unchanged. The user reports that the full local test suite passes on the current `main` checkout, validating Stages 3633–3635. CI is excluded. CI is excluded.
 
 **Acceptance:** All four 2×2 matrix coefficients are interpreted as signed F2Dot14 values, including negative diagonal and off-diagonal terms.
 
