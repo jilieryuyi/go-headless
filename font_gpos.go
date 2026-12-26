@@ -1323,49 +1323,100 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 	if coverageOffset < 6 || coverageOffset > len(data)-4 || count > (len(data)-6)/4 {
 		return nil, errors.New("goheadless: invalid GPOS CursivePos coverage or record array")
 	}
-	coverage, err := parseOpenTypeCursiveCoverage(data[coverageOffset:], glyphCount)
-	if err != nil { return nil, err }
+	recordsEnd := 6 + count*4
+	if coverageOffset < recordsEnd {
+		return nil, errors.New("goheadless: GPOS CursivePos Coverage overlaps EntryExitRecords")
+	}
+
+	anchorOffsets := make([]int, 0, count*2)
+	for i := 0; i < count; i++ {
+		base := 6 + i*4
+		for _, offset := range []int{
+			int(binary.BigEndian.Uint16(data[base:])),
+			int(binary.BigEndian.Uint16(data[base+2:])),
+		} {
+			if offset == 0 {
+				continue
+			}
+			if offset < recordsEnd || offset > len(data)-6 {
+				return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds")
+			}
+			anchorOffsets = append(anchorOffsets, offset)
+		}
+	}
+	sort.Ints(anchorOffsets)
+	for i := 1; i < len(anchorOffsets); i++ {
+		if anchorOffsets[i] == anchorOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS CursivePos Anchor offset")
+		}
+	}
+
+	coverageEnd := len(data)
+	for _, offset := range anchorOffsets {
+		if offset > coverageOffset {
+			coverageEnd = offset
+			break
+		}
+	}
+	coverageData := data[coverageOffset:coverageEnd]
+	if len(coverageData) < 4 {
+		return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage")
+	}
+	coverageCount := int(binary.BigEndian.Uint16(coverageData[2:4]))
+	coverageSize := 4
+	switch binary.BigEndian.Uint16(coverageData[:2]) {
+	case 1:
+		coverageSize += coverageCount * 2
+	case 2:
+		coverageSize += coverageCount * 6
+	default:
+		return nil, errors.New("goheadless: unsupported GPOS CursivePos Coverage format")
+	}
+	if coverageSize > len(coverageData) {
+		return nil, errors.New("goheadless: GPOS CursivePos Coverage crosses its next sibling")
+	}
+	coverage, err := parseOpenTypeCursiveCoverage(coverageData[:coverageSize], glyphCount)
+	if err != nil {
+		return nil, err
+	}
 	if len(coverage) != count {
 		return nil, errors.New("goheadless: GPOS CursivePos record count differs from Coverage")
 	}
-	recordsEnd := 6 + count*4
-	if coverageOffset < recordsEnd { return nil, errors.New("goheadless: GPOS CursivePos Coverage overlaps EntryExitRecords") }
-	coverageSize := 4
-	coverageFormat := binary.BigEndian.Uint16(data[coverageOffset:])
-	coverageCount := int(binary.BigEndian.Uint16(data[coverageOffset+2:]))
-	if coverageFormat == 1 { coverageSize += coverageCount*2 } else if coverageFormat == 2 { coverageSize += coverageCount*6 } else { return nil, errors.New("goheadless: unsupported GPOS CursivePos Coverage format") }
-	if coverageSize > len(data)-coverageOffset { return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage table") }
-	coverageEnd := coverageOffset+coverageSize
-	var offsets []int
-	for i:=0;i<count;i++ {
-		base:=6+i*4
-		for _, off:=range []int{int(binary.BigEndian.Uint16(data[base:])),int(binary.BigEndian.Uint16(data[base+2:]))} {
-			if off!=0 {
-				if off<recordsEnd || off>len(data)-6 || off>=coverageOffset && off<coverageEnd { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records/Coverage") }
-				offsets=append(offsets,off)
+
+	result := &gposCursiveLookup{records: make(map[uint16]gposCursiveRecord, count)}
+	for i, glyph := range coverage {
+		base := 6 + i*4
+		entryOffset := int(binary.BigEndian.Uint16(data[base:]))
+		exitOffset := int(binary.BigEndian.Uint16(data[base+2:]))
+		record := gposCursiveRecord{}
+		for _, item := range []struct {
+			offset int
+			target **gposMarkBaseAnchor
+		}{{entryOffset, &record.Entry}, {exitOffset, &record.Exit}} {
+			if item.offset == 0 {
+				continue
 			}
+			end := len(data)
+			for _, next := range anchorOffsets {
+				if next > item.offset && next < end {
+					end = next
+				}
+			}
+			if coverageOffset > item.offset && coverageOffset < end {
+				end = coverageOffset
+			}
+			if item.offset < coverageOffset+coverageSize && item.offset >= coverageOffset {
+				return nil, errors.New("goheadless: GPOS CursivePos Anchor overlaps Coverage")
+			}
+			anchor, anchorErr := parseOpenTypeAnchorData(data[item.offset:end])
+			if anchorErr != nil {
+				return nil, anchorErr
+			}
+			*item.target = anchor
 		}
+		result.records[glyph] = record
 	}
-	sort.Ints(offsets)
-	for i:=1;i<len(offsets);i++ { if offsets[i]==offsets[i-1] { return nil, errors.New("goheadless: duplicate GPOS CursivePos Anchor offset") } }
-	result:=&gposCursiveLookup{records:make(map[uint16]gposCursiveRecord,count)}
-	for i,glyph:=range coverage {
-		base:=6+i*4
-		entryOffset:=int(binary.BigEndian.Uint16(data[base:]))
-		exitOffset:=int(binary.BigEndian.Uint16(data[base+2:]))
-		record:=gposCursiveRecord{}
-		for _, item:=range []struct{offset int; target **gposMarkBaseAnchor}{{entryOffset,&record.Entry},{exitOffset,&record.Exit}} {
-			if item.offset==0 { continue }
-			end:=len(data)
-			for _, next:=range offsets { if next>item.offset && next<end { end=next } }
-			if coverageOffset>item.offset && coverageOffset<end { end=coverageOffset }
-			anchor,anchorErr:=parseOpenTypeAnchorData(data[item.offset:end])
-			if anchorErr!=nil { return nil, anchorErr }
-			*item.target=anchor
-		}
-		result.records[glyph]=record
-	}
-	return result,nil
+	return result, nil
 }
 
 // parseOpenTypeCursiveCoverage expands Coverage formats 1 and 2 and verifies
