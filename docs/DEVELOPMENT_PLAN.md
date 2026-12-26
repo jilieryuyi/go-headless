@@ -1757,6 +1757,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally before accepting the stage.
 
+- [x] Add a regression to the existing `page_test.go` module test file for a child-frame parser-blocking classic script URL containing HTTP userinfo whose server connection terminates before an HTTP response.
+- [x] Assert the child-frame navigation fails as required for a parser-blocking transport failure.
+- [x] Assert the returned navigation error preserves the sanitized username and parser-blocking script context without exposing the URL password.
+- [x] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** The parser-blocking fetch error now formats the parsed URL through `url.URL.Redacted()`, while preserving the existing failure/rollback semantics. `TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword` exercises a real child-frame navigation whose script endpoint resets its connection, and checks the error context, masked userinfo, and absence of the literal password. The user reports the full local suite passes after this change. This editing environment cannot execute Go tests; CI results are excluded.
+
+## Stage 3692 — Redact credentials from child-frame deferred and async script diagnostics
+
+- [ ] Audit child-frame deferred/async script fetch, commit, and observer error paths for raw source URL interpolation.
+- [ ] Add targeted regressions in the existing `page_test.go` module test file for any path that can expose URL userinfo.
+- [ ] Preserve recoverable script error events and existing navigation commit behavior.
+- [ ] Validate focused regressions and the full local Go test suite before completion.
+
 **Status:** TODO
 
-**Rationale:** The child-frame parser-blocking fetch error currently formats `script.src` directly, unlike the surrounding resource paths that use `url.URL.Redacted()`. Since the source attribute can contain URL userinfo, a transport failure can disclose its password in the navigation error. Keep this as a narrow diagnostic-hardening slice and extend the existing Page test module rather than creating another test file. CI results are excluded.
+**Rationale:** Parser-blocking script diagnostics are now redacted, but child-frame deferred and async script scheduling has separate fetch and reporting paths. Verify their error formatting independently before considering child-frame script diagnostics uniformly safe. CI results are excluded.

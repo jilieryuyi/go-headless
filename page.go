@@ -1825,7 +1825,11 @@ func executeChildFrameParserScripts(
 				// Parser-blocking transport failures invalidate the navigation
 				// candidate. HTTP error responses remain element-level failures.
 				if !errors.Is(err, errScriptHTTPStatus) {
-					return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", script.src, err)
+					diagnosticURL := script.src
+				if parsed != nil {
+					diagnosticURL = parsed.Redacted()
+				}
+				return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", diagnosticURL, err)
 				}
 				if err := session.reportRecoverableScriptFailure(execCtx, script, err); err != nil {
 					return resources, err

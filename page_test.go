@@ -43029,3 +43029,67 @@ func TestChildFrameImageDecodeDiagnosticRedactsURLPassword(t *testing.T) {
 		t.Errorf("child resource diagnostic = %q, want image decode context", message)
 	}
 }
+
+
+// TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword
+// verifies that a failed parser-blocking script fetch never exposes URL userinfo.
+func TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword(t *testing.T) {
+	var scriptURL string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><script src="`+scriptURL+`"></script></body></html>`)
+		case "/reset.js":
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				http.Error(w, "hijacking unavailable", http.StatusInternalServerError)
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				return
+			}
+			if tcp, ok := conn.(*net.TCPConn); ok {
+				_ = tcp.SetLinger(0)
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	scriptURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/reset.js"
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frames = %d, want 1", len(children))
+	}
+	err = children[0].Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation unexpectedly succeeded after parser-blocking script transport reset")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("child navigation diagnostic = %q, want redacted script URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("child navigation diagnostic leaked URL password: %q", message)
+	}
+	if !strings.Contains(message, "load child-frame parser-blocking script") {
+		t.Errorf("child navigation diagnostic = %q, want parser-blocking script context", message)
+	}
+}
