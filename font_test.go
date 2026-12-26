@@ -16449,42 +16449,48 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	// selecting dist, while its default LangSys selects kern. The latn
 	// default selects mark. With no language/script request in this API,
 	// selection must remain deterministic: DFLT default LangSys wins.
-	data := make([]byte, 96)
+	data := make([]byte, 104)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	copy(data[2:6], "DFLT")
 	binary.BigEndian.PutUint16(data[6:], 16)
 	copy(data[8:12], "latn")
-	binary.BigEndian.PutUint16(data[12:], 40)
+	binary.BigEndian.PutUint16(data[12:], 48)
 
 	// DFLT Script: default LangSys at +10, named ENG LangSys at +18.
 	binary.BigEndian.PutUint16(data[16:], 10)
 	binary.BigEndian.PutUint16(data[18:], 1)
 	copy(data[20:24], "ENG ")
 	binary.BigEndian.PutUint16(data[24:], 18)
+	// LangSys lookupOrder is reserved and must be zero.
 	// Default DFLT LangSys selects feature 0 (kern).
-	binary.BigEndian.PutUint16(data[26:], 0xffff)
-	binary.BigEndian.PutUint16(data[28:], 1)
-	binary.BigEndian.PutUint16(data[30:], 0)
+	binary.BigEndian.PutUint16(data[26:], 0)
+	binary.BigEndian.PutUint16(data[28:], 0xffff)
+	binary.BigEndian.PutUint16(data[30:], 1)
+	binary.BigEndian.PutUint16(data[32:], 0)
 	// Named ENG LangSys selects feature 1 (dist), but is not requested.
-	binary.BigEndian.PutUint16(data[34:], 0xffff)
-	binary.BigEndian.PutUint16(data[36:], 1)
+	binary.BigEndian.PutUint16(data[34:], 0)
+	binary.BigEndian.PutUint16(data[36:], 0xffff)
 	binary.BigEndian.PutUint16(data[38:], 1)
+	binary.BigEndian.PutUint16(data[40:], 1)
 
+	// Keep the latn Script and its default LangSys disjoint from DFLT data.
+	binary.BigEndian.PutUint16(data[48:], 4)
+	binary.BigEndian.PutUint16(data[50:], 0) // No named LangSys records.
 	// latn default LangSys selects feature 2 (mark).
-	binary.BigEndian.PutUint16(data[40:], 4)
-	binary.BigEndian.PutUint16(data[44:], 0xffff)
-	binary.BigEndian.PutUint16(data[46:], 1)
-	binary.BigEndian.PutUint16(data[48:], 2)
+	binary.BigEndian.PutUint16(data[52:], 0)
+	binary.BigEndian.PutUint16(data[54:], 0xffff)
+	binary.BigEndian.PutUint16(data[56:], 1)
+	binary.BigEndian.PutUint16(data[58:], 2)
 
-	const featureOffset = 64
+	const featureOffset = 72
 	binary.BigEndian.PutUint16(data[featureOffset:], 3)
 	for i, tag := range []string{"kern", "dist", "mark"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
 		binary.BigEndian.PutUint16(data[record+4:], uint16(20+i*4))
 	}
-	// Empty, valid Feature tables at absolute offsets 84, 88, and 92.
-	for _, offset := range []int{84, 88, 92} {
+	// Empty, valid Feature tables at absolute offsets 92, 96, and 100.
+	for _, offset := range []int{92, 96, 100} {
 		binary.BigEndian.PutUint16(data[offset:], 0)
 		binary.BigEndian.PutUint16(data[offset+2:], 0)
 	}
