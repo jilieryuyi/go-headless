@@ -5568,7 +5568,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] User to run the focused ExtensionSubst regression and full test suite.
 - [x] Add multi-subtable ExtensionSubst coverage and reject inconsistent wrapped lookup types before glyph mutation.
 - [x] Add a multi-subtable case where all wrapped types agree and verify each target is parsed and retained in Lookup order.
+- [x] Execute the same-type multi-subtable lookup end-to-end and verify sequential glyph substitutions preserve subtable order.
+- [x] Add a valid-first/malformed-second ExtensionSubst case and verify parsing fails before any glyph mutation.
 
 **Status:** WRAPPED LOOKUP INTEGRATION TESTS COMMITTED; LOCAL VALIDATION PENDING. The new tests exercise the actual SFNT parsing and shaping path, not only the low-level extension header helper. They intentionally reuse the existing synthetic font fixture and keep all tests in `font_test.go`.
 
-**Next:** Validate both new integration cases, then verify same-type multiple extension subtables are parsed in Lookup subtable order, and cover mixed valid/malformed extension records.
+**Next:** Validate both new integration cases, then move beyond the ExtensionSubst wrapper and expand GSUB lookup-family coverage, starting with MultipleSubst (type 2) in contextual lookup graphs.
+
+## GSUB Stage 3898 — Complete ExtensionSubst transactional and execution-order regressions (2026-12-27)
+
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passed before this stage's new regressions.
+- [x] Verify same-type ExtensionSubst subtable mappings execute sequentially in original Lookup subtable order (glyph 0 -> 1 -> 2).
+- [x] Verify a valid first ExtensionSubst followed by an out-of-bounds second ExtensionSubst returns an error before changing the input glyph run.
+- [ ] User to run the focused ExtensionSubst regression and the full test suite.
+
+**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING. The new tests exercise the shaping path and verify transactional behavior for a malformed later extension record. No production behavior was changed in this stage.
+
+**Next:** Expand nested GSUB graph support to MultipleSubst (Lookup Type 2), beginning with Format 1 parsing, sequence offsets, glyph ID validation, and contextual execution in SubstLookupRecord order.
