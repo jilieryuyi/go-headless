@@ -5974,9 +5974,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an independent regression for adjacent segments whose ranges overlap.
 - [x] Add a regression where a glyphIdArray reference begins in bounds but its full referenced range exceeds the subtable.
 - [x] Confirm the parser rejects inverted/overlapping ranges and validates the complete glyphIdArray reference span before reading entries.
-- [ ] Run focused cmap tests and the full local Go suite after these regression additions.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the Stage 3964 regression additions (2026-12-26).
 
-**Status:** IN PROGRESS — INVERTED-RANGE, OVERLAP, AND GLYPH-ARRAY-SPAN REGRESSIONS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — INVERTED-RANGE, OVERLAP, AND GLYPH-ARRAY-SPAN REGRESSIONS COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout. It is not represented as a command executed in this editing environment. Focused repeated cmap runs remain unverified. CI results are excluded.
 
 **Rationale:** The format 4 parser already checks startCode <= endCode, but the regression suite did not isolate this invariant. A dedicated malformed-segment case protects the guard against accidental removal or reordering that could otherwise lead to invalid range iteration.
 
