@@ -3816,3 +3816,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `5b1e5195f8a570c645cc821d70b63fb114b5a959`.
 
 **Validation boundary:** The user-reported full-suite pass applies through Stage 3826, not this new Stage 3827 regression. This environment cannot execute a local Go checkout.
+
+
+## Stage 3828 — Correct object-pattern property-key AST expectations
+
+- [x] Reconcile failing destructuring assertions with the parser's actual object-property key representation.
+- [x] Assert non-computed identifier-like property names as `*ast.StringLiteral` keys, preserving identifier binding values separately.
+- [x] Apply the correction to aliased, nested, and array-valued object properties.
+- [ ] Run focused parser tests and the full Go suite on the exact correction commit.
+
+**Status:** IN PROGRESS — AST EXPECTATION CORRECTION COMMITTED; VALIDATION PENDING.
+
+**Failure addressed:** The reported test failure showed that the parser emits an `*ast.StringLiteral` for the non-computed object property key `source`, while the test incorrectly asserted `*ast.Identifier`. The same mistaken assumption existed for the `nested` and `items` keys. The parser implementation constructs property keys from parsed literal expressions; the binding value remains an identifier or nested pattern.
+
+**Delivered fix:** Updated the assertions in `js/parser/parser_test.go` to inspect `StringLiteral.Value` for `source`, `nested`, and `items`, without changing production parser behavior.
+
+**Commit:** `6869ae6e102486f48fbaaa6a4945f333673e17bc`.
+
+**Validation boundary:** This is a correction made after the reported failure. No local Go test command was run in this environment; validation is pending a fresh user-reported test run.
