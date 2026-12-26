@@ -25407,10 +25407,25 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add one matrix containing the maximum positive coefficient in a and b and the minimum negative coefficient in c and d.
 - [x] Assert both output coordinates after cross-axis contributions and component translation.
 - [x] Keep the case in the existing composite matrix test table in `font_test.go`.
-- [ ] Run the focused matrix test and the full local test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The source point (20,20) exercises all four boundary contributions; after translation, the expected point is (10,-75). This is test-only. The user reports that the full local test suite passes on the current `main` checkout. CI is excluded.
+
+**Acceptance:** Each matrix slot handles both signed representation extremes correctly, and the focused plus full local suites pass.
+
+
+## Stage 3639 — Verify the composite glyph component budget boundary
+
+- [x] Add a fixture with exactly the configured maximum number of components.
+- [x] Add a companion fixture with one component beyond the configured maximum.
+- [x] Verify the exact boundary is accepted and the over-limit glyph is rejected.
+- [x] Keep the regression in the existing `font_test.go` font module tests.
+- [ ] Run the focused boundary test and the full local test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The source point (20,20) exercises all four boundary contributions; after translation, the expected point is (10,-75). This is test-only. CI is excluded.
+**Progress:** Commit `7ad69998` adds exact-limit and limit-plus-one cases for `maxGlyphOutlineComponents`, using empty child glyphs so the test isolates component-count budgeting from expanded-point budgeting. Test-only; no production behavior changed. CI is excluded.
 
-**Acceptance:** Each matrix slot handles both signed representation extremes correctly, and the focused plus full local suites pass.
+**Acceptance:** A composite containing exactly 4096 components is accepted; one containing 4097 is rejected with the component budget error; focused and full local tests pass.
