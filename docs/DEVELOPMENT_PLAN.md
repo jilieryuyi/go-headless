@@ -3743,3 +3743,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Implementation commit:** `180c457`.
 
 **Rationale:** FeatureVariations uses first-match semantics, but this must not turn malformed later records into unchecked data. The selector must validate the complete table before returning the first matching substitution.
+
+
+## Test-fixture correction — FeatureVariations selector offset sentinel (2026-12-27)
+
+- **Finding:** The Stage 3790 selector regressions passed `offset=0`, but the selector intentionally treats zero as “FeatureVariations table absent” and returns an empty alternate map without parsing. Those cases therefore did not exercise selector validation. The same zero-offset mistake affected the Stage 3791 first-match regression.
+- **Correction:** Rebuilt these fixtures with a nonzero FeatureVariations base offset and placed their malformed nested targets relative to that base. The selector now enters the validation path, while the malformed offsets still point into the header/record array.
+- **Coverage:** Header/record target matrix and malformed-later-record-after-first-match scenario remain exercised for both GSUB and GPOS.
+- **Status:** Corrected test fixtures committed; focused and full-suite execution pending user validation.
+- **Commit:** `ca73d19`.
