@@ -2194,9 +2194,36 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 16384, 32767).GlyphOutline(1); err == nil {
   t.Fatal("accepted negative Y overflow with non-uniform transform")
  }
+ if _, err := makeBoundaryFont(0x4000, 32770, false, true, true, 16384, 16384).GlyphOutline(1); err != nil {
+  t.Fatalf("rejected exact positive Y boundary with non-uniform transform: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, 32770, false, true, true, 16384, 32767).GlyphOutline(1); err == nil {
+  t.Fatal("accepted positive Y overflow with non-uniform transform")
+ }
+ if _, err := makeBoundaryFont(0x4000, 32768, true, false, false, 32767, 16384).GlyphOutline(1); err == nil {
+  t.Fatal("accepted negative X overflow with non-uniform transform")
+ }
 
- // In a 2x2 matrix, c maps Y into X and b maps X into Y. Exercise
+ // In a 2x2 matrix, c maps X into Y and b maps Y into X. Exercise
  // positive and negative overflow through both cross-axis coefficients.
+ // An identity 2x2 matrix must retain inclusive positive and
+ // negative endpoints without introducing cross-axis overflow.
+ for _, tc := range []struct {
+  name string
+  points int
+  negative bool
+  yAxis bool
+ }{
+  {"positive X endpoint", 32770, false, false},
+  {"negative Y endpoint", 32768, true, true},
+ } {
+  t.Run("matrix identity "+tc.name, func(t *testing.T) {
+   if _, err := makeBoundaryFont(0x4000, tc.points, tc.negative, tc.yAxis, !tc.negative, 16384, 0, 0, 16384).GlyphOutline(1); err != nil {
+    t.Fatalf("rejected exact endpoint with identity matrix: %v", err)
+   }
+  })
+ }
+
  matrixCases := []struct {
   name string
   points int
