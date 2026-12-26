@@ -10980,7 +10980,9 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 
 
 func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
-	data := make([]byte, 64)
+	// Keep ScriptList/LangSys and FeatureList in disjoint regions. The six
+	// LangSys feature indices occupy bytes 18-29, so FeatureList starts at 30.
+	data := make([]byte, 68)
 
 	// DFLT default LangSys selects common horizontal/vertical positioning,
 	// mark attachment, and above/below-base mark features. Unknown features
@@ -10997,7 +10999,7 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		binary.BigEndian.PutUint16(data[18+i*2:], uint16(i))
 	}
 
-	const featureOffset = 26
+	const featureOffset = 30
 	binary.BigEndian.PutUint16(data[featureOffset:], 6)
 	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "xxxx"} {
 		record := featureOffset + 2 + i*6

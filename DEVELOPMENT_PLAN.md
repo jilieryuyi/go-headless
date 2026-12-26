@@ -1,3 +1,13 @@
+## Regression fix — Separate GPOS feature-selection fixture regions (2026-12-27)
+
+- [x] Move the synthetic FeatureList from byte 26 to byte 30, after the six LangSys feature indices (bytes 18–29).
+- [x] Resize the fixture to 68 bytes so all six FeatureRecords are present without overlapping LangSys data.
+- [ ] User-local `go test ./... -json -timeout=300s` after this fix.
+
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The failure was caused by overlapping test fixture regions, not by the feature-tag selector; parser bounds checks remain strict.
+
+---
+
 ## Current increment — Parse GDEF glyph classes and mark filtering sets (2026-12-27)
 
 - [x] Parse GDEF 1.0–1.3 headers and safely bound child tables, including GlyphClassDef and MarkAttachClassDef.
