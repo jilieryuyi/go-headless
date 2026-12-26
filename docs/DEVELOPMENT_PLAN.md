@@ -3345,9 +3345,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
+**Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; FOCUSED RACE PENDING
 
-**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. The user reports the full local test suite passes on the revision containing this regression; this is user-reported validation, not an independent execution in this editing session. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
+**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. A prior full-suite pass report was received, but a subsequent compile failure in this same test file shows that report cannot be treated as validation of the exact committed source; confirm the local checkout matches the recorded main HEAD before relying on it. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
 
 **Acceptance criteria:** Concurrent Fetch calls sharing one client must not mutate caller-owned client configuration or cross-contaminate response snapshots, and each response body must be closed exactly once. Keep coverage in `page_pipeline_test.go`.
 
@@ -3360,11 +3360,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
 - [ ] Run the focused regression repeatedly (`-count=30`) and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; REPEATED AND RACE VALIDATION PENDING
+**Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; REPEATED AND RACE VALIDATION PENDING
 
 **Failure report:** The user reported one failure on the preceding revision in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`: the first deferred script observed an order other than `async-first|async-first-microtask|async-second`. The test previously relied on 10 ms versus 20 ms fetch delays to establish the order of two independent async fetch completions. Timer delivery order is not a reliable synchronization primitive when the test process is under scheduler load.
 
-**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. The user reports the full local test suite passes on the revision containing this deterministic synchronization; this is user-reported validation, not an independent execution in this editing session. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
+**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. A prior full-suite pass report was received, but a subsequent compile failure in this same test file shows that report cannot be treated as validation of the exact committed source; confirm the local checkout matches the recorded main HEAD before relying on it. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
 
 **Acceptance criteria:** The test deterministically establishes the intended initial async completion order and continues to prove that Promise microtasks are checkpointed before the first defer, and that the third async completion is pumped during the later deferred fetch.
 
@@ -3374,9 +3374,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Force the first Fetch to traverse HTTPS → HTTP and verify its downgraded hop receives no CookieJar cookie.
 - [x] Start an independent Fetch directly on HTTP after the first downgrade is active.
 - [x] Verify the independent Fetch still receives its eligible CookieJar cookie and the shared client retains the original Jar.
-- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision after synchronizing the local checkout.
 
-**Status:** IN PROGRESS — FETCH-SCOPED DOWNGRADE REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** IN PROGRESS — FETCH-SCOPED REGRESSION COMMITTED; VALIDATION PENDING AFTER TEST-COMPILE REPAIR
 
 **Rationale:** The per-fetch client wrapper owns a `downgradeAwareCookieJar` whose sticky `blockHTTP` state must apply only to that Fetch's redirect chain. The existing concurrent shared-client test checks that the caller's Jar pointer is not replaced, while the HTTPS downgrade tests check credential stripping within one redirect chain; neither directly proves that a downgrade in one concurrent Fetch cannot suppress cookies on another Fetch's initial HTTP request.
 
@@ -3384,3 +3384,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance criteria:** A TLS downgrade must suppress CookieJar credentials only within the Fetch whose redirect chain downgraded. Concurrent or subsequent Fetch calls sharing the same caller-owned Jar must retain their own independent downgrade state. Keep coverage in `page_pipeline_test.go`.
 
+## Stage 3799 — Repair compilation of shared-client concurrency coverage
+
+- [x] Replace `strings.NewReader` with `bytes.NewReader` for the `closeTrackingResourceBody.Reader` field, whose declared type is `*bytes.Reader`.
+- [x] Avoid comparing a function-backed `http.RoundTripper` interface directly; compare the reflected function code pointers while retaining the existing client-preservation assertion.
+- [ ] Run the focused concurrent-fetch regression, the Stage 3798 redirect-isolation regression, and the full `go test ./... -json -timeout=300s` on the exact updated revision.
+
+**Status:** IN PROGRESS — TEST COMPILE ERRORS FIXED IN SOURCE; EXACT-REVISION VALIDATION PENDING
+
+**Failure report:** The user reported package compilation errors in `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient`: a `*strings.Reader` was assigned to a `*bytes.Reader` field, and a function-backed `http.RoundTripper` was compared with `!=`, which is illegal because function values are only comparable to nil.
+
+**Progress:** The test now constructs its tracked body with `bytes.NewReader([]byte(payload))`. The shared Transport preservation assertion now checks the reflected function pointer instead of comparing the interface value. No production code was changed.
+
+**Validation boundary:** Earlier full-suite pass reports cannot establish that this source revision compiled; the newly reported compiler diagnostics prove that the local source used for that run differed from the source currently recorded on `main`, or that the run was not performed against this exact commit. Verify the local checkout's HEAD before reporting validation.
+
+**Acceptance criteria:** The package compiles, the shared-client concurrency test preserves the caller's Transport/Jar/redirect policy, and the concurrent redirect downgrade isolation regression passes.
