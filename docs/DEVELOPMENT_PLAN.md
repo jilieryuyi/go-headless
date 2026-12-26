@@ -4761,9 +4761,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Audit GPOS feature selection for script preference and LangSys behavior.
 - [x] Add a regression to existing `font_test.go` with DFLT and latn scripts plus a named ENG LangSys.
 - [x] Verify the current API deterministically selects the DFLT default LangSys and does not accidentally consume unrequested ENG or latn features.
-- [ ] Run the focused selector regression and full `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused selector regression and full `go test ./... -json -timeout=300s` locally (user reported the full suite passed on 2026-12-27).
 
-**Status:** AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; USER-REPORTED FULL TEST SUITE PASS.
 
 **Findings:** `selectOpenTypePositioningFeatures` currently prefers DFLT over latn and reads the selected Script's default LangSys only. It does not accept an explicit script or language request, so named LangSys records cannot be selected according to caller locale today. This stage pins existing deterministic behavior rather than pretending the current API supports locale-aware selection. Supporting named LangSys requires threading script/language context through the shaping API and should be a separately designed change.
 
