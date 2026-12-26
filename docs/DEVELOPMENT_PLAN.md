@@ -5863,10 +5863,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a simple-glyph regression where the preceding loca entry exceeds the requested glyph start.
 - [x] Exercise the malformed preceding entry through both `SimpleGlyphOutline` and `GlyphOutline`.
 - [x] Add equivalent coverage for a composite glyph.
-- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION COVERAGE COMMITTED AND USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Stage 3955 added checks for both preceding and following loca entries, but its regression case exercised only a descending following entry. Explicit preceding-entry fixtures ensure both sides of the local range invariant remain protected for simple and composite glyph decoding.
 
-**Acceptance:** Simple and composite outline APIs reject a requested glyph whose preceding loca offset is greater than its start. The full local Go suite must pass after this change. CI is excluded.
+**Acceptance:** Simple and composite outline APIs reject a requested glyph whose preceding loca offset is greater than its start. The user-reported full-suite result closes this stage; it is not represented as a command executed in this environment. CI is excluded.
