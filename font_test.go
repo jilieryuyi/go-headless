@@ -13358,3 +13358,66 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 		t.Fatalf("shaped clusters = (%+v, %+v); want first advance/x-offset (70, 5), second advance/y-offset (120, 11)", shaped.Clusters[0], shaped.Clusters[1])
 	}
 }
+
+func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
+	build := func(firstDeviceOffset, secondDeviceOffset int, size int) []byte {
+		data := make([]byte, size)
+		binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+		binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 12)
+		// PairSet with one second glyph and two Device offsets.
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 4)
+		binary.BigEndian.PutUint16(data[16:], uint16(firstDeviceOffset))
+		binary.BigEndian.PutUint16(data[18:], uint16(secondDeviceOffset))
+		// Coverage format 1 contains first glyph 3.
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		if size >= 34 {
+			binary.BigEndian.PutUint16(data[26:], 12)
+			binary.BigEndian.PutUint16(data[28:], 12)
+			binary.BigEndian.PutUint16(data[30:], 1)
+			binary.BigEndian.PutUint16(data[32:], 0x4000) // +1 at PPEM 12
+		}
+		if size >= 42 {
+			binary.BigEndian.PutUint16(data[34:], 12)
+			binary.BigEndian.PutUint16(data[36:], 12)
+			binary.BigEndian.PutUint16(data[38:], 1)
+			binary.BigEndian.PutUint16(data[40:], 0xc000) // -1 at PPEM 12
+		}
+		return data
+	}
+
+	t.Run("distinct device tables resolve for both value records", func(t *testing.T) {
+		pairs, err := parseOpenTypePairPositionFormat1(build(26, 34, 42), 8)
+		if err != nil {
+			t.Fatalf("parse PairPos format 1 Device references: %v", err)
+		}
+		value, ok := pairs[uint32(3)<<16|4]
+		if !ok {
+			t.Fatal("pair (3,4) missing")
+		}
+		if value.Devices[2] == nil || len(value.Devices[2].Deltas) != 1 || value.Devices[2].Deltas[0] != 1 {
+			t.Fatalf("first ValueRecord Device = %+v, want +1", value.Devices[2])
+		}
+		if value.Devices[5] == nil || len(value.Devices[5].Deltas) != 1 || value.Devices[5].Deltas[0] != -1 {
+			t.Fatalf("second ValueRecord Device = %+v, want -1", value.Devices[5])
+		}
+	})
+
+	t.Run("device overlaps PairSet", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(14, 34, 42), 8); err == nil {
+			t.Fatal("accepted Device table starting inside PairSet records")
+		}
+	})
+
+	t.Run("truncated device payload", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(26, 34, 33), 8); err == nil {
+			t.Fatal("accepted truncated first Device payload")
+		}
+	})
+}
