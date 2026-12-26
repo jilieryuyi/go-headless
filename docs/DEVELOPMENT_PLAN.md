@@ -4634,6 +4634,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** FIX COMMITTED — COMPILATION AND TEST VALIDATION PENDING.
+**Status:** FIX COMMITTED — CODE REVIEWED; LOCAL COMPILATION AND TEST VALIDATION PENDING.
 
 **Root cause:** The recursive `registerExpression` initializer had been placed outside the `registerBindings` closure even though it referenced `registerTarget`, which was scoped inside the per-binding loop. This produced the reported undefined-identifier compile errors. Both mutually recursive function variables are now declared, assigned, and used inside the same per-binding lexical scope.
+
+
+
+## Stage 3884 — Include object-pattern rest bindings in nested module var discovery
+
+- [x] Audit recursive object-pattern traversal against the shared module binding-target traversal.
+- [x] Register the separate object-pattern `Rest` target in nested module-scoped `var` declarations.
+- [x] Add a regression for an object rest binding colliding with an imported local name in a nested control-flow body.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
+
+**Delivered change:** Review found that `registerModuleVarDeclarations` traversed object-pattern properties but omitted the separate `ObjectPattern.Rest` field, unlike `registerModuleDeclarationBindings` and `registerModuleBindingTarget`. The visitor now recursively registers that rest target. The existing `TestParseModuleDuplicateBindingsAndExports` table covers `var { item, ...value } = source` nested in an `if` body when `value` is already imported. No new test file was created.
+
+**Commits:** `a7912dae63100c7a505cf3641ff350b1e82071a3` (visitor fix), `70373e41ed6c8ad0cd65f06eea8b0526efb40001` (regression).
+
+**Validation:** GitHub source inspection confirms the code and regression are present on `main`. This editing session does not provide a local Go execution environment, so compilation and test results remain unverified. CI is excluded.
