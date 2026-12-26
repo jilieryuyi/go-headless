@@ -8818,7 +8818,7 @@ func TestFontVariationAxesAndCoordinateNormalization(t *testing.T) {
 	if coordinates["wght"] != -1 || coordinates["wdth"] != 1 {
 		t.Fatalf("boundary coordinates = %v, want wght=-1 and wdth=1", coordinates)
 	}
-	coordinates, err = font.NormalizeVariationCoordinates(map[string]float64{"wght": 650, "wdth": 125})
+	coordinates, err = font.NormalizeVariationCoordinates(map[string]float64{"wght": 650, "wdth": 150})
 	if err != nil {
 		t.Fatalf("normalize intermediate coordinates: %v", err)
 	}
