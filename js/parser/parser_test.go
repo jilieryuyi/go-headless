@@ -4730,6 +4730,14 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `export const { value = shared } = source; export { other as shared };`,
 		},
 		{
+			name: "computed property key identifier is not an exported binding",
+			source: `export const { [shared]: value } = source; export { other as shared };`,
+		},
+		{
+			name: "nested array default initializer identifier is not an exported binding",
+			source: `export const { nested: [value = shared] } = source; export { other as shared };`,
+		},
+		{
 			name: "duplicate default name between default export and named specifier",
 			source: `export default 1; export { other as default };`,
 			want: `Duplicate export name "default"`,
