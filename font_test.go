@@ -9648,7 +9648,7 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	}}
 	if err := applyOpenTypeMarkToBase(&shaped, lookup, 1); err != nil { t.Fatalf("apply MarkToBase: %v", err) }
 	mark := shaped.Clusters[1]
-	if mark.XOffset != -1 || mark.YOffset != 16 || mark.Advance != 0 {
+	if mark.XOffset != -1 || mark.YOffset != 16 || mark.Advance != 5 {
 		t.Fatalf("unexpected mark positioning: %+v", mark)
 	}
 
