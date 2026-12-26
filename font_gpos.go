@@ -838,9 +838,6 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			if lookup.lookupFlag != 0 {
-				return fmt.Errorf("goheadless: contextual GPOS lookup %d still requires LookupFlag-aware rule matching (0x%04x)", lookup.lookupListIndex, lookup.lookupFlag)
-			}
 			matched, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth)
 			if err != nil {
 				return err
@@ -917,13 +914,10 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
 		}
-		if parent.lookupFlag != 0 {
-			return false, fmt.Errorf("goheadless: contextual GPOS parent lookup %d still requires LookupFlag-aware rule matching (0x%04x)", parent.lookupListIndex, parent.lookupFlag)
-		}
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {
 			for _, rule := range rules {
-				inputIndices, matched := matchOpenTypeContextRule(clusters, position, rule)
+				inputIndices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, &parent)
 				if !matched {
 					continue
 				}
@@ -2371,7 +2365,18 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 // shaped clusters. Backtrack entries are matched nearest-first; non-glyph
 // clusters are skipped without changing the glyph sequence.
 func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposContextRule) ([]int, bool) {
+	return matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
+}
+
+// matchOpenTypeContextRuleWithLookup matches the input, backtrack, and
+// lookahead sequences in the glyph stream visible to this lookup. Glyphs
+// excluded by LookupFlag are skipped, while returned indices continue to
+// reference the original cluster slice for PosLookupRecord execution.
+func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, rule gposContextRule, lookup *gposPairLookup) ([]int, bool) {
 	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || len(rule.Input) == 0 {
+		return nil, false
+	}
+	if lookup != nil && gposLookupIgnoresGlyph(*lookup, clusters[position].GlyphID) {
 		return nil, false
 	}
 	containsGlyph := func(allowed []uint16, glyph uint16) bool {
@@ -2382,13 +2387,23 @@ func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposC
 		}
 		return false
 	}
+	next := func(index, step int) int {
+		for index >= 0 && index < len(clusters) {
+			cluster := clusters[index]
+			if cluster.HasGlyph && (lookup == nil || !gposLookupIgnoresGlyph(*lookup, cluster.GlyphID)) {
+				return index
+			}
+			index += step
+		}
+		return -1
+	}
 	inputIndices := make([]int, len(rule.Input))
 	current := position
 	for i, allowed := range rule.Input {
-		for current < len(clusters) && !clusters[current].HasGlyph {
-			current++
+		if i != 0 {
+			current = next(current, 1)
 		}
-		if current >= len(clusters) || !containsGlyph(allowed, clusters[current].GlyphID) {
+		if current < 0 || !containsGlyph(allowed, clusters[current].GlyphID) {
 			return nil, false
 		}
 		inputIndices[i] = current
@@ -2396,9 +2411,7 @@ func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposC
 	}
 	current = position - 1
 	for _, allowed := range rule.Backtrack {
-		for current >= 0 && !clusters[current].HasGlyph {
-			current--
-		}
+		current = next(current, -1)
 		if current < 0 || !containsGlyph(allowed, clusters[current].GlyphID) {
 			return nil, false
 		}
@@ -2406,10 +2419,8 @@ func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposC
 	}
 	current = inputIndices[len(inputIndices)-1] + 1
 	for _, allowed := range rule.Lookahead {
-		for current < len(clusters) && !clusters[current].HasGlyph {
-			current++
-		}
-		if current >= len(clusters) || !containsGlyph(allowed, clusters[current].GlyphID) {
+		current = next(current, 1)
+		if current < 0 || !containsGlyph(allowed, clusters[current].GlyphID) {
 			return nil, false
 		}
 		current++

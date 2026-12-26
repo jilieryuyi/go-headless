@@ -11503,3 +11503,48 @@ func TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs(t *testing.T) {
 		t.Fatalf("next eligible glyph index = %d, want 2", got)
 	}
 }
+
+func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{1, 3, 2, 1, 3, 1},
+		markAttachClasses: []uint16{0, 1, 0, 0, 2, 0},
+		markGlyphSets:     [][]uint16{{4}},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 0, HasGlyph: true}, // Base; ignored by the lookup below.
+		{GlyphID: 1, HasGlyph: true}, // Mark; included in filtering set.
+		{GlyphID: 2, HasGlyph: true}, // Ligature; ignored.
+		{GlyphID: 3, HasGlyph: true}, // Base; ignored.
+		{GlyphID: 4, HasGlyph: true}, // Mark; included in filtering set.
+		{GlyphID: 5, HasGlyph: true}, // Base; ignored.
+	}
+	lookup := &gposPairLookup{lookupFlag: 0x001e, markFilteringSet: 0, glyphDefinition: gdef}
+	rule := gposContextRule{
+		Backtrack: [][]uint16{{1}},
+		Input:     [][]uint16{{4}, {1}},
+		Lookahead: [][]uint16{{4}},
+	}
+	// Only marks in the selected filtering set are visible to this lookup.
+	indices, matched := matchOpenTypeContextRuleWithLookup(clusters, 4, rule, lookup)
+	if !matched {
+		t.Fatal("expected contextual rule to match after LookupFlag filtering")
+	}
+	if len(indices) != 2 || indices[0] != 4 || indices[1] != 4 {
+		t.Fatalf("matched input indices = %v, want [4 4]", indices)
+	}
+
+	// An excluded starting glyph must never begin a contextual match.
+	if _, matched := matchOpenTypeContextRuleWithLookup(clusters, 3, rule, lookup); matched {
+		t.Fatal("context rule matched from an ignored base glyph")
+	}
+
+	// MarkAttachmentType filters marks by class when no filtering-set bit is used.
+	attachmentLookup := &gposPairLookup{lookupFlag: 0x0100, glyphDefinition: gdef}
+	attachmentRule := gposContextRule{Input: [][]uint16{{1}}}
+	if _, matched := matchOpenTypeContextRuleWithLookup(clusters, 1, attachmentRule, attachmentLookup); !matched {
+		t.Fatal("mark with matching attachment class should remain visible")
+	}
+	if _, matched := matchOpenTypeContextRuleWithLookup(clusters, 4, attachmentRule, attachmentLookup); matched {
+		t.Fatal("mark with a different attachment class should be skipped")
+	}
+}

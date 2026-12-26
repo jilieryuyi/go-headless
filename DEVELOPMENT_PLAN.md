@@ -1,14 +1,16 @@
-## Current increment — Execute GPOS LookupFlag filtering for ordinary positioning (2026-12-27)
+## Current increment — Apply GPOS LookupFlag during contextual matching (2026-12-27)
 
-- [x] Implement GDEF glyph-class filtering for IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet.
-- [x] Apply LookupFlag filtering to ordinary SinglePos targets and PairPos input matching, including skipping ignored glyphs between pair participants.
-- [x] Remove the previous blanket rejection of nonzero LookupFlags from referenced single/pair positioning lookups.
-- [x] Add focused helper and pair-skip tests in the existing `font_test.go`; no new test file.
-- [ ] Extend LookupFlag-aware filtering to contextual/chained-context rule matching and mark/cursive attachment positioning; those paths continue to reject nonzero flags rather than silently applying incorrect matching.
+- [x] Mark contextual/chained-context input, backtrack, and lookahead matching against the glyph stream visible to the parent lookup.
+- [x] Skip ignored bases, ligatures, and marks while preserving original cluster indices for PosLookupRecord SequenceIndex resolution.
+- [x] Apply the parent lookup's GDEF MarkAttachmentType and UseMarkFilteringSet rules consistently to all contextual sequence regions.
+- [x] Remove the temporary nonzero LookupFlag rejection from contextual lookups now that the matcher honors the flags.
+- [x] Add focused tests to the existing `font_test.go` for filtered input/backtrack/lookahead and ignored starting glyphs.
+- [ ] Apply LookupFlag to MarkToBase, MarkToLigature, MarkToMark, and CursivePos attachment traversal.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual parent matching and attachment lookup traversal remain explicitly scoped follow-ups; this increment covers ordinary SinglePos/PairPos execution.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching now uses the parent lookup's GDEF metadata. Mark/cursive attachment traversal remains a separate follow-up.
 
+---
 ---
 
 ## Regression follow-up — Isolate GPOS ScriptList and FeatureList fixture (2026-12-27)
