@@ -620,10 +620,10 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPair
 	return nil
 }
 
-func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLookup, scale float64) error {
+func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64) error {
 	matchedLookupPositions := make(map[[2]int]bool)
 	for _, parent := range lookups {
-		if !parent.featureSelected {
+		if !parent.featureSelected || parent.lookupListIndex != lookupListIndex {
 			continue
 		}
 		if parent.lookupFlag != 0 && (len(parent.contextual) != 0 || len(parent.chainedContextual) != 0) {
@@ -663,6 +663,20 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 	return nil
 }
 
+func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLookup, scale float64) error {
+	seen := make(map[int]bool)
+	for _, lookup := range lookups {
+		if !lookup.featureSelected || seen[lookup.lookupListIndex] {
+			continue
+		}
+		seen[lookup.lookupListIndex] = true
+		if err := applyGPOSContextualLookup(clusters, lookups, lookup.lookupListIndex, scale); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
@@ -671,15 +685,19 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if err != nil {
 		return err
 	}
-	if err := applyGPOSContextualRecords(shaped.Clusters, lookups, scale); err != nil {
-		return err
-	}
+	processedContextLookups := make(map[int]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
 		// across the complete glyph run.
 		if !pairs.featureSelected {
 			continue
+		}
+		if !processedContextLookups[pairs.lookupListIndex] && (len(pairs.contextual) != 0 || len(pairs.chainedContextual) != 0) {
+			if err := applyGPOSContextualLookup(shaped.Clusters, lookups, pairs.lookupListIndex, scale); err != nil {
+				return err
+			}
+			processedContextLookups[pairs.lookupListIndex] = true
 		}
 		if pairs.markBase != nil {
 			if err := applyOpenTypeMarkToBase(shaped, pairs.markBase, scale); err != nil { return err }
