@@ -10827,4 +10827,10 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat2(emptyClassRule, 8, 3); err != nil {
 		t.Fatalf("valid but unpopulated class should expand to an empty glyph set: %v", err)
 	}
+	// Coverage's first glyph may not map to a class without a ChainPosClassSet.
+	badCoverageClass := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badCoverageClass[106:], 2)
+	if _, err := parseOpenTypeChainContextPositionFormat2(badCoverageClass, 8, 3); err == nil {
+		t.Fatal("accepted Coverage input class outside ChainPosClassSet range")
+	}
 }
