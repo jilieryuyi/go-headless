@@ -164,6 +164,32 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		if subtableCount > (len(lookup)-6-extra)/2 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has truncated subtable offsets", tag, i)
 		}
+		// GSUB ExtensionSubst requires all subtables in one Lookup to wrap
+		// the same lookup type. Preflight readable wrapper headers before
+		// enforcing each subtable's local boundary so a later malformed offset
+		// cannot hide a mixed wrapped-type violation. This is diagnostic
+		// precedence only: the strict local offset check below remains intact.
+		if tag == "GSUB" && lookupType == 7 {
+			var wrappedType uint16
+			haveWrappedType := false
+			for j := 0; j < subtableCount; j++ {
+				subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
+				target := absolute + subOffset
+				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(lookupData)-8 {
+					continue
+				}
+				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(lookupData[target:])
+				if typeErr != nil {
+					continue
+				}
+				if !haveWrappedType {
+					wrappedType = candidate
+					haveWrappedType = true
+				} else if candidate != wrappedType {
+					return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, candidate)
+				}
+			}
+		}
 		subtableStarts := make([]int, subtableCount)
 		for j := 0; j < subtableCount; j++ {
 			subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
