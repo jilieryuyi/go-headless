@@ -9818,5 +9818,10 @@ func TestOpenTypeMarkToLigaturePositioning(t *testing.T) {
 	if _, err := parseOpenTypeMarkToLigaturePositioning(badOffset, 10); err == nil {
 		t.Fatal("accepted out-of-bounds LigatureAttach anchor")
 	}
+	badHeaderOffset := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badHeaderOffset[46:], 4)
+	if _, err := parseOpenTypeMarkToLigaturePositioning(badHeaderOffset, 10); err == nil {
+		t.Fatal("accepted LigatureAttach anchor overlapping component records")
+	}
 }
 
