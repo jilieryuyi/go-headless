@@ -2298,12 +2298,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace the reported panic to dereferencing a nil Anchor returned by `parseOpenTypeAnchor(..., 0)` when a bounded Anchor slice was passed with offset zero.
 - [x] Add `parseOpenTypeAnchorData` for Anchor bytes already sliced to their sibling-bounded region; preserve offset zero as the existing null-anchor sentinel only in the offset-based wrapper.
 - [x] Route both MarkRecord and BaseRecord bounded Anchor parsing through the new helper, fixing both sides of MarkToBase rather than only the first panic site.
+- [x] Add explicit nil-result guards before dereferencing MarkRecord anchors and before storing non-null BaseRecord anchors, so an impossible/missing parsed anchor becomes a descriptive error rather than a panic.
 - [x] Add a focused regression assertion that parses a valid Anchor beginning at byte zero of a bounded slice; existing MarkToBase positioning and malformed-boundary tests exercise the MarkRecord/BaseRecord paths.
 - [ ] Run `go test ./... -json -timeout=300s` locally and report the result.
 
-**Status:** NIL-DEREFERENCE FIX AND REGRESSION TEST COMMITTED; LOCAL TEST VERIFICATION PENDING.
+**Status:** BOUNDED-ANCHOR FIX, NIL-RESULT GUARDS, AND REGRESSION TEST COMMITTED; LOCAL TEST VERIFICATION PENDING.
 
-**Regression analysis:** The bounded-sibling parser intentionally passes each Anchor as a slice beginning at the Anchor header. The generic offset parser treats offset zero as a null offset and returns `(nil, nil)`, which was then dereferenced by MarkRecord parsing. BaseRecord used the same incorrect call pattern and would have had the same failure once reached. The new byte-slice parser distinguishes an already-resolved Anchor slice from an optional offset, and validates the Anchor and Device offsets within that bounded slice. CI remains excluded.
+**Regression analysis:** The bounded-sibling parser intentionally passes each Anchor as a slice beginning at the Anchor header. The generic offset parser treats offset zero as a null offset and returns `(nil, nil)`, which was then dereferenced by MarkRecord parsing. BaseRecord used the same incorrect call pattern and would have had the same failure once reached. The new byte-slice parser distinguishes an already-resolved Anchor slice from an optional offset, and validates the Anchor and Device offsets within that bounded slice. A follow-up commit also rejects unexpected nil parse results at both MarkRecord and BaseRecord call sites before dereferencing or storing them. CI remains excluded.
 
 ## Build regression follow-up — Restore MarkToBase application path
 
