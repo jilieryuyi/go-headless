@@ -6856,12 +6856,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing composite-outline fixture with a two-glyph indirect reference cycle.
 - [x] Verify that glyph 1 referencing glyph 2 and glyph 2 referencing glyph 1 is rejected by `GlyphOutline`.
 - [x] Keep the direct self-reference and out-of-range component-reference regressions intact.
-- [ ] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` after this change.
+- [x] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — indirect-cycle regression committed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `dc0be6d3` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The test copies the established six-glyph fixture and changes the first component reference in glyph 1 to glyph 2, then changes the first component reference in glyph 2 to glyph 1. Calling `GlyphOutline(1)` must reject the resulting 1 → 2 → 1 cycle. This complements the existing direct self-reference test and preserves the separate out-of-range component ID case. No production code changed; the active-recursion map already detects repeated glyph IDs along the current expansion path. No Go test was run in this editing environment after the addition.
+**Progress:** Commit `dc0be6d3` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The test copies the established six-glyph fixture and changes the first component reference in glyph 1 to glyph 2, then changes the first component reference in glyph 2 to glyph 1. Calling `GlyphOutline(1)` must reject the resulting 1 → 2 → 1 cycle. This complements the existing direct self-reference test and preserves the separate out-of-range component ID case. No production code changed; the active-recursion map already detects repeated glyph IDs along the current expansion path. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full on the updated `main` checkout, validating the indirect-cycle regression.
 
 **Rationale:** A direct self-reference proves only the one-node cycle case. Indirect cycles can occur across multiple composite glyph records and must be rejected before recursive expansion becomes unbounded.
 
-**Acceptance:** Direct and indirect cycles, plus out-of-range component glyph IDs, are rejected; valid nested composites continue to decode; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Direct and indirect cycles, plus out-of-range component glyph IDs, are rejected; valid nested composites continue to decode; focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4021 — Verify the composite recursion-depth boundary
+
+- [x] Add a generated chain of single-component composite glyphs ending in an empty glyph.
+- [x] Verify a chain reaching recursion depth 32 is accepted.
+- [x] Verify the next nested level is rejected without relying on point or component-count budgets.
+- [ ] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — recursion-boundary regression committed; runtime validation pending.
+
+**Progress:** Commit `57370392` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. A compact fixture builder creates a chain of composite glyphs, each with one final XY component and no points, terminating in an empty glyph. A 32-composite chain reaches the current inclusive recursion boundary and must decode; a 33-composite chain reaches depth 33 and must return an error. This isolates the depth guard from the independent expanded-point and component-count budgets. No production code changed, and no post-change Go test execution is available in this editing environment.
+
+**Rationale:** Existing tests cover recursive cycles and large expansion budgets, but do not pin the exact inclusive depth boundary. This regression prevents accidental off-by-one changes and ensures deeply nested but permitted outlines remain decodable.
+
+**Acceptance:** Depth 32 is accepted; depth 33 is rejected; indirect cycles and independent component/point budgets remain covered; focused and full local Go test suites pass. CI results are excluded.
