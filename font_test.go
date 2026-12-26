@@ -11392,7 +11392,7 @@ func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
 	if gdef.markAttachClasses[5] != 7 || gdef.markAttachClasses[6] != 7 || gdef.markAttachClasses[4] != 0 {
 		t.Fatalf("unexpected GDEF mark attachment classes: %v", gdef.markAttachClasses)
 	}
-	if len(gdef.markGlyphSets) != 1 || !gdef.markGlyphSets[0][4] || !gdef.markGlyphSets[0][5] || gdef.markGlyphSets[0][6] {
+	if len(gdef.markGlyphSets) != 1 || !gdefMarkGlyphSetContains(gdef, 0, 4) || !gdefMarkGlyphSetContains(gdef, 0, 5) || gdefMarkGlyphSetContains(gdef, 0, 6) {
 		t.Fatalf("unexpected GDEF mark glyph sets: %#v", gdef.markGlyphSets)
 	}
 }
@@ -11424,5 +11424,28 @@ func TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets(t *testing.T) {
 	}
 	if _, err := parseOpenTypeGDEFMarkGlyphSets(outOfRange, 8); err == nil {
 		t.Fatal("accepted GDEF MarkGlyphSet Coverage glyph outside font")
+	}
+}
+
+
+func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
+	gdef := &gposGlyphDefinition{markGlyphSets: [][]uint16{{1, 3, 5}}}
+	if err := validateGPOSLookupFlag(0x0010, 0, gdef); err != nil {
+		t.Fatalf("valid MarkFilteringSet reference rejected: %v", err)
+	}
+	if !gdefMarkGlyphSetContains(gdef, 0, 3) || gdefMarkGlyphSetContains(gdef, 0, 4) {
+		t.Fatal("GDEF MarkGlyphSet membership lookup returned an incorrect result")
+	}
+	if err := validateGPOSLookupFlag(0x0010, 1, gdef); err == nil {
+		t.Fatal("accepted out-of-range MarkFilteringSet index")
+	}
+	if err := validateGPOSLookupFlag(0x0010, 0, nil); err == nil {
+		t.Fatal("accepted UseMarkFilteringSet without GDEF")
+	}
+	if err := validateGPOSLookupFlag(0x0020, 0, gdef); err == nil {
+		t.Fatal("accepted reserved GPOS LookupFlag bit")
+	}
+	if err := validateGPOSLookupFlag(0x0001, 0, nil); err != nil {
+		t.Fatalf("rejected defined RightToLeft LookupFlag bit: %v", err)
 	}
 }

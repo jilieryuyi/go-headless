@@ -34,7 +34,7 @@ type gposCursiveLookup struct { records map[uint16]gposCursiveRecord }
 type gposGlyphDefinition struct {
 	glyphClasses      []uint16
 	markAttachClasses []uint16
-	markGlyphSets     [][]bool
+	markGlyphSets     [][]uint16
 }
 
 // parseOpenTypeGDEF reads the GDEF data needed to interpret GPOS LookupFlags.
@@ -159,7 +159,7 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]bool, e
 			return nil, errors.New("goheadless: duplicate GDEF MarkGlyphSet Coverage offset")
 		}
 	}
-	sets := make([][]bool, count)
+	sets := make([][]uint16, count)
 	for i, offset := range offsets {
 		end := len(data)
 		for _, next := range ordered {
@@ -172,13 +172,38 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]bool, e
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: %w", i, err)
 		}
-		membership := make([]bool, int(glyphCount))
-		for _, glyph := range glyphs {
-			membership[glyph] = true
-		}
-		sets[i] = membership
+		sets[i] = glyphs
 	}
 	return sets, nil
+}
+
+// gdefMarkGlyphSetContains checks membership in a Coverage-expanded set.
+// Coverage glyph IDs are sorted, so binary search avoids a glyphCount-sized
+// bitmap allocation for every set.
+func gdefMarkGlyphSetContains(gdef *gposGlyphDefinition, setIndex int, glyph uint16) bool {
+	if gdef == nil || setIndex < 0 || setIndex >= len(gdef.markGlyphSets) {
+		return false
+	}
+	set := gdef.markGlyphSets[setIndex]
+	index := sort.Search(len(set), func(i int) bool { return set[i] >= glyph })
+	return index < len(set) && set[index] == glyph
+}
+
+// validateGPOSLookupFlag checks the reserved LookupFlag bits and resolves the
+// MarkFilteringSet reference against the GDEF table associated with the font.
+func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
+	if flag&0x00e0 != 0 {
+		return fmt.Errorf("goheadless: GPOS LookupFlag has reserved bits set: 0x%04x", flag)
+	}
+	if flag&0x0010 != 0 {
+		if gdef == nil {
+			return errors.New("goheadless: GPOS UseMarkFilteringSet requires a GDEF table")
+		}
+		if int(markFilteringSet) >= len(gdef.markGlyphSets) {
+			return fmt.Errorf("goheadless: GPOS MarkFilteringSet index %d out of range", markFilteringSet)
+		}
+	}
+	return nil
 }
 
 type gposPairLookup struct {
@@ -373,6 +398,9 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, count)
 		if markSetErr != nil {
 			return nil, markSetErr
+		}
+		if flagErr := validateGPOSLookupFlag(lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil {
+			return nil, flagErr
 		}
 		// Preserve unknown lookup kinds so a contextual reference to one
 		// fails explicitly instead of silently becoming a no-op.

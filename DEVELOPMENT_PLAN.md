@@ -2,8 +2,9 @@
 
 - [x] Parse GDEF 1.0–1.3 headers and safely bound child tables, including GlyphClassDef and MarkAttachClassDef.
 - [x] Parse GDEF 1.2 MarkGlyphSetsDef using 32-bit relative Coverage offsets; validate bounds, duplicate offsets, glyph ordering, and glyph ranges.
-- [x] Load optional GDEF metadata alongside selected GPOS lookups so subsequent LookupFlag execution can use the exact font-provided glyph classes and mark sets.
-- [x] Extend existing font tests in `font_test.go` for class expansion, mark-set membership, and malformed class/coverage data; no new test file.
+- [x] Load optional GDEF metadata alongside selected GPOS lookups; validate reserved LookupFlag bits and UseMarkFilteringSet references against GDEF.
+- [x] Store mark-set Coverage glyph IDs compactly and use binary search for membership, avoiding per-set glyph-count-sized bitmaps.
+- [x] Extend existing font tests in `font_test.go` for class expansion, mark-set membership, malformed class/coverage data, and LookupFlag references; no new test file.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
 - [ ] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching and ordinary positioning.
 
