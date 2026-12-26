@@ -55,8 +55,13 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	}
 	if minor == 1 {
 		variations := binary.BigEndian.Uint32(data[10:14])
-		if variations != 0 && (uint64(variations) < uint64(headerLength) || uint64(variations) > uint64(len(data)-8)) {
-			return nil, fmt.Errorf("goheadless: invalid %s table: FeatureVariations offset out of bounds", tag)
+		if variations != 0 {
+			if uint64(variations) < uint64(headerLength) || uint64(variations) > uint64(len(data)-8) {
+				return nil, fmt.Errorf("goheadless: invalid %s table: FeatureVariations offset out of bounds", tag)
+			}
+			if err := validateOpenTypeFeatureVariations(data, int(variations), tag); err != nil {
+				return nil, err
+			}
 		}
 	}
 	listStarts := []int{int(scriptOffset), int(featureOffset), int(lookupOffset)}
@@ -151,6 +156,46 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 
 // validateOpenTypeFeatureList validates FeatureRecords, Feature tables, and
 // every lookup index referenced by a feature. FeatureParams remains opaque.
+func validateOpenTypeFeatureVariations(data []byte, offset int, tag string) error {
+	if offset < 0 || offset > len(data)-8 {
+		return fmt.Errorf("goheadless: invalid %s table: FeatureVariations header out of bounds", tag)
+	}
+	major := binary.BigEndian.Uint16(data[offset:])
+	minor := binary.BigEndian.Uint16(data[offset+2:])
+	if major != 1 || minor != 0 {
+		return fmt.Errorf("goheadless: invalid %s table: unsupported FeatureVariations version", tag)
+	}
+	count := uint64(binary.BigEndian.Uint32(data[offset+4:]))
+	remaining := uint64(len(data)-offset-8)
+	if count > remaining/8 {
+		return fmt.Errorf("goheadless: invalid %s table: truncated FeatureVariationRecords", tag)
+	}
+	recordsEnd := uint64(offset) + 8 + count*8
+	for i := uint64(0); i < count; i++ {
+		record := offset + 8 + int(i*8)
+		conditionOffset := uint64(binary.BigEndian.Uint32(data[record:]))
+		substitutionOffset := uint64(binary.BigEndian.Uint32(data[record+4:]))
+		if conditionOffset < recordsEnd-uint64(offset) || conditionOffset > uint64(len(data)-offset-2) {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offset out of bounds", tag, i)
+		}
+		if substitutionOffset < recordsEnd-uint64(offset) || substitutionOffset > uint64(len(data)-offset-6) {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d FeatureTableSubstitution offset out of bounds", tag, i)
+		}
+		condition := offset + int(conditionOffset)
+		if uint64(binary.BigEndian.Uint16(data[condition:])) > uint64(len(data)-condition-2)/4 {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
+		}
+		substitution := offset + int(substitutionOffset)
+		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d unsupported FeatureTableSubstitution version", tag, i)
+		}
+		subCount := uint64(binary.BigEndian.Uint16(data[substitution+4:]))
+		if subCount > uint64(len(data)-substitution-6)/6 {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d substitution records are truncated", tag, i)
+		}
+	}
+	return nil
+}
 func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag string) (int, error) {
 	if offset < 0 || offset > len(data)-2 {
 		return 0, fmt.Errorf("goheadless: invalid %s table: FeatureList offset out of bounds", tag)
