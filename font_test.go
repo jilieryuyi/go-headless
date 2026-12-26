@@ -4089,3 +4089,69 @@ func TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow(t *testing.T)
 		t.Fatal("accepted a composite transform whose final point exceeds the coordinate limit")
 	}
 }
+
+func TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow(t *testing.T) {
+	// Accumulate a legal negative simple-glyph coordinate just inside -2^30,
+	// then apply a near-2x component scale. The transformed value crosses
+	// the negative coordinate boundary and must be rejected.
+	const points = 16385
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1) // long loca
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	glyph := make([]byte, 14+3*points)
+	binary.BigEndian.PutUint16(glyph, 1) // one contour
+	binary.BigEndian.PutUint16(glyph[10:], points-1)
+	// Zero instruction length at [12:14]. Each point is on-curve and
+	// has a zero Y delta; each signed X delta is the minimum int16 value.
+	for i := 0; i < points; i++ {
+		glyph[14+i] = 0x21 // ON_CURVE_POINT | Y_IS_SAME_OR_POSITIVE
+		binary.BigEndian.PutUint16(glyph[14+points+2*i:], 0x8000)
+	}
+	glyph = append(glyph, 0) // two-byte glyf record alignment
+
+	composite := make([]byte, 20)
+	binary.BigEndian.PutUint16(composite, 0xffff)
+	binary.BigEndian.PutUint16(composite[10:], 0x000b) // words, XY args, uniform scale
+	binary.BigEndian.PutUint16(composite[12:], 0) // component glyph zero
+	binary.BigEndian.PutUint16(composite[14:], 0)
+	binary.BigEndian.PutUint16(composite[16:], 0)
+	binary.BigEndian.PutUint16(composite[18:], 32767) // almost 2x in F2Dot14
+
+	glyf := append(append([]byte(nil), glyph...), composite...)
+	loca := make([]byte, 12)
+	binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
+	binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+	tables := []struct {
+		tag string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse negative coordinate-overflow font: %v", err)
+	}
+	source, err := font.SimpleGlyphOutline(0)
+	if err != nil {
+		t.Fatalf("decode source simple glyph: %v", err)
+	}
+	if got, want := source.Contours[0][points-1].X, -points*32768; got != want {
+		t.Fatalf("source final X = %d; want %d", got, want)
+	}
+	if _, err := font.GlyphOutline(1); err == nil {
+		t.Fatal("accepted a composite transform whose final point is below the negative coordinate limit")
+	}
+}
