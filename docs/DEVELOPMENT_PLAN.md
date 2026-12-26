@@ -1303,10 +1303,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Give the attached child a separate non-identity transform.
 - [x] Assert that point matching aligns the transformed child point to the transformed accumulated parent point.
 - [x] Keep the regression in the existing `font_test.go` font-module test file.
-- [ ] Run the focused transformed-child attachment regression and full local Go test suite.
+- [x] Receive the user's report that `go test ./... -json -timeout=300s` passes after the regression commit.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Commit `e03f156a` adds a fixture where the parent component is scaled by 2 and the attached child is scaled by 1/2. The child point is aligned against point 1 of the already transformed parent, and the remaining child point is checked at its transformed offset. Commit `81e26c02` corrects the first component's argument-width flag so its byte-sized XY arguments and following scale record are encoded consistently. This is a test-only regression; production behavior is unchanged pending validation. The user-reported full-suite pass preceded this new test and does not validate Stage 3653. CI is excluded.
+**Progress:** Commit `e03f156a` adds a fixture where the parent component is scaled by 2 and the attached child is scaled by 1/2. The child point is aligned against point 1 of the already transformed parent, and the remaining child point is checked at its transformed offset. Commit `81e26c02` corrects the first component's argument-width flag. The user now reports the full local suite passes, validating this regression. No production behavior change was needed. CI is excluded.
 
-**Acceptance:** Point attachment uses transformed coordinates from both the accumulated parent and the child component; the focused test and full local suite pass.
+**Acceptance:** Point attachment uses transformed coordinates from both the accumulated parent and the child component; user-reported full local suite passes.
+
+
+## Stage 3654 — Verify point attachment with two-by-two component matrices
+
+- [x] Add a composite fixture with a parent component using a non-diagonal 2×2 transform.
+- [x] Give the attached child a separate 2×2 transform with cross-axis contributions.
+- [x] Assert the attachment point and a second transformed point in the resulting outline.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused matrix-attachment regression and full local Go test suite.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `646fe900` adds `TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms`. The parent transform maps the source endpoint (10,0) to (20,10); the child transform maps its endpoint to (5,5), and point matching must place the child contour at (20,10) with its second point at (25,15). This extends uniform-scale coverage to cross-axis matrix terms on both sides of point attachment. Test-only; production behavior is unchanged pending validation. The user-reported full-suite pass was before this new regression and does not validate Stage 3654. CI is excluded.
+
+**Acceptance:** Both component matrices are applied before point matching, the transformed child is aligned to the transformed accumulated parent, and the focused plus full local test suite pass.
