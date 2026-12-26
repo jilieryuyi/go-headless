@@ -14332,6 +14332,16 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 	if _, err := malformedFont.parseSelectedGPOSPairLookups(nil); err == nil {
 		t.Fatal("accepted unsupported selected PairPos format")
 	}
+
+	// Unknown lookup kinds referenced by contextual rules are retained for
+	// contextual execution to reject, but a directly selected unknown lookup
+	// must fail during feature parsing rather than becoming a no-op.
+	unsupportedLookupData := append([]byte(nil), font.data...)
+	binary.BigEndian.PutUint16(unsupportedLookupData[64:], 10)
+	unsupportedLookupFont := &FontContainer{data: unsupportedLookupData, tables: font.tables}
+	if _, err := unsupportedLookupFont.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted unsupported selected GPOS lookup type")
+	}
 }
 
 func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
