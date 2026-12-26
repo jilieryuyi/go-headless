@@ -21981,3 +21981,49 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 		t.Fatalf("sanitized joined error lost a cause: %v", err)
 	}
 }
+
+
+// TestPageStylesheetImportFailureRedactsURLPassword verifies that a
+// credential-bearing imported stylesheet URL is redacted in main-page
+// navigation errors.
+func TestPageStylesheetImportFailureRedactsURLPassword(t *testing.T) {
+	importURL := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body>candidate</body></html>`)
+		case "/site.css":
+			_, _ = io.WriteString(w, `@import url("`+importURL+`"); p { color: red; }`)
+		case "/missing.css":
+			http.Error(w, "missing imported stylesheet", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	importURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/missing.css"
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	err = page.Navigate(context.Background(), server.URL+"/page")
+	if err == nil {
+		t.Fatal("main-page navigation unexpectedly succeeded despite imported stylesheet HTTP 404")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("main-page navigation error = %q, want redacted imported stylesheet URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("main-page navigation error leaked imported stylesheet URL password: %q", message)
+	}
+	if !strings.Contains(message, "missing.css") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("main-page navigation error = %q, want imported stylesheet URL and HTTP 404 context", message)
+	}
+}
