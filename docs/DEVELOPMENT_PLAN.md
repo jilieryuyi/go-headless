@@ -2421,3 +2421,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Fixture refinement:** The Format 2 positive fixture now gives the input ClassDef its own five-glyph range, assigning Coverage glyph 4 to class 0 and glyphs 2, 5, and 6 to class 1. This makes the class-set index, first-input Coverage, and expected expanded glyph set consistent while preserving independent backtrack/lookahead class expansion checks.
+
+
+## Stage 3722 — Match parsed GPOS contextual rules against shaped glyph runs
+
+- [x] Add a shared matcher for ContextPos and ChainContextPos rules using the existing `gposContextRule` representation.
+- [x] Match Backtrack entries in nearest-first order, Input entries in forward order, and Lookahead entries after the final input glyph.
+- [x] Skip non-glyph shaped clusters while preserving glyph-sequence adjacency; reject a non-glyph starting cluster.
+- [x] Add grouped matcher regressions in the existing `font_test.go` for successful matching, backtrack order, input mismatch, lookahead mismatch, and non-glyph start.
+- [ ] Execute each matched PosLookupRecord at its SequenceIndex against the referenced LookupList entry.
+- [ ] Preserve lookup flags, nested contextual lookup order, and recursion/cycle safeguards.
+- [ ] Add end-to-end ShapeText tests demonstrating that contextual positioning changes glyph placement/advance only at matched positions.
+- [ ] Run focused and full local tests for the Format 2 fixture correction and matcher addition; awaiting user execution result.
+
+**Status:** RULE MATCHER IMPLEMENTED WITH GROUPED REGRESSIONS; LOOKUP-RECORD EXECUTION AND LOCAL VALIDATION PENDING.
+
+**Design note:** The matcher returns the shaped-cluster indices corresponding to the rule's Input sequence. It deliberately does not apply positioning itself. The next step must resolve each record's LookupListIndex to its actual lookup (including lookups not directly selected as features), apply it only to the cluster at the recorded SequenceIndex, and prevent recursive lookup cycles without reordering records. LookupFlag filtering must be respected before this is considered complete.
