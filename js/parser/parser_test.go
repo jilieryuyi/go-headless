@@ -1452,6 +1452,10 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`export *;`,
 		`export * as namespace;`,
 		`export default;`,
+		`import value, { other as value } from "./duplicate-import.js";`,
+		`import { value, other as value } from "./duplicate-import.js";`,
+		`import value, * as value from "./duplicate-import.js";`,
+		`export { value as publicName, other as publicName };`,
 	}
 	for _, source := range tests {
 		t.Run(source, func(t *testing.T) {
