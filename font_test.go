@@ -2205,6 +2205,18 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   glyf, _ := nonUniformPositiveXBoundary.Table("glyf")
   t.Fatalf("glyph 1 fixture dispatch contour count=%d, want -1 (loca[1]=%d loca[2]=%d glyf_len=%d header=% x)", got, binary.BigEndian.Uint32(loca[4:]), binary.BigEndian.Uint32(loca[8:]), len(glyf), compositeData[:10])
  }
+ if len(compositeData) != 22 {
+  t.Fatalf("composite glyph 1 fixture length=%d, want 22", len(compositeData))
+ }
+ if flags := binary.BigEndian.Uint16(compositeData[10:]); flags != 0x0043 {
+  t.Fatalf("composite glyph 1 fixture flags=%#04x, want %#04x", flags, 0x0043)
+ }
+ if child := binary.BigEndian.Uint16(compositeData[12:]); child != 0 {
+  t.Fatalf("composite glyph 1 fixture child=%d, want glyph 0", child)
+ }
+ if a, d := binary.BigEndian.Uint16(compositeData[18:]), binary.BigEndian.Uint16(compositeData[20:]); a != 16384 || d != 8192 {
+  t.Fatalf("composite glyph 1 fixture scales=(%d,%d), want (16384,8192)", a, d)
+ }
 
  // Independent X/Y scales must preserve inclusive endpoints and reject
  // overflow on either axis, including negative coordinates.
