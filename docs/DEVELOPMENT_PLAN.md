@@ -3471,10 +3471,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a regression where the final Device table begins at a valid offset but its payload is truncated by the end of the PairPos subtable.
 - [x] Keep the case in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
-- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
-- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+- [x] Run the focused PairPos Format 2 Device sibling-bound test as part of the user's reported full-suite pass.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes.
 
-**Status:** TERMINAL DEVICE TRUNCATION REGRESSION ADDED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** The user reported the full-suite pass after the Stage 3772 and Stage 3773 tests were committed. The report does not cover later Stage 3774 changes.
 
 **Commit:** `db2f6e9e136691c872ca417447dbf3f513e47ed0`.
 
@@ -3483,11 +3485,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a PairPos Format 2 regression with both ValueRecords sharing a VariationIndex Device table.
 - [x] Assert that parsing preserves the VariationIndex marker and the distinct OuterIndex/InnerIndex values on both ValueRecord fields.
 - [x] Keep the regression in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
-- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
-- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+- [x] Run the focused PairPos Format 2 Device sibling-bound test as part of the user's reported full-suite pass.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes.
 
-**Status:** VARIATIONINDEX DECODING REGRESSION ADDED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** The user reported the full-suite pass after the Stage 3773 test was committed. The report does not cover later Stage 3774 changes.
 
 **Commit:** `2d5ff4c334bd4f92b5ad1d942454ca6e6c5f6f32`.
 
 **Validation boundary:** The previously reported full-suite pass validates Stage 3771, before the Stage 3772 and Stage 3773 additions. It does not validate these newer tests.
+
+
+## GPOS Stage 3774 — Adjacent VariationIndex and Device sibling boundary
+
+- [x] Add a PairPos Format 2 fixture where a six-byte VariationIndex table ends exactly at the next Device sibling offset.
+- [x] Verify the VariationIndex OuterIndex/InnerIndex remain intact and the following classic Device table independently decodes its PPEM delta.
+- [x] Keep the regression in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
+- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
+- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+
+**Status:** ADJACENT VARIATIONINDEX SIBLING REGRESSION ADDED — VALIDATION PENDING.
+
+**Commit:** `ca9db4491b1ff072948656344c8df06dc48e5ec4`.
+
+**Validation boundary:** The user's latest full-suite pass closes Stages 3772 and 3773, whose code was committed before that report. It does not validate Stage 3774.
