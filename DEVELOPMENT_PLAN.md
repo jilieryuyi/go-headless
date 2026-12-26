@@ -25470,3 +25470,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `c76d4fe3` extends the existing `TestCompositeGlyphOutlineRejectsMalformedComponentFlags` module test with positive cases for `USE_MY_METRICS` (0x0200), `OVERLAP_COMPOUND` (0x0400), and both flags together. The fixture now ends at the actual component-record boundary so the positive cases test only the flag semantics rather than trailing fixture bytes. No production behavior changed. The latest user-reported test invocation did not reach test execution: Windows Go cache artifacts under `E:\\go-build` were missing during vet/link. This is recorded as an environment/build-cache issue, not a test assertion failure. CI is excluded.
 
 **Acceptance:** All defined metadata flag combinations are accepted and leave the extracted outline unchanged; reserved bits and conflicting metadata remain rejected; focused and full local tests pass.
+
+
+## Stage 3643 — Cover negative half-grid scaled-offset rounding
+
+- [x] Extend the existing scaled-offset rounding table with an exact negative half-unit offset.
+- [x] Assert the tie rounds away from zero for both the component offset and final transformed points.
+- [x] Keep the case beside existing composite offset-rounding tests in `font_test.go`; no new test file.
+- [ ] Run the focused rounding test and full local Go test suite after the regression commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `1b0fa1cc` adds a uniform 1/2 scale with XY offset (-1,-1) and `ROUND_XY_TO_GRID`. The scaled offset is exactly (-0.5,-0.5); the expected rounded contour is [(-1,-1),(0,0)], covering the negative tie direction as a counterpart to the existing positive half-grid case. Test-only; no production behavior changed. The latest user-reported run again failed before test execution because Go vet/link could not open temporary build-cache artifacts under `E:\\go-build`; it is an environment/build-cache failure, not a failed test assertion. CI is excluded.
+
+**Acceptance:** Exact negative half-grid scaled offsets round away from zero consistently, and focused plus full local tests pass.
