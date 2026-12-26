@@ -4221,6 +4221,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key &&= fallback`, `key ||= fallback`, and `key ??= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.LOGICAL_AND`, `token.LOGICAL_OR`, and `token.COALESCE`, both operands, and the nested array default/rest binding structure.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing the normalized logical-assignment operator assertions (2026-12-26).
+
 ## Stage 3857 — Assert bitwise-assignment computed keys with nested array defaults and rest
 
 - [x] Add computed bitwise-AND, bitwise-OR, and bitwise-XOR assignment keys.
