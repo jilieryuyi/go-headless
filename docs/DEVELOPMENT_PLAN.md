@@ -2117,9 +2117,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Prevent a single GSUB lookup from recursively applying again at the same position.
 - [x] Add an end-to-end synthetic SFNT fixture proving `A` + `B` becomes the ligature glyph while retaining source text and using its own advance.
 - [x] Extend regression coverage for multiple independent ligatures and unmatched input; break opportunities, variation-selector clusters, and rasterizer consumption remain follow-up cases.
-- [ ] Run focused shaping tests and `go test ./... -json -timeout=300s`; record the result.
+- [x] Run focused shaping tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
 
-**Status:** IN PROGRESS — BASIC LIGATURE APPLICATION IMPLEMENTED, REGRESSION EXPANSION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; BASIC GSUB LIGATURE APPLICATION VERIFIED.
 
 **Progress:** The shaper now applies the selected standard GSUB type-4 rules after cmap mapping, merges matched source clusters, preserves the replacement glyph identity, and recalculates advances/legacy kerning for the final glyph run. A synthetic end-to-end SFNT fixture exercises `A` + `B` -> glyph 3 and verifies the source text remains `AB` and the advance comes from glyph 3. The current editing environment cannot run Go tests locally; validation is pending user execution. Feature scope remains DFLT/latn default LangSys with rlig/liga type-4 lookups only; unsupported lookup types, language-specific LangSys, FeatureVariations, GPOS, contextual substitutions, and full grapheme shaping remain unsupported. No CI result was consulted.
 
@@ -2131,11 +2131,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Correct the zero-offset fixture to contain the complete 8-byte FeatureVariationRecord after its 8-byte FeatureVariations header.
 - [x] Correct the out-of-range substitution fixture to encode FeatureIndex = 1 while its FeatureList contains exactly one entry (valid indices are zero-based).
 - [x] Keep the shared production validation strict: zero optional record offsets remain accepted, while truncated record arrays and indices greater than or equal to FeatureList.count remain rejected.
-- [ ] Run the focused TestOpenTypeLayoutDirectoryValidation subtests and the full go test ./... -json -timeout=300s suite on the local checkout.
-- [ ] If the corrected fixtures expose any production regression, fix it and add the regression to this same font test module.
+- [x] Run the focused TestOpenTypeLayoutDirectoryValidation subtests and the full `go test ./... -json -timeout=300s` suite on the local checkout; user confirms the full suite passes.
+- [x] Confirm the corrected fixtures pass without relaxing production validation; no further production regression was reported.
 
-**Status:** IN PROGRESS — TEST FIXTURES CORRECTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; FIXTURE CORRECTIONS VERIFIED.
 
 **Progress:** The current font_layout.go implementation already checks each substitution FeatureIndex against featureCount and permits zero ConditionSet/FeatureTableSubstitution offsets. The reported failures came from two malformed regression fixtures: the zero-offset case allocated only 42 bytes, leaving only two bytes for a required eight-byte record; the supposed out-of-range case encoded index zero, which is valid for a one-entry FeatureList. The existing font_test.go fixtures have been corrected for both GSUB and GPOS (the tests are table-driven over both tags). This is a test-data correction, not a relaxation of production validation. The test update is committed as 386c88b912b77a42dccc9e0fc0cfcc8db86af9a6. The Go toolchain and a local repository checkout are not available in this editing session, so no local test pass is claimed. CI is excluded.
 
 **Acceptance:** The zero-offset case has a complete record envelope and is accepted; FeatureIndex 1 against FeatureList count 1 is rejected for both GSUB and GPOS; truncated records remain rejected; focused and full local test commands pass.
+
+
+## Stage 3711 — Establish variable-font axis coordinates for FeatureVariations
+
+- [ ] Inspect and document the current SFNT font API and rendering/shaping call path to identify where per-font variation coordinates belong.
+- [ ] Add validated parsing for the OpenType `fvar` axis directory, including axis tags, min/default/max values, flags, and duplicate-tag/range validation.
+- [ ] Define an immutable, per-font variation-coordinate configuration with default-axis behavior and explicit user overrides; avoid mutable shared state on `FontContainer`.
+- [ ] Normalize user coordinates to the OpenType [-1, +1] axis space using each axis's min/default/max values.
+- [ ] Add focused table-driven tests in the existing `font_test.go` module for valid axes, missing `fvar`, malformed lengths, invalid ranges, unknown tags, clamping/rejection policy, and normalization boundaries.
+- [ ] Keep FeatureVariations record matching and GSUB/GPOS alternate feature substitution as a separate subsequent stage, so axis parsing and normalization can be verified independently.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
+
+**Status:** IN PROGRESS — DESIGN/IMPLEMENTATION NOT YET STARTED.
+
+**Rationale:** The existing GSUB/GPOS version-1.1 directory validator validates FeatureVariations records and alternate Feature tables, but it does not retain them for shaping. Script/feature selection currently operates on default LangSys and base FeatureList entries. Before matching FeatureVariationConditions, the engine needs a stable source of normalized axis coordinates. The current `FontContainer` is immutable and copies the source bytes, so variation coordinates should be supplied through a separate shaping/render configuration rather than mutating shared parsed font data.
+
+**Acceptance:** Valid `fvar` axes are parsed deterministically; malformed or duplicate axis records fail safely; absent overrides use axis defaults; explicit coordinates normalize consistently at min/default/max; existing static-font behavior remains unchanged. CI is excluded.
