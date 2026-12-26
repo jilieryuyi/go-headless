@@ -158,10 +158,29 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				if enterErr != nil { return false, nil, enterErr }
 			}
 			for _, nestedRule := range rules {
+				// The recursive executor reports removals in the cluster-index
+				// space that existed when the child lookup was entered. Translate
+				// those positions through this frame's origin map before applying
+				// them to the parent's now-shortened cluster slice.
+				nestedEntryOrigins := append([]int(nil), originPositions...)
 				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, ligatures, nestedContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
 				if nestedErr != nil { leave(); return false, nil, nestedErr }
 				if matched {
-					remapAfterRemoval(nestedRemoved, target)
+					currentRemoved := make([]int, 0, len(nestedRemoved))
+					for _, childEntryPosition := range nestedRemoved {
+						if childEntryPosition < 0 || childEntryPosition >= len(nestedEntryOrigins) {
+							leave()
+							return false, nil, fmt.Errorf("goheadless: nested GSUB removal position %d out of parent entry range", childEntryPosition)
+						}
+						parentOrigin := nestedEntryOrigins[childEntryPosition]
+						for currentPosition, origin := range originPositions {
+							if origin == parentOrigin {
+								currentRemoved = append(currentRemoved, currentPosition)
+								break
+							}
+						}
+					}
+					remapAfterRemoval(currentRemoved, target)
 					break
 				}
 			}
