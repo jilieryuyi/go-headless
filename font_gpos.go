@@ -52,6 +52,19 @@ type gposPairLookup struct {
 	classMatrix []gposPairAdjustment
 }
 
+// gposLookupSubtables returns every parsed subtable belonging to one
+// original LookupList entry. A lookup may contain multiple subtables, so the
+// compact parsed slice index must never be used as a LookupList index.
+func gposLookupSubtables(lookups []gposPairLookup, lookupListIndex int) []gposPairLookup {
+	var result []gposPairLookup
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex == lookupListIndex {
+			result = append(result, lookup)
+		}
+	}
+	return result
+}
+
 func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustment, bool) {
 	if lookup.format1 != nil {
 		value, ok := lookup.format1[uint32(first)<<16|uint32(second)]
