@@ -234,10 +234,10 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 		// A namespace import cannot be combined with named imports. Still
 		// consume a following named-import list so binding diagnostics (for
 		// example, duplicate local names) are not hidden by the syntax error.
-		if self.token == token.COMMA {
+		if self.token == token.COMMA || self.literal == "," {
 			comma := self.idx
 			self.next()
-			if self.token == token.LEFT_BRACE {
+			if self.token == token.LEFT_BRACE || self.literal == "{" {
 				self.next()
 				for self.token != token.RIGHT_BRACE && self.token != token.EOF {
 					importedIsBinding := self.token == token.IDENTIFIER
