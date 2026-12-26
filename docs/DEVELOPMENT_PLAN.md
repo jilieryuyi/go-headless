@@ -2189,10 +2189,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a child-frame regression where a stylesheet redirects to a final URL containing a percent-encoded path segment.
 - [x] Add a nested relative `@import` from that final URL, also containing a percent-encoded segment.
 - [x] Assert the nested import resolves against the final redirect URL, preserves the escaped path, and is not requested from the original origin.
-- [ ] Run `TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `9255f543` adds the regression to the existing `page_test.go`. The test redirects the child-frame root stylesheet to a different origin and a final URL with an encoded space, then resolves a second encoded relative import from that final URL. It checks decoded and escaped request paths at both levels, confirms the nested resource is not requested from the original origin, and verifies the child document commits. The user reports the full suite passes with this test included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
+
+**Acceptance:** A child-frame stylesheet redirected to a final URL containing encoded path segments loads its nested relative import from the canonical final-URL base, preserves the expected decoded and escaped paths, avoids requests to the original origin, and commits the child document.
+
+
+## Stage 3727 — Cover escaped reserved characters in child-frame CSS import paths
+
+- [x] Compare main-frame escaped-reserved-character recursive CSS import coverage with child-frame URL tests.
+- [x] Add a child-frame regression with escaped `#` and `?` in the imported stylesheet path and escaped `;` in its nested relative import.
+- [x] Assert decoded request paths and exact escaped paths at both recursive levels.
+- [ ] Run `TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths` and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Progress:** Commit `9255f543` adds the regression to the existing `page_test.go`. The test redirects the child-frame root stylesheet to a different origin and a final URL with an encoded space, then resolves a second encoded relative import from that final URL. It checks decoded and escaped request paths at both levels, confirms the nested resource is not requested from the original origin, and verifies the child document commits. Production code is unchanged. The focused and full local test runs remain pending; the preceding user-reported full-suite pass predates this test. CI results are excluded.
+**Progress:** Commit `67e28c62` adds the child-frame counterpart to the existing main-frame escaped-reserved-character regression in the existing `page_test.go`. The test checks that encoded fragment/query delimiters remain path data in the initial import, that an encoded semicolon remains escaped in a nested relative import, and that the child document commits. Production code is unchanged. Local validation is pending. CI results are excluded.
 
-**Acceptance:** A child-frame stylesheet redirected to a final URL containing encoded path segments loads its nested relative import from the canonical final-URL base, preserves the expected decoded and escaped paths, avoids requests to the original origin, and commits the child document.
+**Acceptance:** Child-frame recursive CSS imports preserve escaped reserved characters as path data at each resolution level, request the expected decoded resources with their exact escaped paths, and commit the child document.
