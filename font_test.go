@@ -1508,8 +1508,8 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
  // Composite coordinate validation accepts the largest value strictly
  // inside the configured limit, but rejects a transform that crosses it.
- const boundaryPoints = 32769
- makeBoundaryFont := func(scale uint16) *FontContainer {
+ const pointCount = 32769
+ makeBoundaryFont := func(scale uint16, pointCount int) *FontContainer {
   head := make([]byte, 54)
   binary.BigEndian.PutUint16(head[18:], 1000)
   binary.BigEndian.PutUint16(head[50:], 1)
@@ -1519,15 +1519,15 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
   // Each point advances X by the largest positive int16 delta. The final
   // point is exactly (1<<30)-1, one unit inside the composite coordinate cap.
-  simple := make([]byte, 14+3*boundaryPoints)
+  simple := make([]byte, 14+3*pointCount)
   binary.BigEndian.PutUint16(simple, 1)
-  binary.BigEndian.PutUint16(simple[10:], boundaryPoints-1)
+  binary.BigEndian.PutUint16(simple[10:], pointCount-1)
   pos := 14
-  for i := 0; i < boundaryPoints; i++ {
+  for i := 0; i < pointCount; i++ {
    simple[pos+i] = 0x21 // on-curve, unchanged Y, long signed X delta
   }
-  pos += boundaryPoints
-  for i := 0; i < boundaryPoints; i++ {
+  pos += pointCount
+  for i := 0; i < pointCount; i++ {
    binary.BigEndian.PutUint16(simple[pos+2*i:], 0x7fff)
   }
 
@@ -1564,10 +1564,22 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   }
   return font
  }
- if _, err := makeBoundaryFont(0x4000).GlyphOutline(1); err != nil {
-  t.Fatalf("rejected coordinate at (1<<30)-1: %v", err)
+ inRangeFont := makeBoundaryFont(0x4000, boundaryPoints)
+ simpleOutline, err := inRangeFont.SimpleGlyphOutline(0)
+ if err != nil {
+  t.Fatalf("rejected simple-glyph coordinate at (1<<30)-1: %v", err)
  }
- if _, err := makeBoundaryFont(0x7fff).GlyphOutline(1); err == nil {
+ lastPoint := simpleOutline.Contours[0][len(simpleOutline.Contours[0])-1]
+ if lastPoint.X != (1<<30)-1 {
+  t.Fatalf("simple-glyph boundary point X=%d, want %d", lastPoint.X, (1<<30)-1)
+ }
+ if _, err := inRangeFont.GlyphOutline(1); err != nil {
+  t.Fatalf("rejected composite coordinate at (1<<30)-1: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, boundaryPoints+1).SimpleGlyphOutline(0); err == nil {
+  t.Fatal("accepted simple-glyph coordinate exceeding the coordinate limit")
+ }
+ if _, err := makeBoundaryFont(0x7fff, boundaryPoints).GlyphOutline(1); err == nil {
   t.Fatal("accepted composite transform exceeding the coordinate limit")
  }
 
