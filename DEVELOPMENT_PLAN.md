@@ -25659,6 +25659,8 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 **Acceptance:** Zero optional offsets are accepted; malformed nested offsets, truncated arrays, unordered/duplicate/out-of-range feature indices, invalid alternate feature lookup references, and invalid parameter offsets are rejected; full local Go tests pass.
 The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
 
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
 ## Stage 3672 — Validate OpenType FeatureVariations ConditionTables
 
 - [x] Reject unsupported ConditionTable formats.
