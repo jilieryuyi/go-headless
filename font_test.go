@@ -9090,22 +9090,25 @@ func TestOpenTypeFeatureVariationsSiblingBoundaries(t *testing.T) {
 func TestOpenTypeFeatureVariationsSelectionRejectsSiblingCrossing(t *testing.T) {
 	for _, tag := range []string{"GSUB", "GPOS"} {
 		t.Run(tag, func(t *testing.T) {
-			data := make([]byte, 52)
+			data := make([]byte, 40)
 			const variationsOffset = 4
 			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
 			binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
 			binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
-			binary.BigEndian.PutUint32(data[variationsOffset+12:], 32)
-			// The second ConditionTable target points into the following
-			// FeatureTableSubstitution sibling.
+			binary.BigEndian.PutUint32(data[variationsOffset+12:], 26)
+			// ConditionSet starts at +16 and its sole ConditionTable starts
+			// at +6. Only four bytes remain before the substitution sibling
+			// at +26, but ConditionFormat1 requires eight bytes.
 			conditionSet := variationsOffset + 16
-			binary.BigEndian.PutUint16(data[conditionSet:], 2)
-			binary.BigEndian.PutUint32(data[conditionSet+2:], 10)
-			binary.BigEndian.PutUint32(data[conditionSet+6:], 16)
-			substitution := variationsOffset + 32
+			binary.BigEndian.PutUint16(data[conditionSet:], 1)
+			binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+			substitution := variationsOffset + 26
 			binary.BigEndian.PutUint16(data[substitution:], 1)
 			binary.BigEndian.PutUint16(data[substitution+2:], 0)
 			binary.BigEndian.PutUint16(data[substitution+4:], 0)
+			if err := validateOpenTypeFeatureVariations(data, variationsOffset, 1, 1<<16, tag); err == nil {
+				t.Fatal("validator accepted a ConditionTable crossing into the next sibling")
+			}
 			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
 				t.Fatal("selection accepted a ConditionTable crossing into the next sibling")
 			}
