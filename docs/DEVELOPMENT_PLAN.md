@@ -1382,3 +1382,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The user reported compile errors in `FontContainer.glyphOutline` where the new local float64 coefficient named `b` shadowed the glyph byte slice `b`, breaking subsequent `len(b)` and slice expressions. Renaming only the matrix coefficient to `matrixB` restores the byte-slice identifier while keeping the TrueType matrix equations unchanged. The four coefficient-boundary tests from Stage 3657 remain in the existing `font_test.go`. CI is excluded.
 
 **Acceptance:** The package compiles, all four truncated-coefficient diagnostics are asserted correctly, and the full local Go test suite passes.
+
+
+## Stage 3659 — Remove ambiguous glyph byte-buffer naming and verify checkout identity
+
+- [x] Rename the composite glyph's source byte slice from `b` to `glyphBytes` throughout `glyphOutline`.
+- [x] Keep matrix coefficients and all byte offsets, bounds checks, and transform calculations unchanged.
+- [ ] Verify the tested checkout contains the resulting commit before rerunning the package tests.
+- [ ] Run `go test ./... -json -timeout=300s` on that exact checkout.
+
+**Status:** IN_PROGRESS — DEFENSIVE RENAME COMMITTED; LOCAL CHECKOUT VERIFICATION PENDING.
+
+**Progress:** The user repeated the same compiler diagnostics after Stage 3658. The current GitHub `main` source already uses `matrixB` for the second matrix coefficient, so those diagnostics cannot originate from that exact source revision. To make the naming unambiguous even across partially updated edits, this stage renames the glyph byte slice to `glyphBytes` throughout `FontContainer.glyphOutline`. No parsing behavior or test expectation changes. The next validation must first confirm the local checkout includes this commit; CI is excluded.
+
+**Acceptance:** The exact tested checkout contains this commit, the original byte-slice shadowing diagnostics are absent, and the full local test suite passes.
