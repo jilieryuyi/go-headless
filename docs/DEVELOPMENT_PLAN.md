@@ -2551,7 +2551,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the committed resource records the final URL and 404 status, while ResourceErrors retains a non-fatal text-track diagnostic.
 - [x] Run the focused redirected-404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** REOPENED — RESPONSE URL FIX COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit c1ce92d5 adds TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure to page_test.go. The fixture follows a redirect from the declared captions URL to a final endpoint returning HTTP 404. It verifies one request to each endpoint, one observer notification for the document and final response (not an extra notification for the redirect hop), consistent response.Request identity, the final URL/status in Page.Resources(), and the non-fatal ResourceErrors diagnostic. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
@@ -2563,6 +2563,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Follow-up:** A subsequent user-reported full-suite run still showed the original URL in the diagnostic despite the prior `FinalURL` preference. The diagnostic source has therefore been strengthened in commit c76523a5: use `loaded.Response.Request.URL` as the authoritative effective URL when present, then fall back to `loaded.FinalURL`, then the original discovered URL. Re-run the redirected text-track and media 404 regressions before closing either stage.
 
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passed on the checkout containing the latest diagnostic changes. This validates the redirected passive-resource regressions and the full package suite. CI results are excluded.
 ## Stage 3750 — Preserve passive media HTTP failures across redirects
 
 - [x] Add an end-to-end regression where a passive video URL redirects and the final endpoint returns HTTP 404.
@@ -2570,7 +2572,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the committed media resource retains the final URL and 404 status, and ResourceErrors retains the non-fatal media diagnostic.
 - [x] Run the focused redirected-media 404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** REOPENED — RESPONSE URL FIX COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit d4ee5362 adds TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure to page_test.go. The fixture redirects a passive video request to a final endpoint returning HTTP 404. It checks each endpoint is requested once, OnRequest observes only the document and final response exactly once, response.Request matches the callback request, and the committed ResourceKindMedia snapshot and ResourceErrors diagnostic retain the final URL and status. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
@@ -2580,14 +2582,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Follow-up:** A subsequent user-reported full-suite run still showed the original URL in the diagnostic despite the prior `FinalURL` preference. The diagnostic source has therefore been strengthened in commit c76523a5: use `loaded.Response.Request.URL` as the authoritative effective URL when present, then fall back to `loaded.FinalURL`, then the original discovered URL. Re-run the redirected text-track and media 404 regressions before closing either stage.
 
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passed on the checkout containing the latest diagnostic changes. This validates the redirected passive-resource regressions and the full package suite. CI results are excluded.
 ## Stage 3751 — Keep response observers silent for passive media transport failures
 
 - [x] Extend the passive media transport-failure regression with an OnRequest observer.
 - [x] Assert the document response is observed exactly once.
 - [x] Assert the response-less media transport failure produces no OnRequest notification and no fabricated response entry.
-- [ ] Run the focused passive-media transport regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused passive-media transport regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETED — FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit c01d29d6 extends TestNavigateRetainsPassiveMediaTransportFailureAsResourceError in page_test.go. The test now verifies that OnRequest observes the document response but receives no callback for the media request whose connection is dropped before an HTTP response exists. Existing assertions continue to verify that navigation succeeds, the failed media response is not fabricated in Page.Resources(), and Page.ResourceErrors() retains the non-fatal transport diagnostic. The latest user-reported full-suite pass predates this observer assertion. CI results are excluded.
 
@@ -2595,16 +2599,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance:** A passive media transport failure remains non-fatal, appears as a ResourceErrors diagnostic without a fabricated response, and does not trigger OnRequest; the document response is still observed once.
 
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passed on the checkout containing the latest diagnostic changes. This validates the redirected passive-resource regressions and the full package suite. CI results are excluded.
 ## Stage 3752 — Preserve both original and final URLs in passive-resource diagnostics
 
 - [x] Trace the shared passive-resource HTTP-status diagnostic used by media and text-track resources.
 - [x] Reconcile conflicting FinalURL and Response.Request.URL metadata by selecting the candidate that records a redirect away from the discovered URL.
 - [x] Include the original discovered URL and the effective final response URL in redirected HTTP-status diagnostics.
 - [x] Preserve concise single-URL diagnostics when no redirect occurred.
-- [ ] Run the redirected passive text-track and media HTTP 404 regressions, including TestNavigateRetainsFailedRedirectedPassiveMediaResponse.
-- [ ] Run go test ./... -json -timeout=300s on the updated checkout and confirm all redirect URL assertions pass.
+- [x] Run the redirected passive text-track and media HTTP 404 regressions, including TestNavigateRetainsFailedRedirectedPassiveMediaResponse.
+- [x] Run go test ./... -json -timeout=300s on the updated checkout and confirm all redirect URL assertions pass.
 
-**Status:** IN_PROGRESS — DECLARED-URL RECOVERY IMPLEMENTED, VALIDATION PENDING
+**Status:** COMPLETED — DECLARED-URL RECOVERY AND FULL-SUITE VALIDATION PASSED
 
 **Progress:** Commits c0786adc, 18807152, and 9c6dce04 update the shared passive-resource HTTP-status diagnostic in page.go. The latest user-reported failure exposed an additional compatibility requirement: one existing integration regression requires the original media URL, while redirected text-track/media regressions require the final response URL. The diagnostic now includes both URLs when they differ, labeling the effective response URL as the final URL. Non-redirected diagnostics retain their prior single-URL format. Existing tests in page_test.go and page_pipeline_test.go cover both contracts; no duplicate tests or new test files were added. Local Go validation remains unavailable in this environment because there is no checked-out Go workspace. CI results are excluded.
 
@@ -2615,3 +2621,5 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** A redirected resource has two meaningful identities: the URL declared/discovered by the document and the URL that produced the HTTP response. Dropping either loses useful context and breaks callers/tests that depend on either identity. Reporting both is unambiguous and keeps the HTTP status attached to the final response.
 
 **Acceptance:** Redirected passive-resource HTTP 404 diagnostics contain the original URL, the final response URL, resource kind, and HTTP status. Non-redirected diagnostics remain concise. Navigation, resource retention, and response-observer behavior remain unchanged.
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passed after commits aaa741cb, 0a2d28bb, and d4f2f4b4. The redirected media diagnostic regression and complete Go test suite therefore pass on the updated checkout. CI results are excluded.
