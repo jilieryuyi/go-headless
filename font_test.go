@@ -1214,7 +1214,7 @@ func TestNestedCompositeGlyphTransforms(t *testing.T) {
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
- hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],7)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],6)
  simple:=make([]byte,17);binary.BigEndian.PutUint16(simple,1);binary.BigEndian.PutUint16(simple[10:],1);simple[14]=0x31;simple[15]=0x33;simple[16]=20
  // First component is translated; second attaches its first point to the first component's second point.
  comp:=make([]byte,26);binary.BigEndian.PutUint16(comp,0xffff)
@@ -1235,15 +1235,10 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  binary.BigEndian.PutUint16(reflected[10:],0x23);binary.BigEndian.PutUint16(reflected[12:],0);binary.BigEndian.PutUint16(reflected[14:],10)
  binary.BigEndian.PutUint16(reflected[18:],0x81);binary.BigEndian.PutUint16(reflected[20:],0);binary.BigEndian.PutUint16(reflected[22:],1)
  binary.BigEndian.PutUint16(reflected[26:],0xc000);binary.BigEndian.PutUint16(reflected[28:],0);binary.BigEndian.PutUint16(reflected[30:],0);binary.BigEndian.PutUint16(reflected[32:],16384)
- // A third component attaches to point 3, which belongs to the second
- // component. This verifies that point indices address the accumulated
- // parent outline rather than only its first component.
- accumulated:=make([]byte,34);binary.BigEndian.PutUint16(accumulated,0xffff)
- binary.BigEndian.PutUint16(accumulated[10:],0x23);binary.BigEndian.PutUint16(accumulated[12:],0);binary.BigEndian.PutUint16(accumulated[14:],10)
- binary.BigEndian.PutUint16(accumulated[18:],0x21);binary.BigEndian.PutUint16(accumulated[20:],0);binary.BigEndian.PutUint16(accumulated[22:],1);binary.BigEndian.PutUint16(accumulated[24:],0)
- binary.BigEndian.PutUint16(accumulated[26:],0x01);binary.BigEndian.PutUint16(accumulated[28:],0);binary.BigEndian.PutUint16(accumulated[30:],3);binary.BigEndian.PutUint16(accumulated[32:],0)
- glyf:=append(append(append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...),reflected...),accumulated...)
- loca:=make([]byte,32);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131);binary.BigEndian.PutUint32(loca[24:],165);binary.BigEndian.PutUint32(loca[28:],199)
+ // The accumulated-parent regression is built as a separate two-glyph font
+ // below, so its glyph IDs and loca offsets are independent of this fixture.
+ glyf:=append(append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...),reflected...)
+ loca:=make([]byte,28);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131);binary.BigEndian.PutUint32(loca[24:],165)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
@@ -1256,7 +1251,52 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  if sheared.Contours[0][1]!=(GlyphPoint{30,0,true})||sheared.Contours[1][0]!=(GlyphPoint{30,0,true})||sheared.Contours[1][1]!=(GlyphPoint{50,20,true}){t.Fatalf("2x2 point attachment points=%+v; want attached point (30,0) and transformed endpoint (50,20)",sheared.Contours)}
  mirrored,err:=f.GlyphOutline(5);if err!=nil||len(mirrored.Contours)!=2{t.Fatalf("reflected point-matched outline=%+v err=%v",mirrored,err)}
  if mirrored.Contours[0][0]!=(GlyphPoint{10,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{30,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{10,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (10,0) and reflected contour (30,0),(10,0)",mirrored.Contours)}
- accumulatedOutline,err:=f.GlyphOutline(6);if err!=nil||len(accumulatedOutline.Contours)!=3{t.Fatalf("three-component point attachment outline=%+v err=%v",accumulatedOutline,err)}
+ accumulated:=make([]byte,34)
+ binary.BigEndian.PutUint16(accumulated,0xffff)
+ // First component establishes parent points at (10,0) and (30,0).
+ binary.BigEndian.PutUint16(accumulated[10:],0x23)
+ binary.BigEndian.PutUint16(accumulated[12:],0)
+ binary.BigEndian.PutUint16(accumulated[14:],10)
+ // Second component attaches child point 0 to accumulated parent point 1.
+ binary.BigEndian.PutUint16(accumulated[18:],0x21)
+ binary.BigEndian.PutUint16(accumulated[20:],0)
+ binary.BigEndian.PutUint16(accumulated[22:],1)
+ binary.BigEndian.PutUint16(accumulated[24:],0)
+ // Third component attaches child point 0 to parent point 3, contributed
+ // by the second component.
+ binary.BigEndian.PutUint16(accumulated[26:],0x01)
+ binary.BigEndian.PutUint16(accumulated[28:],0)
+ binary.BigEndian.PutUint16(accumulated[30:],3)
+ binary.BigEndian.PutUint16(accumulated[32:],0)
+ accumulatedGlyphs:=append(append([]byte(nil),simple...),accumulated...)
+ accumulatedMaxp:=make([]byte,6)
+ binary.BigEndian.PutUint16(accumulatedMaxp[4:],2)
+ accumulatedLoca:=make([]byte,12)
+ binary.BigEndian.PutUint32(accumulatedLoca[4:],uint32(len(simple)))
+ binary.BigEndian.PutUint32(accumulatedLoca[8:],uint32(len(accumulatedGlyphs)))
+ accumulatedTables:=[]struct{tag string;data []byte}{
+  {"head",head},{"hhea",hhea},{"maxp",accumulatedMaxp},
+  {"loca",accumulatedLoca},{"glyf",accumulatedGlyphs},
+ }
+ headerLength:=12+16*len(accumulatedTables)
+ totalLength:=headerLength
+ for _,table:=range accumulatedTables{totalLength+=len(table.data)}
+ accumulatedData:=make([]byte,totalLength)
+ copy(accumulatedData,"OTTO")
+ binary.BigEndian.PutUint16(accumulatedData[4:],uint16(len(accumulatedTables)))
+ tableOffset:=headerLength
+ for i,table:=range accumulatedTables{
+  entry:=accumulatedData[12+16*i:12+16*(i+1)]
+  copy(entry,table.tag)
+  binary.BigEndian.PutUint32(entry[8:],uint32(tableOffset))
+  binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  copy(accumulatedData[tableOffset:],table.data)
+  tableOffset+=len(table.data)
+ }
+ accumulatedFont,accumulatedErr:=ParseFontContainer(accumulatedData)
+ if accumulatedErr!=nil{t.Fatalf("parse isolated accumulated-point fixture: %v",accumulatedErr)}
+ accumulatedOutline,err:=accumulatedFont.GlyphOutline(1)
+ if err!=nil||len(accumulatedOutline.Contours)!=3{t.Fatalf("three-component point attachment outline=%+v err=%v",accumulatedOutline,err)}
  wantAccumulated:=[3][2]GlyphPoint{{{10,0,true},{30,0,true}},{{30,0,true},{50,0,true}},{{50,0,true},{70,0,true}}}
  for i,want:=range wantAccumulated{
   if len(accumulatedOutline.Contours[i])!=2||accumulatedOutline.Contours[i][0]!=want[0]||accumulatedOutline.Contours[i][1]!=want[1]{
