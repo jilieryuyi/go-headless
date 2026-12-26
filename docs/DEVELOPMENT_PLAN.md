@@ -7140,10 +7140,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a truncated long-loca table seed while keeping the SFNT directory structurally valid.
 - [x] Add descending and out-of-glyf-range long-loca offset seeds.
 - [x] Add an unsupported `indexToLocFormat` seed and keep all cases in the existing `FuzzFontContainerGlyphOutline` target in `font_test.go`.
-- [ ] Run the focused fuzz target and `go test ./... -json -timeout=300s` against the updated `main` head; validation is pending.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session; validation is pending.
 
-**Status:** IN_PROGRESS — FUZZ SEEDS ADDED; LOCAL VALIDATION PENDING.
+**Status:** IN_PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `7dc6436b` adds four valid-container/malformed-loca seeds. The cases exercise the exact loca length requirement, monotonic offset ordering, glyph-table bounds, and supported short/long loca format selector. Existing unit tests cover related invariants; these additions make them reachable from the parser/outline fuzz harness without adding a test file. The GitHub editing environment cannot execute Go tests, so no test result is claimed for this commit.
+**Progress:** Commit `7dc6436b` adds four valid-container/malformed-loca seeds. The cases exercise the exact loca length requirement, monotonic offset ordering, glyph-table bounds, and supported short/long loca format selector. Existing unit tests cover related invariants; these additions make them reachable from the parser/outline fuzz harness without adding a test file. The user reports that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26). This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The bounded 60-second fuzz session remains outstanding. CI results are excluded.
 
 **Acceptance:** Each malformed loca seed is safely rejected by outline extraction without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
