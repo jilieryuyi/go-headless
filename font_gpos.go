@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"math/bits"
 	"sort"
+	"unicode"
+	"unicode/utf8"
 )
 
 // gposPairAdjustment contains the four scalar positioning values from a
