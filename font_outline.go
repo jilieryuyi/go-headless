@@ -20,6 +20,8 @@ type glyphOutlineBudget struct {
  components int
  maxComponentElements int
  maxComponentDepth int
+ maxCompositePoints int
+ maxCompositeContours int
  hasMaxpCompositeLimits bool
 }
 
