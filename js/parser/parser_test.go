@@ -4068,6 +4068,48 @@ func TestParseModuleDeclarations(t *testing.T) {
 	}
 }
 
+func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want string
+	}{
+		{
+			name: "duplicate local named import",
+			source: `import { value, other as value } from "./duplicate-import.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "duplicate default and namespace import",
+			source: `import value, * as value from "./duplicate-import.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "duplicate exported name across declarations",
+			source: `export const value = 1; export { value as value };`,
+			want: `Duplicate export name "value"`,
+		},
+		{
+			name: "duplicate default export",
+			source: `export default 1; export default 2;`,
+			want: `Duplicate export name "default"`,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, err := testParse(test.source)
+			if err == nil {
+				t.Fatalf("parse %q: expected duplicate-name error", test.source)
+			}
+			if !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("parse %q error = %v, want substring %q", test.source, err, test.want)
+			}
+		})
+	}
+}
+
+
 
 func TestParseModuleExpressionsAndNesting(t *testing.T) {
 	_, program, err := testParse(`import("./dynamic.js"); import.meta.url;`)
