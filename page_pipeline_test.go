@@ -13922,6 +13922,58 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentNestedReservationsKeepEveryLevelConsistent(t *testing.T) {
+	const reservation = int64(6)
+	root := NewResourceBudget(reservation)
+	firstParent := newChildResourceBudget(reservation, root)
+	firstLeaf := newChildResourceBudget(reservation, firstParent)
+	secondParent := newChildResourceBudget(reservation, root)
+	secondLeaf := newChildResourceBudget(reservation, secondParent)
+
+	start := make(chan struct{})
+	results := make(chan bool, 2)
+	var wg sync.WaitGroup
+	for _, budget := range []*ResourceBudget{firstLeaf, secondLeaf} {
+		wg.Add(1)
+		go func(budget *ResourceBudget) {
+			defer wg.Done()
+			<-start
+			results <- budget.Reserve(reservation)
+		}(budget)
+	}
+	close(start)
+	wg.Wait()
+	close(results)
+
+	successes := 0
+	for reserved := range results {
+		if reserved {
+			successes++
+		}
+	}
+	if successes != 1 {
+		t.Fatalf("successful nested reservations = %d, want exactly 1", successes)
+	}
+	if got := root.Used(); got != reservation {
+		t.Errorf("root budget used = %d, want %d", got, reservation)
+	}
+
+	firstUsage := firstLeaf.Used()
+	secondUsage := secondLeaf.Used()
+	if (firstUsage == reservation) == (secondUsage == reservation) {
+		t.Errorf("leaf usage = %d/%d, want exactly one fully reserved leaf", firstUsage, secondUsage)
+	}
+	if firstUsage != firstParent.Used() {
+		t.Errorf("first branch usage = leaf %d, parent %d; want equality", firstUsage, firstParent.Used())
+	}
+	if secondUsage != secondParent.Used() {
+		t.Errorf("second branch usage = leaf %d, parent %d; want equality", secondUsage, secondParent.Used())
+	}
+	if got := firstUsage + secondUsage; got != reservation {
+		t.Errorf("combined leaf usage = %d, want %d", got, reservation)
+	}
+}
+
 func TestFetchResourceBatchChildLocalBudgetRejectionDoesNotConsumeParentCapacity(t *testing.T) {
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/too-large-for-child"}, Kind: ResourceKindImage},
