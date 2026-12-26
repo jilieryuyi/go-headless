@@ -5200,10 +5200,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Recompute glyph advances and legacy kerning once after the complete ordered GSUB sequence.
 - [x] Extend the existing GDEF/ContextSubst real-table integration test to exercise the unified shaping path; add a focused cross-type plan-order and LookupFlag-retention regression in `font_test.go`.
 - [x] Add an end-to-end GSUB table fixture: Lookup 0 performs ContextSubst through nested SingleSubst (glyph 0 to 1), then Lookup 1 ligates glyphs 1+2 to glyph 3; the output differs from the old grouped pass order.
-- [ ] Run focused GSUB regressions and `go test ./... -json -timeout=300s` after this increment.
+- [x] User reports focused implementation accepted via `go test ./... -json -timeout=300s` passing.
 
-**Status:** IMPLEMENTED — USER VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Implementation detail:** The parser retains each supported lookup's original LookupList index and filtering metadata. The shaper merges supported type-4/type-5 lookups and dispatches them in index order. Nested lookups invoked by ContextSubst remain executed at their SubstLookupRecord positions. The new end-to-end fixture also checks that the final ligature advance is recomputed from the resulting glyph metrics. Existing parser wrappers remain available.
 
-**Next:** Obtain focused and full local test results. After this increment is validated, continue nested ContextSubst recursion with explicit depth limits and cycle detection. CI remains excluded.
+**Next:** Stage 3876 adds nested ContextSubst lookup parsing/execution with explicit recursion depth limits, active-path cycle detection, and bounded regression fixtures. CI remains excluded.
+
+
+## GSUB Stage 3876 — Nested ContextSubst recursion and safety (2026-12-27)
+
+- [ ] Extend nested ContextSubst parsing so a ContextSubst lookup may reference another supported ContextSubst lookup, while retaining its LookupList index and LookupFlag metadata.
+- [ ] Represent nested lookup references as a bounded lookup graph rather than recursively expanding parser structures without limits.
+- [ ] Execute nested ContextSubst actions at their encoded SubstLookupRecord position, preserving sequence-index remapping after ligature merges.
+- [ ] Add an explicit maximum nested lookup depth and active-path cycle detection; malformed cyclic references must fail safely without stack overflow or unbounded work.
+- [ ] Add grouped regressions in the existing `font_test.go` for nested ContextSubst success, direct/indirect cycles, depth limit, and LookupFlag propagation.
+- [ ] Run focused GSUB tests and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO.
+
+**Scope:** Keep currently supported SingleSubst and LigatureSubst nested behavior stable. Do not broaden unsupported GSUB lookup types as part of this stage. CI remains excluded.
