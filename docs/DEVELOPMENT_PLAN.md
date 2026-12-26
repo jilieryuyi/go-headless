@@ -6616,3 +6616,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** A valid instruction-length field is not sufficient: the declared byte count must fit entirely inside the current composite glyph record. This guards against reads into the next glyph or unrelated table data.
 
 **Acceptance:** Declared instruction payloads extending beyond the glyph's `loca`-bounded record return an error without panic or out-of-record reads; valid zero-length and in-bounds instruction data remain accepted; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4005 — Reject malformed composite glyph trailing padding
+
+- [x] Extend the existing composite glyph test with a non-zero trailing alignment byte.
+- [x] Add a case with more than one trailing byte.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — trailing-padding regression cases committed; post-change local validation pending.
+
+**Progress:** Commits `49ba10f` and `6796539` add two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user's full-suite pass predates these commits and is not counted as validation of Stage 4005. CI results are excluded.
+
+**Rationale:** Composite glyph records are length-bounded by `loca`; accepting arbitrary trailing bytes can hide malformed structure or desynchronize subsequent data interpretation. A single zero alignment byte is the only tolerated trailing data.
+
+**Acceptance:** A single zero padding byte remains accepted; a non-zero padding byte and multiple trailing bytes return errors without panic or out-of-record reads; focused and full local Go test suites pass. CI results are excluded.
