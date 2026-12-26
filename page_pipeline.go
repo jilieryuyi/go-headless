@@ -696,6 +696,15 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if downgradeState.active() {
 			for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
 				next.Header.Del(header)
+				// net/http's redirect header copier can source values from the
+				// initial request again on a later hop. Clear the internal
+				// redirect-chain snapshots too; Fetch keeps its public request
+				// snapshot separately from these per-call request objects.
+				for _, previous := range via {
+					if previous != nil && previous.Header != nil {
+						previous.Header.Del(header)
+					}
+				}
 			}
 			// net/http adds CookieJar cookies after CheckRedirect when the next
 			// request is sent. Keep the jar from reintroducing credentials on
