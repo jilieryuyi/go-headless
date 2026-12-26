@@ -3644,10 +3644,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Strengthen async-arrow cases to require `*ast.ArrowFunctionLiteral` with `Async == true`.
 - [x] Assert concise arrow bodies use `*ast.ExpressionBody`.
 - [x] Assert the async call fallback is a `*ast.CallExpression` whose callee is the `async` identifier.
+- [x] Run focused parser tests and the full Go suite on the exact revision (user-reported full-suite pass on 2026-12-26).
+
+**Status:** COMPLETED — PRECISE ASYNC-ARROW AND ASYNC-CALL AST ASSERTIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Delivered tests:** The existing module parser tests now check the concrete arrow/call expression node types, async flag, concise body shape, and call callee identity. The user reports the full Go suite passes on the checkout containing commit `0f27eb3385e8c871cad683432ad2f85b467ac14e`. This is user-reported validation, not an independently executed test in this environment.
+
+## Stage 3817 — Cover async default-arrow body variants
+
+- [x] Add an async arrow with a block body and assert its body is an `*ast.BlockStatement`.
+- [x] Add an async arrow with an `await` concise body and assert the body expression is an `*ast.AwaitExpression`.
+- [x] Verify subsequent named exports remain parseable after both forms.
 - [ ] Run focused parser tests and the full Go suite on the exact revision.
 
-**Status:** IN PROGRESS — PRECISE AST-SHAPE ASSERTIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — BLOCK-BODY AND AWAIT-BODY AST REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Delivered tests:** Tightened the three existing async default-expression checks in `js/parser/parser_test.go` so they verify expression node types and key semantic fields rather than merely checking for a non-nil expression. No production parser code changed.
+**Delivered tests:** Added two cases to the existing `js/parser/parser_test.go` covering block-bodied and await-expression async arrows in default exports. No production parser code changed.
 
-**Validation boundary:** The strengthened assertions are in commit `0f27eb3385e8c871cad683432ad2f85b467ac14e` and have not yet been run on that exact revision.
+**Validation boundary:** These new assertions are in commit `e1b08c1aa5f9f31bb035e093e71d898709ba0dfd` and have not yet been run on that exact revision.
