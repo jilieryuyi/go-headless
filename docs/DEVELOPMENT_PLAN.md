@@ -3968,10 +3968,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an array-nested object binding with a computed property default initializer.
 - [x] Assert the array and nested object binding-pattern structure.
 - [x] Assert the computed key and assignment initializer preserve their identifiers and assignment operator.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — ARRAY-NESTED COMPUTED-KEY DEFAULT-INITIALIZER REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — ARRAY-NESTED COMPUTED-KEY DEFAULT-INITIALIZER REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ([{[key]: value = fallback}]) => value;`. It verifies the `ArrayPattern`, nested `ObjectPattern`, computed key, and `AssignExpression` with distinct `value` and `fallback` identifiers.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3839 — Assert array patterns as computed object-property bindings
+
+- [x] Add an object binding with a computed property whose value is an array pattern.
+- [x] Assert the computed key remains an identifier and the property remains computed.
+- [x] Assert the property value is reinterpreted as an array binding pattern with its element intact.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — COMPUTED-PROPERTY ARRAY-BINDING REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [value]}) => value;`. It verifies the outer `ObjectPattern`, computed `PropertyKeyed`, key identifier, and nested `ArrayPattern` element.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.

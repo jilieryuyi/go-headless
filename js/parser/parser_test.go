@@ -1598,6 +1598,43 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({[key]: [value]}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default computed-property array-value export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("computed-property array-value arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("computed-property array-value arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.Identifier)
+				if !ok || string(key.Name) != "key" {
+					t.Fatalf("computed property key = %#v", property.Key)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("computed property array binding = %#v", property.Value)
+				}
+				value, ok := arrayPattern.Elements[0].(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("computed property array element = %#v", arrayPattern.Elements[0])
+				}
+			},
+		},
+		{
 			source: `export default ([{[key]: value = fallback}]) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
