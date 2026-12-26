@@ -3989,3 +3989,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [value]}) => value;`. It verifies the outer `ObjectPattern`, computed `PropertyKeyed`, key identifier, and nested `ArrayPattern` element.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.
+
+
+## Stage 3840 — Assert nested object patterns under computed binding properties
+
+- [x] Add a computed object-binding property whose value is a nested object pattern.
+- [x] Assert the computed key, nested shorthand binding, and nested object rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — NESTED COMPUTED-PROPERTY OBJECT-BINDING REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: {value, ...remaining}}) => value;`. The assertion verifies the outer computed `PropertyKeyed`, nested `ObjectPattern`, shorthand `value` binding, and `remaining` rest binding. The test remains in the existing parser module test file.
+
+**Validation boundary:** The user-reported full-suite pass predates this newly added regression. This execution environment does not provide a local repository checkout/Go workspace, so no local test result is claimed.
