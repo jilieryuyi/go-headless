@@ -2478,3 +2478,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE BOUNDARIES REBUILT; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** The Format 2 parser bounds the final class rule by the next sibling child-table offset and requires PosLookupRecords to consume that bounded rule exactly. The previous fixture left a large gap between the rule and Coverage, so the parser correctly rejected the extra bytes as an invalid record boundary. The revised fixture places each child table directly after its predecessor. Format 1 is likewise rebuilt with a larger rule ending exactly at its Coverage offset.
+
+
+## Regression follow-up — Correct ChainContextPos Format 2 offset array and expose rule bounds
+
+- [x] Correct the Format 2 ChainPosClassSet offset location: the offset array starts at byte 12, immediately after the 12-byte fixed header (not byte 14).
+- [x] Correct the backtrack/lookahead ClassDef Format 1 ranges to contain exactly three class values for glyphs 2-4, without writing beyond their declared child-table bounds.
+- [x] Add byte-position diagnostics to Format 1 glyph-array truncation and Format 1/2 PosLookupRecords boundary errors, reporting the parser position, count, and computed rule end.
+- [ ] Re-run both focused chained-context tests and the full suite locally; validation pending.
+
+**Status:** FORMAT 2 FIXTURE OFFSET CORRECTED; FORMAT 1 BOUNDARY DIAGNOSTICS ADDED; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** The Format 2 fixture wrote its only ChainPosClassSet offset at byte 14 even though the array begins at byte 12, so the parser did not read the intended set offset. The Format 1 failure persists despite the nominal byte layout; the parser now reports the exact read cursor and bounded rule end to distinguish a malformed rule from an offset/boundary issue without weakening bounds validation.
