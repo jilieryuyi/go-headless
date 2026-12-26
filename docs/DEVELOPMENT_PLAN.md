@@ -1920,13 +1920,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3705 — Audit stylesheet-loading credential redaction
 
 - [x] Trace child-frame stylesheet fetch and import error diagnostics.
-- [x] Add a focused regression proving credential-bearing imported stylesheet URLs are redacted in surfaced child-navigation errors.
-- [x] Assert redacted userinfo, password non-disclosure, imported URL context, and HTTP 404 context.
-- [ ] Extend coverage to main-frame stylesheet imports and run focused regressions plus `go test ./... -json -timeout=300s` locally.
+- [x] Add a focused child-frame regression for credential-bearing imported stylesheet URLs.
+- [x] Add a main-page navigation regression for credential-bearing imported stylesheet URLs.
+- [x] Assert redacted userinfo, password non-disclosure, imported URL context, and HTTP 404 context in both navigation paths.
+- [ ] Execute both focused regressions and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — CHILD-FRAME REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+**Status:** IMPLEMENTED — PAGE AND CHILD-FRAME REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Stages 3702–3704 now have user-reported full-suite validation. The image and CSS-background diagnostic paths redact URL userinfo, while stylesheet loading has separate error producers (including child-frame stylesheet fetch and import expansion). This stage checks that adjacent stylesheet diagnostics uphold the same credential non-disclosure contract. CI results are excluded.
+**Progress:** The child-frame regression is `TestChildFrameStylesheetImportFailureRedactsURLPassword` in `page_test.go`; the main-page regression is `TestPageStylesheetImportFailureRedactsURLPassword` in `page_pipeline_test.go`. Both exercise a stylesheet that imports a credential-bearing URL returning HTTP 404, and assert that the navigation error retains redacted userinfo and useful import/status context without exposing the password. The main-page coverage is committed as `b585c9f8`. Local Go tests are not executable from the GitHub editing environment; do not represent these regressions as run. CI results are excluded.
 
 
 ## Stage 3706 — Fix CSS diagnostic test context-package shadowing
