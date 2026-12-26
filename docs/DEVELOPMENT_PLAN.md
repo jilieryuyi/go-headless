@@ -2534,11 +2534,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end navigation regression for a text-track URL that redirects to a final WebVTT resource.
 - [x] Assert OnRequest receives the document response and final redirected text-track response exactly once, with matching request/response request URLs.
 - [x] Assert the committed text-track response retains the final URL and successful status without a resource error.
-- [ ] Run the focused redirect regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused redirect regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit 5411786d adds TestNavigateObservesPassiveTextTrackRedirectFinalResponse to page_test.go. The fixture separates the initial redirect endpoint from the final WebVTT endpoint, checks each is reached once, and asserts the response observer sees only the final response request URL paired consistently with response.Request. It also checks the committed ResourceKindTextTrack response's final URL and absence of a non-fatal resource error. The latest user-reported full-suite pass predates this test. CI results are excluded.
+**Progress:** Commit 5411786d adds TestNavigateObservesPassiveTextTrackRedirectFinalResponse to page_test.go. The fixture separates the initial redirect endpoint from the final WebVTT endpoint, checks each is reached once, and asserts the response observer sees only the final response request URL paired consistently with response.Request. It also checks the committed ResourceKindTextTrack response's final URL and absence of a non-fatal resource error. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
 **Rationale:** Redirect handling must preserve the identity of the response-producing request for observers, while resource snapshots must retain the final URL. Existing general navigation redirect coverage does not independently establish this contract for the passive text-track pipeline.
 
@@ -2549,11 +2549,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end regression where a passive text-track URL redirects and the final endpoint returns HTTP 404.
 - [x] Assert OnRequest observes the document and final 404 response exactly once, with consistent request/response request URLs.
 - [x] Assert the committed resource records the final URL and 404 status, while ResourceErrors retains a non-fatal text-track diagnostic.
-- [ ] Run the focused redirected-404 regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused redirected-404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit c1ce92d5 adds TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure to page_test.go. The fixture follows a redirect from the declared captions URL to a final endpoint returning HTTP 404. It verifies one request to each endpoint, one observer notification for the document and final response (not an extra notification for the redirect hop), consistent response.Request identity, the final URL/status in Page.Resources(), and the non-fatal ResourceErrors diagnostic. The latest user-reported full-suite pass predates this test. CI results are excluded.
+**Progress:** Commit c1ce92d5 adds TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure to page_test.go. The fixture follows a redirect from the declared captions URL to a final endpoint returning HTTP 404. It verifies one request to each endpoint, one observer notification for the document and final response (not an extra notification for the redirect hop), consistent response.Request identity, the final URL/status in Page.Resources(), and the non-fatal ResourceErrors diagnostic. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
 **Rationale:** Stage 3747 covers a direct passive text-track HTTP 404, while Stage 3748 covers a successful redirect. This stage combines both conditions to ensure redirect processing does not drop or misidentify an HTTP failure response or its committed diagnostic.
 
