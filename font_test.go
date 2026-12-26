@@ -3025,7 +3025,7 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
 // FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
 // panic during parsing or bounded outline extraction.
 func FuzzFontContainerGlyphOutline(f *testing.F) {
-	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan bool) []byte {
+	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan, format12NonBMP bool) []byte {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1) // long loca
@@ -3108,9 +3108,15 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 			binary.BigEndian.PutUint16(cmap[12:], 12)
 			binary.BigEndian.PutUint32(cmap[16:], 28)
 			binary.BigEndian.PutUint32(cmap[24:], 1)
-			binary.BigEndian.PutUint32(cmap[28:], 'A')
-			binary.BigEndian.PutUint32(cmap[32:], 'A')
-			binary.BigEndian.PutUint32(cmap[36:], 0)
+			codePoint := uint32('A')
+			glyphID := uint32(0)
+			if format12NonBMP {
+				codePoint = 0x1f600
+				glyphID = 1
+			}
+			binary.BigEndian.PutUint32(cmap[28:], codePoint)
+			binary.BigEndian.PutUint32(cmap[32:], codePoint)
+			binary.BigEndian.PutUint32(cmap[36:], glyphID)
 		}
 		tables := []struct {
 			tag  string
@@ -3129,11 +3135,12 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
-	f.Add(buildSeed(false, false, false, false))
-	f.Add(buildSeed(true, false, false, false))
-	f.Add(buildSeed(true, true, false, false))
-	f.Add(buildSeed(true, true, true, false))
-	f.Add(buildSeed(true, true, false, true))
+	f.Add(buildSeed(false, false, false, false, false))
+	f.Add(buildSeed(false, false, false, false, true))
+	f.Add(buildSeed(true, false, false, false, false))
+	f.Add(buildSeed(true, true, false, false, false))
+	f.Add(buildSeed(true, true, true, false, false))
+	f.Add(buildSeed(true, true, false, true, false))
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
