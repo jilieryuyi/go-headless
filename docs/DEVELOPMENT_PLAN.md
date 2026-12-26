@@ -2864,3 +2864,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING.
 
 **Progress:** The fixture constructed the Devices array with the pixel Device in slot 0 (XPlacement) and the VariationIndex in slot 1 (YPlacement), while its assertion incorrectly expected that VariationIndex to modify Advance (slot 2). The executor correctly maps slots 0–3 to XPlacement, YPlacement, XAdvance, and YAdvance. Updated the assertion to verify XOffset=8, YOffset=8, and Advance=14. This preserves coverage of both the pixel and design-unit VariationIndex adjustments and does not change production behavior. CI remains excluded.
+
+
+## Stage 3737 — Align GPOS ValueRecord model documentation with execution
+
+- [x] Correct the stale PairPos model comment that still described Device/VariationIndex tables as parse-only.
+- [x] Document the first/second ValueRecord Device slot ranges (0–3 and 4–7).
+- [ ] Re-run the focused ValueRecord Device/VariationIndex regression after synchronizing the local checkout.
+- [ ] Run the complete local Go test suite.
+
+**Status:** DOCUMENTATION CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The PairPos adjustment model comment had become inaccurate after Device/VariationIndex execution was implemented and covered by regression tests. Updated the comment to describe both ValueRecords and their respective Device slot ranges. No runtime behavior or assertions changed. CI remains excluded.
