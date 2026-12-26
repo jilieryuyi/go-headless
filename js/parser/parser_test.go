@@ -1534,6 +1534,41 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({first, ...remaining}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expressionStatement, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("default object-pattern arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expressionStatement.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok {
+					t.Fatalf("default object-pattern arrow expression = %T", expressionStatement.Expression)
+				}
+				if len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("ordinary parameters = %d, want 1", len(arrow.ParameterList.List))
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok {
+					t.Fatalf("object binding pattern = %T", arrow.ParameterList.List[0].Target)
+				}
+				if len(pattern.Properties) != 1 {
+					t.Fatalf("object pattern properties = %d, want 1", len(pattern.Properties))
+				}
+				first, ok := pattern.Properties[0].(*ast.PropertyShort)
+				if !ok || string(first.Name.Name) != "first" {
+					t.Fatalf("first object-pattern property = %#v", pattern.Properties[0])
+				}
+				remaining, ok := pattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("object-pattern rest binding = %#v", pattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default (...[first, ...remaining]) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
