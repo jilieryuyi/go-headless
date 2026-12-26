@@ -14623,4 +14623,14 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	if got := shaped.Clusters[0].Advance; got != 125 {
 		t.Fatalf("shaped advance = %v, want 125 from alternate ExtensionPos lookup", got)
 	}
+
+	// An ExtensionOffset is relative to its ExtensionPos subtable and must
+	// remain inside this LookupList entry. Point it at FeatureVariations,
+	// which begins exactly at LookupListEnd, and require rejection.
+	originalExtensionOffset := binary.BigEndian.Uint32(font.data[84:88])
+	binary.BigEndian.PutUint32(font.data[84:88], 69920) // target = GPOS offset 70000
+	if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted ExtensionPos target at FeatureVariations boundary")
+	}
+	binary.BigEndian.PutUint32(font.data[84:88], originalExtensionOffset)
 }

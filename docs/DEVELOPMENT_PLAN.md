@@ -3920,9 +3920,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a GPOS 1.1 fixture whose selected Feature is replaced with one referencing LookupType 9 (ExtensionPos).
 - [x] Verify ExtensionPos unwraps its SinglePos subtable through the production GPOS parser.
 - [x] Verify the alternate ExtensionPos lookup changes the final shaped glyph advance.
-- [ ] Run the focused integration test and the full local suite.
+- [x] Run the focused integration test and the full local suite.
 
-**Status:** IN PROGRESS — alternate ExtensionPos parser and shaping regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Validation boundary:** Stage 3803 has not been executed locally in this environment. CI is excluded.
 
@@ -3967,9 +3967,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the regression focused on production behavior: two alternate Features referencing the same LookupList index must yield one parsed lookup and apply its SinglePos adjustment once.
 - [ ] Run `go test ./... -json -timeout=300s` locally after this fixture correction.
 
-**Status:** IN PROGRESS — stale test-fixture mutation corrected; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** The reported failure was caused by mutating a detached fixture buffer, not by the production lookup deduplication path. The first parse uses the copied table and correctly selects lookups 1 and 2; the attempted duplicate-reference mutation then changed only the unused original slice. This correction targets the actual backing data. No local Go test execution is claimed; CI is excluded.
+**Validation boundary:** The reported failure was caused by mutating a detached fixture buffer, not by the production lookup deduplication path. The first parse uses the copied table and correctly selects lookups 1 and 2; the attempted duplicate-reference mutation then changed only the unused original slice. This correction targets the actual backing data. The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
 
 
 ## GPOS Stage 3803 follow-up — Exercise 32-bit ExtensionPos target offsets
@@ -3977,11 +3977,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing FeatureVariations-selected ExtensionPos integration fixture so its wrapped SinglePos subtable starts beyond the 16-bit addressable range.
 - [x] Keep the ExtensionPos lookup header and its 32-bit relative target offset intact while moving the peer FeatureVariations structure after the enlarged LookupList.
 - [x] Preserve end-to-end assertions for selected lookup identity, wrapped SinglePos value parsing, and final shaped advance.
-- [ ] Run the focused ExtensionPos FeatureVariations regression and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused ExtensionPos FeatureVariations regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — large-offset regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** The wrapped SinglePos table now begins at GPOS offset 69972, reached from the ExtensionPos header at offset 80 using a 32-bit relative offset of 69892. This proves the integration fixture exercises an offset greater than 65535 while keeping FeatureVariations after the LookupList. No local Go test execution is claimed; CI is excluded.
+**Validation boundary:** The wrapped SinglePos table now begins at GPOS offset 69972, reached from the ExtensionPos header at offset 80 using a 32-bit relative offset of 69892. This proves the integration fixture exercises an offset greater than 65535 while keeping FeatureVariations after the LookupList. The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
 
 
 ## GPOS Stage 3804 — Bound selected lookup parsing to the LookupList peer structure
@@ -3989,10 +3989,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve the computed end of the LookupList in the parsed OpenType layout metadata, using the next top-level structure (including FeatureVariations) as its boundary.
 - [x] Bound selected GPOS lookup and ExtensionPos target parsing to that LookupList end instead of the entire GPOS table, preventing an extension offset from consuming bytes belonging to FeatureVariations or other peer structures.
 - [x] Extend the large-offset FeatureVariations/ExtensionPos integration regression to assert that the LookupList ends exactly where FeatureVariations begins.
-- [ ] Run focused GPOS FeatureVariations and ExtensionPos tests, then `go test ./... -json -timeout=300s` locally.
+- [x] Run focused GPOS FeatureVariations and ExtensionPos tests, then `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — LookupList boundary propagation and selected-lookup enforcement implemented; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** The layout parser already bounded LookupList validation by its next top-level peer, but the selected GPOS execution path reconstructed lookup slices using the full GPOS table length. Carrying the validated LookupList end into execution keeps the 32-bit ExtensionPos target within its owning structure.
 
-**Validation boundary:** No local Go test execution is claimed; CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
+
+
+## GPOS Stage 3805 — Reject ExtensionPos targets crossing the LookupList boundary
+
+- [x] Extend the existing FeatureVariations-selected ExtensionPos shaping test by redirecting its 32-bit ExtensionOffset to the first byte of the following FeatureVariations structure.
+- [x] Assert the selected GPOS parser rejects the cross-structure target while retaining the successful large-offset SinglePos shaping case.
+- [ ] Run the focused ExtensionPos/FeatureVariations tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — cross-boundary rejection regression added; user validation pending.
+
+**Rationale:** Stage 3804 propagates the validated LookupList end into selected GPOS parsing. This negative integration case ensures ExtensionPos cannot use a 32-bit relative offset to reinterpret a following top-level FeatureVariations table as a positioning subtable.
+
+**Validation boundary:** The user reported the full suite passes immediately before this new negative regression was added. The new regression has not yet been run locally; CI is excluded.
