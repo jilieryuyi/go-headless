@@ -40,6 +40,8 @@ type gposGlyphDefinition struct {
 	markAttachClasses []uint16
 	markGlyphSets     [][]uint16
 	variationStore    *itemVariationStore
+	hasGlyphClassDef      bool
+	hasMarkAttachClassDef bool
 }
 
 // parseOpenTypeGDEF reads the GDEF data needed to interpret GPOS LookupFlags.
@@ -110,16 +112,14 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		}
 		return data[offset:end]
 	}
-	result := &gposGlyphDefinition{
-		glyphClasses:      make([]uint16, int(glyphCount)),
-		markAttachClasses: make([]uint16, int(glyphCount)),
-	}
+	result := &gposGlyphDefinition{}
 	if offset := int(binary.BigEndian.Uint16(data[4:6])); offset != 0 {
 		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 5)
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: invalid GDEF GlyphClassDef: %w", err)
 		}
 		result.glyphClasses = classes
+		result.hasGlyphClassDef = true
 	}
 	if offset := int(binary.BigEndian.Uint16(data[10:12])); offset != 0 {
 		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 0)
@@ -127,6 +127,7 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 			return nil, fmt.Errorf("goheadless: invalid GDEF MarkAttachClassDef: %w", err)
 		}
 		result.markAttachClasses = classes
+		result.hasMarkAttachClassDef = true
 	}
 	if markGlyphSetsOffset != 0 {
 		sets, err := parseOpenTypeGDEFMarkGlyphSets(bounded(markGlyphSetsOffset), glyphCount)
@@ -221,11 +222,13 @@ func gposLookupIgnoresGlyph(lookup gposPairLookup, glyph uint16) bool {
 		if lookup.lookupFlag&0x0008 != 0 {
 			return true
 		}
+		// MarkFilteringSet takes precedence over MarkAttachmentType. IgnoreMarks
+		// takes precedence over both and is handled above.
+		if lookup.lookupFlag&0x0010 != 0 {
+			return !gdefMarkGlyphSetContains(gdef, int(lookup.markFilteringSet), glyph)
+		}
 		attachmentType := lookup.lookupFlag >> 8
 		if attachmentType != 0 && (int(glyph) >= len(gdef.markAttachClasses) || gdef.markAttachClasses[glyph] != attachmentType) {
-			return true
-		}
-		if lookup.lookupFlag&0x0010 != 0 && !gdefMarkGlyphSetContains(gdef, int(lookup.markFilteringSet), glyph) {
 			return true
 		}
 	}
@@ -248,6 +251,12 @@ func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLoo
 func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
 	if flag&0x00e0 != 0 {
 		return fmt.Errorf("goheadless: GPOS LookupFlag has reserved bits set: 0x%04x", flag)
+	}
+	if flag&0x000e != 0 && (gdef == nil || !gdef.hasGlyphClassDef) {
+		return errors.New("goheadless: GPOS IgnoreBaseGlyphs, IgnoreLigatures, and IgnoreMarks require a GDEF GlyphClassDef")
+	}
+	if flag&0xff00 != 0 && (gdef == nil || !gdef.hasMarkAttachClassDef) {
+		return errors.New("goheadless: GPOS MarkAttachmentType requires a GDEF MarkAttachClassDef")
 	}
 	if flag&0x0010 != 0 {
 		if gdef == nil {
