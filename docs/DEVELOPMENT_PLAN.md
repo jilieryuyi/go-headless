@@ -4818,6 +4818,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — CONTROL-FLOW BODY STATEMENT-LIST COVERAGE.
+- [x] Add later-statement import/var collision regressions for while and do-while bodies.
+- [x] Add a later-statement import/var collision regression for a with body.
+- [x] Add later-statement import/var collision regressions for for, for-in, and for-of bodies.
+- [x] Add a later-statement import/var collision regression for an if alternate block.
+- [x] Keep all cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
+
+**Rationale:** Existing cases place `var` at the start of these bodies. Later-statement variants verify that all control-flow edges descend into the complete body block rather than only recognizing an initial declaration.
+
+**Commit:** `7f8071fc8c6ba2e2e242782b75fbfa9e3702c9b3`.
+
+**Validation:** Stage 3892 cases have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `f4dd63ab30ca9c271a33030e3d6f702aa893ed47`, before these additions. CI is excluded.
 
 **Rationale:** Existing cases place `var` at the start of these bodies. Later-statement variants verify that all control-flow edges descend into the complete body block rather than only recognizing an initial declaration.
