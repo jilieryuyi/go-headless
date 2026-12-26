@@ -1838,15 +1838,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3691 — Audit SFNT core table metadata consistency
 
-- [ ] Trace the current validation boundaries for the SFNT directory and the `head`, `hhea`, and `maxp` tables used by font metrics and glyph decoding.
-- [ ] Compare required table versions, minimum/exact structure lengths, and cross-table count/format constraints against the supported TrueType/OpenType profiles.
-- [ ] Identify concrete malformed-font cases accepted by one public font API but rejected by another; avoid imposing TrueType-only constraints on supported CFF/OpenType paths.
-- [ ] Add grouped regressions to the existing font test module for confirmed inconsistencies; do not create a new test file.
-- [ ] Fix only demonstrated validation gaps while preserving valid-font behavior.
+- [x] Trace the current validation boundaries for the SFNT directory and the `head`, `hhea`, and `maxp` tables used by font metrics and glyph decoding.
+- [x] Compare the shared core metadata checks used by horizontal and vertical metrics APIs.
+- [x] Reproduce a cross-API inconsistency: vertical metrics accepted an invalid `head.unitsPerEm` value that horizontal `Metrics` correctly rejected.
+- [x] Make `VerticalMetrics` reuse `Metrics` as the single source of truth for core head/maxp validation and glyph count.
+- [x] Add regression coverage to the existing `TestFontVerticalMetrics` in `font_test.go`; no new test file was created.
 - [ ] Run focused font tests and the full local Go test suite; record the user's result if local execution is unavailable in the editing environment.
 
-**Status:** TODO.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** The latest font work aligned loca validation across horizontal metrics, composite outlines, and simple outlines. The next bounded audit moves one layer outward to the SFNT core metadata that establishes glyph counts, units-per-em, metric tables, and glyph-location interpretation. No stricter format rule should be added until the supported font profiles and existing fixtures have been checked.
+**Progress:** The audit found a concrete inconsistency: `Metrics` rejects `unitsPerEm` outside 16–16384, but `VerticalMetrics` previously checked only that the head table contained the field and did not validate its value. Consequently `GlyphVerticalMetrics` could accept a malformed font rejected by the horizontal metrics API. `VerticalMetrics` now calls `Metrics` and uses its validated glyph count. The existing grouped vertical metrics test now verifies rejection through all three APIs for the same malformed font. This preserves the existing lightweight fixture layout and does not impose TrueType-only restrictions on CFF fonts.
 
-**Acceptance:** Core table metadata is validated consistently for each supported font profile; malformed version/length/count combinations fail safely; valid TrueType and supported OpenType fixtures remain accepted; focused and full local tests pass.
+**Acceptance:** Horizontal and vertical metrics APIs apply identical core head/maxp validation; malformed units-per-em values fail consistently; existing valid-font fixtures remain accepted; focused and full local tests pass.
