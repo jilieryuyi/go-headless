@@ -44938,15 +44938,14 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		}
 	}))
 	defer server.Close()
-	// Unblock the handler before Browser.Close and Server.Close wait for
-	// active connections, including on early assertion failures.
-	defer releaseLate()
-
 	browser, err := New()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	// Run before Browser.Close and Server.Close: both may wait for the
+	// intentionally paused handler, including on early assertion failures.
+	defer releaseLate()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
