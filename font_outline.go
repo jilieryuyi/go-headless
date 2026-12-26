@@ -57,7 +57,10 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  ins:=int(u16(b[pos:]));pos+=2;if ins>len(b)-pos{return out,bad};pos+=ins
  flags:=make([]byte,0,points)
  for len(flags)<points {
-  if pos>=len(b){return out,bad};flag:=b[pos];pos++;repeat:=1
+  if pos>=len(b){return out,bad};flag:=b[pos];pos++
+  // Bits 6 and 7 are reserved in TrueType simple-glyph point flags.
+  if flag&0xc0!=0{return out,bad}
+  repeat:=1
   if flag&8!=0{if pos>=len(b){return out,bad};repeat+=int(b[pos]);pos++}
   if repeat>points-len(flags){return out,bad}
   for k:=0;k<repeat;k++{flags=append(flags,flag)}
