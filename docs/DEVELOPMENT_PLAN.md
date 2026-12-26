@@ -3666,13 +3666,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an async default-export arrow with a named parameter and a rest parameter.
 - [x] Assert the arrow AST retains its async flag, ordinary parameter, rest binding, and await expression body.
 - [x] Verify a following named export remains parseable.
-- [ ] Run focused parser tests and the full Go suite on the exact revision.
+- [x] Record the user's full-suite pass on the corrected current revision (2026-12-26); focused parser execution was not separately reported.
 
 **Status:** COMPLETED — ASYNC REST-PARAMETER AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered tests:** Added `export default async (first, ...rest) => await first` to the existing `js/parser/parser_test.go` coverage. Assertions inspect the `ParameterList`, its ordinary parameter count and non-nil `Rest`, plus the await concise body. No production parser code changed.
 
-**Validation boundary:** The rest-parameter regression was added in commit `e90108057dd04e452c581885bfe325c99eca475c`. A subsequent user-reported test run exposed an invalid adjacent-statement fixture in the Stage 3817 block-bodied arrow case: its expression statement lacked a semicolon before the following export on the same line. The fixture now includes the required semicolon in commit `ab586d7b846de05b7fd7404abb453994564176d8`. Stage 3818 remains unverified on the corrected revision; the reported failure did not establish a production parser defect.
+**Validation boundary:** The rest-parameter regression was added in commit `e90108057dd04e452c581885bfe325c99eca475c`. A subsequent user-reported test run exposed an invalid adjacent-statement fixture in the Stage 3817 block-bodied arrow case: its expression statement lacked a semicolon before the following export on the same line. The fixture was corrected in commit `ab586d7b846de05b7fd7404abb453994564176d8`. The user then reported the full `go test ./... -json -timeout=300s` suite passing on the corrected current checkout, so Stage 3818 is accepted on user-reported full-suite validation; no separate focused-test result is claimed.
 
 
 ## Stage 3819 — Cover default and rest parameters in default-exported async arrows
