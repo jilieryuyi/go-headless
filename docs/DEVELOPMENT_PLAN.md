@@ -1494,8 +1494,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert that the first downgraded HTTP hop receives neither explicit sensitive headers nor CookieJar credentials.
 - [x] Assert that the subsequent HTTP hop also receives no sensitive credentials.
 - [x] Preserve the existing assertions for the initial HTTPS credentials, non-sensitive metadata, response snapshot, and caller-owned CookieJar.
-- [ ] Run the focused multi-hop downgrade regression and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused multi-hop downgrade regression and `go test ./... -json -timeout=300s` locally (user-reported full-suite pass on the current `main` checkout).
 
-**Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits `6d3d02c5` and `086cdb43` extend `TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders` to exercise HTTPS → HTTP → HTTP, rather than stopping after a single downgrade hop. This checks that the per-fetch CookieJar suppression remains active after the first insecure redirect and that explicit credentials remain stripped throughout the chain. The previous user-reported full-suite pass predates this Stage 3672 test change and does not validate it. CI is excluded.
+**Progress:** Commits `6d3d02c5` and `086cdb43` extend `TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders` to exercise HTTPS → HTTP → HTTP, rather than stopping after a single downgrade hop. This checks that the per-fetch CookieJar suppression remains active after the first insecure redirect and that explicit credentials remain stripped throughout the chain. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
