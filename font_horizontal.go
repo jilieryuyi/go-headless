@@ -52,10 +52,11 @@ func (f *FontContainer) compositeMetricGlyphWithBudget(glyph uint16, active map[
 	if depth > 32 || active[glyph] {
 		return 0, errors.New("goheadless: invalid composite metrics: recursion depth or cycle")
 	}
-	glyphCount, err := f.fontGlyphCount()
+	fontMetrics, err := f.Metrics()
 	if err != nil {
 		return 0, err
 	}
+	glyphCount := fontMetrics.GlyphCount
 	data, err := f.glyphData(glyph)
 	if err != nil { return 0, err }
 	if len(data) == 0 { return glyph, nil }
