@@ -2133,10 +2133,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare main-frame multi-hop redirect URL-base coverage with the child-frame redirect tests.
 - [x] Add a child-frame regression where a stylesheet crosses an intermediate origin before reaching its final origin.
 - [x] Assert relative nested imports resolve only against the final response URL, not the original or intermediate redirect URL.
-- [ ] Run `TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `4eddde52` adds the child-frame counterpart to the main-frame multi-hop redirect-base regression. The user reports the full local Go test suite passes with this test included. Production code is unchanged. CI results are excluded.
+
+**Acceptance:** A child-frame stylesheet redirected through an intermediate origin resolves its relative imports against the final response URL, with no requests sent to the original or intermediate origins.
+
+## Stage 3723 — Preserve query-bearing redirect URLs for child-frame CSS imports
+
+- [x] Compare main-frame query-bearing redirect URL coverage with child-frame redirected stylesheet tests.
+- [x] Add a child-frame regression for a final stylesheet URL with a query string and nested relative imports with their own query strings.
+- [x] Assert query parameters are preserved at each import level and the leaf import resolves against the final stylesheet path.
+- [ ] Run `TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Main-frame coverage already verifies relative imports after multiple redirects spanning multiple origins. Child-frame coverage currently verifies only a single cross-origin redirect. This stage adds the child-frame counterpart, checking all three possible URL bases with separate request counters. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Main-frame coverage verifies nested imports from a redirected stylesheet whose final URL contains a query string, including a nested import with its own query. Child-frame coverage now verifies multi-hop redirect path selection but does not yet cover query-bearing final URLs. This stage adds that counterpart with separate request counters and negative checks at the original origin. Production code is unchanged. Local validation is pending. CI results are excluded.
 
-**Acceptance:** A child-frame stylesheet redirected through an intermediate origin resolves its relative imports against the final response URL, with no requests sent to the original or intermediate origins.
+**Acceptance:** A child-frame stylesheet redirected to a query-bearing final URL resolves nested relative imports from the final path, preserves explicit nested query parameters, and loads the query-free leaf relative to that same path.
