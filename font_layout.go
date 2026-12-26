@@ -59,23 +59,42 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: FeatureVariations offset out of bounds", tag)
 		}
 	}
-	lookupCount := int(binary.BigEndian.Uint16(data[int(lookupOffset):]))
-	featureCount, err := validateOpenTypeFeatureList(data, int(featureOffset), lookupCount, tag)
+	listStarts := []int{int(scriptOffset), int(featureOffset), int(lookupOffset)}
+	orderedListStarts := append([]int(nil), listStarts...)
+	sort.Ints(orderedListStarts)
+	for i := 1; i < len(orderedListStarts); i++ {
+		if orderedListStarts[i] == orderedListStarts[i-1] {
+			return nil, fmt.Errorf("goheadless: invalid %s table: duplicate top-level list offsets", tag)
+		}
+	}
+	listEnds := make(map[int]int, len(listStarts))
+	for i, start := range orderedListStarts {
+		end := len(data)
+		if i+1 < len(orderedListStarts) {
+			end = orderedListStarts[i+1]
+		}
+		listEnds[start] = end
+	}
+	scriptData := data[:listEnds[int(scriptOffset)]]
+	featureData := data[:listEnds[int(featureOffset)]]
+	lookupData := data[:listEnds[int(lookupOffset)]]
+	lookupCount := int(binary.BigEndian.Uint16(lookupData[int(lookupOffset):]))
+	featureCount, err := validateOpenTypeFeatureList(featureData, int(featureOffset), lookupCount, tag)
 	if err != nil {
 		return nil, err
 	}
-	if err := validateOpenTypeScriptList(data, int(scriptOffset), featureCount, tag); err != nil {
+	if err := validateOpenTypeScriptList(scriptData, int(scriptOffset), featureCount, tag); err != nil {
 		return nil, err
 	}
-	if lookupCount > (len(data)-int(lookupOffset)-2)/2 {
+	if lookupCount > (len(lookupData)-int(lookupOffset)-2)/2 {
 		return nil, fmt.Errorf("goheadless: invalid %s table: truncated LookupList offsets", tag)
 	}
 	offsets := make([]uint16, lookupCount)
 	lookupStarts := make([]int, lookupCount)
 	for i := 0; i < lookupCount; i++ {
-		offset := binary.BigEndian.Uint16(data[int(lookupOffset)+2+i*2:])
+		offset := binary.BigEndian.Uint16(lookupData[int(lookupOffset)+2+i*2:])
 		absolute := int(lookupOffset) + int(offset)
-		if int(offset) < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(data)-6 {
+		if int(offset) < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(lookupData)-6 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset out of bounds", tag, i)
 		}
 		offsets[i] = offset
@@ -89,14 +108,14 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		}
 	}
 	for i, absolute := range lookupStarts {
-		lookupEnd := len(data)
+		lookupEnd := len(lookupData)
 		for _, next := range orderedLookupStarts {
 			if next > absolute {
 				lookupEnd = next
 				break
 			}
 		}
-		lookup := data[absolute:lookupEnd]
+		lookup := lookupData[absolute:lookupEnd]
 		if len(lookup) < 6 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d header out of bounds", tag, i)
 		}
