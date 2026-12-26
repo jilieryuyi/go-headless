@@ -885,6 +885,17 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 				tc.glyph, advance, bearing, err, tc.advance, tc.bearing)
 		}
 	}
+
+	// SCALED_COMPONENT_OFFSET and UNSCALED_COMPONENT_OFFSET are mutually
+	// exclusive; reject a composite that sets both flags on one component.
+	compositeData, err := font.glyphData(4)
+	if err != nil {
+		t.Fatalf("read composite glyph for malformed-flag regression: %v", err)
+	}
+	binary.BigEndian.PutUint16(compositeData[10:], 0x0003|0x0800|0x1000)
+	if _, _, err := font.GlyphHorizontalMetrics(4); err == nil {
+		t.Fatal("accepted conflicting scaled and unscaled component offset flags")
+	}
 }
 
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
