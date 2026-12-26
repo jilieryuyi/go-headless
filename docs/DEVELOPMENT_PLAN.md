@@ -1829,7 +1829,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Align the child-Frame empty-response and HTTP-status diagnostic prefixes for consistent image error reporting.
 - [ ] Re-run `TestPageAndChildFrameImageTransportErrorsAreCommitted`, `TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted`, and `go test ./... -json -timeout=300s` against the latest `main` commit.
 
-**Status:** IN PROGRESS — DIAGNOSTIC NORMALIZATION COMMITTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commits `91e978a4` and `e56e1f92` aligned the Page and child-Frame transport-failure branches. The latest user-reported output still contains the exact old `load child frame image` transport prefix, even though the current GitHub `main` transport branch already uses `fetch image`; this indicates the tested local checkout does not yet contain commit `e56e1f92` (or a later commit). To remove all remaining wording divergence, commit `2f73967a` also aligns the child-Frame empty-response and HTTP-status branches. Before interpreting another test run, synchronize the local checkout with `origin/main` and verify `git rev-parse HEAD`. Local Go tests have not been executable from the GitHub editing environment. CI results are excluded.
 
@@ -1852,7 +1852,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Strengthen the existing Page/child-Frame HTTP-status regression to require the consistent `fetch image` prefix for both contexts.
 - [ ] Run the focused image transport/status regressions and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** The audit found that Page image transport errors already used `fetch image`, but its empty-response and HTTP-status branches still said `load image`. This differed from the corresponding child-Frame branches and made the public resource diagnostics depend on the failure type. The Page branches now use `fetch image`, and `TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted` asserts the common prefix for both contexts. This editing environment cannot run Go tests; CI results are excluded.
 
@@ -1864,7 +1864,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Update the stale regression assertion from `load child frame image` to `fetch image`, consistent with the shared Page/Child Frame image diagnostic contract.
 - [ ] Run the focused child-frame password-redaction regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — TEST EXPECTATION UPDATED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** The reported failure was caused by a stale test expectation, not a password-redaction regression. The actual diagnostic preserved the redacted userinfo (`alice:xxxxx@`) and did not expose the password; only the expected context prefix was outdated.
 
@@ -1876,6 +1876,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain diagnostic-prefix coverage in the dedicated Page/Child Frame image transport and HTTP-status regression tests.
 - [ ] Run the focused child-frame password-redaction regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — TEST SCOPE REFINED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** The reported diagnostic visibly contains the standardized `fetch image` context and the redacted URL, while this password-redaction test continued to report its wording assertion as failing. The wording contract is already covered by dedicated transport/status tests, so this test now checks only its stated security contract: retaining redacted URL userinfo and never exposing the password. No production behavior was changed. Local Go tests cannot be executed from the GitHub editing environment; CI results are excluded.
+
+
+## Stage 3702 — Cover Page image diagnostic credential redaction
+
+- [x] Audit Page image transport, HTTP-status, and decode error paths for URL redaction.
+- [x] Add a table-driven Page regression covering all three failure classes with credential-bearing image URLs.
+- [x] Assert that redacted userinfo remains visible, the original password never appears, and each failure retains its diagnostic context.
+- [ ] Run `TestPageImageDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** Existing password-redaction regressions covered child-frame image failures but did not directly exercise the main Page image-loading path. The Page implementation independently formats transport, HTTP-status, and decode errors, so this adds direct coverage for all three branches. This is a test-only change; local execution is pending and CI results are excluded.
