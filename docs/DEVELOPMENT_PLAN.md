@@ -7487,10 +7487,25 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Assert that the source simple outline is accepted and the transformed composite outline is rejected.
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN_PROGRESS — NEGATIVE-BOUNDARY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Stage 4058 covered positive transformed-coordinate overflow. This complementary case accumulates 16,385 minimum signed 16-bit X deltas to `-536,903,680`, which is within the source simple-glyph limit. A composite scale of `32767/16384` then moves the transformed point below `-2^30`. The test confirms the source outline remains valid and requires composite extraction to return an error. This covers the negative side of the absolute-coordinate guard without changing production code or adding a test file. Commit: `91e5922fb1fab9f604b290ab0d2d606f008ca67a`. The user's full-suite pass predates this new regression; validation remains pending. CI is excluded.
+**Progress:** Stage 4058 covered positive transformed-coordinate overflow. This complementary case accumulates 16,385 minimum signed 16-bit X deltas to `-536,903,680`, which is within the source simple-glyph limit. A composite scale of `32767/16384` then moves the transformed point below `-2^30`. The test confirms the source outline remains valid and requires composite extraction to return an error. This covers the negative side of the absolute-coordinate guard without changing production code or adding a test file. Commit: `91e5922fb1fab9f604b290ab0d2d606f008ca67a`. The user subsequently reported `go test ./... -json -timeout=300s` passing, validating this regression. CI is excluded.
 
 **Acceptance:** The negative source coordinate is accepted, the transformed coordinate below `-2^30` is rejected, and the focused plus full local tests pass.
+
+## Stage 4060 — Reject off-diagonal composite coordinate overflow
+
+- [x] Build a valid simple glyph whose Y coordinate reaches `2^30-1` without exceeding the source coordinate limit.
+- [x] Apply a 2x2 F2Dot14 matrix with a near-2x Y-to-X coefficient.
+- [x] Assert that the source simple outline is accepted and the off-diagonal transformed composite is rejected.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — OFF-DIAGONAL MATRIX REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Stage 4058 and Stage 4059 covered uniform-scale overflow on positive and negative X coordinates. This stage exercises a different matrix path: the source glyph accumulates a valid Y coordinate of `2^30-1`, then the composite's off-diagonal coefficient maps Y into X and pushes the transformed X beyond the supported limit. The test confirms that the source outline is valid and the transformed composite is rejected. It is grouped in the existing `font_test.go`; production code and dependencies are unchanged. Commit: `546027c6b7d157577a26d866906f80f0667c8b47`. The user's full-suite pass predates this new test, so validation remains pending. CI is excluded.
+
+**Acceptance:** The source Y coordinate is accepted, the off-diagonal matrix causes the transformed X coordinate to exceed the supported range, and the focused plus full local tests pass.
