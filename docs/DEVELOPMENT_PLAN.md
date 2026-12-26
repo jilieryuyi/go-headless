@@ -1855,3 +1855,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
 **Progress:** The audit found that Page image transport errors already used `fetch image`, but its empty-response and HTTP-status branches still said `load image`. This differed from the corresponding child-Frame branches and made the public resource diagnostics depend on the failure type. The Page branches now use `fetch image`, and `TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted` asserts the common prefix for both contexts. This editing environment cannot run Go tests; CI results are excluded.
+
+
+## Stage 3700 — Align child image password-redaction regression
+
+- [x] Trace the failing assertion in `TestChildFrameImageTransportDiagnosticRedactsURLPassword`.
+- [x] Confirm the implementation emits the redacted URL and the standardized `fetch image` transport context.
+- [x] Update the stale regression assertion from `load child frame image` to `fetch image`, consistent with the shared Page/Child Frame image diagnostic contract.
+- [ ] Run the focused child-frame password-redaction regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — TEST EXPECTATION UPDATED; LOCAL VALIDATION PENDING
+
+**Progress:** The reported failure was caused by a stale test expectation, not a password-redaction regression. The actual diagnostic preserved the redacted userinfo (`alice:xxxxx@`) and did not expose the password; only the expected context prefix was outdated.
