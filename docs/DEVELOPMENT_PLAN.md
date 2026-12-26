@@ -4134,10 +4134,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a computed prefix-update expression key whose value is a nested array binding pattern.
 - [x] Assert the increment operator, prefix position, and operand remain intact.
 - [x] Assert the nested array default initializer and rest binding independently.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full Go suite validation after this regression was committed.
 
-**Status:** IN_PROGRESS — PREFIX-UPDATE COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — PREFIX-UPDATE COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[++key]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `UnaryExpression` key with `token.INCREMENT` and prefix position, its `key` operand, nested `ArrayPattern`, assignment initializer, and rest binding.
 
-**Validation boundary:** Stage 3850 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so this new regression is not yet claimed as validated.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing Stage 3850 (2026-12-26). This validation predates Stage 3851 below.
+
+## Stage 3851 — Assert postfix-update computed keys with nested array defaults and rest
+
+- [x] Add a computed postfix-update expression key whose value is a nested array binding pattern.
+- [x] Assert the increment operator, postfix position, and operand remain intact.
+- [x] Assert the nested array default initializer and rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — POSTFIX-UPDATE COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[key++]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `UnaryExpression` key with `token.INCREMENT` and postfix position, its `key` operand, nested `ArrayPattern`, assignment initializer, and rest binding.
+
+**Validation boundary:** Stage 3851 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so this new regression is not yet claimed as validated.
