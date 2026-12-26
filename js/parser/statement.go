@@ -219,6 +219,10 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 	if self.token == token.MULTIPLY {
 		node.All = true
 		self.next()
+		if self.token == token.IDENTIFIER && self.literal == "as" {
+			self.next()
+			node.Namespace = self.parseModuleIdentifier()
+		}
 		if self.token != token.IDENTIFIER || self.literal != "from" {
 			self.errorUnexpectedToken(self.token)
 		} else {
