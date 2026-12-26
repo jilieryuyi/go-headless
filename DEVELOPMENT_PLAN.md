@@ -25718,7 +25718,7 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 - [x] Add GSUB and GPOS regressions proving direct selection rejects ConditionTable offsets that cross into a sibling FeatureTableSubstitution.
 - [x] Run focused FeatureVariations tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+**Status:** REOPENED — REGRESSION FIXTURE CORRECTED; LOCAL REVALIDATION PENDING.
 
 **Rationale:** parseOpenTypeLayoutTable validates FeatureVariations before shaping, but selectOpenTypeFeatureVariations is also a separately callable parsing boundary and previously repeated a less strict subset of the offset checks. Calling the shared structural validator at the start of selection prevents direct callers from bypassing sibling-boundary, duplicate-target, record-order, and nested-table checks. The selector uses the maximum uint16 lookup count because it does not receive the enclosing LookupList size; normal layout parsing continues to validate lookup indices against the actual count. Tests remain grouped in font_test.go. CI is excluded.
 
@@ -25726,6 +25726,8 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 
 The user confirmed `go test ./... -json -timeout=300s` passes after the standalone selector validation change. CI remains excluded.
 
+
+A later full-suite run exposed that the standalone-selection regression fixture passed offset 0, which intentionally means “FeatureVariations absent” and returns before validation. This was a test-fixture defect, not a production validator bypass for a present table. The fixture now places FeatureVariations at a nonzero offset and calls the selector with that offset, so it exercises the intended malformed ConditionSet crossing. Re-run focused and full local tests before closing this stage again.
 
 ## Stage 3676 — Bound GPOS PairPos format 2 side tables
 
