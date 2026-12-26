@@ -2186,13 +2186,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3726 — Preserve percent-encoded paths after child-frame stylesheet redirects
 
-- [ ] Add a child-frame regression where a stylesheet redirects to a final URL containing a percent-encoded path segment.
-- [ ] Add a nested relative `@import` from that final URL, also containing a percent-encoded segment.
-- [ ] Assert the nested import resolves against the final redirect URL, preserves the escaped path, and is not requested from the original origin.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+- [x] Add a child-frame regression where a stylesheet redirects to a final URL containing a percent-encoded path segment.
+- [x] Add a nested relative `@import` from that final URL, also containing a percent-encoded segment.
+- [x] Assert the nested import resolves against the final redirect URL, preserves the escaped path, and is not requested from the original origin.
+- [ ] Run `TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
 
-**Rationale:** Stage 3725 covers percent-encoded initial and nested paths without a redirect; Stages 3720–3723 cover redirected URL bases and query handling separately. Their intersection remains untested: URL resolution from a redirected final URL while retaining percent-encoded path segments. Keep the regression in the existing `page_test.go` module test file.
+**Progress:** Commit `9255f543` adds the regression to the existing `page_test.go`. The test redirects the child-frame root stylesheet to a different origin and a final URL with an encoded space, then resolves a second encoded relative import from that final URL. It checks decoded and escaped request paths at both levels, confirms the nested resource is not requested from the original origin, and verifies the child document commits. Production code is unchanged. The focused and full local test runs remain pending; the preceding user-reported full-suite pass predates this test. CI results are excluded.
 
 **Acceptance:** A child-frame stylesheet redirected to a final URL containing encoded path segments loads its nested relative import from the canonical final-URL base, preserves the expected decoded and escaped paths, avoids requests to the original origin, and commits the child document.
