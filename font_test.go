@@ -5998,3 +5998,46 @@ func TestCompositeGlyphOutlineAllowsSharedSubcomponents(t *testing.T) {
 		}
 	}
 }
+
+func TestCompositeGlyphOutlineRejectsOutOfRangeComponentGlyph(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1) // long loca offsets
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	// Glyph 1 is composite, but its component ID is exactly maxp.numGlyphs.
+	composite := make([]byte, 16)
+	binary.BigEndian.PutUint16(composite, 0xffff)
+	binary.BigEndian.PutUint16(composite[10:], 0x0002) // byte-sized XY arguments
+	binary.BigEndian.PutUint16(composite[12:], 2)
+
+	loca := make([]byte, 12)
+	binary.BigEndian.PutUint32(loca[8:], uint32(len(composite)))
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"loca", loca}, {"glyf", composite},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse out-of-range component fixture: %v", err)
+	}
+	if _, err := font.GlyphOutline(1); err == nil {
+		t.Fatal("accepted component glyph ID equal to maxp.numGlyphs")
+	}
+}
