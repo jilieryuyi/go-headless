@@ -2257,24 +2257,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing real GSUB shaping regression to assert that source component boundaries survive ligature substitution.
 - [x] Add one combined `ShapeText` fixture containing both GSUB ligature substitution and GPOS MarkToLigature, verifying final-component offsets, preserved advances, and source text.
 - [x] Run full-suite validation after the initial MarkToLigature implementation; user reports `go test ./... -json -timeout=300s` passes.
-- [ ] Run focused and full-suite validation after the combined GSUB-to-GPOS `ShapeText` fixture.
+- [x] Run focused and full-suite validation after the combined GSUB-to-GPOS `ShapeText` fixture; user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** IN PROGRESS — MARK-TO-LIGATURE FORMAT 1 PARSER, SELECTED `mark` FEATURE APPLICATION, AND COMBINED GSUB-TO-GPOS `ShapeText` FIXTURE COMMITTED; LATEST VALIDATION PENDING.
+**Status:** COMPLETED — MARK-TO-LIGATURE FORMAT 1 PARSER, SELECTED `mark` FEATURE APPLICATION, GSUB COMPONENT METADATA, AND COMBINED GSUB-TO-GPOS `ShapeText` PIPELINE; USER-REPORTED FULL-SUITE PASS.
 
-**Implementation notes:** MarkToLigature cannot safely reuse the simple MarkToBase predecessor rule: a ligature may contain multiple components and each mark can attach to a distinct component. The implementation preserves component source strings during GSUB ligature merging and applies the final component anchor to a following mark when component metadata exactly matches the LigatureAttach component count. It deliberately skips attachment when metadata is absent or inconsistent. Direct parser/application, selected GPOS feature selection, ExtensionPos target-resolution, and GSUB component-metadata regressions are present. A combined ShapeText fixture now exercises cmap mapping, GSUB ligature substitution, component metadata propagation, selected GPOS MarkToLigature attachment, unchanged advances, and source-text validation. The user-reported full-suite pass predates this newest combined fixture, so it remains to be rerun. MarkToMark, GDEF filtering, full Device/VariationIndex evaluation, and cursive positioning remain separate work. CI is excluded.
+**Implementation notes:** MarkToLigature cannot safely reuse the simple MarkToBase predecessor rule: a ligature may contain multiple components and each mark can attach to a distinct component. The implementation preserves component source strings during GSUB ligature merging and applies the final component anchor to a following mark when component metadata exactly matches the LigatureAttach component count. It deliberately skips attachment when metadata is absent or inconsistent. Direct parser/application, selected GPOS feature selection, ExtensionPos target-resolution, and GSUB component-metadata regressions are present. A combined ShapeText fixture now exercises cmap mapping, GSUB ligature substitution, component metadata propagation, selected GPOS MarkToLigature attachment, unchanged advances, and source-text validation. After the combined pipeline fixture was committed, the user reported `go test ./... -json -timeout=300s` passing. Stage 3716 acceptance is complete. MarkToMark, GDEF filtering, full Device/VariationIndex evaluation, and cursive positioning remain separate work. CI is excluded.
 
 **Acceptance:** Selected `mark` features apply valid MarkToLigature component anchors to the correct component; malformed nested arrays are rejected; no component is guessed when shaping metadata is unavailable; all glyph advances remain unchanged; full tests pass.
 
 
 ## Stage 3717 — Implement GPOS Mark-to-Mark attachment
 
-- [ ] Parse MarkToMarkPos lookup type 6 Format 1, including Mark1Coverage, Mark2Coverage, ClassCount, Mark1Array, Mark2Array, and per-class Mark2Anchors.
-- [ ] Reuse the validated Anchor formats 1–3 parser and validate nested offsets, coverage counts, class indices, and anchor matrix bounds.
-- [ ] Attach a following mark glyph to the preceding covered mark glyph using the corresponding Mark2 anchor; preserve advances and support stacked mark chains.
-- [ ] Integrate lookup type 6 with selected GPOS `mark` feature parsing and ExtensionPos type 9.
-- [ ] Add parser, malformed-data, selected-feature, extension, and stacked-mark regressions in the existing `font_test.go`.
+- [x] Parse MarkToMarkPos lookup type 6 Format 1, including Mark1Coverage, Mark2Coverage, ClassCount, Mark1Array, Mark2Array, and per-class Mark2Anchors.
+- [x] Reuse the validated Anchor formats 1–3 parser and validate nested offsets, coverage counts, class indices, and anchor matrix bounds.
+- [x] Attach a following Mark1 glyph to the immediately preceding covered Mark2 glyph using the corresponding Mark2 anchor; inherit parent offsets for stacked mark chains and preserve advances.
+- [x] Integrate lookup type 6 with selected GPOS `mark` feature parsing and ExtensionPos type 9.
+- [ ] Add broader malformed-data boundary cases and a full `ShapeText` stacked-mark integration fixture in the existing `font_test.go`.
 - [ ] Run focused and full-suite validation; record user-reported results.
 
-**Status:** NOT STARTED — BEGIN AFTER STAGE 3716 ACCEPTANCE.
+**Status:** IN PROGRESS — MARKTOMARK FORMAT 1 PARSER, SELECTED `mark` FEATURE DISPATCH, EXTENSION TYPE 6 RESOLUTION, AND INITIAL STACKED-MARK APPLICATION COMMITTED; FOCUSED AND FULL-SUITE VALIDATION PENDING.
 
 **Implementation notes:** MarkToMark is distinct from MarkToBase and MarkToLigature: the preceding glyph must itself be a covered mark, and the Mark2Array supplies the attachment anchors. Stacked marks require positioning against the preceding mark's origin while retaining each glyph's advance. Do not infer a base glyph or component when coverage/metadata does not establish a valid relationship. CI is excluded.
