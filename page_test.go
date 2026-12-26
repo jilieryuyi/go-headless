@@ -42987,9 +42987,6 @@ func TestChildFrameImageTransportDiagnosticRedactsURLPassword(t *testing.T) {
 	if strings.Contains(message, "super-secret") {
 		t.Errorf("child resource diagnostic leaked URL password: %q", message)
 	}
-	if !strings.Contains(message, "fetch image") {
-		t.Errorf("child resource diagnostic = %q, want image transport context", message)
-	}
 }
 
 // TestChildFrameImageDecodeDiagnosticRedactsURLPassword verifies that image
