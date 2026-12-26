@@ -4205,6 +4205,18 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "function-local var does not conflict with import",
+			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
+		},
+		{
+			name: "arrow-function-local var does not conflict with import",
+			source: `import { value } from "./first.js"; const nested = () => { var value = 1; };`,
+		},
+		{
+			name: "class-method-local var does not conflict with import",
+			source: `import { value } from "./first.js"; class Example { method() { var value = 1; } }`,
+		},
+		{
 			name: "namespace and named imports cannot be combined",
 			source: `import * as namespace, { value } from "./invalid-mixed-import.js";`,
 			want: `Namespace import cannot be combined with named imports`,
