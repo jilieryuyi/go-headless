@@ -4746,6 +4746,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — SWITCH CONSEQUENT LIST ITERATION.
+- [x] Add an import/var collision regression where a switch clause has a non-declaration statement before the `var` declaration.
+- [x] Keep the regression in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** REGRESSION TEST COMMITTED — VALIDATION PENDING.
+
+**Rationale:** The switch visitor iterates each clause's complete `Consequent` slice. A declaration following an earlier statement protects against accidentally inspecting only the first statement in a clause.
+
+**Commit:** `7337dcc6c92080591010c56cea6e3f00dfcbf308`.
+
+**Validation:** The new Stage 3889 test has not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `3cf3466ac9dd3a65136e320c4e811f8739e5e08a`. CI is excluded.
 
 **Rationale:** The switch visitor iterates each clause's complete `Consequent` slice. A declaration following an earlier statement protects against accidentally inspecting only the first statement in a clause.
