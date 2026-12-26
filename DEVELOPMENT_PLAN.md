@@ -25961,3 +25961,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Rationale:** PairPos Format 1 previously resolved each ValueRecord Device offset against the remaining subtable bytes, without considering the sibling PairSet and Coverage tables or other Device targets. The parser now first validates and collects PairSet records, then bounds Coverage and unique Device targets against the complete sibling-offset set. Tests remain grouped in font_test.go; CI is excluded.
+
+## Runtime Owner follow-up — Interrupt timer callbacks during shutdown (2026-12-27)
+
+- [x] Apply the Runtime Owner's existing execution-timeout and cancellation-interruption pattern to JavaScript timer callbacks.
+- [x] Ensure the timer callback watcher is joined before clearing the Runtime interrupt state, preventing watcher/owner overlap during shutdown.
+- [x] Add `TestPageRuntimeOwnerTimerCallbackIsInterruptedOnCancellation` to the existing `javascript_test.go` module test file; do not create a separate test file.
+- [ ] User-local focused Runtime Owner timer test and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The previous timer branch invoked its handler synchronously without a watcher, unlike request, wake, and host-completion callbacks. A non-terminating JavaScript timer could therefore prevent context cancellation and Page shutdown from completing. The new watcher interrupts execution on timeout or owner-context cancellation and is joined before the Runtime interrupt is cleared. CI is intentionally excluded from progress decisions.
