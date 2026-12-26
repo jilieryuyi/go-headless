@@ -5758,13 +5758,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3949 — Validate simple-glyph bounding boxes
 
-- [ ] Validate the signed glyf header bounds before decoding simple-glyph contours.
-- [ ] Reject reversed horizontal or vertical bounds.
-- [ ] Add malformed-bounds regression cases to the existing `font_test.go`.
+- [x] Validate the signed glyf header bounds before decoding simple-glyph contours.
+- [x] Reject reversed horizontal or vertical bounds.
+- [x] Add grouped malformed-bounds regression cases to the existing `font_test.go`.
 - [ ] Run focused outline tests and the full local Go suite after changes.
 
-**Status:** TODO.
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
 
 **Rationale:** A simple glyph's header contains signed minimum and maximum coordinates. Reversed bounds are structurally invalid and should not be accepted as a valid outline.
 
-**Acceptance:** Simple glyphs with xMin greater than xMax or yMin greater than yMax are rejected; valid and empty glyph behavior remains unchanged. CI is excluded.
+**Acceptance:** Simple glyphs with xMin greater than xMax or yMin greater than yMax are rejected; valid and empty glyph behavior remains unchanged. The full local Go suite must pass after this change. CI is excluded.
