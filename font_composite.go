@@ -37,6 +37,8 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  if start==end{return out,nil}
  b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
  if int16(u16(b))>=0{return f.simpleGlyphOutline(glyph,budget)}
+ // Composite glyphs use the same signed bounding-box header as simple glyphs.
+ if int16(u16(b[2:]))>int16(u16(b[6:])) || int16(u16(b[4:]))>int16(u16(b[8:])) { return out,bad }
  active[glyph]=true;defer delete(active,glyph)
  pos:=10;total:=0
  for {
