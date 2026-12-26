@@ -3066,14 +3066,8 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		// Exercise both public outline entry points. Glyph zero is valid only
 		// when present; glyph one also probes the common out-of-range path.
-		if _, err := font.SimpleGlyphOutline(0); err != nil {
-			// Malformed outline records are expected to return errors.
-		}
-		if _, err := font.GlyphOutline(0); err != nil {
-			// Malformed composite records are expected to return errors.
-		}
-		if _, err := font.GlyphOutline(1); err != nil {
-			// Out-of-range glyph IDs and malformed records must not panic.
-		}
+		_, _ = font.SimpleGlyphOutline(0)
+		_, _ = font.GlyphOutline(0)
+		_, _ = font.GlyphOutline(1)
 	})
 }
