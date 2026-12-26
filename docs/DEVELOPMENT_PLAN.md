@@ -5099,10 +5099,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add negative coverage for `import default from "..."`.
 - [x] Add negative coverage for `import class from "..."`.
 - [x] Keep cases in the existing `TestParseModuleDeclarationsRejectMissingClauses` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDeclarationsRejectMissingClauses -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDeclarationsRejectMissingClauses -count=1` on the exact updated `main` checkout (covered by reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `f8e71ecceb96f6899c34223e0ca456a14938e34a`.
 
