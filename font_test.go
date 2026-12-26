@@ -16180,7 +16180,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 }
 
 func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
-	makeFont := func(secondValueFormat uint16) *FontContainer {
+	makeFont := func(secondValueFormat uint16, ignoreMarks bool) *FontContainer {
 		gpos := make([]byte, 146)
 		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
@@ -16207,6 +16207,9 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[58:], 1)
 		binary.BigEndian.PutUint16(gpos[60:], 6)
 		binary.BigEndian.PutUint16(gpos[64:], 2) // Pair Adjustment
+		if ignoreMarks {
+			binary.BigEndian.PutUint16(gpos[66:], 0x0008) // IgnoreMarks
+		}
 		binary.BigEndian.PutUint16(gpos[68:], 2)
 		binary.BigEndian.PutUint16(gpos[70:], 10)
 		binary.BigEndian.PutUint16(gpos[72:], 56)
@@ -16234,17 +16237,31 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 			binary.BigEndian.PutUint16(gpos[coverage+2:], 1)
 			binary.BigEndian.PutUint16(gpos[coverage+4:], firstGlyph)
 		}
-		// Subtable 1 matches A/B (3,4); subtable 2 matches B/C (4,5).
-		writePairSubtable(74, 3, 4, -10, -1)
-		writePairSubtable(120, 4, 5, -20, -1)
+		// Normally subtable 1 matches A/B (3,4), then subtable 2 matches B/C (4,5).
+		// The IgnoreMarks case inserts mark glyph 4 between A and B and moves
+		// the second subtable to B/C (5,6).
+		firstRight, secondLeft, secondRight := uint16(4), uint16(4), uint16(5)
+		if ignoreMarks {
+			firstRight, secondLeft, secondRight = 5, 5, 6
+		}
+		writePairSubtable(74, 3, firstRight, -10, -1)
+		writePairSubtable(120, secondLeft, secondRight, -20, -1)
 
-		fontData := make([]byte, len(gpos)+20+10+6)
+		fontData := make([]byte, len(gpos)+20+10+6+20)
 		copy(fontData, gpos)
 		headOffset := uint32(len(gpos))
 		hheaOffset := headOffset + 20
 		maxpOffset := hheaOffset + 10
 		binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
 		binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+		gdefOffset := maxpOffset + 6
+		gdef := fontData[int(gdefOffset):]
+		binary.BigEndian.PutUint16(gdef[0:], 1) // GDEF 1.0
+		binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef
+		binary.BigEndian.PutUint16(gdef[12:], 1) // ClassDef format 1
+		binary.BigEndian.PutUint16(gdef[14:], 4) // First glyph: mark 4
+		binary.BigEndian.PutUint16(gdef[16:], 1) // One glyph
+		binary.BigEndian.PutUint16(gdef[18:], 3) // Mark glyph class
 		return &FontContainer{
 			data: fontData,
 			tables: map[string]FontTable{
@@ -16252,6 +16269,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				"head": {Offset: headOffset, Length: 20},
 				"hhea": {Offset: hheaOffset, Length: 10},
 				"maxp": {Offset: maxpOffset, Length: 6},
+				"GDEF": {Offset: gdefOffset, Length: 20},
 			},
 		}
 	}
@@ -16259,13 +16277,15 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 	for _, tc := range []struct {
 		name               string
 		secondValueFormat  uint16
-		wantAdvances       [3]float64
+		ignoreMarks        bool
+		wantAdvances       []float64
 	}{
-		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, wantAdvances: [3]float64{90, 99, 100}},
-		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, wantAdvances: [3]float64{90, 80, 100}},
+		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, wantAdvances: []float64{90, 99, 100}},
+		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, wantAdvances: []float64{90, 80, 100}},
+		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			font := makeFont(tc.secondValueFormat)
+			font := makeFont(tc.secondValueFormat, tc.ignoreMarks)
 			lookups, err := font.parseSelectedGPOSPairLookups(nil)
 			if err != nil {
 				t.Fatalf("parse selected PairPos lookups: %v", err)
@@ -16273,11 +16293,15 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 			if len(lookups) != 2 || lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 0 {
 				t.Fatalf("parsed subtables = %+v, want two subtables in Lookup 0", lookups)
 			}
-			shaped := ShapedText{Clusters: []ShapedCluster{
+			clusters := []ShapedCluster{
 				{GlyphID: 3, HasGlyph: true, Advance: 100},
 				{GlyphID: 4, HasGlyph: true, Advance: 100},
 				{GlyphID: 5, HasGlyph: true, Advance: 100},
-			}}
+			}
+			if tc.ignoreMarks {
+				clusters = append(clusters, ShapedCluster{GlyphID: 6, HasGlyph: true, Advance: 100})
+			}
+			shaped := ShapedText{Clusters: clusters}
 			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 				t.Fatalf("apply selected PairPos lookup: %v", err)
 			}
