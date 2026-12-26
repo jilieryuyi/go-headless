@@ -5668,3 +5668,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Regression evidence:** The existing mixed ExtensionSubst wrapped types fixture exercises the exact mixed-type/invalid-offset ordering; the adjacent valid-type-plus-invalid-offset fixture continues to require the extension-offset error. Both preserve the no-glyph-mutation-on-parse-failure assertion.
 - **Commit:** 77461f488d03649b92d85a97e522e45c6c6a32eb.
 - **Acceptance:** Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder and then go test ./... -json -timeout=300s; only mark complete after local validation.
+
+
+## Follow-up: GSUB ExtensionSubst preflight in layout validation — 2026-12-27
+
+- **Status:** IN_PROGRESS; implementation committed, local verification pending.
+- **New finding:** The previous two-pass ExtensionSubst decoder was reached too late. The generic parseOpenTypeLayoutTable validator rejected a subtable offset against the bounded Lookup slice before the GSUB-specific decoder could compare wrapped lookup types.
+- **Change:** For GSUB Lookup type 7 only, the generic validator now performs a bounded diagnostic preflight of readable ExtensionSubst headers within the GSUB LookupList data. It reports a mixed wrapped type before a later local subtable-offset error. The original strict per-Lookup offset check remains unchanged and still rejects malformed offsets when wrapped types agree.
+- **Commit:** 44cec89e837ce57e213b9f27942d10c6a412416d.
+- **Acceptance:** Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete before local test confirmation.
