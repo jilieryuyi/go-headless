@@ -3025,7 +3025,7 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
 // FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
 // panic during parsing or bounded outline extraction.
 func FuzzFontContainerGlyphOutline(f *testing.F) {
-	buildSeed := func(format4, glyphArray bool) []byte {
+	buildSeed := func(format4, glyphArray, glyphArrayDelta bool) []byte {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1) // long loca
@@ -3075,9 +3075,15 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 			binary.BigEndian.PutUint16(sub[20:], 'A')
 			binary.BigEndian.PutUint16(sub[22:], 0xffff)
 			if glyphArray {
-				binary.BigEndian.PutUint16(sub[24:], 0) // idDelta is applied after glyph-array lookup.
+				glyphArrayValue := uint16(1)
+				delta := uint16(0)
+				if glyphArrayDelta {
+					glyphArrayValue = 2
+					delta = 0xffff // Wrap glyph 2 back to glyph 1 after lookup.
+				}
+				binary.BigEndian.PutUint16(sub[24:], delta)
 				binary.BigEndian.PutUint16(sub[28:], 4) // Point the first segment at the glyph array.
-				binary.BigEndian.PutUint16(sub[32:], 1) // A maps to glyph one.
+				binary.BigEndian.PutUint16(sub[32:], glyphArrayValue)
 			} else {
 				binary.BigEndian.PutUint16(sub[24:], 0xffc0) // A maps to glyph 1.
 			}
@@ -3113,9 +3119,10 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
-	f.Add(buildSeed(false, false))
-	f.Add(buildSeed(true, false))
-	f.Add(buildSeed(true, true))
+	f.Add(buildSeed(false, false, false))
+	f.Add(buildSeed(true, false, false))
+	f.Add(buildSeed(true, true, false))
+	f.Add(buildSeed(true, true, true))
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
