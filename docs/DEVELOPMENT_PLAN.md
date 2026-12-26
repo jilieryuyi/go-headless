@@ -5187,22 +5187,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Scope:** This increment corrects lookup ordering within each selected lookup family. The shaper still runs the global ligature pass before the contextual pass; full cross-type interleaving remains an explicit follow-up and is not claimed complete.
+**Scope:** This increment corrects lookup ordering within each selected lookup family. The shaper still runs the global ligature pass before the contextual pass; full cross-type interleaving is implemented incrementally in Stage 3875 and is not claimed complete until its end-to-end regression passes.
 
 **Next:** Introduce an ordered GSUB execution plan carrying lookup type, index, flags, and parsed subtables; execute supported lookup families in LookupList order, then extend nested contextual actions with cycle/depth protection. CI remains excluded.
 
 ## GSUB Stage 3875 — Unified cross-type LookupList execution (2026-12-27)
 
-- [ ] Introduce an indexed execution-plan entry for each selected GSUB Lookup, retaining LookupList index, lookup type, LookupFlag, MarkFilteringSet, and parsed subtables.
-- [ ] Merge selected type-4 LigatureSubst and type-5 ContextSubst entries into one LookupList-ordered sequence.
-- [ ] Execute each supported lookup at its position in that sequence; remove the current global “all ligatures, then all contextual substitutions” ordering.
-- [ ] Preserve existing parser wrappers where tests or other code depend on their current return shapes.
-- [ ] Add a real GSUB table regression in the existing `font_test.go` where a contextual lookup and ligature lookup are intentionally selected in an order that differs from the current hard-coded pass order; assert the observable glyph output.
-- [ ] Recompute advances and legacy kerning once after the complete GSUB sequence, not after each lookup.
-- [ ] Run focused GSUB tests and `go test ./... -json -timeout=300s` after implementation.
+- [x] Introduce indexed execution entries retaining LookupList index, lookup type, LookupFlag, MarkFilteringSet, GDEF metadata, and parsed subtables for selected type-4 and type-5 lookups.
+- [x] Merge selected type-4 LigatureSubst and type-5 ContextSubst entries into one LookupList-ordered execution plan.
+- [x] Route the main SFNT shaping pipeline through the unified execution plan instead of globally running all ligatures before all contextual substitutions.
+- [x] Preserve existing ligature parser wrappers and the dedicated legacy helper methods used by existing tests/callers.
+- [x] Recompute glyph advances and legacy kerning once after the complete ordered GSUB sequence.
+- [x] Extend the existing GDEF/ContextSubst real-table integration test to exercise the unified shaping path; add a focused cross-type plan-order and LookupFlag-retention regression in `font_test.go`.
+- [ ] Add an end-to-end GSUB table fixture with interleaved type-4/type-5 lookups whose observable output differs from the old grouped pass order.
+- [ ] Run focused GSUB regressions and `go test ./... -json -timeout=300s` after this increment.
 
-**Status:** TODO.
+**Status:** IMPLEMENTED — END-TO-END CROSS-TYPE FIXTURE AND VALIDATION PENDING.
 
-**Reason:** Sorting indices independently within the type-4 and type-5 parser paths does not preserve cross-type ordering. The current shaper still performs a global ligature pass before a global contextual pass. This stage addresses that semantic gap before expanding recursive nested ContextSubst support.
+**Implementation detail:** The parser now retains each supported lookup's original LookupList index and filtering metadata. The shaper merges the supported lookup families and dispatches them in index order. Nested lookups invoked by ContextSubst remain executed at their SubstLookupRecord positions. Existing parser wrappers remain available.
 
-**Next:** Build the indexed parser/execution-plan layer first; do not enable nested contextual recursion until depth limits, cycle detection, and bounded end-to-end tests are in place. CI remains excluded.
+**Next:** Add the interleaved real-table regression, then run focused and full local tests. Only after that, continue nested ContextSubst recursion with explicit depth limits and cycle detection. CI remains excluded.
