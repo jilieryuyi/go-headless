@@ -941,6 +941,26 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  mirrored,err:=f.GlyphOutline(5);if err!=nil||len(mirrored.Contours)!=2{t.Fatalf("reflected point-matched outline=%+v err=%v",mirrored,err)}
  if mirrored.Contours[0][0]!=(GlyphPoint{10,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{30,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{10,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (10,0) and reflected contour (30,0),(10,0)",mirrored.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
+
+ // Malformed component flags must be rejected before they can alter the
+ // interpretation of arguments, transforms, or trailing instructions.
+ for _,tc:=range []struct{name string;flags uint16}{
+  {name:"reserved flag",flags:0x23|0x10},
+  {name:"conflicting offset flags",flags:0x23|0x0800|0x1000},
+  {name:"instructions before final component",flags:0x23|0x0100},
+  {name:"conflicting transform flags",flags:0x23|0x0008|0x0040},
+ } {
+  t.Run(tc.name,func(t *testing.T){
+   malformed:=append([]byte(nil),data...)
+   tableCount:=int(binary.BigEndian.Uint16(malformed[4:6]))
+   var glyfOffset uint32
+   for i:=0;i<tableCount;i++ {entry:=malformed[12+i*16:12+(i+1)*16];if string(entry[:4])=="glyf"{glyfOffset=binary.BigEndian.Uint32(entry[8:12]);break}}
+   if glyfOffset==0 {t.Fatal("missing glyf table in fixture")}
+   binary.BigEndian.PutUint16(malformed[int(glyfOffset)+10:],tc.flags)
+   badFont,parseErr:=ParseFontContainer(malformed);if parseErr!=nil {t.Fatalf("parse malformed-component fixture: %v",parseErr)}
+   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted malformed composite component flags")}
+  })
+ }
 }
 
 func TestFontLegacyKerning(t *testing.T) {
