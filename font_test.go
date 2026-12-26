@@ -13641,6 +13641,7 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	binary.BigEndian.PutUint16(gsub[42:], 0)
 	binary.BigEndian.PutUint16(gsub[44:], 2)
 	binary.BigEndian.PutUint16(gsub[46:], 6)
+	binary.BigEndian.PutUint16(gsub[48:], 40) // Second lookup offset
 	binary.BigEndian.PutUint16(gsub[50:], 5) // ContextSubst lookup
 	binary.BigEndian.PutUint16(gsub[52:], 0x0008) // IgnoreMarks
 	binary.BigEndian.PutUint16(gsub[54:], 1)
