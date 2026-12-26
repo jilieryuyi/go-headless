@@ -5904,10 +5904,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Reject a nonzero reserved field in a Unicode cmap format 12 subtable.
 - [x] Add a regression that mutates the reserved header field while keeping the directory, subtable length, and groups otherwise valid.
-- [ ] Run focused cmap tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3959 implementation and regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — VALIDATION AND REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — VALIDATION AND REGRESSION TEST COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Format 12 begins with a 16-bit format followed by a 16-bit reserved field that must be zero. The parser previously skipped this field, accepting malformed subtables despite validating their lengths and group records.
 
 **Acceptance:** A format 12 subtable with a nonzero reserved field is rejected, while valid format 12 mappings and the existing format 4 path remain unaffected. CI is excluded.
+
+
+## Stage 3960 — Validate the cmap top-level directory
+
+- [x] Require the cmap table version field to be zero.
+- [x] Require every encoding-record subtable offset to begin after the complete encoding-record directory and leave room for a format field.
+- [x] Add regressions for an unsupported cmap version and a subtable offset pointing into the encoding-record directory.
+- [ ] Run focused cmap tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — DIRECTORY VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** GlyphIndex previously trusted the cmap table version and only checked subtable offsets against the end of the table. A malformed offset could point into the encoding-record directory and be misinterpreted as a subtable. Validating the top-level version and requiring offsets to follow the complete directory prevents that ambiguity before format-specific parsing.
+
+**Acceptance:** Unsupported cmap versions and offsets into the directory are rejected; valid format 4 and format 12 tables continue through their existing validation paths. CI is excluded.
