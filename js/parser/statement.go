@@ -440,6 +440,7 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 		for _, binding := range bindings {
 			if binding == nil { continue }
 			var registerTarget func(ast.BindingTarget)
+			var registerExpression func(ast.Expression)
 			registerTarget = func(target ast.BindingTarget) {
 				switch target := target.(type) {
 				case *ast.Identifier:
@@ -448,8 +449,8 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 						self.error(target.Idx, "Duplicate import binding %q", name)
 					} else { self.moduleDeclaredBindings[name] = struct{}{} }
 				case *ast.ArrayPattern:
-					for _, element := range target.Elements { if nested, ok := element.(ast.BindingTarget); ok { registerTarget(nested) } }
-					if nested, ok := target.Rest.(ast.BindingTarget); ok { registerTarget(nested) }
+					for _, element := range target.Elements { registerExpression(element) }
+					registerExpression(target.Rest)
 				case *ast.ObjectPattern:
 					for _, property := range target.Properties {
 						switch property := property.(type) {
@@ -457,14 +458,24 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 							name := string(property.Name.Name)
 							if _, exists := self.moduleBindings[name]; exists { self.error(property.Name.Idx, "Duplicate import binding %q", name) } else { self.moduleDeclaredBindings[name] = struct{}{} }
 						case *ast.PropertyKeyed:
-							if nested, ok := property.Value.(ast.BindingTarget); ok { registerTarget(nested) }
+							registerExpression(property.Value)
 						case *ast.SpreadElement:
-							if nested, ok := property.Expression.(ast.BindingTarget); ok { registerTarget(nested) }
+							registerExpression(property.Expression)
 						}
 					}
 				}
 			}
 			registerTarget(binding.Target)
+		}
+	}
+	registerExpression = func(expression ast.Expression) {
+		switch expression := expression.(type) {
+		case ast.BindingTarget:
+			registerTarget(expression)
+		case *ast.AssignExpression:
+			registerExpression(expression.Left)
+		case *ast.SpreadElement:
+			registerExpression(expression.Expression)
 		}
 	}
 	var visit func(ast.Statement)
