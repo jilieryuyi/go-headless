@@ -855,6 +855,51 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if len(matrixOutline.Contours)!=1||len(matrixOutline.Contours[0])!=2||matrixOutline.Contours[0][0]!=wantMatrixPoints[0]||matrixOutline.Contours[0][1]!=wantMatrixPoints[1]{
   t.Fatalf("2x2 scaled-offset points=%+v; want %v",matrixOutline.Contours,wantMatrixPoints)
  }
+ // Separate X/Y scale coefficients must be applied independently to
+ // scaled component offsets; explicit unscaled offsets remain unchanged.
+ makeAxisScaleFont:=func(offsetFlag uint16)*FontContainer{
+  component:=make([]byte,22)
+  binary.BigEndian.PutUint16(component,0xffff)
+  binary.BigEndian.PutUint16(component[10:],0x0043|offsetFlag) // words, XY args, X/Y scale
+  binary.BigEndian.PutUint16(component[12:],0)
+  binary.BigEndian.PutUint16(component[14:],4)
+  binary.BigEndian.PutUint16(component[16:],6)
+  binary.BigEndian.PutUint16(component[18:],24576) // X = 1.5
+  binary.BigEndian.PutUint16(component[20:],8192) // Y = 0.5
+  glyphData:=append(append([]byte(nil),simple...),component...)
+  axisMaxp:=append([]byte(nil),maxp...)
+  binary.BigEndian.PutUint16(axisMaxp[4:],2)
+  axisLoca:=make([]byte,12)
+  binary.BigEndian.PutUint32(axisLoca[4:],uint32(len(simple)))
+  binary.BigEndian.PutUint32(axisLoca[8:],uint32(len(glyphData)))
+  axisTables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",axisMaxp},{"loca",axisLoca},{"glyf",glyphData}}
+  axisData:=make([]byte,12+16*len(axisTables))
+  copy(axisData,"OTTO")
+  binary.BigEndian.PutUint16(axisData[4:],uint16(len(axisTables)))
+  for i,table:=range axisTables{
+   tableOffset:=len(axisData)
+   axisData=append(axisData,table.data...)
+   entry:=axisData[12+16*i:12+16*(i+1)]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(tableOffset))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  }
+  axisFont,parseErr:=ParseFontContainer(axisData)
+  if parseErr!=nil{t.Fatalf("parse anisotropic offset fixture %#x: %v",offsetFlag,parseErr)}
+  return axisFont
+ }
+ for _,tc:=range []struct{name string;flag uint16;want [2]GlyphPoint}{
+  {"scaled anisotropic offset",0x0800,[2]GlyphPoint{{21,6,true},{36,6,true}}},
+  {"unscaled anisotropic offset",0x1000,[2]GlyphPoint{{19,9,true},{34,9,true}}},
+ }{
+  t.Run(tc.name,func(t *testing.T){
+   outline,decodeErr:=makeAxisScaleFont(tc.flag).GlyphOutline(1)
+   if decodeErr!=nil{t.Fatalf("decode %s: %v",tc.name,decodeErr)}
+   if len(outline.Contours)!=1||len(outline.Contours[0])!=2||outline.Contours[0][0]!=tc.want[0]||outline.Contours[0][1]!=tc.want[1]{
+    t.Fatalf("%s points=%+v; want %v",tc.name,outline.Contours,tc.want)
+   }
+  })
+ }
  // ROUND_XY_TO_GRID rounds the transformed XY translation before it is
  // combined with the transformed child points. Use a child point at (1,1)
  // and a half-scale transform so this differs from final point rounding.
