@@ -11896,6 +11896,14 @@ func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	if _, err := parseOpenTypeContextPositionFormat2(truncatedTerminalRecords, 16, 4); err == nil {
 		t.Fatal("accepted PosClassRule records crossing into ClassDef")
 	}
+
+	// ClassDef format 1 is followed immediately by Coverage. Its count
+	// must not consume Coverage's format word as an extra class value.
+	crossSiblingClassDef := build(1)
+	binary.BigEndian.PutUint16(crossSiblingClassDef[32:], 3)
+	if _, err := parseOpenTypeContextPositionFormat2(crossSiblingClassDef, 16, 4); err == nil {
+		t.Fatal("accepted ContextPos ClassDef format 1 borrowing Coverage bytes")
+	}
 }
 func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 	// The rule occupies bytes 12-33; Coverage immediately follows at 34.
