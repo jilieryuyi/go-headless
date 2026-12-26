@@ -4390,3 +4390,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The CursivePos parser implements both Coverage formats 1 and 2, but the existing direct parser and selected-lookup integration tests exercised only format 1. This adds explicit coverage for range expansion and the required contiguous Coverage index sequence without changing production behavior.
 
 **Validation boundary:** The user reported the full suite passing after Stages 3829–3830. Stage 3831 is a new test-only addition and awaits local validation. CI remains excluded.
+
+
+## GPOS Stage 3832 — Selected CursivePos Coverage format 2 integration
+
+- [x] Extend the selected-lookup integration path with a Coverage format 2 fixture.
+- [x] Verify the expanded Coverage indices map glyph 1 ExitAnchor and glyph 2 EntryAnchor to their corresponding records.
+- [x] Exercise both direct CursivePos lookup type 3 and ExtensionPos lookup type 9.
+- [x] Apply the selected positioning lookup to shaped clusters and assert the resulting cursive offsets.
+- [x] Keep the integration regressions in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 3832 regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+
+**Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
+
+**Rationale:** Stage 3831 established direct parser coverage for Coverage format 2, while the selected CursivePos integration fixture still exercised only Coverage format 1. This stage closes that gap at the real feature-selection and positioning-application boundary, including ExtensionPos dispatch. No production parser change was required because the selected path already delegates to the shared Coverage format 2 parser.
+
+**Validation boundary:** The user reported the full suite passing before Stage 3832. The new integration test has not been executed in this environment; do not treat the pre-change pass as validation of this increment. CI results are excluded.
