@@ -3170,6 +3170,9 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(buildSeed(true, true, false, true, false, false, false))
 	f.Add(buildSeed(false, false, false, false, false, false, true))
 
+	// Shared valid base for mutations that preserve the SFNT directory layout.
+	malformedBase := buildSeed(false, false, false, false, false, false, false)
+
 	// Valid equal-offset loca entries represent empty glyph records. Keep
 	// both leading- and trailing-empty cases in the corpus so outline lookup
 	// exercises zero-length glyph slices without confusing them with corrupt
@@ -3225,7 +3228,6 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 
 	// Keep malformed container-layout cases in the seed corpus as well as
 	// relying on mutations to discover directory and table-boundary failures.
-	malformedBase := buildSeed(false, false, false, false, false, false, false)
 
 	// Composite component flags contain reserved bits that must not be
 	// silently accepted, and WE_HAVE_INSTRUCTIONS is only valid on the
