@@ -1958,8 +1958,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exercise an embedded CSS `@import` whose credential-bearing URL enters an HTTP redirect loop.
 - [x] Assert the surfaced main-page navigation error retains the imported stylesheet path and redirect context.
 - [x] Assert URL userinfo is redacted and the original password is never exposed.
-- [ ] Run `TestPageStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s`; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `499a4cd7` adds `TestPageStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This covers the fetch-error/redirect-chain branch in addition to the HTTP 404 status branch covered by Stage 3705 and the embedded-import status branch covered by Stage 3707. The user reports that the full Go test suite passes with this regression included. CI results are excluded.
+
+
+## Stage 3709 — Cover nested stylesheet import redirect credential redaction
+
+- [x] Exercise a linked stylesheet that imports a second credential-bearing stylesheet URL.
+- [x] Make the nested import fail through an HTTP redirect loop and assert the surfaced navigation error retains nested URL and redirect context.
+- [x] Assert nested URL userinfo is redacted and the original password is never exposed.
+- [ ] Run `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Commit `499a4cd7` adds `TestPageStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This covers the fetch-error/redirect-chain branch in addition to the HTTP 404 status branch covered by Stage 3705 and the embedded-import status branch covered by Stage 3707. The latest user-reported full-suite pass predates this new regression; do not mark this stage validated until rerun. CI results are excluded.
+**Progress:** Commit `95f83268` adds `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This exercises the recursive import-expansion branch, where a successfully fetched parent stylesheet discovers a failing nested import. The latest user-reported full-suite pass predates this regression; validation is pending. CI results are excluded.
