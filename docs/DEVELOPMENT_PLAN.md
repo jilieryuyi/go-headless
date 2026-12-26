@@ -3428,8 +3428,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject nil referrers, empty specifiers, unsupported schemes, and bare specifiers that require import maps.
 - [x] Add focused table-driven resolver coverage to the existing `page_pipeline_test.go`.
 - [ ] Integrate source-level static import/export extraction and recursively load the resulting dependency graph.
-- [ ] Run the focused resolver test and `go test ./... -json -timeout=300s` on this exact revision.
+- [x] Validate the resolver regression through the user-reported passing `go test ./... -json -timeout=300s` run on 2026-12-26 (the focused resolver test is part of the package suite).
 
-**Status:** IN PROGRESS — URL RESOLUTION PRIMITIVE IMPLEMENTED; SOURCE EXTRACTION AND LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — URL RESOLUTION PRIMITIVE IMPLEMENTED AND USER-REPORTED FULL-SUITE VALIDATED; SOURCE EXTRACTION AND GRAPH LOADING PENDING
 
-**Scope:** This is a URL-resolution primitive only. It does not parse JavaScript module syntax, implement import maps, fetch dependencies, or execute modules. Bare specifiers fail explicitly instead of being misinterpreted as relative paths.
+**Scope:** This is a URL-resolution primitive only. It does not parse JavaScript module syntax, implement import maps, fetch dependencies, or execute modules. Bare specifiers fail explicitly instead of being misinterpreted as relative paths. The repository's current `js/parser` grammar does not expose static import/export module declarations, so dependency discovery must not assume `parser.ParseFile` can parse module source; implement and test a bounded lexical module-source scanner before wiring recursive fetches.
