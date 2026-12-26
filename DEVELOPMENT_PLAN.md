@@ -25336,7 +25336,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Keep the fixture local to the test and avoid adding a test file or changing production code.
 - [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the signed byte-offset tests were committed.
 
-**Status:** CORRECTION COMMITTED — LOCAL VALIDATION REQUIRED
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** The reported failures show expected second-point coordinates using a 20-unit delta, but the simple-glyph fixture encodes a 10-unit delta. Commit `76658b78` already corrects the three expected coordinates to -118, 137, and -118 respectively and corrects the fixture comment to 10 units. The current `main` version of `font_test.go` contains those corrected values; the reported output corresponds to the earlier expectations (-108, 147, -108). No production change is needed. Please synchronize the local checkout with current `main` before rerunning. The earlier full-suite pass does not validate the corrected state. CI is excluded.
 
@@ -25349,10 +25349,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a mixed-sign X/Y word-argument case.
 - [x] Correct the byte-offset test's expected endpoint to match its 10-unit local segment fixture.
 - [x] Keep all cases in the existing `font_test.go` module tests; no production changes or new test files.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutline(Word|Byte)XYArgumentsAreSigned$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after these test updates.
+- [x] Run `go test ./... -run '^TestCompositeGlyphOutline(Word|Byte)XYArgumentsAreSigned$' -count=1 -v`.
+- [x] Run `go test ./... -json -timeout=300s` after these test updates.
 
-**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commits `76658b78` and `58e8eb99` correct the byte fixture's expected segment delta and add word-sized XY argument cases at -32768, 32767, and mixed signs. The tests assert the translated contour coordinates, checking signed decoding independently on both axes. Test-only; runtime behavior is unchanged. The user's latest full-suite pass predates these follow-up test edits and is not claimed as validation of this stage. CI is excluded.
 
@@ -25364,11 +25364,39 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Extend the existing composite transform-matrix table with a 2×2 matrix containing negative coefficients.
 - [x] Assert both transformed axes so negative diagonal and cross-axis terms are independently observable.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production change.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineTransformMatrixVariants$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression.
+- [x] Run `go test ./... -run '^TestCompositeGlyphOutlineTransformMatrixVariants$' -count=1 -v`.
+- [x] Run `go test ./... -json -timeout=300s` after the new regression.
 
-**Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** The added case encodes negative F2Dot14 values for the matrix coefficients (a, c, and b), while retaining a positive d coefficient. Its source point (20,20) makes the negative diagonal and cross-axis contributions visible in the resulting X and Y coordinates. This locks down signed 16-bit coefficient decoding; production code is unchanged. Stages 3633–3634 remain pending local validation after synchronizing to current `main`. CI is excluded.
 
 **Acceptance:** All four 2×2 matrix coefficients are interpreted as signed F2Dot14 values, including negative diagonal and off-diagonal terms.
+
+
+## Stage 3636 — Cover the negative F2Dot14 d coefficient
+
+- [x] Add a two-by-two composite transform with a negative diagonal d coefficient and positive remaining coefficients.
+- [x] Assert the transformed Y coordinate independently.
+- [x] Keep the regression beside the existing matrix cases in `font_test.go`.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `c3dc42f5` adds the negative d coefficient case. The user reports that the full local test suite passes on the current `main` checkout, validating this case along with Stages 3633–3635. CI is excluded.
+
+**Acceptance:** All four F2Dot14 2×2 matrix coefficients are covered with negative values and the full local suite passes.
+
+
+## Stage 3637 — Cover F2Dot14 signed coefficient boundaries
+
+- [x] Add a 2×2 matrix case using the maximum positive and minimum negative signed 16-bit coefficients.
+- [x] Assert the rounded transformed coordinates at the signed representation extremes.
+- [x] Keep the regression in the existing `font_test.go` matrix table.
+- [ ] Run the focused matrix test and the full local test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `f12806cd` adds a matrix with a=32767/16384 and d=-2, exercising the full signed F2Dot14 representation boundary. The fixture's translated second point is expected at (50,-35). This is test-only and does not change runtime behavior. CI is excluded.
+
+**Acceptance:** The largest positive and smallest negative F2Dot14 values decode correctly and produce the expected rounded outline coordinates; focused and full local tests pass.
