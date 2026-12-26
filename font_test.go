@@ -266,6 +266,37 @@ func TestSimpleGlyphOutline(t *testing.T) {
  if parseErr!=nil { t.Fatalf("parse out-of-order preceding-loca fixture: %v",parseErr) }
  if _,outlineErr:=precedingFont.SimpleGlyphOutline(1);outlineErr==nil { t.Error("SimpleGlyphOutline accepted a preceding loca offset beyond the glyph start") }
  if _,outlineErr:=precedingFont.GlyphOutline(1);outlineErr==nil { t.Error("GlyphOutline accepted a preceding loca offset beyond the glyph start") }
+
+ // loca must contain exactly numGlyphs+1 entries, not a truncated or padded index.
+ locaLengthField:=-1
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++ {
+  entry:=data[12+16*i:]
+  if string(entry[:4])=="loca" {locaLengthField=12+16*i+12;break}
+ }
+ if locaLengthField<0 {t.Fatal("missing loca directory entry")}
+ shortLoca:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(shortLoca[locaLengthField:],11)
+ shortFont,parseErr:=ParseFontContainer(shortLoca)
+ if parseErr!=nil {t.Fatalf("parse short-loca fixture: %v",parseErr)}
+ if _,outlineErr:=shortFont.SimpleGlyphOutline(0);outlineErr==nil {t.Error("SimpleGlyphOutline accepted a truncated loca table")}
+ if _,outlineErr:=shortFont.GlyphOutline(0);outlineErr==nil {t.Error("GlyphOutline accepted a truncated loca table")}
+
+ // An extra loca byte is kept outside glyf so the container itself remains valid.
+ extraLoca:=append([]byte(nil),data...)
+ glyfDirectoryOffsetField:=-1
+ for i:=0;i<int(binary.BigEndian.Uint16(extraLoca[4:]));i++ {
+  entry:=extraLoca[12+16*i:]
+  if string(entry[:4])=="glyf" {glyfDirectoryOffsetField=12+16*i+8;break}
+ }
+ if glyfDirectoryOffsetField<0 {t.Fatal("missing glyf directory entry")}
+ insertAt:=int(boundsGlyfOffset)
+ extraLoca=append(extraLoca[:insertAt],append([]byte{0},extraLoca[insertAt:]...)...)
+ binary.BigEndian.PutUint32(extraLoca[locaLengthField:],13)
+ binary.BigEndian.PutUint32(extraLoca[glyfDirectoryOffsetField:],boundsGlyfOffset+1)
+ extraFont,parseErr:=ParseFontContainer(extraLoca)
+ if parseErr!=nil {t.Fatalf("parse oversized-loca fixture: %v",parseErr)}
+ if _,outlineErr:=extraFont.SimpleGlyphOutline(0);outlineErr==nil {t.Error("SimpleGlyphOutline accepted an oversized loca table")}
+ if _,outlineErr:=extraFont.GlyphOutline(0);outlineErr==nil {t.Error("GlyphOutline accepted an oversized loca table")}
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
@@ -375,6 +406,19 @@ func TestCompositeGlyphOutline(t *testing.T) {
  precedingFont,parseErr:=ParseFontContainer(precedingLoca)
  if parseErr!=nil{t.Fatalf("parse composite preceding-loca fixture: %v",parseErr)}
  if _,outlineErr:=precedingFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted composite glyph with a preceding loca offset beyond its start")}
+
+ // A malformed offset outside the requested glyph's immediate neighbors must
+ // still invalidate the loca index before any outline is decoded.
+ unrelatedDescending:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(unrelatedDescending[locaOffset+12:],36)
+ descendingFont,parseErr:=ParseFontContainer(unrelatedDescending)
+ if parseErr!=nil{t.Fatalf("parse unrelated descending-loca fixture: %v",parseErr)}
+ if _,outlineErr:=descendingFont.GlyphOutline(0);outlineErr==nil{t.Fatal("accepted a loca index with a descending later entry")}
+ unrelatedOutOfBounds:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(unrelatedOutOfBounds[locaOffset+12:],0xffffffff)
+ outOfBoundsFont,parseErr:=ParseFontContainer(unrelatedOutOfBounds)
+ if parseErr!=nil{t.Fatalf("parse unrelated out-of-bounds-loca fixture: %v",parseErr)}
+ if _,outlineErr:=outOfBoundsFont.GlyphOutline(0);outlineErr==nil{t.Fatal("accepted a loca index with an out-of-bounds later entry")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
