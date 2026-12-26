@@ -8993,7 +8993,7 @@ func TestOpenTypeFeatureVariationsSelectFirstMatchingRecord(t *testing.T) {
 }
 
 func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
-	data := make([]byte, 36)
+	data := make([]byte, 48)
 	const variationsOffset = 4
 	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
 	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
@@ -9013,7 +9013,7 @@ func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T)
 	}
 
 	// A replacement referring beyond FeatureList.count is rejected.
-	data = make([]byte, 38)
+	data = make([]byte, 48)
 	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
 	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
 	binary.BigEndian.PutUint32(data[variationsOffset+12:], 16)
