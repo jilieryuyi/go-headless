@@ -1391,9 +1391,10 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 		name string
 		path string
 		method string
+		wantCategory string
 	}{
-		{name: "malformed URL path", path: "/bad%zz"},
-		{name: "invalid method", path: "/resource", method: "GE T"},
+		{name: "malformed URL path", path: "/bad%zz", wantCategory: "invalid request URL"},
+		{name: "invalid method", path: "/resource", method: "GE T", wantCategory: "invalid request method"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var transportHits atomic.Int32
@@ -1415,6 +1416,9 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 			message := err.Error()
 			if strings.Contains(message, "super-secret") {
 				t.Fatalf("request construction diagnostic leaked URL password: %q", message)
+			}
+			if !strings.Contains(message, test.wantCategory) {
+				t.Fatalf("request construction diagnostic = %q, want category %q", message, test.wantCategory)
 			}
 			if !strings.Contains(message, "alice:xxxxx@example.test") {
 				t.Fatalf("request construction diagnostic lost redacted URL context: %q", message)
