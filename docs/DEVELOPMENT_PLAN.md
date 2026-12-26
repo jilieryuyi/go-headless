@@ -3412,11 +3412,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Implement static import/export dependency discovery, recursive module graph loading, cycle handling, and module execution in subsequent stages.
 - [x] Restore the script-tree visitor closure and extraction-error check accidentally omitted by the first module-navigation fix.
 - [x] Update the obsolete `TestPageRejectsUnsupportedModuleScripts` expectation: unsupported inline modules must not abort navigation and must remain unexecuted.
-- [ ] Re-run `TestPageModuleScriptsDoNotAbortNavigationOrExecute`, `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource`, and `go test ./... -json -timeout=300s` on the corrected revision.
+- [x] Re-run `TestPageModuleScriptsDoNotAbortNavigationOrExecute`, `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource`, and `go test ./... -json -timeout=300s` on the corrected revision (user-reported full-suite pass on 2026-12-26).
 
-**Status:** REOPENED — USER REPORTED MODULE NAVIGATION FAILURE; NAVIGATION FIX AND FOLLOW-UP SYNTAX FIX COMMITTED, VALIDATION PENDING
+**Status:** COMPLETE — NAVIGATION AND OPAQUE TOP-LEVEL FETCH REGRESSIONS FIXED; USER REPORTED FULL-SUITE PASS ON 2026-12-26
 
-**Follow-up compiler regression:** The first fix removed the closing `})` for the `walk` callback and the subsequent `extractionErr` check. This caused the reported parser errors at the next function declaration. Both statements are restored; the corrected source has been re-fetched from `main`, but no local Go compiler is available here.
+**Follow-up compiler regression:** The first fix removed the closing `})` for the `walk` callback and the subsequent `extractionErr` check. Both statements were restored. The user subsequently reported that `go test ./... -json -timeout=300s` passed on the corrected revision.
 
 **Regression:** The reported failure showed that `executeDocumentScripts` still treated every `type="module"` node as a fatal unsupported script type, even though the navigation resource pipeline fetched the external entry point.
 
