@@ -2189,14 +2189,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3713 — Implement GPOS positioning and FeatureVariations integration
 
-- [ ] Define a GPOS shaping/positioning result model that can represent pair positioning and accumulated x/y placement and advance adjustments.
+- [x] Define the shaped-cluster positioning result fields for signed x/y placement and vertical advance adjustments; validate all positioning values as finite while retaining the existing non-negative horizontal advance contract.
 - [ ] Implement GPOS ScriptList/LangSys feature selection with the same required-feature and default-script semantics used by GSUB.
 - [ ] Reuse the normalized fvar coordinate and FeatureVariations selector to choose alternate GPOS Feature tables.
 - [ ] Implement common GPOS lookup types incrementally, starting with Pair Adjustment positioning (lookup type 2, formats 1 and 2), with strict coverage/class-definition bounds checks.
 - [ ] Integrate GPOS positioning after GSUB substitutions so positioning uses final glyph IDs.
-- [ ] Add focused tests in `font_test.go` for base and alternate GPOS features, pair positioning, class pairs, no-match behavior, and malformed tables.
+- [x] Add focused model-validation tests in the existing `font_test.go`; parser, selection, pair positioning, class-pair and malformed-table tests remain pending.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** NOT STARTED — REQUIRES A GPOS POSITIONING EXECUTION PATH.
+**Status:** IN PROGRESS — POSITIONING DATA CONTRACT ESTABLISHED; GPOS TABLE EXECUTION NOT YET IMPLEMENTED.
 
-**Acceptance:** GPOS feature selection honors FeatureVariations and the selected lookup adjustments are applied to the final glyph run without mutating shared font data. CI is excluded.
+**Progress:** The shaping contract now carries signed `XOffset`, `YOffset`, and `YAdvance` values per glyph cluster. `ValidateShapedText` rejects NaN and infinite positioning values while keeping `Advance` finite and non-negative for the current horizontal line-layout pipeline. The regression is grouped in `font_test.go`. This is an enabling API/data-model increment only: no GPOS lookup is parsed or applied yet, and no GPOS compatibility claim is made. Local execution of the Go toolchain is unavailable in this editing session; the user's reported full-suite pass is the pre-change baseline, not validation of this increment.
+
+**Acceptance:** Shaped clusters can represent finite signed GPOS placement/vertical-advance adjustments without weakening horizontal line-layout invariants; the validation regression passes. CI is excluded.
