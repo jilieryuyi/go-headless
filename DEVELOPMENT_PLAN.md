@@ -25514,13 +25514,14 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 ## Stage 3663 — Audit TrueType simple-glyph coordinate delta decoding
 
-- [ ] Review the simple-glyph flag decoder against all X/Y short-vector and same/positive flag combinations, including signed negative short deltas and signed 16-bit long deltas.
-- [x] Add `TestSimpleGlyphOutlineSignedCoordinateDeltas` in the existing `font_test.go`, covering negative X/Y short deltas, mixed-sign short deltas, and the signed 16-bit long-delta extremes; do not create a new test file.
+- [x] Review the simple-glyph flag decoder against X/Y short-vector and SAME/positive flag combinations, including signed negative short deltas and signed 16-bit long deltas.
+- [x] Add `TestSimpleGlyphOutlineSignedCoordinateDeltas` in the existing `font_test.go`, covering negative X/Y short deltas, mixed-sign short deltas, signed 16-bit long-delta extremes, repeated flag expansion, and SAME-flag zero deltas; do not create a new test file.
+- [x] Add `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in `font_test.go`, covering positive and negative accumulated X-coordinate overflow at the safety boundary.
 - [ ] Confirm malformed/truncated delta streams remain rejected and valid signed deltas preserve exact point coordinates.
 - [ ] Run focused simple-glyph tests and the complete `go test ./... -json -timeout=300s` suite.
 
 **Status:** IN PROGRESS — SOURCE AUDIT STARTED.
 
-**Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`; it covers negative short deltas on both axes, both mixed-sign directions, and -32768/+32767 long deltas. Focused and full-suite validation are pending. Keep tests in the existing font test file and ignore CI.
+**Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`, then extended it in commit `03b207f2ad8d4fa143ddf5df0b971ba0d1f5405f` for repeated flag expansion and SAME-flag zero deltas. Added `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in commit `cdbeb46acd1f2a36711247349f477984abba5987`, covering positive and negative cumulative X overflow just beyond ±2^30. The production decoder already enforces the bound using int64 accumulation, so this task adds boundary regression coverage without changing runtime behavior. Focused and full-suite validation are pending. Keep tests in the existing font test file and ignore CI.
 
 **Acceptance:** Positive/negative short deltas and signed 16-bit long deltas decode correctly on both axes; accumulated coordinates stay within the established safety bound; malformed streams fail without panic; focused and full local tests pass.
