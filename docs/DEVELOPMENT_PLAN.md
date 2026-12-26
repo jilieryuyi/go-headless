@@ -4137,3 +4137,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Parsing already retained the LookupList index and source subtable order, but the ordinary shaping loop applied every parsed PairPos and SinglePos subtable independently. OpenType subtables within one Lookup are alternatives, not independent lookups: for each glyph pair, the first matching subtable wins. The new per-Lookup matched-pair and matched-glyph sets prevent later subtables from applying to a pair or glyph occurrence already handled by an earlier subtable, while separate LookupList entries continue to accumulate in their original order. Match state is keyed by cluster positions rather than glyph IDs, so repeated occurrences of the same glyph pair are independently evaluated. A successful match is recorded even when the ValueRecord is all zero.
 
 **Validation boundary:** No local Go command was executed in this editing environment. The new PairPos and SinglePos regressions and existing GPOS tests require a fresh local run. CI remains excluded.
+
+## GPOS Stage 3815 — Repair strict-ordering regression fixtures
+
+- [x] Sort the FeatureRecords in the two multi-Lookup PairPos accumulation fixtures by tag (dist before kern), preserving their original Feature indices and LookupList mappings.
+- [x] Initialize both LangSysRecord targets in the tag-ordering fixture with the required-feature sentinel 0xFFFF, so the test isolates LangSysRecord tag ordering rather than failing earlier on an invalid required feature index.
+- [ ] Run the LangSys ordering and two PairPos multi-Lookup tests locally.
+- [ ] Run the complete go test ./... -json -timeout=300s suite and triage all remaining failures, including the fourth failure omitted from the report.
+
+**Status:** IN PROGRESS — fixture corrections committed; local validation pending.
+
+**Rationale:** The PairPos tests had valid LookupList mappings but encoded FeatureRecords in the order kern, dist, which violates the strict ascending tag-order invariant. Swapping only the tags to dist, kern keeps Feature indices 0 and 1 and their lookup references intact. The LangSys tag-ordering fixture left requiredFeatureIndex at its zero-value while using an empty FeatureList; zero is a real Feature index, not the no-required-feature sentinel. The fixture now writes 0xFFFF into the requiredFeatureIndex field of each LangSys table, allowing the test to reach the intended ordering check.
+
+**Validation boundary:** No local Go command was executed in this editing environment. CI remains excluded.
