@@ -26043,3 +26043,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused wake callback panic regression and full `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer callbacks now use the scoped execution helper, and this follow-up removes the remaining duplicated marker management from request, wake, and host-completion paths. This makes nested owner callbacks preserve their prior execution state consistently. CI is excluded.
+
+
+## GPOS fixture follow-up — Widen MarkToBase and feature-selection fixtures (2026-12-27)
+
+- [x] Re-check the current `font_test.go` fixtures against the GPOS parser's sibling-table and FeatureList-relative offset rules.
+- [x] Give the MarkToBase BaseArray and its BaseAnchor additional trailing space; relocate the BaseArray and anchor consistently while preserving one BaseCoverage/BaseArray record.
+- [x] Move the MarkToMark feature-selection fixture's Feature tables farther from both the FeatureRecord directory and the end of the byte buffer; keep Feature offsets relative to the FeatureList and non-overlapping.
+- [x] Keep both regressions in the existing `font_test.go` module test file.
+- [ ] User-local focused tests for `TestOpenTypeMarkToBasePositioning` and `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark`, followed by `go test ./... -json -timeout=300s`.
+
+**Status:** FIXTURE BOUNDARIES WIDENED AND COMMITTED; LOCAL VALIDATION PENDING. The supplied failures were reproduced against the current test source. The revised MarkToBase fixture moves BaseArray from byte 40 to byte 44 and its Anchor from byte 44 to byte 48 in a 64-byte buffer. The feature-selection fixture now uses a 192-byte buffer and FeatureList-relative offsets 64, 72, 80, 88, 96, and 104, placing the six Feature headers at absolute offsets 128 through 168 with eight-byte spacing. Parser validation remains strict; no production parsing checks were weakened. Commit: `8f44caaf8713acaa625b8f975133076cc2698bca` (`test(font): widen GPOS positioning fixtures`).
+
+**Validation boundary:** The GitHub integration can update repository files, but this execution environment does not provide a synchronized local Go checkout, so neither focused tests nor the full suite were run here. Do not mark this follow-up complete until the user reports the local test result. CI remains excluded.
