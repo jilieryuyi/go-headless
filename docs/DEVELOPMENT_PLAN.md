@@ -4808,7 +4808,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Move the FeatureList and its three Feature tables so they do not overlap the Script/LangSys records.
 - [ ] Run the focused GPOS selection regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — FIXTURE CORRECTED, COMMITTED, AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Findings:** The failing fixture wrote `0xffff` at the start of the DFLT default LangSys, which is the reserved `lookupOrder` field rather than `reqFeatureIndex`. The correct LangSys layout is `lookupOrder=0`, `reqFeatureIndex=0xffff`, `featureCount=1`, followed by the selected feature index. The fixture also placed the `latn` Script at byte 40, overlapping the tail of the named ENG LangSys. The revised fixture places DFLT data, latn data, and FeatureList/Feature tables in disjoint ranges while preserving the intended DFLT-default-over-named-ENG-and-latn precedence assertion.
 
@@ -4823,12 +4823,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Re-check the committed Stage 3853 fixture in the current `main` source: its DFLT default LangSys begins at absolute byte 26 and explicitly stores `lookupOrder=0`.
 - [x] Preserve strict rejection of nonzero reserved `lookupOrder` values.
 - [x] Include the actual nonzero value and absolute byte offset in the parser error, so a failing local fixture identifies exactly which LangSys record was selected.
-- [ ] Re-run the focused test and full local suite against the latest `main` commit.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed against the diagnostic change.
 
-**Status:** DIAGNOSTIC IMPROVEMENT COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — DIAGNOSTIC IMPROVEMENT COMMITTED AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Important verification detail:** In the current committed fixture, ScriptList offset is 0, DFLT Script offset is 16, and its default LangSys offset is 10 relative to that Script. Therefore the selected LangSys begins at byte 26; bytes 26–27 are explicitly written as zero. If the same failure persists after pulling the latest main, the revised error now reports the actual offending byte offset and value. This distinguishes a stale local checkout from a different selected Script/LangSys or an unexpected fixture mutation without weakening OpenType validation.
 
 **Commit:** `2654106598b6b8df65b035ec9fe6cf7b3adf058c` (`fix(font): report invalid GPOS LangSys offset`).
 
 **Next:** Ask for the exact revised error only if the latest-main focused test still fails; otherwise continue the GPOS malformed-offset and boundary regression audit. CI remains excluded from development decisions.
+
+## GPOS Stage 3855 — Expand selected Script and default LangSys boundary regressions
+
+- [x] Add coverage for a selected Script offset beyond the table.
+- [x] Add coverage for a default LangSys offset beyond the table.
+- [x] Add coverage for a truncated default LangSys header.
+- [x] Add coverage for a default LangSys whose declared feature-index array exceeds the remaining bytes.
+- [ ] Run the focused malformed-Script test and full local suite against this commit.
+
+**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Validation baseline:** The user confirmed the full suite passed after Stages 3853 and 3854. The additional Stage 3855 cases have not yet been run locally; do not treat the earlier pass as validation of these new tests.
+
+**Commit:** `cd764bdd84d15242f176c9fb5c8dc443df995243` (`test(font): cover GPOS LangSys offset boundaries`).
+
+**Next:** Validate Stage 3855. Then review selected ScriptRecord ordering/duplicate tags and whether malformed unselected records should be rejected by the shared OpenType Layout directory parser, without changing currently supported deterministic DFLT/latn selection semantics. CI remains excluded from development decisions.
