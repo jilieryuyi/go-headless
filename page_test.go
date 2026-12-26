@@ -363,6 +363,102 @@ func TestNavigateObservesPassiveTextTrackRedirectFinalResponse(t *testing.T) {
 	}
 }
 
+func TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure(t *testing.T) {
+	var redirectHits, finalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video><track kind="captions" src="/redirected-captions.vtt"></video></body></html>`)
+		case "/redirected-captions.vtt":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/missing-captions.vtt", http.StatusFound)
+		case "/missing-captions.vtt":
+			finalHits.Add(1)
+			http.Error(w, "captions unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+
+	observed := make(chan string, 4)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || request.URL == nil || response == nil {
+			observed <- "<incomplete>"
+			return
+		}
+		if response.Request == nil || response.Request.URL == nil ||
+			response.Request.URL.String() != request.URL.String() {
+			observed <- "<mismatched-response-request>"
+			return
+		}
+		observed <- request.URL.Path
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when redirected passive text track returns HTTP 404: %v", err)
+	}
+	paths := make(map[string]int)
+	for range 2 {
+		select {
+		case path := <-observed:
+			paths[path]++
+		default:
+			t.Fatalf("OnRequest paths = %v, want document and final HTTP 404 text-track response", paths)
+		}
+	}
+	if paths["/"] != 1 || paths["/missing-captions.vtt"] != 1 || len(paths) != 2 {
+		t.Errorf("OnRequest paths = %v, want one document and one final text-track response", paths)
+	}
+	select {
+	case path := <-observed:
+		t.Errorf("unexpected extra OnRequest notification for %q", path)
+	default:
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Errorf("text-track redirect hits = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Errorf("final text-track hits = %d, want 1", got)
+	}
+
+	var track *ResourceResponse
+	for _, resource := range page.Resources() {
+		if resource != nil && resource.Request.Kind == ResourceKindTextTrack {
+			track = resource
+			break
+		}
+	}
+	if track == nil {
+		t.Fatal("committed resources do not contain the failed redirected text-track response")
+	}
+	if track.StatusCode != http.StatusNotFound {
+		t.Errorf("text-track status = %d, want %d", track.StatusCode, http.StatusNotFound)
+	}
+	if track.FinalURL == nil || track.FinalURL.String() != server.URL+"/missing-captions.vtt" {
+		t.Errorf("text-track final URL = %v, want %s", track.FinalURL, server.URL+"/missing-captions.vtt")
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal redirected text-track status error: %v", len(resourceErrors), resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "text-track") ||
+		!strings.Contains(message, "missing-captions.vtt") ||
+		!strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("text-track diagnostic = %q, want resource kind, final URL, and HTTP 404 context", message)
+	}
+}
+
 func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
