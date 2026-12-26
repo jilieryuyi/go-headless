@@ -28,11 +28,14 @@ type gposMarkBaseLookup struct { marks map[uint16]gposMarkBaseRecord; bases map[
 type gposMarkLigatureAttach struct { Components [][]*gposMarkBaseAnchor }
 type gposMarkLigatureLookup struct { marks map[uint16]gposMarkBaseRecord; ligatures map[uint16]gposMarkLigatureAttach; classCount uint16 }
 type gposMarkMarkLookup struct { marks map[uint16]gposMarkBaseRecord; mark2 map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
+type gposCursiveRecord struct { Entry, Exit *gposMarkBaseAnchor }
+type gposCursiveLookup struct { records map[uint16]gposCursiveRecord }
 
 type gposPairLookup struct {
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
+	cursive *gposCursiveLookup
 	single map[uint16]gposPairAdjustment
 	format1 map[uint32]gposPairAdjustment
 	coverage []bool
@@ -155,9 +158,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		// SinglePos (type 1), PairPos (type 2), mark attachment (types 4–6),
-		// and ExtensionPos (type 9) are supported positioning lookup families.
-		if lookupType != 1 && lookupType != 2 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 9 {
+		// SinglePos, PairPos, CursivePos, mark attachment, and ExtensionPos.
+		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 9 {
 			continue
 		}
 		offsets := make([]int, count)
@@ -212,6 +214,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				default:
 					continue
 				}
+			case 3:
+				parsed.cursive, parseErr = parseOpenTypeCursivePositioning(subtable, metrics.GlyphCount)
 			case 4:
 				parsed.markBase, parseErr = parseOpenTypeMarkToBasePositioning(subtable, metrics.GlyphCount)
 			case 5:
@@ -294,7 +298,7 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		seen[index] = true
 		record := data[featureOffset+2+index*6 : featureOffset+8+index*6]
 		tag := string(record[:4])
-		if tag == "kern" || tag == "dist" || tag == "vkrn" || tag == "mark" {
+		if tag == "kern" || tag == "dist" || tag == "vkrn" || tag == "mark" || tag == "curs" {
 			result = append(result, index)
 		}
 	}
@@ -503,6 +507,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		if pairs.markMark != nil {
 			if err := applyOpenTypeMarkToMark(shaped, pairs.markMark, scale); err != nil { return err }
 		}
+		if pairs.cursive != nil {
+			if err := applyOpenTypeCursivePositioning(shaped, pairs.cursive, scale); err != nil { return err }
+		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
 				cluster := &shaped.Clusters[i]
@@ -628,6 +635,102 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 		return nil, errors.New("goheadless: unsupported GPOS Anchor format")
 	}
 	return result, nil
+}
+
+// parseOpenTypeCursivePositioning parses CursivePos Format 1. Entry/Exit
+// offsets are relative to the subtable; zero means that anchor is absent.
+func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursiveLookup, error) {
+	if len(data) < 6 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: invalid or truncated GPOS CursivePos header")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	count := int(binary.BigEndian.Uint16(data[4:6]))
+	if coverageOffset < 6 || coverageOffset > len(data)-4 || count > (len(data)-6)/4 {
+		return nil, errors.New("goheadless: invalid GPOS CursivePos coverage or record array")
+	}
+	coverage, err := parseOpenTypeCursiveCoverage(data[coverageOffset:], glyphCount)
+	if err != nil { return nil, err }
+	if len(coverage) != count {
+		return nil, errors.New("goheadless: GPOS CursivePos record count differs from Coverage")
+	}
+	recordsEnd := 6 + count*4
+	offsets := make([]int)
+	for i:=0;i<count;i++ {
+		base:=6+i*4
+		for _, off:=range []int{int(binary.BigEndian.Uint16(data[base:])),int(binary.BigEndian.Uint16(data[base+2:]))} {
+			if off!=0 {
+				if off<recordsEnd || off>len(data)-6 { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records") }
+				offsets=append(offsets,off)
+			}
+		}
+	}
+	sort.Ints(offsets)
+	for i:=1;i<len(offsets);i++ { if offsets[i]==offsets[i-1] { return nil, errors.New("goheadless: duplicate GPOS CursivePos Anchor offset") } }
+	result:=&gposCursiveLookup{records:make(map[uint16]gposCursiveRecord,count)}
+	for i,glyph:=range coverage {
+		base:=6+i*4
+		entryOffset:=int(binary.BigEndian.Uint16(data[base:]))
+		exitOffset:=int(binary.BigEndian.Uint16(data[base+2:]))
+		record:=gposCursiveRecord{}
+		for _, item:=range []struct{offset int; target **gposMarkBaseAnchor}{{entryOffset,&record.Entry},{exitOffset,&record.Exit}} {
+			if item.offset==0 { continue }
+			end:=len(data)
+			for _, next:=range offsets { if next>item.offset { end=next; break } }
+			anchor,anchorErr:=parseOpenTypeAnchorData(data[item.offset:end])
+			if anchorErr!=nil { return nil, anchorErr }
+			*item.target=anchor
+		}
+		if record.Entry==nil && record.Exit==nil { return nil, errors.New("goheadless: GPOS CursivePos record has no anchors") }
+		result.records[glyph]=record
+	}
+	return result,nil
+}
+
+// parseOpenTypeCursiveCoverage expands Coverage formats 1 and 2 and verifies
+// sorted glyph/range order, contiguous coverage indices, and glyph bounds.
+func parseOpenTypeCursiveCoverage(data []byte, glyphCount uint16) ([]uint16,error) {
+	if len(data)<4 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage") }
+	format:=binary.BigEndian.Uint16(data[:2])
+	count:=int(binary.BigEndian.Uint16(data[2:4]))
+	var glyphs []uint16
+	switch format {
+	case 1:
+		if count>(len(data)-4)/2 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage glyphs") }
+		glyphs=make([]uint16,count)
+		for i:=0;i<count;i++ {
+			g:=binary.BigEndian.Uint16(data[4+i*2:])
+			if g>=glyphCount || i>0 && g<=glyphs[i-1] { return nil,errors.New("goheadless: invalid GPOS CursivePos Coverage glyph order or range") }
+			glyphs[i]=g
+		}
+	case 2:
+		if count>(len(data)-4)/6 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage ranges") }
+		nextIndex:=0
+		for i:=0;i<count;i++ {
+			r:=data[4+i*6:]
+			start,end,index:=binary.BigEndian.Uint16(r),binary.BigEndian.Uint16(r[2:]),int(binary.BigEndian.Uint16(r[4:]))
+			if start>end || end>=glyphCount || index!=nextIndex || i>0 && start<=glyphs[len(glyphs)-1] { return nil,errors.New("goheadless: invalid GPOS CursivePos Coverage range") }
+			for g:=uint32(start);g<=uint32(end);g++ { glyphs=append(glyphs,uint16(g)) }
+			nextIndex+=int(end-start)+1
+		}
+	default:
+		return nil,errors.New("goheadless: unsupported GPOS CursivePos Coverage format")
+	}
+	return glyphs,nil
+}
+
+// applyOpenTypeCursivePositioning connects adjacent covered glyphs in the
+// supported horizontal LTR model. It preserves advances and source clusters.
+func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLookup, scale float64) error {
+	if shaped==nil || lookup==nil { return nil }
+	for i:=0;i+1<len(shaped.Clusters);i++ {
+		left,right:=&shaped.Clusters[i],&shaped.Clusters[i+1]
+		if !left.HasGlyph || !right.HasGlyph { continue }
+		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
+		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
+		right.XOffset=left.XOffset+left.Advance+(float64(exit.Exit.X-entry.Entry.X))*scale
+		right.YOffset=left.YOffset+(float64(exit.Exit.Y-entry.Entry.Y))*scale
+	}
+	return nil
 }
 
 // parseOpenTypeMarkToBasePositioning parses MarkToBasePos Format 1. Anchor
