@@ -4399,7 +4399,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with named imports of `class` and `default` under ordinary local aliases, plus named exports that alias local bindings to `class` and `default`. Assertions verify imported/local and local/exported identifiers independently. Code commit: `bcec8a4012e340d0e596b2f4240a9b9ea627fc9c`.
+**Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with named imports of `class` and `default` under ordinary local aliases, plus named exports that alias local bindings to `class` and `default`. Assertions verify imported/local and local/exported identifiers independently. Also extended `TestParseModuleDeclarationsRejectMissingClauses` to reject `import { class }` and `export { class }`, ensuring reserved words cannot be used as local bindings without aliases. Code commits: `bcec8a4012e340d0e596b2f4240a9b9ea627fc9c`, `200de0aaf2d6314df84e58c2397f27a4f59f9541`.
 
 **Rationale:** `parseModuleIdentifier` intentionally accepts identifier, keyword, and default tokens for imported/exported module names, while `parseModuleBindingIdentifier` restricts local bindings to identifiers. These regressions lock down that distinction without changing parser production code.
 
