@@ -304,6 +304,25 @@ func TestCompositeGlyphOutline(t *testing.T) {
  truncatedFont,parseErr:=ParseFontContainer(truncatedInstructions)
  if parseErr!=nil{t.Fatalf("parse truncated-instructions fixture: %v",parseErr)}
  if _,outlineErr:=truncatedFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted truncated final instruction payload")}
+ // One zero byte may pad the glyph to a two-byte boundary.
+ paddedInstructions:=append([]byte(nil),validInstructions...)
+ padAt:=int(boundsGlyfOffset)+41
+ paddedInstructions=append(paddedInstructions[:padAt],append([]byte{0},paddedInstructions[padAt:]...)...)
+ binary.BigEndian.PutUint32(paddedInstructions[glyfLengthOffset:],58)
+ binary.BigEndian.PutUint32(paddedInstructions[locaOffset+8:],42)
+ binary.BigEndian.PutUint32(paddedInstructions[locaOffset+12:],58)
+ paddedFont,parseErr:=ParseFontContainer(paddedInstructions)
+ if parseErr!=nil{t.Fatalf("parse padded-instructions fixture: %v",parseErr)}
+ if _,outlineErr:=paddedFont.GlyphOutline(1);outlineErr!=nil{t.Fatalf("rejected zero glyph padding: %v",outlineErr)}
+ // Non-zero trailing bytes are not alignment padding.
+ trailingData:=append([]byte(nil),validInstructions...)
+ trailingData=append(trailingData[:padAt],append([]byte{0x7f},trailingData[padAt:]...)...)
+ binary.BigEndian.PutUint32(trailingData[glyfLengthOffset:],58)
+ binary.BigEndian.PutUint32(trailingData[locaOffset+8:],42)
+ binary.BigEndian.PutUint32(trailingData[locaOffset+12:],58)
+ trailingFont,parseErr:=ParseFontContainer(trailingData)
+ if parseErr!=nil{t.Fatalf("parse trailing-data fixture: %v",parseErr)}
+ if _,outlineErr:=trailingFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted non-zero trailing glyph data")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
