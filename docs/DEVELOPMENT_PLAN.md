@@ -2029,3 +2029,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Stage 3702 covers a leading selector before a covered base character. A selector-only run is a distinct boundary: every scalar is default-ignorable, so a valid font should be selectable without any glyph coverage, while shaping must still preserve exact source text. The grouped test covers BMP FE0F and supplementary U+E0100 in the same selector-only run, expecting two zero-advance clusters and successful whole-run font selection. The user subsequently reported the full test suite passing; this closes the stage. No CI result was consulted.
 
 **Acceptance:** Selector-only runs preserve each selector and source order with zero advance; font selection accepts the run without standalone selector glyphs; ordinary text and base+selector behavior remain unchanged; focused and full tests pass.
+
+## Stage 3704 — Keep SFNT rasterization consistent with shaped variation-selector clusters
+
+- [x] Trace the shaped-cluster to glyph-outline path and identify where rasterization discarded cmap format-14 glyph selection.
+- [x] Resolve base+variation-selector clusters through `GlyphIndexForVariation` before requesting the outline, matching `SFNTShaper`.
+- [x] Skip standalone default-ignorable variation-selector clusters during outline rasterization while preserving source clusters in shaping output.
+- [x] Add a regression to the existing `TestSFNTRasterizer` in `font_test.go` proving BMP and supplementary standalone selectors produce no visible mask.
+- [ ] Run focused rasterizer/variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's post-change result.
+
+**Status:** IN_PROGRESS — IMPLEMENTED, VALIDATION PENDING.
+
+**Progress:** The shaper already resolves supported base+selector pairs to cmap format-14 alternate glyphs and emits unpaired selectors as zero-advance clusters. The rasterizer previously decoded only the first scalar of each cluster and looked up its ordinary cmap glyph, so a supported variation sequence was shaped with one glyph's advance but drawn using another glyph's outline. It also attempted to draw a standalone selector as an ordinary glyph. Rasterization now resolves the selector pair with `GlyphIndexForVariation`, uses a non-default mapped glyph when present, and skips standalone selectors. A grouped regression in the existing rasterizer test verifies selector-only input returns no visible mask. The user's reported full-suite pass predates these changes; post-change validation remains pending.
+
+**Acceptance:** Rasterization uses the same resolved glyph as shaping for supported UVS sequences; unsupported sequences retain base-glyph fallback; standalone selectors remain zero-advance and invisible; existing ordinary glyph rasterization is unchanged; focused and full local tests pass.
