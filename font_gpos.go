@@ -23,6 +23,7 @@ type gposPairAdjustment struct {
 }
 
 type gposPairLookup struct {
+	single map[uint16]gposPairAdjustment
 	format1 map[uint32]gposPairAdjustment
 	coverage []bool
 	class1 []uint16
@@ -144,16 +145,16 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		// PairPos is lookup type 2; ExtensionPos (type 9) can wrap PairPos
-		// and must reach the extension-subtable resolver below.
-		if lookupType != 2 && lookupType != 9 {
+		// SinglePos (type 1), PairPos (type 2), and ExtensionPos (type 9)
+		// are the currently supported positioning lookup families.
+		if lookupType != 1 && lookupType != 2 && lookupType != 9 {
 			continue
 		}
 		offsets := make([]int, count)
 		for i := range offsets {
 			offsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
 			if offsets[i] < headerEnd || offsets[i] > len(lookup)-2 {
-				return nil, errors.New("goheadless: selected GPOS PairPos offset out of bounds")
+				return nil, errors.New("goheadless: selected GPOS positioning subtable offset out of bounds")
 			}
 		}
 		ordered := append([]int(nil), offsets...)
@@ -175,8 +176,12 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			if len(subtable) < 2 {
 				return nil, errors.New("goheadless: truncated selected GPOS positioning subtable")
 			}
-			extension := lookupType == 9
-			if extension {
+			effectiveLookupType := lookupType
+			if lookupType == 9 {
+				if offset > len(lookup)-8 {
+					return nil, errors.New("goheadless: truncated selected GPOS ExtensionPos header")
+				}
+				effectiveLookupType = binary.BigEndian.Uint16(lookup[offset+2 : offset+4])
 				var extensionErr error
 				subtable, extensionErr = parseOpenTypeExtensionPositioningSubtable(lookup, offset, headerEnd)
 				if extensionErr != nil {
@@ -185,17 +190,20 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			}
 			var parsed gposPairLookup
 			var parseErr error
-			switch binary.BigEndian.Uint16(subtable[:2]) {
+			switch effectiveLookupType {
 			case 1:
-				if extension || lookupType == 2 {
-					parsed.format1, parseErr = parseOpenTypePairPositionFormat1(subtable, metrics.GlyphCount)
-				}
+				parsed.single, parseErr = parseOpenTypeSinglePositioning(subtable, metrics.GlyphCount)
 			case 2:
-				if extension || lookupType == 2 {
+				switch binary.BigEndian.Uint16(subtable[:2]) {
+				case 1:
+					parsed.format1, parseErr = parseOpenTypePairPositionFormat1(subtable, metrics.GlyphCount)
+				case 2:
 					parsed, parseErr = parseOpenTypePairPositionFormat2(subtable, metrics.GlyphCount)
+				default:
+					continue
 				}
 			default:
-				continue
+				return nil, errors.New("goheadless: unsupported selected GPOS ExtensionPos lookup type")
 			}
 			if parseErr != nil {
 				return nil, parseErr
@@ -273,6 +281,61 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		if tag == "kern" || tag == "dist" || tag == "vkrn" {
 			result = append(result, index)
 		}
+	}
+	return result, nil
+}
+
+// parseOpenTypeSinglePositioning parses SinglePos formats 1 and 2.
+// Device/VariationIndex offsets are retained as structurally sized fields but
+// their ppem/variation-dependent deltas are not evaluated by this shaper path.
+func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]gposPairAdjustment, error) {
+	result := make(map[uint16]gposPairAdjustment)
+	if len(data) < 6 {
+		return nil, errors.New("goheadless: truncated GPOS SinglePos header")
+	}
+	format := binary.BigEndian.Uint16(data[:2])
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	valueFormat := binary.BigEndian.Uint16(data[4:6])
+	if valueFormat&^uint16(0x00ff) != 0 {
+		return nil, errors.New("goheadless: GPOS SinglePos ValueRecord has reserved format bits")
+	}
+	recordSize := bits.OnesCount16(valueFormat) * 2
+	coverage, err := parseOpenTypeCoverageAt(data, coverageOffset, glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	switch format {
+	case 1:
+		if len(data) < 6+recordSize {
+			return nil, errors.New("goheadless: truncated GPOS SinglePos format 1 ValueRecord")
+		}
+		value, err := parseOpenTypeValueRecord(data[6:6+recordSize], valueFormat)
+		if err != nil {
+			return nil, err
+		}
+		for _, glyph := range coverage {
+			result[glyph] = value
+		}
+	case 2:
+		if len(data) < 8 {
+			return nil, errors.New("goheadless: truncated GPOS SinglePos format 2 header")
+		}
+		count := int(binary.BigEndian.Uint16(data[6:8]))
+		if count != len(coverage) || (recordSize != 0 && count > (len(data)-8)/recordSize) {
+			return nil, errors.New("goheadless: invalid or truncated GPOS SinglePos ValueRecords")
+		}
+		position := 8
+		for i, glyph := range coverage {
+			value, err := parseOpenTypeValueRecord(data[position:position+recordSize], valueFormat)
+			if err != nil {
+				return nil, err
+			}
+			result[glyph] = value
+			position += recordSize
+			_ = i
+		}
+	default:
+		return nil, errors.New("goheadless: unsupported GPOS SinglePos format")
 	}
 	return result, nil
 }
@@ -394,6 +457,25 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		return err
 	}
 	for _, pairs := range lookups {
+		if pairs.single != nil {
+			for i := range shaped.Clusters {
+				cluster := &shaped.Clusters[i]
+				if !cluster.HasGlyph {
+					continue
+				}
+				value, ok := pairs.single[cluster.GlyphID]
+				if !ok {
+					continue
+				}
+				cluster.XOffset += float64(value.XPlacement) * scale
+				cluster.YOffset += float64(value.YPlacement) * scale
+				cluster.Advance += float64(value.XAdvance) * scale
+				cluster.YAdvance += float64(value.YAdvance) * scale
+				if cluster.Advance < 0 {
+					return fmt.Errorf("goheadless: GPOS single adjustment produced negative horizontal advance")
+				}
+			}
+		}
 		for i := 0; i+1 < len(shaped.Clusters); i++ {
 			left, right := &shaped.Clusters[i], &shaped.Clusters[i+1]
 			if !left.HasGlyph || !right.HasGlyph {
@@ -547,7 +629,7 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
 	}
 	extensionType := binary.BigEndian.Uint16(extension[2:4])
-	if extensionType != 2 {
+	if extensionType != 1 && extensionType != 2 {
 		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
 	}
 	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
