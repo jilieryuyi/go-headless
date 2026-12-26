@@ -909,33 +909,86 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	if class1Count == 0 || class2Count == 0 || int(class1Count) > int(^uint(0)>>1)/int(class2Count) {
 		return result, errors.New("goheadless: invalid GPOS class matrix dimensions")
 	}
-	coverage, err := parseOpenTypeCoverageAt(data, coverageOffset, glyphCount)
-	if err != nil { return result, err }
-	result.coverage = make([]bool, int(glyphCount))
-	for _, glyph := range coverage { result.coverage[glyph] = true }
-	result.class1, err = parseOpenTypeClassDefinition(data, classDef1Offset, glyphCount, class1Count)
-	if err != nil { return result, err }
-	result.class2, err = parseOpenTypeClassDefinition(data, classDef2Offset, glyphCount, class2Count)
-	if err != nil { return result, err }
-	result.class1Count, result.class2Count = class1Count, class2Count
-	recordSize := (bits.OnesCount16(valueFormat1)+bits.OnesCount16(valueFormat2))*2
-	matrixCount := int(class1Count)*int(class2Count)
+	matrixCount := int(class1Count) * int(class2Count)
+	recordSize := (bits.OnesCount16(valueFormat1) + bits.OnesCount16(valueFormat2)) * 2
 	if recordSize != 0 && matrixCount > (len(data)-16)/recordSize {
 		return result, errors.New("goheadless: truncated GPOS class-pair matrix")
 	}
+	matrixEnd := 16 + matrixCount*recordSize
+
+	// Coverage and ClassDef offsets are relative to PairPos. Give each
+	// referenced table a slice ending at the next sibling, and ensure none of
+	// them overlaps the inline class-pair matrix.
+	type pairTable struct {
+		name   string
+		offset int
+	}
+	tables := []pairTable{
+		{name: "Coverage", offset: coverageOffset},
+		{name: "ClassDef1", offset: classDef1Offset},
+		{name: "ClassDef2", offset: classDef2Offset},
+	}
+	orderedOffsets := make([]int, len(tables))
+	for i, table := range tables {
+		if table.offset < 16 || table.offset > len(data)-4 {
+			return result, fmt.Errorf("goheadless: GPOS PairPos %s offset out of bounds", table.name)
+		}
+		orderedOffsets[i] = table.offset
+	}
+	sort.Ints(orderedOffsets)
+	for i := 1; i < len(orderedOffsets); i++ {
+		if orderedOffsets[i] == orderedOffsets[i-1] {
+			return result, errors.New("goheadless: duplicate GPOS PairPos Coverage or ClassDef offset")
+		}
+	}
+	if len(orderedOffsets) > 0 && matrixEnd > orderedOffsets[0] {
+		return result, errors.New("goheadless: GPOS PairPos class-pair matrix overlaps Coverage or ClassDef")
+	}
+	tableData := func(offset int) []byte {
+		end := len(data)
+		for _, next := range orderedOffsets {
+			if next > offset {
+				end = next
+				break
+			}
+		}
+		return data[offset:end]
+	}
+
+	coverage, err := parseOpenTypeCoverageAt(tableData(coverageOffset), 0, glyphCount)
+	if err != nil {
+		return result, err
+	}
+	result.coverage = make([]bool, int(glyphCount))
+	for _, glyph := range coverage {
+		result.coverage[glyph] = true
+	}
+	result.class1, err = parseOpenTypeClassDefinition(tableData(classDef1Offset), 0, glyphCount, class1Count)
+	if err != nil {
+		return result, err
+	}
+	result.class2, err = parseOpenTypeClassDefinition(tableData(classDef2Offset), 0, glyphCount, class2Count)
+	if err != nil {
+		return result, err
+	}
+	result.class1Count, result.class2Count = class1Count, class2Count
 	if recordSize == 0 {
 		// An all-zero ValueRecord matrix has no payload and needs no allocation.
 		return result, nil
 	}
 	result.classMatrix = make([]gposPairAdjustment, matrixCount)
 	position := 16
-	size1 := bits.OnesCount16(valueFormat1)*2
-	size2 := bits.OnesCount16(valueFormat2)*2
+	size1 := bits.OnesCount16(valueFormat1) * 2
+	size2 := bits.OnesCount16(valueFormat2) * 2
 	for i := 0; i < matrixCount; i++ {
 		first, parseErr := parseOpenTypeValueRecord(data[position:position+size1], valueFormat1)
-		if parseErr != nil { return result, parseErr }
+		if parseErr != nil {
+			return result, parseErr
+		}
 		second, parseErr := parseOpenTypeValueRecord(data[position+size1:position+size1+size2], valueFormat2)
-		if parseErr != nil { return result, parseErr }
+		if parseErr != nil {
+			return result, parseErr
+		}
 		first.SecondXPlacement = second.XPlacement
 		first.SecondYPlacement = second.YPlacement
 		first.SecondXAdvance = second.XAdvance
@@ -945,7 +998,6 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	}
 	return result, nil
 }
-
 
 // parseOpenTypeExtensionPositioningSubtable resolves a GPOS ExtensionPos
 // wrapper for the supported SinglePos (type 1) and PairPos (type 2) consumers.
