@@ -6105,7 +6105,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve valid single- and multi-subtable kerning lookup behavior.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).n note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** `Kerning` bounds each declared subtable but previously returned after processing the declared count without checking whether the top-level kern table had unconsumed bytes. This accepts malformed table payloads and makes the declared subtable count inconsistent with the table length.
 
@@ -6119,7 +6121,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).n note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
 
@@ -6135,8 +6139,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add focused regressions for independently malformed searchRange, entrySelector, and rangeShift fields.
 - [ ] Run focused kerning tests and the full local Go suite.
 
-**Status:** IN PROGRESS — FORMAT 0 SEARCH-PARAMETER VALIDATION IMPLEMENTED; MALFORMED-FIELD AND EMPTY-PAIR REGRESSIONS ADDED; LOCAL TEST VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Legacy kern format 0 stores binary-search metadata alongside nPairs. The lookup implementation performs its own binary search, but silently accepting inconsistent metadata admits malformed subtables and diverges from the format's structural contract.
 
 **Acceptance:** For nPairs, searchRange equals six times the largest power of two not exceeding nPairs, entrySelector is that power's base-two logarithm, and rangeShift is six times nPairs minus searchRange. Zero pairs require all three fields to be zero. CI is excluded.
+
+
+## Stage 3975 — Require exact hmtx table length
+
+- [x] Calculate the required hmtx byte length from numOfLongHorMetrics and maxp.numGlyphs.
+- [x] Reject truncated hmtx data.
+- [x] Reject unexplained trailing hmtx bytes.
+- [x] Add malformed-length regressions to the existing `font_test.go`.
+- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+
+**Status:** IN PROGRESS — EXACT HMTX LENGTH VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+
+**Rationale:** `GlyphHorizontalMetrics` previously checked only that hmtx contained at least the required bytes. This allowed trailing data to be accepted as a valid table despite its declared glyph and long-metric counts already determining the exact expected payload length.
+
+**Acceptance:** The hmtx payload length equals `4*numOfLongHorMetrics + 2*(numGlyphs-numOfLongHorMetrics)`; both truncation and trailing bytes are rejected. CI is excluded.

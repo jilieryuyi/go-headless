@@ -13,7 +13,7 @@ func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16,int16,error
  n:=int(binary.BigEndian.Uint16(hhea[34:36]))
  if n==0||n>int(m.GlyphCount){return 0,0,errors.New("goheadless: invalid horizontal metric count")}
  hmtx,ok:=f.Table("hmtx")
- if !ok||len(hmtx)<4*n+2*(int(m.GlyphCount)-n){return 0,0,errors.New("goheadless: invalid horizontal metrics")}
+ if !ok||len(hmtx)!=4*n+2*(int(m.GlyphCount)-n){return 0,0,errors.New("goheadless: invalid horizontal metrics")}
  i:=int(glyph);if i<n{return binary.BigEndian.Uint16(hmtx[4*i:]),int16(binary.BigEndian.Uint16(hmtx[4*i+2:])),nil}
  return binary.BigEndian.Uint16(hmtx[4*(n-1):]),int16(binary.BigEndian.Uint16(hmtx[4*n+2*(i-n):])),nil
 }
