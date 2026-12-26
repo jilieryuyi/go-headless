@@ -1548,3 +1548,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Repeated user-reported failures showed that credentials were still reaching the final HTTP server after both CheckRedirect cleanup and transport-boundary filtering. The missing step was clearing the header-copy source: net/http can rebuild later redirect headers from the initial request in `via`, rather than relying only on the immediately preceding request. Commit 8b413b75 now clears the sensitive headers from every internal request in the redirect chain as soon as a downgrade is detected, in addition to clearing the next request and enforcing the transport wrapper. The public `ResourceRequest` snapshot is separately cloned after Fetch and remains unchanged. The user subsequently reported that the full test suite passed on the current main, validating the original multi-hop regression after this fix. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
+
+
+## Stage 3677 — Preserve ErrUseLastResponse redirect policy semantics
+
+- [x] Add a regression for a caller-provided CheckRedirect callback returning http.ErrUseLastResponse on a TLS-to-HTTP redirect.
+- [x] Verify the destination is not contacted and the 3xx response status/body are returned unchanged.
+- [x] Verify the caller's original ResourceRequest credential snapshot remains intact.
+- [ ] Run the focused redirect policy regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit f4c8e2e8 adds coverage for the documented net/http ErrUseLastResponse behavior while the downgrade guard is active. This protects caller redirect-policy compatibility as credential stripping evolves. The test was added after the user's latest full-suite pass and therefore requires a fresh local run. CI is excluded.
