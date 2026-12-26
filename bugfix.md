@@ -6243,3 +6243,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added grouped atomicity cases for a valid Device adjustment followed by an invalid VariationIndex, infinite scale, and finite-scale overflow. Failure cases assert the original cluster is unchanged.
 - **Status:** Committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2139 — GPOS MarkToLigature and MarkToMark offsets could cross sibling tables
+
+- **Symptom:** Malformed Coverage, MarkArray, LigatureArray, LigatureAttach, or Anchor offsets could cause parsing to consume bytes belonging to a neighboring table or nested record.
+- **Root cause:** The parsers used slices extending to the end of the parent subtable/array and validated nested offsets against those oversized slices rather than the next sibling boundary.
+- **Fix:** Bound all top-level Coverage/array siblings, each LigatureAttach record, and each Mark/Mark2/Component Anchor by sorted sibling offsets; reject duplicate and header-overlapping targets.
+- **Coverage:** Added regressions for Coverage overlap, duplicate sibling offsets, Mark1 Anchor crossing into the next array, Mark2 Anchor crossing into a following Anchor, MarkRecord Anchor crossing into LigatureArray, and LigatureAttach component Anchor crossing into its next Anchor.
+- **Status:** Implementation and tests committed directly to `main`; user-local focused and full-suite verification pending.
+- **CI:** Ignored completely.
