@@ -53,7 +53,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
   if u16(sub[2:])!=0{return 0,errors.New("goheadless: invalid cmap 12 reserved field")}
   size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
-  if size<16||size>uint64(len(sub))||groups>(size-16)/12{return 0,errors.New("goheadless: invalid cmap 12 groups")}
+  if size<16||size>uint64(len(sub))||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap 12 groups")}
   var previousEnd uint32
   for i:=uint64(0);i<groups;i++{
    p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
