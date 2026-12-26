@@ -24605,3 +24605,16 @@ func TestLoadStaticModuleDependenciesSharesNavigationByteBudget(t *testing.T) {
 		t.Fatalf("resource errors = %v, want shared navigation budget exhaustion", candidate.resourceErrors)
 	}
 }
+
+
+func TestDecodeModuleStringLiteralLineContinuations(t *testing.T) {
+	for _, raw := range []string{"./line\\\ncontinued.js", "./line\\\r\ncontinued.js"} {
+		got, err := decodeModuleStringLiteral(raw)
+		if err != nil {
+			t.Fatalf("decodeModuleStringLiteral(%q): %v", raw, err)
+		}
+		if got != "./linecontinued.js" {
+			t.Errorf("decoded value = %q, want %q", got, "./linecontinued.js")
+		}
+	}
+}
