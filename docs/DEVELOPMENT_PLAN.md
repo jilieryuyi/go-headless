@@ -1520,6 +1520,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify non-sensitive redirect metadata added by the caller callback remains intact.
 - [ ] Run the focused redirect-hook regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** FIX IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** TRANSPORT-BOUNDARY FIX IMPLEMENTED — LOCAL VALIDATION PENDING
 
-**Progress:** Commit `d6293626` adds `TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy`. The failure in `TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders` exposed that net/http can copy sensitive headers from the initial request again on later HTTP redirect hops. Commit `0b333883` makes downgrade suppression sticky for the remainder of the redirect chain, after the caller's redirect hook; commit `f8059d3f` extends the custom-hook regression across two HTTP hops and verifies credentials remain stripped even when the hook re-adds them on every hop. The reported failing test is addressed in code, but the latest production and test changes still require a fresh local full-suite run. CI is excluded.
+**Progress:** Commit `d6293626` adds `TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy`. The user reran the suite and the original multi-hop regression still failed: the final HTTP server received the initial Authorization header despite sticky CheckRedirect cleanup. This demonstrates that redirect callback cleanup alone is not a sufficient final enforcement boundary. Commit 1d75da98 adds downgradeAwareRoundTripper, which clones each post-downgrade HTTP request and strips credentials immediately before delegating to the configured transport; it preserves the caller's request snapshot. Commit 4ddb9e2f adds a focused transport-boundary regression. The new enforcement and tests require a fresh local focused and full-suite run. CI is excluded.
+
+
+## Stage 3675 — Enforce credential suppression at the transport boundary
+
+- [x] Reproduce the remaining multi-hop leak after sticky CheckRedirect cleanup.
+- [x] Add a per-fetch RoundTripper wrapper that strips sensitive headers after net/http has constructed each redirected HTTP request.
+- [x] Preserve caller-owned request snapshots by cloning the request and header map before stripping.
+- [x] Add a focused RoundTripper regression for all sensitive headers and preservation of non-sensitive metadata.
+- [ ] Run the focused downgrade and transport-boundary regressions, then go test ./... -json -timeout=300s locally.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit 1d75da98 moves the final security check to the transport boundary, so credentials cannot be reintroduced by redirect request reconstruction after CheckRedirect. Commit 4ddb9e2f verifies Authorization, Proxy-Authorization, Cookie, and Cookie2 are absent from the request handed to the underlying transport, while non-sensitive metadata and the original request remain unchanged. The user's latest test report still fails the older multi-hop test; this new fix has not yet been locally validated. CI is excluded.
