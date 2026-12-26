@@ -3924,7 +3924,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** Stage 3803 has not been executed locally in this environment. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
 
 **Rationale:** Multi-Feature replacement now reaches actual shaping through direct SinglePos lookups. This stage checks that FeatureVariations replacement also feeds the extension-lookup dispatch path, including its 32-bit subtable offset and effective lookup type.
 
@@ -3934,9 +3934,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Correct the expected SinglePos XAdvance test value type from float64 to int16 to match the production representation.
 - [ ] Re-run the focused FeatureVariations integration tests and full local suite.
  
-**Status:** IN PROGRESS — compile-time test defect corrected; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
  
-**Validation boundary:** The user reported a package compilation failure in Stage 3802's assertion (`int16` compared with `float64`). This correction addresses that exact compiler error; no test execution is claimed. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
 
 
 ## GPOS Stage 3802 follow-up — Make numeric assertion type-independent
@@ -3944,9 +3944,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Compare the parsed XAdvance and expected numeric value after explicit integer conversion, avoiding Go's prohibition on comparing distinct numeric types.
 - [ ] Re-run the focused test and full local suite.
 
-**Status:** IN PROGRESS — assertion hardened after the same compile diagnostic was reported again; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** The current main source already stores the fixture's expected advance as int16. The reported compiler diagnostic still identifies the same comparison, so this follow-up makes the comparison itself explicit and type-independent. No local test execution is claimed. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). CI is excluded.
 
 
 ## GPOS Stage 3803 follow-up — Correct FeatureVariations fixture boundaries
@@ -3955,9 +3955,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Encode the ExtensionPos fixture's FeatureVariations 1.0 header, 32-bit record count, and record offsets at their specification-defined positions.
 - [ ] Re-run both focused FeatureVariations tests and the full local suite.
 
-**Status:** IN PROGRESS — both malformed test fixtures corrected; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** The user reported two parser failures: the first fixture placed FeatureVariations before the end of its LookupList, and the second omitted/misplaced the FeatureVariations record count and offsets. Production validation remains unchanged. No local test execution is claimed. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes (2026-12-27). Production validation remains unchanged. CI is excluded.
 
 
 ## GPOS Stage 3802 follow-up — Mutate the parsed font's backing table in deduplication regression
