@@ -4826,12 +4826,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Existing cases place `var` at the start of these bodies. Later-statement variants verify that all control-flow edges descend into the complete body block rather than only recognizing an initial declaration.
 
 **Commit:** `7f8071fc8c6ba2e2e242782b75fbfa9e3702c9b3`.
 
-**Validation:** Stage 3892 cases have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `f4dd63ab30ca9c271a33030e3d6f702aa893ed47`, before these additions. CI is excluded.
-
-**Rationale:** Existing cases place `var` at the start of these bodies. Later-statement variants verify that all control-flow edges descend into the complete body block rather than only recognizing an initial declaration.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout after the Stage 3892 regressions. This is recorded as user-reported validation, not a command executed in this environment. CI is excluded.
