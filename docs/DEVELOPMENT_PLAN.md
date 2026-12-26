@@ -3752,3 +3752,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `57fc178b95b1b0e1e36a9c196253388a8e6cb90a`.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3823 object-pattern AST assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3824 — Verify object-rest parameter AST across function declarations
+
+- [x] Add a default-exported ordinary function with an object binding parameter containing a rest property.
+- [x] Assert the declaration is a function declaration and retains one formal parameter.
+- [x] Assert the parameter target, shorthand property binding, and object rest identifier.
+- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+
+**Status:** IN PROGRESS — FUNCTION-DECLARATION OBJECT-REST AST REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseDefaultExportDeclarationAST` in `js/parser/parser_test.go` for `export default function collect({first, ...remaining}) {}`. The test checks the `FunctionDeclaration` node and the same object-pattern binding details already covered for arrow functions. This adds a cross-form consistency regression without changing production parser code or adding test files.
+
+**Commit:** `bdb1c6825f9e4f646e46b1907e4ad0c28dfc6abd`.
+
+**Validation boundary:** The user-reported full-suite pass applies through Stage 3823, not this new Stage 3824 regression. This environment cannot execute a local Go checkout.
