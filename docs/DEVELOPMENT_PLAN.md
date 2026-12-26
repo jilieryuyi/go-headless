@@ -1481,8 +1481,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Continue allowing jar cookies on the initial HTTPS request, but suppress them for HTTP requests after a TLS downgrade.
 - [x] Preserve cookie-jar storage updates by delegating `SetCookies` to the configured jar.
 - [x] Extend the existing HTTPS downgrade regression to prove that a jar-managed cookie reaches HTTPS but not the downgraded HTTP destination.
-- [ ] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused downgrade regression and `go test ./... -json -timeout=300s` locally (user-reported full-suite pass on the current `main` checkout).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits `3136d391` and `9db5be69` extend Stage 3670's per-fetch redirect hardening. Deleting `Cookie` in `CheckRedirect` is not sufficient when `http.Client.Jar` is configured: net/http can consult the jar again when sending the redirected request. A per-fetch `downgradeAwareCookieJar` now delegates normal cookie operations until a TLS-to-HTTP redirect occurs, then suppresses jar cookies for insecure redirect hops. The regression verifies the cookie jar is still active for the initial HTTPS request and does not leak its cookie to the HTTP destination. The preceding user-reported full-suite pass predates these Stage 3671 changes and does not validate them. CI is excluded.
+**Progress:** Commits `3136d391` and `9db5be69` extend Stage 3670's per-fetch redirect hardening. Deleting `Cookie` in `CheckRedirect` is not sufficient when `http.Client.Jar` is configured: net/http can consult the jar again when sending the redirected request. A per-fetch `downgradeAwareCookieJar` now delegates normal cookie operations until a TLS-to-HTTP redirect occurs, then suppresses jar cookies for insecure redirect hops. The regression verifies the cookie jar is still active for the initial HTTPS request and does not leak its cookie to the HTTP destination. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing these changes. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
