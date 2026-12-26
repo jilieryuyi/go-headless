@@ -14297,6 +14297,13 @@ func TestOpenTypeFeatureVariationsReplacesMultipleFeatures(t *testing.T) {
 		if got := binary.BigEndian.Uint16(feature[4:]); got != wantLookup {
 			t.Fatalf("alternate Feature %d lookup = %d, want %d", featureIndex, got, wantLookup)
 		}
+		indices, err := openTypePositioningFeatureLookupIndices(feature)
+		if err != nil {
+			t.Fatalf("parse alternate GPOS Feature %d: %v", featureIndex, err)
+		}
+		if len(indices) != 1 || indices[0] != int(wantLookup) {
+			t.Fatalf("alternate GPOS Feature %d lookup indices = %v, want [%d]", featureIndex, indices, wantLookup)
+		}
 	}
 	if len(selected) != 2 {
 		t.Fatalf("selected alternate Feature count = %d, want 2", len(selected))
@@ -14347,6 +14354,13 @@ func TestOpenTypeFeatureVariationsFirstMatchingRecordReplacesMultipleFeatures(t 
 		}
 		if got := binary.BigEndian.Uint16(feature[4:]); got != wantLookup {
 			t.Fatalf("Feature %d lookup = %d, want first record lookup %d", featureIndex, got, wantLookup)
+		}
+		indices, err := openTypePositioningFeatureLookupIndices(feature)
+		if err != nil {
+			t.Fatalf("parse alternate GPOS Feature %d: %v", featureIndex, err)
+		}
+		if len(indices) != 1 || indices[0] != int(wantLookup) {
+			t.Fatalf("alternate GPOS Feature %d lookup indices = %v, want [%d]", featureIndex, indices, wantLookup)
 		}
 	}
 	if len(selected) != 2 {

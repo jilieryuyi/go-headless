@@ -3880,8 +3880,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify no replacement from the later matching record leaks into the result.
 - [ ] Run the focused first-match and FeatureVariations tests, then the full local suite.
 
-**Status:** IN PROGRESS — first-match/multi-Feature interaction regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** Stages 3798 and 3799 are closed based on the user's reported full-suite pass on 2026-12-27. The new Stage 3800 regression has not yet been executed locally in this environment. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3800 was added (2026-12-27). This stage is closed on the basis of that user-run full-suite result; CI is excluded.
 
 **Rationale:** First-match precedence and multi-Feature replacement were previously tested independently. This combined regression ensures the selector returns one complete replacement set from the earliest matching record, rather than mixing substitutions from multiple records.
+
+
+## GPOS Stage 3801 — Parse every selected alternate Feature as a GPOS Feature table
+
+- [x] Extend the multiple-Feature substitution regression to parse each returned alternate through openTypePositioningFeatureLookupIndices.
+- [x] Extend the first-match/multiple-Feature regression with the same parser-level assertions.
+- [ ] Run focused FeatureVariations tests and the full local suite.
+
+**Status:** IN PROGRESS — selector outputs now receive GPOS Feature parser coverage; user validation pending.
+
+**Validation boundary:** Stage 3801 test changes have not been executed locally in this environment. CI is excluded.
+
+**Rationale:** The selector tests previously inspected raw lookup-index bytes. Parsing each selected alternate with the production GPOS Feature parser verifies the returned table shape and lookup-list interpretation, catching disagreements between replacement extraction and execution-time consumption.
