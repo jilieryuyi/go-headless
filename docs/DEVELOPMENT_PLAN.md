@@ -2354,3 +2354,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** An HTTP test handler that ignores request cancellation must be explicitly released before any teardown step that can wait for the in-flight navigation.
 
 **Acceptance:** On every exit path after browser creation, releaseResponse runs before Browser.Close and Server.Close; the focused regression and full suite complete within their configured timeouts.
+## Stage 3737 — Correct redirected CSS import supersession regression sequencing
+
+- [x] Trace the reported failure at TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources.
+- [x] Wait for the redirected request to start before triggering replacement navigation.
+- [x] Assert request cancellation only after replacement navigation supersedes the candidate.
+- [ ] Repeat the focused regression and run the complete Go test suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit eac118de fixes an inverted synchronization order in the regression test. Previously the test waited for importCanceled before it invoked child.Navigate for /replacement, even though importCanceled is closed only after the request context is canceled by that replacement navigation. The test now waits for a new importStarted signal from the redirected handler, performs replacement navigation, then asserts importCanceled. The cancellation assertion remains strict; this change fixes the test trigger order rather than weakening expected behavior. This failure did not demonstrate a production cancellation defect. Local validation is pending. CI results are excluded.
+
+**Rationale:** A cancellation regression must first establish that the target request has started, then perform the superseding action, and only afterward assert cancellation.
+
+**Acceptance:** The focused test repeatedly observes the redirected request start, supersedes it, observes request-context cancellation, and verifies the late stale error cannot pollute replacement resources.
