@@ -25691,3 +25691,19 @@ The user confirmed `go test ./... -json -timeout=300s` passes after this stage's
 **Progress:** The fixture contains two sequential groups (U+0041–U+0042 and U+0043). Format 12 requires a 16-byte header plus 12 bytes per group, so its declared length must be 40 bytes. The previous value 28 caused the existing parser invariant `length == 16 + 12*groups` to reject the fixture before GSUB shaping ran. The production cmap parser and its strict malformed-input checks are intentionally unchanged. The test-only correction is committed as `56f290664e17d31c18a78274e7807dddd90a5fc5`. The user subsequently confirmed `go test ./... -json -timeout=300s` passes on the corrected main checkout. This supersedes the earlier reproduced failure report; the strict production cmap parser remains unchanged. CI is excluded.
 
 **Acceptance:** The focused ligature regression passes with both cmap groups mapped as intended; GSUB produces the expected AB ligature and the subsequent GPOS mark-to-ligature path remains covered; the complete local Go suite passes.
+
+
+## Stage 3674 — Bound FeatureVariations nested tables by sibling offsets
+
+- [x] Collect ConditionSet and FeatureTableSubstitution targets across all FeatureVariationRecords before validating nested structures.
+- [x] Reject duplicate ConditionSet and FeatureTableSubstitution targets and calculate shared sibling boundaries.
+- [x] Bound ConditionSet headers, offset arrays, and ConditionTables by the next referenced nested table.
+- [x] Bound FeatureTableSubstitution headers, records, and alternate Feature tables by the next referenced nested table.
+- [x] Add GSUB and GPOS regressions for cross-sibling references, duplicate targets, and valid out-of-order record offsets in the existing font_test.go.
+- [ ] Run focused FeatureVariations tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Validation now gathers every nonzero ConditionSet and FeatureTableSubstitution target before parsing nested data, rejects duplicate target starts, and uses the next referenced target as the enclosing boundary. ConditionSet offset arrays and ConditionTables are constrained to that slice; substitution headers, record arrays, and alternate Feature tables are constrained likewise. GSUB and GPOS regression cases cover valid out-of-order targets, duplicate targets, ConditionSet cross-sibling offsets, and substitution record arrays crossing into a later sibling. Tests remain grouped in font_test.go. The implementation and tests are committed; the user's local Go suite is still required for acceptance. CI is excluded.
+
+**Acceptance:** Valid out-of-order sibling targets pass; duplicate nested targets and any ConditionSet or FeatureTableSubstitution structure crossing into another referenced sibling fail cleanly; full local Go tests pass.
