@@ -6420,5 +6420,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** The shaper previously ran all selected type-4 LigatureSubst lookups before all selected type-5 ContextSubst lookups, even when their LookupList indices interleaved.
 - **Fix:** Added indexed parser entries and a merged GSUB execution plan. The main SFNT shaping pipeline now dispatches supported type-4/type-5 lookups in LookupList order and recomputes advances/legacy kerning once after the sequence.
 - **Regression coverage:** Added a cross-type execution-plan ordering test, including LookupFlag retention, and routed the existing real GSUB/GDEF ContextSubst integration fixture through the unified pipeline. Added `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`: a real GSUB table runs ContextSubst plus nested SingleSubst before LigatureSubst and asserts the final glyph and advance.
-- **Validation:** User reports the full suite passed before these latest code changes. The new end-to-end fixture and related code require fresh focused and full local test execution; no local execution or CI result is claimed.
-- **Status:** IMPLEMENTED — USER VALIDATION PENDING.
+- **Validation:** User reports the full suite passed before these latest code changes. User reports `go test ./... -json -timeout=300s` passing after the end-to-end regression was added.
+- **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+
+## Bugfix 2158 — Nested ContextSubst recursion is not supported or bounded
+
+- **Observed limitation:** ContextSubst nested records currently parse only SingleSubst and LigatureSubst. A nested ContextSubst lookup is rejected as unsupported, and no common recursion guard exists for a future recursive lookup graph.
+- **Impact:** Fonts using nested contextual actions cannot be shaped through this path. Adding naive recursive parsing/execution would risk cycles and unbounded recursion.
+- **Planned fix:** Stage 3876 introduces a bounded lookup graph, execution-time depth checks, active-path cycle detection, and regression fixtures for nested success and malformed cycles.
+- **Validation:** Not implemented in this increment; existing full-suite pass applies to Stage 3875 only.
+- **Status:** OPEN — tracked in Stage 3876.
