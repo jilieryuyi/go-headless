@@ -1555,8 +1555,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression for a caller-provided CheckRedirect callback returning http.ErrUseLastResponse on a TLS-to-HTTP redirect.
 - [x] Verify the destination is not contacted and the 3xx response status/body are returned unchanged.
 - [x] Verify the caller's original ResourceRequest credential snapshot remains intact.
-- [ ] Run the focused redirect policy regression and `go test ./... -json -timeout=300s` locally.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout.
 
-**Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit f4c8e2e8 adds coverage for the documented net/http ErrUseLastResponse behavior while the downgrade guard is active. This protects caller redirect-policy compatibility as credential stripping evolves. The test was added after the user's latest full-suite pass and therefore requires a fresh local run. CI is excluded.
+
+
+## Stage 3677 validation update — 2026-12-26
+
+- The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing commit `f4c8e2e8` and the Stage 3677 redirect-policy regression.
+- Stage 3677 is accepted as completed based on that user-reported full-suite result. This editing environment has no local Go checkout, so no local command execution is claimed here.
+- CI results remain excluded.
