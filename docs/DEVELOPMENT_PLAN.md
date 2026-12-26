@@ -6936,17 +6936,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing composite transform boundary fixture to encode independent X/Y scales and 2×2 matrices.
 - [x] Cover positive and negative X/Y overflow under non-uniform scaling.
 - [x] Cover both 2×2 cross-axis coefficients with positive and negative source coordinates.
-- [x] Verify exact positive and negative endpoints remain accepted with non-uniform scaling and an identity 2×2 matrix.
-- [x] Run focused transform-boundary tests and `go test ./... -json -timeout=300s` against the committed assertions (user-reported full-suite pass, 2026-12-26).
+- [x] Verify exact positive and negative endpoints remain accepted with genuinely non-uniform scaling and an identity 2×2 matrix.
+- [ ] Re-run focused transform-boundary tests and `go test ./... -json -timeout=300s` after the latest fixture correction.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+**Status:** IN PROGRESS — USER-REPORTED REGRESSION; FIXTURE CORRECTED; VALIDATION PENDING.
 
-**Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` extend the existing `TestGlyphOutlineExpansionBudgets` fixture in `font_test.go`. The fixture now emits uniform, independent X/Y scale, or 2×2 transform records without duplicating the font builder. Added cases verify exact endpoints with non-uniform scaling and an identity matrix; positive and negative overflow on both axes with non-uniform scaling; and positive/negative cross-axis overflow through both 2×2 off-diagonal coefficients. The user reports that the full Go test suite passes on the checkout containing these committed assertions. This is user-reported local validation; this GitHub editing environment did not independently execute Go tests. CI results are excluded.
+**Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` added the boundary cases. A subsequent user-reported run failed at the exact positive X boundary case using equal X/Y scale coefficients under the non-uniform-scale flag. Commit `6d569442` changes the endpoint cases to use genuinely distinct scale coefficients while preserving the tested axis at an exact unit scale: X endpoint uses (1, 0.5), negative Y endpoint uses (0.5, 1), and positive Y endpoint uses (0.5, 1). This corrects the fixture so the cases exercise actual non-uniform scaling rather than equal coefficients. The reported failure predates this correction; no claim is made that the corrected tests pass. This GitHub editing environment cannot execute Go commands locally. CI results are excluded.
 
-**Rationale:** Uniform-scale checks do not prove that each independently scaled axis or either off-diagonal matrix term is subject to the same post-transform coordinate limit. The regression fixtures isolate those transform paths while keeping the source coordinates valid at their inclusive boundary.
+**Rationale:** Exact endpoint coverage should test independent X/Y scaling with distinct coefficients. Equal coefficients under the non-uniform flag do not exercise different axis scales and can obscure fixture errors.
 
-**Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass (user-reported). CI results are excluded.
-
+**Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass. CI results are excluded.
 
 ## Stage 4026 — Verify scaled and unscaled composite offsets across affine transforms
 
