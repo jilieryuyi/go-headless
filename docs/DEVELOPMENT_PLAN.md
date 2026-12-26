@@ -4326,7 +4326,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Construct a fresh malformed `FontContainer` snapshot with the selected PairPos format changed before parsing.
 - [x] User reported `go test ./... -json -timeout=300s` passing after the isolated malformed-font snapshot correction.
 
-**Status:** IN_PROGRESS — test fixture corrected and committed; awaiting local validation.
+**Status:** COMPLETE — the isolated malformed-font fixture correction is covered by the user's subsequent full-suite pass.
 
 **Rationale:** The implementation already returns an explicit error for unsupported PairPos formats. The first correction still reused the already-parsed fixture object. The regression now constructs a fresh `FontContainer` from a copied data snapshot with the malformed field set before parsing, ensuring layout validation and selected-lookup parsing consume the same malformed table bytes. No production behavior change is intended.
 
