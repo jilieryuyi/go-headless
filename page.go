@@ -1300,7 +1300,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 			imageURL := imageFetchRequests[index].URL
 			if result.err != nil {
-				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: %w", imageURL.Redacted(), result.err))
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: fetch image %s: %w", imageURL.Redacted(), result.err))
 				continue
 			}
 			loaded := result.response
