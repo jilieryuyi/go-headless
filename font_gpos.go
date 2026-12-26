@@ -1730,7 +1730,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 				count := int(binary.BigEndian.Uint16(data[position:]))
 				position += 2
 				if count > (ruleEnd-position)/2 {
-					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s glyph array", label)
+					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s glyph array (position=%d count=%d ruleEnd=%d)", label, position, count, ruleEnd)
 				}
 				glyphs := make([]uint16, count)
 				for i := range glyphs {
@@ -1754,7 +1754,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 			recordCount := int(binary.BigEndian.Uint16(data[position:]))
 			position += 2
 			if recordCount > (ruleEnd-position)/4 || position+recordCount*4 != ruleEnd {
-				return nil, errors.New("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds")
+				return nil, fmt.Errorf("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds (position=%d count=%d ruleEnd=%d)", position, recordCount, ruleEnd)
 			}
 			input := make([][]uint16, 1, len(inputTail)+1)
 			input[0] = []uint16{coverage[setIndex]}
