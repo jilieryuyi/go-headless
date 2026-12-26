@@ -1002,6 +1002,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
  for _,tc:=range []struct{name string;flag uint16}{
   {"scaled offset with point arguments",0x0801},
   {"unscaled offset with point arguments",0x1001},
+  {"grid rounding with point arguments",0x0005},
  }{
   malformed:=append([]byte(nil),data...)
   binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17+10:],tc.flag)
