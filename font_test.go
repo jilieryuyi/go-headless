@@ -9446,6 +9446,59 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB ExtensionSubst result = %#v, want glyph 1", extensionShaped.Clusters)
 	}
 
+	// The same ExtensionSubst path must dispatch to the existing LigatureSubst
+	// parser and preserve its component matching semantics.
+	ligatureData := append([]byte(nil), extensionData...)
+	ligatureGSUB := ligatureData[:len(gsub)]
+	put16(ligatureGSUB, 90, 4) // Wrapped LigatureSubst.
+	put16(ligatureGSUB, 96, 1) // LigatureSubst Format 1.
+	put16(ligatureGSUB, 98, 8) // Coverage offset.
+	put16(ligatureGSUB, 100, 1)
+	put16(ligatureGSUB, 102, 16) // LigatureSet offset.
+	put16(ligatureGSUB, 104, 1) // Coverage Format 1.
+	put16(ligatureGSUB, 106, 1)
+	put16(ligatureGSUB, 108, 0) // First component glyph.
+	put16(ligatureGSUB, 112, 1) // One LigatureSet.
+	put16(ligatureGSUB, 114, 4) // Ligature table follows the offset.
+	put16(ligatureGSUB, 116, 3) // Result glyph.
+	put16(ligatureGSUB, 118, 2) // Two components.
+	put16(ligatureGSUB, 120, 2) // Second component glyph.
+	ligatureFont := &FontContainer{data: ligatureData, tables: font.tables}
+	ligatureShaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: ligatureFont}).applyGSUBSubstitutions(&ligatureShaped, 1); err != nil {
+		t.Fatalf("execute nested GSUB ExtensionSubst LigatureSubst: %v", err)
+	}
+	if len(ligatureShaped.Clusters) != 1 || ligatureShaped.Clusters[0].GlyphID != 3 {
+		t.Fatalf("nested GSUB ExtensionSubst LigatureSubst result = %#v, want ligature glyph 3", ligatureShaped.Clusters)
+	}
+
+	// Wrapped ContextSubst Format 3 references Lookup 2, proving the
+	// ExtensionSubst target is parsed as a graph node rather than as a
+	// top-level-only substitution.
+	contextData := append([]byte(nil), extensionData...)
+	contextGSUB := contextData[:len(gsub)]
+	put16(contextGSUB, 90, 5)  // Wrapped ContextSubst.
+	put16(contextGSUB, 96, 3)  // ContextSubst Format 3.
+	put16(contextGSUB, 98, 1)  // One input glyph.
+	put16(contextGSUB, 100, 1) // One substitution record.
+	put16(contextGSUB, 102, 12)
+	put16(contextGSUB, 104, 0) // SequenceIndex.
+	put16(contextGSUB, 106, 2) // Lookup 2: SingleSubst.
+	put16(contextGSUB, 108, 1) // Coverage Format 1.
+	put16(contextGSUB, 110, 1)
+	put16(contextGSUB, 112, 0)
+	contextFont := &FontContainer{data: contextData, tables: font.tables}
+	contextShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: contextFont}).applyGSUBSubstitutions(&contextShaped, 1); err != nil {
+		t.Fatalf("execute nested GSUB ExtensionSubst ContextSubst: %v", err)
+	}
+	if len(contextShaped.Clusters) != 1 || contextShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("nested GSUB ExtensionSubst ContextSubst result = %#v, want glyph 1", contextShaped.Clusters)
+	}
+
 	for _, tc := range []struct {
 		name string
 		mutate func([]byte)
