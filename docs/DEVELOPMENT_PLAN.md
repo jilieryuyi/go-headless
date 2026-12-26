@@ -1607,8 +1607,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert both failures remain non-fatal to document navigation.
 - [x] Assert failed responses remain in the committed resource snapshot with their original resource kinds and status codes.
 - [x] Assert `Page.ResourceErrors` exposes URL-specific diagnostics for both failures.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression was committed.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `8c295a9e` adds `TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors` alongside the existing media lifecycle tests. This locks down the current contract that passive media failures do not abort an otherwise successful navigation, while preserving response metadata for inspection and exposing diagnostics through `Page.ResourceErrors`. The test has not been executed in this editing environment. The user's latest full-suite pass predates this new regression. CI results are excluded.
+
+
+**Validation update — 2026-12-26:** The user reports the full `go test ./... -json -timeout=300s` suite passes after commit `8c295a9e`. Stage 3680 is accepted on that user-reported result. The editing environment did not independently execute Go tests; CI results remain excluded.
