@@ -4210,6 +4210,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var after statement in try body",
+			source: `import { value } from "./first.js"; try { consume(); var value = 1; } catch (error) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in catch body",
+			source: `import { value } from "./first.js"; try {} catch (error) { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in finally body",
+			source: `import { value } from "./first.js"; try {} catch (error) {} finally { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with var under labelled statement",
 			source: `import { value } from "./first.js"; outer: { var value = 1; }`,
 			want: `Duplicate import binding "value"`,
