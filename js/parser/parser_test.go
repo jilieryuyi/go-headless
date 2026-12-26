@@ -4130,6 +4130,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in for body",
+			source: `import { value } from "./first.js"; for (;;) { var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in for-in body",
+			source: `import { value } from "./first.js"; for (const item in source) { var value = item; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in for-of body",
+			source: `import { value } from "./first.js"; for (const item of source) { var value = item; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with var in switch clause",
 			source: `import { value } from "./first.js"; switch (key) { case 1: var value = 1; }`,
 			want: `Duplicate import binding "value"`,
