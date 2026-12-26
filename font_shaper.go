@@ -9,7 +9,7 @@ import (
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
 // metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions,
-// coordinate-driven GSUB FeatureVariations, legacy kerning plus GPOS SinglePos, PairPos, MarkToBase, and MarkToLigature positioning. Bidi,
+// coordinate-driven GSUB FeatureVariations, legacy kerning plus GPOS SinglePos, PairPos, MarkToBase, MarkToLigature, and MarkToMark positioning. Bidi,
 // full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
