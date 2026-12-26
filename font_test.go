@@ -12036,6 +12036,43 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
+	makeTwoScripts := func(firstTag, secondTag string, firstOffset, secondOffset uint16) []byte {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		copy(data[2:6], firstTag)
+		binary.BigEndian.PutUint16(data[6:], firstOffset)
+		copy(data[8:12], secondTag)
+		binary.BigEndian.PutUint16(data[12:], secondOffset)
+		// The selected DFLT Script has an empty default LangSys.
+		binary.BigEndian.PutUint16(data[14:], 4)
+		binary.BigEndian.PutUint16(data[16:], 0)
+		binary.BigEndian.PutUint16(data[18:], 0)
+		binary.BigEndian.PutUint16(data[20:], 0xffff)
+		binary.BigEndian.PutUint16(data[22:], 0)
+		return data
+	}
+
+	t.Run("duplicate ScriptTag rejected", func(t *testing.T) {
+		data := makeTwoScripts("DFLT", "DFLT", 14, 24)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted duplicate GPOS ScriptTag records")
+		}
+	})
+
+	t.Run("unsorted ScriptTags rejected", func(t *testing.T) {
+		data := makeTwoScripts("latn", "DFLT", 14, 24)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted unsorted GPOS ScriptTag records")
+		}
+	})
+
+	t.Run("shared Script table offset rejected", func(t *testing.T) {
+		data := makeTwoScripts("DFLT", "latn", 14, 14)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted GPOS ScriptRecords sharing one Script table offset")
+		}
+	})
+
 	t.Run("selected script offset points into records", func(t *testing.T) {
 		data := makeBase()
 		binary.BigEndian.PutUint16(data[6:], 2)
