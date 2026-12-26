@@ -3524,7 +3524,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
-			source: `export default ({[(subtract -= fallback)]: [first = fallback, ...remaining], [(multiply *= fallback)]: [second = fallback, ...rest], [(divide /= fallback)]: [third = fallback, ...others], [(remainder %= fallback)]: [fourth = fallback, ...tail]}) => first;`,
+			source: `export default ({[(subtract -= fallback)]: [first = fallback, ...remaining], [(multiply *= fallback)]: [second = fallback, ...rest], [(exponent **= fallback)]: [third = fallback, ...others], [(divide /= fallback)]: [fourth = fallback, ...tail], [(remainder %= fallback)]: [fifth = fallback, ...last]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
 				if !ok || !exportNode.Default {
@@ -3539,7 +3539,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("arithmetic-assignment computed-key arrow = %#v", expression.Expression)
 				}
 				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
-				if !ok || len(pattern.Properties) != 4 {
+				if !ok || len(pattern.Properties) != 5 {
 					t.Fatalf("arithmetic-assignment object pattern = %#v", arrow.ParameterList.List[0].Target)
 				}
 				cases := []struct {
@@ -3550,8 +3550,9 @@ func TestParseModuleDeclarations(t *testing.T) {
 				}{
 					{token.MINUS, "subtract", "first", "remaining"},
 					{token.MULTIPLY, "multiply", "second", "rest"},
-					{token.SLASH, "divide", "third", "others"},
-					{token.REMAINDER, "remainder", "fourth", "tail"},
+					{token.EXPONENT, "exponent", "third", "others"},
+					{token.SLASH, "divide", "fourth", "tail"},
+					{token.REMAINDER, "remainder", "fifth", "last"},
 				}
 				for i, want := range cases {
 					property, ok := pattern.Properties[i].(*ast.PropertyKeyed)
