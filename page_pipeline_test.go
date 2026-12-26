@@ -14002,10 +14002,17 @@ func TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting
 		newChildResourceBudget(branchLimit, branches[0]),
 		newChildResourceBudget(branchLimit, branches[1]),
 	}
-	start := make(chan struct{})
-	var wg sync.WaitGroup
 	var acceptedBytes [2]atomic.Int64
 	var acceptedRequests [2]atomic.Int64
+	for branch, leaf := range leaves {
+		if !leaf.Reserve(1) {
+			t.Fatalf("could not establish initial reservation for branch %d", branch)
+		}
+		acceptedBytes[branch].Store(1)
+		acceptedRequests[branch].Store(1)
+	}
+	start := make(chan struct{})
+	var wg sync.WaitGroup
 	for branch := range leaves {
 		for worker := 0; worker < workersPerBranch; worker++ {
 			size := int64(worker%7 + 1)
