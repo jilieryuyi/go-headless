@@ -6622,11 +6622,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the existing composite glyph test with a non-zero trailing alignment byte.
 - [x] Add a case with more than one trailing byte.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — trailing-padding regression cases committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` add the valid alignment case and two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that one zero alignment byte remains accepted, while a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user's full-suite pass predates these commits and is not counted as validation of Stage 4005. CI results are excluded.
+**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` add the valid alignment case and two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that one zero alignment byte remains accepted, while a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user subsequently reports the full-suite pass after these commits; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded. CI results are excluded.
 
 **Rationale:** Composite glyph records are length-bounded by `loca`; accepting arbitrary trailing bytes can hide malformed structure or desynchronize subsequent data interpretation. A single zero alignment byte is the only tolerated trailing data.
 
