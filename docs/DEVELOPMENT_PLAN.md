@@ -2453,3 +2453,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** A resource snapshot represents every response committed by navigation. A failed passive media HTTP response is retained alongside—not instead of—the successful document response.
 
 **Acceptance:** The test passes only when the committed snapshot contains the document response and exactly one failed video response, with the expected initiator, 404 status, final URL, and non-fatal diagnostic.
+
+
+## Stage 3743 — Isolate passive media transport-failure request counts from HTTP retries
+
+- [x] Trace the duplicate request report through the navigation resource-discovery and passive-fetch paths.
+- [x] Confirm the audio element is discovered once and enters one passive-resource fetch batch.
+- [x] Prevent the document response from leaving a reusable keep-alive connection in the transport-failure fixture, so the hijacked media connection cannot trigger a transparent retry of an idempotent GET.
+- [ ] Run `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError`, the corrected HTTP-status regression, and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** The user reported that `TestNavigateRetainsPassiveMediaTransportFailureAsResourceError` observed two server hits instead of one. Inspection of `DiscoverResourcesForViewport` shows the explicit audio `src` is appended once, and the main-frame navigation builds one passive request entry from each discovered media/text-track resource before calling `fetchResourceBatch` once. The test server had reused the document's HTTP/1.1 keep-alive connection and then hijacked and closed the media connection without returning a response. Go's HTTP transport can transparently retry replayable idempotent requests after failures on reused connections, making the server-side hit count unsuitable as a direct count of application-level fetch invocations. Commit `288b39fa` adds `Connection: close` to the document response in this fixture, forcing the media request onto a fresh connection and removing that retry ambiguity. Production code is unchanged. This is a test-fixture correction only; the user-reported local checkout also still appears to contain the pre-Stage-3742 HTTP-status assertion, so neither regression is claimed validated. CI results are excluded.
+
+**Rationale:** The regression intends to verify that the page pipeline schedules one passive media fetch, not to test the HTTP transport's automatic retry policy. Isolating the media request on a fresh connection makes the server hit count deterministic for that purpose.
+
+**Acceptance:** The transport-failure regression observes exactly one media request, successful document navigation, only the document response in the committed snapshot, and one non-fatal media transport diagnostic.
