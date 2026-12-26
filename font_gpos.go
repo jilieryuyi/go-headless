@@ -565,6 +565,12 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		return err
 	}
 	for _, pairs := range lookups {
+		// Contextual dependencies are parsed for exact PosLookupRecord
+		// resolution, but are not ordinary feature lookups and must not run
+		// across the complete glyph run.
+		if !pairs.featureSelected {
+			continue
+		}
 		if pairs.markBase != nil {
 			if err := applyOpenTypeMarkToBase(shaped, pairs.markBase, scale); err != nil { return err }
 		}
