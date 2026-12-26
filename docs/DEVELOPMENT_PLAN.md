@@ -4110,6 +4110,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Sort the two PairPos regression fixtures' FeatureRecords by tag (dist before kern) while retaining their intended lookup mappings and multi-feature selection coverage.
 - [x] Correct FeatureVariations boundary assertions: the valid base CursivePos lookup has zero subtables, so it contributes no parsed positioning lookup; matching alternate SinglePos selections still resolve to LookupList index 1.
+- [x] Assert directly that the base Feature still references LookupList index 0, separating Feature selection semantics from the absence of parsed subtables.
 - [ ] Re-run the affected PairPos and FeatureVariations focused tests locally.
 - [ ] Run go test ./... -json -timeout=300s locally and triage all remaining failures.
 
