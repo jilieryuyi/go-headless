@@ -6823,15 +6823,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Wrap the multi-contour glyph in a composite child, then reference that nested child from an outer composite.
 - [x] Point-match index 2 across the parent's and nested child's first contour boundary.
 - [x] Assert all four resulting contours, including the half-scale transform and computed attachment translation.
-- [ ] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+- [x] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — regression committed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `514b91fc` adds `TestNestedCompositePointIndicesAcrossContours` to the existing `font_test.go`. Commit `2ca73e3b` corrects the fixture's simple-glyph instruction-length and point-flag offsets after static inspection. Commit `50ee8dd0` corrects the transformed contour expectations: the 0.5× child points become (0,0)/(5,0) and (50,0)/(55,0), then the +50 attachment translation yields (50,0)/(55,0) and (100,0)/(105,0). The simple glyph contains contours (0,0)/(10,0) and (100,0)/(110,0); index 2 is the first point of the second contour. The inner composite preserves both contours. The outer composite adds that nested glyph once as the parent, then adds it again with X scale 0.5 while matching parent point 2 to child point 2. The expected second copy is translated by +50 on X, yielding (50,0)/(55,0) and (100,0)/(105,0). The point-index traversal in `font_composite.go` walks contours cumulatively, so this fixture directly protects the cross-contour behavior. The new test has not yet been executed; the user's preceding full-suite pass predates Stage 4018 and does not validate it.
+**Progress:** Commit `514b91fc` adds `TestNestedCompositePointIndicesAcrossContours` to the existing `font_test.go`. Commit `2ca73e3b` corrects the fixture's simple-glyph instruction-length and point-flag offsets after static inspection. Commit `50ee8dd0` corrects the transformed contour expectations: the 0.5× child points become (0,0)/(5,0) and (50,0)/(55,0), then the +50 attachment translation yields (50,0)/(55,0) and (100,0)/(105,0). The simple glyph contains contours (0,0)/(10,0) and (100,0)/(110,0); index 2 is the first point of the second contour. The inner composite preserves both contours. The outer composite adds that nested glyph once as the parent, then adds it again with X scale 0.5 while matching parent point 2 to child point 2. The expected second copy is translated by +50 on X, yielding (50,0)/(55,0) and (100,0)/(105,0). The point-index traversal in `font_composite.go` walks contours cumulatively, so this fixture directly protects the cross-contour behavior. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full on the updated `main` checkout, validating this regression.
 
 **Rationale:** Existing point-match tests use one-contour simple children, while nested point-matching coverage uses one contour per glyph. TrueType point indices address the flattened point sequence across all contours, including contours produced by recursively expanded components. This fixture verifies both parent and child indices at the first point of a later contour.
 
-**Acceptance:** Index 2 resolves to (100,0) in both the parent and expanded nested child before the child transform; the transformed attachment point coincides exactly after a +50 X translation; all four contours match the expected coordinates; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Index 2 resolves to (100,0) in both the parent and expanded nested child before the child transform; the transformed attachment point coincides exactly after a +50 X translation; all four contours match the expected coordinates; focused and full local Go test suites pass (user-reported). CI results are excluded.
 
 
 ## Stage 4019 — Reject out-of-range nested composite attachment indices
@@ -6840,12 +6840,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add the corresponding out-of-range child attachment index case.
 - [x] Verify both malformed references are rejected by `GlyphOutline` while the valid cross-contour attachment still decodes.
 - [x] Verify the final legal flattened point index (3) is accepted for both parent and child attachment references.
-- [ ] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+- [x] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — malformed-index regression committed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `b6d37654` introduced the malformed-index assertions but initially placed them in the preceding one-contour nested fixture. Commit `eee8f772` moves those assertions into the intended `TestNestedCompositePointIndicesAcrossContours` fixture in `font_test.go`. Commit `b5c47350` also verifies that index 3, the final valid point in each four-point flattened outline, attaches successfully and produces the expected translated contours. After checking the valid four-contour result, the test mutates the outer component's parent-point and child-point arguments independently from index 2 to index 4. Since the expanded parent and nested child each contain exactly four points, index 4 is out of range for both. Each malformed case must make `GlyphOutline(2)` return an error, and the fixture restores the valid index before the next case. The test reuses the Stage 4018 fixture and adds no separate test file. No post-change Go test execution is available in this editing environment.
+**Progress:** Commit `b6d37654` introduced the malformed-index assertions but initially placed them in the preceding one-contour nested fixture. Commit `eee8f772` moves those assertions into the intended `TestNestedCompositePointIndicesAcrossContours` fixture in `font_test.go`. Commit `b5c47350` also verifies that index 3, the final valid point in each four-point flattened outline, attaches successfully and produces the expected translated contours. After checking the valid four-contour result, the test mutates the outer component's parent-point and child-point arguments independently from index 2 to index 4. Since the expanded parent and nested child each contain exactly four points, index 4 is out of range for both. Each malformed case must make `GlyphOutline(2)` return an error, and the fixture restores the valid index before the next case. The test reuses the Stage 4018 fixture and adds no separate test file. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full on the updated `main` checkout, validating both the valid-boundary and malformed-index cases.
 
 **Rationale:** The composite decoder resolves point indices by walking the flattened contour sequence. Valid cross-contour references alone do not prove that the final legal index boundary is enforced consistently for both the already-expanded parent and recursively expanded child. This regression checks that both lookups reject the first index beyond the four-point outline.
 
-**Acceptance:** Valid index 2 attachment still produces the expected four contours; parent index 3 and child index 3 are accepted with the expected attached contours, while parent index 4 and child index 4 are each rejected; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Valid index 2 attachment still produces the expected four contours; parent index 3 and child index 3 are accepted with the expected attached contours, while parent index 4 and child index 4 are each rejected; focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4020 — Reject indirect composite glyph cycles
+
+- [x] Extend the existing composite-outline fixture with a two-glyph indirect reference cycle.
+- [x] Verify that glyph 1 referencing glyph 2 and glyph 2 referencing glyph 1 is rejected by `GlyphOutline`.
+- [x] Keep the direct self-reference and out-of-range component-reference regressions intact.
+- [ ] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — indirect-cycle regression committed; runtime validation pending.
+
+**Progress:** Commit `dc0be6d3` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The test copies the established six-glyph fixture and changes the first component reference in glyph 1 to glyph 2, then changes the first component reference in glyph 2 to glyph 1. Calling `GlyphOutline(1)` must reject the resulting 1 → 2 → 1 cycle. This complements the existing direct self-reference test and preserves the separate out-of-range component ID case. No production code changed; the active-recursion map already detects repeated glyph IDs along the current expansion path. No Go test was run in this editing environment after the addition.
+
+**Rationale:** A direct self-reference proves only the one-node cycle case. Indirect cycles can occur across multiple composite glyph records and must be rejected before recursive expansion becomes unbounded.
+
+**Acceptance:** Direct and indirect cycles, plus out-of-range component glyph IDs, are rejected; valid nested composites continue to decode; focused and full local Go test suites pass. CI results are excluded.
