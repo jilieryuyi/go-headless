@@ -1721,6 +1721,47 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[key]: [first, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default computed-property array-rest export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("computed-property array-rest arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("computed-property array-rest arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("outer object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed array property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.Identifier)
+				if !ok || string(key.Name) != "key" {
+					t.Fatalf("computed array key = %#v", property.Key)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("computed property array binding = %#v", property.Value)
+				}
+				first, ok := arrayPattern.Elements[0].(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("computed property first binding = %#v", arrayPattern.Elements[0])
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("computed property array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ([{[key]: value}]) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
