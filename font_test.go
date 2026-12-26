@@ -8620,17 +8620,20 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	for i, advance := range []uint16{500, 400, 450, 700} {
 		binary.BigEndian.PutUint16(hmtx[i*4:], advance)
 	}
-	cmap := make([]byte, 40)
+	cmap := make([]byte, 52)
 	binary.BigEndian.PutUint16(cmap[2:], 1)
 	binary.BigEndian.PutUint16(cmap[4:], 3)
 	binary.BigEndian.PutUint16(cmap[6:], 10)
 	binary.BigEndian.PutUint32(cmap[8:], 12)
 	binary.BigEndian.PutUint16(cmap[12:], 12)
 	binary.BigEndian.PutUint32(cmap[16:], 28)
-	binary.BigEndian.PutUint32(cmap[24:], 1)
+	binary.BigEndian.PutUint32(cmap[24:], 2)
 	binary.BigEndian.PutUint32(cmap[28:], 65)
 	binary.BigEndian.PutUint32(cmap[32:], 66)
 	binary.BigEndian.PutUint32(cmap[36:], 1)
+	binary.BigEndian.PutUint32(cmap[40:], 67)
+	binary.BigEndian.PutUint32(cmap[44:], 67)
+	binary.BigEndian.PutUint32(cmap[48:], 0) // combining mark maps to glyph zero
 
 	// Minimal GSUB 1.0: DFLT/default LangSys -> liga -> lookup 0 -> A+B => glyph 3.
 	gsub := make([]byte, 80)
@@ -8670,12 +8673,68 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(gsub[76:], 1)
 	binary.BigEndian.PutUint16(gsub[78:], 1)
 
+	// GPOS 1.0: DFLT/default LangSys -> mark -> Lookup Type 5.
+	// The ligature glyph (3) has two components; mark glyph 0 attaches
+	// to the final component anchor (30,40) from mark anchor (3,4).
+	gpos := make([]byte, 118)
+	binary.BigEndian.PutUint32(gpos[0:], 0x00010000)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "mark")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 5)
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	sub := gpos[56:]
+	binary.BigEndian.PutUint16(sub[0:], 1)
+	binary.BigEndian.PutUint16(sub[2:], 12)
+	binary.BigEndian.PutUint16(sub[4:], 20)
+	binary.BigEndian.PutUint16(sub[6:], 1)
+	binary.BigEndian.PutUint16(sub[8:], 28)
+	binary.BigEndian.PutUint16(sub[10:], 40)
+	binary.BigEndian.PutUint16(sub[12:], 1)
+	binary.BigEndian.PutUint16(sub[14:], 1)
+	binary.BigEndian.PutUint16(sub[16:], 0) // mark glyph 0
+	binary.BigEndian.PutUint16(sub[20:], 1)
+	binary.BigEndian.PutUint16(sub[22:], 1)
+	binary.BigEndian.PutUint16(sub[24:], 3) // ligature glyph 3
+	binary.BigEndian.PutUint16(sub[28:], 1)
+	binary.BigEndian.PutUint16(sub[30:], 0)
+	binary.BigEndian.PutUint16(sub[32:], 6)
+	binary.BigEndian.PutUint16(sub[34:], 1)
+	binary.BigEndian.PutUint16(sub[36:], 3)
+	binary.BigEndian.PutUint16(sub[38:], 4)
+	binary.BigEndian.PutUint16(sub[40:], 1)
+	binary.BigEndian.PutUint16(sub[42:], 4)
+	binary.BigEndian.PutUint16(sub[44:], 2)
+	binary.BigEndian.PutUint16(sub[46:], 6)
+	binary.BigEndian.PutUint16(sub[48:], 12)
+	binary.BigEndian.PutUint16(sub[50:], 1)
+	binary.BigEndian.PutUint16(sub[52:], 10)
+	binary.BigEndian.PutUint16(sub[54:], 20)
+	binary.BigEndian.PutUint16(sub[56:], 1)
+	binary.BigEndian.PutUint16(sub[58:], 30)
+	binary.BigEndian.PutUint16(sub[60:], 40)
+
 	tables := []struct {
 		tag  string
 		data []byte
 	}{
 		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
-		{"hmtx", hmtx}, {"cmap", cmap}, {"GSUB", gsub},
+		{"hmtx", hmtx}, {"cmap", cmap}, {"GSUB", gsub}, {"GPOS", gpos},
 	}
 	fontData := make([]byte, 12+16*len(tables))
 	copy(fontData, "OTTO")
@@ -8710,6 +8769,30 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	}
 	if err := ValidateShapedText("AB", shaped); err != nil {
 		t.Fatalf("ligature lost source text: %v", err)
+	}
+
+	// Exercise the complete pipeline: cmap maps A/B/C, GSUB turns A+B into
+	// ligature glyph 3 while preserving two components, then GPOS attaches
+	// the following mark glyph 0 to component two.
+	combined, err := (SFNTShaper{Font: font}).ShapeText("ABC", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatalf("ShapeText GSUB -> GPOS MarkToLigature: %v", err)
+	}
+	if len(combined.Clusters) != 2 {
+		t.Fatalf("combined shaping produced %d clusters, want ligature + mark: %+v", len(combined.Clusters), combined.Clusters)
+	}
+	ligature, mark := combined.Clusters[0], combined.Clusters[1]
+	if ligature.GlyphID != 3 || ligature.Text != "AB" || len(ligature.LigatureComponents) != 2 {
+		t.Fatalf("GSUB ligature component metadata missing before GPOS: %+v", ligature)
+	}
+	if mark.GlyphID != 0 || mark.Text != "C" || math.Abs(mark.XOffset-(-6.73)) > 1e-9 || math.Abs(mark.YOffset-0.36) > 1e-9 {
+		t.Fatalf("GPOS MarkToLigature did not position mark on final component: %+v", mark)
+	}
+	if ligature.Advance != 7 || mark.Advance != 5 {
+		t.Fatalf("MarkToLigature changed advances: ligature=%v mark=%v", ligature.Advance, mark.Advance)
+	}
+	if err := ValidateShapedText("ABC", combined); err != nil {
+		t.Fatalf("combined shaping lost source text: %v", err)
 	}
 
 	// The same lookup can substitute at multiple independent positions.
