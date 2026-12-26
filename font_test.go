@@ -11846,6 +11846,42 @@ func TestOpenTypeGPOSContextualRecordsDoNotPartiallyApplyOnError(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSNestedContextualRecordsRollbackWithParent(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 99},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{20}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{20: {XPlacement: 11}}},
+	}
+	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil {
+		t.Fatal("expected parent contextual lookup to fail on missing later reference")
+	}
+	for i := range clusters {
+		if clusters[i].XOffset != 0 || clusters[i].YOffset != 0 || clusters[i].Advance != 10 {
+			t.Fatalf("nested contextual change escaped failed parent transaction: %+v", clusters)
+		}
+	}
+}
+
 func TestOpenTypeGPOSContextualRecordsRejectInvalidSequenceWithoutPartialApply(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 10},
