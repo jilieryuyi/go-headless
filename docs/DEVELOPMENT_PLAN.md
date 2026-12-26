@@ -2124,3 +2124,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The shaper now applies the selected standard GSUB type-4 rules after cmap mapping, merges matched source clusters, preserves the replacement glyph identity, and recalculates advances/legacy kerning for the final glyph run. A synthetic end-to-end SFNT fixture exercises `A` + `B` -> glyph 3 and verifies the source text remains `AB` and the advance comes from glyph 3. The current editing environment cannot run Go tests locally; validation is pending user execution. Feature scope remains DFLT/latn default LangSys with rlig/liga type-4 lookups only; unsupported lookup types, language-specific LangSys, FeatureVariations, GPOS, contextual substitutions, and full grapheme shaping remain unsupported. No CI result was consulted.
 
 **Acceptance:** Substitutions preserve exact input text, produce a single cluster with the selected output Glyph ID, use output glyph metrics and recomputed kerning, retain correct break behavior, and render through the same glyph identity stored by shaping.
+
+## Stage 3710 — Correct FeatureVariations directory regression fixtures
+
+- [x] Trace the GSUB/GPOS failures to the shared FeatureVariations validation path and compare fixture bytes with the OpenType record layout.
+- [x] Correct the zero-offset fixture to contain the complete 8-byte FeatureVariationRecord after its 8-byte FeatureVariations header.
+- [x] Correct the out-of-range substitution fixture to encode FeatureIndex = 1 while its FeatureList contains exactly one entry (valid indices are zero-based).
+- [x] Keep the shared production validation strict: zero optional record offsets remain accepted, while truncated record arrays and indices greater than or equal to FeatureList.count remain rejected.
+- [ ] Run the focused TestOpenTypeLayoutDirectoryValidation subtests and the full go test ./... -json -timeout=300s suite on the local checkout.
+- [ ] If the corrected fixtures expose any production regression, fix it and add the regression to this same font test module.
+
+**Status:** IN PROGRESS — TEST FIXTURES CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The current font_layout.go implementation already checks each substitution FeatureIndex against featureCount and permits zero ConditionSet/FeatureTableSubstitution offsets. The reported failures came from two malformed regression fixtures: the zero-offset case allocated only 42 bytes, leaving only two bytes for a required eight-byte record; the supposed out-of-range case encoded index zero, which is valid for a one-entry FeatureList. The existing font_test.go fixtures have been corrected for both GSUB and GPOS (the tests are table-driven over both tags). This is a test-data correction, not a relaxation of production validation. The test update is committed as 386c88b912b77a42dccc9e0fc0cfcc8db86af9a6. The Go toolchain and a local repository checkout are not available in this editing session, so no local test pass is claimed. CI is excluded.
+
+**Acceptance:** The zero-offset case has a complete record envelope and is accepted; FeatureIndex 1 against FeatureList count 1 is rejected for both GSUB and GPOS; truncated records remain rejected; focused and full local test commands pass.
