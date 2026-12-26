@@ -3101,15 +3101,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Review existing resource-budget tests and avoid duplicating negative-reservation and integer-overflow coverage.
 - [x] Add a regression for a full leaf budget whose ancestors still have capacity; a zero-byte reservation must succeed without changing any usage counter.
 - [x] Add a regression for a fully exhausted root-to-leaf budget chain; a zero-byte reservation must still succeed without changing any usage counter.
-- [ ] Run the focused zero-byte budget regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the zero-byte regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `24837bb2` adds `TestResourceBudgetZeroByteReservationAtExhaustedNestedLimits` to `page_pipeline_test.go`. It checks both a locally exhausted leaf and a fully exhausted ancestor chain. Existing negative and overflow tests were reviewed and left intact.
 
 **Implementation expectation:** `Reserve(0)` is a valid no-op even when a budget has reached its byte ceiling. All levels must retain their prior usage. No production change is justified unless the regression demonstrates otherwise.
 
 **Acceptance criteria:** Zero-byte reservations succeed at exhausted local and ancestor limits, and no budget's usage counter changes. Keep coverage in the existing test file.
+
+**Validation note:** The user reports the full local suite passed after commit `32f84610`, covering the zero-byte and nested-overflow regressions. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
 
 
 ## Stage 3783 — Keep nested budget overflow rejection atomic at every hierarchy level
@@ -3118,12 +3120,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a leaf-overflow case with root, intermediate, and leaf usage checked after rejection.
 - [x] Add an intermediate-overflow case proving a rejected leaf reservation does not change leaf usage.
 - [x] Add a root-overflow case proving a rejected leaf reservation does not charge intermediate or leaf budgets.
-- [ ] Run the focused nested-overflow regressions and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the nested-overflow regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `a230fd27` adds `TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants` to `page_pipeline_test.go`. The test independently drives overflow at the leaf, intermediate, and root, and verifies every affected usage counter remains unchanged after rejection.
 
 **Implementation review:** `ResourceBudget.Reserve` checks each level's local overflow condition before recursing to its parent and increments the current level only after its parent accepts. The new cases are intended to lock in this no-partial-charge property; no production change is justified without a failing regression.
 
 **Acceptance criteria:** A rejected reservation caused by overflow at any level must leave all descendant counters unchanged and must not alter any already-full ancestor. Keep all tests in the existing `page_pipeline_test.go`.
+
+**Validation note:** The user reports the full local suite passed after commit `32f84610`, covering the zero-byte and nested-overflow regressions. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
+
+
+## Stage 3784 — Preserve accounting under mixed concurrent positive and zero-byte reservations
+
+- [x] Add concurrent positive and zero-byte reservations across two leaf budgets sharing an intermediate and root budget.
+- [x] Assert every zero-byte reservation succeeds while positive reservations stop exactly at the shared aggregate limit.
+- [x] Assert root and intermediate usage equal the combined leaf usage after contention.
+- [x] Assert zero-byte and rejected positive reservations after exhaustion do not change any leaf or ancestor counter.
+- [ ] Run the focused mixed-reservation regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commits `652b7e5e` and `23ca6751` add and tighten `TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent` in `page_pipeline_test.go`. The test starts 256 workers across two leaves; each worker attempts a zero-byte and a one-byte reservation. It verifies all zero-byte reservations succeed, exactly 64 positive reservations fit, ancestor accounting matches leaf totals, and post-exhaustion boundary calls preserve every counter.
+
+**Implementation review:** The current `Reserve` implementation checks arithmetic and local limits before reserving at the parent, then publishes usage after parent success. The test exercises this ordering under mixed contention; no production change is justified without a failing regression.
+
+**Acceptance criteria:** Mixed concurrent reservations must preserve exact accounting at every hierarchy level, with zero-byte reservations remaining successful no-ops even after aggregate exhaustion. Keep coverage in `page_pipeline_test.go`.
