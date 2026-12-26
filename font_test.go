@@ -8069,3 +8069,47 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeLayoutNestedReferenceValidation(t *testing.T) {
+	t.Run("feature lookup index", func(t *testing.T) {
+		data := make([]byte, 14)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[8:], 0) // FeatureParams
+		binary.BigEndian.PutUint16(data[10:], 1)
+		binary.BigEndian.PutUint16(data[12:], 0)
+		if count, err := validateOpenTypeFeatureList(data, 0, 1, "GSUB"); err != nil || count != 1 {
+			t.Fatalf("valid FeatureList rejected: count=%d err=%v", count, err)
+		}
+		if _, err := validateOpenTypeFeatureList(data, 0, 0, "GSUB"); err == nil {
+			t.Fatal("accepted a feature lookup index outside LookupList")
+		}
+	})
+	t.Run("script language feature index", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[6:], 8) // Script table
+		binary.BigEndian.PutUint16(data[8:], 10) // Default LangSys
+		binary.BigEndian.PutUint16(data[10:], 0) // no language records
+		binary.BigEndian.PutUint16(data[18:], 0) // lookupOrder
+		binary.BigEndian.PutUint16(data[20:], 0xffff) // no required feature
+		binary.BigEndian.PutUint16(data[22:], 1)
+		// Feature index zero is valid when one feature exists.
+		// The array itself is placed at the end of this fixture.
+		data = append(data, 0, 0)
+		if err := validateOpenTypeScriptList(data, 0, 1, "GPOS"); err != nil {
+			t.Fatalf("valid ScriptList rejected: %v", err)
+		}
+		binary.BigEndian.PutUint16(data[24:], 1)
+		if err := validateOpenTypeScriptList(data, 0, 1, "GPOS"); err == nil {
+			t.Fatal("accepted a LangSys feature index outside FeatureList")
+		}
+	})
+	t.Run("reserved lookup order", func(t *testing.T) {
+		data := make([]byte, 6)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		if err := validateOpenTypeLangSys(data, 0); err == nil {
+			t.Fatal("accepted a nonzero reserved lookupOrder field")
+		}
+	})
+}
