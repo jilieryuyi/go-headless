@@ -9251,6 +9251,12 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse PairPos format 2: %v", err)
 	}
+	if lookup.class1[3] != 1 || lookup.class2[4] != 1 {
+		t.Fatalf("class definitions = (%d, %d), want (1, 1)", lookup.class1[3], lookup.class2[4])
+	}
+	if len(lookup.classMatrix) != 4 || lookup.classMatrix[3].XPlacement != 4 || lookup.classMatrix[3].XAdvance != 5 || lookup.classMatrix[3].SecondXPlacement != 6 {
+		t.Fatalf("class matrix entry 3 = %+v (len=%d)", lookup.classMatrix[3], len(lookup.classMatrix))
+	}
 	got, ok := lookup.adjustment(3, 4)
 	if !ok {
 		t.Fatal("covered class pair was not found")
