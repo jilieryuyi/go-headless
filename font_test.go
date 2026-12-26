@@ -11233,9 +11233,12 @@ func TestOpenTypeFeatureTableRejectsInvalidOffsets(t *testing.T) {
 
 	t.Run("valid Feature table", func(t *testing.T) {
 		data := makeFeatureList(8)
-		binary.BigEndian.PutUint16(data[8:], 0)  // FeatureParams, relative Feature table offset 0.
-		binary.BigEndian.PutUint16(data[10:], 1) // LookupIndexCount.
-		binary.BigEndian.PutUint16(data[12:], 3)
+		// Feature table starts at byte 8: FeatureParams=0,
+		// LookupIndexCount=1, LookupListIndex[0]=3.
+		copy(data[8:], []byte{0, 0, 0, 1, 0, 3})
+		if got := data[8:14]; !bytes.Equal(got, []byte{0, 0, 0, 1, 0, 3}) {
+			t.Fatalf("Feature table fixture bytes = %v", got)
+		}
 		feature, err := openTypeFeatureTable(data, 0, 0)
 		if err != nil {
 			t.Fatalf("resolve valid Feature table: %v", err)
