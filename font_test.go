@@ -3347,6 +3347,13 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	adjacentTableRanges[45] = 0x22
 	f.Add(adjacentTableRanges)
 
+	// Moving the second table back by one byte creates a one-byte overlap;
+	// this must be rejected rather than treated as adjacent.
+	oneByteOverlappingRanges := append([]byte(nil), adjacentTableRanges...)
+	binary.BigEndian.PutUint32(oneByteOverlappingRanges[36:40], 45)
+	binary.BigEndian.PutUint32(oneByteOverlappingRanges[24:28], 2)
+	f.Add(oneByteOverlappingRanges)
+
 	// Exercise the parser's maximum accepted directory size with unique,
 	// zero-length custom tables whose offsets all point exactly at EOF.
 	const maxDirectoryTables = 4096
