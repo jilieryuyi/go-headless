@@ -9007,7 +9007,7 @@ func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
 	firstCondition := conditionSet + 10
 	binary.BigEndian.PutUint16(data[firstCondition:], 1)
 	binary.BigEndian.PutUint16(data[firstCondition+2:], 0) // wght
-	binary.BigEndian.PutUint16(data[firstCondition+4:], uint16(int16(-8192)))
+	binary.BigEndian.PutUint16(data[firstCondition+4:], 0xe000) // F2DOT14 -0.5
 	binary.BigEndian.PutUint16(data[firstCondition+6:], uint16(int16(8192)))
 	secondCondition := conditionSet + 18
 	binary.BigEndian.PutUint16(data[secondCondition:], 1)
