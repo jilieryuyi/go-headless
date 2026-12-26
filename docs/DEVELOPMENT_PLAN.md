@@ -3016,3 +3016,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Progress:** PairPos Format 1 previously resolved each ValueRecord Device offset against the remaining subtable bytes, without considering the sibling PairSet and Coverage tables or other Device targets. The parser now first validates and collects PairSet records, then bounds Coverage and unique Device targets against the complete sibling-offset set. Tests remain grouped in font_test.go; CI is excluded.
+
+## Stage 3763 validation update — 2026-12-27
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the PairPos Format 1 Device sibling-boundary implementation.
+- [x] Close Stage 3763 based on the reported full-suite result.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported; it was not executed in this editing environment. No CI result was consulted.
+
+## Next implementation — Stage 3764: Bound GPOS PairPos Format 2 Device sibling tables
+
+- [ ] Parse the complete class-pair matrix before resolving external Device/VariationIndex references.
+- [ ] Collect and deduplicate Device offsets from both ValueRecords across every class-matrix cell.
+- [ ] Bound Coverage and both ClassDef tables by adjacent Device/table siblings.
+- [ ] Reject Device references overlapping the inline matrix or structural tables, and reject encoded Device payloads crossing a sibling boundary.
+- [ ] Preserve valid shared Device references and reversed table-offset ordering.
+- [ ] Add malformed-offset, overlap, shared-reference, and truncated-payload regressions to the existing `font_test.go`.
+- [ ] Run focused PairPos Format 2 Device tests and the complete local Go test suite.
+
+**Status:** TODO.
+
+**Rationale:** PairPos Format 2 now retains and executes Device deltas, but its class-matrix parser still needs the same strict sibling-table isolation already applied to SinglePos and PairPos Format 1. This is the next coherent parser-hardening slice; it avoids duplicating test files and closes a remaining structural-validation gap before broadening GPOS coverage.
