@@ -3970,3 +3970,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — stale test-fixture mutation corrected; user validation pending.
 
 **Validation boundary:** The reported failure was caused by mutating a detached fixture buffer, not by the production lookup deduplication path. The first parse uses the copied table and correctly selects lookups 1 and 2; the attempted duplicate-reference mutation then changed only the unused original slice. This correction targets the actual backing data. No local Go test execution is claimed; CI is excluded.
+
+
+## GPOS Stage 3803 follow-up — Exercise 32-bit ExtensionPos target offsets
+
+- [x] Extend the existing FeatureVariations-selected ExtensionPos integration fixture so its wrapped SinglePos subtable starts beyond the 16-bit addressable range.
+- [x] Keep the ExtensionPos lookup header and its 32-bit relative target offset intact while moving the peer FeatureVariations structure after the enlarged LookupList.
+- [x] Preserve end-to-end assertions for selected lookup identity, wrapped SinglePos value parsing, and final shaped advance.
+- [ ] Run the focused ExtensionPos FeatureVariations regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — large-offset regression added; user validation pending.
+
+**Validation boundary:** The wrapped SinglePos table now begins at GPOS offset 69972, reached from the ExtensionPos header at offset 80 using a 32-bit relative offset of 69892. This proves the integration fixture exercises an offset greater than 65535 while keeping FeatureVariations after the LookupList. No local Go test execution is claimed; CI is excluded.

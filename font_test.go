@@ -13970,10 +13970,10 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[126:], 0x2000)
 	binary.BigEndian.PutUint16(gpos[128:], 0x3000)
 	binary.BigEndian.PutUint16(gpos[130:], 1) // wdth Condition format 1
-	binary.BigEndian.PutUint16(gpos[132:], 1) // axis index 1
-	binary.BigEndian.PutUint16(gpos[134:], 0)
+	binary.BigEndian.PutUint16(gpos[70020:], 1) // axis index 1
+	binary.BigEndian.PutUint16(gpos[70022:], 0)
 	binary.BigEndian.PutUint16(gpos[136:], 0x2000)
-	binary.BigEndian.PutUint16(gpos[144:], 1)  // substitution major version
+	binary.BigEndian.PutUint16(gpos[70032:], 1)  // substitution major version
 	binary.BigEndian.PutUint16(gpos[146:], 0)  // substitution minor version
 	binary.BigEndian.PutUint16(gpos[148:], 1)
 	binary.BigEndian.PutUint16(gpos[150:], 0) // replace feature 0
@@ -14523,13 +14523,13 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	// The selected alternate Feature points at an ExtensionPos lookup (type 9),
 	// which wraps a SinglePos subtable. Verify the complete replacement,
 	// extension dispatch, and shaping path rather than only parsing its bytes.
-	gpos := make([]byte, 160)
+	gpos := make([]byte, 70040)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
 	binary.BigEndian.PutUint16(gpos[2:], 1)
 	binary.BigEndian.PutUint16(gpos[4:], 14)
 	binary.BigEndian.PutUint16(gpos[6:], 42)
 	binary.BigEndian.PutUint16(gpos[8:], 60)
-	binary.BigEndian.PutUint32(gpos[10:], 112)
+	binary.BigEndian.PutUint32(gpos[10:], 70000)
 
 	// DFLT default LangSys selects Feature 0.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
@@ -14559,28 +14559,29 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[78:], 8)
 	binary.BigEndian.PutUint16(gpos[80:], 1) // ExtensionPos format 1
 	binary.BigEndian.PutUint16(gpos[82:], 1) // wrapped SinglePos lookup type
-	binary.BigEndian.PutUint32(gpos[84:], 8)
-	binary.BigEndian.PutUint16(gpos[88:], 1) // SinglePos format 1
-	binary.BigEndian.PutUint16(gpos[90:], 8) // Coverage offset
-	binary.BigEndian.PutUint16(gpos[92:], 4)
-	binary.BigEndian.PutUint16(gpos[94:], 25) // XAdvance
-	binary.BigEndian.PutUint16(gpos[96:], 1)  // Coverage format 1
-	binary.BigEndian.PutUint16(gpos[98:], 1)
-	binary.BigEndian.PutUint16(gpos[100:], 1) // Glyph 1
+	// The wrapped SinglePos begins beyond 64 KiB, requiring the full 32-bit ExtensionOffset.
+	binary.BigEndian.PutUint32(gpos[84:], 69892)
+	binary.BigEndian.PutUint16(gpos[69972:], 1) // SinglePos format 1
+	binary.BigEndian.PutUint16(gpos[69974:], 8) // Coverage offset
+	binary.BigEndian.PutUint16(gpos[69976:], 4)
+	binary.BigEndian.PutUint16(gpos[69978:], 25) // XAdvance
+	binary.BigEndian.PutUint16(gpos[69980:], 1)  // Coverage format 1
+	binary.BigEndian.PutUint16(gpos[69982:], 1)
+	binary.BigEndian.PutUint16(gpos[69984:], 1) // Glyph 1
 
 	// An unconditional FeatureVariationRecord replaces Feature 0.
-	binary.BigEndian.PutUint16(gpos[112:], 1) // FeatureVariations major version
-	binary.BigEndian.PutUint16(gpos[114:], 0) // minor version
-	binary.BigEndian.PutUint32(gpos[116:], 1) // one FeatureVariationRecord
-	binary.BigEndian.PutUint32(gpos[120:], 0)  // unconditional ConditionSet
-	binary.BigEndian.PutUint32(gpos[124:], 16) // substitution at 128
-	binary.BigEndian.PutUint16(gpos[128:], 1)
+	binary.BigEndian.PutUint16(gpos[70000:], 1) // FeatureVariations major version
+	binary.BigEndian.PutUint16(gpos[70002:], 0) // minor version
+	binary.BigEndian.PutUint32(gpos[70004:], 1) // one FeatureVariationRecord
+	binary.BigEndian.PutUint32(gpos[70008:], 0)  // unconditional ConditionSet
+	binary.BigEndian.PutUint32(gpos[70012:], 16) // substitution at 70016
+	binary.BigEndian.PutUint16(gpos[70016:], 1)
 	binary.BigEndian.PutUint16(gpos[132:], 1)
 	binary.BigEndian.PutUint16(gpos[134:], 0)
-	binary.BigEndian.PutUint32(gpos[136:], 14) // alternate Feature at 142
-	binary.BigEndian.PutUint16(gpos[142:], 0)
+	binary.BigEndian.PutUint32(gpos[70024:], 14) // alternate Feature at 70030
+	binary.BigEndian.PutUint16(gpos[70030:], 0)
 	binary.BigEndian.PutUint16(gpos[144:], 1)
-	binary.BigEndian.PutUint16(gpos[146:], 1) // replacement lookup 1
+	binary.BigEndian.PutUint16(gpos[70034:], 1) // replacement lookup 1
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
