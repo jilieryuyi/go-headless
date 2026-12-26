@@ -1288,10 +1288,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Attach a later component to a point in the transformed component.
 - [x] Assert that attachment uses the transformed accumulated parent coordinates.
 - [x] Keep the regression in the existing `font_test.go` file.
-- [ ] Run the focused transformed-parent attachment test and full local Go test suite.
+- [x] Receive the user's report that `go test ./... -json -timeout=300s` passes after the regression commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `e2129974` adds the empty-component + scaled-parent + point-attachment regression to `font_test.go`. The user subsequently reports that the full local Go test suite passes on the current `main` checkout, validating the transformed-parent lookup behavior. The focused repeated run and race-detector run remain unverified in this editing environment. CI is excluded.
+
+**Acceptance:** A subsequent point-attached component aligns to the correct transformed point from the accumulated parent outline after an empty component; focused and full local Go test runs pass.
+
+
+## Stage 3653 — Apply child transforms before composite point attachment
+
+- [x] Build a composite with a non-identity transform on the existing parent component.
+- [x] Give the attached child a separate non-identity transform.
+- [x] Assert that point matching aligns the transformed child point to the transformed accumulated parent point.
+- [x] Keep the regression in the existing `font_test.go` font-module test file.
+- [ ] Run the focused transformed-child attachment regression and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** The next regression extends the empty-component point-index scenario: it ensures point lookup is based on already transformed component coordinates, not the source glyph coordinates, while an earlier empty component contributes no points. This combines three behaviors that have separate coverage today: empty components, transformed component expansion, and point attachment. Production code should only change if this test exposes a defect. CI is excluded.
+**Progress:** Commit `e03f156a` adds a fixture where the parent component is scaled by 2 and the attached child is scaled by 1/2. The child point is aligned against point 1 of the already transformed parent, and the remaining child point is checked at its transformed offset. Commit `81e26c02` corrects the first component's argument-width flag so its byte-sized XY arguments and following scale record are encoded consistently. This is a test-only regression; production behavior is unchanged pending validation. The user-reported full-suite pass preceded this new test and does not validate Stage 3653. CI is excluded.
 
-**Acceptance:** A subsequent point-attached component aligns to the correct transformed point from the accumulated parent outline after an empty component; focused and full local Go test runs pass.
+**Acceptance:** Point attachment uses transformed coordinates from both the accumulated parent and the child component; the focused test and full local suite pass.
