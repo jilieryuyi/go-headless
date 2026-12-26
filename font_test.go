@@ -1407,17 +1407,22 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
   maxp := make([]byte, 6)
   binary.BigEndian.PutUint16(maxp[4:], 2)
 
-  simple := make([]byte, 17)
+  // The second point is (20,20), ensuring the 2x2 matrix's
+  // cross-axis term contributes to the resulting X coordinate.
+  simple := make([]byte, 18)
   binary.BigEndian.PutUint16(simple, 1)
   binary.BigEndian.PutUint16(simple[10:], 1)
-  simple[14], simple[15], simple[16] = 0x31, 0x33, 20
+  simple[14], simple[15] = 0x31, 0x27
+  simple[16], simple[17] = 20, 20
 
-  component := make([]byte, 14+2*len(transform))
+  component := make([]byte, 18+2*len(transform))
   binary.BigEndian.PutUint16(component, 0xffff)
   binary.BigEndian.PutUint16(component[10:], flags)
   binary.BigEndian.PutUint16(component[12:], 0) // child glyph
+  binary.BigEndian.PutUint16(component[14:], 10)
+  binary.BigEndian.PutUint16(component[16:], 5)
   for i, value := range transform {
-   binary.BigEndian.PutUint16(component[14+2*i:], value)
+   binary.BigEndian.PutUint16(component[18+2*i:], value)
   }
   glyf := append(append([]byte(nil), simple...), component...)
   loca := make([]byte, 12)
@@ -1453,13 +1458,13 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
    name: "independent x and y scale",
    flags: 0x0043, // words, XY values, WE_HAVE_AN_X_AND_Y_SCALE
    transform: []uint16{8192, 16384}, // x=1/2, y=1
-   want: [2]GlyphPoint{{15, 10, true}, {20, 10, true}},
+   want: [2]GlyphPoint{{10, 5, true}, {20, 25, true}},
   },
   {
    name: "two by two matrix",
    flags: 0x0083, // words, XY values, WE_HAVE_A_TWO_BY_TWO
    transform: []uint16{8192, 0, 4096, 16384}, // a=1/2, c=0, b=1/4, d=1
-   want: [2]GlyphPoint{{16, 10, true}, {21, 10, true}},
+   want: [2]GlyphPoint{{10, 5, true}, {25, 25, true}},
   },
  }
 
