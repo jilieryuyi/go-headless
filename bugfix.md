@@ -6313,3 +6313,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** The existing `TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups` now verifies that the alternate lookup replaces the base lookup and applies XAdvance +25 to a glyph whose initial advance is 100.
 - **Status:** User reports `go test ./... -json -timeout=300s` passes on current `main`; validation is user-reported, not locally executed in this environment.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2146 — FeatureVariations offsets must not alias their own header or records
+
+- **Scope:** GSUB and GPOS FeatureVariations validation and selection.
+- **Invariant:** ConditionSet and FeatureTableSubstitution Offset32 targets must begin after the complete FeatureVariations header and FeatureVariationRecord array.
+- **Regression:** Added grouped cases for relative targets 4, 8, and 12 (version/count/header and record fields) for both nested table types. Each case asserts that both the structural validator and standalone selector reject the malformed table.
+- **Organization:** Tests remain in the existing `font_test.go`.
+- **Status:** Code and tests committed as `9df6f5a`; post-change focused and full-suite execution remains pending. The user-reported passing full-suite run is the pre-change baseline only.
