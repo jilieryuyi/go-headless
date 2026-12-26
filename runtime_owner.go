@@ -263,8 +263,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		default:
 		}
 		var timerC <-chan time.Time
-		_, handler := o.timerHooks()
-		if deadline, _ := o.timerHooks(); deadline != nil {
+		deadline, handler := o.timerHooks()
+		if deadline != nil {
 			var due time.Time
 			var ok bool
 			// Deadline providers are host callbacks too. Mark them as active
