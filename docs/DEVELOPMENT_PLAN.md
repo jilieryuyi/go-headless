@@ -4590,10 +4590,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Traverse assignment-pattern wrappers so default values do not hide declared identifiers.
 - [x] Cover nested array, object, and rest-pattern var declarations.
 - [x] Add regression cases to the existing module duplicate-binding test table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported).
 
-**Status:** IN PROGRESS — DEFAULTED NESTED VAR PATTERN REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Delivered change:** Extended the nested module-scoped `var` binding walker to recurse through assignment-pattern wrappers and spread elements, matching the existing top-level declaration binding traversal. Added regression cases for defaulted array patterns, defaulted object patterns in loop initializers, and nested rest patterns. No additional test file was created.
 
@@ -4603,9 +4603,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a for-in object-pattern default collision regression.
 - [x] Add a for-of array-pattern default collision regression.
 - [x] Reuse the shared nested-var binding registration path; no duplicate traversal logic.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Delivered change:** Added focused cases for `for (var { nested: value = fallback } in source)` and `for (var [value = fallback] of source)`. Both flow through the existing `ForIntoVar` handling and the recursive assignment-pattern traversal introduced in Stage 3880. No production-code change was needed for this coverage stage, and no additional test file was created.
+
+
+## Stage 3882 — Cover var collisions in exception and labelled control-flow bodies
+
+- [x] Add a try-body nested var collision regression.
+- [x] Add a catch-body nested var collision regression.
+- [x] Add a finally-body nested var collision regression.
+- [x] Add a labelled-block nested var collision regression.
+- [x] Reuse the existing statement visitor and parser duplicate-binding test table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — LOOP-HEAD REGRESSION CASES COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — EXCEPTION AND LABELLED-BODY REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Delivered change:** Added focused cases for `for (var { nested: value = fallback } in source)` and `for (var [value = fallback] of source)`. Both flow through the existing `ForIntoVar` handling and the recursive assignment-pattern traversal introduced in Stage 3880. No production-code change was needed for this coverage stage, and no additional test file was created.
+**Delivered change:** Added regression cases proving that module-level `var` declarations are discovered in try, catch, finally, and labelled statement bodies. The existing visitor already traverses these statement forms, so this stage strengthens behavioral coverage without adding a second traversal implementation. No additional test file was created.
