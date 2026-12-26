@@ -6323,7 +6323,7 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTransformedParentAfterEmptyComp
 	binary.BigEndian.PutUint16(root[18:], 1)
 	binary.BigEndian.PutUint16(root[20:], 0)
 	binary.BigEndian.PutUint16(root[22:], 0)
-	binary.BigEndian.PutUint16(root[24:], 32768) // scale = 2
+	binary.BigEndian.PutUint16(root[24:], 32767) // scale ~= 2.0 (largest positive F2Dot14)
 	binary.BigEndian.PutUint16(root[26:], 0x01)  // word point arguments
 	binary.BigEndian.PutUint16(root[28:], 2)
 	binary.BigEndian.PutUint16(root[30:], 1) // parent point 1
@@ -6395,7 +6395,7 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints
 	binary.BigEndian.PutUint16(root, 0xffff)
 	binary.BigEndian.PutUint16(root[10:], 0x2a) // more, byte XY args, uniform scale
 	binary.BigEndian.PutUint16(root[12:], 1)
-	binary.BigEndian.PutUint16(root[16:], 32768) // scale = 2
+	binary.BigEndian.PutUint16(root[16:], 32767) // scale ~= 2.0 (largest positive F2Dot14)
 	binary.BigEndian.PutUint16(root[18:], 0x09)  // word point args, uniform scale
 	binary.BigEndian.PutUint16(root[20:], 2)
 	binary.BigEndian.PutUint16(root[22:], 1) // parent point 1
@@ -6441,11 +6441,11 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints
 	if len(outline.Contours) != 2 {
 		t.Fatalf("contour count = %d, want 2", len(outline.Contours))
 	}
-	if got := outline.Contours[1][0]; got != (GlyphPoint{40, 0, true}) {
-		t.Fatalf("attached contour first point = %+v, want (40, 0, on-curve)", got)
+	if got := outline.Contours[1][0]; got != (GlyphPoint{20, 0, true}) {
+		t.Fatalf("attached contour first point = %+v, want (20, 0, on-curve)", got)
 	}
-	if got := outline.Contours[1][1]; got != (GlyphPoint{45, 0, true}) {
-		t.Fatalf("attached contour second point = %+v, want (45, 0, on-curve)", got)
+	if got := outline.Contours[1][1]; got != (GlyphPoint{25, 0, true}) {
+		t.Fatalf("attached contour second point = %+v, want (25, 0, on-curve)", got)
 	}
 }
 
@@ -6471,9 +6471,9 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms(t *
 	binary.BigEndian.PutUint16(root[10:], 0xa2) // more, byte XY args, 2x2 transform
 	binary.BigEndian.PutUint16(root[12:], 1)
 	root[14], root[15] = 0, 0
-	binary.BigEndian.PutUint16(root[16:], 32768) // a = 1
-	binary.BigEndian.PutUint16(root[18:], 16384) // b = 1/2
-	binary.BigEndian.PutUint16(root[20:], 0)     // c = 0
+	binary.BigEndian.PutUint16(root[16:], 32767) // a ~= 2.0 (largest positive F2Dot14)
+	binary.BigEndian.PutUint16(root[18:], 16384) // c = 1
+	binary.BigEndian.PutUint16(root[20:], 0)     // e = 0
 	binary.BigEndian.PutUint16(root[22:], 16384) // d = 1
 	binary.BigEndian.PutUint16(root[24:], 0x81)  // word point args, 2x2 transform
 	binary.BigEndian.PutUint16(root[26:], 2)
