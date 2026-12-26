@@ -8021,6 +8021,40 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatalf("unexpected parsed layout directory: %+v", layout)
 			}
 		})
+		t.Run(tag+" rejects Feature table crossing next Feature", func(t *testing.T) {
+			data := make([]byte, 44)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[12:], 2)
+			binary.BigEndian.PutUint16(data[14:], 6)
+			binary.BigEndian.PutUint16(data[20:], 2)
+			binary.BigEndian.PutUint16(data[22:], 12)
+			binary.BigEndian.PutUint16(data[28:], 0)
+			binary.BigEndian.PutUint16(data[30:], 2)
+			binary.BigEndian.PutUint16(data[32:], 1)
+			binary.BigEndian.PutUint16(data[34:], 0)
+			binary.BigEndian.PutUint16(data[36:], 1)
+			binary.BigEndian.PutUint16(data[38:], 0)
+			binary.BigEndian.PutUint16(data[40:], 1)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a Feature lookup array crossing into the next Feature")
+			}
+		})
+		t.Run(tag+" rejects duplicate Feature offsets", func(t *testing.T) {
+			data := make([]byte, 40)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[12:], 2)
+			binary.BigEndian.PutUint16(data[14:], 6)
+			binary.BigEndian.PutUint16(data[16:], 6)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted duplicate FeatureList offsets")
+			}
+		})
 		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[4:], 9)
