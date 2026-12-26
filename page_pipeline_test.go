@@ -1238,6 +1238,53 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	}
 }
 
+
+func TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot(t *testing.T) {
+	const payload = "successful resource payload"
+	requestURL, err := url.Parse("https://example.test/successful-body-close")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(payload))}
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+			Request: request,
+		}, nil
+	})}
+
+	result, fetchErr := (&HTTPResourceLoader{Client: client}).Fetch(
+		context.Background(),
+		ResourceRequest{URL: requestURL, Kind: ResourceKindDocument},
+		int64(len(payload)),
+		NewResourceBudget(int64(len(payload))),
+	)
+	if fetchErr != nil {
+		t.Fatalf("Fetch returned error: %v", fetchErr)
+	}
+	if body.closeCalls != 1 {
+		t.Fatalf("transport response Body Close calls = %d, want exactly once", body.closeCalls)
+	}
+	if got := string(result.Body); got != payload {
+		t.Fatalf("resource body = %q, want %q", got, payload)
+	}
+	if result.Response == nil || result.Response.Body == nil {
+		t.Fatal("successful response snapshot has no replayable Body")
+	}
+	snapshotBody, readErr := io.ReadAll(result.Response.Body)
+	if readErr != nil {
+		t.Fatalf("read response snapshot Body after transport Body close: %v", readErr)
+	}
+	if got := string(snapshotBody); got != payload {
+		t.Fatalf("response snapshot Body = %q, want %q", got, payload)
+	}
+	if body.closeCalls != 1 {
+		t.Fatalf("reading response snapshot changed transport Body Close calls to %d", body.closeCalls)
+	}
+}
+
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
