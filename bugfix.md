@@ -6498,3 +6498,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commits:** `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, `c2abbc3f95536142d10a7e31c86e48fbd25bd062`, `8b71b3689ffd765a3fb1e766aae19d5762711069`, `13630ec3d8957e4e7123998be339f4ec29d937e4`, `e1189d444de93d75fd4ed7c203060850de3dc5c7`.
 - **Validation:** User reported the previous full test suite passed before these changes. No local test execution is available in this editing session; current changes remain pending user-local focused and full-suite validation.
 - **Status:** RUNTIME IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2162 validation coverage follow-up — End-to-end nested GSUB execution
+
+- Extended the existing multi-level GSUB font fixture to execute through `SFNTShaper.applyGSUBSubstitutions`, proving the parsed Lookup 0 → ContextSubst Lookup 1 → SingleSubst Lookup 2 chain transforms glyph 0 into glyph 1.
+- Extended the runtime graph regression to verify the maximum nested lookup depth is rejected by the recursive execution path, in addition to cyclic-reference rejection.
+- Tests remain in the existing `font_test.go` module file.
+- **Commits:** `8375715e9bf1e6ce33fb70113322ae0f55ac20fa`, `015f0d75a30accf63230af348aa99f22f2655c08`.
+- **Validation:** These new tests have not been run locally in this editing session. The user's full-suite pass was reported before the runtime implementation commits and must be rerun against current `main`.
+- **Status:** REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
