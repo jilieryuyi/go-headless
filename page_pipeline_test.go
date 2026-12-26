@@ -13922,6 +13922,62 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestFetchResourceBatchChildLocalBudgetRejectionDoesNotConsumeParentCapacity(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/too-large-for-child"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/admitted"}, Kind: ResourceKindImage},
+	}
+	parent := NewResourceBudget(int64(len("/admitted")))
+	rejectedChild := newChildResourceBudget(1, parent)
+	admittedChild := newChildResourceBudget(1024, parent)
+	var calls, capabilityCalls atomic.Int32
+	fetcher := valueConcurrentResourceFetcher{
+		calls: &calls,
+		capabilityCalls: &capabilityCalls,
+		budgetOverrides: map[string]*ResourceBudget{
+			"/too-large-for-child": rejectedChild,
+			"/admitted": admittedChild,
+		},
+	}
+
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, parent)
+	if got := calls.Load(); got != int32(len(requests)) {
+		t.Errorf("fetch calls = %d, want %d", got, len(requests))
+	}
+	if got := capabilityCalls.Load(); got != 1 {
+		t.Errorf("concurrent capability checks = %d, want 1", got)
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+
+	if !errors.Is(results[0].err, errResourceBudgetExceeded) {
+		t.Errorf("child-limited result error = %v, want resource-budget error", results[0].err)
+	}
+	if results[0].response != nil {
+		t.Errorf("child-limited result returned response: %#v", results[0].response)
+	}
+	if results[1].err != nil {
+		t.Errorf("admitted sibling result error = %v, want nil", results[1].err)
+	}
+	if results[1].response == nil {
+		t.Fatal("admitted sibling result has nil response")
+	}
+	if got, want := string(results[1].response.Body), "/admitted"; got != want {
+		t.Errorf("admitted sibling response body = %q, want %q", got, want)
+	}
+
+	if got := rejectedChild.Used(); got != 0 {
+		t.Errorf("rejected child budget used = %d, want 0", got)
+	}
+	if got, want := admittedChild.Used(), int64(len("/admitted")); got != want {
+		t.Errorf("admitted child budget used = %d, want %d", got, want)
+	}
+	if got, want := parent.Used(), int64(len("/admitted")); got != want {
+		t.Errorf("parent budget used = %d, want only admitted sibling's %d bytes", got, want)
+	}
+}
+
 func TestFetchResourceBatchEnforcesSharedBudgetForValueConcurrentFetcher(t *testing.T) {
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/first"}, Kind: ResourceKindImage},
