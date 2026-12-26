@@ -912,6 +912,10 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		t.Fatal("accepted outline with an out-of-range unrelated loca entry")
 	}
 
+	if _, err := invalidLocaFont.SimpleGlyphOutline(4); err == nil {
+		t.Fatal("accepted simple outline with an out-of-range unrelated loca entry")
+	}
+
 	// The metrics resolver must enforce the same maxp v1.0 component
 	// limits as GlyphOutline, including the exact accepted depth boundary.
 	fontWithMaxpLimits := func(maxElements, maxDepth uint16) *FontContainer {
