@@ -6487,10 +6487,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Build a composite glyph with a half-scale transform and fractional transformed XY offset.
 - [x] Verify the unrounded offset preserves fractional placement through final point rounding.
 - [x] Verify ROUND_XY_TO_GRID rounds the transformed component offset before adding child points.
-- [ ] Run focused composite glyph tests and the full local Go suite.
+- [x] Run focused composite glyph tests and the full local Go suite; the user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The existing `TestCompositeGlyphOutlineRoundScaledOffset` in `font_test.go` covers both fractional scaled offsets and the `ROUND_XY_TO_GRID` path. The production decoder transforms the XY offset when `SCALED_COMPONENT_OFFSET` is set, rounds that offset when `ROUND_XY_TO_GRID` is set, and only then applies it to child points. The user reports the full local suite passes. This editing environment has no repository checkout and cannot independently execute Go tests; CI results are excluded.
 
 **Rationale:** ROUND_XY_TO_GRID is applied to the component offset after any requested offset scaling. A half-unit offset combined with half-unit transformed point coordinates distinguishes rounding the offset itself from rounding only the final point.
 
 **Acceptance:** Without ROUND_XY_TO_GRID, source points (1,1) and (2,2), half-scale, and offset (1,1) produce (1,1) and (2,2). With the flag, the rounded offset produces (2,2) for both points. CI results are excluded.
+
+## Stage 3997 — Cover negative fractional scaled composite offsets
+
+- [ ] Extend the existing composite-offset regression in `font_test.go` with a negative XY offset whose half-scale result is exactly -0.5.
+- [ ] Verify the unrounded and ROUND_XY_TO_GRID paths independently, including the negative half-way rounding direction.
+- [ ] Keep the new cases in the existing composite-glyph test function; do not add a test file.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO.
+
+**Rationale:** Stage 3996 pins positive fractional offset behavior. Negative half-way values exercise the opposite sign path of `math.Round` and protect signed XY argument decoding, scaled-offset transformation, and grid-rounding order.
+
+**Acceptance:** With source points (1,1) and (2,2), half-scale, and XY offset (-1,-1), the unrounded path produces (0,0) and (1,1), while ROUND_XY_TO_GRID rounds the transformed offset (-0.5,-0.5) to (-1,-1) before placement and produces (-1,-1) and (0,0). CI results are excluded.
