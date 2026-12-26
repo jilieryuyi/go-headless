@@ -7799,7 +7799,7 @@ func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 	binary.BigEndian.PutUint16(format4[16:], 0xffff)
 	binary.BigEndian.PutUint16(format4[20:], 'A')
 	binary.BigEndian.PutUint16(format4[22:], 0xffff)
-	binary.BigEndian.PutUint16(format4[24:], uint16(int16(-65)))
+	binary.BigEndian.PutUint16(format4[24:], 0xffbf)
 	binary.BigEndian.PutUint16(format4[26:], 1)
 
 	// Alternating points span a 500x500 design-unit box and produce about
