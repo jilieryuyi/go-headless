@@ -1656,8 +1656,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the failed final response is retained under its final URL with the original media kind and initiator.
 - [x] Assert the final HTTP status and diagnostic response body are retained.
 - [x] Assert the non-fatal resource error identifies the originally discovered media URL and reports the final HTTP status.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the corrected regression was committed.
 
-**Status:** IN_PROGRESS — REDIRECTED FAILURE REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `39787a80` and `df71e1a5` add `TestNavigateRetainsFailedRedirectedPassiveMediaResponse` and correct its expected body literal to contain an actual newline to the existing pipeline test module. It covers the boundary between redirect handling and passive-resource diagnostics: navigation remains successful, the final 404 response and body are retained, and the diagnostic remains associated with the original discovered media URL. The user's latest full-suite pass validates Stage 3682 but predates this regression. This editing environment did not execute Go tests; CI results are excluded.
+
+
+**Validation update — 2026-12-26:** The user reports the full `go test ./... -json -timeout=300s` suite passes after commit `df71e1a5`, which corrects the expected final response body newline. Stage 3683 is accepted on that user-reported result. This editing environment did not independently execute Go tests; CI results remain excluded.
