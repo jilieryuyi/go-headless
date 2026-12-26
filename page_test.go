@@ -19718,6 +19718,8 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	slowRequestStarted := make(chan struct{})
 	releaseSlowRequest := make(chan struct{})
+	var releaseSlowRequestOnce sync.Once
+	releaseSlowRequestHandler := func() { releaseSlowRequestOnce.Do(func() { close(releaseSlowRequest) }) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/first", "/second":
@@ -19736,6 +19738,8 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	// Release the paused retained-grandchild response before Browser.Close waits for it.
+	defer releaseSlowRequestHandler()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -19836,7 +19840,7 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if err := page.Document().QuerySelector("body").AppendChild(sibling); err != nil {
 		t.Fatalf("append unrelated parent sibling: %v", err)
 	}
-	close(releaseSlowRequest)
+	releaseSlowRequestHandler()
 	select {
 	case err := <-grandchildNavigationResult:
 		if err != nil {
