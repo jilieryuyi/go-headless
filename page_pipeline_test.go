@@ -23784,3 +23784,71 @@ func TestNavigateCSSImportDirectCycleStopsRecursion(t *testing.T) {
 		}
 	}
 }
+
+
+// TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths
+// verifies that variable-sized direct and nested reservations share one root
+// ceiling regardless of the number of intermediate budget levels.
+func TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths(t *testing.T) {
+	const (
+		rootLimit = int64(113)
+		workersPerPath = 128
+	)
+	root := NewResourceBudget(rootLimit)
+	shallowBranch := newChildResourceBudget(rootLimit, root)
+	shallowLeaf := newChildResourceBudget(rootLimit, shallowBranch)
+	deepBranch := newChildResourceBudget(rootLimit, root)
+	deepIntermediate := newChildResourceBudget(rootLimit, deepBranch)
+	deepLeaf := newChildResourceBudget(rootLimit, deepIntermediate)
+
+	budgets := []*ResourceBudget{root, shallowLeaf, deepLeaf}
+	var acceptedBytes [3]atomic.Int64
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for path, budget := range budgets {
+		for worker := 0; worker < workersPerPath; worker++ {
+			size := int64(worker%7 + 1)
+			wg.Add(1)
+			go func(index int, target *ResourceBudget, n int64) {
+				defer wg.Done()
+				<-start
+				if target.Reserve(n) {
+					acceptedBytes[index].Add(n)
+				}
+			}(path, budget, size)
+		}
+	}
+	close(start)
+	wg.Wait()
+
+	direct := acceptedBytes[0].Load()
+	shallow := acceptedBytes[1].Load()
+	deep := acceptedBytes[2].Load()
+	if total := direct + shallow + deep; total != rootLimit {
+		t.Fatalf("accepted bytes across paths = %d (direct=%d shallow=%d deep=%d), want shared root limit %d", total, direct, shallow, deep, rootLimit)
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage = %d, want %d", got, rootLimit)
+	}
+	if got := shallowLeaf.Used(); got != shallow || shallowBranch.Used() != shallow {
+		t.Errorf("shallow path accounting leaf/branch/accepted = %d/%d/%d", got, shallowBranch.Used(), shallow)
+	}
+	if got := deepLeaf.Used(); got != deep || deepIntermediate.Used() != deep || deepBranch.Used() != deep {
+		t.Errorf("deep path accounting leaf/intermediate/branch/accepted = %d/%d/%d/%d", got, deepIntermediate.Used(), deepBranch.Used(), deep)
+	}
+
+	before := [6]int64{
+		root.Used(), shallowBranch.Used(), shallowLeaf.Used(),
+		deepBranch.Used(), deepIntermediate.Used(), deepLeaf.Used(),
+	}
+	if root.Reserve(1) || shallowLeaf.Reserve(1) || deepLeaf.Reserve(1) {
+		t.Fatal("a reservation path accepted bytes after aggregate root exhaustion")
+	}
+	after := [6]int64{
+		root.Used(), shallowBranch.Used(), shallowLeaf.Used(),
+		deepBranch.Used(), deepIntermediate.Used(), deepLeaf.Used(),
+	}
+	if after != before {
+		t.Errorf("budget accounting changed after rejected reservations: before=%v after=%v", before, after)
+	}
+}
