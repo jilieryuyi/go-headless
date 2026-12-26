@@ -228,6 +228,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				switch binary.BigEndian.Uint16(subtable[:2]) {
 				case 1:
 					parsed.contextual, parseErr = parseOpenTypeContextPositionFormat1(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				case 2:
+					parsed.contextual, parseErr = parseOpenTypeContextPositionFormat2(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
 				case 3:
 					parsed.contextual, parseErr = parseOpenTypeContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
 				default:
@@ -1480,4 +1482,168 @@ func contextualSiblingEnd(offset int, siblings []int, fallback int) int {
 	end:=fallback
 	for _,next:=range siblings { if next>offset && next<end { end=next } }
 	return end
+}
+
+
+// parseOpenTypeContextPositionFormat2 parses class-based ContextPos rules.
+// ClassDef values select the first-glyph PosClassSet; each PosClassRule then
+// constrains subsequent input glyphs to their corresponding classes.
+func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != 2 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ContextPos format 2")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	classDefOffset := int(binary.BigEndian.Uint16(data[4:6]))
+	classSetCount := int(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := 8 + classSetCount*2
+	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 ||
+		classDefOffset < headerEnd || classDefOffset > len(data)-4 || coverageOffset == classDefOffset {
+		return nil, errors.New("goheadless: invalid GPOS ContextPos format 2 header or child offset")
+	}
+	setOffsets := make([]int, 0, classSetCount)
+	for i := 0; i < classSetCount; i++ {
+		offset := int(binary.BigEndian.Uint16(data[8+i*2:]))
+		if offset == 0 {
+			continue
+		}
+		if offset < headerEnd || offset > len(data)-2 {
+			return nil, errors.New("goheadless: GPOS ContextPos PosClassSet offset out of bounds")
+		}
+		setOffsets = append(setOffsets, offset)
+	}
+	siblings := append(append([]int(nil), setOffsets...), coverageOffset, classDefOffset)
+	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil {
+		return nil, err
+	}
+	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	if len(coverage) == 0 {
+		return nil, errors.New("goheadless: GPOS ContextPos format 2 Coverage is empty")
+	}
+	classDefEnd := contextualSiblingEnd(classDefOffset, siblings, len(data))
+	classes, err := parseOpenTypeContextClassDefinition(data[classDefOffset:classDefEnd], glyphCount, uint16(classSetCount))
+	if err != nil {
+		return nil, err
+	}
+	classGlyphs := make(map[uint16][]uint16)
+	for glyph, classID := range classes {
+		classGlyphs[classID] = append(classGlyphs[classID], uint16(glyph))
+	}
+	coverageByClass := make([][]uint16, classSetCount)
+	for _, glyph := range coverage {
+		classID := classes[glyph]
+		if int(classID) >= classSetCount {
+			return nil, errors.New("goheadless: GPOS ContextPos Coverage glyph class exceeds PosClassSet count")
+		}
+		coverageByClass[classID] = append(coverageByClass[classID], glyph)
+	}
+
+	var rules []gposContextRule
+	for classID := 0; classID < classSetCount; classID++ {
+		offset := int(binary.BigEndian.Uint16(data[8+classID*2:]))
+		if offset == 0 {
+			continue
+		}
+		end := contextualSiblingEnd(offset, siblings, len(data))
+		if offset > end-2 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassSet")
+		}
+		ruleCount := int(binary.BigEndian.Uint16(data[offset:]))
+		if ruleCount > (end-offset-2)/2 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassRule offsets")
+		}
+		ruleOffsets := make([]int, ruleCount)
+		for i := range ruleOffsets {
+			ruleOffsets[i] = offset + int(binary.BigEndian.Uint16(data[offset+2+i*2:]))
+			if ruleOffsets[i] < offset+2+ruleCount*2 || ruleOffsets[i] > end-4 {
+				return nil, errors.New("goheadless: GPOS ContextPos PosClassRule offset out of bounds")
+			}
+		}
+		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil {
+			return nil, err
+		}
+		for _, ruleOffset := range ruleOffsets {
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, end)
+			if ruleOffset > ruleEnd-4 {
+				return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassRule")
+			}
+			glyphCountInRule := int(binary.BigEndian.Uint16(data[ruleOffset:]))
+			recordCount := int(binary.BigEndian.Uint16(data[ruleOffset+2:]))
+			if glyphCountInRule == 0 {
+				return nil, errors.New("goheadless: GPOS ContextPos PosClassRule has zero input glyphs")
+			}
+			inputEnd := ruleOffset + 4 + (glyphCountInRule-1)*2
+			recordsEnd := inputEnd + recordCount*4
+			if inputEnd > ruleEnd || recordsEnd > ruleEnd {
+				return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassRule classes or records")
+			}
+			input := make([][]uint16, glyphCountInRule)
+			input[0] = append([]uint16(nil), coverageByClass[classID]...)
+			for i := 1; i < glyphCountInRule; i++ {
+				inputClass := binary.BigEndian.Uint16(data[ruleOffset+4+(i-1)*2:])
+				if int(inputClass) >= len(classGlyphs) && inputClass != 0 {
+					return nil, errors.New("goheadless: GPOS ContextPos input class out of range")
+				}
+				input[i] = append([]uint16(nil), classGlyphs[inputClass]...)
+			}
+			records, err := parseOpenTypePositionLookupRecords(data[inputEnd:recordsEnd], recordCount, glyphCountInRule, lookupCount)
+			if err != nil {
+				return nil, err
+			}
+			rules = append(rules, gposContextRule{Input: input, Records: records})
+		}
+	}
+	return rules, nil
+}
+
+// parseOpenTypeContextClassDefinition expands a bounded ClassDef table into a
+// glyph-indexed class array. Unspecified glyphs belong to class zero.
+func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uint16) ([]uint16, error) {
+	classes := make([]uint16, int(glyphCount))
+	if len(data) < 4 {
+		return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef")
+	}
+	switch format := binary.BigEndian.Uint16(data[:2]); format {
+	case 1:
+		if len(data) < 6 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef format 1")
+		}
+		start := int(binary.BigEndian.Uint16(data[2:4]))
+		count := int(binary.BigEndian.Uint16(data[4:6]))
+		if start > int(glyphCount) || count > int(glyphCount)-start || count > (len(data)-6)/2 {
+			return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef format 1 range")
+		}
+		for i := 0; i < count; i++ {
+			classID := binary.BigEndian.Uint16(data[6+i*2:])
+			if int(classID) >= int(classCount) {
+				return nil, errors.New("goheadless: GPOS ContextPos ClassDef class out of range")
+			}
+			classes[start+i] = classID
+		}
+	case 2:
+		rangeCount := int(binary.BigEndian.Uint16(data[2:4]))
+		if rangeCount > (len(data)-4)/6 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef ranges")
+		}
+		previousEnd := -1
+		for i := 0; i < rangeCount; i++ {
+			record := data[4+i*6:]
+			start := int(binary.BigEndian.Uint16(record))
+			end := int(binary.BigEndian.Uint16(record[2:]))
+			classID := binary.BigEndian.Uint16(record[4:])
+			if start > end || start <= previousEnd || end >= int(glyphCount) || int(classID) >= int(classCount) {
+				return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef range or class")
+			}
+			for glyph := start; glyph <= end; glyph++ {
+				classes[glyph] = classID
+			}
+			previousEnd = end
+		}
+	default:
+		return nil, errors.New("goheadless: unsupported GPOS ContextPos ClassDef format")
+	}
+	return classes, nil
 }
