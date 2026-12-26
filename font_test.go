@@ -12429,6 +12429,49 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 }
 
 
+func TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 11, HasGlyph: true},
+		{GlyphID: 12, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input:   [][]uint16{{11}, {12}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				},
+				{
+					Input:   [][]uint16{{12}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+				},
+			},
+			chainedContextual: []gposContextRule{{
+				Input:     [][]uint16{{10}, {11}},
+				Lookahead: [][]uint16{{12}},
+				Records:   []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 2}}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{11: {XPlacement: 9}}},
+		{lookupListIndex: 3, single: map[uint16]gposPairAdjustment{12: {XPlacement: 5}}},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual lookup with overlapping input: %v", err)
+	}
+	if clusters[0].XOffset != 2 {
+		t.Fatalf("first input adjustment = %v, want 2", clusters[0].XOffset)
+	}
+	if clusters[1].XOffset != 0 {
+		t.Fatalf("overlapping rule reprocessed a glyph in the matched input: offset=%v, want 0", clusters[1].XOffset)
+	}
+	if clusters[2].XOffset != 5 {
+		t.Fatalf("lookahead glyph was not eligible as the next lookup start: offset=%v, want 5", clusters[2].XOffset)
+	}
+}
+
 func TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 3, 2}}
 	clusters := []ShapedCluster{
