@@ -1409,14 +1409,6 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: invalid GPOS ContextPos format 1 header or Coverage offset")
 	}
-	allOffsets := append(append([]int(nil), setOffsets...), coverageOffset)
-	if err := validateOpenTypeContextSiblingOffsets(allOffsets); err != nil { return nil, err }
-	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
-	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
-	if err != nil { return nil, err }
-	if len(coverage) != ruleSetCount {
-		return nil, errors.New("goheadless: GPOS ContextPos Coverage count does not match RuleSet count")
-	}
 	setOffsets := make([]int, 0, ruleSetCount)
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
@@ -1425,6 +1417,14 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 			return nil, errors.New("goheadless: GPOS ContextPos RuleSet offset out of bounds")
 		}
 		setOffsets = append(setOffsets, offset)
+	}
+	allOffsets := append(append([]int(nil), setOffsets...), coverageOffset)
+	if err := validateOpenTypeContextSiblingOffsets(allOffsets); err != nil { return nil, err }
+	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
+	if err != nil { return nil, err }
+	if len(coverage) != ruleSetCount {
+		return nil, errors.New("goheadless: GPOS ContextPos Coverage count does not match RuleSet count")
 	}
 	if err := validateOpenTypeContextSiblingOffsets(setOffsets); err != nil { return nil, err }
 	var rules []gposContextRule
