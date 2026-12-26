@@ -7758,10 +7758,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Retain each selector's default UVS scalar ranges while validating the table.
 - [x] Reject a non-default UVS scalar that is also covered by a default UVS range for the same selector.
 - [x] Keep the regression in the existing `font_test.go` format-14 test group.
-- [ ] Run focused format-14 tests and the full local test suite.
+- [x] Run the full local test suite after mapping-overlap validation.
 
-**Status:** IN PROGRESS — VALIDATION RULE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Format 14 separates mappings into default ranges and explicit non-default scalar-to-glyph entries. A scalar listed in both sets for the same selector is contradictory. The parser now retains the validated default ranges and rejects any explicit non-default scalar that falls within one of them. The regression mutates the existing valid fixture so U+0041 appears in both tables. Implementation commit: `8c146e05`; regression commit: `a07f1ce3`. The user-reported full-suite pass validates Stage 4075 and earlier; it does not cover this new Stage 4076 increment. CI is excluded.
+**Progress:** Format 14 separates mappings into default ranges and explicit non-default scalar-to-glyph entries. A scalar listed in both sets for the same selector is contradictory. The parser now retains the validated default ranges and rejects any explicit non-default scalar that falls within one of them. The regression mutates the existing valid fixture so U+0041 appears in both tables. Implementation commit: `8c146e05`; regression commit: `a07f1ce3`. The user reports that `go test ./... -json -timeout=300s` passes after these Stage 4076 changes. CI is excluded.
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
 **Acceptance:** Disjoint default and non-default mappings continue to resolve; duplicate classification of one scalar is rejected without panic; the full local test suite passes.
