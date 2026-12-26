@@ -3717,12 +3717,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3790 — Harden FeatureVariations record and nested sibling boundaries
 
-- [ ] Audit FeatureVariationRecord ConditionSet and FeatureTableSubstitution offsets against the complete FeatureVariations header/record array.
-- [ ] Reject nested table offsets that point into the FeatureVariations header or record array.
-- [ ] Validate sibling table targets consistently across all records, including duplicate targets and overlapping ConditionSet/FeatureTableSubstitution regions; preserve valid shared references only where the OpenType format permits them.
-- [ ] Add grouped malformed-offset regressions to the existing `font_test.go`.
-- [ ] Run focused FeatureVariations tests and the complete local suite; record the actual result before marking the stage complete.
+- [x] Audit FeatureVariationRecord ConditionSet and FeatureTableSubstitution offsets against the complete FeatureVariations header/record array.
+- [x] Confirm nested table offsets are rejected when they point into the FeatureVariations header or record array.
+- [x] Confirm sibling targets are sorted independently of record order, duplicate targets are rejected, and each nested table is bounded by its next sibling.
+- [x] Add grouped malformed-offset regressions to the existing `font_test.go`, covering both GSUB and GPOS validator and selector paths for relative offsets into the header and record array.
+- [ ] Run focused FeatureVariations tests and the complete local suite after the new regressions; record the actual result before marking the stage complete.
 
-**Status:** TODO.
+**Status:** IN_PROGRESS — implementation and regression coverage committed; post-change test execution pending user validation.
 
-**Rationale:** FeatureVariations selection already bounds a selected substitution table against later nested offsets, but the independent validator and selector must agree on the legal start region and sibling topology. This stage closes the remaining structural-validation boundary without changing valid feature selection semantics.
+**Implementation commit:** `9df6f5a`.
+
+**Rationale:** The existing parser already enforced the principal sibling-boundary invariants. This increment adds explicit regression protection for offsets that alias the FeatureVariations header or its FeatureVariationRecord array, checking parity between validation and selection without changing valid feature selection semantics.
