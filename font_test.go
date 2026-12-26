@@ -9081,6 +9081,49 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 	}
 }
 
+
+func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 3, Text: "a", HasGlyph: true},
+		{GlyphID: 5, Text: "b", HasGlyph: true},
+	}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{3}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 4},
+			// Input 1 is consumed by the first ligature. Its contextual
+			// target must resolve to the resulting ligature glyph.
+			{SequenceIndex: 1, LookupListIndex: 5},
+			// The original ligature-head input must resolve to that same glyph.
+			{SequenceIndex: 0, LookupListIndex: 6},
+		},
+	}
+	ligatures := map[uint16]map[uint16][]openTypeLigatureRule{
+		4: {3: {{OutputGlyph: 9, Components: []uint16{5}}}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		5: {{9: 10}},
+		6: {{10: 11}},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rule, substitutions, ligatures, nil,
+		0, 0, nil, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute records targeting consumed contextual input: %v", err)
+	}
+	if !matched || len(removed) != 1 || removed[0] != 1 {
+		t.Fatalf("consumed-input contextual match/removals = %v/%v, want true/[1]", matched, removed)
+	}
+	if len(clusters) != 1 || clusters[0].GlyphID != 11 || clusters[0].Text != "ab" {
+		t.Fatalf("consumed SequenceIndex remapping result = %#v, want one glyph 11 with text ab", clusters)
+	}
+	if len(clusters[0].LigatureComponents) != 2 ||
+		clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" {
+		t.Fatalf("consumed SequenceIndex changed ligature components: %#v", clusters[0].LigatureComponents)
+	}
+}
+
 func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 	rule := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{3}, {5}},
