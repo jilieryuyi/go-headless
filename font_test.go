@@ -1523,7 +1523,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  // Composite coordinate validation accepts the largest value strictly
  // inside the configured limit, but rejects a transform that crosses it.
  const boundaryPoints = 32769
- makeBoundaryFont := func(scale uint16, pointCount int, negative, yAxis bool) *FontContainer {
+ makeBoundaryFont := func(scale uint16, pointCount int, negative, yAxis bool, exactPositiveUpper ...bool) *FontContainer {
   head := make([]byte, 54)
   binary.BigEndian.PutUint16(head[18:], 1000)
   binary.BigEndian.PutUint16(head[50:], 1)
@@ -1561,9 +1561,9 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
    delta := int16(0x7fff)
    if negative {
     delta = -32768
-   } else if pointCount == 32770 && i == pointCount-1 {
-    // 32,769 maximum positive deltas reach (1<<30)-1; the final
-    // one-unit delta reaches the exact inclusive upper boundary.
+   } else if len(exactPositiveUpper) != 0 && exactPositiveUpper[0] && i == pointCount-1 {
+    // The caller explicitly requests the exact inclusive upper boundary:
+    // 32,769 maximum deltas followed by a one-unit final delta.
     delta = 1
    }
    binary.BigEndian.PutUint16(simple[pos+2*i:], uint16(delta))
@@ -1614,9 +1614,8 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  if _, err := inRangeFont.GlyphOutline(1); err != nil {
   t.Fatalf("rejected composite coordinate at (1<<30)-1: %v", err)
  }
- // The 32,770-point fixture is the exact inclusive upper boundary
- // because its final delta is reduced to one. Use 32,771 points to exceed it.
- if _, err := makeBoundaryFont(0x4000, boundaryPoints+2, false, false).SimpleGlyphOutline(0); err == nil {
+ // Keep overflow coverage independent from the exact-boundary fixture mode.
+ if _, err := makeBoundaryFont(0x4000, boundaryPoints+1, false, false).SimpleGlyphOutline(0); err == nil {
   t.Fatal("accepted simple-glyph coordinate exceeding the coordinate limit")
  }
  if _, err := makeBoundaryFont(0x7fff, boundaryPoints, false, false).GlyphOutline(1); err == nil {
@@ -1661,7 +1660,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
  // Verify the inclusive positive limit on both coordinate streams. The
  // final one-unit delta makes the accumulated coordinate exactly 1<<30.
- positiveUpperX := makeBoundaryFont(0x4000, 32770, false, false)
+ positiveUpperX := makeBoundaryFont(0x4000, 32770, false, false, true)
  positiveUpperXOutline, err := positiveUpperX.SimpleGlyphOutline(0)
  if err != nil {
   t.Fatalf("rejected simple-glyph X coordinate at 1<<30: %v", err)
@@ -1677,7 +1676,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted positive simple-glyph X coordinate exceeding the coordinate limit")
  }
 
- positiveUpperY := makeBoundaryFont(0x4000, 32770, false, true)
+ positiveUpperY := makeBoundaryFont(0x4000, 32770, false, true, true)
  positiveUpperYOutline, err := positiveUpperY.SimpleGlyphOutline(0)
  if err != nil {
   t.Fatalf("rejected simple-glyph Y coordinate at 1<<30: %v", err)
