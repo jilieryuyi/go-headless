@@ -12700,3 +12700,82 @@ func TestOpenTypePairPositionFormat2UsesImplicitClassZero(t *testing.T) {
 		t.Fatal("first glyph outside Coverage matched PairPos format 2")
 	}
 }
+
+
+func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T) {
+	data := make([]byte, 54)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 32) // Coverage
+	binary.BigEndian.PutUint16(data[4:], 0x0004) // First XAdvance
+	binary.BigEndian.PutUint16(data[6:], 0x0008) // Second YAdvance
+	binary.BigEndian.PutUint16(data[8:], 38) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 46) // ClassDef2
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+	// Matrix order is class1-major, then class2.
+	for i, record := range [][2]int16{{10, -1}, {20, -2}, {30, -3}, {40, -4}} {
+		base := 16 + i*4
+		binary.BigEndian.PutUint16(data[base:], uint16(record[0]))
+		binary.BigEndian.PutUint16(data[base+2:], uint16(record[1]))
+	}
+	// Coverage includes first glyphs 3 and 4.
+	binary.BigEndian.PutUint16(data[32:], 1)
+	binary.BigEndian.PutUint16(data[34:], 2)
+	binary.BigEndian.PutUint16(data[36:], 3)
+	binary.BigEndian.PutUint16(data[38:], 4)
+	// ClassDef1: glyph 3 -> class 1; glyph 4 -> class 0.
+	binary.BigEndian.PutUint16(data[38:], 1)
+	binary.BigEndian.PutUint16(data[40:], 3)
+	binary.BigEndian.PutUint16(data[42:], 2)
+	binary.BigEndian.PutUint16(data[44:], 1)
+	binary.BigEndian.PutUint16(data[46:], 1)
+	// ClassDef2: glyph 5 -> class 0; glyph 6 -> class 1.
+	binary.BigEndian.PutUint16(data[46:], 1)
+	binary.BigEndian.PutUint16(data[48:], 5)
+	binary.BigEndian.PutUint16(data[50:], 2)
+	binary.BigEndian.PutUint16(data[52:], 0)
+	// ClassDef2's second value is placed in the final two bytes below by
+	// extending the fixture to its exact encoded size.
+	data = append(data, 1)
+	_ = data
+
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil {
+		t.Fatalf("parse multi-class PairPos format 2: %v", err)
+	}
+	cases := []struct {
+		left, right uint16
+		xAdvance   int16
+		yAdvance   int16
+	}{
+		{4, 5, 10, -1}, // class 0,0
+		{4, 6, 20, -2}, // class 0,1
+		{3, 5, 30, -3}, // class 1,0
+		{3, 6, 40, -4}, // class 1,1
+	}
+	for _, tc := range cases {
+		adjustment, ok := lookup.adjustment(tc.left, tc.right)
+		if !ok {
+			t.Fatalf("class pair (%d,%d) was not matched", tc.left, tc.right)
+		}
+		if adjustment.XAdvance != tc.xAdvance || adjustment.SecondYAdvance != tc.yAdvance {
+			t.Fatalf("class pair (%d,%d) adjustment = (%d,%d), want (%d,%d)",
+				tc.left, tc.right, adjustment.XAdvance, adjustment.SecondYAdvance, tc.xAdvance, tc.yAdvance)
+		}
+	}
+
+	adjustment, ok := lookup.adjustment(3, 6)
+	if !ok {
+		t.Fatal("covered class pair (3,6) was not found")
+	}
+	first, second := &ShapedCluster{}, &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(first, adjustment, 1, nil); err != nil {
+		t.Fatalf("apply first class-matrix ValueRecord: %v", err)
+	}
+	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(adjustment), 1, nil); err != nil {
+		t.Fatalf("apply second class-matrix ValueRecord: %v", err)
+	}
+	if first.Advance != 40 || second.YOffset != -4 {
+		t.Fatalf("class-matrix execution produced advance/offset %v/%v, want 40/-4", first.Advance, second.YOffset)
+	}
+}
