@@ -14027,11 +14027,13 @@ func TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent(t *te
 		t.Errorf("accepted positive reservations = %d, want shared limit %d", got, limit)
 	}
 	var leafUsage int64
+	var leafUsageBefore [2]int64
 	for i, leaf := range leaves {
 		used := leaf.Used()
 		if used > limit {
 			t.Errorf("leaf %d usage = %d, exceeds limit %d", i, used, limit)
 		}
+		leafUsageBefore[i] = used
 		leafUsage += used
 	}
 	if leafUsage != limit {
@@ -14054,13 +14056,14 @@ func TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent(t *te
 			t.Errorf("leaf %d accepted positive reservation after shared exhaustion", i)
 		}
 	}
-	for name, budget := range map[string]*ResourceBudget{
-		"root": root, "group": group, "leaf 0": leaves[0], "leaf 1": leaves[1],
-	} {
-		if got := budget.Used(); name == "root" || name == "group" {
-			if got != limit {
-				t.Errorf("%s usage after final boundary checks = %d, want %d", name, got, limit)
-			}
+	for name, budget := range map[string]*ResourceBudget{"root": root, "group": group} {
+		if got := budget.Used(); got != limit {
+			t.Errorf("%s usage after final boundary checks = %d, want %d", name, got, limit)
+		}
+	}
+	for i, leaf := range leaves {
+		if got := leaf.Used(); got != leafUsageBefore[i] {
+			t.Errorf("leaf %d usage after final boundary checks = %d, want unchanged %d", i, got, leafUsageBefore[i])
 		}
 	}
 }
