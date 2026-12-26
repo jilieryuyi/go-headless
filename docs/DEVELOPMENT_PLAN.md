@@ -2655,13 +2655,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end regression for a credential-bearing text-track URL that redirects to an HTTP 404 endpoint.
 - [x] Assert the text-track diagnostic preserves the redacted declared URL, final response URL, resource kind, and HTTP status.
 - [x] Assert the literal URL password never appears in the diagnostic.
-- [ ] Run the focused redirected media/text-track credential-redaction regressions.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused redirected media/text-track credential-redaction regressions.
+- [x] Run `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — TEXT-TRACK SECURITY REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit f94e71de adds TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackHTTPStatusError to the existing page_pipeline_test.go module. It exercises the shared passive-resource HTTP-status diagnostic through an audio-owned track element, follows a redirect to a final HTTP 404 response, and asserts both URL paths remain visible in redacted form without disclosing the password. Stage 3753 already removed raw src interpolation; this stage verifies the same security contract for ResourceKindTextTrack as well as media. Local validation is pending. CI results are excluded.
 
 **Rationale:** The diagnostic branch is shared by passive media and text tracks, but the initial credential-redaction regression covered only media. A text-track integration regression ensures the common branch retains kind-specific behavior and does not accidentally regress the less frequently exercised track path.
 
 **Acceptance:** A redirected passive text-track HTTP failure reports its redacted original URL, final response URL, resource kind, and status while keeping URL credentials secret.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing commit f94e71de and this Stage 3754 regression. The redirected passive text-track credential-redaction coverage and full Go test suite are accepted as passing based on that report. CI results are excluded.
