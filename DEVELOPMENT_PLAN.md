@@ -26172,7 +26172,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Bound the selected Script table by its next Script sibling instead of consuming the rest of the layout table.
 - [x] Validate the selected Script's default and named LangSys directory, including sorted unique language tags, bounded offsets, valid lookupOrder, and non-overlapping LangSys tables.
 - [x] Validate FeatureList record ordering, offsets, duplicate offsets, bounded lookup arrays, FeatureParams offsets, and non-overlapping feature records before selecting rlig/liga.
-- [x] Add malformed ScriptList, ScriptRecord, LangSys, and FeatureList regressions to the existing font_test.go selector test.
+- [x] Add malformed ScriptList truncation, unsorted/duplicate ScriptRecords, malformed named LangSys, Script-sibling truncation, unsorted/duplicate/overlapping Feature tables, truncated lookup arrays, and invalid FeatureParams regressions to the existing font_test.go selector test.
 - [ ] Run focused GSUB feature-selection tests and go test ./... -json -timeout=300s locally after these changes.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The selector continues to use DFLT then latn precedence and the default LangSys only; named LangSys tables are validated but not selected because SFNTShaper does not yet expose script/language options. The user's preceding full-suite pass validates Stage 3877 and the earlier GPOS contextual Coverage regressions, not this new selector hardening. CI results are excluded.
