@@ -4119,3 +4119,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The latest failures expose two independent test-fixture/expectation issues, not evidence that production parsing should relax its checks. FeatureRecords must be strictly sorted by their four-byte tags, so the PairPos fixtures now encode dist before kern. Separately, the base FeatureVariations lookup is a valid empty CursivePos lookup. Feature selection can reference it, but the pair-positioning parser emits no parsed lookup object when the lookup has zero subtables. The boundary tests now expect no parsed subtable for coordinates that retain the base Feature and continue to expect alternate SinglePos lookup 1 when the conditions match.
 
 **Validation boundary:** No local Go command was executed in this editing environment. Only the user-provided failures are available; the corrected fixtures still require a fresh focused and full-suite run. CI remains excluded.
+
+## GPOS Stage 3814 — Apply only the first matching PairPos subtable per Lookup
+
+- [x] Preserve PairPos subtable order while parsing each subtable into the existing lookup worklist.
+- [x] Track successful PairPos matches by source LookupList index and glyph-pair key during ordinary GPOS application.
+- [x] Mark a pair as matched even when its ValueRecord adjustment is zero, so later subtables in the same Lookup cannot override it.
+- [x] Add a regression with two PairPos format 2 subtables in one selected Lookup, both matching the same pair but carrying different adjustments; assert that only the first adjustment is applied.
+- [ ] Run the focused first-match regression and existing multi-Lookup accumulation tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and triage all remaining failures.
+- [ ] Extend first-match execution coverage to SinglePos and attachment lookup subtables.
+
+**Status:** IN PROGRESS — PairPos execution fix and regression committed; local validation pending.
+
+**Rationale:** Parsing already retained the LookupList index and source subtable order, but the ordinary shaping loop applied every parsed PairPos subtable independently. OpenType subtables within one Lookup are alternatives, not independent lookups: for each glyph pair, the first matching subtable wins. The new per-Lookup matched-pair set prevents later subtables from applying to a pair already handled by an earlier subtable, while separate LookupList entries continue to accumulate in their original order. A successful match is recorded even when the ValueRecord is all zero.
+
+**Validation boundary:** No local Go command was executed in this editing environment. The new regression and existing GPOS tests require a fresh local run. CI remains excluded.
