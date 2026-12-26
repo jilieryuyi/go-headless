@@ -5856,3 +5856,67 @@ func TestCompositeGlyphOutlineNestedComponentBudgetBoundary(t *testing.T) {
   })
  }
 }
+
+func TestCompositeGlyphOutlineRejectsCycles(t *testing.T) {
+	makeFont := func(firstChild, secondChild uint16) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1) // long loca offsets
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 3)
+
+		makeComposite := func(child uint16) []byte {
+			glyph := make([]byte, 16)
+			binary.BigEndian.PutUint16(glyph, 0xffff)
+			binary.BigEndian.PutUint16(glyph[10:], 0x0002) // byte-sized XY arguments
+			binary.BigEndian.PutUint16(glyph[12:], child)
+			return glyph
+		}
+		first := makeComposite(firstChild)
+		second := makeComposite(secondChild)
+		glyf := append(append([]byte(nil), first...), second...)
+		loca := make([]byte, 16)
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(first)))
+		binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+
+		tables := []struct {
+			tag  string
+			data []byte
+		}{
+			{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+			{"loca", loca}, {"glyf", glyf},
+		}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse cyclic composite fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name         string
+		firstChild   uint16
+		secondChild  uint16
+	}{
+		{name: "self-referencing component", firstChild: 1, secondChild: 0},
+		{name: "two-glyph cycle", firstChild: 2, secondChild: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.firstChild, tc.secondChild).GlyphOutline(1); err == nil {
+				t.Fatal("accepted a cyclic composite glyph reference")
+			}
+		})
+	}
+}
