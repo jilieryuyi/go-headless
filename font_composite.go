@@ -32,13 +32,17 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  // Composite glyphs use the same signed bounding-box header as simple glyphs.
  if int16(u16(glyphBytes[2:]))>int16(u16(glyphBytes[6:])) || int16(u16(glyphBytes[4:]))>int16(u16(glyphBytes[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
  active[glyph]=true;defer delete(active,glyph)
- pos:=10;total:=0
+ pos:=10;total:=0;componentIndex:=0
  for {
   if pos+4>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated component header")}
   flags,id:=u16(glyphBytes[pos:]),u16(glyphBytes[pos+2:]);pos+=4
   // Reject reserved composite-component flag bits instead of silently
   // interpreting malformed records as valid component transforms.
   if flags & ^uint16(0x1fef) != 0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: reserved component flags") }
+  // OVERLAP_COMPOUND is metadata for the composite glyph and belongs
+  // only on its first component record.
+  if flags&0x0400!=0 && componentIndex!=0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: OVERLAP_COMPOUND on non-first component") }
+  componentIndex++
   // Instructions are stored after the final component, never before another component.
   if flags&0x120==0x120 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: instructions flag before final component") }
   budget.components++
