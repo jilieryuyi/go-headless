@@ -8313,10 +8313,6 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 		_, _ = w.Write([]byte(`<html><head><title>valid navigation</title></head><body><div id="valid"></div></body></html>`))
 	}))
 	defer server.Close()
-	// Always unblock the handler before httptest.Server.Close waits for its
-	// active connections. Otherwise an earlier assertion failure is masked
-	// by a test-timeout panic while the handler waits on releaseValid.
-	defer releaseValidResponse()
 
 	browser, err := New()
 	if err != nil {
@@ -8450,8 +8446,6 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 		close(finalCanceled)
 	}))
 	defer finalServer.Close()
-	// Release the blocked handler before server shutdown if an assertion fails.
-	defer releaseFinalHandler()
 	finalURL <- finalServer.URL + "/final"
 
 	redirectServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
