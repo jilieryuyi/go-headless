@@ -12218,6 +12218,46 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSValueRecordExecutionIsAtomicOnError(t *testing.T) {
+	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	cases := []struct {
+		name string
+		value gposPairAdjustment
+		context *gposDeviceContext
+	}{
+		{
+			name: "missing device context",
+			value: gposPairAdjustment{XPlacement: 3, YPlacement: 4, XAdvance: 2, YAdvance: 1, Devices: [8]*gposDeviceTable{device}},
+		},
+		{
+			name: "invalid variation index",
+			value: gposPairAdjustment{XPlacement: 3, YPlacement: 4, XAdvance: 2, YAdvance: 1, Devices: [8]*gposDeviceTable{variation}},
+			context: &gposDeviceContext{PPEM: 12},
+		},
+		{
+			name: "negative resulting advance",
+			value: gposPairAdjustment{XPlacement: 3, YPlacement: 4, XAdvance: -5, YAdvance: 1},
+			context: &gposDeviceContext{PPEM: 12},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cluster := &ShapedCluster{XOffset: 7, YOffset: 8, Advance: 4, YAdvance: 9}
+			before := *cluster
+			if err := applyOpenTypeGPOSValueRecord(cluster, tc.value, 2, tc.context); err == nil {
+				t.Fatal("expected ValueRecord execution to fail")
+			}
+			if cluster.XOffset != before.XOffset || cluster.YOffset != before.YOffset ||
+				cluster.Advance != before.Advance || cluster.YAdvance != before.YAdvance {
+				t.Fatalf("failed ValueRecord execution mutated cluster: got (%v,%v,%v,%v), want (%v,%v,%v,%v)",
+					cluster.XOffset, cluster.YOffset, cluster.Advance, cluster.YAdvance,
+					before.XOffset, before.YOffset, before.Advance, before.YAdvance)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 	device := &gposDeviceTable{StartSize: 10, EndSize: 12, DeltaFormat: 1, Deltas: []int16{-1, 0, 1}}
 	for _, tc := range []struct {
