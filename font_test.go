@@ -11854,16 +11854,14 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
 	}
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			axis := tc.region.Axes[0]
-			got, err := variationRegionScalar(tc.region, []float64{tc.coordinate})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if math.Abs(got-tc.want) > 1e-9 {
-				t.Fatalf("region scalar = %v, want %v (start=%v peak=%v end=%v coordinate=%v)", got, tc.want, axis.Start, axis.Peak, axis.End, tc.coordinate)
-			}
-		})
+		axis := tc.region.Axes[0]
+		got, err := variationRegionScalar(tc.region, []float64{tc.coordinate})
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if math.Abs(got-tc.want) > 1e-9 {
+			t.Fatalf("%s: region scalar = %v, want %v (start=%v peak=%v end=%v coordinate=%v)", tc.name, got, tc.want, axis.Start, axis.Peak, axis.End, tc.coordinate)
+		}
 	}
 
 	// Use a non-zero peak: a zero-peak axis is intentionally ignored by
