@@ -3160,7 +3160,7 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(buildSeed(false, false, false, false, false, false, false))
 	trueTypeSeed := buildSeed(false, false, false, false, false, false, false)
-	copy(trueTypeSeed, "\\x00\\x01\\x00\\x00")
+	copy(trueTypeSeed, "\x00\x01\x00\x00")
 	f.Add(trueTypeSeed)
 	f.Add(buildSeed(false, false, false, false, true, false, false))
 	f.Add(buildSeed(false, false, false, false, false, true, false))
