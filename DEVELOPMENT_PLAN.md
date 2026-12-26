@@ -25891,12 +25891,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## Stage 3758 — Bound GPOS MarkToLigature and MarkToMark nested tables
 
-- [ ] Validate Coverage, MarkArray, LigatureArray, Mark1Array, and Mark2Array as distinct sibling tables bounded by adjacent targets.
-- [ ] Bound each LigatureAttach by its next sibling and each nested Anchor by the next Anchor target.
-- [ ] Apply equivalent per-array Anchor bounds to MarkToMark Mark1/Mark2 records.
-- [ ] Add malformed-offset, sibling-overlap, duplicate-target, and truncated-anchor regressions in font_test.go.
+- [x] Validate Coverage, MarkArray, LigatureArray, Mark1Array, and Mark2Array as distinct sibling tables bounded by adjacent targets.
+- [x] Bound each LigatureAttach by its next sibling and each nested Anchor by the next Anchor target.
+- [x] Apply equivalent per-array Anchor bounds to MarkToMark Mark1/Mark2 records.
+- [x] Add malformed-offset, sibling-overlap, duplicate-target, and truncated-anchor regressions in font_test.go.
 - [ ] Run focused MarkToLigature/MarkToMark tests and the complete local Go test suite.
+- [ ] Record user-reported validation before closing the stage.
 
-**Status:** INVESTIGATION COMPLETE; IMPLEMENTATION PENDING.
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The current parsers slice Mark/Ligature arrays and LigatureAttach records to the end of the containing subtable, and resolve nested anchors against those unbounded slices. MarkToMark similarly parses Coverage and Anchor offsets without sibling isolation. Malformed offsets can cross into neighboring structures. Reuse the bounded-table discipline established for MarkToBase while preserving valid zero offsets and shared lookup behavior. Tests remain grouped in font_test.go; CI is excluded.
+**Rationale:** MarkToLigature and MarkToMark previously parsed Coverage and nested arrays using the entire remaining subtable, and resolved Anchor offsets against unbounded arrays/attachments. The parsers now bound each top-level sibling, each LigatureAttach, and each nested Anchor by its next sibling target; duplicate and header-overlapping targets are rejected. Existing valid attachment behavior and zero optional Mark2 anchors remain supported. Tests stay grouped in font_test.go; CI is excluded.
