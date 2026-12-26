@@ -2911,6 +2911,79 @@ func TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic(t *testing.T) {
 	}
 }
 
+
+func TestResourceBudgetConcurrentHierarchySnapshotsAreMonotonic(t *testing.T) {
+	const (
+		limit = int64(384)
+		writers = 6
+		reservationsPerWriter = 64
+		readers = 3
+	)
+	root := NewResourceBudget(limit)
+	branch := newChildResourceBudget(0, root)
+	leaf := newChildResourceBudget(-1, branch)
+	budgets := []*ResourceBudget{root, branch, leaf}
+	start := make(chan struct{})
+	done := make(chan struct{})
+	var writerWG sync.WaitGroup
+	var readerWG sync.WaitGroup
+	var violations atomic.Int64
+
+	for _, budget := range budgets {
+		budget := budget
+		for range readers {
+			readerWG.Add(1)
+			go func() {
+				defer readerWG.Done()
+				<-start
+				var previous int64
+				for {
+					current := budget.Used()
+					if current < previous || current > limit {
+						violations.Add(1)
+					}
+					previous = current
+					select {
+					case <-done:
+						return
+					default:
+					}
+				}
+			}()
+		}
+	}
+
+	for range writers {
+		writerWG.Add(1)
+		go func() {
+			defer writerWG.Done()
+			<-start
+			for range reservationsPerWriter {
+				if !leaf.Reserve(1) {
+					t.Error("reservation within the shared hierarchy capacity was rejected")
+					return
+				}
+			}
+		}()
+	}
+
+	close(start)
+	writerWG.Wait()
+	close(done)
+	readerWG.Wait()
+
+	if got := violations.Load(); got != 0 {
+		t.Fatalf("observed %d invalid hierarchy usage snapshots", got)
+	}
+	for name, budget := range map[string]*ResourceBudget{
+		"root": root, "branch": branch, "leaf": leaf,
+	} {
+		if got := budget.Used(); got != limit {
+			t.Errorf("%s final usage = %d, want %d", name, got, limit)
+		}
+	}
+}
+
 func TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants(t *testing.T) {
 	const maxInt64 = int64(^uint64(0) >> 1)
 
