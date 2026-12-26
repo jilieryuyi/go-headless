@@ -14994,3 +14994,73 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	}
 	binary.BigEndian.PutUint32(font.data[84:88], originalExtensionOffset)
 }
+
+func TestSelectedGPOSAttachmentSubtablesUseFirstMatch(t *testing.T) {
+	t.Run("MarkToBase", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 2, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true, Advance: 5},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		mark := map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		first := &gposMarkBaseLookup{marks: mark, bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20}}}}
+		second := &gposMarkBaseLookup{marks: mark, bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 100, Y: 200}}}}
+		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, first, flags, 1); err != nil { t.Fatal(err) }
+		want := [][2]float64{{-1, 16}, {-6, 16}}
+		for i := 1; i <= 2; i++ {
+			if shaped.Clusters[i].XOffset != want[i-1][0] || shaped.Clusters[i].YOffset != want[i-1][1] { t.Fatalf("first MarkToBase result at %d: %+v", i, shaped.Clusters[i]) }
+		}
+		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, second, flags, 1); err != nil { t.Fatal(err) }
+		for i := 1; i <= 2; i++ {
+			if shaped.Clusters[i].XOffset != want[i-1][0] || shaped.Clusters[i].YOffset != want[i-1][1] { t.Fatalf("later MarkToBase subtable changed occurrence %d: %+v", i, shaped.Clusters[i]) }
+		}
+	})
+	t.Run("MarkToLigature", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 12, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 3, HasGlyph: true, Advance: 4},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		marks := map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		first := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 30, Y: 40}}}}}}
+		second := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 100, Y: 200}}}}}}
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, first, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 { t.Fatalf("first MarkToLigature result: %+v", shaped.Clusters[1]) }
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, second, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 { t.Fatalf("later MarkToLigature subtable changed mark: %+v", shaped.Clusters[1]) }
+	})
+	t.Run("MarkToMark", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true, Advance: 4},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		marks := map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		first := &gposMarkMarkLookup{marks: marks, mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20}}}}
+		second := &gposMarkMarkLookup{marks: marks, mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 100, Y: 200}}}}
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, first, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 2 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("first MarkToMark result: %+v", shaped.Clusters[1]) }
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, second, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 2 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("later MarkToMark subtable changed mark: %+v", shaped.Clusters[1]) }
+	})
+	t.Run("Cursive", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true, Advance: 7},
+		}}
+		flags := &gposPairLookup{matchedCursivePairs: make(map[uint64]bool)}
+		first := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+		}}
+		second := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{X: 100, Y: 200}},
+			2: {Entry: &gposMarkBaseAnchor{X: 30, Y: 40}},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, first, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("first CursivePos result: %+v", shaped.Clusters[1]) }
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, second, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("later CursivePos subtable changed pair: %+v", shaped.Clusters[1]) }
+	})
+}
