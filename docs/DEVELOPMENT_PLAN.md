@@ -2469,3 +2469,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The regression intends to verify that the page pipeline schedules one passive media fetch, not to test the HTTP transport's automatic retry policy. Isolating the media request on a fresh connection makes the server hit count deterministic for that purpose.
 
 **Acceptance:** The transport-failure regression observes exactly one media request, successful document navigation, only the document response in the committed snapshot, and one non-fatal media transport diagnostic.
+
+## Stage 3744 — Preserve passive text-track HTTP failures in committed diagnostics
+
+- [x] Add an end-to-end navigation regression for a track resource that returns HTTP 404.
+- [x] Assert the failed text-track response remains typed as ResourceKindTextTrack, retains its initiator, final URL, and text/vtt Accept preference.
+- [x] Assert the failed text track is fetched once, navigation succeeds, and exactly one non-fatal diagnostic identifies the text-track URL and HTTP status.
+- [ ] Run the focused regression and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit c3eccae9 adds TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError to the existing page_test.go module test file. This extends the recently validated audio/video failure contract to the other passive resource kind handled by the same navigation batch: text tracks. The regression checks typed response retention, request metadata, single-fetch behavior, non-fatal navigation, and the diagnostic. No production behavior changed. The latest user-reported full-suite pass predates this test, so it does not validate Stage 3744. CI results are excluded.
+
+**Rationale:** Media and text tracks share passive loading orchestration but have distinct resource kinds and Accept preferences. A focused failure-path regression prevents text-track errors from being mislabeled, silently dropped, or promoted to fatal navigation errors.
+
+**Acceptance:** A text-track HTTP 404 remains visible as a ResourceKindTextTrack response and one non-fatal diagnostic, while the document commits successfully.
