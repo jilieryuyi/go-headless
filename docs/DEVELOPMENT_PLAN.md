@@ -3492,8 +3492,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — KEYWORD-TOKEN DISPATCH FIXED AFTER LOCAL TEST FEEDBACK; LATEST LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — MODULE KEYWORD MATCHING HARDENED TO USE COOKED IDENTIFIER TEXT; LATEST LOCAL VALIDATION PENDING
 
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
-**Validation boundary:** The user subsequently reported two failures in `TestParseModuleDeclarations` and `TestParseModuleExpressionsAndNesting`: `import` was tokenized as `KEYWORD`, while the declaration dispatch and expression primary parser only accepted `IDENTIFIER`. The fix now dispatches static module declarations from `KEYWORD` tokens and admits `import` as an expression identifier only when followed by `(` or `.`. This correction has not yet been rerun locally.
+**Validation boundary:** The user reported a subsequent test run in which the side-effect import case no longer appeared among the retained failures, but dynamic import and export declaration tests still failed with `Unexpected reserved word`. The parser now compares the lexer's cooked identifier text (`parsedLiteral`) when dispatching `import`/`export` statements and recognizing dynamic `import()`/`import.meta`. This follow-up correction has not yet been rerun locally.
