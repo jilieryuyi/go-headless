@@ -16315,7 +16315,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 }
 
 func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *testing.T) {
-	gpos := make([]byte, 180)
+	gpos := make([]byte, 186)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
@@ -16337,12 +16337,15 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	binary.BigEndian.PutUint16(gpos[42:], 1)
 	binary.BigEndian.PutUint16(gpos[44:], 0)
 
-	// Lookup 0 ignores marks and ligatures and contains two ordered PairPos format 2 subtables.
-	binary.BigEndian.PutUint16(gpos[58:], 2) // Pair Adjustment
-	binary.BigEndian.PutUint16(gpos[60:], 0x000c) // IgnoreMarks | IgnoreLigatures
-	binary.BigEndian.PutUint16(gpos[62:], 2)
-	binary.BigEndian.PutUint16(gpos[64:], 10)
-	binary.BigEndian.PutUint16(gpos[66:], 66)
+	// LookupList contains one Lookup at offset 6. Lookup 0 ignores marks and
+	// ligatures and contains two ordered PairPos format 2 subtables.
+	binary.BigEndian.PutUint16(gpos[58:], 1) // LookupCount
+	binary.BigEndian.PutUint16(gpos[60:], 6) // Lookup 0 offset
+	binary.BigEndian.PutUint16(gpos[64:], 2) // Pair Adjustment
+	binary.BigEndian.PutUint16(gpos[66:], 0x000c) // IgnoreMarks | IgnoreLigatures
+	binary.BigEndian.PutUint16(gpos[68:], 2) // SubTableCount
+	binary.BigEndian.PutUint16(gpos[70:], 10) // Subtable 1 offset from Lookup
+	binary.BigEndian.PutUint16(gpos[72:], 66) // Subtable 2 offset from Lookup
 
 	writePairSubtable := func(start int, leftGlyph, rightGlyph uint16, firstAdvance int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
@@ -16373,8 +16376,8 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	}
 	// First subtable matches A/B across an ignored mark and ligature. The
 	// second would match B/C if consumed B were reused as a first glyph.
-	writePairSubtable(68, 3, 5, -10)
-	writePairSubtable(124, 5, 6, -20)
+	writePairSubtable(74, 3, 5, -10)
+	writePairSubtable(130, 5, 6, -20)
 
 	fontData := make([]byte, len(gpos)+20+10+6+26)
 	copy(fontData, gpos)
