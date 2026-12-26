@@ -3820,7 +3820,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("nested object property = %#v", inner.Properties[0])
 				}
 				key, ok := property.Key.(*ast.StringLiteral)
-				if !ok || key.Value.String() != "nested" {
+				if !ok || key.Literal != "nested" {
 					t.Fatalf("nested object key = %#v", property.Key)
 				}
 				initializer, ok := property.Value.(*ast.AssignExpression)
@@ -3873,7 +3873,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 					t.Fatalf("nested array property = %#v", inner.Properties[0])
 				}
 				key, ok := property.Key.(*ast.StringLiteral)
-				if !ok || key.Value.String() != "nested" {
+				if !ok || key.Literal != "nested" {
 					t.Fatalf("nested array key = %#v", property.Key)
 				}
 				array, ok := property.Value.(*ast.ArrayPattern)
