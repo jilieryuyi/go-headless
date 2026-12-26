@@ -44812,3 +44812,94 @@ func TestChildFrameReplacementCancelsRedirectedStylesheetImport(t *testing.T) {
 		t.Fatalf("previous stable child URL changed unexpectedly: %q", stableURL)
 	}
 }
+
+
+// TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery
+// ensures a canceled CSS import cannot resume discovery in a stale candidate.
+func TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery(t *testing.T) {
+	importStarted := make(chan struct{})
+	var staleImageRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><img src="/stale.png"></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect-import.css");`)
+		case "/redirect-import.css":
+			http.Redirect(w, r, "/blocked-import.css", http.StatusFound)
+		case "/blocked-import.css":
+			close(importStarted)
+			<-r.Context().Done()
+		case "/stale.png":
+			staleImageRequests.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte("not a valid image"))
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p>replacement committed</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-importStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate navigation did not reach redirected nested stylesheet import")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-candidateResult:
+		if err == nil || !strings.Contains(err.Error(), "superseded") {
+			t.Fatalf("superseded candidate error = %v, want superseded navigation error", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded candidate did not return after redirected import cancellation")
+	}
+	if got := staleImageRequests.Load(); got != 0 {
+		t.Fatalf("stale image requests = %d, want 0 after redirected import cancellation", got)
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+	if doc := child.Document(); doc == nil {
+		t.Fatal("replacement child Document is nil")
+	} else if marker := doc.QuerySelector("p"); marker == nil || marker.TextContent() != "replacement committed" {
+		t.Fatal("replacement child Document was not retained")
+	}
+	resources := child.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil || resources[0].Request.URL.Path != "/replacement" {
+		t.Fatalf("replacement child resources = %#v, want only replacement navigation resource", resources)
+	}
+	if errs := child.ResourceErrors(); len(errs) != 0 {
+		t.Fatalf("replacement child resource errors = %v, want none", errs)
+	}
+}
