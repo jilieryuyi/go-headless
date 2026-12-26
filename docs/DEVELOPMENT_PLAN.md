@@ -5550,9 +5550,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm the full test suite passed after synchronizing the prior malformed-lookup assertion fix (user-reported).
 - [x] Add a bounded ExtensionSubst Format 1 unwrapping helper using the 32-bit extension offset relative to the extension subtable.
 - [x] Route nested ExtensionSubst wrappers to the existing SingleSubst, LigatureSubst, and ContextSubst parsers.
-- [x] Reject truncated headers, unsupported formats, invalid wrapped lookup types, recursive type-7 wrappers, unsupported wrapped types, and out-of-bounds offsets.
+- [x] Reject truncated headers, unsupported formats, invalid wrapped lookup types, recursive type-7 wrappers, unsupported wrapped types, offsets into the header, and out-of-bounds offsets.
 - [x] Require all extension subtables within one Lookup to agree on the wrapped lookup type.
-- [x] Add a real synthetic SFNT regression for nested ExtensionSubst wrapping SingleSubst, plus malformed-offset, recursive-wrapper, unsupported-type, and no-mutation checks in the existing `font_test.go`.
+- [x] Add a real synthetic SFNT regression for nested ExtensionSubst wrapping SingleSubst, plus truncated-header, unsupported-format, malformed-offset, recursive-wrapper, unsupported-type, and no-mutation checks in the existing `font_test.go`.
 - [ ] User to run the focused nested GSUB test and full `go test ./... -json -timeout=300s` suite.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The implementation keeps the extension target bounded by the current ExtensionSubst subtable slice and uses a 64-bit comparison for the encoded 32-bit offset before converting it to an index. Only wrapped lookup types 1, 4, and 5 are dispatched to existing parsers. Recursive type-7 wrapping is rejected explicitly. No CI/Actions results are used as a development gate.
