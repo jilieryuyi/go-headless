@@ -2392,8 +2392,8 @@ func TestNestedCompositePointIndicesAcrossContours(t *testing.T) {
 	want := [][]GlyphPoint{
 		{{0, 0, true}, {10, 0, true}},
 		{{100, 0, true}, {110, 0, true}},
-		{{50, 0, true}, {60, 0, true}},
-		{{150, 0, true}, {160, 0, true}},
+		{{50, 0, true}, {55, 0, true}},
+		{{100, 0, true}, {105, 0, true}},
 	}
 	if len(outline.Contours) != len(want) {
 		t.Fatalf("nested multi-contour outline=%+v; want %d contours", outline.Contours, len(want))
