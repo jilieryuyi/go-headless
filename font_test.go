@@ -1042,6 +1042,81 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
   if parseErr!=nil {t.Fatalf("parse malformed-instruction fixture: %v",parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted instruction payload extending beyond glyph record")}
  })
+ // Composite glyph records may contain one zero alignment byte, but must
+ // reject non-zero padding and more than one trailing byte.
+ withPadding := func(padding []byte) []byte {
+  tableCount := int(binary.BigEndian.Uint16(data[4:6]))
+  glyfIndex, locaIndex := -1, -1
+  for i := 0; i < tableCount; i++ {
+   entry := data[12+i*16 : 12+(i+1)*16]
+   switch string(entry[:4]) {
+   case "glyf":
+    glyfIndex = i
+   case "loca":
+    locaIndex = i
+   }
+  }
+  if glyfIndex < 0 || locaIndex < 0 {
+   t.Fatal("missing glyf or loca table in fixture")
+  }
+  glyfEntry := data[12+glyfIndex*16 : 12+(glyfIndex+1)*16]
+  locaEntry := data[12+locaIndex*16 : 12+(locaIndex+1)*16]
+  glyfOffset := binary.BigEndian.Uint32(glyfEntry[8:12])
+  glyfLength := binary.BigEndian.Uint32(glyfEntry[12:16])
+  locaOffset := binary.BigEndian.Uint32(locaEntry[8:12])
+  locaLength := binary.BigEndian.Uint32(locaEntry[12:16])
+  oldGlyf := data[int(glyfOffset) : int(glyfOffset+glyfLength)]
+  expanded := make([]byte, len(oldGlyf)+len(padding))
+  copy(expanded, oldGlyf[:43])
+  copy(expanded[43:], padding)
+  copy(expanded[43+len(padding):], oldGlyf[43:])
+  loca := append([]byte(nil), data[int(locaOffset):int(locaOffset+locaLength)]...)
+  for i := 2; i < 6; i++ {
+   offset := binary.BigEndian.Uint32(loca[i*4:])
+   binary.BigEndian.PutUint32(loca[i*4:], offset+uint32(len(padding)))
+  }
+  rebuilt := make([]byte, 12+16*tableCount)
+  copy(rebuilt, data[:12+16*tableCount])
+  for i := 0; i < tableCount; i++ {
+   entry := rebuilt[12+i*16 : 12+(i+1)*16]
+   source := data[12+i*16 : 12+(i+1)*16]
+   var tableData []byte
+   switch string(source[:4]) {
+   case "glyf":
+    tableData = expanded
+   case "loca":
+    tableData = loca
+   default:
+    offset := binary.BigEndian.Uint32(source[8:12])
+    length := binary.BigEndian.Uint32(source[12:16])
+    tableData = data[int(offset):int(offset+length)]
+   }
+   offset := len(rebuilt)
+   rebuilt = append(rebuilt, tableData...)
+   binary.BigEndian.PutUint32(entry[8:12], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:16], uint32(len(tableData)))
+  }
+  return rebuilt
+ }
+ for _, tc := range []struct {
+  name string
+  padding []byte
+ }{
+  {name: "non-zero composite padding", padding: []byte{0x7f}},
+  {name: "multiple composite padding bytes", padding: []byte{0, 0}},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   malformed := withPadding(tc.padding)
+   badFont, parseErr := ParseFontContainer(malformed)
+   if parseErr != nil {
+    t.Fatalf("parse padded composite fixture: %v", parseErr)
+   }
+   if _, outlineErr := badFont.GlyphOutline(1); outlineErr == nil {
+    t.Fatal("accepted invalid composite glyph trailing padding")
+   }
+  })
+ }
+
 
 
 }
