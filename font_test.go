@@ -11955,3 +11955,41 @@ func TestOpenTypeGDEFRejectsMalformedItemVariationStore(t *testing.T) {
 		t.Fatal("expected malformed GDEF ItemVariationStore to be rejected")
 	}
 }
+
+
+func TestOpenTypeItemVariationStoreParsesCompactAndLongWordDeltas(t *testing.T) {
+	makeStore := func(wordDeltaCount uint16, encodedDelta []byte) []byte {
+		dataOffset := 26
+		data := make([]byte, dataOffset+8+len(encodedDelta))
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 16)
+		binary.BigEndian.PutUint16(data[6:], 1)
+		binary.BigEndian.PutUint32(data[8:], uint32(dataOffset))
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 0xc000)
+		binary.BigEndian.PutUint16(data[24:], 0x4000)
+		binary.BigEndian.PutUint16(data[dataOffset:], 1)
+		binary.BigEndian.PutUint16(data[dataOffset+2:], wordDeltaCount)
+		binary.BigEndian.PutUint16(data[dataOffset+4:], 1)
+		binary.BigEndian.PutUint16(data[dataOffset+6:], 0)
+		copy(data[dataOffset+8:], encodedDelta)
+		return data
+	}
+
+	compact, err := parseOpenTypeItemVariationStore(makeStore(0, []byte{0xfe}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := compact.Data[0].Deltas[0][0]; got != -2 {
+		t.Fatalf("compact int8 delta = %d, want -2", got)
+	}
+
+	longWord, err := parseOpenTypeItemVariationStore(makeStore(0x8001, []byte{0xff, 0xfe, 0xee, 0x90}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := longWord.Data[0].Deltas[0][0]; got != -70000 {
+		t.Fatalf("long-word int32 delta = %d, want -70000", got)
+	}
+}
