@@ -11717,9 +11717,9 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat3(truncatedBacktrackCoverage, 16, 4); err == nil {
 		t.Fatal("accepted ChainContextPos backtrack Coverage extending into its next sibling")
 	}
-	truncatedTerminalCoverage := append([]byte(nil), chain...)
-	binary.BigEndian.PutUint16(truncatedTerminalCoverage[34:], 2)
-	if _, err := parseOpenTypeChainContextPositionFormat3(truncatedTerminalCoverage, 16, 4); err == nil {
+	truncatedTerminalChainCoverage := append([]byte(nil), chain...)
+	binary.BigEndian.PutUint16(truncatedTerminalChainCoverage[34:], 2)
+	if _, err := parseOpenTypeChainContextPositionFormat3(truncatedTerminalChainCoverage, 16, 4); err == nil {
 		t.Fatal("accepted truncated terminal ChainContextPos Coverage")
 	}
 	emptyLookaheadCoverage := append([]byte(nil), chain...)
