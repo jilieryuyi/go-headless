@@ -2407,7 +2407,7 @@ func fetchScriptResourceWithRequest(
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return nil, ctxErr
 		}
-		return nil, err
+		return nil, redactResourceFetchError(err)
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err

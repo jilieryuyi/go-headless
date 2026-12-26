@@ -24514,6 +24514,22 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		}
 		if fetcher.calls != 0 { t.Fatalf("fetch calls = %d, want 0", fetcher.calls) }
 	})
+
+	t.Run("redacts credentials in wrapped transport errors", func(t *testing.T) {
+		cause := errors.New("script transport failed")
+		requestURL, parseErr := url.Parse("https://script-user:script-secret@example.test/app.js")
+		if parseErr != nil { t.Fatal(parseErr) }
+		fetcher := &parserScriptHostTestFetcher{err: &url.Error{
+			Op: "Get", URL: requestURL.String(), Err: fmt.Errorf("round trip: %w", cause),
+		}}
+		request := ResourceRequest{URL: requestURL, Kind: ResourceKindClassicScript, Method: http.MethodGet}
+		_, fetchErr := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
+		if fetchErr == nil { t.Fatal("script fetch unexpectedly succeeded") }
+		if strings.Contains(fetchErr.Error(), "script-secret") || !strings.Contains(fetchErr.Error(), "https://script-user:xxxxx@example.test/app.js") {
+			t.Fatalf("script fetch error = %v, want redacted URL without credentials", fetchErr)
+		}
+		if !errors.Is(fetchErr, cause) { t.Fatalf("script fetch error = %v, want wrapped transport cause", fetchErr) }
+	})
 }
 
 

@@ -1826,17 +1826,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Reproduce the reported assertion mismatch by comparing the image transport error producer with both Page/child-Frame regression expectations.
 - [x] Change the transport-failure diagnostic prefix from `load image` to `fetch image`, retaining the redacted URL and wrapped cause.
-- [ ] Re-run both reported regressions and the full local Go test suite.
+- [ ] Re-run both reported regressions and the full local Go test suite against the synchronized `main` checkout.
 
 **Status:** IN_PROGRESS — FIX COMMITTED; VALIDATION PENDING
 
-**Progress:** Both reported tests require the committed transport diagnostic to contain `fetch image`. The actual image fetch error branch used `load image`, although the resource error was correctly committed and its URL was redacted. The wording is now aligned without changing the fetch behavior or error chain. CI results are excluded.
-## Stage 3698 — Continue audit of observer and public diagnostic boundaries
+**Progress:** The remote `main` source contains the `fetch image` wording, while the user's subsequent local run still reported `load image`; this remains a checkout/version synchronization issue until verified locally. CI results are excluded.
+## Stage 3698 — Sanitize script fetch errors at the direct fetch boundary
 
-- [ ] Review request observers, script error reporting, navigation error wrapping, and resource-error accessors for URL-bearing errors that bypass the shared fetch sanitizer.
-- [ ] Add focused regressions only for concrete leaks.
-- [ ] Validate focused tests and the full local suite.
+- [x] Trace script fetches and confirm `fetchScriptResourceWithRequest` calls `ResourceFetcher.Fetch` directly instead of using the sanitized `fetchResource` helper.
+- [x] Apply recursive URL-error redaction to non-cancellation fetch failures while preserving context cancellation identity.
+- [x] Add a regression covering credentials in a wrapped script transport `*url.Error`, redacted URL retention, and `errors.Is` cause matching.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally.
 
-**Status:** TODO
+**Status:** IN_PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
 
-**Rationale:** Finish the reported test correction first, then continue the diagnostic-boundary audit. CI results are excluded.
+**Progress:** This was a concrete diagnostic leak path: script fetch errors could flow into script error event messages or navigation errors without passing through `fetchResource`. The shared sanitizer is now applied at the script fetch boundary. CI results are excluded.
