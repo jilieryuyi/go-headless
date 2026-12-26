@@ -2413,6 +2413,29 @@ func TestNestedCompositePointIndicesAcrossContours(t *testing.T) {
 	// Index 4 is therefore the first invalid attachment index for either.
 	glyfOffset := int(font.tables["glyf"].Offset)
 	secondComponent := glyfOffset + len(simple) + len(inner) + 18
+	parentArg, childArg := secondComponent+4, secondComponent+6
+	binary.BigEndian.PutUint16(font.data[parentArg:], 3)
+	binary.BigEndian.PutUint16(font.data[childArg:], 3)
+	lastPointOutline, err := font.GlyphOutline(2)
+	if err != nil {
+		t.Fatalf("rejected final valid cross-contour point index 3: %v", err)
+	}
+	wantTail := [][]GlyphPoint{
+		{{55, 0, true}, {60, 0, true}},
+		{{105, 0, true}, {110, 0, true}},
+	}
+	if len(lastPointOutline.Contours) != 4 {
+		t.Fatalf("last-point attachment produced %d contours; want 4", len(lastPointOutline.Contours))
+	}
+	for i := range wantTail {
+		got := lastPointOutline.Contours[i+2]
+		if len(got) != len(wantTail[i]) || got[0] != wantTail[i][0] || got[1] != wantTail[i][1] {
+			t.Fatalf("last-point attached contour %d=%+v; want %+v", i+2, got, wantTail[i])
+		}
+	}
+	binary.BigEndian.PutUint16(font.data[parentArg:], 2)
+	binary.BigEndian.PutUint16(font.data[childArg:], 2)
+
 	for _, tc := range []struct {
 		name   string
 		offset int
