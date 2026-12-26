@@ -7213,11 +7213,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a seed whose encoding-record offset leaves fewer than two bytes for the subtable format.
 - [x] Add a seed whose encoding-record offset lies beyond the cmap table.
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head after these additional seeds.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 
-**Status:** IN PROGRESS — CMAP OFFSET CORRUPTION SEEDS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED-FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `80825079` adds three Format-12-derived seeds that corrupt only the encoding-record subtable offset. The cases point into the cmap header/directory, to the final byte of the cmap table (so no complete format word remains), and beyond the table. The SFNT directory and cmap table extent remain intact, isolating the encoding-record offset checks in `GlyphIndex`. The previous user-reported full-suite pass predates this commit; the new seeds require fresh local validation. The GitHub editing environment cannot execute Go commands. CI is excluded.
+**Progress:** Commit `80825079` adds three Format-12-derived seeds that corrupt only the encoding-record subtable offset. The cases point into the cmap header/directory, to the final byte of the cmap table (so no complete format word remains), and beyond the table. The SFNT directory and cmap table extent remain intact, isolating the encoding-record offset checks in `GlyphIndex`. The user now reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering these seeds and the subsequent Stage 4041 additions. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The bounded 60-second fuzz session remains outstanding. CI is excluded.
 
 **Acceptance:** All three malformed offsets are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
 
@@ -7226,10 +7226,10 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a structurally valid two-record cmap whose platform/encoding tuples are out of lexicographic order.
 - [x] Add a structurally valid two-record cmap with a duplicate platform/encoding tuple.
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head after these additional seeds.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 
-**Status:** IN PROGRESS — CMAP RECORD-ORDER SEEDS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED-FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `1c932962` adds two seeds built by expanding the single-record Format-12 cmap directory to two records, shifting the existing subtable intact, updating its relative offset, and increasing the SFNT cmap table length. One seed reverses the platform/encoding tuple order; the other duplicates the same tuple. Both isolate the strict encoding-record ordering check while keeping the referenced Format-12 subtable structurally valid. No claim is made that the new seeds have been locally tested; the GitHub editing environment cannot execute Go commands. CI is excluded.
+**Progress:** Commit `1c932962` adds two seeds built by expanding the single-record Format-12 cmap directory to two records, shifting the existing subtable intact, updating its relative offset, and increasing the SFNT cmap table length. One seed reverses the platform/encoding tuple order; the other duplicates the same tuple. Both isolate the strict encoding-record ordering check while keeping the referenced Format-12 subtable structurally valid. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering these seeds and the Stage 4040 offset cases. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The bounded 60-second fuzz session remains outstanding. CI is excluded.
 
 **Acceptance:** Both malformed record directories are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
