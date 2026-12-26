@@ -5414,3 +5414,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `718e799f1619dc49b0a79adf1cba8fbe387ce35e`.
 
 **Next:** Validate that every parsed GSUB SubstLookupRecord LookupListIndex is within the LookupList bounds, and add malformed-font regressions in the existing font test file.
+
+## GSUB Stage 3889 — Fix rollback test substitution lookup fixture (2026-12-27)
+
+- [x] Resolve the reported compile error in `TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions`.
+- [x] Correct the fixture to match `openTypeSingleSubstitutionLookup`'s slice-of-maps shape: `map[uint16]openTypeSingleSubstitutionLookup{1: {{1: 10}}}`.
+- [x] Keep the correction in the existing `font_test.go`; production code is unchanged.
+- [ ] User to rerun `go test ./... -json -timeout=300s` and report any remaining compile or test failures.
+
+**Status:** COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING. The previous fixture used a map element where the lookup type requires a slice containing a map. This was a test-fixture type mismatch, not a shaping implementation defect.
+
+**Commit:** `9202afff2afda9102de5d3f4796458f68ba2398e`.
+
+**Next:** Once the suite compiles, continue with GSUB parser validation of malformed nested LookupList references.
