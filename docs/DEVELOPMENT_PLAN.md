@@ -5224,3 +5224,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — GUARD USER-VALIDATED; DIRECT NESTED CONTEXT RULES PARSED; RECURSIVE EXECUTION PENDING.
 
 **Scope:** Keep currently supported SingleSubst and LigatureSubst nested behavior stable. Do not broaden unsupported GSUB lookup types as part of this stage. CI remains excluded.
+
+
+## Stage 3876 follow-up — compile fix for recursion guard (2026-12-27)
+
+- [x] Add the missing `fmt` import required by `openTypeGSUBNestedLookupPath.enter` error construction, based on the user's reported package-level compile failure.
+- [ ] Re-run `go test ./... -json -timeout=300s` and continue nested ContextSubst execution integration after the package compiles.
+
+**Status:** COMPILE FIX COMMITTED — USER VALIDATION PENDING.
