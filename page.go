@@ -1868,9 +1868,10 @@ func executeChildFrameParserScripts(
 		}
 	}
 
-	// Deferred scripts retain document order. Async fetches may complete while
-	// a deferred resource is loading, but their results stay queued until after
-	// DOMContentLoaded so a blocking lifecycle handler cannot be bypassed.
+	// Deferred scripts retain document order. Without request observers, ready
+	// async scripts may execute while a deferred resource is loading. With
+	// observers, queue them until after DOMContentLoaded so a replacement can
+	// retire the old Runtime before any fetched async source executes.
 	page.jsMu.Lock()
 	waitForAsyncObservers := len(page.onRequest) > 0
 	page.jsMu.Unlock()
