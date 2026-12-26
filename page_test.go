@@ -1,5 +1,35 @@
 package goheadless
 
+import (
+	"math"
+	"bytes"
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/asn1"
+	"errors"
+	"fmt"
+	"image"
+	"image/png"
+	"io"
+	"math/big"
+	"mime/multipart"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/textproto"
+	"net/url"
+	"runtime"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	headlessjs "github.com/jilieryuyi/go-headless/js"
+)
+
 // TestNavigateFetchesAudioVideoAndTextTrackResources verifies that media
 // elements enter the typed resource pipeline without requiring playback or
 // WebVTT decoding support.
@@ -63,37 +93,6 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 		t.Errorf("text-track Accept = %q, want text/vtt preference", got)
 	}
 }
-
-
-import (
-	"math"
-	"bytes"
-	"context"
-	"crypto/tls"
-	"crypto/x509"
-	"crypto/x509/pkix"
-	"encoding/asn1"
-	"errors"
-	"fmt"
-	"image"
-	"image/png"
-	"io"
-	"math/big"
-	"mime/multipart"
-	"net"
-	"net/http"
-	"net/http/httptest"
-	"net/textproto"
-	"net/url"
-	"runtime"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"testing"
-	"time"
-
-	headlessjs "github.com/jilieryuyi/go-headless/js"
-)
 
 
 type blockingStylesheetProcessor struct {
