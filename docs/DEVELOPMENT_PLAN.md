@@ -7638,3 +7638,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The regression pins both inclusive boundaries and confirms the gap remains unmapped. Test commit: `8ddf533d`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. This is user-reported local validation; CI is excluded.
 
 **Acceptance:** Valid groups ending at U+D7FF and starting at U+E000 are accepted and map correctly; surrogate scalar inputs remain invalid, and unrelated unmapped scalars return glyph zero.
+
+
+## Stage 4069 — Accept empty cmap format-12 group arrays
+
+- [x] Build a structurally complete format-12 subtable with a zero group count and exact 16-byte length.
+- [x] Verify the empty Unicode mapping parses successfully.
+- [x] Verify representative BMP, supplementary-plane, and maximum Unicode scalar lookups return glyph zero.
+- [x] Keep the regression alongside the existing cmap tests in `font_test.go`.
+- [ ] Run `go test ./... -run '^TestFontCmap12AcceptsEmptyGroupArray$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+
+**Status:** IN PROGRESS — EMPTY FORMAT-12 GROUP-ARRAY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Format 12 represents mappings as a sorted group array. An empty array should be a valid empty mapping rather than a malformed table; the lookup contract then returns glyph zero for every valid scalar. This regression checks the zero-group structural boundary and representative scalar ranges. Test commit: `89e8705b`. The user-reported full-suite pass applies to Stage 4068 and predates this new test. CI is excluded.
+
+**Acceptance:** A format-12 subtable with zero groups and exact header length is accepted, and valid Unicode scalar lookups consistently return the missing-glyph ID.
