@@ -14514,3 +14514,101 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 		t.Fatalf("deduplicated alternate GPOS advance = %v, want 125", got)
 	}
 }
+
+
+func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing.T) {
+	// The selected alternate Feature points at an ExtensionPos lookup (type 9),
+	// which wraps a SinglePos subtable. Verify the complete replacement,
+	// extension dispatch, and shaping path rather than only parsing its bytes.
+	gpos := make([]byte, 160)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[2:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 14)
+	binary.BigEndian.PutUint16(gpos[6:], 42)
+	binary.BigEndian.PutUint16(gpos[8:], 60)
+	binary.BigEndian.PutUint32(gpos[10:], 112)
+
+	// DFLT default LangSys selects Feature 0.
+	binary.BigEndian.PutUint16(gpos[14:], 1)
+	copy(gpos[16:20], "DFLT")
+	binary.BigEndian.PutUint16(gpos[20:], 8)
+	binary.BigEndian.PutUint16(gpos[22:], 8)
+	binary.BigEndian.PutUint16(gpos[30:], 0)
+	binary.BigEndian.PutUint16(gpos[32:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[34:], 1)
+	binary.BigEndian.PutUint16(gpos[36:], 0)
+
+	// Base Feature selects unsupported lookup 0; alternate selects lookup 1.
+	binary.BigEndian.PutUint16(gpos[42:], 1)
+	copy(gpos[44:48], "kern")
+	binary.BigEndian.PutUint16(gpos[48:], 8)
+	binary.BigEndian.PutUint16(gpos[50:], 0)
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 0)
+
+	// Lookup 0 is unsupported. Lookup 1 is ExtensionPos wrapping SinglePos.
+	binary.BigEndian.PutUint16(gpos[60:], 2)
+	binary.BigEndian.PutUint16(gpos[62:], 6)
+	binary.BigEndian.PutUint16(gpos[64:], 12)
+	binary.BigEndian.PutUint16(gpos[66:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[72:], 9)
+	binary.BigEndian.PutUint16(gpos[76:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 8)
+	binary.BigEndian.PutUint16(gpos[80:], 1) // ExtensionPos format 1
+	binary.BigEndian.PutUint16(gpos[82:], 1) // wrapped SinglePos lookup type
+	binary.BigEndian.PutUint32(gpos[84:], 8)
+	binary.BigEndian.PutUint16(gpos[88:], 1) // SinglePos format 1
+	binary.BigEndian.PutUint16(gpos[90:], 8) // Coverage offset
+	binary.BigEndian.PutUint16(gpos[92:], 4)
+	binary.BigEndian.PutUint16(gpos[94:], 25) // XAdvance
+	binary.BigEndian.PutUint16(gpos[96:], 1)  // Coverage format 1
+	binary.BigEndian.PutUint16(gpos[98:], 1)
+	binary.BigEndian.PutUint16(gpos[100:], 1) // Glyph 1
+
+	// An unconditional FeatureVariationRecord replaces Feature 0.
+	binary.BigEndian.PutUint16(gpos[112:], 1)
+	binary.BigEndian.PutUint16(gpos[116:], 1)
+	binary.BigEndian.PutUint32(gpos[118:], 0)  // unconditional ConditionSet
+	binary.BigEndian.PutUint32(gpos[122:], 16) // substitution at 128
+	binary.BigEndian.PutUint16(gpos[128:], 1)
+	binary.BigEndian.PutUint16(gpos[132:], 1)
+	binary.BigEndian.PutUint16(gpos[134:], 0)
+	binary.BigEndian.PutUint32(gpos[136:], 14) // alternate Feature at 142
+	binary.BigEndian.PutUint16(gpos[142:], 0)
+	binary.BigEndian.PutUint16(gpos[144:], 1)
+	binary.BigEndian.PutUint16(gpos[146:], 1) // replacement lookup 1
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 2)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse alternate ExtensionPos lookup: %v", err)
+	}
+	if len(lookups) != 1 || lookups[0].lookupListIndex != 1 {
+		t.Fatalf("selected extension lookups = %+v, want only lookup 1", lookups)
+	}
+	if got := lookups[0].single[1].XAdvance; got != 25 {
+		t.Fatalf("wrapped SinglePos XAdvance = %v, want 25", got)
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply alternate ExtensionPos lookup: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 125 {
+		t.Fatalf("shaped advance = %v, want 125 from alternate ExtensionPos lookup", got)
+	}
+}

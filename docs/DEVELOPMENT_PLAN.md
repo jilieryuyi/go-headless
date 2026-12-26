@@ -3908,8 +3908,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify a LookupList entry referenced by both alternate Features is deduplicated and applied once.
 - [ ] Run the focused integration test and the full local suite.
 
-**Status:** IN PROGRESS — multi-Feature GPOS shaping and shared-lookup deduplication regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** Stage 3802 has not been executed locally in this environment. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3802 was added (2026-12-27). This stage is closed on the basis of that user-run full-suite result; CI is excluded.
 
 **Rationale:** The previous tests proved alternate Feature extraction and GPOS Feature parsing independently. This integration fixture exercises LangSys selection, simultaneous Feature replacement, LookupList aggregation, lookup deduplication, SinglePos execution, and the resulting shaped advance.
+
+
+## GPOS Stage 3803 — Execute FeatureVariation-selected ExtensionPos lookups
+
+- [x] Add a GPOS 1.1 fixture whose selected Feature is replaced with one referencing LookupType 9 (ExtensionPos).
+- [x] Verify ExtensionPos unwraps its SinglePos subtable through the production GPOS parser.
+- [x] Verify the alternate ExtensionPos lookup changes the final shaped glyph advance.
+- [ ] Run the focused integration test and the full local suite.
+
+**Status:** IN PROGRESS — alternate ExtensionPos parser and shaping regression added; user validation pending.
+
+**Validation boundary:** Stage 3803 has not been executed locally in this environment. CI is excluded.
+
+**Rationale:** Multi-Feature replacement now reaches actual shaping through direct SinglePos lookups. This stage checks that FeatureVariations replacement also feeds the extension-lookup dispatch path, including its 32-bit subtable offset and effective lookup type.
