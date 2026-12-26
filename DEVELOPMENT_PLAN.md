@@ -25334,11 +25334,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add regression coverage for the minimum and maximum signed byte offsets in the existing `font_test.go` font module tests.
 - [x] Cover mixed-sign X/Y offsets to ensure each byte argument is independently sign-extended.
 - [x] Keep the fixture local to the test and avoid adding a test file or changing production code.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineByteXYArgumentsAreSigned$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after this addition.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the signed byte-offset tests were committed.
 
-**Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127), with expected endpoints aligned to the fixture's 20-unit local segment. They guard against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. The implementation already uses `int8`; this stage locks that behavior in with boundary tests. The user's latest full-suite pass predates this new test and is not claimed as validation of it. CI is excluded.
+**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127), with expected endpoints aligned to the fixture's 20-unit local segment. The user subsequently reported a passing full suite after these tests were committed. They guard against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. CI is excluded.
 
 **Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
