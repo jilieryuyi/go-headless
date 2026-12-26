@@ -6602,3 +6602,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Composite instruction data follows the final component and is length-prefixed. Reading this length must remain bounded by the current glyph record, not merely by the enclosing `glyf` table.
 
 **Acceptance:** A final component with a truncated instruction-length field returns an error without panic or out-of-record reads; valid composite glyphs continue to decode; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4004 — Bound composite instruction payloads to glyph records
+
+- [x] Extend the existing composite glyph test with a final component that has an instruction-length word but declares more instruction bytes than remain in its glyph record.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — oversized-instruction regression case committed; post-change local validation pending.
+
+**Progress:** Commit `9ff7ebe` adds the oversized instruction-payload case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture is rebuilt with updated `loca` offsets and table lengths, and the final component declares one instruction byte while its record ends immediately after the length word. This complements Stage 4003's missing-length-word case. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4004. CI results are excluded.
+
+**Rationale:** A valid instruction-length field is not sufficient: the declared byte count must fit entirely inside the current composite glyph record. This guards against reads into the next glyph or unrelated table data.
+
+**Acceptance:** Declared instruction payloads extending beyond the glyph's `loca`-bounded record return an error without panic or out-of-record reads; valid zero-length and in-bounds instruction data remain accepted; focused and full local Go test suites pass. CI results are excluded.
