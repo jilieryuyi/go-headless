@@ -5734,10 +5734,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject reserved bits, including 0x0010 and bits above the defined component flags.
 - [x] Add grouped regression cases to the existing composite glyph outline test.
 - [x] Correct the composite regression fixture's SFNT table-directory offsets so the test exercises the intended glyph data.
-- [ ] Run focused composite outline tests and `go test ./... -json -timeout=300s`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — VALIDATION PENDING.
+**Status:** COMPLETED — RESERVED COMPONENT FLAGS REJECTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The composite decoder previously interpreted known transform and placement flags but silently accepted reserved bits. Accepting undefined bits makes malformed component records appear valid and weakens deterministic font validation.
 
-**Acceptance:** Composite glyphs with any reserved component flag bit are rejected; valid XY-offset, scaled, transformed, and point-attached components retain existing behavior. CI is excluded.
+**Acceptance:** Composite glyphs with any reserved component flag bit are rejected; valid XY-offset, scaled, transformed, and point-attached components retain existing behavior. The user-reported full-suite result closes this stage's validation record. This is not represented as a command executed in this environment. CI is excluded.
