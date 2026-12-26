@@ -3003,7 +3003,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify responses remain associated with their original request slots.
 - [ ] Run the focused regression and complete local Go test suite on the updated commit.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `22e4cdd4` adds `TestFetchResourceBatchUsesValueConcurrentFetcher` in the existing `page_pipeline_test.go`. Atomic counters verify capability negotiation and dispatch counts without introducing test races; response-body assertions verify result-slot ordering.
 
@@ -3014,6 +3014,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify every result slot reports `context.Canceled` and exposes no response.
 - [ ] Run focused regressions and the complete local Go test suite on the updated commit.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `bfa13070` adds `TestFetchResourceBatchDiscardsLateValueFetcherResponsesAfterCancellation` to `page_pipeline_test.go`. The fetcher intentionally ignores cancellation while blocked on a release channel, making the test deterministic about the late-completion cleanup path.
+
+**Validation note:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3775 and Stage 3776 regression commits. This is recorded as user-reported full-suite validation; CI results are excluded.
+
+## Stage 3777 — Preserve per-request errors for value concurrent fetchers
+
+- [x] Extend the value-receiver concurrent test fetcher to support deterministic per-path failures.
+- [x] Verify one failed request retains its original error and nil response.
+- [x] Verify successful requests on both sides retain their own response slots and bodies.
+- [ ] Run focused regressions and the complete local Go test suite on the updated commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+
+**Progress:** Commit `90697916` adds `TestFetchResourceBatchPreservesValueConcurrentFetcherErrors` in `page_pipeline_test.go`. The test checks concurrent capability negotiation, total dispatch count, error identity via `errors.Is`, nil response on failure, and successful neighboring slots.
