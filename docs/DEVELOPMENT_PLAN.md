@@ -7171,11 +7171,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add an in-bounds Format-4 seed whose even `idRangeOffset` points beyond the glyph array.
 - [x] Add an in-bounds Format-4 seed whose glyph-array value resolves outside `maxp.numGlyphs`.
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head; record only an actual local result or an explicitly user-reported result.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 
-**Status:** IN PROGRESS — FORMAT-4 CORRUPTION SEEDS COMMITTED; TEST VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `e230c6ab` extends the existing font-container fuzz target using a valid Format-4 glyph-array fixture. The new cases independently corrupt offset parity, offset reachability, and the resolved glyph ID while preserving the surrounding SFNT directory and cmap subtable structure. The parser already checks each invariant in `GlyphIndex`; these seeds make those checks directly reachable from the corpus. The GitHub editing environment cannot execute Go commands, so the new seeds require local full-suite and bounded-fuzz validation. CI is excluded.
+**Progress:** Commit `e230c6ab` extends the existing font-container fuzz target using a valid Format-4 glyph-array fixture. The new cases independently corrupt offset parity, offset reachability, and the resolved glyph ID while preserving the surrounding SFNT directory and cmap subtable structure. The user reports the full Go suite passes on the updated `main` containing these seeds (2026-12-26); this is user-reported local validation, not an independently executed run here. The GitHub editing environment cannot execute Go commands. The bounded 60-second fuzz session remains outstanding. CI is excluded.
 
 **Acceptance:** All three malformed cmap seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
 
@@ -7186,10 +7186,23 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a Format-12 group whose mapped glyph ID is outside `maxp.numGlyphs`.
 - [x] Add a Format-12 seed with an invalid nonzero language field.
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head; record only an actual local result or an explicitly user-reported result.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 
-**Status:** IN PROGRESS — FORMAT-12 CORRUPTION SEEDS COMMITTED; TEST VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `5fd421d0` extends the existing font-container fuzz corpus with four independently malformed Format-12 seeds. Each mutation preserves the SFNT directory and subtable length while targeting group ordering, Unicode scalar bounds, glyph-index bounds, or the format's language field. The checks already exist in `GlyphIndex`; the new seeds make them directly reachable from the fuzz harness. The GitHub editing environment cannot execute Go commands, so the new seeds require local full-suite and bounded-fuzz validation. CI is excluded.
+**Progress:** Commit `5fd421d0` extends the existing font-container fuzz corpus with four independently malformed Format-12 seeds. Each mutation preserves the SFNT directory and subtable length while targeting group ordering, Unicode scalar bounds, glyph-index bounds, or the format's language field. The user reports the full Go suite passes on the updated `main` containing these seeds (2026-12-26); this is user-reported local validation, not an independently executed run here. The bounded 60-second fuzz session remains outstanding. CI is excluded.
 
 **Acceptance:** All four malformed cmap seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
+
+## Stage 4039 — Fuzz Format-12 surrogate and glyph-span boundaries
+
+- [x] Add a Format-12 group whose range crosses the UTF-16 surrogate block.
+- [x] Add a multi-code-point Format-12 group whose final mapped glyph exceeds `maxp.numGlyphs`.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head after these additional seeds.
+
+**Status:** IN PROGRESS — FORMAT-12 BOUNDARY SEEDS COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `5fbd801f` adds two further Format-12 boundary cases. One spans from the last scalar before the surrogate block through the first scalar after it; the other extends a valid one-code-point mapping to a two-code-point group while leaving the final glyph ID outside `maxp.numGlyphs`. Both cases target existing scalar-range and complete glyph-span checks. The user-reported full-suite pass predates this commit, so these additions still require local validation. The GitHub editing environment cannot execute Go commands. CI is excluded.
+
+**Acceptance:** Both new seeds are rejected without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
