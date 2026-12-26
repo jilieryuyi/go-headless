@@ -8061,7 +8061,9 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[20:], 1)
 			binary.BigEndian.PutUint16(data[30:], 1)
 			layout, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag)
-			if err != nil { t.Fatalf("rejected valid out-of-order Lookup offsets: %v", err) }
+			if err != nil {
+				t.Fatalf("rejected valid out-of-order Lookup offsets: %v", err)
+			}
 			if len(layout.LookupOffsets) != 2 || layout.LookupOffsets[0] != 16 || layout.LookupOffsets[1] != 6 {
 				t.Fatalf("LookupList order changed: %v", layout.LookupOffsets)
 			}
