@@ -1480,3 +1480,72 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
   })
  }
 }
+
+func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
+ makeFont := func(round bool) *FontContainer {
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 2)
+
+  // Encode source points (1,1) and (2,2).
+  simple := make([]byte, 20)
+  binary.BigEndian.PutUint16(simple, 1)
+  binary.BigEndian.PutUint16(simple[10:], 1)
+  simple[14], simple[15] = 0x37, 0x37
+  simple[16], simple[17], simple[18], simple[19] = 1, 1, 1, 1
+
+  component := make([]byte, 20)
+  binary.BigEndian.PutUint16(component, 0xffff)
+  flags := uint16(0x080b) // words, XY arguments, scaled offset, uniform scale
+  if round { flags |= 0x0004 } // ROUND_XY_TO_GRID
+  binary.BigEndian.PutUint16(component[10:], flags)
+  binary.BigEndian.PutUint16(component[12:], 0)
+  binary.BigEndian.PutUint16(component[14:], 1)
+  binary.BigEndian.PutUint16(component[16:], 1)
+  binary.BigEndian.PutUint16(component[18:], 8192) // 1/2 scale
+
+  glyf := append(append([]byte(nil), simple...), component...)
+  loca := make([]byte, 12)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+  tables := []struct { tag string; data []byte }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i:]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil { t.Fatalf("build font: %v", err) }
+  return font
+ }
+
+ cases := []struct {
+  name string
+  round bool
+  want [2]GlyphPoint
+ }{
+  {"fractional scaled offset", false, [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
+  {"rounded scaled offset", true, [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
+ }
+ for _, tc := range cases {
+  t.Run(tc.name, func(t *testing.T) {
+   outline, err := makeFont(tc.round).GlyphOutline(1)
+   if err != nil { t.Fatalf("decode composite: %v", err) }
+   if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 ||
+    outline.Contours[0][0] != tc.want[0] || outline.Contours[0][1] != tc.want[1] {
+    t.Fatalf("points=%+v; want %v", outline.Contours, tc.want)
+   }
+  })
+ }
+}
