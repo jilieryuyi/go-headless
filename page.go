@@ -3161,9 +3161,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				diagnosticURL := resourceURL
 				// Prefer whichever response URL records an actual redirect away
-					// from the call-site URL. ResourceFetcher implementations may
-					// retain the original URL in either FinalURL or Response.Request,
-					// so neither metadata field is unconditionally authoritative.
+				// from the call-site URL. ResourceFetcher implementations may
+				// retain the original URL in either FinalURL or Response.Request,
+				// so neither metadata field is unconditionally authoritative.
 				if loaded.FinalURL != nil {
 					diagnosticURL = loaded.FinalURL
 				}
