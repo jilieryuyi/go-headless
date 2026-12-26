@@ -4159,29 +4159,33 @@ func TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow(t *testing.T) {
 // buildOffDiagonalCompositeOverflowFont creates a one-point source glyph,
 // expands its Y coordinate through 15 valid nested uniform transforms, then
 // applies a 2x2 off-diagonal transform that must exceed the coordinate limit.
-func buildOffDiagonalCompositeOverflowFont(t *testing.T, delta int16) *FontContainer {
+func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive bool) *FontContainer {
 	t.Helper()
 
-	const nestedTransforms = 15
+	const nestedTransforms = 23
 	glyphs := make([][]byte, 0, nestedTransforms+2)
 
-	// One on-curve point: X delta is zero, and Y is one signed word delta.
-	simple := make([]byte, 17)
+	// Use the compact, well-defined short-vector encoding for one point.
+	// 0x35 encodes +127; 0x15 encodes -128.
+	simple := make([]byte, 16)
 	binary.BigEndian.PutUint16(simple, 1) // one contour
 	binary.BigEndian.PutUint16(simple[10:], 0)
 	binary.BigEndian.PutUint16(simple[12:], 0) // no instructions
-	simple[14] = 0x11 // on-curve; X unchanged; signed Y word follows
-	binary.BigEndian.PutUint16(simple[15:], uint16(delta))
-	simple = append(simple, 0) // two-byte glyf record alignment
-	glyphs = append(glyphs, simple)
+	if positive {
+		simple[14] = 0x35 // on-curve, X unchanged, positive short Y delta
+		simple[15] = 127
+	} else {
+		simple[14] = 0x15 // on-curve, X unchanged, negative short Y delta
+		simple[15] = 128
+	}
+	glyphs = append(glyphs, simple) // already even-sized
 
-	// Each 1.9999x transform keeps the intermediate coordinate in range.
+	// Repeated 1.9999x transforms approach (but do not cross) the limit.
 	for i := 0; i < nestedTransforms; i++ {
-		child := uint16(i)
 		glyph := make([]byte, 20)
 		binary.BigEndian.PutUint16(glyph, 0xffff)
 		binary.BigEndian.PutUint16(glyph[10:], 0x000b) // words, XY args, uniform scale
-		binary.BigEndian.PutUint16(glyph[12:], child)
+		binary.BigEndian.PutUint16(glyph[12:], uint16(i))
 		binary.BigEndian.PutUint16(glyph[18:], 32767)
 		glyphs = append(glyphs, glyph)
 	}
@@ -4232,34 +4236,34 @@ func buildOffDiagonalCompositeOverflowFont(t *testing.T, delta int16) *FontConta
 }
 
 func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T) {
-	font := buildOffDiagonalCompositeOverflowFont(t, 32767)
+	font := buildOffDiagonalCompositeOverflowFont(t, true)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
 		t.Fatalf("decode source simple glyph: %v", err)
 	}
-	if got := source.Contours[0][0].Y; got != 32767 {
-		t.Fatalf("source Y = %d; want 32767", got)
+	if got := source.Contours[0][0].Y; got != 127 {
+		t.Fatalf("source Y = %d; want 127", got)
 	}
-	intermediate, err := font.GlyphOutline(15)
+	intermediate, err := font.GlyphOutline(23)
 	if err != nil {
 		t.Fatalf("decode in-range nested composite: %v", err)
 	}
 	if got := intermediate.Contours[0][0].Y; got <= 0 || got > 1<<30 {
 		t.Fatalf("intermediate Y = %d; want a positive value within 2^30", got)
 	}
-	if _, err := font.GlyphOutline(16); err == nil {
+	if _, err := font.GlyphOutline(24); err == nil {
 		t.Fatal("accepted an off-diagonal transform whose X coordinate exceeds the supported limit")
 	}
 }
 
 func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *testing.T) {
-	font := buildOffDiagonalCompositeOverflowFont(t, -32768)
+	font := buildOffDiagonalCompositeOverflowFont(t, false)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
 		t.Fatalf("decode negative source simple glyph: %v", err)
 	}
-	if got := source.Contours[0][0].Y; got != -32768 {
-		t.Fatalf("source Y = %d; want -32768", got)
+	if got := source.Contours[0][0].Y; got != -128 {
+		t.Fatalf("source Y = %d; want -128", got)
 	}
 	intermediate, err := font.GlyphOutline(15)
 	if err != nil {
