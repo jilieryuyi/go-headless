@@ -14007,16 +14007,16 @@ func TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot(t *t
 	reserveConcurrently := func(budget *ResourceBudget, accepted *atomic.Int64) {
 		defer wg.Done()
 		<-start
-		for i := 0; i < workersPerPath; i++ {
-			if budget.Reserve(1) {
-				accepted.Add(1)
-			}
+		if budget.Reserve(1) {
+			accepted.Add(1)
 		}
 	}
-	wg.Add(3)
-	go reserveConcurrently(root, &directAccepted)
-	go reserveConcurrently(shallowLeaf, &shallowAccepted)
-	go reserveConcurrently(deepLeaf, &deepAccepted)
+	for i := 0; i < workersPerPath; i++ {
+		wg.Add(3)
+		go reserveConcurrently(root, &directAccepted)
+		go reserveConcurrently(shallowLeaf, &shallowAccepted)
+		go reserveConcurrently(deepLeaf, &deepAccepted)
+	}
 	close(start)
 	wg.Wait()
 
