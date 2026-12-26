@@ -4487,3 +4487,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered tests:** Added and expanded TestParseModuleDuplicateBindingsAndExports to cover duplicate local names across default, namespace, and named imports; duplicate exported names within a specifier list, across declarations, and across namespace re-exports; repeated default exports; and valid cases where one imported name has distinct local aliases or one local binding is exported under distinct names. Initial test commit: 3675ad81d4319b00a76278b2827505b6c8a7bc85. Expanded edge-case commit: b10278fffde85bfa00b83bca63b369e00450ab70.
 
 **Validation:** The user reported `go test ./... -json -timeout=300s` passed on the expanded test commit (b87645b2c7bcbd73e347f2381ab845a0112ff944). CI results are excluded.
+
+## Stage 3874 — Reject malformed default import clause separators
+
+- [x] Add a regression case for a default import followed by a named clause without the required comma.
+- [x] Add a regression case for a default import followed by a namespace clause without the required comma.
+- [x] Add a regression case for a dangling comma before the `from` clause.
+- [ ] Run the focused malformed-module-declaration regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — MALFORMED IMPORT REGRESSIONS ADDED; VALIDATION PENDING.
+
+**Delivered tests:** Extended TestParseModuleDeclarationsRejectMissingClauses with three malformed default-import clause forms. Test commit: 7e0b519c3a78becc69aae8038b1762549c11d6dc.
+
+**Validation boundary:** The user-reported full-suite pass on b87645b2c7bcbd73e347f2381ab845a0112ff944 validates Stage 3873, but predates these Stage 3874 cases. Validate the new cases on the current main checkout. CI results are excluded.
