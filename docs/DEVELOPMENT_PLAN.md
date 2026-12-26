@@ -4739,4 +4739,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Regression:** `TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns` records the two separate `ShapeText` calls for adjacent A and V items, then verifies the line builder may merge their output into one visual fragment with the sum of their advances. Commit: `06a52c042e9223ed9e3edeb2ddca3741fb5fbff3`.
 
-**Next:** Audit whether text-run construction coalesces adjacent compatible source text before shaping. If it does, shaping can preserve kerning and GPOS across compatible text; if not, document the intentional limitation and test the run-coalescing contract before changing layout behavior.
+**Next:** Stage 3849 adds direct regressions for compatible DOM-run coalescing and style-based shaping boundaries.
+
+## GPOS Stage 3849 — Preserve shaping across compatible DOM text boundaries
+
+- [x] Inspect `FormatTextRuns` and confirm adjacent content with identical `TextStyle` and wrap policy is coalesced before shaping.
+- [x] Confirm style changes remain separate inline items and therefore separate shaping runs.
+- [x] Add focused regressions to the existing `inline_text_test.go` for both same-style coalescing and different-style separation.
+- [ ] Run focused text-run tests and full `go test ./... -json -timeout=300s` locally.
+
+**Status:** CONTRACT CONFIRMED; REGRESSIONS IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Findings:** `FormatTextRuns` coalesces adjacent content when both `TextStyle` and `AllowSoftWrap` match, including text originating from separate DOM text nodes. This lets a compatible source sequence reach `ShapeText` as one run, preserving within-run kerning/GPOS across DOM node boundaries. A style or wrapping-policy change intentionally creates a separate shaping item; `BuildTextLines` shapes each item independently. Visual fragment merging does not join shaping runs retroactively.
+
+**Regression:** Added `TestFormatTextRunsCoalescesAdjacentCompatibleDOMRuns` and `TestFormatTextRunsKeepsDifferentStylesAsSeparateItems` to the existing `inline_text_test.go`. Commit: `e9ca2d7c9196cda451aea161c27188f6b3e0e781`.
+
+**Next:** Validate Stages 3848–3849. Then audit whether GPOS PairPos traversal respects direction/script/language feature selection consistently for the shaping run; prioritize a narrowly scoped regression for the next unverified selection boundary.
