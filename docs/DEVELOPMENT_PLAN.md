@@ -1396,3 +1396,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The user repeated the same compiler diagnostics after Stage 3658. The current GitHub `main` source already uses `matrixB` for the second matrix coefficient, so those diagnostics cannot originate from that exact source revision. To make the naming unambiguous even across partially updated edits, this stage renames the glyph byte slice to `glyphBytes` throughout `FontContainer.glyphOutline`. No parsing behavior or test expectation changes. The next validation must first confirm the local checkout includes this commit; CI is excluded.
 
 **Acceptance:** The exact tested checkout contains this commit, the original byte-slice shadowing diagnostics are absent, and the full local test suite passes.
+
+
+## Stage 3660 — Distinguish truncated composite instruction length and payload
+
+- [x] Return a specific error when the final composite instruction length field is truncated.
+- [x] Return a separate specific error when the declared instruction payload exceeds the remaining glyph bytes.
+- [x] Assert both exact diagnostics in the existing truncated-component table in `font_test.go`.
+- [ ] Run focused malformed-record tests and the full local Go test suite.
+
+**Status:** IN_PROGRESS — PARSER DIAGNOSTICS AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The existing parser rejected both malformed instruction cases, but returned the same generic structure error for a missing two-byte instruction length and for a payload shorter than its declared length. The parser now distinguishes these failure points, and the existing `TestCompositeGlyphOutlineRejectsTruncatedComponentRecords` table checks the exact messages. No additional test file was created. Stage 3659 checkout identity and full-suite validation remain pending; CI is excluded.
+
+**Acceptance:** Both malformed instruction forms produce their specific errors, existing valid instruction payload fixtures remain accepted, and the full local test suite passes.
