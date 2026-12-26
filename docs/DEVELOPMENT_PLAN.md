@@ -6760,15 +6760,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a composite fixture using a full 2×2 component matrix and `SCALED_COMPONENT_OFFSET`.
 - [x] Use nonzero off-diagonal coefficients so both input offset axes contribute to the transformed translation.
 - [x] Assert the resulting contour coordinates, covering the transformed offset and transformed child geometry together.
-- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN PROGRESS — follow-up fixture correction committed; validation pending.
+**Status:** IN PROGRESS — fixture corrections committed; validation pending.
 
-**Progress:** The initial expected coordinates were incorrect: the shared simple-glyph fixture starts at (0,0), and signed F2Dot14 cannot encode +2.0 as a positive value. Commit `db9d19ef` corrects the matrix coefficient to representable +1.75 and updates the expected points to (5,13) and (35,23). A later review found the second point's Y coordinate also includes the transformed child X coordinate; commit `6e8b7358` corrects it to (35,23). The user's latest failure output still expected the pre-correction (18,29), indicating that run used a checkout older than `db9d19ef`; rerun against current `main` after pulling the latest commits. The fixture uses the matrix coefficients a=1.5, c=0.5, e=-0.25, d=1.75 and a nonzero XY offset (4,6). The expected output distinguishes the full matrix calculation from implementations that scale each offset axis independently or ignore off-diagonal terms. No production code was changed.
+**Progress:** Commit `cac0b69c` added the fixture. Commit `db9d19ef` corrected the unrepresentable +2.0 signed F2Dot14 coefficient to +1.75, and `6e8b7358` corrected the second point's Y coordinate. With matrix a=1.5, c=0.5, e=-0.25, d=1.75 and XY offset (4,6), the expected points are (5,13) and (35,23). The user's reported failure still showed the original expected values (18,29) and (33,34), which do not match the current committed test source; that run therefore does not validate the corrected fixture. No production code was changed.
 
-**Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The implementation also supports XY-scale and full 2×2 encodings; the full matrix path needs direct coverage because both offset coordinates can contribute to each output axis.
+**Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The full matrix path needs direct coverage because both offset coordinates contribute to each output axis.
 
-**Acceptance:** The 2×2 scaled-offset fixture decodes and produces the expected transformed contour points; focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+**Acceptance:** The corrected fixture produces the expected points; focused and full local Go test suites pass on the updated checkout. CI results are excluded.
 
 ## Stage 4015 — Verify anisotropic XY-scale component offsets
 
@@ -6777,10 +6777,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert both transformed contour points to distinguish X and Y scale handling.
 - [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN PROGRESS — regression coverage and expected-coordinate correction committed; validation pending.
+**Status:** IN PROGRESS — regression coverage committed; validation pending.
 
-**Progress:** Commit `e2fa4d54` extends the existing `TestCompositeGlyphOutline` in `font_test.go`; commit `db9d19ef` corrects the expected coordinates to match the shared child glyph's actual origin and anisotropic transform. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
+**Progress:** Commit `e2fa4d54` adds paired scaled/unscaled offset cases to `TestCompositeGlyphOutline`. Commit `db9d19ef` corrects their expected points to account for the shared simple glyph's actual coordinates. With X/Y scales 1.5×/0.5× and offset (4,6), expected points are (6,3)/(36,3) for scaled offsets and (4,6)/(34,6) for unscaled offsets. The current reported failure concerns the earlier 2×2 case, so Stage 4015 also remains unverified.
 
 **Rationale:** Stage 4014 covers off-diagonal 2×2 transforms; this stage independently exercises the `WE_HAVE_AN_X_AND_Y_SCALE` branch and its scaled-offset behavior.
 
-**Acceptance:** Both offset modes decode, the X and Y translations follow their respective scale factors only in the scaled mode, and the transformed child geometry matches the expected points. Focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+**Acceptance:** Both offset modes decode, the X and Y translations follow their respective scale factors only in the scaled mode, and transformed child geometry matches the expected points. Focused and full local Go test suites pass on the updated checkout. CI results are excluded.
