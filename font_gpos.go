@@ -619,91 +619,89 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	classCount := binary.BigEndian.Uint16(data[6:8])
 	markArrayOffset := int(binary.BigEndian.Uint16(data[8:10]))
 	baseArrayOffset := int(binary.BigEndian.Uint16(data[10:12]))
-	if classCount == 0 || markArrayOffset < 12 || baseArrayOffset < 12 {
-		return nil, errors.New("goheadless: invalid GPOS MarkToBase offsets or class count")
+	if classCount == 0 {
+		return nil, errors.New("goheadless: invalid GPOS MarkToBase class count")
 	}
-	markCoverage, err := parseOpenTypeCoverageAt(data, markCoverageOffset, glyphCount)
-	if err != nil { return nil, err }
-	baseCoverage, err := parseOpenTypeCoverageAt(data, baseCoverageOffset, glyphCount)
-	if err != nil { return nil, err }
-	markArray := data[markArrayOffset:]
-	baseArray := data[baseArrayOffset:]
-	if len(markArray) < 2 || len(baseArray) < 2 { return nil, errors.New("goheadless: truncated GPOS Mark/Base array") }
-	markCount := int(binary.BigEndian.Uint16(markArray[:2]))
-	baseCount := int(binary.BigEndian.Uint16(baseArray[:2]))
-	if markCount != len(markCoverage) || baseCount != len(baseCoverage) || markCount > (len(markArray)-2)/4 {
-		return nil, errors.New("goheadless: GPOS Mark/Base array count does not match Coverage")
+	type sibling struct { name string; offset int }
+	siblings := []sibling{
+		{name:"MarkCoverage", offset:markCoverageOffset},
+		{name:"BaseCoverage", offset:baseCoverageOffset},
+		{name:"MarkArray", offset:markArrayOffset},
+		{name:"BaseArray", offset:baseArrayOffset},
 	}
-	if baseCount > (len(baseArray)-2)/(2*int(classCount)) {
-		return nil, errors.New("goheadless: truncated GPOS BaseArray records")
-	}
-	result := &gposMarkBaseLookup{marks:make(map[uint16]gposMarkBaseRecord, markCount), bases:make(map[uint16][]*gposMarkBaseAnchor, baseCount), classCount:classCount}
-	for i, glyph := range markCoverage {
-		record := markArray[2+i*4:]
-		class := binary.BigEndian.Uint16(record[:2])
-		anchorOffset := int(binary.BigEndian.Uint16(record[2:4]))
-		if class >= classCount || anchorOffset == 0 || anchorOffset > len(markArray)-6 {
-			return nil, errors.New("goheadless: invalid GPOS MarkRecord class or anchor offset")
+	ordered := make([]int, len(siblings))
+	for i, item := range siblings {
+		if item.offset < 12 || item.offset > len(data)-2 {
+			return nil, fmt.Errorf("goheadless: GPOS MarkToBase %s offset out of bounds", item.name)
 		}
-		anchor, anchorErr := parseOpenTypeAnchor(markArray, anchorOffset)
-		if anchorErr != nil { return nil, anchorErr }
-		result.marks[glyph] = gposMarkBaseRecord{Class:class, Anchor:*anchor}
+		ordered[i] = item.offset
 	}
-	recordSize := 2*int(classCount)
-	for i, glyph := range baseCoverage {
-		record := baseArray[2+i*recordSize:2+(i+1)*recordSize]
-		anchors := make([]*gposMarkBaseAnchor, int(classCount))
-		for class := 0; class < int(classCount); class++ {
-			offset := int(binary.BigEndian.Uint16(record[class*2:]))
-			if offset == 0 { continue }
-			if offset > len(baseArray)-6 { return nil, errors.New("goheadless: GPOS BaseAnchor offset out of bounds") }
-			anchor, anchorErr := parseOpenTypeAnchor(baseArray, offset)
-			if anchorErr != nil { return nil, anchorErr }
-			anchors[class] = anchor
+	sort.Ints(ordered)
+	for i:=1;i<len(ordered);i++ { if ordered[i]==ordered[i-1] { return nil, errors.New("goheadless: duplicate GPOS MarkToBase sibling offset") } }
+	bounded := func(offset int) []byte {
+		end:=len(data)
+		for _,next:=range ordered { if next>offset { end=next; break } }
+		return data[offset:end]
+	}
+	markCoverage,err:=parseOpenTypeCoverage(bounded(markCoverageOffset),glyphCount)
+	if err!=nil{return nil,err}
+	baseCoverage,err:=parseOpenTypeCoverage(bounded(baseCoverageOffset),glyphCount)
+	if err!=nil{return nil,err}
+	markArray,baseArray:=bounded(markArrayOffset),bounded(baseArrayOffset)
+	if len(markArray)<2||len(baseArray)<2{return nil,errors.New("goheadless: truncated GPOS Mark/Base array")}
+	markCount:=int(binary.BigEndian.Uint16(markArray[:2]))
+	baseCount:=int(binary.BigEndian.Uint16(baseArray[:2]))
+	if markCount!=len(markCoverage)||baseCount!=len(baseCoverage)||markCount>(len(markArray)-2)/4{return nil,errors.New("goheadless: GPOS Mark/Base array count does not match Coverage")}
+	recordSize:=2*int(classCount)
+	if baseCount>(len(baseArray)-2)/recordSize{return nil,errors.New("goheadless: truncated GPOS BaseArray records")}
+
+	markRecordEnd:=2+markCount*4
+	markOffsets:=make([]int,0,markCount)
+	for i:=0;i<markCount;i++ {
+		offset:=int(binary.BigEndian.Uint16(markArray[2+i*4+2:]))
+		if offset<markRecordEnd||offset>len(markArray)-6{return nil,errors.New("goheadless: invalid GPOS MarkRecord anchor offset")}
+		markOffsets=append(markOffsets,offset)
+	}
+	orderedMarks:=append([]int(nil),markOffsets...);sort.Ints(orderedMarks)
+	for i:=1;i<len(orderedMarks);i++ { if orderedMarks[i]==orderedMarks[i-1] { return nil,errors.New("goheadless: duplicate GPOS MarkArray anchor offset") } }
+	markAnchor:=func(offset int) []byte { end:=len(markArray);for _,next:=range orderedMarks{if next>offset{end=next;break}};return markArray[offset:end] }
+
+	baseRecordEnd:=2+baseCount*recordSize
+	baseOffsets:=make([]int,0,baseCount*int(classCount))
+	for i:=0;i<baseCount;i++ {
+		record:=baseArray[2+i*recordSize:2+(i+1)*recordSize]
+		for class:=0;class<int(classCount);class++ {
+			offset:=int(binary.BigEndian.Uint16(record[class*2:]))
+			if offset==0{continue}
+			if offset<baseRecordEnd||offset>len(baseArray)-6{return nil,errors.New("goheadless: GPOS BaseAnchor offset out of bounds")}
+			baseOffsets=append(baseOffsets,offset)
 		}
-		result.bases[glyph] = anchors
 	}
-	return result, nil
+	orderedBases:=append([]int(nil),baseOffsets...);sort.Ints(orderedBases)
+	for i:=1;i<len(orderedBases);i++ { if orderedBases[i]==orderedBases[i-1] { return nil,errors.New("goheadless: duplicate GPOS BaseArray anchor offset") } }
+	baseAnchor:=func(offset int) []byte { end:=len(baseArray);for _,next:=range orderedBases{if next>offset{end=next;break}};return baseArray[offset:end] }
+
+	result:=&gposMarkBaseLookup{marks:make(map[uint16]gposMarkBaseRecord,markCount),bases:make(map[uint16][]*gposMarkBaseAnchor,baseCount),classCount:classCount}
+	for i,glyph:=range markCoverage {
+		record:=markArray[2+i*4:2+(i+1)*4]
+		class:=binary.BigEndian.Uint16(record[:2]);offset:=int(binary.BigEndian.Uint16(record[2:]))
+		if class>=classCount{return nil,errors.New("goheadless: invalid GPOS MarkRecord class")}
+		anchor,anchorErr:=parseOpenTypeAnchor(markAnchor(offset),0);if anchorErr!=nil{return nil,anchorErr}
+		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
+	}
+	for i,glyph:=range baseCoverage {
+		record:=baseArray[2+i*recordSize:2+(i+1)*recordSize]
+		anchors:=make([]*gposMarkBaseAnchor,int(classCount))
+		for class:=0;class<int(classCount);class++ {
+			offset:=int(binary.BigEndian.Uint16(record[class*2:]));if offset==0{continue}
+			anchor,anchorErr:=parseOpenTypeAnchor(baseAnchor(offset),0);if anchorErr!=nil{return nil,anchorErr}
+			anchors[class]=anchor
+		}
+		result.bases[glyph]=anchors
+	}
+	return result,nil
 }
 
-func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, scale float64) error {
-	if shaped == nil || lookup == nil { return nil }
-	for i := 0; i < len(shaped.Clusters); i++ {
-		mark := &shaped.Clusters[i]
-		if !mark.HasGlyph { continue }
-		markRecord, isMark := lookup.marks[mark.GlyphID]
-		if !isMark { continue }
-
-		baseIndex := -1
-		for j := i - 1; j >= 0; j-- {
-			candidate := &shaped.Clusters[j]
-			if !candidate.HasGlyph { break }
-			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
-			if _, isBase := lookup.bases[candidate.GlyphID]; isBase {
-				baseIndex = j
-				break
-			}
-			break
-		}
-		if baseIndex < 0 { continue }
-		baseAnchors := lookup.bases[shaped.Clusters[baseIndex].GlyphID]
-		if int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil { continue }
-
-		// The mark's origin follows the advances of the base and any
-		// intervening marks. Offset it back to the base origin before
-		// aligning the two anchor coordinates.
-		precedingAdvance := 0.0
-		for j := baseIndex; j < i; j++ { precedingAdvance += shaped.Clusters[j].Advance }
-		baseAnchor := baseAnchors[markRecord.Class]
-		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
-		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y)*scale
-	}
-	return nil
-}
-
-
-// parseOpenTypeMarkToLigaturePositioning parses MarkToLigaturePos Format 1.
-// Component anchors are retained in LigatureAttach component order.
 func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gposMarkLigatureLookup, error) {
 	if len(data) < 12 || binary.BigEndian.Uint16(data[:2]) != 1 {
 		return nil, errors.New("goheadless: unsupported or truncated GPOS MarkToLigature format")
