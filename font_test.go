@@ -10634,3 +10634,32 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 		t.Fatal("expected duplicate Coverage offsets across chained rule sections to fail")
 	}
 }
+
+
+func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 22, 0, 1, // ContextPos format 1 header.
+		0, 8, // One PosRuleSet.
+		0, 1, 0, 4, // One PosRule at +4.
+		0, 2, 0, 1, 0, 5, 0, 1, 0, 2, // Two input glyphs; one PosLookupRecord.
+		0, 1, 0, 1, 0, 4, // Coverage format 1: first glyph is 4.
+	}
+	rules, err := parseOpenTypeContextPositionFormat1(data, 16, 4)
+	if err != nil { t.Fatalf("parse ContextPos format 1: %v", err) }
+	if len(rules) != 1 || len(rules[0].Input) != 2 || rules[0].Input[0][0] != 4 || rules[0].Input[1][0] != 5 {
+		t.Fatalf("unexpected ContextPos format 1 rules: %#v", rules)
+	}
+	if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("unexpected ContextPos format 1 records: %#v", rules[0].Records)
+	}
+	badCoverage := append([]byte(nil), data...)
+	badCoverage[24], badCoverage[25] = 0, 2
+	if _, err := parseOpenTypeContextPositionFormat1(badCoverage, 16, 4); err == nil {
+		t.Fatal("expected ContextPos Coverage count mismatch to fail")
+	}
+	badRule := append([]byte(nil), data...)
+	badRule[18], badRule[19] = 0, 16
+	if _, err := parseOpenTypeContextPositionFormat1(badRule, 16, 4); err == nil {
+		t.Fatal("expected out-of-range ContextPos input glyph to fail")
+	}
+}
