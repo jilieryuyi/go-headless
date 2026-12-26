@@ -11776,14 +11776,14 @@ func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
 	binary.BigEndian.PutUint32(data[8:], 26)
 	binary.BigEndian.PutUint16(data[16:], 1) // axis count
 	binary.BigEndian.PutUint16(data[18:], 1) // region count
-	binary.BigEndian.PutUint16(data[20:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(data[20:], 0xc000)
 	binary.BigEndian.PutUint16(data[22:], 0)
 	binary.BigEndian.PutUint16(data[24:], 16384)
 	binary.BigEndian.PutUint16(data[26:], 1) // item count
 	binary.BigEndian.PutUint16(data[28:], 1) // word delta count
 	binary.BigEndian.PutUint16(data[30:], 1) // region index count
 	binary.BigEndian.PutUint16(data[32:], 0) // region index
-	binary.BigEndian.PutUint16(data[34:], uint16(int16(-3)))
+	binary.BigEndian.PutUint16(data[34:], 0xfffd)
 
 	store, err := parseOpenTypeItemVariationStore(data)
 	if err != nil {
@@ -11810,7 +11810,7 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 	binary.BigEndian.PutUint32(valid[8:], 26)
 	binary.BigEndian.PutUint16(valid[16:], 1)
 	binary.BigEndian.PutUint16(valid[18:], 1)
-	binary.BigEndian.PutUint16(valid[20:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(valid[20:], 0xc000)
 	binary.BigEndian.PutUint16(valid[24:], 16384)
 	binary.BigEndian.PutUint16(valid[26:], 1)
 	binary.BigEndian.PutUint16(valid[28:], 1)
