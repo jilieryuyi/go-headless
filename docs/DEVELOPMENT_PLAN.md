@@ -2796,7 +2796,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add grouped regressions covering pixel Device and design-unit VariationIndex adjustments across all four attachment paths.
 - [x] Run focused Anchor Device attachment tests and `go test ./... -json -timeout=300s`; user confirms the complete suite passes.
 
-**Status:** ANCHOR DEVICE ADJUSTMENTS WIRED INTO GPOS ATTACHMENT EXECUTION; FULL-SUITE VALIDATION COMPLETE.
+**Status:** ANCHOR DEVICE ADJUSTMENTS WIRED INTO GPOS ATTACHMENT EXECUTION; VALIDATION REOPENED FOR FIXED MARKTOLIGATURE FIXTURE.
 
 **Progress:** The previous stage retained Anchor format 3 Device references and exposed a standalone evaluator, but attachment positioning still used only the raw X/Y anchor coordinates. Added `effectiveGPOSAnchorPosition`, which scales base design-unit coordinates, adds classic Device deltas in output pixel units, and scales VariationIndex deltas as design units. Added `SFNTShaper.DevicePPEM` for selecting the active PPEM. The shaping execution now builds one GPOS device context from the selected font's GDEF ItemVariationStore and normalized fvar coordinates, then passes it through MarkToBase, MarkToLigature, MarkToMark, and Cursive attachment positioning. Grouped tests verify both delta types affect the final offsets. Commits: `0914ef2314c90349022f739683e2b2a7ec5fb307`, `01df79e06887fd40a5c82bb0496a2b05ef199380`, `fdd279c1f6618a32d48ece8b045e3ff644a16f47`, `4e851a6da4494a63fd58199398b4bff5ab3997cb`, and `e1a60189356fa2f784501ebb51f000d8ab4fec03`.
 
@@ -2817,3 +2817,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance:** SinglePos and both PairPos ValueRecords preserve and apply valid Device/VariationIndex references, including contextual references, while malformed offsets return errors. Existing scalar-only records remain unchanged. User validation is pending. CI remains excluded.
 
+
+
+## Stage 3733 — Correct MarkToLigature Device-adjustment regression fixture
+
+- [x] Trace the reported zero-offset failure to the existing MarkToLigature attachment regression.
+- [x] Align the synthetic LigatureAttach component count with the two source components recorded on the shaped ligature.
+- [x] Keep the Device/VariationIndex anchor values and expected final offset unchanged; do not weaken the assertion.
+- [ ] Run the focused MarkToLigature attachment regression and the complete local test suite.
+
+**Status:** TEST FIXTURE CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The test created a shaped ligature with two LigatureComponents (`f`, `i`) but supplied only one LigatureAttach.Components record. The production attachment path correctly rejects inconsistent component metadata, so the mark remained at `(0,0)` and the Device evaluator was never reached. Updated the fixture to provide two component slots and place the adjusted anchor on the final component selected by the current attachment rule. The expected `(11,34)` offset remains unchanged. This is a fixture correction, not a production-code workaround. The repository-editing session has no local Go checkout, so no local test execution is claimed. CI is intentionally excluded.
