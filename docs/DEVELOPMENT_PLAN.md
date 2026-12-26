@@ -1873,10 +1873,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit default UVS range arithmetic and non-default scalar mapping validation for integer overflow, surrogate intersections, and sorted/non-overlapping invariants; the current bounded arithmetic and range checks reject the reviewed invalid cases.
 - [x] Add grouped invalid base-scalar and selector-boundary regressions to the existing cmap test in `font_test.go`; no new test file.
 - [x] No production change was required: the existing `GlyphIndex` and selector guards already reject these invalid inputs.
-- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+- [x] Run focused cmap tests and the full local Go test suite; the user confirmed go test ./... -json -timeout=300s passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED.
 
-**Progress:** Stages 3691 and 3692 are complete and have passed the user's full local test suite. The audit confirmed that `GlyphIndexForVariation` delegates base scalar validation to `GlyphIndex` and independently bounds selectors to the two Unicode variation-selector ranges. The default UVS arithmetic uses bounded 24-bit scalars plus an 8-bit additional-count, and existing checks reject out-of-range, surrogate-intersecting, unordered, and overlapping ranges. Grouped regressions now explicitly cover negative, surrogate, and above-maximum base scalars plus selector gaps and values beyond the supported range; no production-code change was justified.
+**Progress:** Stages 3691 and 3692 are complete and have passed the user's full local test suite. The audit confirmed that `GlyphIndexForVariation` delegates base scalar validation to `GlyphIndex` and independently bounds selectors to the two Unicode variation-selector ranges. The default UVS arithmetic uses bounded 24-bit scalars plus an 8-bit additional-count, and existing checks reject out-of-range, surrogate-intersecting, unordered, and overlapping ranges. Grouped regressions now explicitly cover negative, surrogate, and above-maximum base scalars plus selector gaps and values beyond the supported range; no production-code change was justified. The user confirmed the full local Go test suite passes with these boundary regressions.
 
 **Acceptance:** Invalid Unicode scalars and malformed UVS ranges are rejected consistently without overflow or panic; valid variation sequences retain their existing glyph results; grouped tests and full suite pass.
+
+
+## Stage 3694 — Audit cmap format 13 constant-glyph group validation
+
+- [ ] Verify format 13 header length, reserved/language fields, and group-count boundaries.
+- [ ] Verify every group has a valid ordered Unicode scalar range, excludes surrogate code points, and maps to a glyph within maxp.numGlyphs.
+- [ ] Add grouped malformed format-13 regressions to the existing cmap tests in font_test.go; do not add a new test file.
+- [ ] Fix only confirmed parser inconsistencies while preserving format-13 constant-glyph semantics and format-12 precedence.
+- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+
+**Status:** TODO.
+
+**Progress:** Stage 3693's full-suite validation has been confirmed by the user. Format 13 shares the 12-byte group layout with format 12 but maps each scalar in a group to a constant glyph; this stage concentrates on ensuring malformed groups are rejected across the entire declared range.
+
+**Acceptance:** Format 13 rejects malformed headers, truncated or inconsistent group arrays, invalid scalar ranges, and out-of-domain glyph IDs; valid constant-glyph mappings and format-12 precedence remain unchanged; grouped tests and full suite pass.
