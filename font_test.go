@@ -3161,6 +3161,33 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(buildSeed(true, true, true, false, false, false, false))
 	f.Add(buildSeed(true, true, false, true, false, false, false))
 	f.Add(buildSeed(false, false, false, false, false, false, true))
+
+	// Keep malformed container-layout cases in the seed corpus as well as
+	// relying on mutations to discover directory and table-boundary failures.
+	malformedBase := buildSeed(false, false, false, false, false, false, false)
+	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
+	f.Add(truncatedDirectory)
+
+	invalidGlyfOffset := append([]byte(nil), malformedBase...)
+	for i := 0; i < 6; i++ {
+		entry := invalidGlyfOffset[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "glyf" {
+			binary.BigEndian.PutUint32(entry[8:], ^uint32(0))
+			break
+		}
+	}
+	f.Add(invalidGlyfOffset)
+
+	invalidCmapLength := append([]byte(nil), malformedBase...)
+	for i := 0; i < 6; i++ {
+		entry := invalidCmapLength[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			binary.BigEndian.PutUint32(entry[12:], ^uint32(0))
+			break
+		}
+	}
+	f.Add(invalidCmapLength)
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
