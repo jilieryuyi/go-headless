@@ -14,15 +14,46 @@ import (
 type gposPairAdjustment struct {
 	XPlacement int16
 	YPlacement int16
-	XAdvance   int16
-	YAdvance   int16
+	XAdvance int16
+	YAdvance int16
 	SecondXPlacement int16
 	SecondYPlacement int16
 	SecondXAdvance int16
 	SecondYAdvance int16
 }
 
-func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float64) ([]map[uint32]gposPairAdjustment, error) {
+type gposPairLookup struct {
+	format1 map[uint32]gposPairAdjustment
+	coverage []bool
+	class1 []uint16
+	class2 []uint16
+	class1Count uint16
+	class2Count uint16
+	classMatrix []gposPairAdjustment
+}
+
+func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustment, bool) {
+	if lookup.format1 != nil {
+		value, ok := lookup.format1[uint32(first)<<16|uint32(second)]
+		return value, ok
+	}
+	if int(first) >= len(lookup.coverage) || !lookup.coverage[first] {
+		return gposPairAdjustment{}, false
+	}
+	class1, class2 := uint16(0), uint16(0)
+	if int(first) < len(lookup.class1) { class1 = lookup.class1[first] }
+	if int(second) < len(lookup.class2) { class2 = lookup.class2[second] }
+	if class1 >= lookup.class1Count || class2 >= lookup.class2Count {
+		return gposPairAdjustment{}, false
+	}
+	index := int(class1)*int(lookup.class2Count)+int(class2)
+	if index < 0 || index >= len(lookup.classMatrix) {
+		return gposPairAdjustment{}, false
+	}
+	return lookup.classMatrix[index], true
+}
+
+func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float64) ([]gposPairLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GPOS")
 	if err != nil {
 		if _, ok := f.Table("GPOS"); !ok {
@@ -85,7 +116,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	}
 	orderedStarts := append([]int(nil), starts...)
 	sort.Ints(orderedStarts)
-	var result []map[uint32]gposPairAdjustment
+	var result []gposPairLookup
 	for _, index := range lookupIndices {
 		start := starts[index]
 		end := len(data)
@@ -135,11 +166,24 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 					break
 				}
 			}
-			pairs, parseErr := parseOpenTypePairPositionFormat1(lookup[offset:subEnd], metrics.GlyphCount)
+			subtable := lookup[offset:subEnd]
+			if len(subtable) < 2 {
+				return nil, errors.New("goheadless: truncated selected GPOS PairPos subtable")
+			}
+			var parsed gposPairLookup
+			var parseErr error
+			switch binary.BigEndian.Uint16(subtable[:2]) {
+			case 1:
+				parsed.format1, parseErr = parseOpenTypePairPositionFormat1(subtable, metrics.GlyphCount)
+			case 2:
+				parsed, parseErr = parseOpenTypePairPositionFormat2(subtable, metrics.GlyphCount)
+			default:
+				continue
+			}
 			if parseErr != nil {
 				return nil, parseErr
 			}
-			result = append(result, pairs)
+			result = append(result, parsed)
 		}
 	}
 	return result, nil
@@ -338,7 +382,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			if !left.HasGlyph || !right.HasGlyph {
 				continue
 			}
-			value, ok := pairs[uint32(left.GlyphID)<<16|uint32(right.GlyphID)]
+			value, ok := pairs.adjustment(left.GlyphID, right.GlyphID)
 			if !ok {
 				continue
 			}
@@ -356,4 +400,116 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 		}
 	}
 	return nil
+}
+
+
+// parseOpenTypeClassDefinition expands a ClassDef table to one class value per
+// glyph. Unlisted glyphs are class zero as required by the OpenType layout
+// model. Class values are checked against the caller's class count.
+func parseOpenTypeClassDefinition(data []byte, offset int, glyphCount, classCount uint16) ([]uint16, error) {
+	if offset < 0 || offset > len(data)-4 {
+		return nil, errors.New("goheadless: GPOS ClassDef offset out of bounds")
+	}
+	table := data[offset:]
+	format := binary.BigEndian.Uint16(table[:2])
+	classes := make([]uint16, int(glyphCount))
+	switch format {
+	case 1:
+		if len(table) < 6 {
+			return nil, errors.New("goheadless: truncated GPOS ClassDef format 1")
+		}
+		start := int(binary.BigEndian.Uint16(table[2:4]))
+		count := int(binary.BigEndian.Uint16(table[4:6]))
+		if count > (len(table)-6)/2 || start > int(glyphCount) || count > int(glyphCount)-start {
+			return nil, errors.New("goheadless: GPOS ClassDef format 1 glyph range out of bounds")
+		}
+		for i := 0; i < count; i++ {
+			class := binary.BigEndian.Uint16(table[6+i*2:])
+			if class >= classCount {
+				return nil, errors.New("goheadless: GPOS ClassDef class value out of range")
+			}
+			classes[start+i] = class
+		}
+	case 2:
+		if len(table) < 4 {
+			return nil, errors.New("goheadless: truncated GPOS ClassDef format 2")
+		}
+		count := int(binary.BigEndian.Uint16(table[2:4]))
+		if count > (len(table)-4)/6 {
+			return nil, errors.New("goheadless: truncated GPOS ClassRangeRecords")
+		}
+		var previousEnd int = -1
+		for i := 0; i < count; i++ {
+			record := table[4+i*6:]
+			start := int(binary.BigEndian.Uint16(record[0:2]))
+			end := int(binary.BigEndian.Uint16(record[2:4]))
+			class := binary.BigEndian.Uint16(record[4:6])
+			if start > end || end >= int(glyphCount) || start <= previousEnd {
+				return nil, errors.New("goheadless: invalid or overlapping GPOS ClassDef range")
+			}
+			if class >= classCount {
+				return nil, errors.New("goheadless: GPOS ClassDef class value out of range")
+			}
+			for glyph := start; glyph <= end; glyph++ {
+				classes[glyph] = class
+			}
+			previousEnd = end
+		}
+	default:
+		return nil, errors.New("goheadless: unsupported GPOS ClassDef format")
+	}
+	return classes, nil
+}
+
+// parseOpenTypePairPositionFormat2 parses the class-pair matrix and keeps it
+// compact; class lookups are performed only for adjacent glyphs in the shaper.
+func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairLookup, error) {
+	var result gposPairLookup
+	if len(data) < 16 || binary.BigEndian.Uint16(data[:2]) != 2 {
+		return result, errors.New("goheadless: unsupported or truncated GPOS PairPos format 2")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	valueFormat1 := binary.BigEndian.Uint16(data[4:6])
+	valueFormat2 := binary.BigEndian.Uint16(data[6:8])
+	classDef1Offset := int(binary.BigEndian.Uint16(data[8:10]))
+	classDef2Offset := int(binary.BigEndian.Uint16(data[10:12]))
+	class1Count := binary.BigEndian.Uint16(data[12:14])
+	class2Count := binary.BigEndian.Uint16(data[14:16])
+	if valueFormat1&^uint16(0x00ff) != 0 || valueFormat2&^uint16(0x00ff) != 0 {
+		return result, errors.New("goheadless: GPOS ValueRecord has reserved format bits")
+	}
+	if class1Count == 0 || class2Count == 0 || int(class1Count) > int(^uint(0)>>1)/int(class2Count) {
+		return result, errors.New("goheadless: invalid GPOS class matrix dimensions")
+	}
+	coverage, err := parseOpenTypeCoverageAt(data, coverageOffset, glyphCount)
+	if err != nil { return result, err }
+	result.coverage = make([]bool, int(glyphCount))
+	for _, glyph := range coverage { result.coverage[glyph] = true }
+	result.class1, err = parseOpenTypeClassDefinition(data, classDef1Offset, glyphCount, class1Count)
+	if err != nil { return result, err }
+	result.class2, err = parseOpenTypeClassDefinition(data, classDef2Offset, glyphCount, class2Count)
+	if err != nil { return result, err }
+	result.class1Count, result.class2Count = class1Count, class2Count
+	recordSize := (bits.OnesCount16(valueFormat1)+bits.OnesCount16(valueFormat2))*2
+	matrixCount := int(class1Count)*int(class2Count)
+	if recordSize != 0 && matrixCount > (len(data)-16)/recordSize {
+		return result, errors.New("goheadless: truncated GPOS class-pair matrix")
+	}
+	result.classMatrix = make([]gposPairAdjustment, matrixCount)
+	position := 16
+	size1 := bits.OnesCount16(valueFormat1)*2
+	size2 := bits.OnesCount16(valueFormat2)*2
+	for i := 0; i < matrixCount; i++ {
+		first, parseErr := parseOpenTypeValueRecord(data[position:position+size1], valueFormat1)
+		if parseErr != nil { return result, parseErr }
+		second, parseErr := parseOpenTypeValueRecord(data[position+size1:position+size1+size2], valueFormat2)
+		if parseErr != nil { return result, parseErr }
+		first.SecondXPlacement = second.XPlacement
+		first.SecondYPlacement = second.YPlacement
+		first.SecondXAdvance = second.XAdvance
+		first.SecondYAdvance = second.YAdvance
+		result.classMatrix[i] = first
+		position += recordSize
+	}
+	return result, nil
 }
