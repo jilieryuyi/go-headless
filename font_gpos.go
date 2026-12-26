@@ -593,14 +593,19 @@ type gposContextualExecutionKey struct {
 	position        int
 }
 
-func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList, allLookups []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
-	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
-		return nil
-	}
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
-	for _, lookup := range lookupList {
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
+	}
+	found := false
+	for _, lookup := range allLookups {
+		if lookup.lookupListIndex != lookupListIndex {
+			continue
+		}
+		found = true
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
@@ -656,11 +661,10 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList, allLookup
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
 		}
 	}
+	if !found {
+		return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", lookupListIndex)
+	}
 	return nil
-}
-
-func allLookupsForIndex(lookups []gposPairLookup, lookupListIndex int) []gposPairLookup {
-	return gposLookupSubtables(lookups, lookupListIndex)
 }
 
 func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int) (bool, error) {
@@ -694,7 +698,7 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 						return false, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), lookups, target, scale, active, depth+1); err != nil {
+					if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1); err != nil {
 						return false, err
 					}
 				}
