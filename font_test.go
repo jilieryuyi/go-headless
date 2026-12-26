@@ -11839,8 +11839,10 @@ func TestOpenTypeGPOSContextualRecordsDoNotPartiallyApplyOnError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected missing referenced lookup error")
 	}
-	if clusters[0] != before[0] || clusters[1] != before[1] {
-		t.Fatalf("failed contextual lookup partially changed clusters: got %+v, want %+v", clusters, before)
+	for i := range clusters {
+		if clusters[i].XOffset != before[i].XOffset || clusters[i].YOffset != before[i].YOffset || clusters[i].Advance != before[i].Advance {
+			t.Fatalf("failed contextual lookup partially changed clusters: got %+v, want %+v", clusters, before)
+		}
 	}
 }
 
