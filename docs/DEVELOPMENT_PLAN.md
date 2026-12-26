@@ -3411,7 +3411,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an integration regression in the existing `page_test.go` module proving the entry point is fetched exactly once with the expected content negotiation.
 - [ ] Implement static import/export dependency discovery, recursive module graph loading, cycle handling, and module execution in subsequent stages.
 - [x] Restore the script-tree visitor closure and extraction-error check accidentally omitted by the first module-navigation fix.
-- [ ] Re-run `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource` and `go test ./... -json -timeout=300s` after the syntax correction.
+- [x] Update the obsolete `TestPageRejectsUnsupportedModuleScripts` expectation: unsupported inline modules must not abort navigation and must remain unexecuted.
+- [ ] Re-run `TestPageModuleScriptsDoNotAbortNavigationOrExecute`, `TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource`, and `go test ./... -json -timeout=300s` on the corrected revision.
 
 **Status:** REOPENED — USER REPORTED MODULE NAVIGATION FAILURE; NAVIGATION FIX AND FOLLOW-UP SYNTAX FIX COMMITTED, VALIDATION PENDING
 
