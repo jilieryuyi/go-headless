@@ -10164,6 +10164,9 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	}
 }
 
+// TestSelectedGPOSExtensionPairPositioning exercises the complete layout
+// selection path from DFLT/kern through ExtensionPos to a PairPos format 1
+// subtable, using a minimal in-memory font container.
 func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
 	gpos := make([]byte, 88)
 	// GPOS 1.0 header: ScriptList, FeatureList, LookupList.
