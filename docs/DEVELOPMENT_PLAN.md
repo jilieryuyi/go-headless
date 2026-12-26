@@ -6376,3 +6376,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The existing `TestFontContainerValidatesTableDirectoryCountBoundary` in `font_test.go` covers 4096 accepted entries, 4097 rejected entries, and zero entries rejected. The user reports the focused/full local test command passes after the regression commit. This GitHub editing session did not independently execute Go tests; CI results are excluded.
 
 **Acceptance:** Exactly 4096 zero-length, uniquely tagged entries at the directory boundary parse successfully; 4097 entries and zero entries are rejected. CI is excluded.
+
+
+## Stage 3989 — Fix duplicate tags in SFNT directory-count fixture
+
+- [x] Replace the three-digit decimal fixture tag with a four-digit hexadecimal tag, keeping all 4096 generated four-byte tags unique.
+- [x] Preserve the production parser's duplicate-tag rejection behavior; this failure was caused by test data, not parser logic.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally and confirm the full suite passes.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Root cause:** `fmt.Sprintf("T%03d", i)` produced only four-byte strings for low indices and five-byte strings from 1000 onward; copying only the first four bytes caused values such as `T100` to repeat. The fixture now uses `%04X`, yielding a unique four-character tag for every index from 0 through 4095.
+
+**Acceptance:** The 4096-entry fixture parses, 4097 entries are rejected by the configured count limit, and an empty directory is rejected. The full local test command must pass before marking this stage complete. CI results are excluded.
