@@ -4503,6 +4503,18 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `import { value } from "./first.js"; export default class {}`,
 		},
 		{
+			name: "anonymous default-exported async function does not declare local binding",
+			source: `import { value } from "./first.js"; export default async function() {}`,
+		},
+		{
+			name: "anonymous default-exported generator does not declare local binding",
+			source: `import { value } from "./first.js"; export default function*() {}`,
+		},
+		{
+			name: "anonymous default-exported async generator does not declare local binding",
+			source: `import { value } from "./first.js"; export default async function*() {}`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},

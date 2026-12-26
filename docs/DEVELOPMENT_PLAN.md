@@ -5418,3 +5418,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3924 covered anonymous ordinary functions and classes. Async functions, generators, and async generators are separate parser declaration paths and must occupy the same module-level `default` export namespace regardless of whether the namespace re-export appears before or after them.
 
 **Acceptance:** All six source-order permutations reject duplicate public `default` exports consistently. Focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3926 — Verify anonymous async and generator defaults do not create local bindings
+
+- [x] Add a positive module-binding case for an anonymous default-exported async function alongside an imported local name.
+- [x] Add the equivalent case for an anonymous default-exported generator.
+- [x] Add the equivalent case for an anonymous default-exported async generator.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+
+**Rationale:** The existing table verifies that anonymous ordinary functions and classes do not introduce local bindings that collide with imports. The async-function, generator, and async-generator declaration paths need the same positive coverage; their public default export must not accidentally become a local lexical binding.
+
+**Acceptance:** Each anonymous default declaration parses alongside an imported binding with the same unrelated local name, while duplicate public default-export checks remain independently enforced. Focused and full local Go test suites pass. CI is excluded.
