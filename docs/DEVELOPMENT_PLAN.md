@@ -5178,3 +5178,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Previous coverage exercised earlier lexical declarations generally and Stage 3910 added earlier function/class declarations. This stage adds earlier `var` and destructured lexical bindings to ensure all common top-level declaration forms are registered before a subsequent import is parsed. No production change or additional test file was needed.
 
 **Acceptance:** Earlier top-level `var` and destructured lexical bindings are both detected as conflicts with later imports using the same local name. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3912 — Cover exported declarations preceding imports
+
+- [x] Verify an earlier exported function declaration conflicts with a later import binding of the same name.
+- [x] Verify an earlier exported class declaration conflicts with a later import binding of the same name.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `b1a199632e077e3627131691f2d482fa48353e3c`.
+
+**Rationale:** Stage 3910 covered ordinary function and class declarations preceding imports, while existing exported-declaration cases put imports first. These reverse-order cases verify that export-wrapped function and class declarations are registered in the module binding table before later imports are parsed. No production change or additional test file was needed.
+
+**Acceptance:** Earlier exported function and class declarations are detected as conflicts with later imports using the same local binding. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
