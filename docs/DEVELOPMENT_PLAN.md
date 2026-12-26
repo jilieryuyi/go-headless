@@ -5075,3 +5075,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Namespace re-exports use the same module `IdentifierName` grammar as named re-exports. The parser implementation already routes namespace export names through `parseModuleIdentifier` and registers them in the shared export-name set; these tests lock down reserved-word acceptance and collision behavior across namespace and named re-export forms. No production change or additional test file was needed.
 
 **Acceptance:** Both reserved-word namespace re-export forms parse, duplicate public names are rejected across namespace and named re-exports, and the user-reported full local test suite passes on the updated `main` checkout. CI is excluded.
+
+
+## Stage 3906 — Enforce binding-identifier rules for imported aliases
+
+- [x] Reject reserved words as local aliases in named imports while continuing to accept them as imported source names.
+- [x] Reject reserved words as local bindings in namespace imports.
+- [x] Add negative cases to the existing `TestParseModuleDeclarationsRejectMissingClauses` test table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDeclarationsRejectMissingClauses -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commits:** `cc59b12a920d37a95901878d56d21fb0d46fd387` (test cases), `821d37d70464cf7427a3b5899610dde6f5e0cb7e` (formatting).
+
+**Rationale:** ECMAScript module imported names use `IdentifierName`, but aliases and namespace bindings introduce local bindings and must use `BindingIdentifier`. The parser already separates these paths; the new negative cases protect that distinction for reserved words such as `default` and `class`. No production change or additional test file was needed.
+
+**Acceptance:** Reserved words remain valid on the imported-name side, but are rejected on the local binding side for both named and namespace imports. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
