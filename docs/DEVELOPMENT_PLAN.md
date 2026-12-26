@@ -3690,11 +3690,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Extend the GPOS FeatureVariations integration fixture with a real SinglePos lookup as the alternate Feature target.
 - [x] Move the default LangSys to a separately allocated Script-table region and explicitly encode its zero `lookupOrder` field; separate all following table regions.
+- [x] Encode FeatureTableSubstitution major and minor version words explicitly.
+- [x] Improve malformed substitution-version diagnostics to report the parsed version and absolute table offset.
 - [x] Assert the original base lookup is not selected and the replacement lookup is parsed.
 - [x] Apply the selected replacement lookup to a shaped glyph and assert its XAdvance adjustment is applied.
 - [x] Keep the regression within the existing `font_test.go`.
 - [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
 
-**Status:** FIXTURE LAYOUT REWORKED AFTER REPEATED USER-REPORTED LANGSYS VALIDATION FAILURE — LOCAL VALIDATION PENDING.
+**Status:** FEATURETABLESUBSTITUTION VERSION FAILURE UNDER DIAGNOSIS — LOCAL VALIDATION PENDING.
 
 **Rationale:** Stage 3788 verified the selected lookup index and replacement parsing. This stage extends coverage through actual GPOS application, ensuring that the alternate Feature's lookup affects shaping rather than merely appearing in the parsed lookup list.
