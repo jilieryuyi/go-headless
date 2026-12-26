@@ -699,6 +699,27 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 	if scriptRecordsEnd > len(data)-scriptOffset {
 		return nil, errors.New("goheadless: truncated GPOS ScriptList")
 	}
+	// OpenType ScriptRecords are sorted by unique ScriptTag. Validate the
+	// complete directory before choosing DFLT/latn so duplicate or reordered
+	// records cannot make selection depend on file order.
+	previousTag := ""
+	scriptOffsets := make(map[int]bool, scriptCount)
+	for i := 0; i < scriptCount; i++ {
+		record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousTag {
+			return nil, errors.New("goheadless: GPOS ScriptRecords are not sorted by unique ScriptTag")
+		}
+		previousTag = tag
+		relative := int(binary.BigEndian.Uint16(record[4:6]))
+		if relative < scriptRecordsEnd || relative > len(data)-scriptOffset-4 {
+			return nil, fmt.Errorf("goheadless: GPOS ScriptRecord %q has an invalid or truncated offset", tag)
+		}
+		if scriptOffsets[relative] {
+			return nil, errors.New("goheadless: GPOS ScriptRecords share a Script table offset")
+		}
+		scriptOffsets[relative] = true
+	}
 	selectedScript := -1
 	for _, wanted := range []string{"DFLT", "latn"} {
 		for i := 0; i < scriptCount; i++ {
