@@ -2747,6 +2747,57 @@ func TestResourceBudgetRejectsNegativeReservations(t *testing.T) {
 	}
 }
 
+
+
+func TestResourceBudgetNonPositiveLimitsAreUnlimited(t *testing.T) {
+	for _, limit := range []int64{0, -1, -64} {
+		t.Run(fmt.Sprintf("limit_%d", limit), func(t *testing.T) {
+			budget := NewResourceBudget(limit)
+			if !budget.Reserve(17) {
+				t.Fatalf("budget with limit %d rejected a positive reservation", limit)
+			}
+			if got := budget.Used(); got != 17 {
+				t.Errorf("usage = %d, want 17", got)
+			}
+			if !budget.Reserve(0) {
+				t.Error("unlimited budget rejected a zero-byte reservation")
+			}
+			if got := budget.Used(); got != 17 {
+				t.Errorf("usage after zero-byte reservation = %d, want 17", got)
+			}
+		})
+	}
+
+	// An unlimited child still participates in every ancestor's finite ceiling.
+	parent := NewResourceBudget(23)
+	child := newChildResourceBudget(0, parent)
+	if !child.Reserve(23) {
+		t.Fatal("unlimited child rejected a reservation within its parent's limit")
+	}
+	if child.Reserve(1) {
+		t.Fatal("unlimited child bypassed its parent's finite limit")
+	}
+	if got := child.Used(); got != 23 {
+		t.Errorf("child usage after parent rejection = %d, want 23", got)
+	}
+	if got := parent.Used(); got != 23 {
+		t.Errorf("parent usage = %d, want 23", got)
+	}
+
+	// A negative local ceiling is unlimited too, but arithmetic overflow is not.
+	const maxInt64 = int64(^uint64(0) >> 1)
+	unlimited := NewResourceBudget(-1)
+	if !unlimited.Reserve(maxInt64) {
+		t.Fatal("unlimited budget rejected the largest representable reservation")
+	}
+	if unlimited.Reserve(1) {
+		t.Fatal("unlimited budget accepted a reservation that overflows usage")
+	}
+	if got := unlimited.Used(); got != maxInt64 {
+		t.Errorf("usage after overflow rejection = %d, want %d", got, maxInt64)
+	}
+}
+
 func TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants(t *testing.T) {
 	const maxInt64 = int64(^uint64(0) >> 1)
 
