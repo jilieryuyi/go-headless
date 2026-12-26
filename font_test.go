@@ -12163,6 +12163,22 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 	if _, err := parseOpenTypeChainContextPositionFormat2(invalidCoverageClass, 8, 3); err == nil {
 		t.Fatal("accepted Coverage glyph whose input class exceeds ChainPosClassSet count")
 	}
+
+	// The backtrack ClassDef ends immediately before the input ClassDef.
+	// Make its range count claim a second record and arrange the following
+	// sibling bytes to look like a valid, non-overlapping second range. The
+	// parser must use the bounded ClassDef slice rather than borrowing those
+	// bytes from the input ClassDef.
+	crossSiblingClassDef := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(crossSiblingClassDef[44:], 2) // two ranges, only one fits before offset 52
+	binary.BigEndian.PutUint16(crossSiblingClassDef[46:], 0) // first range starts at glyph 0
+	binary.BigEndian.PutUint16(crossSiblingClassDef[48:], 1) // ends at glyph 1
+	binary.BigEndian.PutUint16(crossSiblingClassDef[50:], 1) // class 1
+	// Bytes at 52..58 (the next ClassDef header and first range start) encode
+	// a valid second range [2,2] / class 4 if the sibling boundary is ignored.
+	if _, err := parseOpenTypeChainContextPositionFormat2(crossSiblingClassDef, 8, 3); err == nil {
+		t.Fatal("accepted backtrack ClassDef borrowing bytes from the input ClassDef sibling")
+	}
 }
 
 
