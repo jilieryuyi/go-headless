@@ -21,6 +21,8 @@ type ShapedCluster struct {
 	// different glyph while retaining the same source cluster.
 	GlyphID  uint16
 	HasGlyph bool
+	// LigatureComponents preserves source-cluster text for each GSUB ligature component.
+	LigatureComponents []string
 	// XOffset and YOffset are signed positioning adjustments in CSS pixels.
 	// YAdvance is a signed vertical advance adjustment; Advance remains the
 	// non-negative horizontal advance consumed by the current line layout.
