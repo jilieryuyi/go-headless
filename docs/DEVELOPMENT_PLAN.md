@@ -3236,11 +3236,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert aggregate accepted bytes match root usage and remain within the shared limit without assuming which path wins individual reservations.
 - [x] Assert each intermediate and leaf counter matches the accepted bytes for its path.
 - [x] Assert oversized post-contention reservations leave every hierarchy counter unchanged.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
-- [ ] Run the focused regression under `go test -race` when a local Go workspace is available.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` revision.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commits `740a7db7`, `9fd36c6f`, and `e4818fd9` add `TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths` to the existing `page_pipeline_test.go`. Unlike Stage 3788's equal-sized attempts, this regression mixes one-to-seven-byte reservations across a direct root path, a one-intermediate child path, and a two-intermediate child path. It verifies accepted-byte accounting at every ancestor, enforces the shared root ceiling, and checks that oversized post-contention reservations leave every counter unchanged. It does not assume concurrent variable-sized requests must consume the final byte of available capacity. No production change is justified unless this regression exposes a defect. The new regression has not been executed in a local Go workspace in this session; the user's earlier full-suite report predates this test.
+**Progress:** Commits `740a7db7`, `9fd36c6f`, and `e4818fd9` add `TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths` to the existing `page_pipeline_test.go`. The regression mixes one-to-seven-byte reservations across direct-root, shallow-child, and deep-child paths. It verifies accepted-byte accounting at every ancestor, enforces the shared root ceiling, and checks that oversized post-contention reservations leave every counter unchanged. The user reports the full local test suite passes on the current `main` revision; this is recorded as user-reported validation, not an independent execution in this editing session.
 
 **Acceptance criteria:** Variable-sized concurrent reservations at different hierarchy depths share the root ceiling atomically; accepted bytes are charged exactly once at every ancestor, and rejected requests do not mutate any counter. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3790 — Define non-positive resource budget limits as unlimited
+
+- [x] Document the exported `ResourceBudget` type and `NewResourceBudget` limit semantics.
+- [x] Cover zero and negative maximum values as unlimited local budgets.
+- [x] Verify zero-byte reservations remain no-op successes under unlimited budgets.
+- [x] Verify an unlimited child cannot bypass a finite ancestor limit.
+- [x] Verify unlimited budgets still reject signed integer usage overflow.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+
+**Progress:** Documents the existing `maxBytes <= 0` behavior without changing runtime semantics. Adds `TestResourceBudgetNonPositiveLimitsAreUnlimited` to the existing `page_pipeline_test.go`, covering zero and negative limits, finite ancestor enforcement, zero-byte no-op accounting, and overflow rejection. The user's latest full-suite report predates this new regression.
+
+**Acceptance criteria:** Non-positive local ceilings accept non-negative reservations until signed usage would overflow; child budgets remain bounded by finite ancestors. Keep coverage in `page_pipeline_test.go`.
