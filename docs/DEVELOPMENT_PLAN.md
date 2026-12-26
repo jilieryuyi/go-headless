@@ -5013,9 +5013,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm ContextPos format 2 bounds Coverage, ClassDef, and PosClassSet as peer structures.
 - [x] Add a ClassDef format 1 regression whose declared class-value count can consume the following Coverage format word if sibling bounds are ignored.
 - [x] Keep the regression in the existing `TestOpenTypeContextualPositioningFormat2Parser` test in `font_test.go`.
-- [ ] Run focused ContextPos format 2 tests and the full local suite after this test addition.
+- [x] Run focused ContextPos format 2 tests and the full local suite after this test addition (user confirmed `go test ./... -json -timeout=300s` passed).
 
-**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THIS REGRESSION.
 
 **Test commit:** `c320837bbd41ac797243df18e16e2a3e3e5ae642` (`test(font): reject ContextPos ClassDef crossing Coverage`).
 
@@ -5029,7 +5029,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm each ChainPosRule offset is constrained to its containing RuleSet and each rule is bounded by the next rule or Coverage.
 - [x] Add an adversarial fixture that redirects the RuleSet's relative ChainPosRule offset into the following, otherwise-valid Coverage table.
 - [x] Keep the regression in the existing `TestOpenTypeChainContextPositioningFormat1Parser` test in `font_test.go`.
-- [ ] Run focused ChainContextPos format 1 and ContextPos format 2 tests, then the full local suite.
+- [x] Run focused ChainContextPos format 1 and ContextPos format 2 tests, then the full local suite (user confirmed `go test ./... -json -timeout=300s` passed).
 
 **Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
@@ -5038,4 +5038,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Audit note:** The rule offset is relative to its ChainPosRuleSet. The adversarial target is exactly the next sibling Coverage start, so the test detects an implementation that validates the target against the entire subtable rather than the containing RuleSet's bounded extent.
 
 **Next:** After local validation, audit shared contextual PosLookupRecord validation (sequence indices, lookup indices, and record-array exact extents) across formats 1–3. Preserve the one-file test organization and keep CI excluded.
+
+## GPOS Stage 3866 — Shared PosLookupRecord validation (2026-12-27)
+
+- [x] Audit the shared validator used by contextual positioning formats 1–3 and their glyph/class rule variants.
+- [x] Confirm the helper requires the encoded record array to have exactly `count * 4` bytes, rejecting both truncation and trailing data.
+- [x] Confirm SequenceIndex must be less than the contextual input glyph count and LookupListIndex must be less than the parsed LookupList count.
+- [x] Add direct positive coverage for multiple ordered records and negative cases for truncated/trailing arrays, negative counts, boundary-equal sequence/lookup indices, and zero input/lookup counts.
+- [x] Keep the regression in `font_test.go`; no production change was necessary because the shared validator already enforces these invariants.
+- [ ] Run the focused PosLookupRecord validation test and the full local suite after this test addition.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `e6bcef786b57dcba1d433e2a82f2807c0ec413dd` (`test(font): cover contextual lookup record validation`).
+
+**Audit note:** All six contextual parser paths route record slices through `parseOpenTypePositionLookupRecords`. This centralizes exact-length and index validation; format-specific parsers additionally bound the record slice to their own rule/subtable extent.
+
+**Next:** After validation, review whether contextual format 3 Coverage offsets can alias offsets across backtrack/input/lookahead groups (the helper currently rejects duplicate offsets globally), then inspect GSUB contextual equivalents for parity. Keep tests grouped in `font_test.go`; CI remains excluded.
 
