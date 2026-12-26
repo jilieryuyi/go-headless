@@ -6319,6 +6319,39 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 		t.Fatal("accepted aliased default and non-default UVS payload offsets")
 	}
 
+	// Multiple selectors may legally reference the same payload table.
+	// Rebuild the format-14 subtable with two sorted selector records sharing
+	// one default UVS payload, and shift the following format-12 subtable.
+	sharedPayload := make([]byte, len(data)+2)
+	cmapOffset = int(binary.BigEndian.Uint32(sharedPayload[12+16*3+8:]))
+	oldFormat14Start := cmapOffset + 20
+	copy(sharedPayload, data[:oldFormat14Start])
+	sharedFormat14 := make([]byte, 40)
+	binary.BigEndian.PutUint16(sharedFormat14, 14)
+	binary.BigEndian.PutUint32(sharedFormat14[2:], uint32(len(sharedFormat14)))
+	binary.BigEndian.PutUint32(sharedFormat14[6:], 2)
+	sharedFormat14[10], sharedFormat14[11], sharedFormat14[12] = 0, 0xfe, 0x0e
+	binary.BigEndian.PutUint32(sharedFormat14[13:], 32)
+	sharedFormat14[21], sharedFormat14[22], sharedFormat14[23] = 0, 0xfe, 0x0f
+	binary.BigEndian.PutUint32(sharedFormat14[24:], 32)
+	binary.BigEndian.PutUint32(sharedFormat14[32:], 1)
+	sharedFormat14[36], sharedFormat14[37], sharedFormat14[38] = 0, 0, 'A'
+	copy(sharedPayload[oldFormat14Start:], sharedFormat14)
+	oldFormat12Start := cmapOffset + 20 + 38
+	newFormat12Start := cmapOffset + 20 + 40
+	copy(sharedPayload[newFormat12Start:], data[oldFormat12Start:])
+	binary.BigEndian.PutUint32(sharedPayload[cmapOffset+16:], uint32(60))
+	sharedFont, err := ParseFontContainer(sharedPayload)
+	if err != nil {
+		t.Fatalf("parse font with shared UVS payload: %v", err)
+	}
+	for _, selector := range []rune{0xfe0e, 0xfe0f} {
+		got, lookupErr := sharedFont.GlyphIndexForVariation('A', selector)
+		if lookupErr != nil || got != 1 {
+			t.Fatalf("shared default UVS payload for selector %U = %d, err=%v; want 1", selector, got, lookupErr)
+		}
+	}
+
 	// A scalar cannot be listed as both a default range and an explicit
 	// non-default mapping for the same variation selector.
 	overlap := append([]byte(nil), data...)
