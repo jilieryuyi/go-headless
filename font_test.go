@@ -9127,3 +9127,37 @@ func TestOpenTypeFeatureVariationsFirstMatchingRecordWins(t *testing.T) {
 		t.Fatalf("selected lookup index = %d, want first record's index 2", got)
 	}
 }
+
+
+// TestShapedClusterPositioningAdjustments validates the signed positioning
+// fields used by GPOS while preserving the existing non-negative horizontal
+// advance contract required by line layout.
+func TestShapedClusterPositioningAdjustments(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{{
+		Text: "A", Advance: 8, GlyphID: 1, HasGlyph: true,
+		XOffset: -1.25, YOffset: 2.5, YAdvance: -0.75,
+	}}}
+	if err := ValidateShapedText("A", shaped); err != nil {
+		t.Fatalf("rejected finite signed positioning adjustments: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		edit func(*ShapedCluster)
+	}{
+		{"NaN x offset", func(c *ShapedCluster) { c.XOffset = math.NaN() }},
+		{"infinite y offset", func(c *ShapedCluster) { c.YOffset = math.Inf(1) }},
+		{"infinite y advance", func(c *ShapedCluster) { c.YAdvance = math.Inf(-1) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := shaped
+			bad.Clusters = append([]ShapedCluster(nil), shaped.Clusters...)
+			tc.edit(&bad.Clusters[0])
+			if err := ValidateShapedText("A", bad); err == nil {
+				t.Fatal("accepted non-finite positioning adjustment")
+			}
+		})
+	}
+	if shaped.Clusters[0].Advance < 0 {
+		t.Fatal("fixture must retain a non-negative horizontal advance")
+	}
+}
