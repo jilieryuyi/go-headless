@@ -2794,11 +2794,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Pass normalized fvar coordinates and the parsed GDEF ItemVariationStore into GPOS attachment execution.
 - [x] Apply adjusted anchor positions to MarkToBase, MarkToLigature, MarkToMark, and Cursive positioning.
 - [x] Add grouped regressions covering pixel Device and design-unit VariationIndex adjustments across all four attachment paths.
-- [ ] Run focused Anchor Device attachment tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused Anchor Device attachment tests and `go test ./... -json -timeout=300s`; user confirms the complete suite passes.
 
-**Status:** ANCHOR DEVICE ADJUSTMENTS WIRED INTO GPOS ATTACHMENT EXECUTION; LOCAL VALIDATION PENDING.
+**Status:** ANCHOR DEVICE ADJUSTMENTS WIRED INTO GPOS ATTACHMENT EXECUTION; FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** The previous stage retained Anchor format 3 Device references and exposed a standalone evaluator, but attachment positioning still used only the raw X/Y anchor coordinates. Added `effectiveGPOSAnchorPosition`, which scales base design-unit coordinates, adds classic Device deltas in output pixel units, and scales VariationIndex deltas as design units. Added `SFNTShaper.DevicePPEM` for selecting the active PPEM. The shaping execution now builds one GPOS device context from the selected font's GDEF ItemVariationStore and normalized fvar coordinates, then passes it through MarkToBase, MarkToLigature, MarkToMark, and Cursive attachment positioning. Grouped tests verify both delta types affect the final offsets. Commits: `0914ef2314c90349022f739683e2b2a7ec5fb307`, `01df79e06887fd40a5c82bb0496a2b05ef199380`, `fdd279c1f6618a32d48ece8b045e3ff644a16f47`, `4e851a6da4494a63fd58199398b4bff5ab3997cb`, and `e1a60189356fa2f784501ebb51f000d8ab4fec03`.
 
-**Acceptance:** With a known active PPEM and normalized variation coordinates, format 3 anchor offsets include their respective Device/VariationIndex deltas for all four supported attachment lookup types; existing no-device behavior remains unchanged. User validation is pending. CI remains excluded.
+**Acceptance:** With a known active PPEM and normalized variation coordinates, format 3 anchor offsets include their respective Device/VariationIndex deltas for all four supported attachment lookup types; existing no-device behavior remains unchanged. User confirmed the full Go test suite passes. CI remains excluded.
+
+## Stage 3732 — Apply Device and VariationIndex adjustments in GPOS ValueRecords
+
+- [x] Extend parsed GPOS ValueRecords to retain X/Y placement and X/Y advance Device / VariationIndex references for both glyph records in PairPos.
+- [x] Resolve ValueRecord device offsets relative to the containing SinglePos or PairPos subtable and reject out-of-bounds/truncated Device tables.
+- [x] Apply pixel-unit Device deltas and scaled design-unit VariationIndex deltas to SinglePos and PairPos execution.
+- [x] Propagate the active GDEF variation store, normalized coordinates, and PPEM through contextual GPOS lookup execution.
+- [x] Add grouped tests for SinglePos and PairPos ValueRecord Device parsing, malformed offsets, and first/second glyph delta application.
+- [ ] Run focused GPOS ValueRecord Device tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** VALUE RECORD DEVICE / VARIATIONINDEX PARSING AND EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Progress:** GPOS ValueRecord bits 4–7 previously contributed to record sizing but their offsets were discarded, so SinglePos and PairPos silently ignored Device and VariationIndex deltas. Added eight retained Device references per pair adjustment (four for each glyph), subtable-relative offset resolution, and a shared ValueRecord executor. The executor applies base placement/advance values in design units, adds classic Device deltas in output pixels, and scales VariationIndex deltas by the font scale. Both regular and contextual GPOS paths now use the same executor and carry the active device context. Tests cover SinglePos parsing, PairPos first/second-glyph references, malformed offsets, and pixel/variation adjustments. Commits: `25996659615e502092b959517fa4328947c5110e`, `777589b5059c10f9e683515531a0ba1ea4453e07`, `d9745519327da9ea8aa59f208e740ef511de888f`, `b57222b0ebd28c829321ffcf384dde2c6e354c71`, `bcd7fdd279d041bcbc8d056cba1105f0b8374c15`, and `45fc4f76ec8e430d625f599fdab4c177743e16a6`.
+
+**Acceptance:** SinglePos and both PairPos ValueRecords preserve and apply valid Device/VariationIndex references, including contextual references, while malformed offsets return errors. Existing scalar-only records remain unchanged. User validation is pending. CI remains excluded.
 
