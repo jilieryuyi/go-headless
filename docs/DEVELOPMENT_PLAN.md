@@ -1476,10 +1476,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Accept bit 6 on the first encoded flag byte, while continuing to reject bit 7.
 - [x] Reject bit 6 on later encoded flag bytes, including through both public outline APIs.
 - [x] Keep the regression in the existing `font_test.go` simple-outline test section.
-- [ ] Run focused font outline tests and the full local Go test suite.
+- [x] Run focused font outline tests and the full local Go test suite.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
+
+**Progress:** The OpenType specification states that `OVERLAP_SIMPLE` (bit 6) must be set on the first flag byte for the glyph. The prior Stage 3664 change correctly stopped treating bit 6 as reserved but accepted it at any point. The decoder now rejects bit 6 when a prior encoded flag has already been expanded, while preserving valid use on the first encoded flag (including its repeat run). Tests verify that a later flag byte carrying bit 6 is rejected by both `SimpleGlyphOutline` and `GlyphOutline`. Bit 7 remains rejected. The user subsequently reported the full local test suite passing. CI is excluded.
+
+**Acceptance:** The first encoded flag may carry `OVERLAP_SIMPLE`; later encoded flags may not; bit 7 remains rejected; focused and full local tests pass.
+
+## Stage 3666 — Enforce OVERLAP_COMPOUND placement on the first component
+
+- [x] Confirm from the OpenType `glyf` specification that `OVERLAP_COMPOUND` (bit 10) is valid only on the first component flag word.
+- [x] Track component-record order while decoding a composite glyph.
+- [x] Accept `OVERLAP_COMPOUND` on the first component and reject it on later components.
+- [x] Add first-component and later-component regression cases to the existing composite glyph test group.
+- [ ] Run focused composite glyph tests and the full local Go test suite.
 
 **Status:** IN PROGRESS — SPEC-CONSTRAINT FIX COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** The OpenType specification states that `OVERLAP_SIMPLE` (bit 6) must be set on the first flag byte for the glyph. The prior Stage 3664 change correctly stopped treating bit 6 as reserved but accepted it at any point. The decoder now rejects bit 6 when a prior encoded flag has already been expanded, while preserving valid use on the first encoded flag (including its repeat run). Tests verify that a later flag byte carrying bit 6 is rejected by both `SimpleGlyphOutline` and `GlyphOutline`. Bit 7 remains rejected. CI is excluded.
+**Progress:** The decoder already accepted the defined `OVERLAP_COMPOUND` metadata bit but did not enforce its placement rule. It now tracks component index and rejects bit 10 on every component after the first, while retaining acceptance on the first component. Tests exercise both positions with a two-component composite fixture. Source: Microsoft OpenType `glyf` specification. CI is excluded.
 
-**Acceptance:** The first encoded flag may carry `OVERLAP_SIMPLE`; later encoded flags may not; bit 7 remains rejected; focused and full local tests pass.
+**Acceptance:** A composite with bit 10 on its first component decodes successfully; the same bit on a later component is rejected; focused and full local tests pass.
