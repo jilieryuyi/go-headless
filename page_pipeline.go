@@ -679,17 +679,6 @@ func redactResourceFetchError(err error) error {
 		return fmt.Errorf("%w", redactResourceFetchError(cause))
 	}
 	return err
-	/*
-	diagnosticURL := "invalid URL"
-	if parsed, parseErr := url.Parse(urlErr.URL); parseErr == nil {
-		diagnosticURL = parsed.Redacted()
-	}
-	return &url.Error{
-		Op:  urlErr.Op,
-		URL: diagnosticURL,
- 		Err: redactResourceFetchError(urlErr.Err),
-	}
-	*/
 }
 
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
