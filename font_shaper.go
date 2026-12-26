@@ -238,9 +238,9 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 }
 
 // applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
-// Nested type-1 lookups are applied in record order. Matching currently uses
-// adjacent glyph clusters; lookup filtering flags and other nested lookup
-// families are rejected by the parser rather than approximated.
+// Nested SingleSubst and LigatureSubst lookups are applied in record order.
+// GDEF LookupFlags filter the visible glyph stream while preserving ignored
+// clusters; unsupported contextual formats and nested lookup families fail explicitly.
 func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
 	lookups, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates)
