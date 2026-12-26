@@ -26212,3 +26212,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run `go test ./... -json -timeout=300s` locally after the fixes.
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The removal-coordinate fix preserves the order supplied by the nested ligature operation while retaining origin de-duplication. The malformed-input regression now builds a real MultipleSubst Format 1 subtable before corrupting its Sequence offset, so it tests the intended Sequence boundary rather than merely presenting a ContextSubst header under lookup type 2. Local test execution has not been performed in this environment. CI results are excluded.
+
+
+## Stage 3882 — Repair ExtensionSubst ContextSubst regression fixture overlap
+
+- [x] Trace the reserved Lookup type 0 failure to the synthetic test table layout, not the ExtensionSubst parser.
+- [x] Relocate LookupList[2] beyond the complete wrapped ContextSubst Format 3 payload and update its LookupList offset.
+- [x] Extend GSUB table length and shift following SFNT table offsets in the fixture consistently.
+- [ ] Run the focused interleaved GSUB test locally.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The old fixture wrote its Coverage glyph at byte 112, overlapping LookupList[2]'s lookup header at the same byte. The parser correctly rejected the now-zero lookup type. The corrected fixture moves LookupList[2] to byte 120, after the wrapped ContextSubst Coverage, and updates the LookupList offset and SFNT table boundaries. No production parser behavior was changed. CI results are excluded.
