@@ -5789,13 +5789,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject WE_HAVE_INSTRUCTIONS on a component that declares MORE_COMPONENTS.
 - [x] Preserve valid instruction payload handling on the final component.
 - [x] Add malformed flag-placement regression coverage to the existing `font_test.go`.
-- [ ] Run focused composite-outline tests and the full local Go suite after changes.
+- [x] Record the user's report that the full Go suite passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The composite instruction payload belongs after the final component record. Accepting the instruction-present bit on a component that also declares another component creates ambiguous parsing and can hide malformed component streams.
 
-**Acceptance:** A component with both WE_HAVE_INSTRUCTIONS (0x0100) and MORE_COMPONENTS (0x0020) is rejected; valid final-component instruction payloads remain accepted when their declared length fits. The full local Go suite must pass after this change. CI is excluded.
+**Acceptance:** A component with both WE_HAVE_INSTRUCTIONS (0x0100) and MORE_COMPONENTS (0x0020) is rejected; valid final-component instruction payloads remain accepted when their declared length fits. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
 
 
 ## Stage 3952 — Validate composite instruction payload boundaries
@@ -5804,10 +5804,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject truncated instruction payloads and unexpected trailing bytes.
 - [x] Permit only the single zero padding byte needed for two-byte glyf alignment.
 - [x] Add valid, truncated, zero-padding, and non-zero trailing-data regression cases to the existing `font_test.go`.
-- [ ] Run focused composite-outline tests and the full local Go suite after changes.
+- [x] Record the user's report that the full Go suite passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The composite decoder checked that an instruction length fit but did not advance past the payload or validate the remainder of the glyph record. This could leave arbitrary trailing data silently accepted.
 
-**Acceptance:** The instruction length and payload are fully consumed within the glyph's loca range; truncated payloads and non-padding trailing bytes are rejected; a single zero alignment byte is accepted. The full local Go suite must pass after this change. CI is excluded.
+**Acceptance:** The instruction length and payload are fully consumed within the glyph's loca range; truncated payloads and non-padding trailing bytes are rejected; a single zero alignment byte is accepted. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
