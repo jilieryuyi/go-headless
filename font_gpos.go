@@ -1220,7 +1220,7 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
 	}
 	extensionType := binary.BigEndian.Uint16(extension[2:4])
-	if extensionType != 1 && extensionType != 2 && extensionType != 4 && extensionType != 5 && extensionType != 6 {
+	if extensionType != 1 && extensionType != 2 && extensionType != 3 && extensionType != 4 && extensionType != 5 && extensionType != 6 {
 		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
 	}
 	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
