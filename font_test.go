@@ -7296,14 +7296,10 @@ func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
 
 func TestFontGlyphVerticalOriginY(t *testing.T) {
 	makeFont := func(vorg []byte) *FontContainer {
-		head := make([]byte, 20)
-		binary.BigEndian.PutUint16(head[18:], 1000)
-		vhea := make([]byte, 36)
-		binary.BigEndian.PutUint16(vhea[34:], 1)
 		maxp := make([]byte, 6)
 		binary.BigEndian.PutUint16(maxp[4:], 4)
 		tables := []struct{ tag string; data []byte }{
-			{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"VORG", vorg},
+			{"maxp", maxp}, {"VORG", vorg},
 		}
 		data := make([]byte, 12+16*len(tables))
 		copy(data, "OTTO")
