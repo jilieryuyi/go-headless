@@ -1631,3 +1631,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added `GlyphVerticalOriginY()` in `font_vertical.go`. It returns the per-glyph `vertOriginY` when an override exists and otherwise returns `defaultVertOriginY`. The parser validates VORG version 1.0, exact table length, glyph indices against `maxp.numGlyphs`, and strictly increasing record order (which also rejects duplicates). Tests cover defaults, overrides, invalid glyph requests, malformed versions, truncated/trailing data, duplicate/unsorted records, and out-of-range indices. CI is excluded.
 
 **Acceptance:** VORG default and per-glyph vertical origins resolve correctly; malformed tables and invalid glyph IDs are rejected; the full local Go test suite passes. Source: Microsoft OpenType VORG specification, <https://learn.microsoft.com/en-us/typography/opentype/otspec184/vorg>.
+
+## Stage 3676 — Validate vmtx integrity in the vertical-metrics entry point
+
+- [x] Reproduce the reported malformed-table cases against `VerticalMetrics()`.
+- [x] Validate `vhea.numberOfLongVerMetrics` is nonzero and no greater than `maxp.numGlyphs` before returning font-wide metrics.
+- [x] Validate that the required `vmtx` table exists and has the exact compact/full metric-array length.
+- [x] Reuse the existing malformed-table matrix in `font_test.go`; do not add another test file.
+- [ ] Run focused vertical-metrics tests and the full local Go test suite on the updated `main` checkout.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The reported failures showed that validation was only performed by `GlyphVerticalMetrics()`; callers using the font-wide `VerticalMetrics()` entry point could receive metrics from a font whose `vmtx` table was malformed. `VerticalMetrics()` now validates the long-metric count and exact `vmtx` length itself, so both entry points reject trailing bytes, zero long-metric count, and counts exceeding the glyph count. Production change committed as `54217556e1ffddd77bccc463ddb00f0e1f027a07`. Existing test cases already cover the three reported regressions and remain grouped in `font_test.go`. No CI results were consulted.
+
+**Acceptance:** `VerticalMetrics()` and `GlyphVerticalMetrics()` both reject every malformed vertical-metrics fixture; valid compact `vmtx` data remains accepted; focused and full local Go tests pass.
