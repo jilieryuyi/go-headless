@@ -1563,11 +1563,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify point and contour overflows are rejected after aggregation across components.
 - [x] Repeat exact-boundary and overflow checks when the same outline is reached through a nested composite.
 - [x] Keep all regressions in the existing font_test.go module test file.
-- [ ] Re-run focused composite glyph tests and the full local Go test suite after aligning all fixture glyph starts.
+- [x] Re-run focused composite glyph tests and the full local Go test suite after aligning all fixture glyph starts.
 
-**Status:** FIXED — COMPONENT RECORD FORMAT AND GLYF ALIGNMENT CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded.
+**Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded. The user subsequently reported that `go test ./... -json -timeout=300s` passed in full, validating the corrected component-record construction and two-byte glyph alignment.
 
 **Acceptance:** Both multi-component and nested outlines are accepted exactly at the declared point and contour maxima, rejected when either maximum is exceeded, and the complete local Go test suite passes.
 
@@ -1581,10 +1581,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a chain one level deeper than the declared maximum is rejected.
 - [x] Verify a zero declared depth rejects a composite glyph.
 - [x] Keep regressions in the existing font_test.go file.
-- [ ] Run focused composite glyph tests and the full local Go test suite after aligning the simple-glyph predecessor.
+- [x] Run focused composite glyph tests and the full local Go test suite after aligning the simple-glyph predecessor.
 
-**Status:** FIXED — DEPTH FIXTURE LIMITS AND GLYF ALIGNMENT CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. The same odd-offset issue was present in this chain's initial simple glyph; the fixture now pads it before writing the next glyph's loca entry. CI is excluded.
+**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. The same odd-offset issue was present in this chain's initial simple glyph; the fixture now pads it before writing the next glyph's loca entry. CI is excluded. The user subsequently reported that `go test ./... -json -timeout=300s` passed in full, confirming the depth-boundary fixtures reach the intended maxp depth checks.
 
 **Acceptance:** A chain exactly at the maxp depth is accepted, deeper and zero-depth-invalid chains are rejected, and the full local Go test suite passes.
