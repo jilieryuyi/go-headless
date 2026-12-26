@@ -13922,6 +13922,46 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetZeroByteReservationAtExhaustedNestedLimits(t *testing.T) {
+	t.Run("leaf limit exhausted while ancestors have capacity", func(t *testing.T) {
+		root := NewResourceBudget(12)
+		parent := newChildResourceBudget(8, root)
+		leaf := newChildResourceBudget(4, parent)
+		if !leaf.Reserve(4) {
+			t.Fatal("initial reservation failed")
+		}
+		if !leaf.Reserve(0) {
+			t.Fatal("zero-byte reservation rejected at exhausted leaf limit")
+		}
+		for name, budget := range map[string]*ResourceBudget{
+			"root": root, "parent": parent, "leaf": leaf,
+		} {
+			if got := budget.Used(); got != 4 {
+				t.Errorf("%s usage after zero-byte reservation = %d, want 4", name, got)
+			}
+		}
+	})
+
+	t.Run("root and every descendant exhausted", func(t *testing.T) {
+		root := NewResourceBudget(4)
+		parent := newChildResourceBudget(4, root)
+		leaf := newChildResourceBudget(4, parent)
+		if !leaf.Reserve(4) {
+			t.Fatal("initial reservation failed")
+		}
+		if !leaf.Reserve(0) {
+			t.Fatal("zero-byte reservation rejected when every ancestor is exhausted")
+		}
+		for name, budget := range map[string]*ResourceBudget{
+			"root": root, "parent": parent, "leaf": leaf,
+		} {
+			if got := budget.Used(); got != 4 {
+				t.Errorf("%s usage after zero-byte reservation = %d, want 4", name, got)
+			}
+		}
+	})
+}
+
 func TestResourceBudgetConcurrentNestedReservationsKeepEveryLevelConsistent(t *testing.T) {
 	const reservation = int64(6)
 	root := NewResourceBudget(reservation)
