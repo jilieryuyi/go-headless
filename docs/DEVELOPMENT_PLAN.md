@@ -6066,14 +6066,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3970 — Validate cmap format 4 sentinel mapping
 
-- [ ] Require the terminal U+FFFF segment to have startCode=endCode=0xFFFF.
-- [ ] Require the terminal segment's idDelta to be 1 and idRangeOffset to be zero.
-- [ ] Add malformed sentinel delta and glyph-offset regressions to the existing `font_test.go`.
-- [ ] Preserve valid BMP mappings and the zero-glyph U+FFFF sentinel.
-- [ ] Run focused cmap tests and the full local Go suite.
+- [x] Require the terminal U+FFFF segment to have startCode=endCode=0xFFFF.
+- [x] Require the terminal segment's idDelta to be 1 and idRangeOffset to be zero.
+- [x] Add malformed sentinel delta and glyph-offset regressions to the existing `font_test.go`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — SENTINEL MAPPING VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — CANONICAL FORMAT 4 SENTINEL VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout; it was not executed in this editing environment. CI results are excluded.
 
 **Rationale:** Format 4 uses a terminal U+FFFF sentinel segment. Requiring its canonical delta and zero glyph-array offset prevents the sentinel from resolving to a nonzero glyph or referencing unrelated glyph-array data.
 
 **Acceptance:** The final segment is exactly U+FFFF, with idDelta 1 and idRangeOffset 0; malformed sentinel metadata is rejected. CI is excluded.
+
+
+## Stage 3971 — Validate legacy kern format 0 pair records
+
+- [ ] Require format 0 pair records to exactly fill the declared subtable length.
+- [ ] Require pair keys to be strictly increasing and unique.
+- [ ] Reject left or right glyph IDs outside maxp.numGlyphs.
+- [ ] Add unsorted-pair and invalid-glyph regressions to the existing `font_test.go`.
+- [ ] Preserve valid sorted kerning lookup behavior.
+- [ ] Run focused kerning tests and the full local Go suite.
+
+**Status:** IN PROGRESS — PAIR-RECORD VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** `Kerning` uses binary search over format 0 pair records. Unsorted or duplicate keys can produce incorrect lookups, while out-of-range glyph IDs and unexplained trailing bytes should not be accepted as a well-formed format 0 subtable.
+
+**Acceptance:** Format 0 pair arrays are exact-length, strictly sorted, unique, and reference existing glyphs. CI is excluded.
