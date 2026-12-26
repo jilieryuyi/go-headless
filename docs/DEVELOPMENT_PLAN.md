@@ -1438,3 +1438,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The previous Stage 3661 correction added `wantFirst` for the repeated-flag case but the shared test loop compared the first point unconditionally. Other table entries leave `wantFirst` at its zero value (`GlyphPoint{0,0,false}`), while their first decoded point is correctly on-curve, producing the five reported false failures. The fixture now has an explicit `checkFirst` boolean; only the repeated-positive-short-vector case enables it. This preserves meaningful verification of both points in that regression and removes accidental assertions from unrelated cases. Production code is unchanged. CI is excluded.
 
 **Acceptance:** The signed-coordinate test no longer compares unspecified first-point expectations, the repeated-flag case still checks both points, and focused plus full local tests pass.
+
+## Stage 3663 — Reconcile repeated stale signed-delta test output with the committed fixture
+
+- [x] Re-fetch `font_test.go` from GitHub `main` after the Stage 3662 commit.
+- [x] Confirm the fixture contains `checkFirst bool` and guards the first-point assertion with `if tc.checkFirst`.
+- [x] Confirm only the repeated-positive-short-vector case sets `checkFirst: true`.
+- [x] Compare the new failure signature with the committed source and determine that the reported unconditional assertion is not present in current `main`.
+- [ ] Verify the user's local HEAD and working-tree version, then rerun focused and full tests on the synchronized checkout.
+
+**Status:** IN PROGRESS — REMOTE MAIN CONTAINS THE FIX; USER TEST OUTPUT STILL MATCHES THE PRE-FIX TEST BODY.
+
+**Progress:** The latest report again fails at the unconditional first-point assertion for cases that do not define `wantFirst`. The current `main` blob for `font_test.go` is `ad4101bccb6d3caacc1c01eef2e6435c47a13c80`; it declares `checkFirst bool`, wraps the first-point comparison in `if tc.checkFirst`, and enables the check only for the repeated-positive-short-vector fixture. Thus the supplied failure cannot come from that exact committed test source. No additional code change is justified until the tested checkout is identified. CI remains excluded.
+
+**Acceptance:** The local checkout is confirmed to contain the Stage 3662 test body, the focused signed-coordinate test and full local suite pass, and no stale unconditional first-point assertion remains.
