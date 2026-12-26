@@ -8679,7 +8679,7 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	// GPOS 1.0: DFLT/default LangSys -> mark -> MarkToLigature then MarkToMark.
 	// The ligature glyph (3) has two components; glyph 0 attaches to its
 	// final component, then glyph 4 attaches to that first mark.
-	gpos := make([]byte, 180)
+	gpos := make([]byte, 188)
 	binary.BigEndian.PutUint32(gpos[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 30)
@@ -8736,13 +8736,16 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(sub[58:], 30)
 	binary.BigEndian.PutUint16(sub[60:], 40)
 
-	// Second selected mark lookup: MarkToMark attaches glyph 4 to the
-	// preceding glyph-0 mark, which was positioned on the ligature above.
-	binary.BigEndian.PutUint16(gpos[122:], 6)
+	// Second selected lookup is ExtensionPos -> MarkToMark. This verifies
+	// type-9 dispatch as part of the actual ShapeText stacked-mark pipeline.
+	binary.BigEndian.PutUint16(gpos[122:], 9)
 	binary.BigEndian.PutUint16(gpos[124:], 0)
 	binary.BigEndian.PutUint16(gpos[126:], 1)
 	binary.BigEndian.PutUint16(gpos[128:], 8)
-	markMark := gpos[130:]
+	binary.BigEndian.PutUint16(gpos[130:], 1) // ExtensionPos format.
+	binary.BigEndian.PutUint16(gpos[132:], 6) // Wrapped MarkToMark lookup.
+	binary.BigEndian.PutUint32(gpos[134:], 8) // Extension target relative to wrapper.
+	markMark := gpos[138:]
 	binary.BigEndian.PutUint16(markMark[0:], 1)
 	binary.BigEndian.PutUint16(markMark[2:], 12)
 	binary.BigEndian.PutUint16(markMark[4:], 20)
