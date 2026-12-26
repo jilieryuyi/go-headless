@@ -788,7 +788,7 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 			return nil, errors.New("goheadless: truncated GSUB single substitution format 2")
 		}
 		count := int(binary.BigEndian.Uint16(data[4:6]))
-		if count != len(coverage) || count > (len(data)-6)/2 {
+		if count != len(coverage) || count > (coverageOffset-6)/2 {
 			return nil, errors.New("goheadless: invalid GSUB single substitution substitute count")
 		}
 		for i, input := range coverage {
