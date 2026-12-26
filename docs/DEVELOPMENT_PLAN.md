@@ -2902,16 +2902,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added a two-axis support region whose axis scalars multiply to 0.5, plus a two-region ItemVariationData fixture. The first region contributes 10 × 0.5; the second is outside its second-axis support and contributes zero. The expected interpolated delta is therefore 5. No production behavior changed. CI remains excluded.
 
 
-## Stage 3755 — GPOS second ValueRecord Device slot regression
+## Stage 3755 — GPOS second ValueRecord Device slot regression (HISTORICAL; CLOSED)
 
-- [x] Trace the failing second-ValueRecord result through the shared GPOS ValueRecord executor and PairPos field layout.
-- [x] Correct the focused test fixture to place second-record Device/VariationIndex references in slots 4–7, matching the documented eight-slot layout (first record 0–3, second record 4–7).
-- [ ] Run the focused GPOS Device/VariationIndex regression and the full local test suite.
-- [ ] Record validation outcome before marking this stage complete.
+- [x] Trace the second-ValueRecord Device references and correct the fixture's slots 4–7.
+- [x] Add explicit mapping and Device/VariationIndex evaluator checks.
+- [x] Verify the final result and record the user's subsequent full-suite pass.
 
-**Status:** IN_PROGRESS — fixture correction committed; local execution pending.
-
-**Evidence:** The executor's secondOpenTypeGPOSValueRecord helper explicitly reads Devices[4:8]. The failing fixture incorrectly initialized slots 0 and 1, so the second record received no device adjustments. The observed (0,6), advance 4 exactly matches the scaled scalar fields without either device delta; the expected (4,8), advance 4 requires the VariationIndex delta in the second XPlacement slot and the pixel delta in the second YPlacement slot. Production execution logic is unchanged because the parser and helper already use the specified second-record slots. CI results are excluded.
+**Status:** CLOSED. The earlier pending-validation note is superseded by the completion record below.
 
 
 ## Stage 3755 — GPOS second ValueRecord Device slot regression (CLOSED)
