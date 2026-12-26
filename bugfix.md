@@ -6598,3 +6598,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `693e5544bc6f9001260da4153bdcb2046fcde04d`.
 - **Validation:** Not run locally in this environment; focused and full-suite tests remain pending. CI results are excluded.
 - **Status:** FIXTURE CORRECTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2171 — Malformed MultipleSubst payload assertions were masked by outer lookup validation
+
+- **Symptom:** Empty Sequence, out-of-range output glyph, and Coverage/Sequence mismatch cases reported `lookup 2 has truncated subtable offsets` before reaching their expected payload-specific errors.
+- **Correction:** Keep the valid nested ExtensionSubst → MultipleSubst shaper case as the end-to-end integration test. For malformed payload variants, unwrap the exact ExtensionSubst subtable slice (bytes 88..127), assert wrapped type 2, and pass the bounded target payload directly to `parseOpenTypeMultipleSubstitutionSubtable`. This isolates the validation being tested instead of coupling it to the independent top-level Lookup 2 fixture boundary.
+- **Commit:** `8b100c5007727bef3fb3df76befb040865597892`.
+- **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
+- **Status:** TEST CORRECTION COMMITTED — LOCAL VALIDATION PENDING.
