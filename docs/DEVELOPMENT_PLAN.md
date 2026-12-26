@@ -7748,8 +7748,6 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
-**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
-
 **Acceptance:** Truncated local UVS headers return a parse error without panic; valid format-14 sequences still resolve; the full local test suite passes.
 
 
@@ -7781,3 +7779,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Stage 4076 correctly rejected conflicting default and non-default mappings, but its first implementation scanned every default range for every non-default mapping. Both collections are already validated in ascending scalar order, so a monotonic cursor can discard ranges ending before the current scalar and check only the current candidate. This reduces overlap validation from O(D×N) to O(D+N), where D is the number of default ranges and N is the number of explicit mappings. Implementation commit: `733054a4`. The user-reported full-suite pass validates the prior Stage 4076 version, not this performance change. CI is excluded.
 
 **Acceptance:** Overlap and non-overlap semantics remain unchanged, and validation advances through each sorted collection at most once; the full local test suite passes.
+
+
+## Stage 4078 — Index cmap format-14 UVS payload offsets
+
+- [x] Sort collected nonzero UVS payload offsets once while preserving duplicate/shared offsets.
+- [x] Use binary search to find the next greater offset for each payload boundary.
+- [x] Preserve the existing local-header and adjacent-payload bounds checks.
+- [x] Reuse the existing format-14 regression group; no new test file is needed.
+- [ ] Run focused format-14 tests and the full local test suite.
+
+**Status:** IN PROGRESS — OFFSET INDEXING CHANGE COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The payload-boundary helper previously scanned every collected offset for every payload lookup, which can become quadratic as the number of selector records grows. Offsets are now sorted once, and each payload finds its next strictly greater boundary with binary search. Equal offsets remain adjacent and continue to represent legal shared payloads. This changes boundary lookup from O(R) per payload to O(log R) after O(R log R) preprocessing, where R is the number of nonzero payload offsets. Implementation commit: `2b86bb44`. Stage 4077's linear overlap scan remains awaiting user validation; this new change is also unvalidated locally. CI is excluded.
+
+**Acceptance:** Payload slices end at the same next-greater offset as before, shared offsets remain supported, malformed short headers remain rejected, and lookup scales logarithmically per payload after sorting; the full local test suite passes.
