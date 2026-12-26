@@ -4863,3 +4863,35 @@ func TestRedactScriptSourceURL(t *testing.T) {
 		})
 	}
 }
+
+func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1, nil)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.setTimerHooks(
+		func() (time.Time, bool) { return time.Now(), true },
+		func(runtime *js.Runtime) {
+			close(started)
+			_, _ = runtime.RunString(`for (;;) {}`)
+		},
+	)
+
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		cancel()
+		owner.close()
+		t.Fatal("Runtime owner did not dispatch the due timer")
+	}
+	cancel()
+	select {
+	case <-owner.done:
+	case <-time.After(2 * time.Second):
+		owner.close()
+		t.Fatal("Runtime owner did not interrupt a running timer callback after cancellation")
+	}
+}
