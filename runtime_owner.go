@@ -363,26 +363,25 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					case <-completionFinished:
 					}
 				}()
-				o.executing.Store(true)
-				callbackErr := invokePageRuntimeOwnerCallback(func() {
+				callbackErr := o.invokeCallbackWhileExecuting(func() {
 					completion.apply(runtime, completion.data, completion.err)
+					// A failed or canceled completion must not start a second
+					// JavaScript checkpoint after its callback has been interrupted.
+					if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
+						// Applying a host completion can enqueue JavaScript jobs.
+						// Keep the owner marked executing through the checkpoint:
+						// jobs may mutate the DOM and notify the Page, which must
+						// defer observer delivery until this Runtime callback ends.
+						if o.wakeHandler != nil {
+							_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
+						} else {
+							_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
+						}
+					}
 				})
-				// A failed or canceled completion must not start a second
-				// JavaScript checkpoint after its callback has been interrupted.
 				if callbackErr != nil {
 					discard(callbackErr)
-				} else if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
-					// Applying a host completion can enqueue JavaScript jobs.
-					// Keep the owner marked executing through the checkpoint:
-					// jobs may mutate the DOM and notify the Page, which must
-					// defer observer delivery until this Runtime callback ends.
-					if o.wakeHandler != nil {
-						_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
-					} else {
-						_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
-					}
 				}
-				o.executing.Store(false)
 				close(completionFinished)
 				<-completionWatcherFinished
 				cancelCompletion()
@@ -406,13 +405,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				case <-wakeFinished:
 				}
 			}()
-			o.executing.Store(true)
-			if o.wakeHandler != nil {
-				_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
-			} else {
-				_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
-			}
-			o.executing.Store(false)
+			_ = o.invokeCallbackWhileExecuting(func() {
+				if o.wakeHandler != nil {
+					_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
+				} else {
+					_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
+				}
+			})
 			close(wakeFinished)
 			<-wakeWatcherFinished
 			cancelWake()
@@ -471,16 +470,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				case <-requestFinished:
 				}
 			}()
-			o.executing.Store(true)
 			var value any
 			var err error
-			callbackErr := invokePageRuntimeOwnerCallback(func() {
+			callbackErr := o.invokeCallbackWhileExecuting(func() {
 				value, err = request.run(runtime)
 			})
 			if callbackErr != nil {
 				value, err = nil, callbackErr
 			}
-			o.executing.Store(false)
 			close(requestFinished)
 			<-interruptFinished
 			runtime.ClearInterrupt()
