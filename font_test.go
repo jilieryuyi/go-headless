@@ -9098,7 +9098,7 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 		},
 	}
 	multiples := map[uint16]openTypeMultipleSubstitutionLookup{
-		4: {{{3: {7, 8}}}},
+		4: {{3: {7, 8}}},
 	}
 	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
 		5: {{5: 9}},
@@ -9847,7 +9847,7 @@ func TestOpenTypeGSUBNestedLookupSiblingReuseExecutesInOrder(t *testing.T) {
 		t.Fatalf("enter root lookup: %v", err)
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, rootRule, substitutions, nil, nestedContexts,
+		&clusters, 0, rootRule, substitutions, nil, nil, nestedContexts,
 		0, 0, nil, nil, nil, &path, 0,
 	)
 	leaveRoot()
