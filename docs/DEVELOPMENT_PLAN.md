@@ -5254,13 +5254,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an earlier named default-exported generator conflicts with a later import binding of the same name.
 - [x] Verify an earlier named default-exported async generator conflicts with a later import binding of the same name.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `8c0f2a8e90f35f3d155909ac5ff376bc29b2c893`.
 
 **Rationale:** Stage 3915 covered named default-exported ordinary functions, async functions, and classes before later imports. Generator and async-generator declarations use distinct parser paths and must register their local names in the same module binding scope. This stage extends declaration-order regression coverage to both generator forms while reusing the existing module duplicate-binding table.
 
 **Acceptance:** Earlier named default-exported generator and async-generator declarations are detected as conflicts with later imports using the same local name. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3917 — Cover imports preceding named default-exported generators
+
+- [x] Verify an imported local binding conflicts with a later named default-exported generator declaration.
+- [x] Verify an imported local binding conflicts with a later named default-exported async generator declaration.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `7908e225fa4e8d7a2ebbe8edf08e2fc22233dc35`.
+
+**Rationale:** Stage 3916 covered named default-exported generator declarations before later imports. This stage tests the reverse declaration order so generator and async-generator local names are checked against imports regardless of which declaration is encountered first. Both cases remain in the existing module duplicate-binding table.
+
+**Acceptance:** Imports followed by named default-exported generator or async-generator declarations using the same local name produce duplicate import binding errors. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
