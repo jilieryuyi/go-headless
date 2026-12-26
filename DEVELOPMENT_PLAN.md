@@ -25411,7 +25411,7 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** CORRECTION COMMITTED — VALIDATION PENDING
 
-**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The reported failure exposed an incorrect expected X coordinate in the test: with a=32767/16384 and b=32767/16384, the transformed X is approximately 80 before the +10 translation, so the correct point is (90,-75). Commit `bf86b32d` corrects the assertion; production code is unchanged. Focused and full-suite validation are pending. CI is excluded.
+**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The reported failure exposed an incorrect expected X coordinate in the test: with a=32767/16384 and b=32767/16384, the transformed X is approximately 80 before the +10 translation, so the correct point is (90,-75). Commit `bf86b32d` corrects the assertion; production code is unchanged. The user confirmed the complete suite passes for the preceding regression set; the newest malformed-stream cases remain unverified. CI is excluded.
 
 **Acceptance:** The expected coordinates match the complete matrix multiplication and translation, and the focused plus full local suites pass.
 
@@ -25517,10 +25517,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Review the simple-glyph flag decoder against X/Y short-vector and SAME/positive flag combinations, including signed negative short deltas and signed 16-bit long deltas.
 - [x] Add `TestSimpleGlyphOutlineSignedCoordinateDeltas` in the existing `font_test.go`, covering negative X/Y short deltas, mixed-sign short deltas, signed 16-bit long-delta extremes, repeated flag expansion, and SAME-flag zero deltas; do not create a new test file.
 - [x] Add `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in `font_test.go`, covering positive and negative accumulated X-coordinate overflow at the safety boundary.
-- [ ] Confirm malformed/truncated delta streams remain rejected and valid signed deltas preserve exact point coordinates.
-- [ ] Run focused simple-glyph tests and the complete `go test ./... -json -timeout=300s` suite.
+- [x] Confirm valid signed deltas, repeated flag expansion, SAME-flag zero deltas, and positive/negative coordinate overflow regressions pass in the user's complete local test run.
+- [x] Add malformed-stream cases to the existing signed-delta test for missing repeat counts, repeat expansion beyond the point count, and truncated short/long X/Y coordinate data.
+- [ ] Run the focused malformed-stream regression cases and the complete `go test ./... -json -timeout=300s` suite after the latest test-only commit.
 
-**Status:** IN PROGRESS — SOURCE AUDIT STARTED.
+**Status:** IN PROGRESS — CORE DELTA AND OVERFLOW TESTS PASS; MALFORMED-STREAM REGRESSIONS AWAIT VALIDATION.
 
 **Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`, then extended it in commit `03b207f2ad8d4fa143ddf5df0b971ba0d1f5405f` for repeated flag expansion and SAME-flag zero deltas. Added `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in commit `cdbeb46acd1f2a36711247349f477984abba5987`, covering positive and negative cumulative X overflow just beyond ±2^30. The production decoder already enforces the bound using int64 accumulation, so this task adds boundary regression coverage without changing runtime behavior. Focused and full-suite validation are pending. Keep tests in the existing font test file and ignore CI.
 
