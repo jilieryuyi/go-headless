@@ -4683,16 +4683,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Commit:** `85b3e1513f02e29c9a1dbd005d10d72ee5450f4d`.
 
-**Validation:** Tests have not yet been run against this new commit. CI is excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the `main` checkout at `f1c01b77ac4ae04ca249c06f334271fcd070ce31`, which includes the Stage 3885 regression commit `85b3e1513f02e29c9a1dbd005d10d72ee5450f4d`. CI results are excluded.
 
 
 
 ## Stage 3886 — Verify nested function scopes are excluded from module var collision traversal
 
-- [ ] Add a valid function-declaration body case containing a `var` with the same name as an imported binding.
-- [ ] Add a valid function-expression or arrow-function body case containing the same local `var`.
-- [ ] Add a valid class-method body case containing the same local `var`.
-- [ ] Confirm the statement visitor does not descend into nested function or class scopes.
+- [x] Add a valid function-declaration body case containing a `var` with the same name as an imported binding.
+- [x] Add a valid function-expression or arrow-function body case containing the same local `var`.
+- [x] Add a valid class-method body case containing the same local `var`.
+- [x] Confirm by source inspection that the statement visitor does not descend into nested function or class scopes.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
