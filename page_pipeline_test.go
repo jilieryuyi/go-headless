@@ -21612,3 +21612,83 @@ func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 		t.Fatalf("retained failed media status = %d, want %d", retained.StatusCode, http.StatusNotFound)
 	}
 }
+
+
+func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
+	var mediaRedirects, mediaFinalHits, trackRedirects, trackFinalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body>
+<video src="/redirect/movie"></video>
+<audio><track src="/redirect/captions" kind="captions"></audio>
+</body></html>`)
+		case "/redirect/movie":
+			mediaRedirects.Add(1)
+			http.Redirect(w, r, "/assets/movie.mp4", http.StatusFound)
+		case "/assets/movie.mp4":
+			mediaFinalHits.Add(1)
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = io.WriteString(w, "final-media-payload")
+		case "/redirect/captions":
+			trackRedirects.Add(1)
+			http.Redirect(w, r, "/assets/captions.vtt", http.StatusTemporaryRedirect)
+		case "/assets/captions.vtt":
+			trackFinalHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = io.WriteString(w, "WEBVTT\\n\\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "passive-media-redirects-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		got int32
+	}{
+		{"media redirect", mediaRedirects.Load()},
+		{"media final resource", mediaFinalHits.Load()},
+		{"text-track redirect", trackRedirects.Load()},
+		{"text-track final resource", trackFinalHits.Load()},
+	} {
+		if tc.got != 1 {
+			t.Errorf("%s requests = %d, want 1", tc.name, tc.got)
+		}
+	}
+
+	seen := map[string]bool{}
+	for _, resource := range page.resources {
+		if resource.FinalURL == nil {
+			continue
+		}
+		switch resource.FinalURL.Path {
+		case "/assets/movie.mp4":
+			seen["media"] = true
+			if resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
+				t.Errorf("redirected media request metadata = (%s, %q), want (media, video)", resource.Request.Kind, resource.Request.Initiator)
+			}
+			if resource.StatusCode != http.StatusOK || string(resource.Body) != "final-media-payload" {
+				t.Errorf("redirected media response = (status %d, body %q), want (200, final-media-payload)", resource.StatusCode, resource.Body)
+			}
+		case "/assets/captions.vtt":
+			seen["track"] = true
+			if resource.Request.Kind != ResourceKindTextTrack || resource.Request.Initiator != "track" {
+				t.Errorf("redirected text-track request metadata = (%s, %q), want (text-track, track)", resource.Request.Kind, resource.Request.Initiator)
+			}
+			if resource.StatusCode != http.StatusOK || string(resource.Body) != "WEBVTT\\n\\n" {
+				t.Errorf("redirected text-track response = (status %d, body %q), want (200, WebVTT payload)", resource.StatusCode, resource.Body)
+			}
+		}
+	}
+	if !seen["media"] || !seen["track"] {
+		t.Fatalf("redirected passive resources not retained at final URLs: %#v", seen)
+	}
+	if got := page.ResourceErrors(); len(got) != 0 {
+		t.Errorf("resource errors = %v, want none", got)
+	}
+}
