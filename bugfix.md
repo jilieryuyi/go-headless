@@ -6579,3 +6579,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `dd2dc5a19aebc78aa9385ecdf951ebf9f02ccdaa`.
 - **Validation:** Not run locally in this environment. Focused and full-suite user-local tests remain pending. CI results are excluded.
 - **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2169 — Add independent boundary check for nested MultipleSubst payload
+
+- **Symptom:** After relocating Lookup 2 beyond the MultipleSubst Coverage, the full shaper test still reports `GSUB multiple substitution offsets or sequence count out of bounds`.
+- **Next diagnostic split:** The test now independently unwraps bytes 88..127 as ExtensionSubst, asserts wrapped type 2, and parses the resulting bounded payload (expected bytes 96..127) before building the FontContainer. If this check passes but shaping fails, the remaining defect is in LookupList/subtable boundary discovery rather than the fixture's MultipleSubst bytes.
+- **Commit:** `94474a3a59381a7a05c15da002f02908ec201df6`.
+- **Validation:** Not run locally in this environment; focused and full-suite user-local tests pending. CI results are excluded.
+- **Status:** DIAGNOSTIC TEST COMMITTED — LOCAL VALIDATION PENDING.
