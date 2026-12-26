@@ -1264,3 +1264,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `90388881` adds a focused SFNT fixture. The first component is a valid empty glyph; the second is a drawable simple glyph with a valid child point but requests parent point 0. The public `GlyphOutline` call must reject the missing parent point. This complements Stage 3649, which covers the inverse case (a drawable parent and an empty child). Production code is unchanged. The user's full-suite pass reported before this commit validates Stage 3649, not this new test. CI is excluded.
 
 **Acceptance:** Point attachment fails when the accumulated parent outline has no referenced point, even if the child point exists; focused and full local Go test runs pass.
+
+
+## Stage 3651 — Preserve accumulated point indices after empty components
+
+- [x] Build a composite with an empty XY-positioned component followed by a drawable contour.
+- [x] Add a subsequent drawable component using point-to-point attachment against an earlier accumulated point.
+- [x] Assert that the empty component contributes no point index and the attached contour lands at the expected coordinates.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused empty-component point-index test and full local Go test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `04af280c` adds a four-glyph SFNT fixture. The root composite first references an empty glyph, then a two-point simple glyph, then a second simple glyph attached to point 1 of the accumulated parent outline. The test asserts that the empty component does not shift point numbering and that the final contour is translated to the expected coordinates. Production code is unchanged. Stage 3650 remains pending because no local validation result for its test has yet been reported. CI is excluded.
+
+**Acceptance:** Point indices are computed from the actual accumulated contours, excluding empty components; focused and full local Go test runs pass.
