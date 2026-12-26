@@ -1065,11 +1065,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add one matrix containing the maximum positive coefficient in a and b and the minimum negative coefficient in c and d.
 - [x] Assert both output coordinates after cross-axis contributions and component translation.
 - [x] Keep the regression in the existing `font_test.go` matrix table.
-- [ ] Run the focused matrix test and the full local test suite.
+- [ ] Re-run the focused matrix test and full suite after correcting the expected X coordinate.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** CORRECTION COMMITTED — VALIDATION PENDING.
 
-**Progress:** Commit `85b30be6` adds a matrix with raw F2Dot14 coefficients (a, c, b, d) = (32767, -32768, 32767, -32768). The source point (20,20) exercises all four boundary contributions; after component translation, the expected point is (10,-75). Test-only; no production code changed. CI is excluded.
+**Progress:** Commit `85b30be6` adds a matrix with raw F2Dot14 coefficients (a, c, b, d) = (32767, -32768, 32767, -32768). The source point (20,20) exercises all four boundary contributions. The reported failure exposed an incorrect expected X coordinate: both positive X contributions total approximately 80 before the +10 translation, so the correct point is (90,-75). Commit `bf86b32d` corrects the assertion; production code is unchanged. Focused and full-suite validation are pending. CI is excluded.
 
 **Acceptance:** Every matrix position handles both signed representation extremes correctly; focused and full local tests pass.
 
