@@ -6607,3 +6607,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `8b100c5007727bef3fb3df76befb040865597892`.
 - **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
 - **Status:** TEST CORRECTION COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2172 — Truncated Sequence fixture overwrote relocated Lookup 2
+
+- **Symptom:** The nested MultipleSubst truncated-sequence case failed with `lookup 2 subtable 0 offset out of bounds` instead of the expected Sequence truncation error.
+- **Cause:** The fixture used Sequence offset 38, placing its Sequence count beyond the 32-byte ExtensionSubst target payload, and wrote the count at absolute byte 134 inside relocated Lookup 2. The test therefore corrupted a sibling lookup rather than creating a truncated Sequence table.
+- **Correction:** Set the Sequence offset to 30, placing its count at byte 126, the final two bytes of the bounded payload (which ends at byte 128). Declare two output glyphs there, leaving no room for their IDs. This exercises the intended parser branch without touching Lookup 2.
+- **Code commit:** `66ce8e61882c788e7a85afc62cc8ad470549e005`.
+- **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
+- **Status:** FIXTURE CORRECTED — LOCAL VALIDATION PENDING.
