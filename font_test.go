@@ -252,6 +252,13 @@ func TestSimpleGlyphOutline(t *testing.T) {
   if tc.wantError && outlineErr==nil { t.Errorf("accepted %s",tc.name) }
   if !tc.wantError && outlineErr!=nil { t.Errorf("rejected %s: %v",tc.name,outlineErr) }
  }
+ // The neighboring loca entries must preserve monotonic glyph record ranges.
+ malformedLoca:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(malformedLoca[locaTableOffset+8:],16)
+ badLocaFont,parseErr:=ParseFontContainer(malformedLoca)
+ if parseErr!=nil { t.Fatalf("parse descending-loca fixture: %v",parseErr) }
+ if _,outlineErr:=badLocaFont.SimpleGlyphOutline(0);outlineErr==nil { t.Error("SimpleGlyphOutline accepted a descending next loca offset") }
+ if _,outlineErr:=badLocaFont.GlyphOutline(0);outlineErr==nil { t.Error("GlyphOutline accepted a descending next loca offset") }
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
