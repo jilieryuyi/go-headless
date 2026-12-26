@@ -11128,6 +11128,27 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 	}
 }
 
+func TestOpenTypePositioningFeatureSelectionRejectsTruncatedFeatureList(t *testing.T) {
+	// The LangSys selects feature 0, but the FeatureList advertises one
+	// six-byte FeatureRecord while only four bytes remain in the table.
+	data := make([]byte, 30)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], 8)
+	binary.BigEndian.PutUint16(data[8:], 4)
+	binary.BigEndian.PutUint16(data[10:], 0)
+	binary.BigEndian.PutUint16(data[12:], 0)
+	binary.BigEndian.PutUint16(data[14:], 0xffff)
+	binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 0)
+	const featureOffset = 24
+	binary.BigEndian.PutUint16(data[featureOffset:], 1)
+
+	if _, err := selectOpenTypePositioningFeatures(data, 0, featureOffset); err == nil {
+		t.Fatal("accepted a truncated GPOS FeatureList record")
+	}
+}
+
 func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 4, lookupFlag: 0x0001},
