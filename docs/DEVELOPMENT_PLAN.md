@@ -3446,9 +3446,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add URL-based graph deduplication and cycle handling; fetch dependencies depth-first with deterministic request ordering.
 - [x] Share the navigation context and resource byte budget with every dependency fetch; bound graph depth and request count.
 - [x] Add an end-to-end navigation test covering transitive imports, re-exports, duplicate edges, and a cycle in the existing `page_pipeline_test.go`.
-- [ ] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
+- [x] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
 - [ ] Run focused scanner/graph tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING IMPLEMENTED AND INTEGRATED; CANCELLATION/BUDGET EDGE TESTS AND POST-CHANGE LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING AND REGRESSION COVERAGE IMPLEMENTED; POST-CHANGE LOCAL VALIDATION PENDING
 
 **Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the scanner or recursive graph integration. The current environment has not executed Go tests against this revision; the stage remains incomplete until focused and full local test commands pass on the updated source.
