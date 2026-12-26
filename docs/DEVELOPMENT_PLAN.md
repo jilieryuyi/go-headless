@@ -6564,11 +6564,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover mutually exclusive scaled/unscaled offset flags.
 - [x] Cover the instruction flag appearing before the final component.
 - [x] Cover mutually exclusive component transform encodings.
-- [ ] Run the focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — regression cases committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `2af470c` adds four malformed-flag cases to the existing `font_test.go` test function. Each case mutates the first component flags in the same bounded SFNT fixture and verifies `GlyphOutline` rejects it. No test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4001. CI results are excluded.
+**Progress:** Commit `2af470c` adds four malformed-flag cases to the existing `font_test.go` test function. Each case mutates the first component flags in the same bounded SFNT fixture and verifies `GlyphOutline` rejects it. No test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Composite component flags determine the byte layout and interpretation of arguments, transforms, offsets, and trailing instructions. Reserved bits and mutually exclusive encodings must fail closed; accepting them can desynchronize parsing or silently reinterpret malformed font data.
 
