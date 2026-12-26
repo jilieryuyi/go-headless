@@ -875,7 +875,9 @@ type gposContextualExecutionKey struct {
 	position        int
 }
 
-func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -936,7 +938,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	return nil
 }
 
-func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int) (bool, error) {
+func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) (bool, error) {
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
 		return false, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -964,7 +968,7 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 						return false, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1); err != nil {
+					if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 						return false, err
 					}
 				}
@@ -975,7 +979,9 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	return false, nil
 }
 
-func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64) error {
+func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := range clusters {
 		if _, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0); err != nil {
@@ -1023,7 +1029,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			continue
 		}
 		if !processedContextLookups[pairs.lookupListIndex] && (len(pairs.contextual) != 0 || len(pairs.chainedContextual) != 0) {
-			if err := applyGPOSContextualLookup(shaped.Clusters, lookups, pairs.lookupListIndex, scale); err != nil {
+			if err := applyGPOSContextualLookup(shaped.Clusters, lookups, pairs.lookupListIndex, scale, deviceContext); err != nil {
 				return err
 			}
 			processedContextLookups[pairs.lookupListIndex] = true
