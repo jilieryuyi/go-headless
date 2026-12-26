@@ -3724,4 +3724,29 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	if got != 0 {
 		t.Fatalf("GlyphIndex('A') = %d; want Format-12 glyph 0 rather than Format-4 glyph 1", got)
 	}
+
+	// Distinct encoding records may legally share one subtable offset. Point
+	// the Format-12 record at the Format-4 subtable and ensure the alias itself
+	// is accepted rather than treated as a zero-length subtable.
+	sharedOffsetData := append([]byte(nil), data...)
+	var cmapOffset int
+	for i := 0; i < len(tables); i++ {
+		entry := sharedOffsetData[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			cmapOffset = int(binary.BigEndian.Uint32(entry[8:12]))
+			break
+		}
+	}
+	binary.BigEndian.PutUint32(sharedOffsetData[cmapOffset+16:], 20)
+	sharedFont, err := ParseFontContainer(sharedOffsetData)
+	if err != nil {
+		t.Fatalf("parse font with shared cmap subtable offset: %v", err)
+	}
+	sharedGlyph, err := sharedFont.GlyphIndex('A')
+	if err != nil {
+		t.Fatalf("GlyphIndex('A') with shared cmap subtable offset: %v", err)
+	}
+	if sharedGlyph != 1 {
+		t.Fatalf("GlyphIndex('A') with shared cmap subtable offset = %d; want Format-4 glyph 1", sharedGlyph)
+	}
 }
