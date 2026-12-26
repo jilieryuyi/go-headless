@@ -3025,8 +3025,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the value-receiver concurrent test fetcher to support deterministic per-path failures.
 - [x] Verify one failed request retains its original error and nil response.
 - [x] Verify successful requests on both sides retain their own response slots and bodies.
+- [x] Run focused regressions and the complete local Go test suite on the updated commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit `90697916` adds `TestFetchResourceBatchPreservesValueConcurrentFetcherErrors` in `page_pipeline_test.go`. The test checks concurrent capability negotiation, total dispatch count, error identity via `errors.Is`, nil response on failure, and successful neighboring slots.
+
+**Validation note:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3777 regression was committed. This is recorded as user-reported full-suite validation; CI results are excluded.
+
+## Stage 3778 — Enforce shared resource budgets for value concurrent fetchers
+
+- [x] Make the value-receiver concurrent test fetcher reserve response bytes from the shared budget.
+- [x] Verify concurrent requests cannot collectively exceed the shared budget.
+- [x] Verify one admitted response and one budget-rejected response retain correct result slots.
 - [ ] Run focused regressions and the complete local Go test suite on the updated commit.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
 
-**Progress:** Commit `90697916` adds `TestFetchResourceBatchPreservesValueConcurrentFetcherErrors` in `page_pipeline_test.go`. The test checks concurrent capability negotiation, total dispatch count, error identity via `errors.Is`, nil response on failure, and successful neighboring slots.
+**Progress:** Commit `fea8d707` adds `TestFetchResourceBatchEnforcesSharedBudgetForValueConcurrentFetcher` in `page_pipeline_test.go`. Two equal-size concurrent responses compete for a budget that can admit only one; the test checks exactly one success, one `errResourceBudgetExceeded`, and exact aggregate byte accounting.
