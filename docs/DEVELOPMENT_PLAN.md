@@ -3327,7 +3327,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the read error remains discoverable through errors.Is.
 - [x] Assert bytes returned alongside the error remain charged to the resource budget.
 - [x] Assert Fetch returns no partial response and closes the transport body exactly once.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
@@ -3342,7 +3342,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify each fetch receives its own complete response payload.
 - [x] Assert every transport response body is closed exactly once.
 - [x] Assert Fetch does not replace the shared client's Transport, CookieJar, or CheckRedirect policy.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; FOCUSED RACE PENDING
