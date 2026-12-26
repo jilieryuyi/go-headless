@@ -1490,11 +1490,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Track component-record order while decoding a composite glyph.
 - [x] Accept `OVERLAP_COMPOUND` on the first component and reject it on later components.
 - [x] Add first-component and later-component regression cases to the existing composite glyph test group.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — SPEC-CONSTRAINT FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
-**Progress:** The decoder already accepted the defined `OVERLAP_COMPOUND` metadata bit but did not enforce its placement rule. It now tracks component index and rejects bit 10 on every component after the first, while retaining acceptance on the first component. Tests exercise both positions with a two-component composite fixture. Source: Microsoft OpenType `glyf` specification. CI is excluded.
+**Progress:** The decoder already accepted the defined `OVERLAP_COMPOUND` metadata bit but did not enforce its placement rule. It now tracks component index and rejects bit 10 on every component after the first, while retaining acceptance on the first component. Tests exercise both positions with a two-component composite fixture. Source: Microsoft OpenType `glyf` specification. The user subsequently reported the full local suite passing. CI is excluded.
 
 **Acceptance:** A composite with bit 10 on its first component decodes successfully; the same bit on a later component is rejected; focused and full local tests pass.
 
@@ -1504,10 +1504,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Stop rejecting `ROUND_XY_TO_GRID`, `SCALED_COMPONENT_OFFSET`, and `UNSCALED_COMPONENT_OFFSET` when arguments are point indices.
 - [x] Apply offset scaling and rounding only when `ARGS_ARE_XY_VALUES` is set.
 - [x] Add valid point-attachment regressions for all three ignored flags in the existing composite glyph test group.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — SPEC-CONFORMANCE FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Progress:** The OpenType specification explicitly says that grid rounding is ignored unless arguments are XY values, and that scaled/unscaled component-offset flags are likewise ignored for point-number arguments. The decoder previously rejected these legal combinations. It now leaves the point-attachment path unaffected and applies these transformations only to XY offsets. The conflicting scaled+unscaled combination remains rejected. Tests are grouped in the existing `font_test.go`. Source: Microsoft OpenType `glyf` specification. CI is excluded.
 
 **Acceptance:** Point attachment succeeds when any one of the three XY-only flags is present; XY-based offsets retain their existing rounding/scaling behavior; conflicting offset-mode flags remain rejected; focused and full local tests pass.
+
+## Stage 3668 — Require XY arguments for the first composite component
+
+- [x] Verify the OpenType `glyf` requirement that the first component's `ARGS_ARE_XY_VALUES` flag must be set.
+- [x] Reject a composite whose first component uses point-number attachment.
+- [x] Preserve point-number attachment for subsequent components.
+- [x] Add a malformed first-component regression to the existing composite flag test table.
+- [ ] Run focused composite glyph tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — SPEC-CONFORMANCE FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The current decoder supported point attachment for components but did not enforce the specification's special rule for the first component. The first component establishes the composite's initial coordinate system and must use XY arguments; later components may attach by point numbers. The decoder now rejects point-number arguments on component one while preserving later point attachment. The regression is kept in `font_test.go`. Source: Microsoft OpenType `glyf` specification. CI is excluded.
+
+**Acceptance:** The first component must use XY arguments; later components may use XY offsets or point attachment; focused and full local tests pass.
