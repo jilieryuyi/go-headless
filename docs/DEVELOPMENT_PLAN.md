@@ -3697,6 +3697,32 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the regression within the existing `font_test.go`.
 - [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
 
-**Status:** FEATURETABLESUBSTITUTION VERSION FAILURE UNDER DIAGNOSIS — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Stage 3788 verified the selected lookup index and replacement parsing. This stage extends coverage through actual GPOS application, ensuring that the alternate Feature's lookup affects shaping rather than merely appearing in the parsed lookup list.
+
+
+## GPOS Stage 3789 validation closure (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the explicit FeatureTableSubstitution 1.0 version fields, isolated LangSys fixture region, and improved version diagnostics were committed.
+- [x] Close the end-to-end FeatureVariations regression: the alternate Feature selects a real SinglePos lookup, replaces the base lookup, and changes the shaped glyph advance from 100 to 125.
+- [x] Keep the integration test in the existing `font_test.go`; no new test file.
+- [x] Confirm the source of the previous failure was the test fixture's missing/incorrectly encoded FeatureTableSubstitution version fields, not a production parser defect.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** The user reported that the complete local test suite passes on the current `main`. No local Go test command was executed in this environment; CI was not consulted.
+
+**Relevant commits:** `a7ecc9e`, `e7b5a96`, `be77524`, `a1fb809`.
+
+## GPOS Stage 3790 — Harden FeatureVariations record and nested sibling boundaries
+
+- [ ] Audit FeatureVariationRecord ConditionSet and FeatureTableSubstitution offsets against the complete FeatureVariations header/record array.
+- [ ] Reject nested table offsets that point into the FeatureVariations header or record array.
+- [ ] Validate sibling table targets consistently across all records, including duplicate targets and overlapping ConditionSet/FeatureTableSubstitution regions; preserve valid shared references only where the OpenType format permits them.
+- [ ] Add grouped malformed-offset regressions to the existing `font_test.go`.
+- [ ] Run focused FeatureVariations tests and the complete local suite; record the actual result before marking the stage complete.
+
+**Status:** TODO.
+
+**Rationale:** FeatureVariations selection already bounds a selected substitution table against later nested offsets, but the independent validator and selector must agree on the legal start region and sibling topology. This stage closes the remaining structural-validation boundary without changing valid feature selection semantics.
