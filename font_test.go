@@ -9288,8 +9288,15 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("selectOpenTypeDefaultFeatures() error = %v, wantErr %v", err, tt.wantErr)
 			}
-			if err == nil && !reflect.DeepEqual(got, tt.want) {
-				t.Fatalf("selected features = %v, want %v", got, tt.want)
+			if err == nil {
+				if len(got) != len(tt.want) {
+					t.Fatalf("selected features = %v, want %v", got, tt.want)
+				}
+				for i := range tt.want {
+					if got[i] != tt.want[i] {
+						t.Fatalf("selected features = %v, want %v", got, tt.want)
+					}
+				}
 			}
 		})
 	}
@@ -9323,9 +9330,8 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		name string
 		data []byte
 		scriptOffset uint16
-		featureOffset uint16
 	}{
-		{name: "truncated ScriptList directory", data: func() []byte { d := make([]byte, 13); binary.BigEndian.PutUint16(d, 2); return d }(), scriptOffset: 11, featureOffset: 24},
+		{name: "truncated ScriptList directory", data: func() []byte { d := make([]byte, 13); binary.BigEndian.PutUint16(d, 2); return d }(), scriptOffset: 11},
 		{name: "unsorted ScriptRecords", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "latn"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "DFLT"); binary.BigEndian.PutUint16(d[12:], 24); return d }(), scriptOffset: 40, featureOffset: 24},
 		{name: "duplicate Script table offsets", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "DFLT"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "latn"); binary.BigEndian.PutUint16(d[12:], 14); return d }(), scriptOffset: 40, featureOffset: 24},
 	}
