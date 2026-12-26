@@ -6071,9 +6071,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add malformed sentinel delta and glyph-offset regressions to the existing `font_test.go`.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** COMPLETED — CANONICAL FORMAT 4 SENTINEL VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+**Status:** IN PROGRESS — IMPLEMENTATION IS COMMITTED; A REPORTED REGRESSION FAILURE IDENTIFIED AN INCORRECT TEST FIXTURE OFFSET. THE SENTINEL'S idRangeOffset IS AT SUBTABLE BYTE OFFSET 30 (NOT 32); THE FIXTURE HAS BEEN CORRECTED AND A FRESH TEST RUN IS REQUIRED.
 
-**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout; it was not executed in this editing environment. CI results are excluded.
+**Validation note:** The previously reported full-suite pass did not expose this fixture defect. The latest user-reported run failed this test; no post-correction test result is available yet. Tests were not executed in this editing environment. CI results are excluded.
 
 **Rationale:** Format 4 uses a terminal U+FFFF sentinel segment. Requiring its canonical delta and zero glyph-array offset prevents the sentinel from resolving to a nonzero glyph or referencing unrelated glyph-array data.
 
