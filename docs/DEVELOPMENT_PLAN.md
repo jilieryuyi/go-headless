@@ -4814,9 +4814,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Commit:** `58a77ef93d13c83ed2848e1c5f696d9d86096e73` (`test(font): fix GPOS LangSys fixture offsets`).
 
-**Validation note:** The repository editing environment exposes GitHub file operations but no local checkout or Go execution workspace. This stage is therefore not marked completed until the user runs the focused test and full local suite. CI is intentionally not consulted.
-
-**Next:** Validate Stage 3853. If it passes, continue the GPOS feature-selection audit with malformed LangSys/ScriptList boundary cases while retaining strict reserved-field validation.
+**Validation note:** The user subsequently confirmed the full local suite passed after the fixture correction and diagnostic update. CI was not consulted, per the project's workflow.
 
 ## GPOS Stage 3854 — Make selected LangSys validation failures diagnosable
 
@@ -4827,7 +4825,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** COMPLETED — DIAGNOSTIC IMPROVEMENT COMMITTED AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
-**Important verification detail:** In the current committed fixture, ScriptList offset is 0, DFLT Script offset is 16, and its default LangSys offset is 10 relative to that Script. Therefore the selected LangSys begins at byte 26; bytes 26–27 are explicitly written as zero. If the same failure persists after pulling the latest main, the revised error now reports the actual offending byte offset and value. This distinguishes a stale local checkout from a different selected Script/LangSys or an unexpected fixture mutation without weakening OpenType validation.
+**Verification detail:** In the corrected fixture, ScriptList offset is 0, DFLT Script offset is 16, and its default LangSys offset is 10 relative to that Script. The selected LangSys begins at byte 26, where `lookupOrder=0` is explicitly written. The diagnostic retains strict rejection of nonzero values and reports their value and absolute byte offset.
 
 **Commit:** `2654106598b6b8df65b035ec9fe6cf7b3adf058c` (`fix(font): report invalid GPOS LangSys offset`).
 
