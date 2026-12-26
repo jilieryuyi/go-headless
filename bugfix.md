@@ -6281,5 +6281,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** The parser treated repeated references as overlapping table declarations instead of multiple references to one target.
 - **Fix:** Sort and deduplicate Anchor target offsets for sibling-boundary calculation while allowing each record to resolve the shared target.
 - **Coverage:** Added a regression to the existing TestOpenTypeCursivePositioning test where glyph 2 Entry reuses glyph 1 Exit Anchor.
-- **Status:** Implementation and regression committed directly to `main`; local validation pending.
+- **Status:** Implementation and regression committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2143 — SinglePos ValueRecord Device tables could cross sibling tables
+
+- **Symptom:** A SinglePos Device reference could consume bytes from Coverage or another Device table.
+- **Root cause:** Device parsing received the full remaining positioning subtable and did not account for sibling offsets referenced by other ValueRecords.
+- **Fix:** Parse all ValueRecords first, collect unique Device targets, bound Coverage and each Device table by adjacent referenced targets, and validate the exact encoded Device extent.
+- **Coverage:** Added format 1 Coverage-overlap and format 2 shared-reference/crossing regressions in TestOpenTypeGPOSValueRecordDeviceParsingAndExecution.
+- **Status:** Implementation and tests committed directly to `main`; local validation pending.
 - **CI:** Ignored completely.
