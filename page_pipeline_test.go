@@ -22159,3 +22159,51 @@ func TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword(t *testing.
 		t.Errorf("main-page navigation error = %q, want nested import redirect context", message)
 	}
 }
+
+
+// TestNavigateCSSImportDirectCycleStopsRecursion verifies a direct A -> B -> A
+// import cycle terminates without refetching an ancestor or dropping rules
+// parsed before the back-edge.
+func TestNavigateCSSImportDirectCycleStopsRecursion(t *testing.T) {
+	var rootHits, nestedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p class="root nested">cycle</p></body></html>`)
+		case "/root.css":
+			rootHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("/nested/child.css"); .root { color: green; }`)
+		case "/nested/child.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("/root.css"); .nested { font-size: 17px; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "css-import-direct-cycle-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: direct CSS import cycle should terminate: %v", err)
+	}
+	if got := rootHits.Load(); got != 1 {
+		t.Errorf("root stylesheet requests = %d, want 1 (ancestor back-edge must not refetch)", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Errorf("nested stylesheet requests = %d, want 1", got)
+	}
+	for selector, property, want := range []struct{ selector, property, want string }{
+		{".root", "color", "green"},
+		{".nested", "font-size", "17px"},
+	} {
+		style, err := page.Document().ComputedStyle(property.selector)
+		if err != nil {
+			t.Errorf("ComputedStyle(%s): %v", property.selector, err)
+			continue
+		}
+		if got, ok := style.Get(property.property); !ok || got != property.want {
+			t.Errorf("%s %s = %q (present %v), want %q", property.selector, property.property, got, ok, property.want)
+		}
+		_ = selector
+	}
+}
