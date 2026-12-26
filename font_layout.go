@@ -63,6 +63,13 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		}
 	}
 	listStarts := []int{int(scriptOffset), int(featureOffset), int(lookupOffset)}
+	// FeatureVariations is a peer top-level structure. Include it as a boundary
+	// so the final Script/Feature/Lookup list cannot consume its bytes.
+	if minor == 1 {
+		if variations := binary.BigEndian.Uint32(data[10:14]); variations != 0 {
+			listStarts = append(listStarts, int(variations))
+		}
+	}
 	orderedListStarts := append([]int(nil), listStarts...)
 	sort.Ints(orderedListStarts)
 	for i := 1; i < len(orderedListStarts); i++ {
