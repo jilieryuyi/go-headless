@@ -1737,3 +1737,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
 **Progress:** Commit `86b2df07` adds `TestChildFrameImageTransportDiagnosticRedactsURLPassword`. This covers the child-frame image fetch-error branch separately from the HTTP-status branch accepted in Stage 3688. No test execution is claimed for this new regression. CI results are excluded.
+
+## Stage 3690 — Redact credentials from child-frame image decode diagnostics
+
+- [x] Add a regression in `page_test.go` for a child-frame image URL containing HTTP userinfo whose successful response body cannot be decoded as an image.
+- [x] Assert child-frame navigation remains non-fatal and records one image decode diagnostic.
+- [x] Assert the diagnostic preserves the sanitized username and decode context without exposing the URL password.
+- [ ] Run the focused Stage 3690 regression and `go test ./... -json -timeout=300s` against the updated `main` head.
+
+**Status:** IN PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** Commit `a62f2a99` adds `TestChildFrameImageDecodeDiagnosticRedactsURLPassword`. This covers the image decode-error branch separately from the HTTP-status and transport-error branches. Stage 3689 remains validation-pending; no test execution is claimed for either unvalidated stage. CI results are excluded.
