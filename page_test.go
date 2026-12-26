@@ -3827,9 +3827,9 @@ func TestPageScriptErrorPreservesPreviousDocument(t *testing.T) {
 	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want 1", loadCalls) }
 }
 
-func TestPageRejectsUnsupportedModuleScripts(t *testing.T) {
+func TestPageModuleScriptsDoNotAbortNavigationOrExecute(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`<html><body><script type="module">export const value = 1;</script></body></html>`))
+		_, _ = w.Write([]byte(`<html><head><title>module-page</title></head><body><script type="module">document.body.setAttribute("data-module", "ran"); export const value = 1;</script></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
@@ -3837,8 +3837,15 @@ func TestPageRejectsUnsupportedModuleScripts(t *testing.T) {
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "module scripts are not supported") {
-		t.Fatalf("Navigate error = %v, want unsupported module error", err)
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate with an unsupported inline module script: %v", err)
+	}
+	if got := page.Document().Title(); got != "module-page" {
+		t.Fatalf("document title = %q, want module-page after navigation", got)
+	}
+	body := page.Document().QuerySelector("body")
+	if got, present := body.GetAttribute("data-module"); present {
+		t.Fatalf("unsupported inline module unexpectedly executed: data-module=%q", got)
 	}
 }
 
