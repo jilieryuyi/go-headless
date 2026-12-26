@@ -18,6 +18,9 @@ const maxGlyphOutlinePoints = 1 << 20
 type glyphOutlineBudget struct {
  points int
  components int
+ maxComponentElements int
+ maxComponentDepth int
+ hasMaxpCompositeLimits bool
 }
 
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
