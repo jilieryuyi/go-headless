@@ -6182,6 +6182,46 @@ func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
 	if got, err := fontBoth.GlyphIndex(0x1f600); err != nil || got != 2 {
 		t.Fatalf("format-12/13 precedence = %d, err=%v; want format-12 glyph 2", got, err)
 	}
+
+	// Format 13 uses the same 12-byte group layout as format 12, but every
+	// scalar in a group maps to one constant glyph. Validate the whole group,
+	// not only the queried scalar.
+	cmapOffset := int(font13.tables["cmap"].Offset)
+	invalidCases := []struct {
+		name   string
+		mutate func([]byte)
+	}{
+		{"nonzero reserved field", func(b []byte) { binary.BigEndian.PutUint16(b[cmapOffset+12+2:], 1) }},
+		{"nonzero language", func(b []byte) { binary.BigEndian.PutUint32(b[cmapOffset+12+8:], 1) }},
+		{"truncated declared length", func(b []byte) { binary.BigEndian.PutUint32(b[cmapOffset+12+4:], 27) }},
+		{"group count exceeds payload", func(b []byte) { binary.BigEndian.PutUint32(b[cmapOffset+12+12:], 2) }},
+		{"reversed scalar range", func(b []byte) {
+			binary.BigEndian.PutUint32(b[cmapOffset+12+16:], 0x1f602)
+		}},
+		{"range intersects surrogate block", func(b []byte) {
+			binary.BigEndian.PutUint32(b[cmapOffset+12+16:], 0xd7ff)
+			binary.BigEndian.PutUint32(b[cmapOffset+12+20:], 0xe000)
+		}},
+		{"range exceeds Unicode maximum", func(b []byte) {
+			binary.BigEndian.PutUint32(b[cmapOffset+12+20:], 0x110000)
+		}},
+		{"glyph outside maxp domain", func(b []byte) {
+			binary.BigEndian.PutUint32(b[cmapOffset+12+24:], 4)
+		}},
+	}
+	for _, tc := range invalidCases {
+		t.Run("format13 invalid/"+tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), font13.data...)
+			tc.mutate(malformed)
+			badFont, parseErr := ParseFontContainer(malformed)
+			if parseErr != nil {
+				t.Fatalf("parse malformed format-13 container: %v", parseErr)
+			}
+			if _, lookupErr := badFont.GlyphIndex(0x1f600); lookupErr == nil {
+				t.Fatal("accepted malformed format-13 group")
+			}
+		})
+	}
 }
 
 func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
