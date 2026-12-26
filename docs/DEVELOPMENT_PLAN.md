@@ -6514,15 +6514,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3998 — Cover point attachment after component transformation
 
-- [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a uniform 2× transform and point-to-point attachment.
+- [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a uniform 1.5× transform and point-to-point attachment.
 - [x] Assert that the transformed child point is aligned with the selected point from the already assembled parent outline.
 - [x] Assert the remaining child point retains the component transform after attachment.
 - [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
 
 **Status:** IN_PROGRESS — regression fixture committed; local validation pending.
 
-**Progress:** Commit `c9aafe3` extends the existing test in `font_test.go`; no test file was added. The new glyph first places a parent component at X=10, then attaches a uniformly doubled child component's first point to parent point 1 at X=30. The expected transformed child contour is (30,0), (70,0). The user reported the full suite passing before this latest change; the new regression still requires local execution. CI results are excluded.
+**Progress:** Commits `c9aafe3` and `bb109b7` extend the existing test in `font_test.go`; no test file was added. The new glyph first places a parent component at X=10, then attaches a child component's first point transformed by 1.5 to parent point 1 at X=30. The expected transformed child contour is (30,0), (60,0). The user reported the full suite passing before this latest change; the new regression still requires local execution. CI results are excluded.
 
 **Rationale:** Point attachment uses point indices rather than XY arguments. Its translation must be computed after applying the child component's linear transform; otherwise the selected points will not coincide or the remaining child geometry will be misplaced. This regression pins the transform-before-attachment order.
 
-**Acceptance:** The transformed child's first point exactly equals parent point 1 at (30,0), and its second point is (70,0). The existing valid untransformed attachment and invalid point-index rejection remain covered. CI results are excluded.
+**Acceptance:** The transformed child's first point exactly equals parent point 1 at (30,0), and its second point is (60,0). The existing valid untransformed attachment and invalid point-index rejection remain covered. CI results are excluded.
