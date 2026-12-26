@@ -26173,6 +26173,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Validate the selected Script's default and named LangSys directory, including sorted unique language tags, bounded offsets, valid lookupOrder, and non-overlapping LangSys tables.
 - [x] Validate FeatureList record ordering, offsets, duplicate offsets, bounded lookup arrays, FeatureParams offsets, and non-overlapping feature records before selecting rlig/liga.
 - [x] Add malformed ScriptList truncation, unsorted/duplicate ScriptRecords, malformed named LangSys, Script-sibling truncation, unsorted/duplicate/overlapping Feature tables, truncated lookup arrays, and invalid FeatureParams regressions to the existing font_test.go selector test.
-- [ ] Run focused GSUB feature-selection tests and go test ./... -json -timeout=300s locally after these changes.
+- [x] User-reported go test ./... -json -timeout=300s full-suite pass on 2026-12-27.
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The selector continues to use DFLT then latn precedence and the default LangSys only; named LangSys tables are validated but not selected because SFNTShaper does not yet expose script/language options. The user's preceding full-suite pass validates Stage 3877 and the earlier GPOS contextual Coverage regressions, not this new selector hardening. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The selector continues to use DFLT then latn precedence and the default LangSys only; named LangSys tables are validated but not selected because SFNTShaper does not yet expose script/language options. CI results are excluded.
+
+## Stage 3879 — Enforce GSUB Feature sibling boundaries during selection
+
+- [x] Collect and validate every FeatureRecord offset before parsing any Feature table.
+- [x] Bound each Feature table by the next Feature sibling, rather than the end of the GSUB table.
+- [x] Reject lookup-index arrays that would consume bytes from the next Feature table.
+- [x] Add a regression with Feature 0's lookup count extending into Feature 1's header, in the existing GSUB selector test.
+- [ ] Run focused GSUB feature-selection tests and go test ./... -json -timeout=300s locally after this change.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. This follow-up closes a sibling-boundary gap: checking a Feature table against the end of the enclosing GSUB table is insufficient when the next Feature table begins earlier. The current user-reported full-suite pass predates this follow-up. CI results are excluded.
