@@ -3308,12 +3308,18 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 
 		// A parsed font owns its input, and Table returns an independent copy.
-		// Preserve representative table payloads before mutating either side.
-		tableSnapshots := make(map[string]string, 6)
-		for _, tag := range []string{"head", "hhea", "maxp", "loca", "glyf", "cmap"} {
-			if table, ok := font.Table(tag); ok {
-				tableSnapshots[tag] = string(table)
+		// Cover every directory entry, not only the tables used by outline
+		// decoding: ParseFontContainer accepts arbitrary unique SFNT tags.
+		tableCount := int(binary.BigEndian.Uint16(data[4:6]))
+		tableSnapshots := make(map[string]string, tableCount)
+		for i := 0; i < tableCount; i++ {
+			entry := data[12+i*16 : 12+(i+1)*16]
+			tag := string(entry[:4])
+			table, ok := font.Table(tag)
+			if !ok {
+				t.Fatalf("parsed table %q is missing", tag)
 			}
+			tableSnapshots[tag] = string(table)
 		}
 		for i := range data {
 			data[i] ^= 0xff
