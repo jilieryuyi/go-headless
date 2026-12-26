@@ -2403,3 +2403,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Acceptance:** A video poster is emitted as an image request before its selected media source, while requests before and after the video preserve document order.
 
+
+
+## Stage 3740 — Preserve passive media HTTP-status failures in committed diagnostics
+
+- [x] Add an end-to-end navigation regression for a video resource that returns HTTP 404.
+- [x] Assert the document navigation still succeeds and the media request is issued exactly once.
+- [x] Assert the failed response remains in the committed resource snapshot with its media kind, initiator, status, and final URL.
+- [x] Assert the failure is exposed through the non-fatal resource-error snapshot with the original media URL and HTTP status.
+- [ ] Run the focused media regressions and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `baf472a4` adds `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` to the existing Page integration test module. The regression locks down the distinction between document-fatal stylesheet failures and passive audio/video HTTP failures: navigation succeeds, while the failed media response and its diagnostic remain observable after commit. This stage adds test coverage only; production behavior is unchanged. The earlier media discovery fixture correction in commit `48b8a704` and poster-order regression in commit `86e533b9` also still require a fresh local run. CI results are excluded.
+
+**Rationale:** Media is fetched as an opaque passive resource, but its response and error reporting must remain visible without converting an optional media failure into a failed document navigation.
+
+**Acceptance:** A passive media HTTP error does not fail navigation, is fetched once, remains represented in the committed resource snapshot, and produces one useful non-fatal resource diagnostic.
