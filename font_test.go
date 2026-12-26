@@ -16721,12 +16721,12 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	binary.BigEndian.PutUint16(data[26:], 0)
 	binary.BigEndian.PutUint16(data[28:], 0xffff)
 	binary.BigEndian.PutUint16(data[30:], 1)
-	binary.BigEndian.PutUint16(data[32:], 0)
+	binary.BigEndian.PutUint16(data[32:], 1)
 	// Named ENG LangSys selects feature 0 (dist), but is not requested.
 	binary.BigEndian.PutUint16(data[34:], 0)
 	binary.BigEndian.PutUint16(data[36:], 0xffff)
 	binary.BigEndian.PutUint16(data[38:], 1)
-	binary.BigEndian.PutUint16(data[40:], 1)
+	binary.BigEndian.PutUint16(data[40:], 0)
 
 	// Keep the latn Script and its default LangSys disjoint from DFLT data.
 	binary.BigEndian.PutUint16(data[48:], 4)
