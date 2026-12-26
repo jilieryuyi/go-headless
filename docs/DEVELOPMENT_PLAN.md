@@ -4370,7 +4370,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION REOPENED AFTER A TEST-FILE COMPILE ERROR.
 
-**Follow-up (2026-12-26):** The user reported the same parser compile diagnostic again after the table-brace repair. The optional-call nested-pattern case was reduced to a minimal valid table entry to remove unnecessary syntax from the failing region. Commit `0b426c18af7fead8fe107dad1012213871862d3a`. Re-run the focused parser test and full suite; do not mark this stage complete until the exact checkout passes.
+**Follow-up (2026-12-26):** After the first simplification, the user reported the same parser compile diagnostic again. The case is now expressed as a positional struct literal rather than keyed fields, eliminating any ambiguity around the keyed element at the reported location. Commit `a5d91585bb931a7e145beba23aedfd395172a0e2`. Re-run the focused parser test and full suite on this exact commit; do not mark this stage complete until it passes.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
 
