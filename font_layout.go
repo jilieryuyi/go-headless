@@ -880,6 +880,9 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 				if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) {
 					return nil, fmt.Errorf("goheadless: %s axis %q has a non-finite normalized coordinate", tag, axis.Tag)
 				}
+				if coordinate < -1 || coordinate > 1 {
+					return nil, fmt.Errorf("goheadless: %s axis %q normalized coordinate %v is outside [-1, +1]", tag, axis.Tag, coordinate)
+				}
 				minimum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+4:]))) / 16384
 				maximum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+6:]))) / 16384
 				// Validate and evaluate every condition in the set. A prior
