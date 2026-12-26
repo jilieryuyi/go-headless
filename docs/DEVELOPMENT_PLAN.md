@@ -3135,3 +3135,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO.
 
 **Rationale:** Direct parser tests now cover matrix cell selection and ValueRecord application. The next gap is proving the parsed Format 2 lookup remains correctly wired through feature selection and the shaper's normal execution path.
+
+
+## Stage 3764 regression follow-up — 2026-12-27
+
+- [x] Investigated the reported failure in `TestOpenTypePairPositionFormat2EmptyMatrixDoesNotAllocate`.
+- [x] Corrected the fixture: Coverage now explicitly contains glyph 1, while the ValueRecord matrix remains zero-length; ClassDef tables remain empty and imply class zero.
+- [x] Strengthened the assertion to require both a successful match and an all-zero adjustment.
+- [ ] Re-run the focused test and complete local suite after this fixture correction.
+
+**Root cause:** The prior fixture encoded an empty Coverage table, so asking the lookup to match glyph 1 was inconsistent with the fixture. The failure did not demonstrate an empty-matrix allocation or lookup regression. The test now isolates the intended behavior.
+
+**Validation:** The user's reported full-suite failure is acknowledged. No post-fix test pass is claimed until the corrected test is run.
+
