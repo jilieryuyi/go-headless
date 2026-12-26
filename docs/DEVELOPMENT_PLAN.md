@@ -3736,9 +3736,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Audit selector control flow to confirm structural validation occurs before record iteration and before any early return for the first matching record.
 - [x] Add a two-record regression where the first record is an unconditional valid match and the later record points into the FeatureVariations record array.
 - [x] Assert the standalone selector rejects the malformed table for both GSUB and GPOS instead of returning the first record's result.
-- [ ] Run focused FeatureVariations tests and the full local suite after this regression; record the actual result.
+- [x] Run focused FeatureVariations tests and the full local suite after the corrected selector preflight; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — regression committed; post-change test execution pending user validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Implementation commit:** `180c457`.
 
@@ -3759,5 +3759,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Trigger:** User-reported full-suite run still failed 14 selector assertions after the nonzero-base fixture correction.
 - **Change:** Added an explicit preflight in `selectOpenTypeFeatureVariations` that scans every FeatureVariationRecord before condition evaluation and rejects any nonzero ConditionSet or FeatureTableSubstitution offset that overlaps the FeatureVariations header or complete record array.
 - **Purpose:** Enforce the selector's all-record safety invariant directly at the selection boundary, before first-match behavior can return an alternate.
-- **Validation:** Pending user focused and full-suite run; this environment has not executed Go tests.
+- **Validation:** User reported `go test ./... -json -timeout=300s` passes after this change (2026-12-27). This environment has not independently executed Go tests.
 - **Commit:** `036b257`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
+
+
+## GPOS Stage 3793 — Conditional FeatureVariations through variation-aware shaping
+
+- [x] Confirm the GPOS shaping path passes `SFNTShaper.VariationCoordinates` into `parseSelectedGPOSPairLookups`.
+- [x] Confirm normalized coordinates are computed from the font's `fvar` axes before FeatureVariations selection.
+- [x] Extend the existing GPOS replacement regression with a real `wght` fvar axis and a format-1 ConditionTable.
+- [x] Exercise the alternate Feature through `SFNTShaper.applyGPOSPairAdjustments`, with user coordinate 650 normalizing to +0.5 and matching the inclusive condition interval.
+- [ ] Run focused GPOS FeatureVariations regression and full suite after this test-only change.
+
+**Status:** IN PROGRESS — conditional end-to-end regression committed; post-change validation pending.
+
+**Implementation commit:** `f3f0fe8`.
+
+**Validation boundary:** The user-reported full-suite pass applies to the selector preflight commit `036b257` and the previous test set. The new conditional shaping regression was added afterward and still requires execution by the user. No local Go tests or CI were run here.
+
+**Audit note:** GPOS already applies FeatureVariations in `parseSelectedGPOSPairLookups`; this stage strengthens end-to-end coverage of actual axis normalization and condition matching rather than adding a duplicate production path.
