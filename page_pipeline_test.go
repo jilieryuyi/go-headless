@@ -23777,6 +23777,66 @@ func TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause(t *testing.T) {
 	}
 }
 
+
+type partialErrorResourceBody struct {
+	payload []byte
+	readErr error
+	closeCalls int
+	read bool
+}
+
+func (body *partialErrorResourceBody) Read(buffer []byte) (int, error) {
+	if body.read {
+		return 0, io.EOF
+	}
+	body.read = true
+	n := copy(buffer, body.payload)
+	return n, body.readErr
+}
+
+func (body *partialErrorResourceBody) Close() error {
+	body.closeCalls++
+	return nil
+}
+
+func TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError(t *testing.T) {
+	const payload = "bytes consumed before failure"
+	requestURL, err := url.Parse("https://example.test/partial-read-error")
+	if err != nil {
+		t.Fatal(err)
+	}
+	readErr := errors.New("reader failed after returning data")
+	body := &partialErrorResourceBody{payload: []byte(payload), readErr: readErr}
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: body,
+			Request: request,
+		}, nil
+	})}
+	budget := NewResourceBudget(int64(len(payload) + 1))
+
+	response, fetchErr := (&HTTPResourceLoader{Client: client}).Fetch(
+		context.Background(),
+		ResourceRequest{URL: requestURL, Kind: ResourceKindDocument},
+		int64(len(payload)+1),
+		budget,
+	)
+	if !errors.Is(fetchErr, readErr) {
+		t.Fatalf("Fetch error = %v, want wrapped read error %v", fetchErr, readErr)
+	}
+	if response != nil {
+		t.Fatalf("Fetch response = %#v, want nil after body read failure", response)
+	}
+	if body.closeCalls != 1 {
+		t.Fatalf("transport response Body Close calls = %d, want exactly once", body.closeCalls)
+	}
+	if got, want := budget.Used(), int64(len(payload)); got != want {
+		t.Fatalf("resource budget used = %d, want %d for bytes consumed before read failure", got, want)
+	}
+}
+
 func TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
