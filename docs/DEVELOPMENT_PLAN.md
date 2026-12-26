@@ -4850,9 +4850,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reject two ScriptRecords that alias the same Script table offset.
 - [x] Validate offsets for unselected ScriptRecords as well as the selected DFLT/latn record.
 - [x] Add regression tests for duplicate tags, unsorted tags, shared Script table offsets, and invalid unselected Script offsets.
-- [ ] Run the focused malformed-Script test and full local test suite against these commits.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed with the ScriptRecord directory implementation and regression tests present.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Implementation commit:** `701d8810ac6e00f31ac63cdbe99e7abf0df4ca11` (`fix(font): validate GPOS ScriptRecord directory`).
 
@@ -4861,3 +4861,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** OpenType ScriptRecords are a sorted directory keyed by unique four-byte ScriptTags. Rejecting duplicate/out-of-order entries avoids making Script selection depend on record order. Distinct ScriptRecords must also not alias one Script table body. The parser validates the complete directory before applying its existing DFLT-first, then latn fallback policy.
 
 **Next:** Validate Stage 3856. Then inspect whether each Script table's LangSysRecord tags and offsets obey the same sorted/unique directory rules, and add malformed-input coverage without weakening the current DFLT/default-LangSys selection policy. CI remains excluded from development decisions.
+
+## GPOS Stage 3857 — Validate LangSysRecord directory invariants
+
+- [x] Validate that named LangSysRecords are sorted by strictly increasing LangSysTag, rejecting duplicates and out-of-order tags.
+- [x] Validate every named LangSys offset, including records not selected by the current default-LangSys path.
+- [x] Reject named LangSysRecords that alias the default or another named LangSys table.
+- [x] Validate each LangSys feature-index array length before using the selected default LangSys.
+- [x] Reject overlapping default and named LangSys table bodies.
+- [x] Add regression cases for duplicate tags, unsorted tags, invalid unselected offsets, default-offset aliasing, and overlapping LangSys bodies.
+- [ ] Run the focused malformed-Script test and full local suite against these commits.
+
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation commit:** `e614b10e01ec1b5b0fc3120ca1940a53dc104f3a` (`fix(font): validate GPOS LangSys directory`).
+
+**Test commit:** `f3119b3a9b70676911e99e1025cd0341423081c2` (`test(font): cover GPOS LangSys directory invariants`).
+
+**Rationale:** LangSysRecords form a sorted directory within each Script table. The parser now validates the complete named-language directory before returning from the default-LangSys selection path, so malformed unselected entries are not silently accepted. It also checks actual LangSys table extents (header plus feature-index array) to detect aliases and overlaps, while preserving the existing default-LangSys selection behavior.
+
+**Next:** Validate Stage 3857. Then audit FeatureRecord ordering/duplicate tags and Feature table offsets/extents, including lookup-index array bounds and overlap with neighboring Feature tables. CI remains excluded from development decisions.
