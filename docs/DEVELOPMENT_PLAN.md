@@ -2200,7 +2200,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end synthetic GPOS table fixture covering ScriptList → FeatureList → LookupList → ExtensionPos → PairPos; verify selected DFLT/kern lookup and signed pair adjustment.
 - [x] Correct the PairPos Format 2 test fixture so its class matrix begins immediately after the 16-byte header, before the Coverage and ClassDef tables.
 - [x] Resolve the reported `TestOpenTypePairPositionFormat2` zero-adjustment failure; the user subsequently reported the full suite passing, and the added intermediate ClassDef/matrix assertions remain as regression diagnostics.
-- [x] Correct the selected-lookup type filter so ExtensionPos lookup type 9 reaches the existing ExtensionPos → PairPos resolver; the previous type-2-only guard made that implementation path unreachable. The existing end-to-end `TestSelectedGPOSExtensionPairPositioning` fixture covers selection and shaped-cluster adjustment.
+- [x] Correct the selected-lookup type filter so ExtensionPos lookup type 9 reaches the existing ExtensionPos → PairPos resolver; the previous type-2-only guard made that implementation path unreachable.
+- [ ] Resolve the remaining `TestSelectedGPOSExtensionPairPositioning` empty-result regression. Added an explicit assertion for DFLT/kern feature selection to `font_test.go` so the next local run distinguishes feature-selection failure from lookup/extension parsing failure.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
 **Status:** IN PROGRESS — GPOS PAIR POSITIONING FORMATS 1 AND 2 PLUS EXTENSION LOOKUP RESOLUTION IMPLEMENTED; ADVANCED VALUE ADJUSTMENTS, MARK POSITIONING, AND BROADER LOOKUP COVERAGE PENDING.
