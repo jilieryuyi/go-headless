@@ -5471,3 +5471,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `9dc974117e1fb2e883707a84c9d623e0bb196abd`.
 
 **Next:** Continue reviewing nested GSUB lookup graph validation for malformed lookup types and unsupported nested lookup structures, preserving the distinction between malformed font data and intentionally unsupported features.
+
+## GSUB Stage 3893 — Distinguish malformed and unsupported nested lookup types (2026-12-27)
+
+- [x] Validate nested GSUB lookup type values against the specification range 1 through 8 before parsing their subtables.
+- [x] Return an explicit malformed-font error for reserved type 0 and values above the defined range.
+- [x] Preserve the existing unsupported-feature error for valid lookup types that the contextual executor does not implement, such as MultipleSubst type 2.
+- [x] Add real synthetic SFNT regressions for nested type 0 and nested type 2.
+- [x] Assert neither malformed nor unsupported nested lookup types mutate the shaped glyph sequence.
+- [x] Keep regressions in the existing `font_test.go`; no additional test file.
+- [ ] User to run the focused SFNT GSUB nested-lookup test and complete `go test ./... -json -timeout=300s`.
+
+**Status:** PRODUCTION VALIDATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The parser now distinguishes invalid reserved/out-of-range lookup type values from valid GSUB lookup types that are not yet supported by this nested contextual execution path.
+
+**Commits:** production `15112b6500e112d2d1f773c0c16409901f84b35d`; tests `e18ec5a12527bf26c550a1aade441570dac766f1`.
+
+**Next:** Review GSUB extension lookup type 7 behavior. Determine whether extension subtables reached through contextual LookupRecords should be parsed and executed or explicitly rejected as valid-but-unsupported, and add coverage that prevents an extension wrapper from being mistaken for malformed data.
