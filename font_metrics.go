@@ -3,6 +3,7 @@ package goheadless
 import (
  "encoding/binary"
  "errors"
+ "sort"
 )
 
 // FontMetrics contains unscaled font design units.
@@ -254,12 +255,16 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 			dataOffsets = append(dataOffsets, offset)
 		}
 	}
+	sort.Slice(dataOffsets, func(i, j int) bool {
+		return dataOffsets[i] < dataOffsets[j]
+	})
 	uvsData := func(offset uint64) []byte {
+		next := sort.Search(len(dataOffsets), func(i int) bool {
+			return dataOffsets[i] > offset
+		})
 		limit := length
-		for _, candidate := range dataOffsets {
-			if candidate > offset && candidate < limit {
-				limit = candidate
-			}
+		if next < len(dataOffsets) {
+			limit = dataOffsets[next]
 		}
 		return sub[int(offset):int(limit)]
 	}
