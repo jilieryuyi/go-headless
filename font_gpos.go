@@ -37,6 +37,7 @@ type gposPairLookup struct {
 	lookupListIndex int
 	lookupFlag uint16
 	featureSelected bool
+	unsupported bool
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
@@ -198,8 +199,15 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		// SinglePos, PairPos, CursivePos, mark attachment, and ExtensionPos.
+		// Preserve unknown lookup kinds so a contextual reference to one
+		// fails explicitly instead of silently becoming a no-op.
 		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 7 && lookupType != 8 && lookupType != 9 {
+			result = append(result, gposPairLookup{
+				lookupListIndex: index,
+				lookupFlag: lookupFlag,
+				featureSelected: featureSelected[index],
+				unsupported: true,
+			})
 			continue
 		}
 		offsets := make([]int, count)
@@ -564,6 +572,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPair
 		return nil
 	}
 	for _, lookup := range lookupList {
+		if lookup.unsupported {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
+		}
 		if lookup.lookupFlag != 0 {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
 		}
