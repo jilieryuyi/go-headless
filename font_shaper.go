@@ -69,6 +69,11 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  if err := s.applyGSUBLigatures(&out, scale); err != nil {
   return ShapedText{}, err
  }
+ // Apply supported GSUB contextual substitutions after ligatures and before positioning.
+ if err := s.applyGSUBContextSubstitutions(&out, scale); err != nil {
+  return ShapedText{}, err
+ }
+
  // Apply positioning after substitutions so GPOS sees final glyph IDs.
  if err := s.applyGPOSPairAdjustments(&out, scale); err != nil {
   return ShapedText{}, err
@@ -76,6 +81,62 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
  return out,nil
 }
+
+
+// applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
+// Nested type-1 lookups are applied in record order. Matching currently uses
+// adjacent glyph clusters; lookup filtering flags and other nested lookup
+// families are rejected by the parser rather than approximated.
+func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale float64) error {
+	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
+	lookups, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates)
+	if err != nil { return err }
+	for _, lookup := range lookups {
+		for start := 0; start < len(shaped.Clusters); start++ {
+			for _, rule := range lookup.Rules {
+				if len(rule.Input) == 0 || start+len(rule.Input) > len(shaped.Clusters) { continue }
+				matches := true
+				for sequenceIndex, coverage := range rule.Input {
+					cluster := shaped.Clusters[start+sequenceIndex]
+					if !cluster.HasGlyph { matches = false; break }
+					found := false
+					for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
+					if !found { matches = false; break }
+				}
+				if !matches { continue }
+				for _, record := range rule.Records {
+					target := start + int(record.SequenceIndex)
+					if target < start || target >= start+len(rule.Input) { return errors.New("goheadless: GSUB contextual SequenceIndex escaped matched input") }
+					for _, subtable := range lookup.Substitutions[record.LookupListIndex] {
+						if output, ok := subtable[shaped.Clusters[target].GlyphID]; ok {
+							shaped.Clusters[target].GlyphID = output
+							break
+						}
+					}
+				}
+				break // one matching rule per start position for this lookup
+			}
+		}
+	}
+	var previous uint16
+	previousCluster := -1
+	for i := range shaped.Clusters {
+		cluster := &shaped.Clusters[i]
+		if !cluster.HasGlyph { cluster.Advance = 0; continue }
+		advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+		if metricErr != nil { return metricErr }
+		cluster.Advance = float64(advance)*scale
+		if previousCluster >= 0 {
+			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
+			if kernErr != nil { return kernErr }
+			shaped.Clusters[previousCluster].Advance += float64(kern)*scale
+			if shaped.Clusters[previousCluster].Advance < 0 { return errors.New("goheadless: negative kerned advance after contextual GSUB") }
+		}
+		previous, previousCluster = cluster.GlyphID, i
+	}
+	return nil
+}
+
 
 // SelectSFNTFont selects the first font that can shape the complete text run.
 // Variation selectors are evaluated with their preceding scalar through cmap

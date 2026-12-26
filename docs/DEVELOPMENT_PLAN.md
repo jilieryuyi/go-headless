@@ -5110,3 +5110,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** PARSER AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Next:** Run `go test ./... -json -timeout=300s` locally. After it passes, wire type-5 selected lookup parsing and shape-time contextual application. CI remains excluded.
+
+
+## GSUB Stage 3870 — ContextSubst Format 3 execution slice (2026-12-27)
+
+- [x] Add SingleSubst format 1/2 parsing with Coverage and output glyph validation for nested actions.
+- [x] Select active default-feature GSUB type-5 lookups, including FeatureVariations-selected feature tables.
+- [x] Parse ContextSubst format-3 subtables and resolve referenced nested GSUB type-1 lookup subtables.
+- [x] Apply matched input Coverage rules and ordered SubstLookupRecord actions to glyph clusters before GPOS.
+- [x] Reject nonzero lookup flags, non-format-3 contextual subtables, and nested lookup types other than type 1 instead of silently approximating them.
+- [x] Add concentrated parser and ordered-action regressions in `font_test.go`.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
+- [ ] Extend nested lookup support to ligature and contextual lookup types with cycle/depth protection; implement lookup-flag/GDEF filtering and exact GSUB lookup ordering relative to ligatures.
+
+**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Limitations:** Context input matching currently uses adjacent glyph clusters. Lookup flags are rejected. Nested actions are restricted to type-1 SingleSubst. Contextual rules are applied after the existing ligature pass, not interleaved with all selected GSUB lookups.
+
+**Next:** Validate locally, then broaden nested lookup execution and preserve full lookup ordering. CI remains excluded.

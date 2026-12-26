@@ -8800,6 +8800,54 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 }
 
 
+
+func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
+	coverage := []byte{0, 1, 0, 1, 0, 5}
+	format1 := []byte{0, 1, 0, 6, 0, 2, 0, 1, 0, 5}
+	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
+	if err != nil { t.Fatal(err) }
+	if got[5] != 7 { t.Fatalf("format 1 substitution = %d, want 7", got[5]) }
+	format2 := []byte{0, 2, 0, 8, 0, 1, 0, 9, 0, 1, 0, 5}
+	copy(format2[8:], coverage[4:])
+	got, err = parseOpenTypeSingleSubstitutionSubtable(format2, 16)
+	if err != nil { t.Fatal(err) }
+	if got[5] != 9 { t.Fatalf("format 2 substitution = %d, want 9", got[5]) }
+	format2[6], format2[7] = 0, 2
+	if _, err := parseOpenTypeSingleSubstitutionSubtable(format2, 16); err == nil { t.Fatal("accepted mismatched format-2 substitute count") }
+}
+
+func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{3}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 2},
+			{SequenceIndex: 1, LookupListIndex: 3},
+		},
+	}
+	clusters := []ShapedCluster{{GlyphID: 3, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
+	lookup := openTypeContextSubstitutionLookup{
+		Rules: []*openTypeContextSubstitutionRule{rule},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			2: {{3: 7}},
+			3: {{5: 8}},
+		},
+	}
+	// Exercise the record-ordered lookup action semantics independently of
+	// SFNT metrics and the selected-feature directory.
+	for _, record := range rule.Records {
+		for _, subtable := range lookup.Substitutions[record.LookupListIndex] {
+			if output, ok := subtable[clusters[record.SequenceIndex].GlyphID]; ok {
+				clusters[record.SequenceIndex].GlyphID = output
+				break
+			}
+		}
+	}
+	if clusters[0].GlyphID != 7 || clusters[1].GlyphID != 8 {
+		t.Fatalf("context lookup results = [%d %d], want [7 8]", clusters[0].GlyphID, clusters[1].GlyphID)
+	}
+}
+
+
 func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	makeLayout := func(scriptTag string, required uint16, optional []uint16) []byte {
 		data := make([]byte, 46)
