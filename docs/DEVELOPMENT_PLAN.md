@@ -5605,9 +5605,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a regression proving that a named local binding parsed from an invalid namespace-plus-named import remains registered for a later import collision.
 - [x] Keep the regression in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after adding the regression.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the regression was added (2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The parser deliberately consumes a named-import list after a namespace import so it can report useful binding diagnostics instead of stopping at the syntax error. The regression verifies that this recovery path also updates module binding state, not merely the AST node.
 
@@ -5617,10 +5617,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add an EOF-terminated namespace-plus-named import case to the existing missing-module-clause regression test.
 - [x] Keep the test in the existing parser test file and reuse the current invalid-declaration assertion.
-- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after the new case.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the EOF regression was added (2026-12-26).
 
-**Status:** IN_PROGRESS — EOF REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — EOF REGRESSION COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The namespace-import recovery branch consumes a named-import list even though the combination is invalid. An EOF-terminated form exercises the branch's termination condition and ensures malformed input remains a reported parse error rather than being accepted.
 
 **Acceptance:** `import * as namespace, { value }` returns a parse error at EOF and terminates cleanly. CI is excluded.
+
+## Stage 3940 — Cover malformed recovered import-list endings
+
+- [x] Add EOF cases for a missing local alias after `as` and a trailing comma inside the recovered named-import list.
+- [x] Reuse `TestParseModuleDeclarationsRejectMissingClauses` so malformed inputs share the existing parse-error assertion.
+- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after the new cases.
+
+**Status:** IN_PROGRESS — MALFORMED EOF CASES COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The recovery loop parses local aliases and comma-separated specifiers after an invalid namespace import. EOF immediately after `as` and immediately after a comma exercise distinct incomplete states within that loop.
+
+**Acceptance:** Both incomplete forms return a parse error and terminate cleanly without accepting a partial import. CI is excluded.
