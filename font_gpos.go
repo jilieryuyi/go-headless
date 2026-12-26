@@ -225,7 +225,14 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			case 6:
 				parsed.markMark, parseErr = parseOpenTypeMarkToMarkPositioning(subtable, metrics.GlyphCount)
 			case 7:
-				parsed.contextual, parseErr = parseOpenTypeContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				switch binary.BigEndian.Uint16(subtable[:2]) {
+				case 1:
+					parsed.contextual, parseErr = parseOpenTypeContextPositionFormat1(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				case 3:
+					parsed.contextual, parseErr = parseOpenTypeContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+				default:
+					parseErr = errors.New("goheadless: unsupported GPOS ContextPos format")
+				}
 			case 8:
 				parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
 			default:
