@@ -4298,4 +4298,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]` as a computed destructuring key. The test asserts the computed property, optional-chain wrapper, optional segment, member name and receiver, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
 
-**Validation boundary:** The user's reported full-suite pass covers Stage 3860, but predates Stage 3861. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+**Validation:** The user subsequently reported a full-suite pass on the checkout containing Stage 3861, so this stage is complete. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
+
+
+## Stage 3862 — Cover optional-call computed keys with nested array defaults and rest
+
+- [x] Add an optional-call expression as a computed object-pattern key in the existing module-declaration regression table.
+- [x] Assert the optional-chain wrapper, call expression, optional callee, target identifier, and argument.
+- [x] Assert the nested array default initializer and rest binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — OPTIONAL-CALL COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[resolve?.(key)]` as a computed destructuring key. The test asserts the `OptionalChain` wrapper, `CallExpression`, `Optional` callee wrapper, `resolve` target, `key` argument, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
+
+**Validation boundary:** The user's reported full-suite pass covers Stage 3861, but predates Stage 3862. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
