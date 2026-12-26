@@ -5920,3 +5920,81 @@ func TestCompositeGlyphOutlineRejectsCycles(t *testing.T) {
 		})
 	}
 }
+
+func TestCompositeGlyphOutlineAllowsSharedSubcomponents(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1) // long loca offsets
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+
+	// A two-point simple glyph is shared by two intermediate composites.
+	leaf := make([]byte, 17)
+	binary.BigEndian.PutUint16(leaf, 1) // one contour, ending at point 1
+	binary.BigEndian.PutUint16(leaf[10:], 1)
+	leaf[14], leaf[15], leaf[16] = 0x31, 0x33, 10
+
+	makeComposite := func(children ...uint16) []byte {
+		glyph := make([]byte, 10+6*len(children))
+		binary.BigEndian.PutUint16(glyph, 0xffff)
+		pos := 10
+		for i, child := range children {
+			flags := uint16(0x22) // XY byte arguments; another component follows.
+			if i == len(children)-1 {
+				flags = 0x02 // final component
+			}
+			binary.BigEndian.PutUint16(glyph[pos:], flags)
+			binary.BigEndian.PutUint16(glyph[pos+2:], child)
+			pos += 6 // zero-valued byte arguments are already present.
+		}
+		return glyph
+	}
+	first := makeComposite(0)
+	second := makeComposite(0)
+	root := makeComposite(1, 2)
+	glyphs := [][]byte{leaf, first, second, root}
+	glyf := make([]byte, 0)
+	loca := make([]byte, 4*(len(glyphs)+1))
+	for i, glyph := range glyphs {
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyph...)
+	}
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"loca", loca}, {"glyf", glyf},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse shared-component fixture: %v", err)
+	}
+	outline, err := font.GlyphOutline(3)
+	if err != nil {
+		t.Fatalf("accepted acyclic shared subcomponent graph: %v", err)
+	}
+	if len(outline.Contours) != 2 {
+		t.Fatalf("shared subcomponent produced %d contours, want 2", len(outline.Contours))
+	}
+	for i, contour := range outline.Contours {
+		if len(contour) != 2 || contour[0] != (GlyphPoint{0, 0, true}) ||
+			contour[1] != (GlyphPoint{10, 0, true}) {
+			t.Fatalf("shared subcomponent contour %d = %+v, want two original points", i, contour)
+		}
+	}
+}
