@@ -3659,3 +3659,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
 
 **Rationale:** The selector is independently callable. Validating only axes encountered in the selected ConditionSet allows invalid data elsewhere in the supplied normalized-coordinate map to pass unnoticed.
+
+
+## GPOS Stage 3787 — Validate standalone variation axis tags
+
+- [x] Require every supplied variation axis tag to contain exactly four printable ASCII bytes.
+- [x] Retain duplicate-tag rejection in the standalone FeatureVariations selector.
+- [x] Add regressions for short, long, non-printable, and duplicate axis tags in the existing `font_test.go`.
+- [ ] Run focused FeatureVariations tests and the complete local test suite.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The selector accepts caller-supplied axis metadata and can be invoked independently of `VariationAxes`. Enforcing the OpenType four-byte printable Tag contract at this boundary prevents malformed metadata from being treated as valid normalized-coordinate axes.
