@@ -1474,6 +1474,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`export const { publicName = fallback } = source; export { other as publicName };`,
 		`export const { nested: publicName = fallback } = source; export { other as publicName };`,
 		`export const [publicName = fallback] = source; export { other as publicName };`,
+		`export const { key: localName, [computed]: computedName, ...restName } = source; export { localName, computedName, restName };`,
+		`export const [firstName, ...remainingNames] = source; export { firstName, remainingNames };`,
 		`export default 1; export default 2;`,
 		`import { default } from "./reserved.js";`,
 		`import { value,, other } from "./duplicate-comma.js";`,
@@ -1507,8 +1509,8 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export const value = 1;`,
 		`export const { publicName: localName } = source; export { other as publicName };`,
 		`export const { [publicName]: localName } = source; export { other as publicName };`,
-		`export const { key: localName, [computed]: computedName, ...restName } = source; export { localName, computedName, restName };`,
-		`export const [firstName, ...remainingNames] = source; export { firstName, remainingNames };`,
+
+
 		`export function value() { return 1; }`,
 		`export default function value() { return 1; }`,
 		`export default class Value {}`,

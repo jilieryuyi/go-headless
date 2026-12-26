@@ -3585,6 +3585,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3812 — Validate default-export name collisions across declaration forms
 
 - [x] Add duplicate-default export cases combining named export aliases with default function and class exports.
+- [x] Correct earlier positive fixtures that redundantly re-exported bindings already exported by their declarations; retain them as duplicate-export rejection cases.
 - [x] Cover repeated default exports across function and class forms.
 - [x] Add valid default function/class cases to ensure their internal names do not become additional exported names.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
