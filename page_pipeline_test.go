@@ -1317,6 +1317,33 @@ func TestHTTPResourceLoaderAcceptsCaseInsensitiveURLScheme(t *testing.T) {
 	}
 }
 
+
+func TestHTTPResourceLoaderAcceptsUppercaseHTTPSURLScheme(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "secure")
+	}))
+	defer server.Close()
+
+	requestURL, err := url.Parse(server.URL + "/resource")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requestURL.Scheme = strings.ToUpper(requestURL.Scheme)
+	result, err := (&HTTPResourceLoader{Client: server.Client()}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+	}, 16, NewResourceBudget(16))
+	if err != nil {
+		t.Fatalf("Fetch with uppercase HTTPS URL scheme: %v", err)
+	}
+	if string(result.Body) != "secure" {
+		t.Fatalf("response body = %q, want secure", result.Body)
+	}
+	if requestURL.Scheme != "HTTPS" {
+		t.Fatalf("Fetch mutated caller URL scheme to %q", requestURL.Scheme)
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
