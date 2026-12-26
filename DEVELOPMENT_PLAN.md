@@ -25526,3 +25526,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`, then extended it in commit `03b207f2ad8d4fa143ddf5df0b971ba0d1f5405f` for repeated flag expansion and SAME-flag zero deltas. Added `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in commit `cdbeb46acd1f2a36711247349f477984abba5987`, covering positive and negative cumulative X overflow just beyond ±2^30. The production decoder already enforces the bound using int64 accumulation, so this task adds boundary regression coverage without changing runtime behavior. The user then reported one failure in `repeated_positive_short-vector_flag`: the repeated flag applies to both points, so the first point correctly receives X=12 rather than remaining at the origin. Corrected the fixture expectation to assert first point (12,0) and second point (20,0) in commit `bf7b165ae1e363a57eb0ad883a1a4e4f0ac574ac`. The malformed-stream cases and this correction require a fresh focused and full-suite run. Keep tests in the existing font test file and ignore CI.
 
 **Acceptance:** Positive/negative short deltas and signed 16-bit long deltas decode correctly on both axes; accumulated coordinates stay within the established safety bound; malformed streams fail without panic; focused and full local tests pass.
+
+ 
+## Stage 3664 — Correct GSUB default LangSys feature selection
+
+- [x] Trace the three user-reported failures to the feature-selection routine and malformed test fixture offsets.
+- [x] Correct the font_test.go LangSys fixture to encode lookupOrder, requiredFeatureIndex, featureIndexCount, and optional indices at their OpenType-defined offsets.
+- [x] Validate every required and optional Feature index against FeatureList before filtering supported tags (rlig/liga).
+- [x] Preserve required-first ordering, optional order, and duplicate suppression.
+- [x] Add regressions for out-of-range optional indices (including unsupported tags) and out-of-range required indices in the existing font_test.go.
+- [ ] Run go test ./... -json -timeout=300s on the updated local main checkout and report the result.
+
+**Status:** IN PROGRESS — FIX AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commits 4802c752, 3550e41c, and the follow-up font-test commit implement the fix. The original required/optional test fixture wrote the required index at the LangSys start, where the reserved lookupOrder field belongs, and placed the optional array two bytes too early. This made a valid fixture appear to contain required feature zero and optional feature indices shifted from their intended positions. The fixture now uses the correct six-byte LangSys header. Production selection now validates all references before filtering unsupported tags, so malformed references cannot be silently ignored or reach lookup selection. Tests remain grouped in font_test.go; no new test file was added. GitHub Actions/CI is intentionally excluded. The current environment can update and inspect GitHub source but cannot execute the repository's local Go test suite; completion remains pending the user's local test result.
+
+**Acceptance:** Required and optional feature indices follow the OpenType LangSys layout, supported features retain deterministic order, duplicate indices are emitted once, unsupported tags are ignored only after their indices are validated, and the full local Go suite passes.
