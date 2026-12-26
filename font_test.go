@@ -707,17 +707,17 @@ func TestFontVerticalMetrics(t *testing.T) {
 	binary.BigEndian.PutUint16(head[18:], 1000)
 	vhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(vhea[4:], 900)
-	binary.BigEndian.PutUint16(vhea[6:], uint16(int16(-250)))
+	binary.BigEndian.PutUint16(vhea[6:], 0xff06)
 	binary.BigEndian.PutUint16(vhea[8:], 50)
 	binary.BigEndian.PutUint16(vhea[34:], 2)
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 3)
 	vmtx := make([]byte, 10)
 	binary.BigEndian.PutUint16(vmtx, 1000)
-	binary.BigEndian.PutUint16(vmtx[2:], uint16(int16(-20)))
+	binary.BigEndian.PutUint16(vmtx[2:], 0xffec)
 	binary.BigEndian.PutUint16(vmtx[4:], 1100)
 	binary.BigEndian.PutUint16(vmtx[6:], 30)
-	binary.BigEndian.PutUint16(vmtx[8:], uint16(int16(-40)))
+	binary.BigEndian.PutUint16(vmtx[8:], 0xffd8)
 	tables := []struct{ tag string; data []byte }{
 		{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
 	}
