@@ -260,6 +260,23 @@ func (self *_parser) registerModuleExportName(name string, idx file.Idx) {
 	self.moduleExports[name] = struct{}{}
 }
 
+func (self *_parser) registerModuleDeclarationExports(statement ast.Statement) {
+	registerBinding := func(binding *ast.Binding) {
+		if binding == nil { return }
+		if identifier, ok := binding.Target.(*ast.Identifier); ok { self.registerModuleExport(identifier) }
+	}
+	switch declaration := statement.(type) {
+	case *ast.VariableStatement:
+		for _, binding := range declaration.List { registerBinding(binding) }
+	case *ast.LexicalDeclaration:
+		for _, binding := range declaration.List { registerBinding(binding) }
+	case *ast.FunctionDeclaration:
+		if declaration.Function != nil { self.registerModuleExport(declaration.Function.Name) }
+	case *ast.ClassDeclaration:
+		if declaration.Class != nil { self.registerModuleExport(declaration.Class.Name) }
+	}
+}
+
 func (self *_parser) parseExportDeclaration() ast.Statement {
 	node := &ast.ExportDeclaration{Export: self.idx}
 	self.next()
@@ -316,6 +333,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 		return node
 	}
 	node.Declaration = self.parseStatement()
+	self.registerModuleDeclarationExports(node.Declaration)
 	return node
 }
 

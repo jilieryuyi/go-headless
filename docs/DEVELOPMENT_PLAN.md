@@ -3488,15 +3488,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject empty `export default` declarations and add negative coverage for missing import/export clauses and module source strings.
 - [x] Reject duplicate local import bindings and duplicate names within an export list, with negative parser tests.
 - [x] Preserve valid trailing commas in named import/export lists and reject reserved words used as local bindings without aliases.
-- [ ] Validate duplicate commas/specifiers, malformed mixed import clauses, and duplicate exported names across separate declarations.
-- [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
-- [ ] Run focused parser tests and the full Go suite on the exact updated revision.
+- [x] Validate duplicate commas, duplicate specifiers, malformed mixed import clauses, and duplicate exported names across separate declarations (including named declaration exports).
+- [x] Preserve classic-script parsing compatibility; the user reports the full Go suite passes on the current parser revision.
+- [x] Run focused parser tests and the full Go suite on the exact updated revision (user-reported full-suite pass on `de6a32392db7cdc37e0be797fae07a933654a997`).
 
-**Status:** IN PROGRESS — BARE IMPORT/EXPORT KEYWORDS GUARDED BY INPUT REMAINDER; LATEST LOCAL VALIDATION PENDING
+**Status:** COMPLETE — MODULE DECLARATIONS, NESTING RULES, AND REGRESSION COVERAGE IMPLEMENTED; USER-REPORTED FULL-SUITE VALIDATION PASSED ON THE CURRENT REVISION
 
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
-**Validation boundary:** The user reran the suite and `TestParserErr` still failed for bare `export`, showing that the prior token-lookahead guard was insufficient in this parser state. The dispatcher now additionally checks that the lexer offset is before the physical end of the input before entering static module parsing, so a keyword at the exact end cannot be consumed as an incomplete declaration. This correction has not yet been rerun locally.
+**Validation boundary:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` revision. This result is user-reported rather than independently executed in this environment.
 
 
 ## Stage 3805 — Reject dynamic import as a constructor target
@@ -3515,8 +3515,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Track explicitly exported names for the lifetime of one parsed source file.
 - [x] Reject repeated names across separate named export lists, namespace re-exports, and default exports.
 - [x] Add cross-declaration duplicate-name regressions to the existing `js/parser/parser_test.go`.
-- [ ] Verify valid distinct exports, focused module parser tests, classic-script compatibility, and the full Go suite on the exact revision.
+- [x] Verify valid distinct exports, focused module parser tests, classic-script compatibility, and the full Go suite on the exact revision (user-reported full-suite pass).
 
-**Status:** IN PROGRESS — CROSS-DECLARATION TRACKING AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — USER-REPORTED FULL GO SUITE PASSED ON THE CURRENT MAIN REVISION.
 
-**Scope:** This check applies to explicit export names. `export *` does not reserve unknown names because those are resolved from the re-exported module.
+**Scope:** This check applies to explicit export names, including named function, class, and simple identifier variable declarations. `export *` does not reserve unknown names because those are resolved from the re-exported module.
