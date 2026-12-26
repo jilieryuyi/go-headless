@@ -216,7 +216,7 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	}
 	length := uint64(binary.BigEndian.Uint32(sub[2:6]))
 	records := uint64(binary.BigEndian.Uint32(sub[6:10]))
-	if length < 10 || length > uint64(len(sub)) || records > (length-10)/11 || length != 10+11*records {
+	if length < 10 || length > uint64(len(sub)) || records > (length-10)/11 || length < 10+11*records {
 		return 0, errors.New("goheadless: invalid cmap 14 records")
 	}
 	sub = sub[:int(length)]
