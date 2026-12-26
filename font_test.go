@@ -346,7 +346,7 @@ func TestFontHorizontalMetricsAcceptsAllLongMetrics(t *testing.T) {
  hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)
  maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],2)
  hmtx:=make([]byte,8)
- binary.BigEndian.PutUint16(hmtx,400);binary.BigEndian.PutUint16(hmtx[2:],-10)
+ binary.BigEndian.PutUint16(hmtx,400);binary.BigEndian.PutUint16(hmtx[2:],uint16(int16(-10)))
  binary.BigEndian.PutUint16(hmtx[4:],600);binary.BigEndian.PutUint16(hmtx[6:],20)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
