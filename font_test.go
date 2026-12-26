@@ -918,6 +918,26 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		t.Errorf("rejected nested composite at maxp.maxComponentDepth boundary: %v", err)
 	}
 
+	fontWithTruncatedMaxp := func() *FontContainer {
+		malformed := append([]byte(nil), data...)
+		numTables := int(binary.BigEndian.Uint16(malformed[4:]))
+		for i := 0; i < numTables; i++ {
+			entry := malformed[12+16*i : 12+16*(i+1)]
+			if string(entry[:4]) == "maxp" {
+				// Expose only the six-byte maxp v1.0 header through the
+				// table directory while leaving the fixture backing bytes intact.
+				binary.BigEndian.PutUint32(entry[12:], 6)
+				break
+			}
+		}
+		parsed, parseErr := ParseFontContainer(malformed)
+		if parseErr != nil { t.Fatalf("parse truncated maxp font: %v", parseErr) }
+		return parsed
+	}
+	if _, _, err := fontWithTruncatedMaxp().GlyphHorizontalMetrics(3); err == nil {
+		t.Error("accepted composite horizontal metrics with truncated maxp version 1.0")
+	}
+
 	// Build each malformed font by mutating the backing SFNT bytes before
 	// parsing. glyphData and Table intentionally return defensive copies.
 	fontWithComponentFlags := func(glyph uint16, componentOffset int, flags uint16) *FontContainer {
