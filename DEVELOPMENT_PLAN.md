@@ -26025,3 +26025,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reports focused timer panic regression, cleanup interruption regression, and full `go test ./... -json -timeout=300s` passed.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The reported failure was caused by a nondeterministic test setup: the deadline provider panicked on every polling iteration, allowing the final execution-marker assertion to race a later callback. The test now injects exactly one panic and returns no deadline on subsequent lookups. The user reports that the complete test suite passes with this correction, also validating the pending cleanup interruption regression. CI is excluded.
+
+## Runtime Owner follow-up — Scope timer callback execution state (2026-12-27)
+
+- [x] Route timer handler execution through `invokeCallbackWhileExecuting` instead of manually setting and clearing the atomic marker.
+- [x] Preserve the prior execution marker and guarantee restoration when a timer handler panics.
+- [x] Add `TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState` to the existing `javascript_test.go` file; the test also verifies that the owner remains usable after the panic.
+- [ ] User-local focused timer callback panic regression and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer deadline providers and other host callbacks already use the owner-scoped execution helper, but timer handlers still duplicated marker management with unconditional stores. The timer handler now uses the same scoped helper, preserving nested execution state and restoring the marker through panic recovery. CI is excluded.
