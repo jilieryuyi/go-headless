@@ -5169,10 +5169,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Exercise selected-feature parsing and shape-time contextual substitution using the real GSUB/GDEF tables.
 - [x] Assert the nested SingleSubst targets the second visible input glyph and preserves the ignored mark cluster.
 - [x] Keep the integration fixture in the existing `font_test.go` module test file.
-- [ ] Run the focused integration regression and `go test ./... -json -timeout=300s` after this commit.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the integration regression commit.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Acceptance:** A ContextSubst rule matches across a GDEF-classified mark under IgnoreMarks, applies its nested substitution to the correct visible glyph, and leaves the filtered mark cluster unchanged. The fixture covers the complete GSUB/GDEF table parsing path rather than only testing the filtering helper with an in-memory GDEF object.
 
 **Next:** Execute the focused and full local test commands. After validation, continue with explicit GSUB lookup-order semantics and bounded nested contextual lookup execution; do not claim recursive lookup support until cycle/depth protection and end-to-end tests exist. CI remains excluded.
+
+
+## GSUB Stage 3874 — Normalize selected lookup execution order (2026-12-27)
+
+- [x] Add one shared helper to deduplicate selected LookupList indices and sort them by LookupList index.
+- [x] Apply the ordering to both selected ContextSubst and LigatureSubst parser paths.
+- [x] Add a focused regression for out-of-order feature references, duplicate lookup references, and an empty selection in the existing `font_test.go`.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this increment.
+- [ ] Unify execution across lookup types so type-4 and type-5 lookups are interleaved by LookupList index rather than being executed in separate global passes.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Scope:** This increment corrects lookup ordering within each selected lookup family. The shaper still runs the global ligature pass before the contextual pass; full cross-type interleaving remains an explicit follow-up and is not claimed complete.
+
+**Next:** Introduce an ordered GSUB execution plan carrying lookup type, index, flags, and parsed subtables; execute supported lookup families in LookupList order, then extend nested contextual actions with cycle/depth protection. CI remains excluded.
