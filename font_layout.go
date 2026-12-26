@@ -1508,8 +1508,42 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 	langSysCount := int(binary.BigEndian.Uint16(script[2:4]))
 	scriptHeaderEnd := 4 + langSysCount*6
 	if scriptHeaderEnd > len(script) { return nil, fmt.Errorf("goheadless: truncated selected %s Script LangSys records", tableTag) }
+	type langEntry struct { tag string; offset int; end int }
+	langEntries := make([]langEntry, 0, langSysCount+1)
+	seenLangOffsets := make(map[int]bool, langSysCount+1)
+	validateLangSys := func(tag string, offset int) error {
+		if offset < scriptHeaderEnd || offset > len(script)-6 { return fmt.Errorf("goheadless: %s LangSysRecord %q offset out of bounds", tableTag, tag) }
+		if seenLangOffsets[offset] { return fmt.Errorf("goheadless: %s LangSys tables share an offset", tableTag) }
+		seenLangOffsets[offset] = true
+		lang := script[offset:]
+		if binary.BigEndian.Uint16(lang[:2]) != 0 { return fmt.Errorf("goheadless: %s LangSysRecord %q lookupOrder is nonzero", tableTag, tag) }
+		count := int(binary.BigEndian.Uint16(lang[4:6]))
+		size := 6 + count*2
+		if size > len(lang) { return fmt.Errorf("goheadless: %s LangSysRecord %q has truncated feature indices", tableTag, tag) }
+		langEntries = append(langEntries, langEntry{tag: tag, offset: offset, end: offset+size})
+		return nil
+	}
+	if defaultOffset != 0 {
+		if err := validateLangSys("<default>", defaultOffset); err != nil { return nil, err }
+	}
+	previousLangTag := ""
+	for i := 0; i < langSysCount; i++ {
+		record := script[4+i*6 : 10+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousLangTag { return nil, fmt.Errorf("goheadless: %s LangSysRecords are not sorted by unique LangSysTag", tableTag) }
+		previousLangTag = tag
+		if err := validateLangSys(tag, int(binary.BigEndian.Uint16(record[4:6]))); err != nil { return nil, err }
+	}
+	for i := range langEntries {
+		for j := i+1; j < len(langEntries); j++ {
+			if langEntries[i].offset < langEntries[j].end && langEntries[j].offset < langEntries[i].end {
+				return nil, fmt.Errorf("goheadless: %s LangSys tables %q and %q overlap", tableTag, langEntries[i].tag, langEntries[j].tag)
+			}
+		}
+	}
+	// The current shaper selects only the default LangSys. Named language
+	// systems are validated but not selected until a language option exists.
 	if defaultOffset == 0 { return nil, nil }
-	if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 { return nil, fmt.Errorf("goheadless: selected %s default LangSys offset out of bounds", tableTag) }
 	langSys := script[defaultOffset:]
 	if lookupOrder := binary.BigEndian.Uint16(langSys[:2]); lookupOrder != 0 { return nil, fmt.Errorf("goheadless: selected %s default LangSys lookupOrder is nonzero", tableTag) }
 	required := int(binary.BigEndian.Uint16(langSys[2:4]))
