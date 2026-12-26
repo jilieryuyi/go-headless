@@ -130,18 +130,37 @@ func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.
 	}
 
 	resources := page.Resources()
-	if len(resources) != 1 {
-		t.Fatalf("committed resources = %d, want one failed media response: %#v", len(resources), resources)
+	if len(resources) != 2 {
+		t.Fatalf("committed resources = %d, want document and failed media responses: %#v", len(resources), resources)
 	}
-	resource := resources[0]
-	if resource == nil || resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
-		t.Fatalf("committed media request = %#v, want video media resource", resource)
+	var documentResponse, mediaResponse *ResourceResponse
+	for _, resource := range resources {
+		if resource == nil || resource.Request.URL == nil {
+			t.Fatalf("committed resource is incomplete: %#v", resource)
+		}
+		switch resource.Request.Kind {
+		case ResourceKindDocument:
+			documentResponse = resource
+		case ResourceKindMedia:
+			mediaResponse = resource
+		default:
+			t.Errorf("unexpected committed resource kind %q for %s", resource.Request.Kind, resource.Request.URL)
+		}
 	}
-	if resource.StatusCode != http.StatusNotFound {
-		t.Errorf("committed media status = %d, want %d", resource.StatusCode, http.StatusNotFound)
+	if documentResponse == nil || documentResponse.Request.URL.String() != server.URL+"/" {
+		t.Errorf("committed document response = %#v, want document URL %s", documentResponse, server.URL+"/")
 	}
-	if resource.FinalURL == nil || resource.FinalURL.String() != server.URL+"/missing-video.mp4" {
-		t.Errorf("committed media final URL = %v, want %s", resource.FinalURL, server.URL+"/missing-video.mp4")
+	if mediaResponse == nil {
+		t.Fatal("committed resources do not contain the failed video response")
+	}
+	if mediaResponse.Request.Initiator != "video" {
+		t.Errorf("committed media initiator = %q, want video", mediaResponse.Request.Initiator)
+	}
+	if mediaResponse.StatusCode != http.StatusNotFound {
+		t.Errorf("committed media status = %d, want %d", mediaResponse.StatusCode, http.StatusNotFound)
+	}
+	if mediaResponse.FinalURL == nil || mediaResponse.FinalURL.String() != server.URL+"/missing-video.mp4" {
+		t.Errorf("committed media final URL = %v, want %s", mediaResponse.FinalURL, server.URL+"/missing-video.mp4")
 	}
 
 	resourceErrors := page.ResourceErrors()
