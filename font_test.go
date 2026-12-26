@@ -11949,6 +11949,14 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat1(truncatedTerminalRecords, 16, 4); err == nil {
 		t.Fatal("accepted ChainPosRule records crossing into Coverage")
 	}
+
+	// The ChainPosRule offset is relative to its RuleSet. Point it at
+	// Coverage's valid format-1 header to ensure the RuleSet boundary wins.
+	crossSiblingRule := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(crossSiblingRule[10:], 26) // RuleSet at 8; target 34.
+	if _, err := parseOpenTypeChainContextPositionFormat1(crossSiblingRule, 16, 4); err == nil {
+		t.Fatal("accepted ChainPosRule offset targeting sibling Coverage")
+	}
 }
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	// All child tables are contiguous: class set 16-37, Coverage 38-43,
