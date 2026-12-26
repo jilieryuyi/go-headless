@@ -8179,7 +8179,9 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[24:], 0)
 			binary.BigEndian.PutUint16(data[26:], 0)
 			binary.BigEndian.PutUint16(data[30:], 0)
-			binary.BigEndian.PutUint32(data[32:], 1)
+			binary.BigEndian.PutUint32(data[10:], 32)
+			binary.BigEndian.PutUint16(data[32:], 1)
+			binary.BigEndian.PutUint32(data[36:], 1)
 			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err != nil {
 				t.Fatalf("rejected zero optional FeatureVariations offsets: %v", err)
 			}
@@ -8191,6 +8193,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[4:], 14)
 			binary.BigEndian.PutUint16(data[6:], 16)
 			binary.BigEndian.PutUint16(data[8:], 30)
+			binary.BigEndian.PutUint32(data[10:], 32)
 			binary.BigEndian.PutUint16(data[16:], 1)
 			binary.BigEndian.PutUint16(data[22:], 8)
 			binary.BigEndian.PutUint16(data[24:], 0)
@@ -8218,6 +8221,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[4:], 14)
 			binary.BigEndian.PutUint16(data[6:], 16)
 			binary.BigEndian.PutUint16(data[8:], 30)
+			binary.BigEndian.PutUint32(data[10:], 32)
 			binary.BigEndian.PutUint16(data[16:], 1)
 			binary.BigEndian.PutUint16(data[22:], 8)
 			binary.BigEndian.PutUint16(data[30:], 0)
