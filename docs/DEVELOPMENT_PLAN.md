@@ -1987,3 +1987,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commit `73ef2967` adds `TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_test.go`, alongside the existing child-frame stylesheet diagnostic coverage. This extends recursive import redirect coverage from the main Page to independently navigated child Frames. The user reports that the full Go test suite passes with this regression included. CI results are excluded.
+
+
+## Stage 3711 — Cover direct CSS stylesheet import cycles
+
+- [x] Audit existing cycle tests and distinguish redirect-to-ancestor coverage from a direct A → B → A import graph.
+- [x] Add a direct two-stylesheet cycle regression to the existing `page_pipeline_test.go`.
+- [x] Assert the cycle terminates without refetching the root ancestor and preserves rules from both stylesheets.
+- [ ] Run `TestNavigateCSSImportDirectCycleStopsRecursion` and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `7197f074` adds the direct-cycle regression; follow-up commit `54a03555` corrects its table iteration. Existing coverage already exercised redirect aliases returning to an ancestor, import cache reuse across top-level sheets, fragment normalization, canonical redirect cache reuse, and cache-aware depth limits. This stage targets the distinct direct URL back-edge path. No production code was changed. CI results are excluded.
