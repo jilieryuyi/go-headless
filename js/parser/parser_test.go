@@ -4539,6 +4539,22 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `import { value } from "./first.js"; class Example { static { var value = 1; } }`,
 		},
 		{
+			name: "function-local var inside module-level conditional does not conflict with import",
+			source: `import { value } from "./first.js"; if (condition) { function nested() { var value = 1; } }`,
+		},
+		{
+			name: "generator-local var inside module-level loop does not conflict with import",
+			source: `import { value } from "./first.js"; while (condition) { function* nested() { var value = 1; } }`,
+		},
+		{
+			name: "class static-block var inside module-level conditional does not conflict with import",
+			source: `import { value } from "./first.js"; if (condition) { class Example { static { var value = 1; } } }`,
+		},
+		{
+			name: "class-method var inside module-level switch does not conflict with import",
+			source: `import { value } from "./first.js"; switch (key) { case 1: class Example { method() { var value = 1; } } }`,
+		},
+		{
 			name: "class-method-local var does not conflict with import",
 			source: `import { value } from "./first.js"; class Example { method() { var value = 1; } }`,
 		},

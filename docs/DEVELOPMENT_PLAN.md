@@ -5443,11 +5443,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify `var` inside an async-generator function does not conflict with a module import of the same name.
 - [x] Verify `var` inside a class static initialization block does not conflict with a module import of the same name.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Rationale:** Module-level `var` collection deliberately walks control-flow statements but must stop at function and class scope boundaries. Existing coverage includes ordinary functions, arrow functions, and class methods; async functions, generators, async generators, and class static blocks are distinct scope forms worth checking explicitly.
+
+**Acceptance:** These function/class-local `var` declarations remain independent of same-named module imports, while genuine module-level `var` collisions continue to be rejected. Focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3928 — Verify nested function and class scope barriers during module var traversal
+
+- [x] Verify a function-local `var` nested under a module-level conditional is not treated as a module binding.
+- [x] Verify a generator-local `var` nested under a module-level loop is not treated as a module binding.
+- [x] Verify a class static-block `var` nested under a module-level conditional is not treated as a module binding.
+- [x] Verify a class-method `var` nested under a module-level switch is not treated as a module binding.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
 - [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
 **Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
 
-**Rationale:** Module-level `var` collection deliberately walks control-flow statements but must stop at function and class scope boundaries. Existing coverage includes ordinary functions, arrow functions, and class methods; async functions, generators, async generators, and class static blocks are distinct scope forms worth checking explicitly.
+**Rationale:** Scope-boundary checks should also hold when function and class declarations occur inside module-level control-flow statements, because the module var visitor recursively walks those control-flow nodes. These cases ensure that recursion does not accidentally cross into nested function or class scopes.
 
-**Acceptance:** These function/class-local `var` declarations remain independent of same-named module imports, while genuine module-level `var` collisions continue to be rejected. Focused and full local Go test suites pass. CI is excluded.
+**Acceptance:** Nested function/class-local `var` declarations do not conflict with same-named module imports, while module-level `var` declarations inside the same control-flow constructs continue to be detected. Focused and full local Go test suites pass. CI is excluded.
