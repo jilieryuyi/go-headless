@@ -2539,7 +2539,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3724 — Execute GPOS contextual PosLookupRecords
 
-- [ ] Retain the original LookupList index on each parsed positioning lookup so contextual records can resolve their targets exactly.
+- [x] Retain the original LookupList index and LookupFlag on each parsed positioning subtable; add an index-based resolver that returns all subtables belonging to the requested LookupList entry.
 - [ ] Expand the selected lookup worklist to include referenced LookupList entries, without applying unreferenced lookups as ordinary features.
 - [ ] Apply each matched PosLookupRecord to the shaped cluster identified by its SequenceIndex, preserving record order.
 - [ ] Initially support referenced SinglePos and PairPos lookups with precise target-position scoping; explicitly track unsupported lookup kinds for subsequent stages rather than silently applying them globally.
@@ -2550,3 +2550,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** DESIGN/IMPLEMENTATION QUEUED; NO LOOKUP-RECORD EXECUTION CLAIMED.
 
 **Implementation constraints:** Contextual lookups may be referenced even when they are not directly selected by a LangSys feature. LookupList indices are not interchangeable with the compact slice position of selected lookups. LookupFlags must eventually be honored by the target lookup, and contextual records must not cause the referenced lookup to run over the entire glyph run. Preserve the existing rule matcher and its nearest-first backtrack semantics.
+
+
+### Stage 3724 progress — Preserve LookupList identity
+
+- [x] Store each parsed GPOS subtable's original LookupList index and LookupFlag instead of relying on its compact result-slice position.
+- [x] Add `gposLookupSubtables` to resolve all parsed subtables belonging to a referenced LookupList index.
+- [x] Add a grouped regression covering non-contiguous indices, multiple subtables for one lookup, LookupFlag retention, and missing-index behavior.
+- [ ] Run focused and full Go tests after these changes; validation pending.
+
+**Status:** LOOKUP IDENTITY METADATA AND RESOLVER IMPLEMENTED; CONTEXT-REFERENCE DISCOVERY AND EXECUTION PENDING.
+
+**Progress:** This is the first safe prerequisite for executing PosLookupRecords. A single LookupList entry may contribute multiple parsed subtables, and selected lookup order is not the LookupList index space. The parser now preserves the source index and flags on every emitted subtable, and the resolver returns all subtables for an exact source index. It does not yet add unselected referenced lookups to the parse worklist or execute records.
