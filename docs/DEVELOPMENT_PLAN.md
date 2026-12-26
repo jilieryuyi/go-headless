@@ -7482,7 +7482,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 ## Stage 4059 — Reject negative composite coordinate overflow
 
-- [x] Build a valid simple glyph whose accumulated negative X coordinate remains just inside the supported `-2^30` boundary.
+- [x] Build a valid simple glyph whose accumulated negative X coordinate remains within the supported `-2^30` boundary.
 - [x] Apply a near-2x F2Dot14 composite scale that moves the final point below `-2^30`.
 - [x] Assert that the source simple outline is accepted and the transformed composite outline is rejected.
 - [x] Keep the regression in the existing `font_test.go` module test file.
