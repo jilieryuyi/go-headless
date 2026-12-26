@@ -37,6 +37,13 @@ func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16, int16, err
 // compositeMetricGlyph follows USE_MY_METRICS through nested composites.
 // When multiple components carry the flag, the last one takes precedence.
 func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]bool, depth int) (uint16, error) {
+	budget := 0
+	return f.compositeMetricGlyphWithBudget(glyph, active, depth, &budget)
+}
+
+// compositeMetricGlyphWithBudget validates every component subtree while
+// following USE_MY_METRICS only to select the inherited metric source.
+func (f *FontContainer) compositeMetricGlyphWithBudget(glyph uint16, active map[uint16]bool, depth int, budget *int) (uint16, error) {
 	if depth > 32 || active[glyph] {
 		return 0, errors.New("goheadless: invalid composite metrics: recursion depth or cycle")
 	}
@@ -89,7 +96,8 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 			return 0, errors.New("goheadless: invalid composite metrics: conflicting component offset flags")
 		}
 		components++
-		if components > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
+		*budget++
+		if *budget > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
 		if hasMaxpCompositeLimits && components > maxComponentElements {
 			return 0, errors.New("goheadless: invalid composite metrics: maxp maxComponentElements exceeded")
 		}
@@ -99,7 +107,12 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		if components == 1 && flags&0x0002 == 0 {
 			return 0, errors.New("goheadless: invalid composite metrics: first component requires XY arguments")
 		}
-		if flags&0x0200 != 0 { selected, hasSelected = child, true }
+		// Validate every referenced subtree, not only the component selected
+		// for metric inheritance. maxComponentDepth and cycle checks apply to
+		// the complete composite graph.
+		childMetric, childErr := f.compositeMetricGlyphWithBudget(child, active, depth+1, budget)
+		if childErr != nil { return 0, childErr }
+		if flags&0x0200 != 0 { selected, hasSelected = childMetric, true }
 		argBytes := 2
 		if flags&1 != 0 { argBytes = 4 }
 		if argBytes > len(data)-pos { return 0, errors.New("goheadless: invalid composite metrics: truncated component arguments") }
@@ -130,5 +143,5 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		return 0, errors.New("goheadless: invalid composite metrics: invalid trailing data")
 	}
 	if !hasSelected { return glyph, nil }
-	return f.compositeMetricGlyph(selected, active, depth+1)
+	return selected, nil
 }
