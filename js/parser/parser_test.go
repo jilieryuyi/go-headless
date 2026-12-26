@@ -4914,8 +4914,20 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			if err == nil {
 				t.Fatalf("parse %q: expected duplicate-name error", test.source)
 			}
-			if !strings.Contains(err.Error(), test.want) {
-				t.Fatalf("parse %q error = %v, want substring %q", test.source, err, test.want)
+			hasExpectedError := false
+			switch parseErrors := err.(type) {
+			case ErrorList:
+				for _, parseError := range parseErrors {
+					if strings.Contains(parseError.Error(), test.want) {
+						hasExpectedError = true
+						break
+					}
+				}
+			default:
+				hasExpectedError = strings.Contains(err.Error(), test.want)
+			}
+			if !hasExpectedError {
+				t.Fatalf("parse %q errors = %v, want diagnostic containing %q", test.source, err, test.want)
 			}
 		})
 	}
