@@ -175,3 +175,154 @@ func (f *FontContainer) NormalizeVariationCoordinates(overrides map[string]float
 	}
 	return normalized, nil
 }
+
+
+const (
+	itemVariationStoreFormat = 1
+	maxVariationAxes         = 64
+	maxVariationRegions      = 1 << 15
+)
+
+// variationRegionAxis stores one normalized F2DOT14 support region.
+type variationRegionAxis struct {
+	Start float64
+	Peak  float64
+	End   float64
+}
+
+// variationRegion describes the support region for one ItemVariationStore
+// region index. Axis order follows the font's fvar axis order.
+type variationRegion struct {
+	Axes []variationRegionAxis
+}
+
+// itemVariationData contains the delta rows associated with a set of region
+// indices. Deltas are retained as signed design-unit values.
+type itemVariationData struct {
+	RegionIndices []uint16
+	Deltas        [][]int32
+}
+
+// itemVariationStore is the parsed GDEF ItemVariationStore used by
+// VariationIndex references in GPOS Device tables.
+type itemVariationStore struct {
+	AxisCount uint16
+	Regions   []variationRegion
+	Data      []itemVariationData
+}
+
+func readVariationF2DOT14(data []byte, offset int) (float64, error) {
+	if offset < 0 || offset > len(data)-2 {
+		return 0, fmt.Errorf("goheadless: truncated ItemVariationStore F2DOT14 value")
+	}
+	return float64(int16(binary.BigEndian.Uint16(data[offset:offset+2]))) / 16384, nil
+}
+
+// parseOpenTypeItemVariationStore parses an OpenType ItemVariationStore
+// including its VariationRegionList and ItemVariationData subtables.
+func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
+	if len(data) < 8 {
+		return nil, fmt.Errorf("goheadless: truncated ItemVariationStore header")
+	}
+	if binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
+		return nil, fmt.Errorf("goheadless: unsupported ItemVariationStore format")
+	}
+	regionOffset := uint64(binary.BigEndian.Uint32(data[2:6]))
+	dataCount := int(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := 8 + dataCount*4
+	if headerEnd < 8 || headerEnd > len(data) {
+		return nil, fmt.Errorf("goheadless: truncated ItemVariationStore data offsets")
+	}
+	if regionOffset < uint64(headerEnd) || regionOffset > uint64(len(data)-4) {
+		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore region list offset")
+	}
+	regionStart := int(regionOffset)
+	axisCount := int(binary.BigEndian.Uint16(data[regionStart:regionStart+2]))
+	regionCount := int(binary.BigEndian.Uint16(data[regionStart+2:regionStart+4]))
+	if axisCount > maxVariationAxes || regionCount > maxVariationRegions {
+		return nil, fmt.Errorf("goheadless: ItemVariationStore dimensions exceed limits")
+	}
+	regionBytes := uint64(regionCount) * uint64(axisCount) * 6
+	regionEnd := uint64(regionStart+4) + regionBytes
+	if regionEnd > uint64(len(data)) {
+		return nil, fmt.Errorf("goheadless: truncated VariationRegionList")
+	}
+	store := &itemVariationStore{AxisCount: uint16(axisCount), Regions: make([]variationRegion, regionCount), Data: make([]itemVariationData, dataCount)}
+	cursor := regionStart + 4
+	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
+		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
+		for axisIndex := 0; axisIndex < axisCount; axisIndex++ {
+			start, _ := readVariationF2DOT14(data, cursor)
+			peak, _ := readVariationF2DOT14(data, cursor+2)
+			end, _ := readVariationF2DOT14(data, cursor+4)
+			cursor += 6
+			if start < -1 || start > 1 || peak < -1 || peak > 1 || end < -1 || end > 1 || start > peak || peak > end {
+				return nil, fmt.Errorf("goheadless: invalid support coordinates in VariationRegion %d axis %d", regionIndex, axisIndex)
+			}
+			region.Axes[axisIndex] = variationRegionAxis{Start: start, Peak: peak, End: end}
+		}
+		store.Regions[regionIndex] = region
+	}
+
+	for i := 0; i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < uint64(headerEnd) || offset > uint64(len(data)-6) {
+			return nil, fmt.Errorf("goheadless: invalid ItemVariationData offset %d", i)
+		}
+		pos := int(offset)
+		itemCount := int(binary.BigEndian.Uint16(data[pos : pos+2]))
+		wordDeltaCountRaw := binary.BigEndian.Uint16(data[pos+2 : pos+4])
+		longWords := wordDeltaCountRaw&0x8000 != 0
+		wordDeltaCount := int(wordDeltaCountRaw & 0x7fff)
+		regionIndexCount := int(binary.BigEndian.Uint16(data[pos+4 : pos+6]))
+		if wordDeltaCount > regionIndexCount {
+			return nil, fmt.Errorf("goheadless: ItemVariationData word delta count exceeds region count")
+		}
+		indicesEnd := uint64(pos+6) + uint64(regionIndexCount)*2
+		if indicesEnd > uint64(len(data)) {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData region indices")
+		}
+		entry := itemVariationData{RegionIndices: make([]uint16, regionIndexCount), Deltas: make([][]int32, itemCount)}
+		for j := 0; j < regionIndexCount; j++ {
+			index := binary.BigEndian.Uint16(data[pos+6+j*2 : pos+8+j*2])
+			if int(index) >= regionCount {
+				return nil, fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
+			}
+			entry.RegionIndices[j] = index
+		}
+		rowBytes := 0
+		if longWords {
+			rowBytes = wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
+		} else {
+			rowBytes = wordDeltaCount*2 + (regionIndexCount-wordDeltaCount)
+		}
+		remaining := len(data) - int(indicesEnd)
+		if itemCount != 0 && rowBytes > remaining/itemCount {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData delta rows")
+		}
+		pos = int(indicesEnd)
+		for row := 0; row < itemCount; row++ {
+			deltas := make([]int32, regionIndexCount)
+			for column := 0; column < regionIndexCount; column++ {
+				if longWords {
+					if column < wordDeltaCount {
+						deltas[column] = int32(binary.BigEndian.Uint32(data[pos : pos+4]))
+						pos += 4
+					} else {
+						deltas[column] = int32(int16(binary.BigEndian.Uint16(data[pos : pos+2])))
+						pos += 2
+					}
+				} else if column < wordDeltaCount {
+					deltas[column] = int32(int16(binary.BigEndian.Uint16(data[pos : pos+2])))
+					pos += 2
+				} else {
+					deltas[column] = int32(int8(data[pos]))
+					pos++
+				}
+			}
+			entry.Deltas[row] = deltas
+		}
+		store.Data[i] = entry
+	}
+	return store, nil
+}
