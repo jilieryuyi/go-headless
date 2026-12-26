@@ -7412,11 +7412,26 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify two nonzero `idRangeOffset` entries resolve glyph-array data relative to their own offset words.
 - [x] Verify distinct raw glyph IDs and distinct negative deltas map to the expected glyph IDs.
 - [x] Keep the regression coverage in the existing `font_test.go` file.
-- [ ] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reported that all tests passed.
 
-**Status:** IN PROGRESS — MULTI-SEGMENT REGRESSION ADDED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — MULTI-SEGMENT REGRESSION VERIFIED BY THE USER'S FULL-SUITE PASS.
 
 **Progress:** The existing Format-4 tests exercised a single nonzero `idRangeOffset` segment. The decoder calculates each glyph-array address from the current segment's `idRangeOffset` word, so this stage adds a compact three-segment fixture with two mapped segments and the required sentinel. The two offsets independently address adjacent glyph-array entries: 'A' maps raw glyph 2 with delta -1 to glyph 1, and 'C' maps raw glyph 4 with delta -2 to glyph 2. This catches implementations that accidentally calculate both offsets from the first segment's word. Only the existing `font_test.go` is extended; production code is unchanged. CI is excluded.
 
 **Acceptance:** The focused Format-4 test passes for both independently addressed segments and the full Go suite passes.
+
+
+## Stage 4055 — Verify Format-12 group lookup boundaries and gaps
+
+- [x] Extend the existing Format-12 group test with two ordered, disjoint groups.
+- [x] Check inclusive first/last code points and linear glyph progression within each group.
+- [x] Check unmapped code points before, between, and after the groups return glyph zero.
+- [x] Keep the coverage in the existing `font_test.go` file.
+- [ ] Run `go test ./... -run '^TestFontCmap12RejectsInvalidGroups$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — LOOKUP BOUNDARY REGRESSION ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** Existing Format-12 coverage checked malformed group ordering and a maximum-Unicode endpoint, but did not explicitly verify ordinary lookup behavior at both ends of multiple disjoint groups. The existing group test now checks the inclusive endpoints, sequential glyph IDs, and glyph-zero fallback for gaps. This directly covers the Format-12 binary group-selection contract without changing production code or adding a test file. CI is excluded.
+
+**Acceptance:** All boundary and gap lookups return their expected glyph IDs, and the full Go suite passes.

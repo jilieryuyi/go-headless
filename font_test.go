@@ -292,6 +292,23 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
   t.Fatalf("rejected ordered non-overlapping groups: %v", err)
  }
 
+ // Verify inclusive start/end lookup, linear glyph progression inside each
+ // group, and glyph-zero fallback in the gaps between disjoint groups.
+ lookupFont := makeFont([][3]uint32{{0x100, 0x102, 1}, {0x110, 0x111, 10}})
+ for _, tc := range []struct {
+  scalar rune
+  want uint16
+ }{
+  {0x100, 1}, {0x101, 2}, {0x102, 3},
+  {0x103, 0}, {0x10f, 0},
+  {0x110, 10}, {0x111, 11}, {0x112, 0},
+ } {
+  got, err := lookupFont.GlyphIndex(tc.scalar)
+  if err != nil || got != tc.want {
+   t.Fatalf("GlyphIndex(%U) = %d, err=%v; want %d", tc.scalar, got, err, tc.want)
+  }
+ }
+
  languageFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
  languageOffset := int(languageFont.tables["cmap"].Offset) + 12
  binary.BigEndian.PutUint32(languageFont.data[languageOffset+8:], 1)
