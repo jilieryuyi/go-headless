@@ -4474,3 +4474,72 @@ func TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset(t *testing.
 		})
 	}
 }
+
+
+func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
+	makeFont := func(flags uint16, reverseBounds bool) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 2)
+
+		simple := make([]byte, 17)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 1)
+		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
+
+		composite := make([]byte, 18)
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		if reverseBounds {
+			binary.BigEndian.PutUint16(composite[2:], 1)
+		}
+		binary.BigEndian.PutUint16(composite[10:], flags)
+		binary.BigEndian.PutUint16(composite[12:], 0)
+		glyf := append(append([]byte(nil), simple...), composite...)
+		loca := make([]byte, 12)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse malformed composite fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name   string
+		flags  uint16
+		reverseBounds bool
+	}{
+		{name: "reserved flag bit", flags: 0x0010},
+		{name: "instructions before final component", flags: 0x0123},
+		{name: "scaled offset without XY arguments", flags: 0x0801},
+		{name: "unscaled offset without XY arguments", flags: 0x1001},
+		{name: "grid rounding without XY arguments", flags: 0x0005},
+		{name: "conflicting offset modes", flags: 0x1803},
+		{name: "reversed composite bounds", flags: 0x0003, reverseBounds: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.flags, tc.reverseBounds).GlyphOutline(1); err == nil {
+				t.Fatal("accepted malformed composite component metadata")
+			}
+		})
+	}
+}
