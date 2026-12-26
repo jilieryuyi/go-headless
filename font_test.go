@@ -13891,7 +13891,8 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint32(gpos[100:], 1)
 	binary.BigEndian.PutUint32(gpos[104:], 0)  // unconditional ConditionSet
 	binary.BigEndian.PutUint32(gpos[108:], 16) // FeatureTableSubstitution
-	binary.BigEndian.PutUint16(gpos[112:], 1)  // substitution version 1.0
+	binary.BigEndian.PutUint16(gpos[112:], 1)  // substitution major version
+	binary.BigEndian.PutUint16(gpos[114:], 0)  // substitution minor version
 	binary.BigEndian.PutUint16(gpos[116:], 1)
 	binary.BigEndian.PutUint16(gpos[118:], 0) // replace feature 0
 	binary.BigEndian.PutUint32(gpos[120:], 12)
