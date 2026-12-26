@@ -1086,6 +1086,65 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 	return nil
 }
 
+// gposDeviceTable retains either packed PPEM deltas or a VariationIndex
+// reference. VariationIndex values are resolved later through GDEF's
+// ItemVariationStore; they must not be decoded as packed Device deltas.
+type gposDeviceTable struct {
+	StartSize       uint16
+	EndSize         uint16
+	DeltaFormat     uint16
+	Deltas          []int16
+	VariationIndex  bool
+}
+
+// parseOpenTypeDeviceTable parses a Device table (or preserves the two indices
+// of a VariationIndex table) after the caller has bounded its containing table.
+func parseOpenTypeDeviceTable(data []byte) (gposDeviceTable, error) {
+	var result gposDeviceTable
+	if len(data) < 6 {
+		return result, errors.New("goheadless: truncated GPOS Device table")
+	}
+	result.StartSize = binary.BigEndian.Uint16(data[0:2])
+	result.EndSize = binary.BigEndian.Uint16(data[2:4])
+	result.DeltaFormat = binary.BigEndian.Uint16(data[4:6])
+	if result.DeltaFormat == 0x8000 {
+		result.VariationIndex = true
+		return result, nil
+	}
+	if result.StartSize > result.EndSize {
+		return gposDeviceTable{}, errors.New("goheadless: GPOS Device start size exceeds end size")
+	}
+	bitsPerDelta := 0
+	switch result.DeltaFormat {
+	case 1:
+		bitsPerDelta = 2
+	case 2:
+		bitsPerDelta = 4
+	case 3:
+		bitsPerDelta = 8
+	default:
+		return gposDeviceTable{}, errors.New("goheadless: invalid GPOS Device delta format")
+	}
+	count := int(result.EndSize-result.StartSize) + 1
+	wordCount := (count*bitsPerDelta + 15) / 16
+	if wordCount > (len(data)-6)/2 {
+		return gposDeviceTable{}, errors.New("goheadless: truncated GPOS Device delta values")
+	}
+	result.Deltas = make([]int16, count)
+	mask := uint16((1 << bitsPerDelta) - 1)
+	for i := 0; i < count; i++ {
+		bitOffset := i * bitsPerDelta
+		word := binary.BigEndian.Uint16(data[6+(bitOffset/16)*2:])
+		shift := 16 - bitsPerDelta - (bitOffset % 16)
+		value := (word >> shift) & mask
+		if value&(1<<(bitsPerDelta-1)) != 0 {
+			value |= ^mask
+		}
+		result.Deltas[i] = int16(value)
+	}
+	return result, nil
+}
+
 // parseOpenTypeAnchor reads an Anchor table relative to its containing mark
 // attachment array. Device tables are bounds-checked but not evaluated.
 func parseOpenTypeAnchor(data []byte, offset int) (*gposMarkBaseAnchor, error) {
@@ -1124,8 +1183,14 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 			int(binary.BigEndian.Uint16(anchor[6:8])),
 			int(binary.BigEndian.Uint16(anchor[8:10])),
 		} {
-			if deviceOffset != 0 && (deviceOffset < 0 || deviceOffset > len(anchor)-6) {
+			if deviceOffset == 0 {
+				continue
+			}
+			if deviceOffset < 10 || deviceOffset > len(anchor)-6 {
 				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
+			}
+			if _, err := parseOpenTypeDeviceTable(anchor[deviceOffset:]); err != nil {
+				return nil, err
 			}
 		}
 	default:
