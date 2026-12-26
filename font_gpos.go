@@ -322,7 +322,7 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		seen[index] = true
 		record := data[featureOffset+2+index*6 : featureOffset+8+index*6]
 		tag := string(record[:4])
-		if tag == "kern" || tag == "dist" || tag == "vkrn" || tag == "mark" || tag == "curs" {
+		if tag == "kern" || tag == "dist" || tag == "vkrn" || tag == "mark" || tag == "mkmk" || tag == "curs" {
 			result = append(result, index)
 		}
 	}
