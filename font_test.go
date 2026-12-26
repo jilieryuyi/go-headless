@@ -805,13 +805,26 @@ func TestSimpleGlyphOutline(t *testing.T) {
  if o.Contours[0][0]!=(GlyphPoint{0,0,true})||o.Contours[0][1]!=(GlyphPoint{20,0,true}){t.Fatalf("points=%+v",o.Contours)}
  o,err=f.SimpleGlyphOutline(1);if err!=nil||len(o.Contours)!=0{t.Fatalf("empty=%+v err=%v",o,err)}
  if _,err=f.SimpleGlyphOutline(2);err==nil{t.Fatal("accepted invalid glyph")}
- // Reserved simple-glyph point flag bits must be rejected by both outline APIs.
+ // OVERLAP_SIMPLE (bit 6) is valid metadata and must not affect outline decoding.
  var glyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++ {
   entry:=data[12+16*i:]
   if string(entry[:4])=="glyf" { glyfOffset=binary.BigEndian.Uint32(entry[8:]);break }
  }
- for _,reserved:=range []byte{0x40,0x80,0xc0} {
+ overlapSimple:=append([]byte(nil),data...)
+ overlapSimple[int(glyfOffset)+14]|=0x40
+ overlapFont,parseErr:=ParseFontContainer(overlapSimple)
+ if parseErr!=nil { t.Fatalf("parse OVERLAP_SIMPLE fixture: %v",parseErr) }
+ for name,decode:=range map[string]func(uint16)(GlyphOutline,error){
+  "SimpleGlyphOutline":overlapFont.SimpleGlyphOutline,
+  "GlyphOutline":overlapFont.GlyphOutline,
+ } {
+  if outline,outlineErr:=decode(0);outlineErr!=nil || len(outline.Contours)!=1 || len(outline.Contours[0])!=2 {
+   t.Errorf("%s rejected OVERLAP_SIMPLE metadata or returned an invalid outline: outline=%+v err=%v",name,outline,outlineErr)
+  }
+ }
+ // Bit 7 remains reserved and must be rejected by both outline APIs.
+ for _,reserved:=range []byte{0x80} {
   malformed:=append([]byte(nil),data...)
   malformed[int(glyfOffset)+14]|=reserved
   badFont,parseErr:=ParseFontContainer(malformed)
