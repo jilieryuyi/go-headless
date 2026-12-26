@@ -685,35 +685,38 @@ func TestFontLegacyKerning(t *testing.T) {
 
 
 func TestFontLegacyKerningMultipleSubtables(t *testing.T) {
- head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
- hhea:=make([]byte,10)
- maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
- kern:=make([]byte,44)
- binary.BigEndian.PutUint16(kern[2:],2)
- // First horizontal format 0 subtable contributes -30.
- binary.BigEndian.PutUint16(kern[6:],20)
- binary.BigEndian.PutUint16(kern[8:],1)
- binary.BigEndian.PutUint16(kern[10:],1)
- binary.BigEndian.PutUint16(kern[18:],1)
- binary.BigEndian.PutUint16(kern[20:],2)
- binary.BigEndian.PutUint16(kern[22:],uint16(65506))
- // Second horizontal format 0 subtable uses the override bit and replaces
- // the accumulated adjustment with -5.
- binary.BigEndian.PutUint16(kern[26:],20)
- binary.BigEndian.PutUint16(kern[28:],9)
- binary.BigEndian.PutUint16(kern[30:],1)
- binary.BigEndian.PutUint16(kern[32:],1)
- binary.BigEndian.PutUint16(kern[38:],1)
- binary.BigEndian.PutUint16(kern[40:],2)
- binary.BigEndian.PutUint16(kern[42:],uint16(65531))
- tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
- data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
- for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
- f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("build font: %v",err)}
- got,err:=f.Kerning(1,2)
- if err!=nil||got!=-5{t.Fatalf("multiple-subtable override: got %d, err %v; want -5",got,err)}
+ for _,tc:=range []struct{name string;coverage uint16;want int}{
+  {"additive",1,-35},
+  {"override",9,-5},
+ } {
+  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+  hhea:=make([]byte,10)
+  maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
+  kern:=make([]byte,44)
+  binary.BigEndian.PutUint16(kern[2:],2)
+  // First horizontal format 0 subtable contributes -30.
+  binary.BigEndian.PutUint16(kern[6:],20)
+  binary.BigEndian.PutUint16(kern[8:],1)
+  binary.BigEndian.PutUint16(kern[10:],1)
+  binary.BigEndian.PutUint16(kern[18:],1)
+  binary.BigEndian.PutUint16(kern[20:],2)
+  binary.BigEndian.PutUint16(kern[22:],uint16(65506))
+  // The second subtable either adds -5 or replaces the prior adjustment.
+  binary.BigEndian.PutUint16(kern[26:],20)
+  binary.BigEndian.PutUint16(kern[28:],tc.coverage)
+  binary.BigEndian.PutUint16(kern[30:],1)
+  binary.BigEndian.PutUint16(kern[32:],1)
+  binary.BigEndian.PutUint16(kern[38:],1)
+  binary.BigEndian.PutUint16(kern[40:],2)
+  binary.BigEndian.PutUint16(kern[42:],uint16(65531))
+  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
+  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+  f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("%s: build font: %v",tc.name,err)}
+  got,err:=f.Kerning(1,2)
+  if err!=nil||got!=tc.want{t.Errorf("%s: got %d, err %v; want %d",tc.name,got,err,tc.want)}
+ }
 }
-
 
 func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
  makeFont := func(firstLeft, firstRight, secondLeft, secondRight, subtableLength uint16, tableTrailingBytes int) *FontContainer {
