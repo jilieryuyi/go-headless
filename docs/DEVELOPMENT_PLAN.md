@@ -5137,14 +5137,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Parse nested GSUB type-4 LigatureSubst Format 1 lookups referenced by ContextSubst records.
 - [x] Apply nested ligature actions to the matched SequenceIndex while preserving source text, ligature components, and cluster boundaries.
 - [x] Add regressions for nested ligature matching, unmatched sequences, and ordered interaction with subsequent nested records.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
-- [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
+- [x] Run focused tests and `go test ./... -json -timeout=300s` locally (user confirmed the complete suite passed after the nested ligature and timer panic fixes).
+- [ ] Add recursion/depth protection before accepting additional nested contextual lookup families; lookup-flag/GDEF support is tracked separately in Stage 3872.
 
 **Status:** VERIFIED — USER CONFIRMED `go test ./... -json -timeout=300s` PASSED AFTER THE NESTED LIGATURE AND TIMER PANIC FIXES.
 
 **Limitations:** Nested lookup execution currently supports type-1 SingleSubst and type-4 LigatureSubst only. Context matching still assumes adjacent glyph clusters; lookup flags/GDEF filtering and general nested contextual recursion are not implemented. CI remains excluded.
 
-**Next:** Validate locally, then add bounded recursion/cycle protection and GDEF-aware lookup filtering.
+**Next:** Continue Stage 3872 with actual GDEF-aware glyph traversal filtering; add bounded recursion/cycle protection before enabling nested contextual lookup families.
 
 
 ## GSUB Stage 3872 — GDEF-aware LookupFlag validation (2026-12-27)
