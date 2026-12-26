@@ -346,7 +346,6 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 			t.Errorf("%s short-loca outline=%+v err=%v", name, outline, decodeErr)
 		}
 	}
-	}
 	if empty, emptyErr := font.GlyphOutline(1); emptyErr != nil || len(empty.Contours) != 0 {
 		t.Errorf("empty short-loca glyph=%+v err=%v", empty, emptyErr)
 	}
@@ -379,7 +378,7 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse truncated short-loca fixture: %v", err)
 	}
- 	if _, err := shortFont.GlyphOutline(0); err == nil {
+	if _, err := shortFont.GlyphOutline(0); err == nil {
 		t.Fatal("GlyphOutline accepted a truncated short-loca table")
 	}
 
