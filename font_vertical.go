@@ -97,7 +97,7 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 	}
 	previous := -1
 	origin := defaultOrigin
-		for i := 0; i < count; i++ {
+	for i := 0; i < count; i++ {
 		record := table[8+4*i : 12+4*i]
 		index := int(binary.BigEndian.Uint16(record[:2]))
 		if index <= previous || index >= int(metrics.GlyphCount) {
@@ -108,6 +108,5 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 			origin = int16(binary.BigEndian.Uint16(record[2:4]))
 		}
 	}
-	_ = found
 	return origin, nil
 }
