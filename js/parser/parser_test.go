@@ -1332,3 +1332,70 @@ func TestParseTemplateLiteralWithTail(t *testing.T) {
 		t.Fatal(prg.Body[0])
 	}
 }
+
+
+func TestParseModuleDeclarations(t *testing.T) {
+	tests := []struct {
+		source string
+		check  func(*testing.T, ast.Statement)
+	}{
+		{
+			source: `import "./side-effect.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ImportDeclaration)
+				if !ok { t.Fatalf("statement type = %T, want *ast.ImportDeclaration", statement) }
+				if node.Source == nil || string(node.Source.Value) != "./side-effect.js" { t.Fatalf("source = %#v", node.Source) }
+				if node.Idx0() != node.Import || node.Idx1() <= node.Idx0() { t.Fatalf("invalid source range: %d..%d", node.Idx0(), node.Idx1()) }
+			},
+		},
+		{
+			source: `import main, * as namespace from "./combined.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ImportDeclaration)
+				if !ok { t.Fatalf("statement type = %T", statement) }
+				if node.Default == nil || string(node.Default.Name) != "main" { t.Fatalf("default import = %#v", node.Default) }
+				if node.Namespace == nil || string(node.Namespace.Name) != "namespace" { t.Fatalf("namespace import = %#v", node.Namespace) }
+				if node.Source == nil || string(node.Source.Value) != "./combined.js" { t.Fatalf("source = %#v", node.Source) }
+			},
+		},
+		{
+			source: `import { value, other as alias } from "./named.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ImportDeclaration)
+				if !ok { t.Fatalf("statement type = %T", statement) }
+				if len(node.Named) != 2 { t.Fatalf("named specifiers = %d, want 2", len(node.Named)) }
+				if string(node.Named[0].Imported.Name) != "value" || string(node.Named[0].Local.Name) != "value" { t.Fatalf("first specifier = %#v", node.Named[0]) }
+				if string(node.Named[1].Imported.Name) != "other" || string(node.Named[1].Local.Name) != "alias" { t.Fatalf("second specifier = %#v", node.Named[1]) }
+			},
+		},
+		{
+			source: `export * from "./all.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok { t.Fatalf("statement type = %T", statement) }
+				if !node.All || node.Source == nil || string(node.Source.Value) != "./all.js" { t.Fatalf("export-all = %#v", node) }
+			},
+		},
+		{
+			source: `export { local as publicName };`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok { t.Fatalf("statement type = %T", statement) }
+				if len(node.Specifiers) != 1 || string(node.Specifiers[0].Local.Name) != "local" || string(node.Specifiers[0].Export.Name) != "publicName" { t.Fatalf("specifiers = %#v", node.Specifiers) }
+			},
+		},
+		{
+			source: `export default 42;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default || node.Declaration == nil { t.Fatalf("default export = %#v", statement) }
+			},
+		},
+	}
+	for _, test := range tests {
+		_, program, err := testParse(test.source)
+		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
+		if len(program.Body) != 1 { t.Fatalf("parse %q produced %d statements", test.source, len(program.Body)) }
+		test.check(t, program.Body[0])
+	}
+}
