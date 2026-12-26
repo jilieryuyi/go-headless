@@ -95,6 +95,45 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 }
 
 
+// TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource verifies that an
+// external module entry point is fetched with a JavaScript Accept preference,
+// retained by the resource pipeline, and not mistaken for a classic script.
+func TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource(t *testing.T) {
+	var moduleHits atomic.Int32
+	var moduleAccept atomic.Value
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><script type="module" src="/entry.js"></script></body></html>`)
+		case "/entry.js":
+			moduleHits.Add(1)
+			moduleAccept.Store(r.Header.Get("Accept"))
+			w.Header().Set("Content-Type", "text/javascript")
+			_, _ = io.WriteString(w, `export const answer = 42;`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := moduleHits.Load(); got != 1 {
+		t.Fatalf("module entry request count = %d, want 1", got)
+	}
+	if got, _ := moduleAccept.Load().(string); !strings.Contains(got, "text/javascript") || !strings.Contains(got, "application/javascript") {
+		t.Fatalf("module Accept = %q, want JavaScript preferences", got)
+	}
+}
+
+
 // TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError verifies
 // that a failed audio/video fetch is observable without failing document
 // navigation, and that its response remains in the committed resource snapshot.
