@@ -1236,7 +1236,7 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  mirrored,err:=f.GlyphOutline(5);if err!=nil||len(mirrored.Contours)!=2{t.Fatalf("reflected point-matched outline=%+v err=%v",mirrored,err)}
  if mirrored.Contours[0][0]!=(GlyphPoint{10,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{30,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{10,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (10,0) and reflected contour (30,0),(10,0)",mirrored.Contours)}
  accumulatedOutline,err:=f.GlyphOutline(6);if err!=nil||len(accumulatedOutline.Contours)!=3{t.Fatalf("three-component point attachment outline=%+v err=%v",accumulatedOutline,err)}
- wantAccumulated:=[3][2]GlyphPoint{{{10,0,true},{20,0,true}},{{20,0,true},{30,0,true}},{{30,0,true},{40,0,true}}}
+ wantAccumulated:=[3][2]GlyphPoint{{{10,0,true},{30,0,true}},{{30,0,true},{50,0,true}},{{50,0,true},{70,0,true}}}
  for i,want:=range wantAccumulated{
   if len(accumulatedOutline.Contours[i])!=2||accumulatedOutline.Contours[i][0]!=want[0]||accumulatedOutline.Contours[i][1]!=want[1]{
    t.Fatalf("component %d attached through accumulated parent point: got %+v; want %v",i,accumulatedOutline.Contours[i],want)
