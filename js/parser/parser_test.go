@@ -4340,6 +4340,26 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with array destructured var in unbraced if body",
+			source: `import { value } from "./first.js"; if (condition) var [value] = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with nested object destructured var in unbraced while body",
+			source: `import { value } from "./first.js"; while (condition) var { nested: { item: value } } = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with object shorthand var in unbraced for body",
+			source: `import { value } from "./first.js"; for (;;) var { value } = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with rest destructured var in unbraced labelled body",
+			source: `import { value } from "./first.js"; outer: var { item, ...value } = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
