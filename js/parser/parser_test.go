@@ -1598,6 +1598,51 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({outer: {[key]: value}}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default nested-computed-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("nested-computed-key arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("nested-computed-key arrow = %#v", expression.Expression)
+				}
+				outerPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(outerPattern.Properties) != 1 {
+					t.Fatalf("outer object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				outerProperty, ok := outerPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || outerProperty.Computed {
+					t.Fatalf("outer keyed property = %#v", outerPattern.Properties[0])
+				}
+				outerKey, ok := outerProperty.Key.(*ast.StringLiteral)
+				if !ok || outerKey.Value.String() != "outer" {
+					t.Fatalf("outer property key = %#v", outerProperty.Key)
+				}
+				nestedPattern, ok := outerProperty.Value.(*ast.ObjectPattern)
+				if !ok || len(nestedPattern.Properties) != 1 {
+					t.Fatalf("nested object pattern = %#v", outerProperty.Value)
+				}
+				nestedProperty, ok := nestedPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !nestedProperty.Computed {
+					t.Fatalf("nested computed property = %#v", nestedPattern.Properties[0])
+				}
+				nestedKey, ok := nestedProperty.Key.(*ast.Identifier)
+				if !ok || string(nestedKey.Name) != "key" {
+					t.Fatalf("nested computed key = %#v", nestedProperty.Key)
+				}
+				value, ok := nestedProperty.Value.(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("nested computed binding = %#v", nestedProperty.Value)
+				}
+			},
+		},
+		{
 			source: `export default ({[resolve(key)]: value}) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
