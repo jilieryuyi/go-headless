@@ -11842,19 +11842,19 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 
 
 func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
-	region := variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}}
 	for _, tc := range []struct {
 		name string
+		region variationRegion
 		coordinate float64
 		want float64
 	}{
-		{name: "peak", coordinate: 0, want: 1},
-		{name: "positive interpolation", coordinate: 0.5, want: 0.5},
-		{name: "negative interpolation", coordinate: -0.25, want: 0.75},
-		{name: "region boundary", coordinate: 1, want: 0},
+		{name: "peak", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 0.5, want: 1},
+		{name: "positive interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}, coordinate: 0.5, want: 0.5},
+		{name: "negative interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: -0.5, End: 0}}}, coordinate: -0.625, want: 0.75},
+		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := variationRegionScalar(region, []float64{tc.coordinate})
+			got, err := variationRegionScalar(tc.region, []float64{tc.coordinate})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -11864,6 +11864,7 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		})
 	}
 
+	region := variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{region},
