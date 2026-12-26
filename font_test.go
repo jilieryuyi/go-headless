@@ -145,6 +145,13 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  if _, err := directoryOffsetFont.GlyphIndex('A'); err == nil {
   t.Fatal("accepted cmap subtable offset into encoding-record directory")
  }
+
+ extraGroupFont := makeFont([][3]uint32{{0x100, 0x110, 1}, {0x120, 0x130, 20}})
+ cmapOffset = int(extraGroupFont.tables["cmap"].Offset)
+ binary.BigEndian.PutUint32(extraGroupFont.data[cmapOffset+12+12:], 1)
+ if _, err := extraGroupFont.GlyphIndex('A'); err == nil {
+  t.Fatal("accepted cmap format 12 length with unaccounted group data")
+ }
 }
 
 func TestFontCmap4(t *testing.T) {
