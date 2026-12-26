@@ -6688,6 +6688,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — exact-boundary regression committed; local validation pending. The first validation exposed a fixture-layout defect in the Y-axis case: the Y delta writer started at byte 14 and overwrote the per-point flag array. Commit `391fb107` fixes the offset so the Y delta stream starts after all point flags, matching the TrueType glyph data layout. The failure was in test-fixture construction, not evidence of a production outline-decoder regression. Re-run focused and full tests against this commit before completing the stage.
 
+
+## Stage 4010 — Verify inclusive positive simple-glyph coordinate limits
+
+- [x] Extend the existing boundary fixture to produce an exact positive 1<<30 coordinate using signed 16-bit deltas.
+- [x] Verify exact positive X/Y limits are accepted by both simple and composite outline decoding.
+- [x] Verify the next positive accumulated coordinate is rejected for both X and Y simple-glyph streams.
+- [ ] Run focused glyph-outline tests and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — positive exact-boundary regressions committed; local validation pending.
+
+**Progress:** Commit f4f035ce extends the existing TestGlyphOutlineExpansionBudgets fixture. For a 32,770-point positive fixture, 32,769 maximum signed deltas reach (1<<30)-1, and a final one-unit delta reaches exactly 1<<30. The tests assert the exact final X/Y values and acceptance through both SimpleGlyphOutline and GlyphOutline; 32,771-point fixtures must be rejected as over-limit. A follow-up commit clarifies the fixture's two positive-boundary modes. This editing environment cannot execute Go tests; CI results are excluded.
+
+**Rationale:** Stage 4007 covered the positive coordinate just inside the cap, while Stage 4009 covers the exact negative lower bound. This stage closes the symmetric positive upper-boundary gap and checks that composite decoding preserves the inclusive endpoint.
+
+**Acceptance:** Exact positive X/Y coordinates equal to 1<<30 are accepted by simple and composite outline decoding; the next positive coordinate is rejected; negative-boundary and composite-transform regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
+
 **Progress:** Commit `e26e843b` changes the negative X/Y fixture from the one-unit-inside value to the exact inclusive lower bound. Commit `713d62fe` aligns the test comments and diagnostics with the new exact value. The existing next-point cases continue to verify rejection below the limit. The prior user-reported full-suite pass validates Stage 4008 before this new exact-limit refinement, not these latest changes. This editing environment cannot execute Go tests; CI results are excluded.
 
 **Acceptance:** Both simple and composite outline decoding accept coordinates exactly equal to `-(1<<30)` on X and Y; the next negative delta is rejected; the positive-boundary and composite-transform regressions remain intact. Focused and full local Go test suites pass. CI results are excluded.
