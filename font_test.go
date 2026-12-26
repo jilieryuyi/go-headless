@@ -685,13 +685,13 @@ func TestFontLegacyKerning(t *testing.T) {
 
 
 func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
- makeFont := func(firstLeft, firstRight, secondLeft, secondRight uint16) *FontContainer {
+ makeFont := func(firstLeft, firstRight, secondLeft, secondRight, subtableLength uint16) *FontContainer {
   head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
   hhea:=make([]byte,10)
   maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
-  kern:=make([]byte,30)
+  kern:=make([]byte,4+int(subtableLength))
   binary.BigEndian.PutUint16(kern[2:],1)
-  binary.BigEndian.PutUint16(kern[6:],26)
+  binary.BigEndian.PutUint16(kern[6:],subtableLength)
   binary.BigEndian.PutUint16(kern[8:],1)
   binary.BigEndian.PutUint16(kern[10:],2)
   binary.BigEndian.PutUint16(kern[18:],firstLeft);binary.BigEndian.PutUint16(kern[20:],firstRight)
@@ -701,11 +701,13 @@ func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
   for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
   f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("build font: %v",err)};return f
  }
- for _,tc:=range []struct{name string;left1,right1,left2,right2 uint16}{
-  {"unsorted pair keys",2,1,1,2},
-  {"out-of-range glyph",1,2,4,0},
+ for _,tc:=range []struct{name string;left1,right1,left2,right2,subtableLength uint16}{
+  {"unsorted pair keys",2,1,1,2,26},
+  {"duplicate pair keys",1,2,1,2,26},
+  {"out-of-range glyph",1,2,4,0,26},
+  {"trailing subtable byte",1,2,3,0,27},
  } {
-  f:=makeFont(tc.left1,tc.right1,tc.left2,tc.right2)
+  f:=makeFont(tc.left1,tc.right1,tc.left2,tc.right2,tc.subtableLength)
   if _,err:=f.Kerning(1,2);err==nil{t.Errorf("%s: accepted malformed kerning pairs",tc.name)}
  }
 }
