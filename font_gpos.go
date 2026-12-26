@@ -171,15 +171,27 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			}
 			subtable := lookup[offset:subEnd]
 			if len(subtable) < 2 {
-				return nil, errors.New("goheadless: truncated selected GPOS PairPos subtable")
+				return nil, errors.New("goheadless: truncated selected GPOS positioning subtable")
+			}
+			extension := lookupType == 9
+			if extension {
+				var extensionErr error
+				subtable, extensionErr = parseOpenTypeExtensionPositioningSubtable(lookup, offset, headerEnd)
+				if extensionErr != nil {
+					return nil, extensionErr
+				}
 			}
 			var parsed gposPairLookup
 			var parseErr error
 			switch binary.BigEndian.Uint16(subtable[:2]) {
 			case 1:
-				parsed.format1, parseErr = parseOpenTypePairPositionFormat1(subtable, metrics.GlyphCount)
+				if extension || lookupType == 2 {
+					parsed.format1, parseErr = parseOpenTypePairPositionFormat1(subtable, metrics.GlyphCount)
+				}
 			case 2:
-				parsed, parseErr = parseOpenTypePairPositionFormat2(subtable, metrics.GlyphCount)
+				if extension || lookupType == 2 {
+					parsed, parseErr = parseOpenTypePairPositionFormat2(subtable, metrics.GlyphCount)
+				}
 			default:
 				continue
 			}
@@ -519,4 +531,26 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 		position += recordSize
 	}
 	return result, nil
+}
+
+
+// parseOpenTypeExtensionPositioningSubtable resolves a GPOS ExtensionPos
+// wrapper. Only PairPos (lookup type 2) is consumed by the current shaper.
+func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHeaderEnd int) ([]byte, error) {
+	if offset < lookupHeaderEnd || offset < 0 || offset > len(lookup)-8 {
+		return nil, errors.New("goheadless: GPOS ExtensionPos header out of bounds")
+	}
+	extension := lookup[offset:]
+	if binary.BigEndian.Uint16(extension[:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
+	}
+	extensionType := binary.BigEndian.Uint16(extension[2:4])
+	if extensionType != 2 {
+		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
+	}
+	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
+	if targetOffset < 8 || targetOffset > uint64(len(extension))-2 {
+		return nil, errors.New("goheadless: GPOS ExtensionPos target offset out of bounds")
+	}
+	return extension[int(targetOffset):], nil
 }
