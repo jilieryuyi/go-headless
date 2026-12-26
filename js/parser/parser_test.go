@@ -1721,6 +1721,59 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[++key]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default update-key array binding export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("update-key array binding declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("update-key array binding arrow = %#v", expression.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("update-key object binding pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed update-key property = %#v", objectPattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.UnaryExpression)
+				if !ok || key.Operator != token.INCREMENT || key.Postfix {
+					t.Fatalf("computed prefix-update key = %#v", property.Key)
+				}
+				operand, ok := key.Operand.(*ast.Identifier)
+				if !ok || string(operand.Name) != "key" {
+					t.Fatalf("computed prefix-update operand = %#v", key.Operand)
+				}
+				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("update-key array binding pattern = %#v", property.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("update-key array default initializer = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("update-key array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("update-key array fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("update-key array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[-key]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
