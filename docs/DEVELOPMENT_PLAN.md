@@ -5641,8 +5641,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Check the OpenType 1.9.1 GSUB Lookup Type 2 specification: Sequence.glyphCount must be greater than zero; MultipleSubst deletion is prohibited.
 - [x] Keep the parser's zero-count rejection and add a regression case for an empty Sequence table.
+- [x] Add an end-to-end direct Lookup Type 2 fixture, separate from the existing ExtensionSubst-wrapped Type 2 fixture.
 - [ ] User to run focused GSUB MultipleSubst tests and the full Go test suite.
 
-**Status:** SPECIFICATION REVIEW AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This confirms the existing parser behavior is correct; zero-output MultipleSubst must not be implemented as deletion.
+**Status:** SPECIFICATION REVIEW, EMPTY-SEQUENCE REGRESSION, AND DIRECT LOOKUP FIXTURE COMMITTED; LOCAL VALIDATION PENDING. This confirms the existing parser behavior is correct; zero-output MultipleSubst must not be implemented as deletion.
 
-**Next:** After validation, add direct Lookup Type 2 coverage without ExtensionSubst wrapping, then continue contextual GSUB format coverage.
+**Next:** After validation, continue contextual GSUB format coverage and broader lookup-order interactions.
