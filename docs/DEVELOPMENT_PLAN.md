@@ -7780,6 +7780,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
+
 **Acceptance:** Overlap and non-overlap semantics remain unchanged, and validation advances through each sorted collection at most once; the full local test suite passes.
 
 
@@ -7797,4 +7799,22 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
+
 **Acceptance:** Payload slices end at the same next-greater offset as before, shared offsets remain supported, malformed short headers remain rejected, and lookup scales logarithmically per payload after sorting; the full local test suite passes.
+
+
+## Stage 4079 — Support cmap format 13 many-to-one Unicode mappings
+
+- [x] Recognize format 13 as a full-repertoire Unicode cmap candidate.
+- [x] Parse format-13 groups with strict length, ordering, scalar-range, and glyph-bound checks.
+- [x] Map every scalar in a format-13 group to its single constant glyph ID.
+- [x] Prefer format 12 over format 13 when both are available, while preferring format 13 over BMP-only format 4.
+- [x] Add format-13 mapping and format-12 precedence coverage to the existing `font_test.go`.
+- [ ] Run focused cmap tests and the full local test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added support for OpenType cmap format 13, the many-to-one counterpart to format 12. It uses the same 12-byte group layout but maps each code point in a group to one constant glyph ID instead of incrementing the glyph ID. Selection priority is format 12, then format 13, then format 4, preserving the richer sequential mapping when available while allowing full-repertoire fallback when only format 13 is present. Implementation commit: `bcc51fd2`; regression commit: `0745332f`; fixture-offset correction: `3fde894e`. The user-reported full-suite pass validates Stages 4077–4078, not this new format-13 support. CI is excluded.
+
+**Acceptance:** Valid format-13 groups map every included scalar to the declared glyph; malformed groups are rejected; format 12 wins when both full-repertoire formats are present; the full local test suite passes.
