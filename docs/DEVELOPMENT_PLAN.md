@@ -4607,13 +4607,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3841 — Audit LookupList traversal and per-glyph lookup completion
 
-- [ ] Compare the current top-level GPOS feature/LookupList execution order with the OpenType rule: finish a lookup across the applicable glyph sequence before moving to the next lookup.
-- [ ] Check whether a successful lookup operation advances the glyph cursor past every glyph that participated in its input/context, while preserving the documented exceptions (e.g. PairPos second glyph with a null ValueRecord).
-- [ ] Audit how each lookup's multiple subtables are tried in declared order and ensure only the first applicable subtable contributes for a given glyph position.
-- [ ] Inspect existing tests for LookupList ordering, subtable precedence, contextual cursor advancement, PairPos null second ValueRecord, and nested PosLookupRecord execution.
-- [ ] Add focused regression coverage to existing `font_test.go` only if the source audit identifies a concrete gap; avoid changing behavior based on assumptions.
-- [ ] Run focused tests and the full `go test ./... -json -timeout=300s` suite; record user-reported results accurately.
+- [x] Confirm the main shaping pipeline applies selected GPOS lookup entries in the order returned by feature/LookupList selection, while contextual dependencies are only dispatched from their PosLookupRecords.
+- [x] Confirm the parser retains LookupList order and the GPOS executor tracks first matching subtable decisions per glyph or glyph-pair occurrence.
+- [x] Compare the PairPos glyph cursor with the OpenType processing rule and identify a concrete gap: after applying a pair at indices A/B, the current loop increments from A to A+1, allowing B to be reconsidered as the first glyph of an overlapping B/C pair.
+- [ ] Preserve the PairPos exception precisely: a second glyph with a null ValueRecord may be the next glyph; a non-null second ValueRecord means the lookup cursor advances beyond the pair. The parsed representation currently does not explicitly retain whether ValueFormat2 is zero, so add this distinction before changing cursor behavior.
+- [ ] Add regressions in `font_test.go` for overlapping pair suppression when ValueFormat2 is nonzero, and for allowing the second glyph to be revisited when ValueFormat2 is zero.
+- [ ] Ensure the cursor is applied consistently across multiple PairPos subtables belonging to the same Lookup, without disturbing first-matching-subtable precedence or LookupFlag-skipped glyph handling.
+- [ ] Run focused PairPos cursor tests and the full `go test ./... -json -timeout=300s` suite; record user-reported results accurately.
 
-**Status:** TODO — SPECIFICATION / IMPLEMENTATION AUDIT REQUIRED.
+**Status:** AUDIT IN PROGRESS — CONCRETE PAIRPOS CURSOR GAP IDENTIFIED; FIX DESIGN PENDING.
 
-**Rationale:** OpenType specifies lookup-major processing over the glyph sequence, ordered by LookupList, and states that a lookup normally advances past glyphs participating in a successful positioning operation, with a documented PairPos exception. The recent contextual fix makes this cursor behavior explicit for ContextPos/ChainContextPos. Audit the common lookup driver and all supported GPOS lookup kinds for consistent cursor and subtable precedence semantics. Specification reference: [OpenType GPOS — processing order](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos). Keep tests grouped in `font_test.go`; CI results are excluded.
+**Rationale:** OpenType specifies lookup-major processing in LookupList order and says that a completed lookup normally skips glyphs participating in the operation. For PairPos, the second glyph is the next glyph only when its ValueRecord is null. The current loop leaves the cursor at the first glyph, so the next iteration can process the second glyph as a new pair start even when ValueFormat2 is nonzero. The parser currently stores numeric values and Device references but not the presence/absence of ValueFormat2, so a correct fix must retain this distinction rather than infer nullness from all-zero values. Specification reference: [OpenType GPOS — processing order](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos). Keep tests grouped in `font_test.go`; CI results are excluded.
