@@ -2393,3 +2393,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Implementation notes:** Format 1 uses the parent Coverage index for the first input glyph and preserves nearest-first backtrack order. Format 2 parses the three independent ClassDef tables and expands their class IDs to glyph sets. A review corrected the distinction between an invalid Coverage class (which must not index a missing ChainPosClassSet) and a valid class with no glyph members (which must remain an empty match set). All new regression cases remain in the existing `font_test.go`. The current environment cannot run the Go toolchain, so no test-pass claim is made for Stage 3721.
+
+
+## Regression follow-up — Correct ContextPos Format 2 test fixture offsets
+
+- [x] Trace both reported ClassDef Format 1/2 failures to the shared test fixture: the byte buffer was preallocated to 46 bytes, but Coverage was appended after that buffer while the encoded Coverage offsets pointed into the unused zero-filled gap.
+- [x] Allocate the fixture exactly to the end of its ClassDef table (38 bytes for ClassDef Format 1; 44 bytes for Format 2) before appending the six-byte Coverage table.
+- [x] Keep the parser unchanged: the failure was malformed test data, not a production parser regression.
+- [ ] Re-run `go test ./... -json -timeout=300s` after this correction; awaiting user-reported result.
+
+**Status:** TEST FIXTURE CORRECTED AND COMMITTED; FULL-SUITE VALIDATION PENDING.
+
+**Failure details:** The Format 1 ClassDef occupies bytes 28–37 and its Coverage must begin at 38. The Format 2 ClassDef contains a four-byte header plus two six-byte ClassRangeRecords, so its Coverage must begin at 44. Previously, both Coverage tables were appended at byte 46 while their offsets remained 38/44; the parser correctly read zero padding at the declared offsets and rejected the unsupported Coverage format. No production parser behavior was weakened.
