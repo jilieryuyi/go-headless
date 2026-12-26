@@ -6579,11 +6579,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the existing composite glyph module test with a self-referential component.
 - [x] Add an out-of-range component glyph ID case.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — regression cases committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `72ff6b2` adds both malformed-reference cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The self-reference exercises cycle detection; the out-of-range ID exercises the glyph-count/location boundary. Both reuse the existing SFNT fixture and assert a returned error. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4002. CI results are excluded.
+**Progress:** Commit `72ff6b2` adds both malformed-reference cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The self-reference exercises cycle detection; the out-of-range ID exercises the glyph-count/location boundary. Both reuse the existing SFNT fixture and assert a returned error. No new test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Composite glyph expansion is recursive and consumes untrusted font data. Cycles must terminate with a controlled error, and component IDs must be checked against the font's glyph count before any dependent table access.
 
