@@ -2238,6 +2238,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — MARK-TO-BASE FORMAT 1 PARSER, COVERAGE-DRIVEN ATTACHMENT, AND SYNTHETIC `mark` FEATURE END-TO-END FIXTURE COMMITTED; USER VALIDATION OF THE LATEST FIXTURE PENDING.
 
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passing after the initial MarkToBase parser and anchor tests. The selected-feature/stacked-mark end-to-end fixture and coverage-driven attachment refinement were added afterward and still require a fresh local test run.
+
 **Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and coverage-driven attachment of mark glyphs to the preceding covered base glyph, including stacked marks. Both glyph advances remain unchanged. A synthetic ScriptList/FeatureList/LookupList fixture exercises the selected `mark` feature and shaping integration. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. A complete selected-feature shaping fixture and user-run tests are still pending. CI is excluded.
 
 **Acceptance:** Selected `mark` features can apply valid MarkToBase anchors to shaped glyphs; offsets align the mark anchor with the base anchor; advances remain unchanged; unsupported or malformed structures are rejected or skipped according to the parser's established strictness; the complete test suite passes.
