@@ -6930,11 +6930,17 @@ func TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents(t *testing.T)
 
 		makeComponent := func(glyph uint16, more bool) []byte {
 			component := make([]byte, 18)
+			// Composite glyph header: numberOfContours = -1, followed by
+			// the 10-byte header before the first component record.
+			binary.BigEndian.PutUint16(component, 0xffff)
 			flags := uint16(0x0003) // words + XY arguments
-			if more { flags |= 0x0020 }
-			binary.BigEndian.PutUint16(component, flags)
-			binary.BigEndian.PutUint16(component[2:], glyph)
-			return component // zero signed XY arguments
+			if more {
+				flags |= 0x0020
+			}
+			binary.BigEndian.PutUint16(component[10:], flags)
+			binary.BigEndian.PutUint16(component[12:], glyph)
+			// The two signed XY arguments at bytes 14..17 are zero.
+			return component
 		}
 		composite := append(makeComponent(0, true), makeComponent(0, false)...)
 		glyphs := [][]byte{simple, composite}
