@@ -2848,6 +2848,69 @@ func TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor(t *testing
 	}
 }
 
+
+func TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic(t *testing.T) {
+	const (
+		limit = int64(512)
+		writers = 8
+		reservationsPerWriter = 64
+		readers = 4
+	)
+	budget := NewResourceBudget(limit)
+	start := make(chan struct{})
+	done := make(chan struct{})
+	var writerWG sync.WaitGroup
+	var readerWG sync.WaitGroup
+	var violations atomic.Int64
+
+	for range readers {
+		readerWG.Add(1)
+		go func() {
+			defer readerWG.Done()
+			<-start
+			var previous int64
+			for {
+				current := budget.Used()
+				if current < previous || current > limit {
+					violations.Add(1)
+				}
+				previous = current
+				select {
+				case <-done:
+					return
+				default:
+				}
+			}
+		}()
+	}
+
+	for range writers {
+		writerWG.Add(1)
+		go func() {
+			defer writerWG.Done()
+			<-start
+			for range reservationsPerWriter {
+				if !budget.Reserve(1) {
+					t.Error("reservation within the configured capacity was rejected")
+					return
+				}
+			}
+		}()
+	}
+
+	close(start)
+	writerWG.Wait()
+	close(done)
+	readerWG.Wait()
+
+	if got := violations.Load(); got != 0 {
+		t.Fatalf("observed %d non-monotonic or over-limit usage snapshots", got)
+	}
+	if got := budget.Used(); got != limit {
+		t.Fatalf("final usage = %d, want %d", got, limit)
+	}
+}
+
 func TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants(t *testing.T) {
 	const maxInt64 = int64(^uint64(0) >> 1)
 
