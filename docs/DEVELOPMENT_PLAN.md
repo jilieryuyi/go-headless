@@ -1567,3 +1567,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing commit `f4c8e2e8` and the Stage 3677 redirect-policy regression.
 - Stage 3677 is accepted as completed based on that user-reported full-suite result. This editing environment has no local Go checkout, so no local command execution is claimed here.
 - CI results remain excluded.
+
+
+## Stage 3678 — Preserve caller redirect-policy errors
+
+- [x] Add a regression to the existing `page_pipeline_test.go` module test file for a custom `CheckRedirect` callback returning a sentinel error.
+- [x] Assert `HTTPResourceLoader.Fetch` preserves the caller's error identity through wrapping.
+- [x] Assert the redirect destination is never contacted and the callback runs exactly once.
+- [ ] Run the focused redirect-policy tests and `go test ./... -json -timeout=300s` against this increment.
+- [ ] Mark the stage complete only after a fresh user-reported or locally executed full-suite pass.
+
+**Status:** IN_PROGRESS — TEST IMPLEMENTED, VALIDATION PENDING
+
+**Progress:** Commit `9e51348a` adds `TestHTTPResourceLoaderRedirectPolicyErrorStopsRedirect` to the existing page pipeline test module. This complements Stage 3677's `http.ErrUseLastResponse` coverage by locking down the distinct contract for ordinary caller policy errors: the error remains discoverable with `errors.Is`, no response is published, and the redirect destination is not contacted. The test has not yet been run in this editing environment. CI results are excluded.
