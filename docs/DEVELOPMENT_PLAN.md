@@ -3771,12 +3771,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm normalized coordinates are computed from the font's `fvar` axes before FeatureVariations selection.
 - [x] Extend the existing GPOS replacement regression with a real `wght` fvar axis and a format-1 ConditionTable.
 - [x] Exercise the alternate Feature through `SFNTShaper.applyGPOSPairAdjustments`, with user coordinate 650 normalizing to +0.5 and matching the inclusive condition interval.
-- [ ] Run focused GPOS FeatureVariations regression and full suite after this test-only change.
+- [x] Run focused GPOS FeatureVariations regression and full suite after this test-only change; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — conditional end-to-end regression committed; post-change validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Implementation commit:** `f3f0fe8`.
 
-**Validation boundary:** The user-reported full-suite pass applies to the selector preflight commit `036b257` and the previous test set. The new conditional shaping regression was added afterward and still requires execution by the user. No local Go tests or CI were run here.
+**Validation boundary:** The user supplied the successful full-suite result after the conditional shaping regression. Tests were not independently executed in this environment; CI was not consulted.
 
 **Audit note:** GPOS already applies FeatureVariations in `parseSelectedGPOSPairLookups`; this stage strengthens end-to-end coverage of actual axis normalization and condition matching rather than adding a duplicate production path.
+
+
+## GPOS Stage 3794 — Verify inclusive ConditionTable endpoints through GPOS feature selection
+
+- [x] Extend the existing variable-font GPOS integration fixture with coordinates immediately below, at, and immediately above both normalized condition endpoints.
+- [x] Assert normalized coordinates at the minimum and maximum endpoints select the alternate Feature lookup list.
+- [x] Assert coordinates immediately outside the interval retain the base Feature lookup list.
+- [ ] Run the focused GPOS FeatureVariations test and full suite after this boundary regression.
+
+**Status:** IN PROGRESS — endpoint regression committed; post-change validation pending.
+
+**Implementation commit:** `3d7e911`.
+
+**Validation boundary:** The user-reported full-suite pass closes Stage 3793 and predates this additional endpoint regression. No local Go tests or CI were run here.
+
+**Rationale:** Existing selector-level tests cover inclusive normalized endpoints, but the GPOS shaping integration fixture previously exercised only one matching interior coordinate. This adds axis-normalization and Feature-lookup selection coverage at both exact endpoints and immediately outside the interval without changing production behavior.
