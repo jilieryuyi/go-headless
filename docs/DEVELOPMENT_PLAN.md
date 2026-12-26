@@ -6415,10 +6415,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a chain at the configured maximum depth (32) is accepted.
 - [x] Verify the next depth (33) is rejected.
 - [x] Keep the regression alongside existing composite-outline tests in `font_test.go`.
-- [ ] Run focused composite-outline tests and the full local Go suite.
+- [x] Run focused composite-outline tests and the full local Go suite; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Composite glyphs can recursively reference other composite glyphs. The decoder has a depth limit of 32; explicit tests on both sides of that boundary protect against off-by-one changes and uncontrolled recursion.
 
 **Acceptance:** A 32-level composite chain decodes successfully, while a 33-level chain returns an error without panic. CI results are excluded.
+
+
+## Stage 3992 — Cover cmap format 12 maximum scalar and glyph boundaries
+
+- [x] Add a valid format 12 mapping for the maximum Unicode scalar U+10FFFF.
+- [x] Map that scalar to the final valid glyph ID (numGlyphs - 1).
+- [x] Verify the adjacent unmapped scalar still resolves to glyph zero.
+- [x] Keep the regression in the existing `font_test.go` font/cmap test module.
+- [ ] Run focused cmap format 12 tests and the full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** Existing malformed-group coverage rejects out-of-range Unicode and glyph ranges, but the inclusive upper valid boundary was not pinned. This test protects the distinction between the maximum Unicode scalar and invalid values beyond it, as well as the final legal glyph ID.
+
+**Acceptance:** U+10FFFF maps to glyph 99 in a 100-glyph font, while an unmapped adjacent scalar maps to glyph zero without error. CI results are excluded.
