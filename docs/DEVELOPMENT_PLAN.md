@@ -1854,14 +1854,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3692 — Audit cmap format 14 variation-sequence payload boundaries
 
-- [ ] Verify format 14 selector records, default UVS tables, and non-default UVS tables against their specified offset/count layouts.
-- [ ] Check payload interval handling for truncated data, overlapping payloads, trailing bytes, and shared offsets without rejecting valid shared data.
-- [ ] Add focused malformed and valid variation-sequence regressions to the existing cmap test section in `font_test.go`.
-- [ ] Fix only confirmed parser inconsistencies while preserving default/non-default UVS behavior.
+- [x] Verify format 14 selector records, default UVS tables, and non-default UVS tables against their specified offset/count layouts.
+- [x] Check payload interval handling for truncated data, overlapping payloads, trailing bytes, and shared offsets without rejecting valid shared data.
+- [x] Add a focused valid shared-payload variation-sequence regression to the existing cmap test section in `font_test.go`.
+- [x] Fix the confirmed shared-offset inconsistency while preserving default/non-default UVS behavior.
 - [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
 
-**Status:** TODO.
+**Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** Core metric metadata validation is now consistent across horizontal metrics, vertical metrics, and VORG vertical-origin lookup. The next bounded audit targets the format 14 parser's independently offset-addressed payloads, where counts and neighboring payload boundaries must be reconciled safely.
+**Progress:** Core metric metadata validation is now consistent across horizontal metrics, vertical metrics, and VORG vertical-origin lookup. The audit confirmed that the parser incorrectly rejected repeated offsets even when multiple selector records referenced the same payload format. Format 14 offsets identify payload locations and may be shared; the parser now deduplicates same-type offsets for interval calculations while rejecting cross-type aliases. Existing malformed-boundary tests remain in place, and a grouped regression verifies two selectors sharing one default UVS payload. Trailing bytes remain bounded by the next payload offset rather than being rejected solely for not matching a guessed exact-length rule.
 
-**Acceptance:** Format 14 payloads cannot read into neighboring data or be accepted with malformed ranges; valid variation-sequence mappings remain unchanged; grouped tests and full suite pass.
+**Acceptance:** Format 14 payloads cannot read into neighboring data or be accepted with malformed ranges; valid shared payload offsets are accepted; valid variation-sequence mappings remain unchanged; grouped tests and full suite pass.
