@@ -9323,13 +9323,13 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	binary.BigEndian.PutUint16(lookup[6:], 8)
 	binary.BigEndian.PutUint16(lookup[8:], 1) // ExtensionPos format 1
 	binary.BigEndian.PutUint16(lookup[10:], 2) // PairPos
-	binary.BigEndian.PutUint32(lookup[12:], 14)
-	binary.BigEndian.PutUint16(lookup[14:], 2) // PairPos format 2 target
+	binary.BigEndian.PutUint32(lookup[12:], 8)
+	binary.BigEndian.PutUint16(lookup[16:], 2) // PairPos format 2 target
 	target, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
 	if err != nil {
 		t.Fatalf("resolve ExtensionPos: %v", err)
 	}
-	if len(target) != 4 || binary.BigEndian.Uint16(target) != 2 {
+	if len(target) != 2 || binary.BigEndian.Uint16(target) != 2 {
 		t.Fatalf("unexpected extension target: %v", target)
 	}
 }
