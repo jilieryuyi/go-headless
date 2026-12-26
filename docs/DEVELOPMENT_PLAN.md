@@ -4497,6 +4497,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — MALFORMED IMPORT REGRESSIONS ADDED; VALIDATION PENDING.
 
-**Delivered tests:** Extended TestParseModuleDeclarationsRejectMissingClauses with three malformed default-import clause forms. Test commit: 7e0b519c3a78becc69aae8038b1762549c11d6dc.
+**Delivered tests and fix:** Extended TestParseModuleDeclarationsRejectMissingClauses with three malformed default-import clause forms (test commit: 7e0b519c3a78becc69aae8038b1762549c11d6dc). Updated parseImportDeclaration to require the comma before a secondary named/namespace clause and reject a dangling comma immediately before `from` (fix commit: ae33c23df0b3d5210ac4a945cdc91724eeac0f8d).
 
-**Validation boundary:** The user-reported full-suite pass on b87645b2c7bcbd73e347f2381ab845a0112ff944 validates Stage 3873, but predates these Stage 3874 cases. Validate the new cases on the current main checkout. CI results are excluded.
+**Validation boundary:** The user-reported full-suite pass on b87645b2c7bcbd73e347f2381ab845a0112ff944 validates Stage 3873, but predates the Stage 3874 tests and parser fix. Validate on the current main checkout. CI results are excluded.
