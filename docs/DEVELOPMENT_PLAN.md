@@ -5120,11 +5120,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply matched input Coverage rules and ordered SubstLookupRecord actions to glyph clusters before GPOS.
 - [x] Reject nonzero lookup flags, non-format-3 contextual subtables, and nested lookup types other than type 1 instead of silently approximating them.
 - [x] Add concentrated parser and ordered-action regressions in `font_test.go`.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
+- [x] Run focused tests and `go test ./... -json -timeout=300s` locally (user confirmed the complete suite passed).
 - [ ] Extend nested lookup support to ligature and contextual lookup types with cycle/depth protection; implement lookup-flag/GDEF filtering and exact GSUB lookup ordering relative to ligatures.
 
-**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE CHANGE.
 
 **Limitations:** Context input matching currently uses adjacent glyph clusters. Lookup flags are rejected. Nested actions are restricted to type-1 SingleSubst. Contextual rules are applied after the existing ligature pass, not interleaved with all selected GSUB lookups.
 
-**Next:** Validate locally, then broaden nested lookup execution and preserve full lookup ordering. CI remains excluded.
+**Validation confirmation:** User reported `go test ./... -json -timeout=300s` passed after Stage 3870 was committed. CI remains excluded.
+
+**Next:** Broaden nested lookup execution and preserve full lookup ordering.

@@ -763,7 +763,9 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 	}
 	format := binary.BigEndian.Uint16(data[0:2])
 	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
-	if coverageOffset < 6 || coverageOffset > len(data)-4 {
+	minimumCoverageOffset := 6
+	if format == 2 { minimumCoverageOffset = 8 }
+	if coverageOffset < minimumCoverageOffset || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: GSUB single substitution Coverage offset out of bounds")
 	}
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
@@ -853,21 +855,20 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 	orderedStarts := make([]int, lookupCount)
 	for i, offset := range layout.LookupOffsets { starts[i] = lookupBase + int(offset); orderedStarts[i] = starts[i] }
 	sort.Ints(orderedStarts)
-	lookupData := func(index int) ([]byte, uint16, error) {
-		if index < 0 || index >= lookupCount { return nil, 0, errors.New("goheadless: GSUB lookup index out of range") }
+	lookupData := func(index int) ([]byte, uint16, uint16, error) {
+		if index < 0 || index >= lookupCount { return nil, 0, 0, errors.New("goheadless: GSUB lookup index out of range") }
 		start := starts[index]
 		end := len(data)
 		for _, next := range orderedStarts { if next > start { end = next; break } }
-		if start < 0 || start > end-6 { return nil, 0, errors.New("goheadless: invalid GSUB lookup bounds") }
+		if start < 0 || start > end-6 { return nil, 0, 0, errors.New("goheadless: invalid GSUB lookup bounds") }
 		lookup := data[start:end]
 		kind, flag := binary.BigEndian.Uint16(lookup), binary.BigEndian.Uint16(lookup[2:])
 		count := int(binary.BigEndian.Uint16(lookup[4:]))
 		extra := 0
 		if flag&0x0010 != 0 { extra = 2 }
 		headerEnd := 6 + count*2 + extra
-		if count == 0 || headerEnd > len(lookup) { return nil, 0, errors.New("goheadless: invalid GSUB lookup subtable array") }
-		if flag != 0 { return nil, flag, errors.New("goheadless: GSUB contextual substitution with nonzero lookup flags is not supported") }
-		return lookup, kind, nil
+		if count == 0 || headerEnd > len(lookup) { return nil, 0, 0, errors.New("goheadless: invalid GSUB lookup subtable array") }
+		return lookup, kind, flag, nil
 	}
 	parseSubtables := func(lookup []byte, kind uint16) ([][]byte, error) {
 		count := int(binary.BigEndian.Uint16(lookup[4:]))
@@ -890,9 +891,10 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 	}
 	result := make([]openTypeContextSubstitutionLookup, 0)
 	for _, selectedIndex := range selected {
-		lookup, kind, lookupErr := lookupData(selectedIndex)
+		lookup, kind, lookupFlag, lookupErr := lookupData(selectedIndex)
 		if lookupErr != nil { return nil, lookupErr }
 		if kind != 5 { continue }
+		if lookupFlag != 0 { return nil, errors.New("goheadless: GSUB contextual lookup with nonzero lookup flags is not supported") }
 		subtables, subErr := parseSubtables(lookup, kind)
 		if subErr != nil { return nil, subErr }
 		contextLookup := openTypeContextSubstitutionLookup{Substitutions: make(map[uint16]openTypeSingleSubstitutionLookup)}
@@ -904,9 +906,10 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			for _, record := range rule.Records {
 				index := int(record.LookupListIndex)
 				if _, exists := contextLookup.Substitutions[record.LookupListIndex]; exists { continue }
-				nested, nestedKind, nestedErr := lookupData(index)
+				nested, nestedKind, nestedFlag, nestedErr := lookupData(index)
 				if nestedErr != nil { return nil, nestedErr }
 				if nestedKind != 1 { return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (only SingleSubst type 1 is supported)", index, nestedKind) }
+				if nestedFlag != 0 { return nil, fmt.Errorf("goheadless: GSUB nested SingleSubst lookup %d with nonzero lookup flags is not supported", index) }
 				nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
 				if nestedErr != nil { return nil, nestedErr }
 				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
