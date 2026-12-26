@@ -652,6 +652,9 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		return nil, errors.New("goheadless: truncated selected GPOS feature indices")
 	}
 	featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
+	if featureCount > (len(data)-featureOffset-2)/6 {
+		return nil, errors.New("goheadless: truncated GPOS FeatureList records")
+	}
 	indices := make([]int, 0, count+1)
 	if required != 0xffff {
 		indices = append(indices, required)
