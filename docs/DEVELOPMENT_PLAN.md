@@ -7160,7 +7160,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Status:** IN_PROGRESS — MALFORMED-FLAG SEEDS COMMITTED; TEST VALIDATION PENDING.
 
-**Progress:** Commit f6843efb adds three structurally in-bounds malformed composite seeds to the existing FuzzFontContainerGlyphOutline target. The cases cover two reserved component-flag bits and an instructions flag incorrectly placed on a component that declares another component follows. The GitHub editing environment cannot execute Go commands, so neither the focused fuzz run nor the full suite is claimed as executed. CI is excluded.
+**Progress:** Commit f6843efb adds structurally in-bounds malformed composite seeds to the existing FuzzFontContainerGlyphOutline target. Commit 41b4a302 expands them to cover all four reserved component-flag bits (4 and 13–15), the instructions flag incorrectly placed before a following component, and scaled/unscaled offset plus grid-rounding flags used with point-attachment arguments. The fixture retains the original word-argument payload, so each case reaches the intended flag validation rather than failing due to a truncated component record. The GitHub editing environment cannot execute Go commands, so neither the focused fuzz run nor the full suite is claimed as executed. CI is excluded.
 
 **Acceptance:** All three seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
 
