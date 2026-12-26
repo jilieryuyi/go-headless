@@ -38,8 +38,11 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  n:=int(u16(b[2:4]));if n>(len(b)-4)/8{return 0,errors.New("goheadless: invalid cmap directory")}
  directoryEnd:=uint64(4+8*n)
  var sub []byte; var subOffset uint64; offsets:=make([]uint64,0,n); best:=0
+ var previousPlatform,previousEncoding uint16
  for i:=0;i<n;i++ {
   e:=b[4+i*8:];platform,enc:=u16(e),u16(e[2:])
+  if i>0&&(platform<previousPlatform||(platform==previousPlatform&&enc<=previousEncoding)){return 0,errors.New("goheadless: invalid cmap encoding record order")}
+  previousPlatform,previousEncoding=platform,enc
   off:=uint64(binary.BigEndian.Uint32(e[4:]))
   offsets=append(offsets,off)
   if off<directoryEnd||off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
