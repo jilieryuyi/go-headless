@@ -25994,6 +25994,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Clear timer deadline and handler callbacks under the hook mutex before publishing owner completion.
 - [x] Reject timer hook updates after stop, context cancellation, or owner completion, including updates racing with shutdown.
 - [x] Add `TestPageRuntimeOwnerReleasesTimerHooksOnClose` to the existing `javascript_test.go` module test file; verify late updates cannot reattach callbacks.
-- [ ] User-local focused Runtime Owner timer tests and `go test ./... -json -timeout=300s` after this change.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer hooks can close over Page state and other host objects. Previously, the owner exited without clearing those function references, and a late hook update could repopulate them after shutdown. The owner now clears both hooks before closing its done channel, and hook installation checks the shutdown state under the same mutex. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Timer hooks can close over Page state and other host objects. Previously, the owner exited without clearing those function references, and a late hook update could repopulate them after shutdown. The owner now clears both hooks before closing its done channel, and hook installation checks the shutdown state under the same mutex. CI is excluded.
