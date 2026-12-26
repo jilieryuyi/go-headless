@@ -128,6 +128,30 @@ func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, st
 	return true
 }
 
+// maxOpenTypeGSUBNestedLookupDepth bounds recursive contextual lookup actions.
+const maxOpenTypeGSUBNestedLookupDepth = 16
+
+// openTypeGSUBNestedLookupPath tracks the active LookupList indices on the
+// current nested-call path. A lookup may be reused by separate sibling records,
+// but re-entering it before the current call returns is a cycle.
+type openTypeGSUBNestedLookupPath struct {
+	active map[uint16]struct{}
+}
+
+// enter validates and records one nested lookup. The returned leave function
+// must be called when that nested action completes.
+func (path *openTypeGSUBNestedLookupPath) enter(lookupIndex uint16, depth int) (func(), error) {
+	if depth >= maxOpenTypeGSUBNestedLookupDepth {
+		return nil, fmt.Errorf("goheadless: GSUB nested lookup depth exceeds limit %d", maxOpenTypeGSUBNestedLookupDepth)
+	}
+	if path.active == nil { path.active = make(map[uint16]struct{}) }
+	if _, exists := path.active[lookupIndex]; exists {
+		return nil, fmt.Errorf("goheadless: cyclic GSUB nested lookup reference at index %d", lookupIndex)
+	}
+	path.active[lookupIndex] = struct{}{}
+	return func() { delete(path.active, lookupIndex) }, nil
+}
+
 type gsubLookupFilter struct {
 	lookupFlag uint16
 	markFilteringSet uint16
