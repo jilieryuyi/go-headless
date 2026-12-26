@@ -9339,6 +9339,57 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		}
 	})
 }
+	t.Run("truncated ScriptList directory rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, nil)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted a truncated ScriptList record directory")
+		}
+	})
+	t.Run("unsorted ScriptRecords rejected", func(t *testing.T) {
+		data := make([]byte, 80)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		copy(data[2:6], "latn")
+		binary.BigEndian.PutUint16(data[6:], 14)
+		copy(data[8:12], "DFLT")
+		binary.BigEndian.PutUint16(data[12:], 24)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 40, "GSUB"); err == nil {
+			t.Fatal("accepted unsorted ScriptRecords")
+		}
+	})
+	t.Run("duplicate Script table offsets rejected", func(t *testing.T) {
+		data := make([]byte, 80)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 14)
+		copy(data[8:12], "latn")
+		binary.BigEndian.PutUint16(data[12:], 14)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 40, "GSUB"); err == nil {
+			t.Fatal("accepted ScriptRecords sharing one Script table offset")
+		}
+	})
+	t.Run("malformed named LangSys rejected even when default is absent", func(t *testing.T) {
+		data := make([]byte, 64)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 8)
+		binary.BigEndian.PutUint16(data[8:], 0) // No default LangSys.
+		binary.BigEndian.PutUint16(data[10:], 1)
+		copy(data[12:16], "ENG ")
+		binary.BigEndian.PutUint16(data[16:], 10) // Overlaps Script header.
+		binary.BigEndian.PutUint16(data[24:], 0) // Empty FeatureList.
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted malformed named LangSys offset")
+		}
+	})
+	t.Run("unsorted FeatureRecords rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		copy(data[26:30], "liga")
+		copy(data[32:36], "rlig")
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted unsorted FeatureRecords")
+		}
+	})
 
 
 func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
