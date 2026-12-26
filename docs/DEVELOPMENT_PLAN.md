@@ -6208,3 +6208,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The previous test panicked while building its truncated input, so it never reached `GlyphHorizontalMetrics` and did not verify rejection of the malformed hhea header. The fixture now leaves the incomplete field absent in the 35-byte case and initializes it for the 37-byte case.
 
 **Acceptance:** The focused test completes without panic and confirms both undersized and oversized hhea tables are rejected. The full local suite passes. CI results are excluded.
+
+
+## Stage 3979 — Remove unnecessary writes from malformed hhea length fixtures
+
+- [x] Remove the final-field write from the 35-byte and 37-byte malformed hhea fixtures.
+- [x] Keep each fixture focused exclusively on exact table-length rejection; the parser must reject the length before interpreting header fields.
+- [ ] Run the focused horizontal-metrics tests and full local Go suite after syncing main.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The malformed-length regression does not need a valid `numberOfLongHorMetrics` value because the hhea length check is the behavior under test. Removing the write entirely makes both malformed fixtures independent of field-boundary construction and prevents this test setup from panicking.
+
+**Acceptance:** Both 35-byte and 37-byte hhea payloads are rejected without a fixture panic; the full local Go suite passes. CI results are excluded.
