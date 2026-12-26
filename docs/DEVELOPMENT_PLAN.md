@@ -1929,6 +1929,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Progress:** The child-frame regression is `TestChildFrameStylesheetImportFailureRedactsURLPassword` in `page_test.go`; the main-page regression is `TestPageStylesheetImportFailureRedactsURLPassword` in `page_pipeline_test.go`. Both exercise a stylesheet that imports a credential-bearing URL returning HTTP 404, and assert that the navigation error retains redacted userinfo and useful import/status context without exposing the password. The user reports that `go test ./... -json -timeout=300s` passed. CI results are excluded.
 
+
 ## Stage 3706 — Fix CSS diagnostic test context-package shadowing
 
 - [x] Resolve the reported package compilation failure in `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword`.
@@ -1937,13 +1938,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged. The user reports that the full Go test suite now passes.- [x] Resolve the reported package compilation failure in `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword`.
-- [x] Rename the table-loop variable from `context` to `browsingContext`, preserving the test cases while allowing calls to `context.Background()`.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally and report the result.
-
-**Status:** FIX COMMITTED — LOCAL VALIDATION PENDING
-
-**Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged.
+**Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged. The user reports that the full Go test suite now passes. CI results are excluded.
 
 
 ## Stage 3707 — Cover embedded stylesheet import credential redaction
