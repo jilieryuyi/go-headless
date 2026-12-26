@@ -1565,6 +1565,52 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({source: local, nested: {value}}) => local;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expressionStatement, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("aliased nested object-pattern declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expressionStatement.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("aliased nested object-pattern arrow = %#v", expressionStatement.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 2 {
+					t.Fatalf("outer object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				alias, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok {
+					t.Fatalf("aliased property = %T", pattern.Properties[0])
+				}
+				aliasKey, keyOK := alias.Key.(*ast.Identifier)
+				aliasValue, valueOK := alias.Value.(*ast.Identifier)
+				if !keyOK || string(aliasKey.Name) != "source" || !valueOK || string(aliasValue.Name) != "local" {
+					t.Fatalf("aliased property key/value = %#v / %#v", alias.Key, alias.Value)
+				}
+				nestedProperty, ok := pattern.Properties[1].(*ast.PropertyKeyed)
+				if !ok {
+					t.Fatalf("nested property = %T", pattern.Properties[1])
+				}
+				nestedKey, keyOK := nestedProperty.Key.(*ast.Identifier)
+				nestedPattern, valueOK := nestedProperty.Value.(*ast.ObjectPattern)
+				if !keyOK || string(nestedKey.Name) != "nested" || !valueOK {
+					t.Fatalf("nested property key/value = %#v / %#v", nestedProperty.Key, nestedProperty.Value)
+				}
+				if len(nestedPattern.Properties) != 1 {
+					t.Fatalf("nested object properties = %d, want 1", len(nestedPattern.Properties))
+				}
+				value, ok := nestedPattern.Properties[0].(*ast.PropertyShort)
+				if !ok || string(value.Name.Name) != "value" {
+					t.Fatalf("nested shorthand property = %#v", nestedPattern.Properties[0])
+				}
+			},
+		},
+		{
 			source: `export default ({first} = fallback) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
