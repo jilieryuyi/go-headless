@@ -661,7 +661,7 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 	if coverageFormat == 1 { coverageSize += coverageCount*2 } else if coverageFormat == 2 { coverageSize += coverageCount*6 } else { return nil, errors.New("goheadless: unsupported GPOS CursivePos Coverage format") }
 	if coverageSize > len(data)-coverageOffset { return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage table") }
 	coverageEnd := coverageOffset+coverageSize
-	offsets := make([]int)
+	var offsets []int
 	for i:=0;i<count;i++ {
 		base:=6+i*4
 		for _, off:=range []int{int(binary.BigEndian.Uint16(data[base:])),int(binary.BigEndian.Uint16(data[base+2:]))} {
