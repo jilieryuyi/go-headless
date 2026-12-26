@@ -3721,10 +3721,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm nested table offsets are rejected when they point into the FeatureVariations header or record array.
 - [x] Confirm sibling targets are sorted independently of record order, duplicate targets are rejected, and each nested table is bounded by its next sibling.
 - [x] Add grouped malformed-offset regressions to the existing `font_test.go`, covering both GSUB and GPOS validator and selector paths for relative offsets into the header and record array.
-- [ ] Run focused FeatureVariations tests and the complete local suite after the new regressions; record the actual result before marking the stage complete.
+- [x] Run the complete local suite after the new regressions; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN_PROGRESS — implementation and regression coverage committed; post-change test execution pending user validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Implementation commit:** `9df6f5a`.
 
+**Validation boundary:** The user supplied the successful full-suite result after the new regressions. Tests were not independently executed in this environment; CI was not consulted.
+
 **Rationale:** The existing parser already enforced the principal sibling-boundary invariants. This increment adds explicit regression protection for offsets that alias the FeatureVariations header or its FeatureVariationRecord array, checking parity between validation and selection without changing valid feature selection semantics.
+
+## GPOS Stage 3791 — Validate all FeatureVariationRecords before first-match selection
+
+- [x] Audit selector control flow to confirm structural validation occurs before record iteration and before any early return for the first matching record.
+- [x] Add a two-record regression where the first record is an unconditional valid match and the later record points into the FeatureVariations record array.
+- [x] Assert the standalone selector rejects the malformed table for both GSUB and GPOS instead of returning the first record's result.
+- [ ] Run focused FeatureVariations tests and the full local suite after this regression; record the actual result.
+
+**Status:** IN PROGRESS — regression committed; post-change test execution pending user validation.
+
+**Implementation commit:** `180c457`.
+
+**Rationale:** FeatureVariations uses first-match semantics, but this must not turn malformed later records into unchecked data. The selector must validate the complete table before returning the first matching substitution.
