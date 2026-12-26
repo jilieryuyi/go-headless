@@ -5625,3 +5625,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST FIXTURE CORRECTION COMMITTED; LOCAL VALIDATION PENDING. The user's failure is consistent with the overlapping fixture layout. The current test source now keeps the LigatureSubst payload and nested Lookup 2 in disjoint byte ranges.
 
 **Next:** Once the focused test passes, continue MultipleSubst empty-Sequence semantics and broaden contextual GSUB coverage.
+
+## GSUB Stage 3902 — Correct MultipleSubst contextual regression expectations (2026-12-27)
+
+- [x] Diagnose the origin-tracking regression: the nested ligature combines both MultipleSubst descendants into one output glyph, so the original source remains represented and must not be reported as removed.
+- [x] Correct the expected shaped run to retain the unrelated following glyph (output [9, 5]) and assert the ligature retains both component source records.
+- [x] Replace the obsolete "unsupported MultipleSubst type 2" expectation: Type 2 is now implemented, so the malformed fixture must be rejected by its Sequence offset validation instead.
+- [ ] User to rerun the two reported focused tests and full suite.
+
+**Status:** TEST EXPECTATIONS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. No production parser/executor change was necessary for these two failures.
+
+**Next:** Continue from user test results. If green, validate MultipleSubst lookup behavior beyond ExtensionSubst and address empty Sequence semantics; if red, fix the specific new failure without weakening malformed-font validation.
