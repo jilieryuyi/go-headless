@@ -9165,7 +9165,7 @@ func TestShapedClusterPositioningAdjustments(t *testing.T) {
 
 // TestOpenTypePairPositionFormat1 verifies parsing of scalar pair adjustments.
 func TestOpenTypePairPositionFormat1(t *testing.T) {
-	data := make([]byte, 30)
+	data := make([]byte, 38)
 	binary.BigEndian.PutUint16(data[0:], 1)  // PairPos format 1
 	binary.BigEndian.PutUint16(data[2:], 12) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x000f)
@@ -9180,6 +9180,10 @@ func TestOpenTypePairPositionFormat1(t *testing.T) {
 	binary.BigEndian.PutUint16(data[24:], 30)
 	binary.BigEndian.PutUint16(data[26:], 0xffd8) // -40
 	binary.BigEndian.PutUint16(data[28:], 50)
+	binary.BigEndian.PutUint16(data[30:], 2) // second glyph X placement
+	binary.BigEndian.PutUint16(data[32:], 3)
+	binary.BigEndian.PutUint16(data[34:], 4)
+	binary.BigEndian.PutUint16(data[36:], 5)
 
 	pairs, err := parseOpenTypePairPositionFormat1(data, 10)
 	if err != nil {
@@ -9189,7 +9193,7 @@ func TestOpenTypePairPositionFormat1(t *testing.T) {
 	if !ok {
 		t.Fatal("pair (3,4) missing")
 	}
-	if got.XPlacement != -20 || got.YPlacement != 30 || got.XAdvance != -40 || got.YAdvance != 50 {
+	if got.XPlacement != -20 || got.YPlacement != 30 || got.XAdvance != -40 || got.YAdvance != 50 || got.SecondXPlacement != 2 || got.SecondYPlacement != 3 || got.SecondXAdvance != 4 || got.SecondYAdvance != 5 {
 		t.Fatalf("pair adjustment = %+v", got)
 	}
 }
