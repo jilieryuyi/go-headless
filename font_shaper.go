@@ -168,6 +168,7 @@ func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error 
     nextClusters = append(nextClusters, shaped.Clusters[end:]...)
     shaped.Clusters = nextClusters
     matched = true
+    i++ // a GSUB lookup must not recursively reapply at the same position
     break
    }
    if !matched {
