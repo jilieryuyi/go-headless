@@ -9547,6 +9547,23 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	if value.Devices[2] == nil || value.Devices[2].Deltas[0] != 1 || value.Devices[5] == nil || value.Devices[5].Deltas[0] != -1 {
 		t.Fatalf("PairPos format 2 Device references = %+v, want +1/-1", value.Devices)
 	}
+	// Verify the class-matrix lookup returns both glyph records with their
+	// Device adjustments intact, not merely that parsing retained the refs.
+	adjustment, ok := lookup.adjustment(3, 4)
+	if !ok {
+		t.Fatal("PairPos format 2 class pair (3,4) was not found")
+	}
+	context := &gposDeviceContext{PPEM: 12}
+	first, second := &ShapedCluster{}, &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(first, adjustment, 1, context); err != nil {
+		t.Fatalf("apply first PairPos format 2 ValueRecord: %v", err)
+	}
+	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(adjustment), 1, context); err != nil {
+		t.Fatalf("apply second PairPos format 2 ValueRecord: %v", err)
+	}
+	if first.Advance != 1 || second.YOffset != -1 {
+		t.Fatalf("PairPos format 2 Device effects = first advance %v, second y offset %v; want 1 and -1", first.Advance, second.YOffset)
+	}
 }
 
 func TestOpenTypePairPositionFormat2(t *testing.T) {
