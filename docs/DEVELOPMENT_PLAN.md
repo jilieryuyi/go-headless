@@ -4448,9 +4448,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the yielded argument is the `first` binding identifier.
 - [x] Run the focused module-declaration regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — ASSERTION FIXED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Validation correction:** User-reported compilation exposed that `FunctionLiteral.Body` is already `*ast.BlockStatement`; the initial assertion incorrectly type-asserted it. The ordinary-yield case was corrected in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. A later run exposed the same mistake in the delegated-yield case, plus a local variable redeclaration caused by reusing the callback parameter name `statement`. Both are now corrected: use the concrete body pointer and name the child node `expressionStatement`. Fix commit: `ec13d2f356a4996d3f118bc709ff84b62f1ff05d`. Re-run focused and full tests on this exact commit before completing this stage.
+**Validation correction:** User-reported compilation exposed that FunctionLiteral.Body is already *ast.BlockStatement; the initial assertion incorrectly type-asserted it. The ordinary-yield case was corrected in a4ee7c18e9a0581543e5766adb730534f2a0b4c6. A later run exposed the same mistake in the delegated-yield case, plus a local variable redeclaration caused by reusing the callback parameter name statement. Both were corrected in ec13d2f356a4996d3f118bc709ff84b62f1ff05d by using the concrete body pointer and naming the child node expressionStatement.
+
+**Validation:** The user reports go test ./... -json -timeout=300s passes after synchronizing to the corrected main checkout at bd76b950a6d2f83254ddba1bb8fe648eabd59e64. The GitHub editing environment cannot independently execute Go commands; CI results remain excluded.
 
 **Delivered test refinement:** Extended the existing async-generator default-export case in `TestParseModuleDeclarations` to inspect the function body and assert `yield first` is represented by a non-delegating `*ast.YieldExpression` whose argument is the identifier `first`. Test commit: `f8b6c95d181115dc388619314a6e04e799b1eee1`.
 
@@ -4462,10 +4464,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported generator containing `yield* source` to the existing module-declaration AST regression table.
 - [x] Assert the declaration is a synchronous generator with the expected name.
 - [x] Assert the body contains a `YieldExpression` with `Delegate` set and argument identifier `source`.
-- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+- [x] Run the focused module-declaration regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — DELEGATED-YIELD AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Delivered test:** Added a separate `export default function* delegated() { yield* source; }` case to `TestParseModuleDeclarations`. The assertions distinguish delegated yield (`Delegate == true`) from ordinary yield and verify the argument AST. Test commit: `8dcbb4044aadffd1387fcbd25c66658a50f84228`.
 
-**Validation boundary:** The latest user-reported test run exposed compile errors in the delegated-yield case itself; these were corrected in `ec13d2f356a4996d3f118bc709ff84b62f1ff05d`. The preceding ordinary-yield body correction is in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
+**Validation correction:** The delegated-yield assertion initially repeated the invalid FunctionLiteral.Body type assertion and redeclared the callback's statement parameter. Both compile defects were corrected in ec13d2f356a4996d3f118bc709ff84b62f1ff05d.
+
+**Validation:** The user reports go test ./... -json -timeout=300s passes after synchronizing to corrected main HEAD bd76b950a6d2f83254ddba1bb8fe648eabd59e64. This full-suite result validates the Stage 3871 and 3872 changes. The GitHub editing environment cannot independently execute Go commands; CI results remain excluded.
+
+## Stage 3873 — Verify duplicate module import bindings and export names
+
+- [x] Add regression coverage for duplicate local names in named imports.
+- [x] Add regression coverage for collisions between default and namespace import bindings.
+- [x] Add regression coverage for duplicate exported names across declarations.
+- [x] Add regression coverage for repeated default exports.
+- [ ] Run the focused duplicate-module regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — DUPLICATE-NAME REGRESSIONS ADDED; VALIDATION PENDING.
+
+**Delivered tests:** Added TestParseModuleDuplicateBindingsAndExports with four cases exercising the parser's existing duplicate import-binding and duplicate export-name diagnostics. Test commit: 3675ad81d4319b00a76278b2827505b6c8a7bc85.
+
+**Validation boundary:** The preceding user-reported full-suite pass validates Stage 3871 and Stage 3872 on bd76b950a6d2f83254ddba1bb8fe648eabd59e64; it predates this new Stage 3873 test addition. Re-run the focused duplicate-module test and full suite on the updated main checkout. CI results are excluded.
