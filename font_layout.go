@@ -71,13 +71,32 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		return nil, fmt.Errorf("goheadless: invalid %s table: truncated LookupList offsets", tag)
 	}
 	offsets := make([]uint16, lookupCount)
+	lookupStarts := make([]int, lookupCount)
 	for i := 0; i < lookupCount; i++ {
 		offset := binary.BigEndian.Uint16(data[int(lookupOffset)+2+i*2:])
 		absolute := int(lookupOffset) + int(offset)
 		if int(offset) < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(data)-6 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset out of bounds", tag, i)
 		}
-		lookup := data[absolute:]
+		offsets[i] = offset
+		lookupStarts[i] = absolute
+	}
+	orderedLookupStarts := append([]int(nil), lookupStarts...)
+	sort.Ints(orderedLookupStarts)
+	for i := 1; i < len(orderedLookupStarts); i++ {
+		if orderedLookupStarts[i] == orderedLookupStarts[i-1] {
+			return nil, fmt.Errorf("goheadless: invalid %s table: duplicate LookupList offset", tag)
+		}
+	}
+	for i, absolute := range lookupStarts {
+		lookupEnd := len(data)
+		for _, next := range orderedLookupStarts {
+			if next > absolute { lookupEnd = next; break }
+		}
+		lookup := data[absolute:lookupEnd]
+		if len(lookup) < 6 {
+			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d header out of bounds", tag, i)
+		}
 		lookupType := binary.BigEndian.Uint16(lookup[0:2])
 		lookupFlag := binary.BigEndian.Uint16(lookup[2:4])
 		if lookupFlag &^ uint16(0x001f) != 0 {
@@ -88,9 +107,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved type zero", tag, i)
 		}
 		extra := 0
-		if lookupFlag&0x0010 != 0 {
-			extra = 2
-		}
+		if lookupFlag&0x0010 != 0 { extra = 2 }
 		if subtableCount > (len(lookup)-6-extra)/2 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has truncated subtable offsets", tag, i)
 		}
@@ -100,7 +117,6 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
 		}
-		offsets[i] = offset
 	}
 	return &openTypeLayoutTable{
 		Tag: tag, Major: major, Minor: minor,
