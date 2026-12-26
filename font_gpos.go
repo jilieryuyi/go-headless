@@ -1327,12 +1327,12 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 			return nil, errors.New("goheadless: GPOS ChainContextPos Coverage offset out of bounds")
 		}
 	}
-	back, err := parseOpenTypeContextCoverageSiblings(data, backOffsets, glyphCount)
+	coverages, err := parseOpenTypeContextCoverageSiblings(data, allOffsets, glyphCount)
 	if err != nil { return nil, err }
-	input, err := parseOpenTypeContextCoverageSiblings(data, inputOffsets, glyphCount)
-	if err != nil { return nil, err }
-	lookahead, err := parseOpenTypeContextCoverageSiblings(data, lookaheadOffsets, glyphCount)
-	if err != nil { return nil, err }
+	back := coverages[:backCount]
+	inputStart := backCount
+	input := coverages[inputStart:inputStart+inputCount]
+	lookahead := coverages[inputStart+inputCount:]
 	records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, inputCount, lookupCount)
 	if err != nil { return nil, err }
 	return []gposContextRule{{Backtrack: back, Input: input, Lookahead: lookahead, Records: records}}, nil
