@@ -7472,10 +7472,25 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify the source simple glyph is accepted and the transformed composite is rejected.
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Composite outline decoding already bounds source simple-glyph coordinates and transformed output coordinates. The new fixture specifically crosses that boundary only after applying a composite transform: 32,769 legal X deltas of 32,767 produce a source coordinate of 2^30−1, while the component's near-2x F2Dot14 scale exceeds 2^30. The test first confirms the source glyph is valid, then requires `GlyphOutline` to reject the transformed composite. This protects the float-to-int conversion and keeps the existing module test organization. Production code and dependencies are unchanged. Commits: `517c60b84710340d22c312dd22cd5fb313adaa46` (regression) and `6aa02f3837b7a42b07b4577462e0a8d37d02438c` (two-byte glyph-record alignment). The user's full-suite pass was reported before this new test was added, so Stage 4058 remains pending validation. CI is excluded.
+**Progress:** Composite outline decoding already bounds source simple-glyph coordinates and transformed output coordinates. The new fixture specifically crosses that boundary only after applying a composite transform: 32,769 legal X deltas of 32,767 produce a source coordinate of 2^30−1, while the component's near-2x F2Dot14 scale exceeds 2^30. The test first confirms the source glyph is valid, then requires `GlyphOutline` to reject the transformed composite. This protects the float-to-int conversion and keeps the existing module test organization. Production code and dependencies are unchanged. Commits: `517c60b84710340d22c312dd22cd5fb313adaa46` (regression) and `6aa02f3837b7a42b07b4577462e0a8d37d02438c` (two-byte glyph-record alignment). The user subsequently reported `go test ./... -json -timeout=300s` passing, validating this regression. CI is excluded.
 
 **Acceptance:** The source outline remains valid, the transformed composite returns an error instead of producing an out-of-range coordinate, and the focused plus full local tests pass.
+
+## Stage 4059 — Reject negative composite coordinate overflow
+
+- [x] Build a valid simple glyph whose accumulated negative X coordinate remains just inside the supported `-2^30` boundary.
+- [x] Apply a near-2x F2Dot14 composite scale that moves the final point below `-2^30`.
+- [x] Assert that the source simple outline is accepted and the transformed composite outline is rejected.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — NEGATIVE-BOUNDARY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Stage 4058 covered positive transformed-coordinate overflow. This complementary case accumulates 16,385 minimum signed 16-bit X deltas to `-536,903,680`, which is within the source simple-glyph limit. A composite scale of `32767/16384` then moves the transformed point below `-2^30`. The test confirms the source outline remains valid and requires composite extraction to return an error. This covers the negative side of the absolute-coordinate guard without changing production code or adding a test file. Commit: `91e5922fb1fab9f604b290ab0d2d606f008ca67a`. The user's full-suite pass predates this new regression; validation remains pending. CI is excluded.
+
+**Acceptance:** The negative source coordinate is accepted, the transformed coordinate below `-2^30` is rejected, and the focused plus full local tests pass.
