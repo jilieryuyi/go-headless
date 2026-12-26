@@ -3453,17 +3453,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Validation boundary:** This pass was reported by the user after commit `98fb5bb03b3d3b8e8ccda99cd1c690e038a8fc4c). No local Go test command was executed in this environment.
+**Validation boundary:** This pass was reported by the user after commit `98fb5bb03b3d3b8e8ccda99cd1c690e038a8fc4c`. No local Go test command was executed in this environment.
 
 ## GPOS Stage 3771 — PairPos Format 2 Device side-table overlap parity
 
 - [x] Extend `TestOpenTypePairPositionFormat2DeviceSiblingBounds` with Device references into Coverage and ClassDef2, complementing the existing ClassDef1 overlap case.
 - [x] Keep all cases in the existing `font_test.go` module test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these regressions were added.
+- [x] Validate the Format 2 Device overlap cases for Coverage, ClassDef1, and ClassDef2 through the user-reported full-suite pass.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Validation boundary:** The pass was reported by the user after commit `0a7859db787aa9e512ea1178d51c27bf63fa8216). No local Go test command was executed in this environment.
+
+
+## GPOS Stage 3772 — PairPos Format 2 terminal Device payload bound
+
+- [x] Add a regression where the final Device table begins at a valid offset but its payload is truncated by the end of the PairPos subtable.
+- [x] Keep the case in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
 - [ ] Run the focused PairPos Format 2 Device sibling-bound test.
 - [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
 
-**Status:** NEGATIVE REGRESSIONS ADDED — VALIDATION PENDING.
+**Status:** TERMINAL DEVICE TRUNCATION REGRESSION ADDED — VALIDATION PENDING.
 
-**Audit scope:** Ensure Device targets cannot alias any structural side table (Coverage, ClassDef1, ClassDef2), while retaining legal shared Device references and rejecting payloads that cross the next sibling.
-
-**Commit:** `0a7859db787aa9e512ea1178d51c27bf63fa8216`.
+**Commit:** `db2f6e9e136691c872ca417447dbf3f513e47ed0`.
