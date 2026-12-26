@@ -5183,11 +5183,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add one shared helper to deduplicate selected LookupList indices and sort them by LookupList index.
 - [x] Apply the ordering to both selected ContextSubst and LigatureSubst parser paths.
 - [x] Add a focused regression for out-of-order feature references, duplicate lookup references, and an empty selection in the existing `font_test.go`.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after this increment.
+- [x] User reports `go test ./... -json -timeout=300s` passing after this increment.
 - [ ] Unify execution across lookup types so type-4 and type-5 lookups are interleaved by LookupList index rather than being executed in separate global passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Scope:** This increment corrects lookup ordering within each selected lookup family. The shaper still runs the global ligature pass before the contextual pass; full cross-type interleaving remains an explicit follow-up and is not claimed complete.
 
 **Next:** Introduce an ordered GSUB execution plan carrying lookup type, index, flags, and parsed subtables; execute supported lookup families in LookupList order, then extend nested contextual actions with cycle/depth protection. CI remains excluded.
+
+## GSUB Stage 3875 — Unified cross-type LookupList execution (2026-12-27)
+
+- [ ] Introduce an indexed execution-plan entry for each selected GSUB Lookup, retaining LookupList index, lookup type, LookupFlag, MarkFilteringSet, and parsed subtables.
+- [ ] Merge selected type-4 LigatureSubst and type-5 ContextSubst entries into one LookupList-ordered sequence.
+- [ ] Execute each supported lookup at its position in that sequence; remove the current global “all ligatures, then all contextual substitutions” ordering.
+- [ ] Preserve existing parser wrappers where tests or other code depend on their current return shapes.
+- [ ] Add a real GSUB table regression in the existing `font_test.go` where a contextual lookup and ligature lookup are intentionally selected in an order that differs from the current hard-coded pass order; assert the observable glyph output.
+- [ ] Recompute advances and legacy kerning once after the complete GSUB sequence, not after each lookup.
+- [ ] Run focused GSUB tests and `go test ./... -json -timeout=300s` after implementation.
+
+**Status:** TODO.
+
+**Reason:** Sorting indices independently within the type-4 and type-5 parser paths does not preserve cross-type ordering. The current shaper still performs a global ligature pass before a global contextual pass. This stage addresses that semantic gap before expanding recursive nested ContextSubst support.
+
+**Next:** Build the indexed parser/execution-plan layer first; do not enable nested contextual recursion until depth limits, cycle detection, and bounded end-to-end tests are in place. CI remains excluded.
