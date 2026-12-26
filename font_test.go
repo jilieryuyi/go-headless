@@ -12707,7 +12707,7 @@ func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 32) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x0004) // First XAdvance
-	binary.BigEndian.PutUint16(data[6:], 0x0008) // Second YAdvance
+	binary.BigEndian.PutUint16(data[6:], 0x0002) // Second YPlacement
 	binary.BigEndian.PutUint16(data[8:], 40) // ClassDef1
 	binary.BigEndian.PutUint16(data[10:], 50) // ClassDef2
 	binary.BigEndian.PutUint16(data[12:], 2)
@@ -12755,9 +12755,9 @@ func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T
 		if !ok {
 			t.Fatalf("class pair (%d,%d) was not matched", tc.left, tc.right)
 		}
-		if adjustment.XAdvance != tc.xAdvance || adjustment.SecondYAdvance != tc.yAdvance {
+		if adjustment.XAdvance != tc.xAdvance || adjustment.SecondYPlacement != tc.yAdvance {
 			t.Fatalf("class pair (%d,%d) adjustment = (%d,%d), want (%d,%d)",
-				tc.left, tc.right, adjustment.XAdvance, adjustment.SecondYAdvance, tc.xAdvance, tc.yAdvance)
+				tc.left, tc.right, adjustment.XAdvance, adjustment.SecondYPlacement, tc.xAdvance, tc.yAdvance)
 		}
 	}
 
