@@ -24469,14 +24469,7 @@ func TestExtractStaticModuleSpecifiers(t *testing.T) {
 	}{
 		{name:"side effect and bindings", source:`import "./side.js"; import value, { named as alias } from './named.js';`, want:[]string{"./side.js","./named.js"}},
 		{name:"re-exports", source:`export * from "./all.js"; export { value } from "./value.js";`, want:[]string{"./all.js","./value.js"}},
-		{name:"ignores non-static forms and text", source:`// import "comment.js"
-const text = "import 'string.js'";
-const template = `import "template.js"`;
-const pattern = /import\s+["']regex.js["']/;
-import("./dynamic.js");
-import.meta.url;
-object.import("member.js");
-import "./real.js";`, want:[]string{"./real.js"}},
+		{name:"ignores non-static forms and text", source:"// import \"comment.js\"\nconst text = \"import 'string.js'\";\nconst template = `import \"template.js``;\nconst pattern = /import\\s+[\"']regex.js[\"']/;\nimport(\"./dynamic.js\");\nimport.meta.url;\nobject.import(\"member.js\");\nimport \"./real.js\";", want:[]string{"./real.js"}},
 		{name:"multiline declaration", source:"import { value }\n from\n \"./multi.js\"\nexport { value }\nfrom \"./reexport.js\"", want:[]string{"./multi.js","./reexport.js"}},
 	}
 	for _, test := range tests {
