@@ -4670,6 +4670,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Local export name must be a binding identifier`,
 		},
 		{
+			name: "duplicate default export after named default generator",
+			source: `export default function* value() {} export default 2;`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default export after named default async generator",
+			source: `export default async function* value() {} export default 2;`,
+			want: `Duplicate export name "default"`,
+		},
+		{
 			name: "duplicate default export",
 			source: `export default 1; export default 2;`,
 			want: `Duplicate export name "default"`,
