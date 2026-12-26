@@ -25298,3 +25298,19 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commits `d7fa786b` and `b869fd8d` add eight truncated-record cases in the existing font test module. The user subsequently reported that `go test ./... -json -timeout=300s` passes after these cases were committed. The decoder's bounds checks are now protected for component headers, argument payloads, transform coefficients, and composite instruction payloads. CI is excluded.
 
 **Acceptance:** Every truncated composite record is rejected cleanly without panic or partial outline acceptance, while existing valid composite transform and instruction tests continue to pass.
+
+
+## Stage 3631 — Expand malformed composite component flag matrix
+
+- [x] Cover every reserved high flag bit (4, 13, 14, and 15) in the existing malformed-component test.
+- [x] Cover all pairwise combinations of mutually exclusive transform-format flags (uniform, independent-axis, and 2×2).
+- [x] Size the shared composite fixture to hold the largest transform record so invalid combinations fail for the flag combination itself, not an unrelated truncation.
+- [x] Keep all cases in the existing `TestCompositeGlyphOutlineRejectsMalformedComponentFlags` test; no new test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after these additions.
+
+**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `7042c226` expands the malformed flag matrix with the three remaining reserved bits and all three pairwise combinations of transform-format flags. The fixture now has enough bytes for a complete 2×2 transform, ensuring these cases specifically exercise flag validation. This is test-only; the user's latest full-suite pass predates these additions and is not claimed as validation of this commit. CI is excluded.
+
+**Acceptance:** All reserved component flag bits and mutually exclusive transform-format combinations are rejected, while valid transform variants remain covered by the existing positive tests.
