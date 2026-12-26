@@ -3315,6 +3315,20 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(maxDirectoryCountSeed)
 
+	// The immediately larger directory must be rejected even though all
+	// 4097 records are physically present and individually well-formed.
+	const overLimitDirectoryTables = maxDirectoryTables + 1
+	overLimitDirectoryEnd := 12 + 16*overLimitDirectoryTables
+	overLimitDirectorySeed := make([]byte, overLimitDirectoryEnd)
+	copy(overLimitDirectorySeed, "OTTO")
+	binary.BigEndian.PutUint16(overLimitDirectorySeed[4:6], overLimitDirectoryTables)
+	for i := 0; i < overLimitDirectoryTables; i++ {
+		entry := overLimitDirectorySeed[12+16*i : 12+16*(i+1)]
+		binary.BigEndian.PutUint32(entry[:4], uint32(i))
+		binary.BigEndian.PutUint32(entry[8:12], uint32(overLimitDirectoryEnd))
+	}
+	f.Add(overLimitDirectorySeed)
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
