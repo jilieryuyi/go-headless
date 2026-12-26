@@ -4296,11 +4296,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Replace the silent skip for unsupported PairPos subtable formats with an explicit parse error.
 - [x] Extend the existing selected PairPos format 1 integration regression to mutate a selected subtable to an unsupported format and assert parsing fails.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused selected PairPos test locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this change.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the unsupported-format rejection and regression were committed.
 
-**Status:** IN_PROGRESS — implementation and regression committed; awaiting user-reported local validation.
+**Status:** COMPLETE — unsupported selected PairPos formats now fail explicitly; covered by the user's subsequent full-suite pass.
 
 **Rationale:** The selected GPOS parser previously used `continue` for an unknown PairPos format. That silently discarded a selected positioning subtable, allowing shaping to succeed with incomplete glyph positioning. Unsupported selected layout data must fail explicitly, consistent with the project's strict handling of unsupported contextual and extension lookup formats.
 
-**Validation boundary:** The user reported the full suite passing before Stage 3825. The new Stage 3825 change has not yet been locally validated. CI remains excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing after Stage 3825 was committed. CI remains excluded.
+
+
+## GPOS Stage 3826 — Cover CursivePos ExtensionPos dispatch
+
+- [x] Correct the ExtensionPos parser comment to describe its accepted non-extension lookup-type range (1–8).
+- [x] Extend the existing ExtensionPos resolver regression to explicitly cover CursivePos lookup type 3.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused ExtensionPos resolver test locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this test addition.
+
+**Status:** IN_PROGRESS — comment and regression committed; awaiting local validation.
+
+**Rationale:** The ExtensionPos resolver accepts lookup types 1 through 8, but the resolver regression previously exercised 1, 2, 4, 5, 6, 7, and 8 only. Type 3 (CursivePos) was the sole accepted non-extension lookup type without direct resolver coverage. This closes that narrow test gap without changing runtime behavior.
+
+**Validation boundary:** The user's full-suite pass confirms Stage 3825. Stage 3826 is a new test-only addition and remains unverified locally. CI remains excluded.
