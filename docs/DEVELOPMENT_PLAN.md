@@ -4715,12 +4715,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing PairPos Format 2 regression in `font_test.go`; do not add a new test file.
 - [x] Insert a no-glyph cluster between A and the next eligible glyph sequence.
 - [x] Keep ignored Mark and Ligature clusters in the same sequence to verify all skipped entries are transparent to lookup traversal.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` locally (user reported all tests passed on 2026-12-27).
 
-**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — USER REPORTED FULL TEST SUITE PASS.
 
 **Progress:** Added an empty `ShapedCluster` (`HasGlyph == false`) between A and the following ignored Mark/Ligature and B. The existing expected advances continue to assert that PairPos can find A/B across both filtered glyphs and a no-glyph placeholder, while Lookup 1 independently processes B/C. Commit: `9718d546d5d5c31a1596a2c2bbf3b9d3ceb9f198`.
 
 **Boundary note:** `ShapedCluster` traversal currently exposes glyph presence and cluster data but no explicit shaping-run identifier in the inspected GPOS path. Do not infer a run boundary from a no-glyph placeholder without checking the upstream shaping model; a separate audit is required before implementing run-boundary behavior.
 
-**Next:** Validate Stage 3847, then inspect shaping-run segmentation and the caller contract that constructs `ShapedText` to determine whether a single `ShapedText` can contain multiple independently shaped runs.
+**Next:** Stage 3848 records the shaping-run contract audit and adds a regression proving adjacent inline items are shaped independently even when their visual fragments are later merged.
+
+## GPOS Stage 3848 — Establish shaping-run boundaries at the inline text API
+
+- [x] Inspect the `ShapedCluster` and `ShapedText` contracts.
+- [x] Trace the `SFNTShaper.ShapeText` pipeline and its GPOS invocation.
+- [x] Trace `BuildTextLines` callers and verify each inline content item is passed to `ShapeText` independently.
+- [x] Add a regression in the existing `text_layout_test.go` proving adjacent inline items are shaped as separate runs even when their final visual fragments merge.
+- [ ] Run the focused inline-run regression and full `go test ./... -json -timeout=300s` locally.
+
+**Status:** API AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Findings:** `ShapedText` is one shaping-run result and has no run identifier. `SFNTShaper.ShapeText` builds one cluster sequence, applies GSUB and then GPOS to that sequence, and returns it as a single run. `BuildTextLines` calls `ShapeText(item.Text, item.Style)` separately for each `InlineTextContent` item. Adjacent runs may subsequently be merged into a visual `TextFragment`, but that presentation merge occurs after shaping and does not rerun GPOS across the combined text. Therefore PairPos must not cross independently shaped inline-item boundaries, and the current API structure already enforces that boundary without adding a synthetic run ID to every cluster.
+
+**Regression:** `TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns` records the two separate `ShapeText` calls for adjacent A and V items, then verifies the line builder may merge their output into one visual fragment with the sum of their advances. Commit: `06a52c042e9223ed9e3edeb2ddca3741fb5fbff3`.
+
+**Next:** Audit whether text-run construction coalesces adjacent compatible source text before shaping. If it does, shaping can preserve kerning and GPOS across compatible text; if not, document the intentional limitation and test the run-coalescing contract before changing layout behavior.
