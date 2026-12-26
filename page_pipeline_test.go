@@ -1196,6 +1196,43 @@ func TestCloneRequestSnapshotKeepsBodyWhenGetBodyReturnsNilWithoutError(t *testi
 	}
 }
 
+
+// TestResolveModuleSpecifier resolves URL-like module references against the
+// importing module and rejects bare names until import maps are supported.
+func TestResolveModuleSpecifier(t *testing.T) {
+	referrer, err := url.Parse("https://example.test/assets/modules/entry.js?version=1")
+	if err != nil { t.Fatal(err) }
+	tests := []struct {
+		name string
+		specifier string
+		want string
+		wantErr bool
+	}{
+		{name: "same directory", specifier: "./dependency.js", want: "https://example.test/assets/modules/dependency.js"},
+		{name: "parent directory", specifier: "../shared.js", want: "https://example.test/assets/shared.js"},
+		{name: "root relative", specifier: "/vendor/library.js", want: "https://example.test/vendor/library.js"},
+		{name: "absolute URL", specifier: "https://cdn.example.test/lib.js", want: "https://cdn.example.test/lib.js"},
+		{name: "query reference", specifier: "?version=2", want: "https://example.test/assets/modules/entry.js?version=2"},
+		{name: "bare package", specifier: "some-package", wantErr: true},
+		{name: "empty", specifier: "", wantErr: true},
+		{name: "unsupported scheme", specifier: "data:text/javascript,export{}", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := resolveModuleSpecifier(referrer, test.specifier)
+			if test.wantErr {
+				if err == nil { t.Fatalf("resolveModuleSpecifier(%q) unexpectedly succeeded: %v", test.specifier, got) }
+				return
+			}
+			if err != nil { t.Fatalf("resolveModuleSpecifier(%q): %v", test.specifier, err) }
+			if got.String() != test.want { t.Fatalf("resolved URL = %q, want %q", got, test.want) }
+		})
+	}
+	if _, err := resolveModuleSpecifier(nil, "./dependency.js"); err == nil {
+		t.Fatal("nil referrer unexpectedly succeeded")
+	}
+}
+
 func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil {
