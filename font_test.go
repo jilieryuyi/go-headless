@@ -9985,6 +9985,14 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 		t.Fatalf("parse Anchor format 3: anchor=%+v err=%v", parsedAnchor, err)
 	}
 
+	// A bounded anchor slice begins at byte zero, but zero is also the
+	// sentinel for a missing offset in the offset-based parser. The bounded
+	// parser must therefore parse the first byte as the Anchor format.
+	boundedAnchor, err := parseOpenTypeAnchorData([]byte{0, 1, 0, 10, 0, 20})
+	if err != nil || boundedAnchor == nil || boundedAnchor.X != 10 || boundedAnchor.Y != 20 {
+		t.Fatalf("parse bounded Anchor at slice start: anchor=%+v err=%v", boundedAnchor, err)
+	}
+
 	lookup, err := parseOpenTypeMarkToBasePositioning(data, 8)
 	if err != nil { t.Fatalf("parse MarkToBase: %v", err) }
 	shaped := ShapedText{Clusters: []ShapedCluster{
