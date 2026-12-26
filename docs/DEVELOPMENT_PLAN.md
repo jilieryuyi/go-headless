@@ -5636,3 +5636,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST EXPECTATIONS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. No production parser/executor change was necessary for these two failures.
 
 **Next:** Continue from user test results. If green, validate MultipleSubst lookup behavior beyond ExtensionSubst and address empty Sequence semantics; if red, fix the specific new failure without weakening malformed-font validation.
+
+## GSUB Stage 3903 — Verify MultipleSubst Sequence cardinality (2026-12-27)
+
+- [x] Check the OpenType 1.9.1 GSUB Lookup Type 2 specification: Sequence.glyphCount must be greater than zero; MultipleSubst deletion is prohibited.
+- [x] Keep the parser's zero-count rejection and add a regression case for an empty Sequence table.
+- [ ] User to run focused GSUB MultipleSubst tests and the full Go test suite.
+
+**Status:** SPECIFICATION REVIEW AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This confirms the existing parser behavior is correct; zero-output MultipleSubst must not be implemented as deletion.
+
+**Next:** After validation, add direct Lookup Type 2 coverage without ExtensionSubst wrapping, then continue contextual GSUB format coverage.
