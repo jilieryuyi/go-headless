@@ -12703,13 +12703,13 @@ func TestOpenTypePairPositionFormat2UsesImplicitClassZero(t *testing.T) {
 
 
 func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T) {
-	data := make([]byte, 54)
+	data := make([]byte, 58)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 32) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x0004) // First XAdvance
 	binary.BigEndian.PutUint16(data[6:], 0x0008) // Second YAdvance
 	binary.BigEndian.PutUint16(data[8:], 38) // ClassDef1
-	binary.BigEndian.PutUint16(data[10:], 46) // ClassDef2
+	binary.BigEndian.PutUint16(data[10:], 48) // ClassDef2
 	binary.BigEndian.PutUint16(data[12:], 2)
 	binary.BigEndian.PutUint16(data[14:], 2)
 	// Matrix order is class1-major, then class2.
@@ -12723,21 +12723,18 @@ func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T
 	binary.BigEndian.PutUint16(data[34:], 2)
 	binary.BigEndian.PutUint16(data[36:], 3)
 	binary.BigEndian.PutUint16(data[38:], 4)
-	// ClassDef1: glyph 3 -> class 1; glyph 4 -> class 0.
+	// ClassDef1 format 1: glyph 3 -> class 1; glyph 4 -> class 0.
 	binary.BigEndian.PutUint16(data[38:], 1)
 	binary.BigEndian.PutUint16(data[40:], 3)
 	binary.BigEndian.PutUint16(data[42:], 2)
 	binary.BigEndian.PutUint16(data[44:], 1)
-	binary.BigEndian.PutUint16(data[46:], 1)
-	// ClassDef2: glyph 5 -> class 0; glyph 6 -> class 1.
-	binary.BigEndian.PutUint16(data[46:], 1)
-	binary.BigEndian.PutUint16(data[48:], 5)
-	binary.BigEndian.PutUint16(data[50:], 2)
-	binary.BigEndian.PutUint16(data[52:], 0)
-	// ClassDef2's second value is placed in the final two bytes below by
-	// extending the fixture to its exact encoded size.
-	data = append(data, 1)
-	_ = data
+	binary.BigEndian.PutUint16(data[46:], 0)
+	// ClassDef2 format 1: glyph 5 -> class 0; glyph 6 -> class 1.
+	binary.BigEndian.PutUint16(data[48:], 1)
+	binary.BigEndian.PutUint16(data[50:], 5)
+	binary.BigEndian.PutUint16(data[52:], 2)
+	binary.BigEndian.PutUint16(data[54:], 0)
+	binary.BigEndian.PutUint16(data[56:], 1)
 
 	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
 	if err != nil {
@@ -12745,8 +12742,8 @@ func TestOpenTypePairPositionFormat2SelectsDistinctClassMatrixCells(t *testing.T
 	}
 	cases := []struct {
 		left, right uint16
-		xAdvance   int16
-		yAdvance   int16
+		xAdvance    int16
+		yAdvance    int16
 	}{
 		{4, 5, 10, -1}, // class 0,0
 		{4, 6, 20, -2}, // class 0,1
