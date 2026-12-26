@@ -10737,27 +10737,22 @@ func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	}
 }
 func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
-	data := make([]byte, 36)
-	binary.BigEndian.PutUint16(data[0:], 1)
-	binary.BigEndian.PutUint16(data[2:], 30)
-	binary.BigEndian.PutUint16(data[4:], 1)
-	binary.BigEndian.PutUint16(data[6:], 8)
-	binary.BigEndian.PutUint16(data[8:], 1)
-	binary.BigEndian.PutUint16(data[10:], 4)
-	binary.BigEndian.PutUint16(data[12:], 1)
-	binary.BigEndian.PutUint16(data[14:], 2)
-	binary.BigEndian.PutUint16(data[16:], 1)
-	binary.BigEndian.PutUint16(data[18:], 5)
-	binary.BigEndian.PutUint16(data[20:], 1)
-	binary.BigEndian.PutUint16(data[22:], 9)
-	binary.BigEndian.PutUint16(data[24:], 1)
-	binary.BigEndian.PutUint16(data[26:], 1)
-	binary.BigEndian.PutUint16(data[28:], 2)
-	binary.BigEndian.PutUint16(data[30:], 1)
-	binary.BigEndian.PutUint16(data[32:], 1)
-	binary.BigEndian.PutUint16(data[34:], 4)
-	if got, err := parseOpenTypeCoverage(data[30:], 16); err != nil || len(got) != 1 || got[0] != 4 {
-		t.Fatalf("invalid fixture Coverage at offset 30: glyphs=%v err=%v", got, err)
+	// The rule occupies bytes 12-33; Coverage immediately follows at 34.
+	data := make([]byte, 40)
+	for off, value := range map[int]uint16{
+		0:1, 2:34, 4:1, 6:8, // Header and Coverage offset.
+		8:1, 10:4, // One ChainPosRuleSet; rule offset is relative to set.
+		12:1, 14:2, // Backtrack count and glyph.
+		16:1, 18:5, // Input tail count and glyph (Coverage supplies first input).
+		20:1, 22:9, // Lookahead count and glyph.
+		24:2, // Two PosLookupRecords, so the rule ends exactly at byte 34.
+		26:1, 28:2, 30:0, 32:3,
+		34:1, 36:1, 38:4, // Coverage format 1, one glyph.
+	} {
+		binary.BigEndian.PutUint16(data[off:], value)
+	}
+	if got, err := parseOpenTypeCoverage(data[34:], 16); err != nil || len(got) != 1 || got[0] != 4 {
+		t.Fatalf("invalid fixture Coverage at offset 34: glyphs=%v err=%v", got, err)
 	}
 	rules, err := parseOpenTypeChainContextPositionFormat1(data, 16, 4)
 	if err != nil { t.Fatalf("parse ChainContextPos format 1: %v", err) }
@@ -10766,7 +10761,8 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 		len(rules[0].Lookahead) != 1 || rules[0].Lookahead[0][0] != 9 {
 		t.Fatalf("unexpected chained contextual rules: %#v", rules)
 	}
-	if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+	if len(rules[0].Records) != 2 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) ||
+		rules[0].Records[1] != (gposLookupRecord{SequenceIndex: 0, LookupListIndex: 3}) {
 		t.Fatalf("unexpected chained PosLookupRecords: %#v", rules[0].Records)
 	}
 	badGlyph := append([]byte(nil), data...)
@@ -10775,18 +10771,20 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 		t.Fatal("accepted out-of-range chained backtrack glyph")
 	}
 	badLookup := append([]byte(nil), data...)
-	binary.BigEndian.PutUint16(badLookup[28:], 4)
+	binary.BigEndian.PutUint16(badLookup[32:], 4)
 	if _, err := parseOpenTypeChainContextPositionFormat1(badLookup, 16, 4); err == nil {
 		t.Fatal("accepted out-of-range chained lookup index")
 	}
 }
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
-	data := make([]byte, 126)
+	// All child tables are contiguous: class set 16-37, Coverage 38-43,
+	// backtrack ClassDef 44-55, input ClassDef 56-69, lookahead 70-81.
+	data := make([]byte, 82)
 	binary.BigEndian.PutUint16(data[0:], 2)
-	binary.BigEndian.PutUint16(data[2:], 76)
-	binary.BigEndian.PutUint16(data[4:], 82)
-	binary.BigEndian.PutUint16(data[6:], 96)
-	binary.BigEndian.PutUint16(data[8:], 112)
+	binary.BigEndian.PutUint16(data[2:], 38)
+	binary.BigEndian.PutUint16(data[4:], 44)
+	binary.BigEndian.PutUint16(data[6:], 56)
+	binary.BigEndian.PutUint16(data[8:], 70)
 	binary.BigEndian.PutUint16(data[10:], 1)
 	binary.BigEndian.PutUint16(data[14:], 16)
 	binary.BigEndian.PutUint16(data[16:], 1)
@@ -10794,29 +10792,31 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	for off, value := range map[int]uint16{20:1,22:1,24:1,26:1,28:1,30:1,32:1,34:1,36:2} {
 		binary.BigEndian.PutUint16(data[off:], value)
 	}
-	for _, off := range []int{82,112} {
+	// Backtrack and lookahead ClassDefs: glyphs 2-4 are class 1.
+	for _, off := range []int{44,70} {
 		binary.BigEndian.PutUint16(data[off:], 1)
 		binary.BigEndian.PutUint16(data[off+2:], 2)
-		binary.BigEndian.PutUint16(data[off+4:], 4)
+		binary.BigEndian.PutUint16(data[off+4:], 3)
 		binary.BigEndian.PutUint16(data[off+6:], 1)
 		binary.BigEndian.PutUint16(data[off+8:], 0)
 		binary.BigEndian.PutUint16(data[off+10:], 1)
 		binary.BigEndian.PutUint16(data[off+12:], 1)
 	}
-	binary.BigEndian.PutUint16(data[96:], 1)
-	binary.BigEndian.PutUint16(data[98:], 4)
-	binary.BigEndian.PutUint16(data[100:], 4)
-	binary.BigEndian.PutUint16(data[102:], 0)
-	binary.BigEndian.PutUint16(data[104:], 1)
-	binary.BigEndian.PutUint16(data[106:], 1)
-	binary.BigEndian.PutUint16(data[108:], 1)
-	inputClasses, err := parseOpenTypeContextClassDefinition(data[96:112], 8, 0xffff)
+	// Input ClassDef: glyph 4 is class 0; glyphs 5-7 are class 1.
+	binary.BigEndian.PutUint16(data[56:], 1)
+	binary.BigEndian.PutUint16(data[58:], 4)
+	binary.BigEndian.PutUint16(data[60:], 4)
+	binary.BigEndian.PutUint16(data[62:], 0)
+	binary.BigEndian.PutUint16(data[64:], 1)
+	binary.BigEndian.PutUint16(data[66:], 1)
+	binary.BigEndian.PutUint16(data[68:], 1)
+	inputClasses, err := parseOpenTypeContextClassDefinition(data[56:70], 8, 0xffff)
 	if err != nil || inputClasses[4] != 0 || inputClasses[5] != 1 || inputClasses[6] != 1 || inputClasses[7] != 1 {
 		t.Fatalf("invalid input ClassDef fixture: classes=%v err=%v", inputClasses, err)
 	}
-	binary.BigEndian.PutUint16(data[76:], 1)
-	binary.BigEndian.PutUint16(data[78:], 1)
-	binary.BigEndian.PutUint16(data[80:], 4)
+	binary.BigEndian.PutUint16(data[38:], 1)
+	binary.BigEndian.PutUint16(data[40:], 1)
+	binary.BigEndian.PutUint16(data[42:], 4)
 	rules, err := parseOpenTypeChainContextPositionFormat2(data, 8, 3)
 	if err != nil { t.Fatalf("parse ChainContextPos format 2: %v", err) }
 	if len(rules) != 1 || len(rules[0].Backtrack) != 1 || len(rules[0].Backtrack[0]) != 3 ||
@@ -10833,7 +10833,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 		t.Fatalf("valid but unpopulated class should expand to an empty glyph set: %v", err)
 	}
 	badCoverageClass := append([]byte(nil), data...)
-	binary.BigEndian.PutUint16(badCoverageClass[102:], 1)
+	binary.BigEndian.PutUint16(badCoverageClass[62:], 1)
 	if _, err := parseOpenTypeChainContextPositionFormat2(badCoverageClass, 8, 3); err == nil {
 		t.Fatal("accepted Coverage input class outside ChainPosClassSet range")
 	}
