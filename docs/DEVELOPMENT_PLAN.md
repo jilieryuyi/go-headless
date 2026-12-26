@@ -6684,13 +6684,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the negative X/Y boundary fixtures to reach the exact inclusive lower coordinate limit `-(1<<30)`.
 - [x] Retain one-point-beyond cases proving accumulated coordinates below `-(1<<30)` are rejected.
-- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run focused glyph-outline tests and the full `go test ./... -json -timeout=300s` suite.
 
-**Status:** IN_PROGRESS — exact-boundary regression committed; local validation pending. The initial Y-axis failure was first attributed to a misplaced coordinate-stream offset and commit `391fb107` moved the writer past the flags array. A subsequent user run still rejected the exact negative Y boundary, showing that the implicit zero-X-stream fixture was not robust against the decoder's actual stream handling. Commit `cdecb73c` now encodes an explicit zero-valued X delta for every Y-axis point and places the signed Y deltas after that complete X stream. Commit `4dc619b8` sizes the X-only and X-plus-Y fixtures to their exact encoded lengths, avoiding spurious trailing bytes in the X cases. This isolates Y accumulation without relying on an omitted X stream. Both boundary stages remain pending until focused and full tests pass on the latest checkout.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Commit `e26e843b` changes the negative X/Y fixture from the one-unit-inside value to the exact inclusive lower bound. Commit `713d62fe` aligns the test comments and diagnostics with the new exact value. Commit `391fb107` repairs the Y-stream offset after the user's test run exposed that the previous fixture overwrote point flags. The existing next-point cases continue to verify rejection below the limit. The prior user-reported full-suite pass validates Stage 4008 before this new exact-limit refinement, not these latest changes. This editing environment cannot execute Go tests; CI results are excluded.
+**Progress:** Commits `e26e843b` and `713d62fe` add and clarify exact negative X/Y boundary coverage. Commit `391fb107` corrected the initial Y-stream offset; after a subsequent failure, `cdecb73c` changed Y fixtures to encode explicit zero-valued X deltas before the Y stream, and `4dc619b8` sized coordinate buffers to the exact encoded streams. The user subsequently reported that `go test ./... -json -timeout=300s` passed in full, validating the current negative-boundary fixtures. This environment did not independently execute Go tests.
 
-**Acceptance:** Both simple and composite outline decoding accept coordinates exactly equal to `-(1<<30)` on X and Y; the next negative delta is rejected; the positive-boundary and composite-transform regressions remain intact. Focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Both simple and composite outline decoding accept coordinates exactly equal to `-(1<<30)` on X and Y; the next negative delta is rejected; positive-boundary and composite-transform regressions remain intact. Focused and full local Go test suites pass (user-reported). CI results are excluded.
 
 
 ## Stage 4010 — Verify inclusive positive simple-glyph coordinate limits
@@ -6698,12 +6698,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing boundary fixture to produce an exact positive `1<<30` coordinate using signed 16-bit deltas.
 - [x] Verify exact positive X/Y limits are accepted by both simple and composite outline decoding.
 - [x] Verify the next positive accumulated coordinate is rejected for both X and Y simple-glyph streams.
-- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run focused glyph-outline tests and the full `go test ./... -json -timeout=300s` suite.
 
-**Status:** IN_PROGRESS — positive exact-boundary regressions committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Commit `f4f035ce` extends the existing `TestGlyphOutlineExpansionBudgets` fixture. For a 32,770-point positive fixture, 32,769 maximum signed deltas reach `(1<<30)-1`, and a final one-unit delta reaches exactly `1<<30`. The tests assert the exact final X/Y values and acceptance through both `SimpleGlyphOutline` and `GlyphOutline`; 32,771-point fixtures must be rejected as over-limit. Commit `30f46639` clarifies the fixture's two positive-boundary modes. This editing environment cannot execute Go tests; CI results are excluded.
+**Progress:** Commit `f4f035ce` extends the existing `TestGlyphOutlineExpansionBudgets` fixture. For a 32,770-point positive fixture, 32,769 maximum signed deltas reach `(1<<30)-1`, and a final one-unit delta reaches exactly `1<<30`. The tests assert the exact final X/Y values and acceptance through both `SimpleGlyphOutline` and `GlyphOutline`; 32,771-point fixtures must be rejected as over-limit. Commit `30f46639` clarifies the fixture's positive-boundary modes. The user reported that `go test ./... -json -timeout=300s` passed in full after the final fixture corrections, validating these positive-boundary cases alongside Stage 4009. This environment did not independently execute Go tests; CI results are excluded.
 
 **Rationale:** Stage 4007 covered the positive coordinate just inside the cap, while Stage 4009 covers the exact negative lower bound. This stage closes the symmetric positive upper-boundary gap and checks that composite decoding preserves the inclusive endpoint.
 
-**Acceptance:** Exact positive X/Y coordinates equal to `1<<30` are accepted by simple and composite outline decoding; the next positive coordinate is rejected; negative-boundary and composite-transform regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Exact positive X/Y coordinates equal to `1<<30` are accepted by simple and composite outline decoding; the next positive coordinate is rejected; negative-boundary and composite-transform regressions remain intact; focused and full local Go test suites pass (user-reported). CI results are excluded.
