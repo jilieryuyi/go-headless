@@ -3452,4 +3452,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING AND REGRESSION COVERAGE IMPLEMENTED; POST-CHANGE LOCAL VALIDATION PENDING
 
+**Delivered source:** `module_source.go` contains lexical scanning and static import/export extraction; `module_graph.go` performs bounded depth-first dependency fetches; `page.go` integrates the graph into navigation; `page_pipeline.go` retains per-navigation graph identity; `page_pipeline_test.go` contains scanner, transitive graph, duplicate-root/shared-dependency, cycle, cancellation, and budget regressions. Relevant commits include `76c8975d`, `b1b8a794`, `f508b77a`, `90b86eb7`, `6da4d068`, `7d3ce795`, `6c95ad30`, and `896631c8`.
+
 **Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the scanner or recursive graph integration. The current environment has not executed Go tests against this revision; the stage remains incomplete until focused and full local test commands pass on the updated source.
