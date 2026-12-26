@@ -4235,3 +4235,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key &= fallback`, `key |= fallback`, and `key ^= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.AND`, `token.OR`, and `token.EXCLUSIVE_OR`, both operands, and the nested array default/rest binding structure.
 
 **Validation boundary:** Stage 3857 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so these new regressions are not yet claimed as validated.
+
+## Stage 3858 — Assert shift-assignment computed keys with nested array defaults and rest
+
+- [x] Add computed left-shift, signed-right-shift, and unsigned-right-shift assignment keys.
+- [x] Assert each normalized operator and left/right operands independently.
+- [x] Preserve the existing arithmetic, bitwise, and logical assignment cases.
+- [x] Assert nested array defaults and rest bindings for each operator.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — SHIFT-ASSIGNMENT COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSIONS ADDED; VALIDATION PENDING.
+
+**Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key <<= fallback`, `key >>= fallback`, and `key >>>= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.SHIFT_LEFT`, `token.SHIFT_RIGHT`, and `token.UNSIGNED_SHIFT_RIGHT`, both operands, and the nested array default/rest binding structure.
+
+**Validation boundary:** Stage 3858 was committed after the last user-reported full-suite pass. No local Go workspace is available in this editing environment, so these new regressions are not yet claimed as validated.
