@@ -22498,7 +22498,7 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 		&url.Error{Op: "outer", URL: "https://erin:outer-secret@example.test/wrapper", Err: nested},
 	)
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
-		return nil, joined
+		return nil, fmt.Errorf("aggregate wrapper: %w", joined)
 	}), ResourceRequest{}, 1024, nil)
 	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
 	message := err.Error()
