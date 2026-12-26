@@ -6105,9 +6105,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve valid single- and multi-subtable kerning lookup behavior.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** `Kerning` bounds each declared subtable but previously returned after processing the declared count without checking whether the top-level kern table had unconsumed bytes. This accepts malformed table payloads and makes the declared subtable count inconsistent with the table length.
 
@@ -6121,9 +6121,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
 
@@ -6137,11 +6137,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve the valid empty-pair case, whose search parameters are all zero.
 - [x] Update valid single- and multi-subtable fixtures to carry canonical search parameters.
 - [x] Add focused regressions for independently malformed searchRange, entrySelector, and rangeShift fields.
-- [ ] Run focused kerning tests and the full local Go suite.
+- [x] Run focused kerning tests and the full local Go suite.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after these changes (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Legacy kern format 0 stores binary-search metadata alongside nPairs. The lookup implementation performs its own binary search, but silently accepting inconsistent metadata admits malformed subtables and diverges from the format's structural contract.
 
