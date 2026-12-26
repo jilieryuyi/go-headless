@@ -5536,10 +5536,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify nested shorthand bindings with default initializers are registered as exported names.
 - [x] Verify identifiers referenced only by a destructuring default initializer are not registered as exported bindings.
 - [x] Keep both cases in the existing parser regression test table.
-- [ ] Run focused parser tests and the full Go test suite on the updated `main` checkout.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current parser revision (2026-12-26); no CI result used.
 
-**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION COVERAGE COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
-**Rationale:** The shared walker must follow the left side of an assignment pattern but must not traverse the default expression on its right side. These cases pin both sides of that contract.
+**Rationale:** The shared walker must follow the left side of an assignment pattern but must not traverse the default expression on its right side. The nested binding is exported, while a default-expression-only identifier is not.
 
-**Acceptance:** The nested binding conflicts with a later export of the same public name, while a default-expression-only identifier does not; focused and full local Go test suites pass. CI is excluded.
+**Acceptance:** The nested binding conflicts with a later export of the same public name, while a default-expression-only identifier does not; the user reports the full local Go test suite passes. CI is excluded.
+
+
+## Stage 3934 — Distinguish computed keys and nested defaults from exported bindings
+
+- [x] Add a regression proving an identifier used only as a computed object-pattern key is not registered as an exported binding.
+- [x] Add a nested array-default regression proving identifiers referenced only by the default expression are not registered as exported bindings.
+- [x] Keep both cases in the existing `TestParseModuleDuplicateBindingsAndExports` table; no new test file.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` and `go test ./... -json -timeout=300s` on the exact updated `main` revision.
+
+**Status:** IN_PROGRESS — REGRESSION CASES COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The shared binding walker must traverse computed property values and assignment-pattern left sides, but never computed keys or assignment default expressions. The new cases isolate those expression-only identifiers in separate AST positions.
+
+**Acceptance:** Neither computed-key nor default-expression-only identifiers produce duplicate-export errors; focused parser and full local Go test suites pass. CI is excluded.
