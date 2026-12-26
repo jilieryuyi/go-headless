@@ -18096,7 +18096,7 @@ func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T
 			nested := &openTypeContextSubstitutionRule{Input: [][]uint16{{2}}}
 			matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
 				&clusters, 0, rule,
-				map[uint16]openTypeSingleSubstitutionLookup{1: {{1: 10}}},
+				map[uint16]openTypeSingleSubstitutionLookup{1: []map[uint16]uint16{{1: 10}}},
 				nil,
 				map[uint16][]*openTypeContextSubstitutionRule{7: {nested}},
 				0, 0, nil, nil, nil, tc.path, tc.depth,
