@@ -4729,8 +4729,9 @@ func TestCompositeGlyphOutlineRejectsTruncatedComponentRecords(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name   string
-		record []byte
+		name      string
+		record    []byte
+		wantError string
 	}{
 		{name: "component header", record: []byte{0x00, 0x02, 0x00}},
 		{name: "word arguments", record: []byte{0x00, 0x03, 0x00, 0x00, 0x00}},
@@ -4738,12 +4739,20 @@ func TestCompositeGlyphOutlineRejectsTruncatedComponentRecords(t *testing.T) {
 		{name: "uniform scale", record: []byte{0x00, 0x0b, 0x00, 0x00, 0x00, 0x00, 0x40}},
 		{name: "independent x/y scales", record: []byte{0x00, 0x43, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40}},
 		{name: "2x2 transform", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x40}},
+		{name: "2x2 matrix coefficient a", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, wantError: "goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a"},
+		{name: "2x2 matrix coefficient b", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00}, wantError: "goheadless: invalid composite glyph: truncated 2x2 matrix coefficient b"},
+		{name: "2x2 matrix coefficient c", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40, 0x00}, wantError: "goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c"},
+		{name: "2x2 matrix coefficient d", record: []byte{0x00, 0x83, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40, 0x00, 0x40, 0x00}, wantError: "goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d"},
 		{name: "instruction length", record: []byte{0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
 		{name: "instruction payload", record: []byte{0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xaa}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := makeFont(tc.record).GlyphOutline(1); err == nil {
+			_, err := makeFont(tc.record).GlyphOutline(1)
+			if err == nil {
 				t.Fatal("accepted a truncated composite component record")
+			}
+			if tc.wantError != "" && err.Error() != tc.wantError {
+				t.Fatalf("error = %q; want %q", err, tc.wantError)
 			}
 		})
 	}
