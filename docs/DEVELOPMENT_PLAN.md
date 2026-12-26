@@ -2287,12 +2287,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Start a child navigation with a stylesheet containing a redirected, blocked nested import and a later image resource.
 - [x] Supersede the child navigation while the redirected import is in flight.
 - [x] Assert the stale image is never requested and the replacement document exposes only its own committed resources and no stale resource errors.
-- [ ] Run `TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `8066d5dd` adds the regression to the existing `page_test.go`. A child candidate loads a root stylesheet whose nested import redirects to a blocked endpoint, while the document has a later image. Replacing the child navigation must cancel the import before the stale image is requested. The test also checks the superseded error, replacement Document and URL, replacement-only resource snapshot, and absence of resource errors. Local validation is pending. Production code is unchanged. CI results are excluded.
+**Progress:** Commit `8066d5dd` adds the regression to the existing `page_test.go`. A child candidate loads a root stylesheet whose nested import redirects to a blocked endpoint, while the document has a later image. Replacing the child navigation must cancel the import before the stale image is requested. The test also checks the superseded error, replacement Document and URL, replacement-only resource snapshot, and absence of resource errors. The user reports the full suite passes with this regression included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Existing tests verify that supersession during a direct stylesheet fetch prevents stale image discovery, and Stage 3731 verifies cancellation of a redirected nested import. Their combined case ensures redirect handling does not resume resource discovery from a superseded child candidate after the import is canceled. Reuse `page_test.go`.
 
 **Acceptance:** A canceled child candidate blocked in a redirected nested CSS import must not discover or request subsequent image resources, publish stale resource errors, or disturb the replacement document's resource snapshot.
+
+
+## Stage 3733 — Isolate late redirected CSS failures from replacement resource snapshots
+
+- [x] Start a child candidate whose nested CSS import redirects to an endpoint that waits for request cancellation.
+- [x] Supersede the candidate, commit a replacement child Document, then release a late HTTP error response from the canceled endpoint.
+- [x] Assert the late response does not alter the replacement Document, URL, resource snapshot, or resource-error list.
+- [ ] Run `TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources` and `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `041786d2` adds a regression to `page_test.go`. The redirected import endpoint waits until its request context is canceled, then emits a delayed HTTP 404 after the replacement child navigation has committed. The test checks the superseded navigation error and verifies the late failure cannot pollute the replacement's resources or resource errors. Local validation is pending. Production code is unchanged. CI results are excluded.
+
+**Rationale:** Stage 3732 verifies stale resource discovery stops after redirected-import cancellation and that the replacement has no resource errors at that point. This stage deliberately delays a failing server response until after replacement commit to exercise the late-completion boundary. Reuse `page_test.go`.
+
+**Acceptance:** A late HTTP failure from a canceled redirected stylesheet import must not be published into the replacement child Document's resource snapshot or resource-error list.
