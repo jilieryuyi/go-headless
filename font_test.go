@@ -9374,7 +9374,7 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	}{
 		{name: "truncated ScriptList directory", data: func() []byte { d := make([]byte, 13); binary.BigEndian.PutUint16(d, 2); return d }(), scriptOffset: 11},
 		{name: "unsorted ScriptRecords", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "latn"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "DFLT"); binary.BigEndian.PutUint16(d[12:], 24); return d }(), scriptOffset: 40},
-		{name: "duplicate Script table offsets", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "DFLT"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "latn"); binary.BigEndian.PutUint16(d[12:], 14); return d }(), scriptOffset: 40, featureOffset: 24},
+		{name: "duplicate Script table offsets", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "DFLT"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "latn"); binary.BigEndian.PutUint16(d[12:], 14); return d }(), scriptOffset: 40},
 	}
 	for _, tt := range malformed {
 		t.Run(tt.name, func(t *testing.T) {
