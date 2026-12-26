@@ -6468,3 +6468,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Deeper graph expansion and nested ContextSubst execution are explicitly not claimed as implemented.
 - **Validation:** Documentation-only follow-up; no test result claimed.
 - **Status:** SCOPE DOCUMENTED — IMPLEMENTATION STILL IN PROGRESS.
+
+
+## Bugfix 2162 — Nested ContextSubst lookup graph expansion stopped after one level
+
+- **Symptom:** The parser represented direct nested type-5 ContextSubst edges, but did not inspect the SubstLookupRecords inside those nested rules. A second-level type-1/type-4/type-5 lookup could therefore be absent from the parsed lookup maps.
+- **Fix:** Replaced the direct-reference loop with an iterative work queue. Each reachable LookupList index is parsed once; type-5 rules enqueue their own referenced lookup indices. LookupFlag and MarkFilteringSet metadata are retained for every discovered node.
+- **Safety:** The parser does not recursively expand font-controlled references. Cycles remain finite graph edges and are intended to be rejected by the execution-time active-path/depth guard.
+- **Limitation:** Runtime execution still needs to traverse NestedContexts and apply the nested actions in encoded order. Multi-level/cyclic graph regressions and local test execution are pending.
+- **Commit:** `5bc509f35504c221a4b6fb2fddebae23bd677c33`.
+- **Status:** PARSER GRAPH EXPANSION COMMITTED — TESTING AND EXECUTION PENDING.
