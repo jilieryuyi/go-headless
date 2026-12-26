@@ -1614,7 +1614,9 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  if _, err := inRangeFont.GlyphOutline(1); err != nil {
   t.Fatalf("rejected composite coordinate at (1<<30)-1: %v", err)
  }
- if _, err := makeBoundaryFont(0x4000, boundaryPoints+1, false, false).SimpleGlyphOutline(0); err == nil {
+ // The 32,770-point fixture is the exact inclusive upper boundary
+ // because its final delta is reduced to one. Use 32,771 points to exceed it.
+ if _, err := makeBoundaryFont(0x4000, boundaryPoints+2, false, false).SimpleGlyphOutline(0); err == nil {
   t.Fatal("accepted simple-glyph coordinate exceeding the coordinate limit")
  }
  if _, err := makeBoundaryFont(0x7fff, boundaryPoints, false, false).GlyphOutline(1); err == nil {
