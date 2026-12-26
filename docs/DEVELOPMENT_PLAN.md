@@ -3206,3 +3206,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] User must update local `main` to include `21d1282d1f639aaa487ec77b240fcc65f2334192` and rerun the focused test.
 
 **Status:** REMOTE FIX COMMITTED; LOCAL REVISION NOT YET CONFIRMED. No parser change is warranted until the exact local revision is verified.
+
+
+## GPOS PairPos Format 2 validation and Stage 3768 progress — 2026-12-27
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` now passes.
+- [x] Mark the empty-matrix fixture correction validated by the reported full-suite pass.
+- [x] Close the previously pending PairPos Format 2 semantic, matrix-selection, and feature-integration regressions (Stages 3765–3767) based on the reported full-suite pass.
+- [x] Add `TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate`: a DFLT LangSys selects two separate features, each resolving to a distinct PairPos Format 2 lookup.
+- [x] Assert selected lookup identities remain in LookupList order (0, 1), each lookup contributes its own class-pair adjustment (-30 and +99), and the final first-glyph advance is 169 from an initial 100.
+- [x] Assert the second glyph's advance remains unchanged, and the cumulative result proves each selected lookup is applied once.
+- [ ] Run the new focused multi-lookup regression and the full local test suite.
+
+**Status:** PRIOR GPOS BASELINE VALIDATED BY USER; STAGE 3768 MULTI-LOOKUP REGRESSION COMMITTED, VALIDATION PENDING.
+
+**Validation boundary:** The user's full-suite pass was reported before the new Stage 3768 test was added. It validates the earlier committed work, not this newly added test. No local test execution is claimed.
