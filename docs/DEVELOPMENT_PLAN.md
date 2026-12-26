@@ -6973,11 +6973,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Audit the relationship between component argument mode and scaled/unscaled component-offset flags.
 - [x] Reject `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET` when `ARGS_ARE_XY_VALUES` is not set.
 - [x] Add regression cases for both offset-mode flags combined with point-to-point attachment in the existing `TestCompositeGlyphOutline` test.
-- [ ] Run the focused composite-glyph tests and `go test ./... -json -timeout=300s` against the new implementation.
+- [x] Run the focused composite-glyph tests and `go test ./... -json -timeout=300s` against the new implementation (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `c4573baf` rejects component offset-mode flags unless component arguments are XY offsets. Commit `3c8eaddb` adds regression cases for both scaled and unscaled offset flags combined with point attachment in the existing `font_test.go` module test. This prevents unsupported flag combinations from being silently accepted or interpreted as point-attachment records. The current GitHub editing environment cannot execute Go tests; the user's latest full-suite pass predates these changes, so validation remains pending. CI results are excluded.
+**Progress:** Commit `c4573baf` rejects component offset-mode flags unless component arguments are XY offsets. Commit `3c8eaddb` adds regression cases for both scaled and unscaled offset flags combined with point attachment in the existing `font_test.go` module test. This prevents unsupported flag combinations from being silently accepted or interpreted as point-attachment records. The user reports that `go test ./... -json -timeout=300s` passes after these changes. This is user-reported local validation; CI results are excluded.
 
 **Rationale:** The two offset-mode flags specify how XY translation arguments are transformed. They have no defined role when component arguments instead identify parent and child attachment points; accepting the combination risks silently ignoring malformed metadata.
 
@@ -6989,12 +6989,30 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Audit whether `ROUND_XY_TO_GRID` is meaningful when component arguments identify attachment points.
 - [x] Reject `ROUND_XY_TO_GRID` when `ARGS_ARE_XY_VALUES` is not set.
 - [x] Add the malformed flag combination to the existing `TestCompositeGlyphOutline` regression table.
-- [ ] Run focused composite-glyph tests and `go test ./... -json -timeout=300s` against the updated implementation.
+- [x] Run focused composite-glyph tests and `go test ./... -json -timeout=300s` against the updated implementation (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `bc3d3773` rejects `ROUND_XY_TO_GRID` when component arguments are point indices rather than XY offsets. Commit `5e7eeee6` adds the `ROUND_XY_TO_GRID | ARG_1_AND_2_ARE_WORDS` point-attachment regression to the existing `TestCompositeGlyphOutline` test. This extends the same argument-mode validation applied to scaled/unscaled component-offset flags. The GitHub editing environment cannot execute Go tests; the user's last full-suite pass predates this change. CI results are excluded.
+**Progress:** Commit `bc3d3773` rejects `ROUND_XY_TO_GRID` when component arguments are point indices rather than XY offsets. Commit `5e7eeee6` adds the `ROUND_XY_TO_GRID | ARG_1_AND_2_ARE_WORDS` point-attachment regression to the existing `TestCompositeGlyphOutline` test. This extends the same argument-mode validation applied to scaled/unscaled component-offset flags. The user reports that `go test ./... -json -timeout=300s` passes after this change. This is user-reported local validation; CI results are excluded.
 
 **Rationale:** Grid rounding is defined for XY translation arguments. With point-to-point attachment, the component translation is derived from matching outline points, so the rounding flag has no valid XY values to act on and should not be silently ignored.
 
 **Acceptance:** The grid-rounding flag is rejected with point attachment; valid XY rounding and valid point attachment remain supported; focused and full local Go test suites pass. CI results are excluded.
+
+
+
+## Stage 4029 — Validate transformed point attachment across composite components
+
+- [ ] Audit point-to-point attachment behavior when the child has a non-identity transform and the parent already contains multiple components.
+- [ ] Add a regression proving the attachment point is selected from the accumulated parent outline, not only the first component.
+- [ ] Add a regression proving the child attachment point is transformed before translation is solved.
+- [ ] Verify invalid parent and child point indices are rejected without panic.
+- [ ] Run focused point-attachment tests and `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — AUDIT AND TEST DESIGN.
+
+**Progress:** Stages 4027 and 4028 now have user-reported full-suite validation. This stage targets the point-attachment path in `glyphOutline`: the parent point index is resolved against contours accumulated from earlier components, while the child point is resolved in the child's untransformed outline and then passed through the component matrix when solving translation. These interactions deserve direct regression coverage because a mistaken point-index scope or transform order can produce plausible but incorrect outlines. Work will extend the existing composite-glyph test module rather than create a new test file. The current GitHub editing environment cannot execute Go tests; test results must be confirmed on the updated checkout. CI results are excluded.
+
+**Rationale:** Point attachment is sensitive to component ordering and transform order. Tests that attach only to the first component or use identity transforms do not prove that later parent points and transformed child points are handled correctly.
+
+**Acceptance:** A later parent component can be used as the attachment target; transformed child attachment points align exactly with the requested parent point; out-of-range point indices return errors without panic; existing valid XY and point-attachment cases remain unchanged; focused and full local Go tests pass. CI results are excluded.
