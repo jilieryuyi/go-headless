@@ -5015,6 +5015,27 @@ func TestFontCmap10MapsTrimmedUnicodeGlyphArray(t *testing.T) {
 	if got, lookupErr := font.GlyphIndex(0x1f602); lookupErr != nil || got != 0 {
 		t.Fatalf("format-10 unmapped scalar = %d, err=%v; want glyph zero", got, lookupErr)
 	}
+
+	cmapOffset := int(binary.BigEndian.Uint32(data[12+16*3+8:]))
+	badGlyph := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badGlyph[cmapOffset+12+20:], 4)
+	badFont, err := ParseFontContainer(badGlyph)
+	if err != nil {
+		t.Fatalf("parse format-10 fixture with invalid glyph: %v", err)
+	}
+	if _, lookupErr := badFont.GlyphIndex(0x1f600); lookupErr == nil {
+		t.Fatal("accepted a format-10 glyph ID outside maxp.numGlyphs")
+	}
+
+	truncated := append([]byte(nil), data...)
+	binary.BigEndian.PutUint32(truncated[cmapOffset+12+4:], uint32(len(format10)-1))
+	truncatedFont, err := ParseFontContainer(truncated)
+	if err != nil {
+		t.Fatalf("parse truncated format-10 fixture container: %v", err)
+	}
+	if _, lookupErr := truncatedFont.GlyphIndex(0x1f600); lookupErr == nil {
+		t.Fatal("accepted a format-10 subtable with a truncated glyph array")
+	}
 }
 
 func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
