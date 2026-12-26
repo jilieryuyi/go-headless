@@ -44903,3 +44903,98 @@ func TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResou
 		t.Fatalf("replacement child resource errors = %v, want none", errs)
 	}
 }
+
+
+// TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources
+// verifies a late failing response from a canceled import cannot affect the
+// resource-error snapshot of the replacement child Document.
+func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources(t *testing.T) {
+	importCanceled := make(chan struct{})
+	releaseLateResponse := make(chan struct{})
+	lateResponseWritten := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>candidate</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect-import.css");`)
+		case "/redirect-import.css":
+			http.Redirect(w, r, "/late-error.css", http.StatusFound)
+		case "/late-error.css":
+			<-r.Context().Done()
+			close(importCanceled)
+			<-releaseLateResponse
+			http.Error(w, "late stale stylesheet failure", http.StatusNotFound)
+			close(lateResponseWritten)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p>replacement committed</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-importCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("redirected stylesheet request was not canceled by supersession")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case err := <-candidateResult:
+		if err == nil || !strings.Contains(err.Error(), "superseded") {
+			t.Fatalf("superseded candidate error = %v, want superseded navigation error", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded candidate did not return")
+	}
+
+	close(releaseLateResponse)
+	select {
+	case <-lateResponseWritten:
+	case <-time.After(3 * time.Second):
+		t.Fatal("test server did not finish writing the late error response")
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("child URL = %q, want replacement URL", got)
+	}
+	if doc := child.Document(); doc == nil {
+		t.Fatal("replacement child Document is nil")
+	} else if marker := doc.QuerySelector("p"); marker == nil || marker.TextContent() != "replacement committed" {
+		t.Fatal("replacement child Document was not retained")
+	}
+	resources := child.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil || resources[0].Request.URL.Path != "/replacement" {
+		t.Fatalf("replacement child resources = %#v, want only replacement Document response", resources)
+	}
+	if errs := child.ResourceErrors(); len(errs) != 0 {
+		t.Fatalf("late stale stylesheet response polluted replacement resource errors: %v", errs)
+	}
+}
