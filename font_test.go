@@ -889,6 +889,29 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		}
 	}
 
+	// Horizontal metrics must reject corruption anywhere in the loca index,
+	// even when the requested glyph's own adjacent offsets remain valid.
+	invalidLocaData := append([]byte(nil), data...)
+	var invalidLocaOffset, invalidGlyfLength uint32
+	for i := 0; i < int(binary.BigEndian.Uint16(invalidLocaData[4:])); i++ {
+		entry := invalidLocaData[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			invalidLocaOffset = binary.BigEndian.Uint32(entry[8:])
+		case "glyf":
+			invalidGlyfLength = binary.BigEndian.Uint32(entry[12:])
+		}
+	}
+	binary.BigEndian.PutUint32(invalidLocaData[int(invalidLocaOffset)+4:], invalidGlyfLength+2)
+	invalidLocaFont, err := ParseFontContainer(invalidLocaData)
+	if err != nil { t.Fatalf("parse invalid loca fixture: %v", err) }
+	if _, _, err := invalidLocaFont.GlyphHorizontalMetrics(4); err == nil {
+		t.Fatal("accepted horizontal metrics with an out-of-range unrelated loca entry")
+	}
+	if _, err := invalidLocaFont.GlyphOutline(4); err == nil {
+		t.Fatal("accepted outline with an out-of-range unrelated loca entry")
+	}
+
 	// The metrics resolver must enforce the same maxp v1.0 component
 	// limits as GlyphOutline, including the exact accepted depth boundary.
 	fontWithMaxpLimits := func(maxElements, maxDepth uint16) *FontContainer {
