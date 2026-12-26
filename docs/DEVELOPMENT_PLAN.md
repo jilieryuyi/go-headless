@@ -2227,16 +2227,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3715 — Implement GPOS Mark-to-Base attachment
 
-- [ ] Extend selected GPOS feature-tag handling to include mark-attachment features without changing existing `kern`/`dist`/`vkrn` behavior.
-- [ ] Parse MarkToBasePos lookup type 4 Format 1: mark/base Coverage, class count, MarkArray, BaseArray, MarkRecords, and per-class BaseAnchors.
-- [ ] Parse Anchor formats 1, 2, and 3 with strict relative-offset and coordinate bounds checks; retain scalar anchor coordinates and validate format-specific payload lengths.
-- [ ] Associate covered mark glyphs with the preceding eligible covered base glyph in shaping order; calculate mark offsets from base and mark anchor coordinates without modifying advances.
-- [ ] Preserve lookup ordering and ensure malformed arrays, invalid classes, missing anchors, and out-of-range glyph IDs are rejected safely.
-- [ ] Add parser, malformed-table, feature-selection, and end-to-end mark attachment regressions in the existing `font_test.go`.
-- [ ] Run focused MarkToBase tests and `go test ./... -json -timeout=300s`; record user-reported results.
+- [x] Extend selected GPOS feature-tag handling to include the `mark` feature without changing existing `kern`/`dist`/`vkrn` behavior.
+- [x] Parse MarkToBasePos lookup type 4 Format 1: mark/base Coverage, class count, MarkArray, BaseArray, MarkRecords, and per-class BaseAnchors.
+- [x] Parse Anchor formats 1, 2, and 3 scalar coordinates and validate required payload lengths and format-3 device offsets; point-index and device deltas are not evaluated.
+- [x] Associate Unicode combining-mark clusters with the immediately preceding covered base glyph; calculate anchor-derived offsets and zero the mark's advance without changing the base advance.
+- [x] Allow ExtensionPos type 9 to wrap MarkToBase type 4 and add direct extension-resolution regression coverage.
+- [x] Add parser, malformed-count/class, anchor-format, and mark-attachment regressions in the existing `font_test.go`.
+- [ ] Add a complete synthetic GPOS ScriptList/FeatureList/LookupList `mark`-feature shaping fixture and run focused plus full-suite validation.
 
-**Status:** PLANNED — MARK-TO-BASE IS THE NEXT GPOS POSITIONING FAMILY; IMPLEMENTATION NOT YET STARTED.
+**Status:** IN PROGRESS — MARK-TO-BASE FORMAT 1 PARSER AND BASIC COMBINING-MARK ATTACHMENT COMMITTED; USER VALIDATION AND END-TO-END FEATURE-SELECTION TEST PENDING.
 
-**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The first increment will target MarkToBase Format 1 and Anchor formats 1–3. GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, and Device/VariationIndex evaluation remain separate follow-up work. CI is excluded.
+**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and Unicode combining-mark attachment to the immediately preceding covered base glyph. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. A complete selected-feature shaping fixture and user-run tests are still pending. CI is excluded.
 
 **Acceptance:** Selected `mark` features can apply valid MarkToBase anchors to shaped glyphs; offsets align the mark anchor with the base anchor; advances remain unchanged; unsupported or malformed structures are rejected or skipped according to the parser's established strictness; the complete test suite passes.
