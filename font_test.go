@@ -3336,6 +3336,34 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		f.Add(badCmapOffset)
 	}
 
+	// Build a two-record cmap directory while preserving the complete
+	// Format-12 subtable. Records share the same valid subtable offset; only
+	// their ordering/identity is malformed in these two cases.
+	makeTwoCmapRecords := func(firstPlatform, firstEncoding, secondPlatform, secondEncoding uint16) []byte {
+		cmapTableOffset := format12CmapOffset
+		oldLength := format12CmapLength
+		seed := make([]byte, len(format12Base)+8)
+		copy(seed, format12Base[:cmapTableOffset+12])
+		copy(seed[cmapTableOffset+20:], format12Base[cmapTableOffset+12:])
+		binary.BigEndian.PutUint16(seed[cmapTableOffset+2:], 2)
+		binary.BigEndian.PutUint16(seed[cmapTableOffset+4:], firstPlatform)
+		binary.BigEndian.PutUint16(seed[cmapTableOffset+6:], firstEncoding)
+		binary.BigEndian.PutUint32(seed[cmapTableOffset+8:], 20)
+		binary.BigEndian.PutUint16(seed[cmapTableOffset+12:], secondPlatform)
+		binary.BigEndian.PutUint16(seed[cmapTableOffset+14:], secondEncoding)
+		binary.BigEndian.PutUint32(seed[cmapTableOffset+16:], 20)
+		for i := 0; i < 6; i++ {
+			entry := seed[12+16*i : 12+16*(i+1)]
+			if string(entry[:4]) == "cmap" {
+				binary.BigEndian.PutUint32(entry[12:], uint32(oldLength+8))
+				break
+			}
+		}
+		return seed
+	}
+	f.Add(makeTwoCmapRecords(3, 10, 0, 4)) // Platform/encoding records are out of order.
+	f.Add(makeTwoCmapRecords(3, 10, 3, 10)) // Duplicate platform/encoding pair.
+
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
