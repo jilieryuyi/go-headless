@@ -324,7 +324,13 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			if lookup == nil { continue }
 			for start := 0; start < len(shaped.Clusters); start++ {
 				for _, rule := range lookup.Rules {
-					if applyOpenTypeContextSubstitutionRuleWithFlags(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets) { break }
+					var path openTypeGSUBNestedLookupPath
+					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
+					if pathErr != nil { return pathErr }
+					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+					leave()
+					if applyErr != nil { return applyErr }
+					if matched { break }
 				}
 			}
 		}
