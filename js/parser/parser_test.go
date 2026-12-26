@@ -4295,6 +4295,41 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in unbraced if consequent",
+			source: `import { value } from "./first.js"; if (condition) var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced if alternate",
+			source: `import { value } from "./first.js"; if (condition) {} else var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced while body",
+			source: `import { value } from "./first.js"; while (condition) var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced do-while body",
+			source: `import { value } from "./first.js"; do var value = 1; while (condition);`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced for body",
+			source: `import { value } from "./first.js"; for (;;) var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced for-in body",
+			source: `import { value } from "./first.js"; for (const item in source) var value = item;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced for-of body",
+			source: `import { value } from "./first.js"; for (const item of source) var value = item;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
