@@ -22138,6 +22138,8 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackTransportError(t *
 			_, _ = io.WriteString(w, `<html><body><audio><track kind="captions" src="`+trackURL+`"></audio></body></html>`)
 		case "/redirect/captions":
 			redirectHits.Add(1)
+			// Avoid a stale keep-alive retry obscuring the single redirected fetch.
+			w.Header().Set("Connection", "close")
 			http.Redirect(w, r, "/assets/captions.vtt", http.StatusFound)
 		case "/assets/captions.vtt":
 			finalHits.Add(1)
@@ -22195,6 +22197,8 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveMediaTransportError(t *test
 			_, _ = io.WriteString(w, `<html><body><video src="`+mediaURL+`"></video></body></html>`)
 		case "/redirect/media":
 			redirectHits.Add(1)
+			// Avoid a stale keep-alive retry obscuring the single redirected fetch.
+			w.Header().Set("Connection", "close")
 			http.Redirect(w, r, "/assets/media.mp4", http.StatusFound)
 		case "/assets/media.mp4":
 			finalHits.Add(1)
