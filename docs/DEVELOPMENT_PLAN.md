@@ -7108,7 +7108,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add the paired non-empty SFNT table seed that overruns EOF by exactly one byte (commit `cc172289`).
 - [x] Run `go test ./... -json -timeout=300s` after adding the one-byte table-overrun seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a valid SFNT seed with two non-empty table ranges that are exactly adjacent (commit `ca0928f2`).
-- [ ] Run `go test ./... -json -timeout=300s` after adding the adjacent-table-range seed.
+- [x] Run `go test ./... -json -timeout=300s` after adding the adjacent-table-range seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [ ] Run `go test ./... -json -timeout=300s` after adding the valid empty custom-table boundary seed.
 - [ ] Run `go test ./... -json -timeout=300s` after expanding the ownership invariant to all parsed table tags; the user's preceding pass predates this final test edit.
 - [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest `main` head; bounded fuzz validation remains pending.
