@@ -2852,3 +2852,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** EXECUTION REGRESSION ADDED; LOCAL VALIDATION PENDING.
 
 **Progress:** Existing coverage verified that PairPos format 2 retained the first and second ValueRecord Device references, but stopped before exercising class lookup and the shared ValueRecord executor. Extended that same test to resolve glyph pair (3,4), apply the first and second ValueRecords, and assert the +1 advance and -1 Y-placement adjustments at PPEM 12. This closes a meaningful execution-coverage gap without adding test files or weakening existing assertions. CI remains excluded.
+
+
+## Stage 3736 — Correct ValueRecord execution expectation to match device slots
+
+- [x] Trace the reported advance mismatch to the ValueRecord Device array slot mapping.
+- [x] Assert the VariationIndex attached to YPlacement affects YOffset, not XAdvance.
+- [x] Preserve the independent pixel XPlacement adjustment and base XAdvance contribution.
+- [ ] Re-run the focused ValueRecord Device/VariationIndex execution test and full local test suite.
+
+**Status:** TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The fixture constructed the Devices array with the pixel Device in slot 0 (XPlacement) and the VariationIndex in slot 1 (YPlacement), while its assertion incorrectly expected that VariationIndex to modify Advance (slot 2). The executor correctly maps slots 0–3 to XPlacement, YPlacement, XAdvance, and YAdvance. Updated the assertion to verify XOffset=8, YOffset=8, and Advance=14. This preserves coverage of both the pixel and design-unit VariationIndex adjustments and does not change production behavior. CI remains excluded.
