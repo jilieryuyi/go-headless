@@ -4276,10 +4276,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add computed unary plus, logical-not, bitwise-not, delete, void, and typeof keys to the existing module-declaration AST regression table.
 - [x] Assert each unary operator and operand independently.
 - [x] Assert each nested array default initializer and rest binding.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record the user's report that the full Go suite passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS — UNARY-EXPRESSION COMPUTED-KEY REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — UNARY-EXPRESSION COMPUTED-KEY REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3860 (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering six unary operators. Each property asserts the computed flag, `UnaryExpression.Operator`, identifier operand, nested `ArrayPattern`, default binding, fallback identifier, and rest binding. Existing unary-minus and prefix/postfix increment/decrement cases remain intact. No production parser change or new test file was required.
 
 **Validation boundary:** The user's reported full-suite pass covers Stage 3859, but predates Stage 3860. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+
+
+## Stage 3861 — Cover optional-chain computed keys with nested array defaults and rest
+
+- [x] Add an optional-chain member expression as a computed object-pattern key in the existing module-declaration regression table.
+- [x] Assert the `OptionalChain` and `Optional` AST wrappers and the underlying member receiver/property.
+- [x] Assert the nested array default initializer and rest binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — OPTIONAL-CHAIN COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]` as a computed destructuring key. The test asserts the computed property, optional-chain wrapper, optional segment, member name and receiver, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
+
+**Validation boundary:** The user's reported full-suite pass covers Stage 3860, but predates Stage 3861. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
