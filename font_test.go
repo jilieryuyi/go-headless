@@ -1508,7 +1508,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
  // Composite coordinate validation accepts the largest value strictly
  // inside the configured limit, but rejects a transform that crosses it.
- const pointCount = 32769
+ const boundaryPoints = 32769
  makeBoundaryFont := func(scale uint16, pointCount int, negative bool) *FontContainer {
   head := make([]byte, 54)
   binary.BigEndian.PutUint16(head[18:], 1000)
@@ -1521,7 +1521,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   // point is exactly (1<<30)-1, one unit inside the composite coordinate cap.
   simple := make([]byte, 14+3*pointCount)
   binary.BigEndian.PutUint16(simple, 1)
-  binary.BigEndian.PutUint16(simple[10:], pointCount-1)
+  binary.BigEndian.PutUint16(simple[10:], uint16(pointCount-1))
   pos := 14
   for i := 0; i < pointCount; i++ {
    simple[pos+i] = 0x21 // on-curve, unchanged Y, long signed X delta
