@@ -25456,3 +25456,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `1bf64a19` adds `TestCompositeGlyphOutlineNestedComponentBudgetBoundary`. The fixture uses an empty glyph at the leaves, a three-component intermediate glyph, and a root that repeats that intermediate glyph. The exact case accounts for 1024 root records plus 3072 nested records (4096 total); the adjacent case exceeds the shared budget. This specifically checks that recursive expansions share one component counter instead of resetting it per child. Test-only; production code is unchanged. CI is excluded.
 
 **Acceptance:** Nested component records count toward the same 4096-record limit as root records; the exact boundary succeeds and the first over-limit expansion fails.
+
+
+## Stage 3642 — Accept defined composite-glyph metadata flags
+
+- [x] Audit the defined `USE_MY_METRICS` and `OVERLAP_COMPOUND` component flag bits against the reserved-bit mask.
+- [x] Add positive cases for each metadata flag and their combination beside malformed composite-flag tests in `font_test.go`.
+- [x] Verify these metadata bits preserve the decoded unhinted outline without changing its points.
+- [ ] Run the focused malformed/metadata flag test and the full local Go test suite after the regression commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `c76d4fe3` extends the existing `TestCompositeGlyphOutlineRejectsMalformedComponentFlags` module test with positive cases for `USE_MY_METRICS` (0x0200), `OVERLAP_COMPOUND` (0x0400), and both flags together. The fixture now ends at the actual component-record boundary so the positive cases test only the flag semantics rather than trailing fixture bytes. No production behavior changed. The latest user-reported test invocation did not reach test execution: Windows Go cache artifacts under `E:\\go-build` were missing during vet/link. This is recorded as an environment/build-cache issue, not a test assertion failure. CI is excluded.
+
+**Acceptance:** All defined metadata flag combinations are accepted and leave the extracted outline unchanged; reserved bits and conflicting metadata remain rejected; focused and full local tests pass.
