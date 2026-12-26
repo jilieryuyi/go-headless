@@ -25602,10 +25602,26 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 - [x] Bound default and named LangSys tables by sibling LangSys offsets within each Script.
 - [x] Reject duplicate LangSys offsets within a Script.
 - [x] Add GSUB and GPOS regressions for Script and LangSys cross-sibling boundaries and duplicate Script offsets in the existing font_test.go.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** Script targets are collected before validation, sorted only for calculating sibling bounds, and validated within their own slices while preserving ScriptList order. Within each Script, default and named LangSys offsets are similarly bounded against the next LangSys target; duplicate targets are rejected. Regression cases remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid Script/LangSys tables pass; Script tables and LangSys records cannot consume bytes belonging to their next sibling; duplicate Script and LangSys offsets are rejected; full local Go tests pass.
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
+## Stage 3669 — Bound top-level GSUB/GPOS lists by sibling offsets
+
+- [x] Reject duplicate ScriptList, FeatureList, and LookupList start offsets.
+- [x] Bound ScriptList validation by the next top-level list offset.
+- [x] Bound FeatureList validation by the next top-level list offset.
+- [x] Bound LookupList and its Lookup records by the next top-level list offset.
+- [x] Add GSUB and GPOS regressions for duplicate top-level offsets and FeatureList records crossing into LookupList.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The three top-level list starts are sorted for boundary calculation, duplicate starts are rejected, and each list is validated against a prefix ending at its next sibling. Lookup directory parsing and all Lookup slices now use the bounded LookupList view. Tests remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** All three top-level lists are disjoint by start boundary; internal Script, Feature, and Lookup structures cannot read into a following top-level list; full local Go tests pass.
